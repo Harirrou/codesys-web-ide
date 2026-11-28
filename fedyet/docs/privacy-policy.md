@@ -1,5 +1,7 @@
 # Pet Window – Privacy Policy
 
+Live copy: https://harirrou.github.io/pet-window-privacy/ (keep both in step when either changes)
+
 Last updated: [DATE OF PUBLICATION]
 
 Pet Window helps a household keep track of pet care and checks whether the weather is right for a walk. This policy explains what the app stores, where,
@@ -23,8 +25,8 @@ We do not ask for your email, phone number or real name. The name you type can b
 
 The walk check needs to know roughly where you walk. If you choose **Use my location**, the app
 reads the phone's approximate location once. If you type a town instead, no location is read.
-To get the weather, the app sends coordinates rounded to about 1 km to our weather service, which
-passes them on to MET Norway (the Norwegian Meteorological Institute). The place is kept on your
+To get the weather, the app sends coordinates rounded to about 1 km to MET Norway (the Norwegian
+Meteorological Institute). The place is kept on your
 phone only.
 
 ## Ads
