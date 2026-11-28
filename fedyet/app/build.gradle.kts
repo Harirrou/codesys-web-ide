@@ -12,6 +12,12 @@ plugins {
 val hasFirebaseConfig = file("google-services.json").exists()
 if (hasFirebaseConfig) apply(plugin = "com.google.gms.google-services")
 
+// Ads are off for the first release: the ads SDK is not even in the app, so the Play listing can
+// truthfully say "no ads, no advertising ID". To turn them on later: set this to "true" (or build
+// with -Ppetwindow.ads=true), put your AdMob IDs in below and in AppConfig.kt, and update the privacy
+// policy and the Play "Ads" and Data safety answers to match.
+val adsEnabled = (project.findProperty("petwindow.ads") as String? ?: "false") == "true"
+
 // For testing against the local Firebase emulators: gradlew assembleDebug -Pfedyet.emulator=10.0.2.2
 val emulatorHost = (project.findProperty("fedyet.emulator") as String?).orEmpty()
 
@@ -29,8 +35,7 @@ android {
 
         buildConfigField("boolean", "HAS_FIREBASE_CONFIG", hasFirebaseConfig.toString())
 
-        // AdMob app ID. This is Google's public TEST app ID; replace it before release
-        // (and the banner unit in AppConfig.kt).
+        // AdMob app ID, used only when ads are on. This is Google's public TEST app ID.
         manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
         buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"$emulatorHost\"")
     }
@@ -49,6 +54,9 @@ android {
         // java.time on Android 7.
         isCoreLibraryDesugaringEnabled = true
     }
+
+    sourceSets["main"].java.srcDir(if (adsEnabled) "src/withAds/java" else "src/noAds/java")
+    sourceSets["main"].manifest.srcFile(if (adsEnabled) "src/withAds/AndroidManifest.xml" else "src/main/AndroidManifest.xml")
 
     buildFeatures {
         compose = true
@@ -83,8 +91,10 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
 
-    implementation("com.google.android.gms:play-services-ads:25.5.0")
-    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+    if (adsEnabled) {
+        implementation("com.google.android.gms:play-services-ads:25.5.0")
+        implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+    }
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation(kotlin("test-junit"))

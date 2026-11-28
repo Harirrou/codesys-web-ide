@@ -34,8 +34,9 @@ every few days, monthly or yearly.
 NEVER RUN OUT
 Link food or medicine to a task and Pet Window counts down the days left.
 
-FREE, WITH NO LIMITS
-Unlimited pets and unlimited people. No account, no email. Your history is always yours to export.
+FREE, WITH NO LIMITS AND NO ADS
+Unlimited pets and unlimited people. No account, no email, no ads. Your history is always yours to
+export.
 
 Also: home-screen widget, upcoming view for the next 30 days, spreadsheet export.
 
@@ -58,8 +59,8 @@ dog feeding log, shared pet schedule, pet medication reminder, family pet care
 | Name | Collected (a nickname), for app functionality, shared with other members of the same home only |
 | User IDs | Collected (anonymous Firebase ID), app functionality |
 | App activity (in-app actions) | Collected (care logs), app functionality |
-| Device or other IDs | Collected by Google AdMob, advertising |
-| Ads | Contains ads: Yes |
+| Device or other IDs | Not collected |
+| Ads | Contains ads: No |
 
 ## Screenshots (phone, 1080×2340)
 

@@ -29,15 +29,12 @@ phone only.
 
 ## Ads
 
-The app shows a banner ad on two screens. Ads are provided by Google AdMob. Before any ad is
-requested, Google's consent form asks for your choice where the law requires it (for example in the
-EU, the UK and some US states). You can change your choice at any time under
-**Home → Privacy choices**. Google's use of data for ads is described at
-https://policies.google.com/technologies/ads
+Pet Window shows no ads and contains no advertising code. If that ever changes, this policy will be
+updated first, and you will be asked for your consent where the law requires it.
 
 ## What we do not do
 
-We do not sell your data. We do not use analytics. We do not read your contacts, photos (other than
+We do not sell your data. We do not show ads. We do not use analytics or advertising IDs. We do not read your contacts, photos (other than
 one you pick for a pet), or messages.
 
 ## Notifications

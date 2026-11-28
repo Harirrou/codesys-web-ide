@@ -90,17 +90,17 @@ node e2e/second-phone.mjs join <CODE> Sara
 
 ## Before release
 
-1. **Your IDs**, all in two places:
-   - `app/build.gradle.kts`: `admobAppId` (now Google's test app ID)
-   - `app/src/main/java/com/harirrou/fedyet/AppConfig.kt`: `ADMOB_BANNER_ID` (now a test unit),
-     `CONTACT_EMAIL`, `WEATHER_URL` (now MET Norway directly; point it at your Cloudflare proxy)
+1. **Your IDs**: `app/src/main/java/com/harirrou/fedyet/AppConfig.kt`: `CONTACT_EMAIL`, and `WEATHER_URL`
+   (now MET Norway directly; point it at your Cloudflare proxy).
 2. **Firebase**: `docs/firebase-setup.md`.
 3. **Privacy policy**: fill in `docs/privacy-policy.md` and publish it on a web page (Play requires a link).
 4. **Store listing**: `docs/store-listing.md`.
 5. **Signing key**: in Android Studio, Build → Generate Signed App Bundle → create a new key store.
    Keep the file and both passwords somewhere safe; losing them means you can never update the app.
-6. **AdMob**: in the AdMob console, set up the consent messages (GDPR and US states) under
-   Privacy & messaging, or the consent form will not appear.
+6. **Ads are off** for the first release: the ads SDK is not in the app. To add them later, build with
+   `-Ppetwindow.ads=true` (or change the default in `app/build.gradle.kts`), put your AdMob IDs in
+   `app/build.gradle.kts` and `AppConfig.kt`, set up the consent messages in AdMob, and update the
+   privacy policy and the Play "Ads" and Data safety answers first.
 
 Not done yet (later versions): sitter pass (the rules already support it), a native ad card,
 syncing pet photos.

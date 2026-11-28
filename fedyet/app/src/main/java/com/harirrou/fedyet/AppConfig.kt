@@ -22,7 +22,10 @@ object AppConfig {
     /** MET Norway refuses requests that do not say who is asking. Put the real contact here. */
     const val WEATHER_USER_AGENT = "PetWindow/0.7 (Android; contact: $CONTACT_EMAIL)"
 
-    /** Turns ads (and the consent form that comes before them) on or off for the whole app. */
+    /**
+     * Only read when the app is built with ads (petwindow.ads=true in app/build.gradle.kts).
+     * Without that, the ads code and SDK are not in the app at all.
+     */
     const val ADS_ENABLED = true
 
     /**

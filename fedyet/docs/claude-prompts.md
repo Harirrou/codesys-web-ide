@@ -216,7 +216,11 @@ After this, copy `google-services.json` into the `app` folder (prompt 7 does it 
 
 ---
 
-## 3. Set up AdMob (ads and the consent form)
+## 3. Set up AdMob (ads and the consent form) – LATER, not for the first release
+
+The first release has no ads (the ads code is not even in the app). Use this prompt only once the
+app has users and you decide to add ads; then also rebuild with ads on (see app/build.gradle.kts)
+and update the privacy policy and the Play "Ads" and Data safety answers.
 
 ```
 Help me set up Google AdMob for my Android app "Pet Window" (package com.harirrou.petwindow).
@@ -287,15 +291,12 @@ phone only.
 
 ## Ads
 
-The app shows a banner ad on two screens. Ads are provided by Google AdMob. Before any ad is
-requested, Google's consent form asks for your choice where the law requires it (for example in the
-EU, the UK and some US states). You can change your choice at any time under
-**Home → Privacy choices**. Google's use of data for ads is described at
-https://policies.google.com/technologies/ads
+Pet Window shows no ads and contains no advertising code. If that ever changes, this policy will be
+updated first, and you will be asked for your consent where the law requires it.
 
 ## What we do not do
 
-We do not sell your data. We do not use analytics. We do not read your contacts, photos (other than
+We do not sell your data. We do not show ads. We do not use analytics or advertising IDs. We do not read your contacts, photos (other than
 one you pick for a pet), or messages.
 
 ## Notifications
@@ -342,7 +343,7 @@ click "Send for review" or "Publish". Ask me before saving anything you are unsu
    Leave graphics empty; I will add real screenshots myself.
 4. App content:
    - Privacy policy: [PRIVACY POLICY URL FROM PROMPT 4]
-   - Ads: Yes, the app contains ads.
+   - Ads: No, the app does not contain ads.
    - App access: All functionality is available without special access (no login).
    - Target audience: 13 and over (13-15, 16-17, 18+). Not designed for children.
    - Content rating questionnaire: category "Utility, productivity, communication, or other".
@@ -356,7 +357,7 @@ click "Send for review" or "Publish". Ask me before saving anything you are unsu
      * Personal info > Name: collected, purpose App functionality, not shared outside the home.
      * Personal info > User IDs: collected, App functionality.
      * App activity > Other user-generated content / in-app actions: collected, App functionality.
-     * Device or other IDs: collected and shared, purpose Advertising (Google AdMob).
+     * Device or other IDs: not collected. Advertising ID: the app does not use it.
    - Government app: No. Financial features: None. Health: No.
 5. Show me a summary of every section and which still need something from me.
 
@@ -388,8 +389,9 @@ every few days, monthly or yearly.
 NEVER RUN OUT
 Link food or medicine to a task and Pet Window counts down the days left.
 
-FREE, WITH NO LIMITS
-Unlimited pets and unlimited people. No account, no email. Your history is always yours to export.
+FREE, WITH NO LIMITS AND NO ADS
+Unlimited pets and unlimited people. No account, no email, no ads. Your history is always yours to
+export.
 
 Also: home-screen widget, upcoming view for the next 30 days, spreadsheet export.
 
@@ -438,9 +440,7 @@ anything you are unsure of. Never print or store passwords in files that go into
 1. Copy google-services.json from my Downloads folder (ask me the exact path if you can't find
    it) into the app folder, next to app/build.gradle.kts. Confirm .gitignore lists it.
 2. Put in my IDs:
-   - app/build.gradle.kts: manifestPlaceholders["admobAppId"] = "<AdMob App ID I give you>"
    - app/src/main/java/com/harirrou/fedyet/AppConfig.kt:
-       ADMOB_BANNER_ID = "<banner ad unit ID I give you>"
        CONTACT_EMAIL = "<my contact email>"
        WEATHER_URL = "<my Cloudflare URL ending in /locationforecast/2.0/complete>" (only if I
        give you one; otherwise leave it)
@@ -454,5 +454,6 @@ anything you are unsure of. Never print or store passwords in files that go into
 6. Add a release signing config that reads the key path and passwords from
    %USERPROFILE%\.gradle\gradle.properties (not from the project), then build the release bundle:
    gradlew.bat :app:bundleRelease. Tell me where the .aab file is.
-7. Remind me to replace the test IDs before uploading, and to upload the .aab in Play Console myself.
+7. Confirm the release build has no ads: app/build.gradle.kts must not set petwindow.ads=true.
+   Remind me to upload the .aab in Play Console myself.
 ```
