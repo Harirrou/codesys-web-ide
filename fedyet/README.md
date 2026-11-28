@@ -91,7 +91,7 @@ node e2e/second-phone.mjs join <CODE> Sara
 
 ## Before release
 
-1. **Your IDs**: `app/src/main/java/com/harirrou/fedyet/AppConfig.kt`: `CONTACT_EMAIL`, and `WEATHER_URL`
+1. **Your IDs**: `app/src/main/java/com/harirrou/fedyet/AppConfig.kt`: `CONTACT_URL` (the privacy page) and `WEATHER_URL`
    (now MET Norway directly; point it at your Cloudflare proxy).
 2. **Firebase**: `docs/firebase-setup.md`.
 3. **Privacy policy**: fill in `docs/privacy-policy.md` and publish it on a web page (Play requires a link).

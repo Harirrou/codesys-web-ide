@@ -40,8 +40,23 @@ android {
         buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"$emulatorHost\"")
     }
 
+    // The upload key is never kept in the project: its path and passwords come from
+    // ~/.gradle/gradle.properties (petwindow.keystore, .keystorePassword, .keyAlias, .keyPassword).
+    val keystorePath = project.findProperty("petwindow.keystore") as String?
+    signingConfigs {
+        if (keystorePath != null) {
+            create("upload") {
+                storeFile = file(keystorePath)
+                storePassword = project.findProperty("petwindow.keystorePassword") as String?
+                keyAlias = project.findProperty("petwindow.keyAlias") as String?
+                keyPassword = project.findProperty("petwindow.keyPassword") as String?
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (keystorePath != null) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -53,6 +68,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
         // java.time on Android 7.
         isCoreLibraryDesugaringEnabled = true
+    }
+
+    // Only for testing a release build against the local Firebase emulators: let it reach them.
+    if (emulatorHost.isNotBlank()) {
+        sourceSets["release"].manifest.srcFile("src/debug/AndroidManifest.xml")
+        sourceSets["release"].res.srcDir("src/debug/res")
     }
 
     sourceSets["main"].java.srcDir(if (adsEnabled) "src/withAds/java" else "src/noAds/java")

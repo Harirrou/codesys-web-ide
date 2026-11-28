@@ -2,14 +2,11 @@ package com.harirrou.fedyet
 
 /**
  * The ONE place for IDs, URLs and contact details.
- * Nothing here is secret, but every value marked TODO must be filled in before release.
+ * Nothing here is secret.
  */
 object AppConfig {
-    /** Shown in the privacy policy and the store listing. */
-    const val CONTACT_EMAIL = "TODO_CONTACT_EMAIL"
-
-    /** Cloudflare Worker that fans out "someone logged a task" pushes. Added in build step 5. */
-    const val PUSH_WORKER_URL = "TODO_WORKER_URL"
+    /** Where people (and MET Norway) can reach the developer: the privacy page, which has the contact email. */
+    const val CONTACT_URL = "https://harirrou.github.io/pet-window-privacy/"
 
     /**
      * Hourly forecast for the walk check, in MET Norway "Locationforecast 2.0 complete" format
@@ -19,8 +16,8 @@ object AppConfig {
      */
     const val WEATHER_URL = "https://api.met.no/weatherapi/locationforecast/2.0/complete"
 
-    /** MET Norway refuses requests that do not say who is asking. Put the real contact here. */
-    const val WEATHER_USER_AGENT = "PetWindow/0.7 (Android; contact: $CONTACT_EMAIL)"
+    /** MET Norway refuses requests that do not say who is asking; a website is an accepted contact. */
+    const val WEATHER_USER_AGENT = "PetWindow/0.7 (Android; +$CONTACT_URL)"
 
     /**
      * Only read when the app is built with ads (petwindow.ads=true in app/build.gradle.kts).
