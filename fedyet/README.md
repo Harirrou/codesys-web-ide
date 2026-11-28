@@ -1,4 +1,7 @@
-# Fed Yet
+# Pet Window
+
+Formerly "Fed Yet". The code folder and Kotlin package keep the old name; the app and its Play ID are
+`Pet Window` / `com.harirrou.petwindow`.
 
 A shared pet care board for the whole household: one tap marks a task done, and everyone at home sees who did it and when.
 Plan: `docs/build-plan.md`. Design: https://claude.ai/artifact/8SDfWWsnQ2fEXvErxQzgWQ

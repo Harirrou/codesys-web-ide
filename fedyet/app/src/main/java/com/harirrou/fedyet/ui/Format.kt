@@ -28,6 +28,12 @@ class WhenFormatter(private val context: Context, private val zone: ZoneId, now:
 
     fun time(time: LocalTime): String = clock.format(time)
 
+    /** Just the hour, for tight spaces: "6pm" or "18". */
+    fun hour(instant: Instant): String =
+        if (is24) instant.atZone(zone).hour.toString() else hourOnly.format(instant.atZone(zone)).lowercase(locale).replace(" ", "")
+
+    private val hourOnly = DateTimeFormatter.ofPattern("h a", locale)
+
     fun date(day: LocalDate): String = date.format(day)
 
     /** The header line, e.g. "Friday · 6:40 PM". */

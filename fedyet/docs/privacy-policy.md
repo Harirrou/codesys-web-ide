@@ -1,8 +1,8 @@
-# Fed Yet – Privacy Policy
+# Pet Window – Privacy Policy
 
 Last updated: [DATE OF PUBLICATION]
 
-Fed Yet helps a household keep track of pet care. This policy explains what the app stores, where,
+Pet Window helps a household keep track of pet care and checks whether the weather is right for a walk. This policy explains what the app stores, where,
 and why. Contact: [YOUR_CONTACT_EMAIL]
 
 ## What we store
@@ -55,7 +55,7 @@ home has done it.
 
 ## Children
 
-Fed Yet is not directed at children under 13.
+Pet Window is not directed at children under 13.
 
 ## Changes
 

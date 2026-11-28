@@ -62,6 +62,28 @@ class WeatherTest {
     }
 
     @Test
+    fun `the complete forecast adds feels-like, UV and humidity`() {
+        // Saved from api.met.no for New York on 28 Nov 2026 (data: MET Norway, CC BY 4.0).
+        val text = checkNotNull(javaClass.getResourceAsStream("/met-norway-complete.json")).bufferedReader().readText()
+        val hours = MetNorway.parse(text)
+        assertEquals(33, hours.size)
+        assertTrue(hours.all { it.feelsLikeC != null && it.humidity != null })
+        assertTrue(hours.take(30).all { it.uvIndex != null && it.symbol != null })
+        // The compact form leaves them empty instead of failing.
+        assertTrue(MetNorway.parse(sample).all { it.feelsLikeC == null && it.uvIndex == null })
+    }
+
+    @Test
+    fun `wind and rain are shown in local units`() {
+        assertEquals("36 km/h", com.harirrou.fedyet.walk.Units.wind(10.0, Locale.FRANCE))
+        assertEquals("22 mph", com.harirrou.fedyet.walk.Units.wind(10.0, Locale.US))
+        assertEquals("22 mph", com.harirrou.fedyet.walk.Units.wind(10.0, Locale.UK))
+        assertEquals("1.5 mm", com.harirrou.fedyet.walk.Units.rain(1.5, Locale.FRANCE))
+        assertEquals("0.06 in", com.harirrou.fedyet.walk.Units.rain(1.5, Locale.US))
+        assertEquals("0 mm", com.harirrou.fedyet.walk.Units.rain(0.0, Locale.FRANCE))
+    }
+
+    @Test
     fun `anything that is not a forecast reads as empty`() {
         assertTrue(MetNorway.parse("").isEmpty())
         assertTrue(MetNorway.parse("<html>403</html>").isEmpty())

@@ -185,7 +185,7 @@ fun HomeScreen(
             SettingRow(
                 title = stringResource(R.string.home_export),
                 value = if (exported) stringResource(R.string.home_export_done) else stringResource(R.string.home_export_hint),
-                onClick = { export.launch("fed-yet-history.csv") },
+                onClick = { export.launch("pet-window-history.csv") },
             )
             HorizontalDivider(color = Tokens.Hairline)
             SettingRow(stringResource(R.string.home_licences), null, onClick = onLicences)

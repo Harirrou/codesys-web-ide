@@ -58,6 +58,7 @@ import com.harirrou.fedyet.data.HomeSnapshot
 import com.harirrou.fedyet.data.Species
 import com.harirrou.fedyet.engine.NeedKind
 import com.harirrou.fedyet.walk.WalkCard
+import com.harirrou.fedyet.walk.WalkScreen
 import com.harirrou.fedyet.walk.WalkViewModel
 import com.harirrou.fedyet.ui.board.BoardScreen
 import com.harirrou.fedyet.ui.board.BoardViewModel
@@ -85,6 +86,7 @@ sealed interface Route {
     data class NeedEdit(val petId: String, val needId: String?) : Route
     data class SupplyEdit(val supplyId: String?) : Route
     data object Licences : Route
+    data object Walk : Route
 
     fun encode(): String = when (this) {
         Tabs -> "tabs"
@@ -93,6 +95,7 @@ sealed interface Route {
         is NeedEdit -> "needEdit|$petId|${needId.orEmpty()}"
         is SupplyEdit -> "supplyEdit|${supplyId.orEmpty()}"
         Licences -> "licences"
+        Walk -> "walk"
     }
 
     companion object {
@@ -104,6 +107,7 @@ sealed interface Route {
                 "needEdit" -> NeedEdit(parts[1], parts.getOrNull(2)?.ifEmpty { null })
                 "supplyEdit" -> SupplyEdit(parts.getOrNull(1)?.ifEmpty { null })
                 "licences" -> Licences
+                "walk" -> Walk
                 else -> Tabs
             }
         }
@@ -236,6 +240,11 @@ private fun Main(
                 },
             )
             Route.Licences -> LicencesScreen(onBack = ::pop)
+            Route.Walk -> {
+                val walkModel: WalkViewModel = viewModel(factory = WalkViewModel.factory(container))
+                val walkState by walkModel.state.collectAsStateWithLifecycle()
+                WalkScreen(walkState, now, home.zone, walkModel, onBack = ::pop)
+            }
         }
     }
 }
@@ -296,7 +305,7 @@ private fun Tabs(
                     null
                 },
                 walk = if (walks) {
-                    { formatter -> WalkCard(walkState, now, formatter, walkModel) }
+                    { formatter -> WalkCard(walkState, now, formatter, walkModel, onOpen = { push(Route.Walk) }) }
                 } else {
                     null
                 },

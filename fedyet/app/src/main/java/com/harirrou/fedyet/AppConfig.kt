@@ -12,14 +12,15 @@ object AppConfig {
     const val PUSH_WORKER_URL = "TODO_WORKER_URL"
 
     /**
-     * Hourly forecast for the walk check, in MET Norway "Locationforecast 2.0 compact" format.
+     * Hourly forecast for the walk check, in MET Norway "Locationforecast 2.0 complete" format
+     * (it adds "feels like", UV and humidity to the compact one).
      * Before release, point this at your own Cloudflare proxy (the one Kite Window uses) so
      * phones do not call MET Norway directly.
      */
-    const val WEATHER_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
+    const val WEATHER_URL = "https://api.met.no/weatherapi/locationforecast/2.0/complete"
 
     /** MET Norway refuses requests that do not say who is asking. Put the real contact here. */
-    const val WEATHER_USER_AGENT = "FedYet/0.5 (Android; contact: $CONTACT_EMAIL)"
+    const val WEATHER_USER_AGENT = "PetWindow/0.7 (Android; contact: $CONTACT_EMAIL)"
 
     /** Turns ads (and the consent form that comes before them) on or off for the whole app. */
     const val ADS_ENABLED = true

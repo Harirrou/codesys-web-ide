@@ -94,6 +94,40 @@ class WalkCheckTest {
     }
 
     @Test
+    fun `humid heat counts even when the air alone looks fine`() {
+        val muggy = HourWeather(Instant.parse("2026-06-21T20:00:00Z"), airC = 26.0, cloud = 0.0, rainMm = 0.0, windMs = 1.0, feelsLikeC = 33.0)
+        val result = WalkCheck.assess(muggy, lat, lon)
+        assertEquals(WalkLevel.AVOID, result.level)
+        assertEquals(listOf(WalkReason.HEAT), result.reasons)
+        assertEquals(33.0, result.feelsLikeC)
+    }
+
+    @Test
+    fun `wind chill makes a cold morning freezing`() {
+        val chilly = HourWeather(Instant.parse("2026-01-10T08:00:00Z"), airC = -4.0, cloud = 0.5, rainMm = 0.0, windMs = 9.0, feelsLikeC = -11.0)
+        assertEquals(listOf(WalkReason.FREEZING), WalkCheck.assess(chilly, lat, lon).reasons.filter { it != WalkReason.DARK })
+    }
+
+    @Test
+    fun `strong sun is noted without spoiling a good hour`() {
+        val sunny = HourWeather(Instant.parse("2026-06-21T09:00:00Z"), airC = 18.0, cloud = 0.0, rainMm = 0.0, windMs = 2.0, uvIndex = 9.0)
+        val result = WalkCheck.assess(sunny, lat, lon)
+        assertEquals(WalkLevel.GOOD, result.level)
+        assertEquals(listOf(WalkReason.HIGH_UV), result.reasons)
+    }
+
+    @Test
+    fun `the best hour is the mildest good one, in daylight`() {
+        // A perfect 15 C at 01:00 UTC is in the dark; 18 C at 06:00 UTC is in daylight (sunrise is about 04:45 UTC).
+        val night = WalkCheck.assess(hour("2026-06-21T01:00:00Z", air = 15.0), lat, lon)
+        val morning = WalkCheck.assess(hour("2026-06-21T06:00:00Z", air = 18.0), lat, lon)
+        val noon = WalkCheck.assess(hour("2026-06-21T09:00:00Z", air = 24.0), lat, lon)
+        assertTrue(WalkReason.DARK in night.reasons)
+        val best = WalkCheck.bestHour(listOf(night, morning, noon), Instant.parse("2026-06-21T01:00:00Z"))!!
+        assertEquals(Instant.parse("2026-06-21T06:00:00Z"), best.time)
+    }
+
+    @Test
     fun `when it is good now there is no need to name a later window`() {
         val hours = listOf(WalkCheck.assess(hour("2026-06-21T06:00:00Z", air = 18.0), lat, lon))
         assertNull(WalkCheck.nextGoodWindow(hours, Instant.parse("2026-06-21T06:10:00Z")))

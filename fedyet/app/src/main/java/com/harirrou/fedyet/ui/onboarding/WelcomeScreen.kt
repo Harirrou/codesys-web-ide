@@ -70,8 +70,8 @@ fun WelcomeScreen(
             color = Tokens.Text,
             fontFamily = Bricolage,
             fontWeight = FontWeight.Bold,
-            fontSize = 48.sp,
-            lineHeight = 52.sp,
+            fontSize = 46.sp,
+            lineHeight = 50.sp,
         )
         Text(stringResource(R.string.welcome_tagline), style = MaterialTheme.typography.bodyLarge, color = Tokens.TextMuted)
         Spacer(Modifier.height(4.dp))
@@ -81,6 +81,8 @@ fun WelcomeScreen(
             Point(stringResource(R.string.welcome_point_2))
             Spacer(Modifier.height(12.dp))
             Point(stringResource(R.string.welcome_point_3))
+            Spacer(Modifier.height(12.dp))
+            Point(stringResource(R.string.welcome_point_4))
         }
         Spacer(Modifier.height(4.dp))
         GlassField(myName, { myName = it }, stringResource(R.string.welcome_your_name), capitalization = KeyboardCapitalization.Words)

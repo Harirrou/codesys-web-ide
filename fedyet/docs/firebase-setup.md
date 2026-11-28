@@ -8,13 +8,13 @@ Time needed: about 15 minutes. You need a Google account. The free plan is enoug
 ## 1. Create the project
 
 1. Open https://console.firebase.google.com and click **Create a project**.
-2. Name it `fedyet`. Google Analytics: turn it **off** (the app does not use it).
+2. Name it `petwindow`. Google Analytics: turn it **off** (the app does not use it).
 
 ## 2. Add the Android app
 
 1. In the project, click the **Android** icon ("Add app").
-2. Android package name: `com.harirrou.fedyet` (exactly this).
-3. App nickname: `Fed Yet`. Leave the SHA-1 field empty. Click **Register app**.
+2. Android package name: `com.harirrou.petwindow` (exactly this).
+3. App nickname: `Pet Window`. Leave the SHA-1 field empty. Click **Register app**.
 4. Click **Download google-services.json**.
 5. Put that file in the app folder, next to `build.gradle.kts`:
    `C:\Users\ASUS\MyAppsMobile\Fed Yet\fedyet\app\google-services.json`

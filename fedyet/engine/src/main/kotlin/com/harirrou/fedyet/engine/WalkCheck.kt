@@ -8,7 +8,15 @@ import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 
-/** One hour of forecast. [cloud] is 0 (clear) to 1 (overcast). */
+/**
+ * One hour of forecast. [cloud] is 0 (clear) to 1 (overcast).
+ * The optional fields come from the fuller forecast and are null when it does not have them.
+ *
+ * @param feelsLikeC what the temperature feels like with wind and humidity.
+ * @param uvIndex the UV index for a clear sky.
+ * @param humidity relative humidity, 0 to 100.
+ * @param symbol the forecaster's icon code, e.g. "partlycloudy_day".
+ */
 data class HourWeather(
     val time: Instant,
     val airC: Double,
@@ -16,16 +24,22 @@ data class HourWeather(
     val rainMm: Double,
     val windMs: Double,
     val thunder: Boolean = false,
+    val feelsLikeC: Double? = null,
+    val uvIndex: Double? = null,
+    val humidity: Double? = null,
+    val symbol: String? = null,
 )
 
 enum class WalkLevel { GOOD, CARE, AVOID }
 
-enum class WalkReason { HOT_PAVEMENT, HEAT, FREEZING, COLD, THUNDER, HEAVY_RAIN, RAIN, WIND, DARK }
+/** Why an hour is not simply good. DARK and HIGH_UV are notes: they never lower the level. */
+enum class WalkReason { HOT_PAVEMENT, HEAT, FREEZING, COLD, THUNDER, HEAVY_RAIN, RAIN, WIND, DARK, HIGH_UV }
 
 /**
  * The verdict for one hour.
  *
- * @param reasons the worst first. DARK is only a note; it never lowers the level.
+ * @param reasons the worst first, then notes.
+ * @param feelsLikeC the temperature used for heat and cold: the forecast's "feels like" when it has one.
  * @param pavementC a rough estimate of sunlit asphalt, not a measurement.
  */
 data class WalkHour(
@@ -34,6 +48,9 @@ data class WalkHour(
     val reasons: List<WalkReason>,
     val airC: Double,
     val pavementC: Double,
+    val feelsLikeC: Double = airC,
+    val sunElevation: Double = 0.0,
+    val weather: HourWeather? = null,
 )
 
 data class WalkWindow(val start: Instant, val end: Instant)
@@ -56,6 +73,7 @@ object WalkCheck {
     const val RAIN_AVOID_MM = 4.0
     const val WIND_CARE_MS = 11.0
     const val WIND_AVOID_MS = 17.0
+    const val UV_HIGH = 8.0
 
     /** Height of the sun above the horizon in degrees (negative at night). Good to about half a degree. */
     fun sunElevation(time: Instant, latitude: Double, longitude: Double): Double {
@@ -90,19 +108,21 @@ object WalkCheck {
     fun assess(hour: HourWeather, latitude: Double, longitude: Double): WalkHour {
         val elevation = sunElevation(hour.time, latitude, longitude)
         val pavement = pavementC(hour.airC, elevation, hour.cloud)
+        // Humid heat and wind chill are what the dog feels, so use "feels like" when there is one.
+        val feels = hour.feelsLikeC ?: hour.airC
 
         val avoid = buildList {
             if (pavement >= PAVEMENT_AVOID_C) add(WalkReason.HOT_PAVEMENT)
-            if (hour.airC >= HEAT_AVOID_C) add(WalkReason.HEAT)
-            if (hour.airC <= FREEZING_AVOID_C) add(WalkReason.FREEZING)
+            if (feels >= HEAT_AVOID_C) add(WalkReason.HEAT)
+            if (feels <= FREEZING_AVOID_C) add(WalkReason.FREEZING)
             if (hour.thunder) add(WalkReason.THUNDER)
             if (hour.rainMm >= RAIN_AVOID_MM) add(WalkReason.HEAVY_RAIN)
             if (hour.windMs >= WIND_AVOID_MS) add(WalkReason.WIND)
         }
         val care = buildList {
             if (pavement >= PAVEMENT_CARE_C && WalkReason.HOT_PAVEMENT !in avoid) add(WalkReason.HOT_PAVEMENT)
-            if (hour.airC >= HEAT_CARE_C && WalkReason.HEAT !in avoid) add(WalkReason.HEAT)
-            if (hour.airC <= COLD_CARE_C && WalkReason.FREEZING !in avoid) add(WalkReason.COLD)
+            if (feels >= HEAT_CARE_C && WalkReason.HEAT !in avoid) add(WalkReason.HEAT)
+            if (feels <= COLD_CARE_C && WalkReason.FREEZING !in avoid) add(WalkReason.COLD)
             if (hour.rainMm >= RAIN_CARE_MM && WalkReason.HEAVY_RAIN !in avoid) add(WalkReason.RAIN)
             if (hour.windMs >= WIND_CARE_MS && WalkReason.WIND !in avoid) add(WalkReason.WIND)
         }
@@ -111,9 +131,31 @@ object WalkCheck {
             care.isNotEmpty() -> WalkLevel.CARE
             else -> WalkLevel.GOOD
         }
-        // Civil twilight: darker than this and a light or reflective collar is worth it.
-        val notes = if (elevation < -6) listOf(WalkReason.DARK) else emptyList()
-        return WalkHour(hour.time, level, avoid + care + notes, hour.airC, pavement)
+        val notes = buildList {
+            // Civil twilight: darker than this and a light or reflective collar is worth it.
+            if (elevation < -6) add(WalkReason.DARK)
+            // Pale noses and thin coats burn too; the UV figure is for a clear sky, so only with the sun up.
+            if (elevation > 0 && (hour.uvIndex ?: 0.0) * (1 - 0.5 * hour.cloud) >= UV_HIGH) add(WalkReason.HIGH_UV)
+        }
+        return WalkHour(hour.time, level, avoid + care + notes, hour.airC, pavement, feels, elevation, hour)
+    }
+
+    /**
+     * The best hour to walk in the next [withinHours]: the good hour with the mildest conditions,
+     * preferring daylight. Null when no hour is good.
+     */
+    fun bestHour(hours: List<WalkHour>, now: Instant, withinHours: Long = 18): WalkHour? {
+        val present = current(hours, now) ?: return null
+        val limit = now.plusSeconds(withinHours * 3600)
+        return hours
+            .filter { !it.time.isBefore(present.time) && !it.time.isAfter(limit) && it.level == WalkLevel.GOOD }
+            .minByOrNull { hour ->
+                // Distance from a comfortable 15 C, rain and wind, and a penalty for darkness.
+                kotlin.math.abs(hour.feelsLikeC - 15.0) +
+                    3 * (hour.weather?.rainMm ?: 0.0) +
+                    0.5 * (hour.weather?.windMs ?: 0.0) +
+                    (if (WalkReason.DARK in hour.reasons) 6.0 else 0.0)
+            }
     }
 
     /** The hour in [hours] that covers [now], or the nearest one. */

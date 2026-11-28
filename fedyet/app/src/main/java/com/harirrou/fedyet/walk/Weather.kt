@@ -23,7 +23,7 @@ import kotlinx.serialization.json.jsonPrimitive
 /** Where walks happen. Kept on the phone; only coordinates rounded to about 1 km are sent for the forecast. */
 data class WalkPlace(val latitude: Double, val longitude: Double, val name: String)
 
-/** Reads the forecast format of MET Norway's Locationforecast 2.0 ("compact"). */
+/** Reads MET Norway's Locationforecast 2.0, in its "complete" or "compact" form. */
 object MetNorway {
     fun parse(text: String): List<HourWeather> = runCatching {
         val series = Json.parseToJsonElement(text).jsonObject
@@ -47,6 +47,11 @@ object MetNorway {
                 rainMm = rain,
                 windMs = now.number("wind_speed") ?: 0.0,
                 thunder = "thunder" in symbol,
+                // Only in the "complete" forecast; null with "compact".
+                feelsLikeC = now.number("apparent_air_temperature"),
+                uvIndex = now.number("ultraviolet_index_clear_sky"),
+                humidity = now.number("relative_humidity"),
+                symbol = symbol.ifEmpty { null },
             )
         }
     }.getOrDefault(emptyList())
