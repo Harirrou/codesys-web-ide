@@ -245,7 +245,7 @@
     <!-- Home -->
     <string name="home_people">People</string>
     <string name="home_you">%1$s (you)</string>
-    <string name="home_sharing_body">Inviting family to share this home arrives with sync, in a coming version.</string>
+    <string name="home_sharing_body">This home is kept only on this phone. When you invite someone, it moves to the cloud so both phones see the same board.</string>
     <string name="home_settings">This home</string>
     <string name="home_name">Home name</string>
     <string name="home_your_name">Your name</string>
@@ -277,6 +277,7 @@
     <string name="join_offline">You need a connection to join. Try again when you\'re online.</string>
     <string name="join_not_available">Sharing isn\'t available in this version.</string>
     <string name="invite_action">Invite someone</string>
+    <string name="invite_making">Making a code…</string>
     <string name="invite_title">Invite to this home</string>
     <string name="invite_body">They install Pet Window, tap \"I have an invite code\" and type:</string>
     <string name="invite_expiry">The code works for 7 days.</string>

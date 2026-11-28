@@ -86,7 +86,7 @@ class FirestoreHomeRepository(
         // A saved home shows straight from the phone's cache; no network needed to start.
         prefs.getString(KEY_HOME, null)?.let(::attach)
         readyState.value = true
-        startSignIn()
+        // No sign-in here: a phone only signs in when it shares a home or joins one.
     }
 
     /**
@@ -259,15 +259,20 @@ class FirestoreHomeRepository(
     /** Uploads a home that so far lived only on this phone, with its history. Returns false if not signed in. */
     suspend fun importHome(local: HomeSnapshot): Boolean {
         val me = ensureSignedIn() ?: return false
-        val homeId = db.collection("homes").document().id
+        // The cloud copy keeps the phone's home id, so the screen showing it carries on undisturbed.
+        val homeId = local.id
         val ref = homeRef(homeId)
         val myName = local.member(local.meId)?.name ?: "Me"
 
-        // The home and its owner go first: every later write is checked against them.
-        db.batch()
-            .set(ref, FirestoreMapping.home(local.name, local.zone.id, me))
-            .set(ref.collection("members").document(me), FirestoreMapping.member(myName, MemberTints[0], ROLE_OWNER))
-            .commitAndWait()
+        // The home and its owner go first: every later write is checked against them. A retry after
+        // a cut-off upload finds them already there (only a member could read it) and goes on.
+        val alreadyThere = withTimeoutOrNull(15_000) { runCatching { ref.get(Source.SERVER).await().exists() }.getOrNull() } == true
+        if (!alreadyThere) {
+            db.batch()
+                .set(ref, FirestoreMapping.home(local.name, local.zone.id, me))
+                .set(ref.collection("members").document(me), FirestoreMapping.member(myName, MemberTints[0], ROLE_OWNER))
+                .commitAndWait()
+        }
 
         val byId = { id: String -> if (id == local.meId) me else id }
         val writes = mutableListOf<(WriteBatch) -> Unit>()

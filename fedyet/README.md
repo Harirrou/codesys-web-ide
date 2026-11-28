@@ -69,8 +69,9 @@ They run against a local emulator. Nothing touches a real Firebase project.
 - Turned on by adding `app/google-services.json` (see `docs/firebase-setup.md`). Without it the app keeps
   everything on the phone.
 - Data model and rules: `app/.../data/FirestoreMapping.kt` and `firestore/firestore.rules`.
-- A home started without a connection, or kept on the phone before sync was set up, is uploaded
-  automatically once the phone can sign in.
+- A home stays on the phone until someone taps **Invite someone**. Only then does the phone sign in
+  (anonymously) and upload the home, keeping its id, pets, tasks and history. One-phone homes never
+  leave the phone, which is what the privacy policy and the Play Data safety form say.
 - Reminders need no push server: when a reminder is due, the phone first fetches the latest from the
   cloud (up to 5 seconds) and stays quiet if someone else already did the task.
 

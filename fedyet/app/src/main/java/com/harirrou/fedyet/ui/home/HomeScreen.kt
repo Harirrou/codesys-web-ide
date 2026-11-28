@@ -79,6 +79,8 @@ fun HomeScreen(
     var exported by remember { mutableStateOf(false) }
     /** The invite code being shown; "" while it could not be made. */
     var invite by remember { mutableStateOf<String?>(null) }
+    /** True while the first invite moves this home to the cloud, which can take a few seconds. */
+    var makingInvite by remember { mutableStateOf(false) }
     val me = home.member(home.meId)
 
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
@@ -144,12 +146,16 @@ fun HomeScreen(
         }
         if (onInvite != null) {
             GhostButton(
-                text = stringResource(R.string.invite_action),
-                onClick = { onInvite { code -> invite = code ?: "" } },
+                text = stringResource(if (makingInvite) R.string.invite_making else R.string.invite_action),
+                onClick = {
+                    if (!makingInvite) {
+                        makingInvite = true
+                        onInvite { code -> makingInvite = false; invite = code ?: "" }
+                    }
+                },
                 icon = R.drawable.ic_plus,
             )
-        } else if (!home.isSample) {
-            Hint(stringResource(R.string.home_sharing_body))
+            if (!home.synced) Hint(stringResource(R.string.home_sharing_body))
         }
 
         if (!home.isSample) {

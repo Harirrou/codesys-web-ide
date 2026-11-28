@@ -7,15 +7,17 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * The app's one doorway to its data when sync is available. A real home lives in the cloud
- * ([remote]); the sample home, and a home started while there was no connection, live on the
- * phone ([local]). A home on the phone that is not the sample is uploaded as soon as it can be.
+ * The app's one doorway to its data when sync is available. A home lives on the phone
+ * ([local]) until someone in it invites another person; only then is it moved to the cloud
+ * ([remote]), so one-phone homes never leave the phone. A home joined with a code is in the
+ * cloud from the start.
  */
 class CompositeHomeRepository(
     private val local: LocalHomeRepository,
@@ -35,28 +37,21 @@ class CompositeHomeRepository(
 
     private val uploading = Mutex()
 
-    init {
-        // A real home on the phone (started offline, or from before sync existed) moves to the
-        // cloud as soon as this phone is signed in, whenever that happens.
-        scope.launch {
-            combine(ready, local.home, remote.userId) { isReady, phoneHome, uid -> Triple(isReady, phoneHome, uid) }
-                .collect { (isReady, phoneHome, uid) ->
-                    if (isReady && uid != null && phoneHome != null && !phoneHome.isSample) uploadLocalHome()
-                }
-        }
-    }
-
-    private suspend fun uploadLocalHome() = uploading.withLock {
-        val phoneHome = local.home.value ?: return@withLock
-        if (phoneHome.isSample || remote.home.value != null) return@withLock
-        if (remote.importHome(phoneHome)) local.deleteEverything()
+    /** Moves the phone's home to the cloud. True when the cloud copy is in place and showing. */
+    private suspend fun uploadLocalHome(): Boolean = uploading.withLock {
+        if (remote.home.value != null) return@withLock true
+        val phoneHome = local.home.value ?: return@withLock false
+        if (phoneHome.isSample) return@withLock false
+        if (runCatching { remote.importHome(phoneHome) }.getOrDefault(false) != true) return@withLock false
+        // Keep the phone copy until the cloud copy is showing, so nothing flickers or is lost.
+        val shown = withTimeoutOrNull(UPLOAD_WAIT_MS) { remote.home.first { it != null } } != null
+        if (shown) local.deleteEverything()
+        shown
     }
 
     override suspend fun createHome(homeName: String, myName: String) {
         if (local.home.value?.isSample == true) local.deleteEverything()
-        val online = runCatching { remote.createHome(homeName, myName) }.isSuccess
-        // No connection on a first start: keep it on the phone for now; it is uploaded later.
-        if (!online) local.createHome(homeName, myName)
+        local.createHome(homeName, myName)
     }
 
     override suspend fun createSampleHome() = local.createSampleHome()
@@ -71,7 +66,7 @@ class CompositeHomeRepository(
     override suspend fun saveSupply(supply: Supply) = active().saveSupply(supply)
     override suspend fun deleteSupply(supplyId: String) = active().deleteSupply(supplyId)
     override suspend fun deleteEverything() = active().deleteEverything()
-    override suspend fun createInvite(): String? = if (remote.home.value != null) remote.createInvite() else null
+    override suspend fun createInvite(): String? = if (uploadLocalHome()) remote.createInvite() else null
     override suspend fun allLogs(): List<LogEntry> = active().allLogs()
     override suspend fun awaitFresh(timeoutMs: Long) = remote.awaitFresh(timeoutMs)
 
@@ -79,5 +74,9 @@ class CompositeHomeRepository(
         val result = remote.joinHome(code, myName)
         if (result == JoinResult.JOINED && local.home.value?.isSample == true) local.deleteEverything()
         return result
+    }
+
+    private companion object {
+        const val UPLOAD_WAIT_MS = 20_000L
     }
 }

@@ -30,8 +30,8 @@ android {
         applicationId = "com.harirrou.petwindow"
         minSdk = 24
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.7.0"
+        versionCode = 10
+        versionName = "0.7.2"
 
         buildConfigField("boolean", "HAS_FIREBASE_CONFIG", hasFirebaseConfig.toString())
 

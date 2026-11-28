@@ -324,7 +324,7 @@ private fun Tabs(
                 onRenameHome = app::renameHome,
                 onRenameMe = app::renameMe,
                 onDeleteEverything = app::deleteEverything,
-                onInvite = if (app.canSync && home.synced) app::createInvite else null,
+                onInvite = if (app.canSync && !home.isSample) app::createInvite else null,
                 allLogs = app::allLogs,
                 onLicences = { push(Route.Licences) },
                 reminders = reminderUi,
