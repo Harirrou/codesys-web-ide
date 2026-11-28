@@ -17,7 +17,7 @@ object AppConfig {
     const val WEATHER_URL = "https://api.met.no/weatherapi/locationforecast/2.0/complete"
 
     /** MET Norway refuses requests that do not say who is asking; a website is an accepted contact. */
-    const val WEATHER_USER_AGENT = "PetWindow/0.7 (Android; +$CONTACT_URL)"
+    const val WEATHER_USER_AGENT = "PetWindow/1.0 (Android; +$CONTACT_URL)"
 
     /**
      * Only read when the app is built with ads (petwindow.ads=true in app/build.gradle.kts).
