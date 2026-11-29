@@ -163,6 +163,16 @@ if (LL.EC && LL.EC.freeFor) LL.EC.FREE_SCN.forEach((scn) => {
     ok(LL.STD.parts.length === 10 && LL.STD.parts.every((p) => p[2] && p[4]) && LL.STD.layers.every((l) => l[1].every((c) => c[1] && c[2])), 'standards map: every entry has a text and an interview line');
     ['fb-intro', 'fb-design', 'standards'].forEach((id) => ok(LL.LESSONS.some((l) => l.id === id), 'lesson ' + id));
     ok(LL.PATH_BY_ID.blocks && LL.PATH_BY_ID.blocks.all.every((id) => LL.CH_BY_ID[id]), 'FC & FB path: every task exists'); }
+  { // Fix it: every new case starts from a program that works on a normal day and fails in its special situation
+    const cases = LL.CHALLENGES.filter((c) => c.fix);
+    ok(cases.length >= 13 && LL.FIX_CASES.length >= 40, 'fix it: ' + cases.length + ' new cases, ' + LL.FIX_CASES.length + ' in all');
+    cases.forEach((c) => {
+      const res = LL.runChallenge(LL.parseProgram(c.starter), c);
+      ok(res[0].ok, 'fix it ' + c.id + ': the broken program passes the normal test');
+      ok(res.some((x) => !x.ok), 'fix it ' + c.id + ': the broken program fails a test');
+      ok(c.fix.complaint && c.fix.why && c.fix.rank >= 2 && c.fix.rank <= 4 && c.hints.length >= 2, 'fix it ' + c.id + ': complaint, why, rank, hints');
+    });
+    ok(LL.FIX_CASES.every((x, i) => x.no === i + 1 && x.f.complaint && LL.FIX_RANKS[x.f.rank]), 'fix it: every case has a number, a complaint and a rank'); }
   const PD = V.PDRAW; ok(PD.faults.length >= 5 && PD.faults.every((f) => PD.parts[f.a]), 'pdraw: every fault answer is a part on the drawing');
   ['vacuum', 'pneu-drawings'].forEach((id) => ok(LL.LESSONS.some((l) => l.id === id), 'lesson ' + id));
   ok(LL.LESSONS.find((l) => l.id === 'vacuum').body.includes('[[hw:vacuum]]') && LL.LESSONS.find((l) => l.id === 'pneu-drawings').body.includes('[[hw:pdraw]]'), 'vacuum and drawing lessons mount their widgets');

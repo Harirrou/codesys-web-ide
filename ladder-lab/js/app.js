@@ -15,7 +15,7 @@
   let S = { lessons: {}, ch: {}, chTried: {}, programs: {}, st: {}, lang: {}, plant: {}, quiz: { best: 0, predict: 0, predictBest: 0 }, theme: '', brand: 'll' };
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { /* storage unavailable */ }
   LL.brand = S.brand || 'll';
-  S.st = S.st || {}; S.lang = S.lang || {}; S.ui = S.ui && typeof S.ui === 'object' ? S.ui : {};
+  S.st = S.st || {}; S.lang = S.lang || {}; S.ui = S.ui && typeof S.ui === 'object' ? S.ui : {}; S.fx = S.fx && typeof S.fx === 'object' ? S.fx : {};
   let saveT = 0;
   function saveNow() { clearTimeout(saveT); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
   function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 250); }
@@ -52,6 +52,7 @@
     trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16l5-6 4 3 4-8 5 6"/><path d="M3 21h18"/></svg>',
     circ: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16M4 21h16M8 3v5M8 13v8M8 13L4.5 8.5M16 3v6M16 16v5"/><rect x="12.5" y="9" width="7" height="7" rx="1"/></svg>',
     calc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8v3H8zM8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17h.01M12 17h.01M15.5 17v.01"/></svg>',
+    star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3 6.3 20.3l1.1-6.3L2.8 9.5l6.4-.9z"/></svg>',
     flask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></svg>',
   };
   const BRAND_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="var(--ink)"/><path d="M8 6.5v19M24 6.5v19" stroke="var(--surface)" stroke-width="2.3" stroke-linecap="round"/><path d="M8 12.2h6.2" stroke="var(--power-bright)" stroke-width="2.3" stroke-linecap="round"/><path d="M14.4 8.4v7.6" stroke="var(--power-bright)" stroke-width="2.2"/><path d="M17.6 8.4v7.6" stroke="var(--surface)" stroke-width="2.2"/><path d="M17.8 12.2H24" stroke="var(--wire)" stroke-width="1.9" stroke-linecap="round"/><path d="M8 20h16" stroke="var(--wire)" stroke-opacity=".6" stroke-width="1.9" stroke-linecap="round"/></svg>';
@@ -809,13 +810,14 @@
       ${TOPICS.length ? `<section class="tp-home" id="topics"><div class="sec-head"><div><h2>Topics</h2><p>Tap a rung to close its contact: the group opens.</p></div><span class="sec-n">${TOPICS.length}</span></div><div class="tp-index"></div></section>` : ''}
       <div class="sec-head"><h2>Your progress</h2><span class="sec-n">${d.l}/${LL.LESSONS.length} lessons · ${d.c}/${LL.CHALLENGES.length} tasks</span></div>
       <div class="levels-strip"></div>
-      <div class="sec-head"><h2>Ways to practise</h2><span class="sec-n">8</span></div>
+      <div class="sec-head"><h2>Ways to practise</h2><span class="sec-n">9</span></div>
       <div class="paths">
         <a class="path" href="#learn" style="--tc:#16a34a"><span class="ic">${I.learn}</span><h3>Lessons</h3><p>What, why and where, each with live examples you can press.</p></a>
         <a class="path" href="#lab" style="--tc:#2563eb"><span class="ic">${I.lab}</span><h3>Lab</h3><p>Draw rungs and drive a motor, a tank, a conveyor, an elevator, a mixer, a sorter or a filling line.</p></a>
         <a class="path" href="#circuits" style="--tc:#d97706"><span class="ic">${I.circ}</span><h3>Circuits</h3><p>Wire real motor starters with contactors, relays and push buttons, then power them on.</p></a>
         <a class="path" href="#path" style="--tc:#0d9488"><span class="ic">${I.target}</span><h3>Guided path</h3><p>All tasks in the order to solve them, from your first contact to whole machines.</p></a>
         <a class="path" href="#path-blocks" style="--tc:#4f46e5"><span class="ic">${I.fbd}</span><h3>FC &amp; FB workshop</h3><p>Functions and function blocks from the first block to interview level: short lessons, a block simulator, 18 tasks.</p></a>
+        <a class="path" href="#fixit" style="--tc:#db2777"><span class="ic">${LL.SYM.wrench}</span><h3>Fix it</h3><p>Solve it if you can: ${LL.FIX_CASES.length} machines with a complaint and a program that looks right. Find the bug, win the stars.</p></a>
         <a class="path" href="#path-interview" style="--tc:#be123c"><span class="ic">${I.book}</span><h3>Interview path</h3><p>The classic PLC interview tasks, in the order to prepare them.</p></a>
         <a class="path" href="#quiz" style="--tc:#9333ea"><span class="ic">${I.quiz}</span><h3>Quiz</h3><p>Concept questions and endless drills: predict the output, read a program.</p></a>
         <a class="path" href="#calc" style="--tc:#ea580c"><span class="ic">${I.calc}</span><h3>Calculators</h3><p>The numbers for a project: fill a tank, pump, pipe, cable, 24 V supply, analog scaling and more.</p></a>
@@ -1113,27 +1115,66 @@
     draw();
   }
 
-  const chKind = (c) => ({ st: c.lang === 'st', bug: /^(bug-|fix-|st-bug)/.test(c.id), project: c.level === 6 });
+  const chKind = (c) => ({ st: c.lang === 'st', bug: /^(bug-|fix-|fx-|st-bug)/.test(c.id), project: c.level === 6 });
+  // ───────────────────────── Fix it ─────────────────────────
+  // S.fx[id] = { h: hints seen (a wrong diagnosis counts as one), t: tests run, sol: solution loaded, s: stars when solved }
+  const fxGet = (id) => (own(S.fx, id) && S.fx[id] && typeof S.fx[id] === 'object' ? S.fx[id] : (S.fx[id] = {}));
+  const fxNote = (id, k, v) => { const f = fxGet(id); if (k === 'h') f.h = Math.max(f.h || 0, v); else f[k] = v; save(); return f; };
+  const fxSolve = (id) => { const f = fxGet(id); if (f.s == null) { f.s = f.sol ? 0 : Math.max(1, 3 - (f.h || 0)); save(); } return f.s; };
+  // stars to show: earned ones when solved, else the ones still to win
+  const fxStars = (c) => { const f = own(S.fx, c.id) && S.fx[c.id] ? S.fx[c.id] : {}; const done = !!S.ch[c.id]; const n = done ? (f.s == null ? 1 : f.s) : f.sol ? 0 : Math.max(1, 3 - (f.h || 0)); return `<span class="fx-stars${done ? ' won' : ''}" title="${done ? n + ' of 3 stars' : 'Up to ' + n + ' stars to win'}" aria-label="${done ? n + ' of 3 stars' : 'up to ' + n + ' stars to win'}">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${I.star}</i>`).join('')}</span>`; };
+  const modeSwitch = (cur) => `<div class="mode-sw" role="tablist" aria-label="Kind of task"><a role="tab" href="#challenges" class="${cur === 'build' ? 'on' : ''}" aria-selected="${cur === 'build'}">${I.target}<span><b>Build it</b><small>A job and a machine: write the program</small></span></a><a role="tab" href="#fixit" class="${cur === 'fix' ? 'on' : ''}" aria-selected="${cur === 'fix'}">${LL.SYM.wrench}<span><b>Fix it</b><small>It is built, but something is wrong</small></span></a></div>`;
+  function pageFixit() {
+    const all = LL.FIX_CASES, done = all.filter((x) => S.ch[x.c.id]);
+    const stars = done.reduce((a, x) => { const f = S.fx[x.c.id] || {}; return a + (f.s == null ? 1 : f.s); }, 0);
+    const TAG = [null, 'Warm-up: the classic mistakes.', 'It works, until one thing happens.', 'It looks right. Read it scan by scan.', 'Two problems in one. Think before you touch it.'];
+    const el = h(`<div class="wrap fx-page">${modeSwitch('fix')}
+      <header class="fx-top"><div><h1>Fix it</h1><p class="fx-sub">Solve it if you can.</p>
+        <p class="fx-intro">Every case is a machine with a complaint. The program is finished and it works on a normal day. Find the one situation where it fails, then fix it. Use the Lab tools: Step, force, the I/O list, the trend.</p></div>
+        <div class="fx-score"><div><b>${done.length}<small>/${all.length}</small></b><span>cases solved</span></div><div><b>${stars}<small>/${all.length * 3}</small></b><span>stars</span></div></div></header>
+      <p class="fx-rules">${fxRule(3, 'no hint')}${fxRule(2, 'one hint')}${fxRule(1, 'more hints')}<span>The solution opens after your first test run, and gives no stars.</span></p>
+      <div class="filters" role="group" aria-label="Filter"></div><div class="fx-list"></div></div>`);
+    const F = [['all', 'All cases'], ['prog', 'The program is wrong'], ['field', 'The program is fine: a part is broken'], ['todo', 'Not solved yet']];
+    const cur = F.some((x) => x[0] === S.ui.fxF) ? S.ui.fxF : 'all';
+    const match = (x, k) => k === 'all' || (k === 'todo' ? !S.ch[x.c.id] : x.f.kind === k);
+    F.forEach(([k, l]) => { const b = h(`<button class="${k === cur ? 'on' : ''}">${l} <span>${all.filter((x) => match(x, k)).length}</span></button>`); b.onclick = () => { S.ui.fxF = k; save(); main().innerHTML = ''; pageFixit(); }; $('.filters', el).appendChild(b); });
+    const list = $('.fx-list', el);
+    [1, 2, 3, 4].forEach((r) => {
+      const cs = all.filter((x) => x.f.rank === r && match(x, cur));
+      if (!cs.length) return;
+      const R = LL.FIX_RANKS[r], ok = cs.filter((x) => S.ch[x.c.id]).length;
+      list.appendChild(h(`<section class="fx-rank" style="--tc:${R.color}"><div class="fx-rank-h"><span class="fx-badge">${'<i></i>'.repeat(r)}</span><div><h2>${R.name}</h2><p>${TAG[r]}</p></div><span class="fx-rank-n">${ok}/${cs.length}</span></div>
+        <div class="fx-grid">${cs.map((x) => { const c = x.c, st = S.ch[c.id] ? 'solved' : S.chTried[c.id] || (S.fx[c.id] && S.fx[c.id].t) ? 'open' : 'new';
+          return `<a class="fx-card ${st}" href="#ch-${c.id}"><span class="fx-no">Case ${String(x.no).padStart(2, '0')}</span><span class="fx-kind">${x.f.kind === 'field' ? 'broken part' : c.lang === 'st' ? 'program · ST' : 'program'}</span>
+            <span class="fx-say">${esc(x.f.complaint)}</span><span class="fx-mach">${esc(LL.Plants[c.plant].name)}</span>
+            <span class="fx-foot">${fxStars(c)}<span class="fx-state">${st === 'solved' ? 'Solved' : st === 'open' ? 'In progress' : 'Open'}</span></span></a>`; }).join('')}</div></section>`));
+    });
+    if (!list.children.length) list.innerHTML = '<p class="muted">Nothing here. All solved? Try another filter.</p>';
+    main().appendChild(el);
+  }
+  function fxRule(n, t) { return `<span><span class="fx-stars won">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${I.star}</i>`).join('')}</span> ${t}</span>`; }
+
   function pageChallenges() {
-    const total = LL.CHALLENGES.length, passed = LL.CHALLENGES.filter((c) => S.ch[c.id]).length;
-    const el = h(`<div class="wrap"><span class="plate">Practice</span><h1 style="margin:10px 0 6px">Challenges &amp; exercises</h1><p class="muted" style="margin:0 0 14px;max-width:64ch">Each task gives you a machine and a job. Build the program, try it by hand, then press <b>Run tests</b>: the checker presses buttons, waits and checks the outputs like a commissioning engineer. Stuck? Hints first, solution last. <b>${passed}/${total}</b> passed.</p>
+    const total = LL.CHALLENGES.filter((c) => !LL.isFix(c)).length, passed = LL.CHALLENGES.filter((c) => !LL.isFix(c) && S.ch[c.id]).length;
+    const el = h(`<div class="wrap">${modeSwitch('build')}<h1 style="margin:10px 0 6px">Build it</h1><p class="muted" style="margin:0 0 14px;max-width:64ch">Each task gives you a machine and a job. Build the program, try it by hand, then press <b>Run tests</b>: the checker presses buttons, waits and checks the outputs like a commissioning engineer. Stuck? Hints first, solution last. <b>${passed}/${total}</b> passed.</p>
       <div class="path-banner">${LL.PATHS.map((P) => { const ps = pathState(P); return `<a class="card" href="#path-${P.id}"><span class="eyebrow">Guided path</span><b>${esc(P.title)}</b><div class="meter"><i style="width:${Math.round((ps.done / P.all.length) * 100)}%"></i></div><span class="muted">${ps.done}/${P.all.length} · ${ps.next ? 'next: ' + esc(ps.next.title) : 'complete'}</span></a>`; }).join('')}</div>
       <div class="filters" role="group" aria-label="Filter"></div><div class="pk-head"><h2>Levels</h2><p>Seat a fuse to power one level, or the main fuse for all.</p></div><div class="ch-pick"></div><div class="lv"></div></div>`);
-    const F = [['all', 'All'], ['ld', 'Ladder'], ['st', 'Structured Text'], ['bug', 'Bug hunts'], ['project', 'Projects'], ['todo', 'Not passed yet']];
-    const cur = S.chFilter || 'all';
+    const F = [['all', 'All'], ['ld', 'Ladder'], ['st', 'Structured Text'], ['project', 'Projects'], ['todo', 'Not passed yet']];
+    const cur = F.some((x) => x[0] === S.chFilter) ? S.chFilter : 'all';
+    const BUILD = LL.CHALLENGES.filter((c) => !LL.isFix(c));
     const fl = $('.filters', el);
     F.forEach(([k, l]) => {
-      const n = LL.CHALLENGES.filter((c) => match(c, k)).length;
+      const n = BUILD.filter((c) => match(c, k)).length;
       const b = h(`<button class="${k === cur ? 'on' : ''}">${l} <span>${n}</span></button>`);
       b.onclick = () => { S.chFilter = k; save(); main().innerHTML = ''; pageChallenges(); };
       fl.appendChild(b);
     });
     function match(c, k) { const t = chKind(c); return k === 'all' || (k === 'ld' && !t.st) || (k === 'st' && t.st) || (k === 'bug' && t.bug) || (k === 'project' && t.project) || (k === 'todo' && !S.ch[c.id]); }
-    const chItems = LL.LEVELS.map((L) => { const all = LL.CHALLENGES.filter((c) => c.level === L.n && match(c, cur)); return { v: L.n, n: L.n, name: L.name, short: LEVEL_SHORT[L.n] || L.name, color: L.color, done: all.filter((c) => S.ch[c.id]).length, of: all.length }; }).filter((it) => it.of);
+    const chItems = LL.LEVELS.map((L) => { const all = BUILD.filter((c) => c.level === L.n && match(c, cur)); return { v: L.n, n: L.n, name: L.name, short: LEVEL_SHORT[L.n] || L.name, color: L.color, done: all.filter((c) => S.ch[c.id]).length, of: all.length }; }).filter((it) => it.of);
     const drawCh = (v) => {
     $('.lv', el).innerHTML = '';
     LL.LEVELS.filter((L) => v === 'all' || L.n === v).forEach((L) => {
-      const list = LL.CHALLENGES.filter((c) => c.level === L.n && match(c, cur));
+      const list = BUILD.filter((c) => c.level === L.n && match(c, cur));
       if (!list.length) return;
       const b = h(`<section class="level-block" style="--tc:${L.color}"><div class="level-head"><span class="big">${L.n}</span><div><h2>${esc(L.name)}</h2><p>${list.length} task${list.length > 1 ? 's' : ''}</p></div></div><div class="ch-grid"></div></section>`);
       list.forEach((c) => {
@@ -1441,6 +1482,7 @@
       this.acc = 0;
       this.view = 'program';
       this.hint = 0;
+      if (this.ch && LL.isFix(this.ch)) this.hint = Math.min(this.ch.hints.length, (own(S.fx, this.ch.id) && S.fx[this.ch.id] && S.fx[this.ch.id].h) || 0); // hints you paid for stay open
       this.build();
       this.newMachine();
       tickers.add(this);
@@ -1964,8 +2006,8 @@
         case 'tests': this.runTests(); break;
         case 'how': this.showGuide(); break;
         case 'lang-ld': case 'lang-st': { const l = a.slice(5); if (l !== this.lang) { S.lang.lab = l; saveNow(); current = ''; route(); } break; }
-        case 'hint': this.hint++; this.renderTask(); break;
-        case 'solution': this.askSolution(); break;
+        case 'hint': this.hint++; if (LL.isFix(this.ch)) fxNote(this.ch.id, 'h', this.hint); this.renderTask(); break;
+        case 'solution': if (LL.isFix(this.ch) && !fxGet(this.ch.id).t) { toast('Run the tests once first: see which test fails, then decide.'); break; } this.askSolution(); break;
       }
     }
 
@@ -2188,8 +2230,12 @@
       const io = plant.inputs.map((d) => d.kind === 'sel3' ? `<tr><td>${d.addr} / ${d.addr2}</td><td>${esc(d.name)} <span class="kind">selector: ${d.addr} = MANUAL, ${d.addr2} = AUTO</span></td></tr>` : `<tr><td>${d.addr}</td><td>${esc(tags[d.addr] || d.name)} <span class="kind">${d.kind === 'pbnc' ? 'NC button' : d.kind === 'pb' ? 'NO button' : d.kind === 'sw' ? 'switch' : 'sensor'}</span></td></tr>`)
         .concat(plant.outputs.map((o) => `<tr><td>${o.addr}</td><td>${esc(tags[o.addr] || o.name)} <span class="kind">output</span></td></tr>`)).join('');
       const PP = this.pathOf(), pIdx = PP ? PP.all.indexOf(ch.id) : -1;
-      box.innerHTML = `<div class="row" style="justify-content:space-between"><span class="plate">Challenge · Level ${ch.level}</span>${PP ? `<a class="chip" href="#path-${PP.id}">${esc(PP.short)} · ${pIdx + 1}/${PP.all.length}</a>` : ''}${S.ch[ch.id] ? '<span class="chip ok">✓ passed</span>' : ''}</div>
+      const fxi = LL.isFix(ch) ? LL.FIX_CASES.find((x) => x.c === ch) : null, fxs = fxi ? fxGet(ch.id) : null;
+      const head = fxi ? `<span class="plate fx-plate" style="--tc:${LL.FIX_RANKS[fxi.f.rank].color}">Case ${String(fxi.no).padStart(2, '0')} · ${LL.FIX_RANKS[fxi.f.rank].name}</span><a class="chip" href="#fixit">${I.back} All cases</a>` : `<span class="plate">Challenge · Level ${ch.level}</span>${PP ? `<a class="chip" href="#path-${PP.id}">${esc(PP.short)} · ${pIdx + 1}/${PP.all.length}</a>` : ''}`;
+      box.innerHTML = `<div class="row" style="justify-content:space-between">${head}${S.ch[ch.id] ? '<span class="chip ok">✓ passed</span>' : ''}</div>
         <h2>${esc(ch.title)}</h2>
+        ${fxi ? `<div class="fx-status">${fxStars(ch)}<span>${S.ch[ch.id] ? 'Solved' : fxs.sol ? 'The solution was loaded: no stars for this case' : ch.kind === 'diagnose' ? 'First answer right: 3 stars · a hint or a wrong answer costs one' : 'No hint: 3 stars · one hint: 2 · more: 1'}</span></div>` : ''}
+        ${ch.fix ? `<blockquote class="fx-says"><span>The operator says</span>${esc(fxi.f.complaint)}</blockquote><p class="fx-must">What it must do</p>` : ''}
         <p class="brief">${ch.brief}</p>
         <details class="card" style="background:var(--surface-2)"><summary class="panel-title" style="cursor:pointer">I/O list · ${esc(plant.name)}</summary><table class="iotable">${io}</table></details>
         ${ch.hints.slice(0, this.hint).map((t, k) => `<div class="hint"><b>Hint ${k + 1}.</b> ${esc(t)}</div>`).join('')}
@@ -2197,7 +2243,7 @@
         <div class="row" ${ch.kind === 'diagnose' ? 'style="display:none"' : ''}>
           <button class="btn go" data-a="tests">${I.check} Run tests</button>
           ${this.hint < ch.hints.length ? `<button class="btn" data-a="hint">Hint ${this.hint + 1}/${ch.hints.length}</button>` : ''}
-          <button class="btn ghost" data-a="solution">Solution</button>
+          <button class="btn ghost${fxi && !fxs.t ? ' locked' : ''}" data-a="solution"${fxi && !fxs.t ? ' title="Opens after your first test run"' : ''}>Solution</button>
         </div>
         <div class="results"></div>
         ${ch.kind === 'diagnose' && this.hint < ch.hints.length ? `<div class="row"><button class="btn" data-a="hint">Hint ${this.hint + 1}/${ch.hints.length}</button></div>` : ''}`;
@@ -2206,23 +2252,27 @@
         $$('.diag-opt', box).forEach((x) => x.classList.remove('good', 'bad'));
         b.classList.add(o.ok ? 'good' : 'bad');
         if (o.ok) {
-          res.innerHTML = `<div class="passed-banner"><span>Found it! ${esc(o.why)}</span>${this.nextCh() ? `<a class="btn small" href="#ch-${this.nextCh().id}">${this.pathOf() ? 'Next in the path' : 'Next challenge'}: ${esc(this.nextCh().title)} ${I.arrow}</a>` : ''}</div><div class="hint"><b>How a technician proves it:</b> ${esc(ch.proof)}</div>`;
-          S.ch[ch.id] = 1; save(); this.renderTaskBadge(); toast('Fault found!');
-        } else res.innerHTML = `<div class="res bad"><span class="ri">×</span><div><b>Not this one.</b><div class="rm">${esc(o.why)}</div></div></div>`;
+          res.innerHTML = `<div class="passed-banner"><span>Found it! ${esc(o.why)}</span>${this.nextCh() ? `<a class="btn small" href="#ch-${this.nextCh().id}">Next case: ${esc(this.nextCh().title)} ${I.arrow}</a>` : ''}</div><div class="hint"><b>How a technician proves it:</b> ${esc(ch.proof)}</div>`;
+          fxSolve(ch.id); S.ch[ch.id] = 1; save(); this.renderTaskBadge(); const fs = $('.fx-status', box); if (fs) fs.innerHTML = fxStars(ch) + '<span>Solved</span>'; toast('Fault found!');
+        } else { if (!S.ch[ch.id]) fxNote(ch.id, 'h', (fxGet(ch.id).h || 0) + 1); const fs = $('.fx-status', box); if (fs && !S.ch[ch.id]) fs.innerHTML = fxStars(ch) + '<span>A wrong answer costs a star</span>'; res.innerHTML = `<div class="res bad"><span class="ri">×</span><div><b>Not this one.</b><div class="rm">${esc(o.why)}</div></div></div>`; }
       }));
     }
 
     runTests() {
+      const fix = LL.isFix(this.ch), fxc = fix ? LL.FIX_CASES.find((x) => x.c === this.ch) : null;
+      if (fix) { fxNote(this.ch.id, 't', 1); const sb = $('[data-a="solution"]', this.el); if (sb) { sb.classList.remove('locked'); sb.removeAttribute('title'); } }
       const res = LL.runChallenge(this.lang === 'st' ? (this._lastCompile || this.stProg) : this.prog, this.ch);
       const allOk = res.every((r) => r.ok);
       const box = $('.results', this.el);
       const tags = this.tags();
       // the tests really ran (no "fix this first" message) and the machine in the Lab is the one that was tested
       const canWatch = !!LL.LabTools && !this.ch.faults && !res.some((r) => !r.ok && /^(Not run\.|Fix |This project is|This task )/.test(r.msg));
-      box.innerHTML = (allOk ? `<div class="passed-banner"><span>All ${res.length} tests passed. Machine commissioned!</span>${this.nextCh() ? `<a class="btn small" href="#ch-${this.nextCh().id}">${this.pathOf() ? 'Next in the path' : 'Next challenge'}: ${esc(this.nextCh().title)} ${I.arrow}</a>` : ''}</div>` : '') +
+      if (allOk && fix) fxSolve(this.ch.id);
+      const why = allOk && fxc && fxc.f.why ? `<div class="fx-why"><h4>Why it happened</h4><p>${esc(fxc.f.why)}</p>${fxc.f.real ? `<h4>In real plants</h4><p>${esc(fxc.f.real)}</p>` : ''}</div>` : '';
+      box.innerHTML = (allOk ? `<div class="passed-banner"><span>${fix ? 'Fixed. All ' + res.length + ' tests passed.' : 'All ' + res.length + ' tests passed. Machine commissioned!'}</span>${this.nextCh() ? `<a class="btn small" href="#ch-${this.nextCh().id}">${fix ? 'Next case' : this.pathOf() ? 'Next in the path' : 'Next challenge'}: ${esc(this.nextCh().title)} ${I.arrow}</a>` : ''}</div>` + why : '') +
         res.map((r, k) => `<div class="res ${r.ok ? 'ok' : 'bad'}"><span class="ri">${r.ok ? '✓' : '×'}</span><div><b>${esc(r.name)}</b>${r.ok ? '' : `<div class="rm">${esc(r.msg)}</div><ol class="steps-list">${this.ch.tests[k].steps.map((st) => `<li>${esc(LL.describeStep(st, tags))}</li>`).join('')}</ol>`}${canWatch ? `<div><button type="button" class="btn small lt-watch" data-watch="${k}" title="Run the steps of this test live on the machine">${I.play} Watch this test${r.ok ? '' : ' fail'}</button></div>` : ''}</div></div>`).join('');
       box.onclick = (e) => { const b = e.target.closest('[data-watch]'); if (b) LL.LabTools.replay(this, +b.dataset.watch); };
-      if (allOk) { S.ch[this.ch.id] = 1; save(); this.renderTaskBadge(); toast('Challenge passed!'); }
+      if (allOk) { S.ch[this.ch.id] = 1; save(); this.renderTaskBadge(); const fs = $('.fx-status', this.el); if (fs) fs.innerHTML = fxStars(this.ch) + '<span>Solved</span>'; toast(fix ? 'Case solved!' : 'Challenge passed!'); }
       else toast(res.filter((r) => !r.ok).length + ' test(s) failed. See the details.');
       if (this.view !== 'task' && window.innerWidth <= 1000) this.setView('task');
     }
@@ -2246,12 +2296,12 @@
       this.commit('Editor emptied');
       toast('Editor emptied. Undo (↶) brings your program back.');
     }
-    nextCh() { const P = this.pathOf(); if (P) { const ids = P.all, i = ids.indexOf(this.ch.id); const nx = ids.slice(i + 1).find((id) => !S.ch[id]) || ids[i + 1]; return nx ? LL.CH_BY_ID[nx] : null; } const i = LL.CHALLENGES.indexOf(this.ch); return LL.CHALLENGES[i + 1]; }
+    nextCh() { if (LL.isFix(this.ch)) { const L = LL.FIX_CASES, i = L.findIndex((x) => x.c === this.ch); const nx = L.slice(i + 1).find((x) => !S.ch[x.c.id]) || L.find((x) => !S.ch[x.c.id] && x.c !== this.ch); return nx ? nx.c : null; } const P = this.pathOf(); if (P) { const ids = P.all, i = ids.indexOf(this.ch.id); const nx = ids.slice(i + 1).find((id) => !S.ch[id]) || ids[i + 1]; return nx ? LL.CH_BY_ID[nx] : null; } const i = LL.CHALLENGES.indexOf(this.ch); return LL.CHALLENGES[i + 1]; }
     pathOf() { const pref = own(LL.PATH_BY_ID, S.path) ? LL.PATH_BY_ID[S.path] : LL.PATH_BY_ID.ladder; if (pref && pref.all.includes(this.ch.id)) return pref; return LL.PATHS.find((P) => P.all.includes(this.ch.id)); }
 
     askSolution() {
       modal('Load the solution?', '<p>Your current program will be replaced. You can get it back with <b>Undo</b>. Try one more hint first? Struggling a little is how it sticks.</p>', [
-        { label: 'Load solution', cls: 'primary', run: () => { if (this.lang === 'st') { this.src = this.ch.solution; S.st[this.key] = this.src; saveNow(); $('#st-src', this.el).value = this.src; this._gutter(); this.compile(); toast('Solution loaded. Read it line by line, then run the tests.'); return; } const p = LL.parseProgram(this.ch.solution); p.name = this.ch.title; this.prog = p; this.sel = null; this.m.load(p); this.m.reset(); this.commit('Solution loaded. Study each rung, then run the tests.'); } },
+        { label: 'Load solution', cls: 'primary', run: () => { if (LL.isFix(this.ch) && !S.ch[this.ch.id]) { fxNote(this.ch.id, 'sol', 1); const fs = $('.fx-status', this.el); if (fs) fs.innerHTML = fxStars(this.ch) + '<span>The solution was loaded: no stars for this case</span>'; } if (this.lang === 'st') { this.src = this.ch.solution; S.st[this.key] = this.src; saveNow(); $('#st-src', this.el).value = this.src; this._gutter(); this.compile(); toast('Solution loaded. Read it line by line, then run the tests.'); return; } const p = LL.parseProgram(this.ch.solution); p.name = this.ch.title; this.prog = p; this.sel = null; this.m.load(p); this.m.reset(); this.commit('Solution loaded. Study each rung, then run the tests.'); } },
         { label: 'Keep trying' },
       ]);
     }
@@ -2457,17 +2507,19 @@
     if (hsh === 'learn' || hsh.startsWith('lesson-') || hsh === 'glossary' || hsh === 'cheat') tab = 'learn';
     else if (hsh === 'lab') tab = 'lab';
     else if (hsh === 'circuits' || hsh.startsWith('circuit-')) tab = 'circuits';
+    else if (hsh === 'fixit' || (chId && LL.isFix(LL.CH_BY_ID[chId]))) tab = 'fixit';
     else if (hsh === 'challenges' || chId) tab = 'challenges';
     else if (hsh === 'path' || hsh.startsWith('path-')) tab = 'path';
     else if (hsh === 'quiz' || hsh.startsWith('quiz-') || hsh === 'oral') tab = 'quiz';
     else if (hsh === 'search' || hsh.startsWith('search-')) tab = 'search';
     else if (hsh === 'calc' || hsh.startsWith('calc-')) tab = 'learn';
-    $$('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
+    $$('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab || a.dataset.tab2 === tab));
     if (hsh === 'learn') pageLearn();
     else if (hsh.startsWith('lesson-')) { const [lid, tid] = hsh.slice(7).split('~'); pageLesson(lid, tid); }
     else if (hsh === 'lab') new Lab({});
     else if (tab === 'circuits' && LL.CircuitUI) { if (hsh === 'circuits') LL.CircuitUI.list(m); else LL.CircuitUI.bench(m, hsh.slice(8)); }
     else if (hsh === 'challenges') pageChallenges();
+    else if (hsh === 'fixit') pageFixit();
     else if (hsh === 'path' || hsh.startsWith('path-')) pagePath(hsh.slice(5) || S.path || 'ladder');
     else if (chId) new Lab({ challenge: LL.CH_BY_ID[chId] });
     else if (hsh === 'quiz' || hsh.startsWith('quiz-')) pageQuiz(hsh.slice(5));
@@ -2498,14 +2550,14 @@
     document.body.insertAdjacentHTML('afterbegin', `
       <header class="top"><div class="wrap">
         <a class="brand" href="#home" aria-label="PLC Start home">${BRAND_SVG}<span>PLC <b>Start</b></span></a>
-        <nav class="nav"><a data-tab="learn" href="#learn">Learn</a><a data-tab="lab" href="#lab">Lab</a><a data-tab="circuits" href="#circuits">Circuits</a><a data-tab="path" href="#path">Path</a><a data-tab="challenges" href="#challenges">Challenges</a><a data-tab="quiz" href="#quiz">Quiz</a><a href="#glossary">Glossary</a></nav>
+        <nav class="nav"><a data-tab="learn" href="#learn">Learn</a><a data-tab="lab" href="#lab">Lab</a><a data-tab="circuits" href="#circuits">Circuits</a><a data-tab="path" href="#path">Path</a><a data-tab="challenges" href="#challenges">Challenges</a><a data-tab="fixit" href="#fixit">Fix it</a><a data-tab="quiz" href="#quiz">Quiz</a><a href="#glossary">Glossary</a></nav>
         <span class="spacer"></span><span class="xp"></span>
         <a class="iconbtn srch-btn" data-tab="search" href="#search" aria-label="Search" title="Search (key /)">${I.search}</a>
         <button class="iconbtn" id="theme-btn" aria-label="Switch light or dark theme"></button>
       </div></header>
       <main id="main"></main>
       <nav class="tabs" aria-label="Sections">
-        <a data-tab="home" href="#home">${I.home}Home</a><a data-tab="learn" href="#learn">${I.learn}Learn</a><a data-tab="lab" href="#lab">${I.lab}Lab</a><a data-tab="circuits" href="#circuits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16M4 21h16M8 3v5M8 13v8M8 13L4.5 8.5M16 3v6M16 16v5"/><rect x="12.5" y="9" width="7" height="7" rx="1"/></svg>Circuits</a><a data-tab="challenges" href="#challenges">${I.target}Tasks</a><a data-tab="quiz" href="#quiz">${I.quiz}Quiz</a>
+        <a data-tab="home" href="#home">${I.home}Home</a><a data-tab="learn" href="#learn">${I.learn}Learn</a><a data-tab="lab" href="#lab">${I.lab}Lab</a><a data-tab="circuits" href="#circuits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16M4 21h16M8 3v5M8 13v8M8 13L4.5 8.5M16 3v6M16 16v5"/><rect x="12.5" y="9" width="7" height="7" rx="1"/></svg>Circuits</a><a data-tab="challenges" data-tab2="fixit" href="#challenges">${I.target}Tasks</a><a data-tab="quiz" href="#quiz">${I.quiz}Quiz</a>
       </nav>`);
     const tb = $('#theme-btn');
     const setIcon = () => { tb.innerHTML = isDark() ? I.sun : I.moon; };

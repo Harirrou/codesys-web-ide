@@ -316,8 +316,8 @@
       tasks: [
         'cio-1', 'cio-2', 'cio-plaus', 'diag-reed', 'diag-stop', 'diag-eye', 'diag-tank', 'diag-vacuum', 'diag-door',
         'diag-relay'
-      ],
-      machines: ['cylinders', 'motor', 'conveyor', 'tank', 'pickplace', 'lift', 'safecell'],
+      , 'fx-hold-start', 'fx-one-more', 'fx-door-car', 'fx-pump-chatter', 'fx-next-dead', 'fx-ghost-fault', 'fx-stop-restart', 'fx-truck', 'fx-service', 'fx-monday', 'fx-star-delta', 'fx-taped-button', 'fx-lazy-pump'],
+      machines: ['cylinders', 'motor', 'conveyor', 'tank', 'pickplace', 'lift', 'safecell', 'garage', 'panel', 'stardelta'],
       quiz: [
 
         { mode: 'iv', sel: 'Diagnostics', label: 'Interview: Diagnostics' },        { mode: 'iv', sel: 'Troubleshooting', label: 'Interview: Troubleshooting' },

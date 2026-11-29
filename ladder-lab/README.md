@@ -111,6 +111,9 @@ The look comes from the control cabinet and its drawings, and it lives in the to
 - Choosers are cabinet parts (`js/panels.js`): topic groups are ladder rungs on Home, lesson levels are
   circuit breakers on Learn, task levels are fuses on Tasks, quiz modes are a rotary selector switch.
   Every row that opens something ends with a ">".
+- **Fix it** (`#fixit`): every task that starts from something broken is a case (`LL.FIX_CASES` in `js/challenges.js`):
+  a complaint, a rank (Easy, Tricky, Nasty, Expert), stars (3 without hints), and "why it happened" after the fix.
+  A new case sets `fix: { rank, complaint, why, real }`; its starter must pass the first test and fail a later one.
 - No emoji. Signs are inline SVG (`LL.SYM` in `js/engine.js`, `I` in `js/app.js`).
 
 ## Android app and Google Play
