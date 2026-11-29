@@ -1323,3 +1323,11 @@ ul.guide { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 6
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fx-sub, :root:not([data-theme="light"]) .fx-says span { color: #f472b6; } }
 
 .chal .chip { white-space: nowrap; }
+
+/* phones: Task, Program and Machine are real tabs. The Task tab shows the task (for a Fix it case: the complaint)
+   first, not the editor with the task far below it. */
+@media (max-width: 1000px) {
+  .lab[data-view="task"] .only-program, .lab[data-view="task"] .only-machine, .lab[data-view="task"] .blk-tabs { display: none; }
+  .lab[data-view="program"] .only-task, .lab[data-view="machine"] .only-task { display: none; }
+}
+@media (max-width: 1000px) { .lab[data-view="task"] .dock-sticky { display: none !important; } }
