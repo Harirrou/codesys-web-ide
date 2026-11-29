@@ -55,6 +55,13 @@
   const ORDER = ['I', 'AIW', 'HC', 'Q', 'AQW', 'M', 'MW', 'MD', 'MR', 'T', 'C'];
   const rank = (k) => { const m = /^[A-Z]+/.exec(k)[0], i = ORDER.indexOf(m); return (i < 0 ? 99 : i) * 100000 + (parseFloat(k.replace(/^[A-Z]+/, '')) || 0) * 10; };
 
+  function assignHtml(keys) {
+    const rows = LL.s7Assign(keys);
+    if (!rows.length) return '';
+    const bad = rows.filter((r) => r.clash).length;
+    return `<h3 style="margin:0 0 4px;font-size:var(--t-16)">Assignment list (real S7 memory)</h3><p class="muted" style="font-size:var(--t-13);margin:0 0 8px">Every byte of the M area that this program uses. A word is 2 bytes, a double word is 4. ${bad ? '<b style="color:var(--danger)">' + bad + ' ' + (bad === 1 ? 'byte is' : 'bytes are') + ' used twice.</b>' : 'No byte is used twice.'}</p>
+      <div class="lt-wrap" style="margin-bottom:16px"><table class="lt-x"><tr><th>Byte</th><th>Used by</th><th></th></tr>${rows.map((r) => `<tr><td>MB${r.n}</td><td>${r.use.map((x) => esc(x.k)).join(', ')}</td><td>${r.clash ? '<span class="lt-warn bad">overlap: these share this byte</span>' : ''}</td></tr>`).join('')}</table></div>`;
+  }
   function xref(lab, modal) {
     css();
     const use = collect(lab.prog), tags = lab.tags(), keys = Object.keys(use).sort((a, b) => rank(a) - rank(b));
@@ -71,7 +78,7 @@
     const body = keys.length ? `<div class="lt-sum"><span class="chip">${keys.length} addresses</span><span class="chip">${lab.prog.rungs.length} rungs</span>${warn ? `<span class="chip" style="background:#f5a52433">${warn} to check</span>` : '<span class="chip ok">nothing to check</span>'}</div>
       <div class="lt-wrap"><table class="lt-x"><tr><th>Address</th><th>Name</th><th>Written in rung</th><th>Read in rung</th><th></th></tr>${keys.map((k) => `<tr><td>${esc(k)}</td><td>${esc(tags[k] || '')}</td><td>${refs(use[k].w)}</td><td>${refs(use[k].r)}</td><td>${notes(k, use[k])}</td></tr>`).join('')}</table></div>
       <p class="muted" style="font-size:var(--t-13);margin:10px 0 0">Tap a rung number to jump to it. Real software has the same list: "Cross-references" in TIA Portal, "Cross Reference" in Studio 5000 and CODESYS.</p>` : '<p>The program is empty. Add a rung first.</p>';
-    const m = modal('Cross-reference: where is each address used?', body, [{ label: 'Close' }]);
+    const m = modal('Cross-reference: where is each address used?', (lab.m && lab.m.s7 ? assignHtml(keys) : '') + body, [{ label: 'Close' }]);
     m.addEventListener('click', (e) => {
       const b = e.target.closest('[data-go]'); if (!b) return;
       const x = m.querySelector('[data-x]'); if (x) x.click();

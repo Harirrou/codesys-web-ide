@@ -121,6 +121,11 @@ The look comes from the control cabinet and its drawings, and it lives in the to
 - **Commissioning day** (`#day`, `LL.DAYS` in `js/challenges.js`): tasks with `day: { id, no, time, kind }` are the jobs
   of one day on one machine. They are not in the Fix it list. The solution of a job is the starter of the next job, and
   the learner's own program is carried from a solved job to the next one (`dayCarry` in `js/app.js`).
+- **Memory**: by default M bits and MW / MD words are kept apart. `Machine.setS7(true)` switches to real S7 memory:
+  the M area is one row of bytes, MW10 = byte 10 (high) + byte 11, MD10 = bytes 10 to 13, M10.0 is a bit of byte 10, so
+  addresses overlap. A task with `s7: true` runs and is tested in that mode; the free Lab has a switch in the I/O list;
+  Cross-ref then starts with the assignment list (`LL.s7Assign`). Lesson `memory-map` with the widget `[[hw:memwall]]`
+  (`js/hw-memwall.js`, model `LL.MemWall`): a wall of lamps, two tags, overlap in red, ten missions, three brands.
 - **Power cut**: `Machine.powerDown()` / `powerUp()` in `js/engine.js`. Outputs go off, normal memory is lost,
   retentive memory stays (`LL.isRetentive`: M50.0 and up, MW50 / MD50 and up; also counters, RTO times, data blocks;
   in ST: `VAR RETAIN`). The first scan after power-up has SM0.1 on. In the Lab: the Power cut button. In a test: the

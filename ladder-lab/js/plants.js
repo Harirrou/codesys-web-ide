@@ -4431,6 +4431,7 @@
     opts = opts || {};
     const plant = P[plantId];
     const m = LL.makeMachine(prog);
+    if (opts.s7 && m.setS7) m.setS7(true);                                     // the task runs on real S7 memory: bits and words overlap
     const st = plant.init();
     (opts.faults || []).forEach((f) => { if (f.kind === 'plant') st[f.flag] = f.value; });   // a fault inside the machine (e.g. a welded contactor)
     const env = { m, plant, ctrl: {}, st, I: {} };
@@ -4514,7 +4515,7 @@
     }
     const tags = Object.assign({}, LL.plantTags(ch.plant), ch.tags || {});
     return ch.tests.map((t) => {
-      try { runTest(prog, ch.plant, t.steps, { never: ch.never, tags, faults: ropts.faults, charts: ch.charts, sol: ch.solution }); return { name: t.name, ok: true }; }
+      try { runTest(prog, ch.plant, t.steps, { never: ch.never, tags, faults: ropts.faults, charts: ch.charts, sol: ch.solution, s7: ch.s7 }); return { name: t.name, ok: true }; }
       catch (e) { return { name: t.name, ok: false, msg: e.message }; }
     });
   };

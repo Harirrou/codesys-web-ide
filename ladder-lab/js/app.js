@@ -1663,6 +1663,8 @@
     }
 
     get plant() { return LL.Plants[this.plantId]; }
+    s7on() { return this.ch ? !!this.ch.s7 : !!S.ui.s7; }
+    memRow() { const on = this.s7on(); return this.lang === 'st' ? '' : `<tr class="mem-row"><td colspan="4"><span class="mem-l">M memory</span>${this.ch ? `<b class="mem-fix${on ? ' s7' : ''}">${on ? 'Real S7: bits and words share the same bytes' : 'Simple: bits and words are kept apart'}</b>` : `<span class="langsw" role="group" aria-label="Memory model"><button class="${on ? '' : 'on'}" data-a="mem" data-m="0" title="Bits and words are kept apart: MW10 and MW11 are two different words">Simple</button><button class="${on ? 'on' : ''}" data-a="mem" data-m="1" title="Like a real Siemens PLC: MW10 is byte 10 and byte 11, M10.0 is a bit of MW10">Real S7</button></span>`}</td></tr>`; }
     tags() { return Object.assign({}, LL.plantTags(this.plantId), (this.ch && this.ch.tags) || {}, this.prog.tags || {}); }
 
     stTemplate() {
@@ -1671,6 +1673,7 @@
     newMachine() {
       if (this.lang === 'st') this.stProg = LL.compileST(this.src, this.ch ? this.ch.title : 'ST program');
       this.m = this.lang === 'st' ? LL.makeMachine(this.stProg) : new LL.Machine(this.prog);
+      if (this.lang !== 'st' && this.s7on()) this.m.setS7(true);   // real S7 memory: bits and words share the same bytes
       this.pst = this.initPlant();
       this.ctrl = this.ctrl || {};
       this.I = LL.plantDevices(this.plant, this.ctrl);
@@ -1865,7 +1868,7 @@
       // IO table
       const rows = this.plant.inputs.flatMap((d) => d.kind === 'sel3' ? [d.addr, d.addr2].map((a, k) => `<tr><td>${a}</td><td>${esc(d.name)} ${k ? 'AUTO' : 'MANUAL'}<span class="kind">selector position</span></td><td data-io="${a}">0</td></tr>`) : [`<tr><td>${d.addr}</td><td>${esc(tags[d.addr] || d.name)}<span class="kind">${d.kind === 'pbnc' ? 'button, wired NC' : d.kind === 'pb' ? 'button, NO' : d.kind === 'sw' ? 'switch' : d.kind === 'hmi' ? 'HMI touch button (writes the M bit)' : d.kind === 'hmiw' ? 'HMI number field (tap it on the screen)' : 'sensor'}</span>${d.note ? `<div class="kind" style="margin:0">${esc(d.note)}</div>` : ''}</td><td data-io="${d.addr}">0</td></tr>`])
         .concat(this.plant.outputs.map((o) => `<tr><td>${o.addr}</td><td>${esc(tags[o.addr] || o.name)}<span class="kind">output</span></td><td data-io="${o.addr}">0</td></tr>`));
-      $('.live-io', this.el).innerHTML = `<tr class="force-head"><td colspan="4"><span class="muted" style="font-size:var(--t-13)">Tap <b>F</b> to force a bit: ON → OFF → normal. Forcing overrides the program or the field, like a real programming tool. On a real machine: only with the danger area clear.</span></td></tr>` + rows.join('') + '<tbody class="valrows"></tbody>';
+      $('.live-io', this.el).innerHTML = `<tr class="force-head"><td colspan="4"><span class="muted" style="font-size:var(--t-13)">Tap <b>F</b> to force a bit: ON → OFF → normal. Forcing overrides the program or the field, like a real programming tool. On a real machine: only with the danger area clear.</span></td></tr>` + rows.join('') + this.memRow() + '<tbody class="valrows"></tbody>';
       this.ioCells = $$('[data-io]', this.el);
       this.ioCells.forEach((c) => {
         const a = c.dataset.io;
@@ -2104,6 +2107,11 @@
           else { this.m.powerDown(); this.ladder.setActiveRung(-1); if (!this.running) { this.running = true; this.updateRunBtn(); } toast('Power cut. The outputs are off and normal memory is lost. Tap again to switch the power on.'); }
           this.updatePower();
           break;
+        case 'mem': {
+          const on = btn.dataset.m === '1';
+          if (on !== !!S.ui.s7) { S.ui.s7 = on; save(); this.m.setS7(on); this.pst = this.initPlant(); $$('[data-a="mem"]', this.el).forEach((b) => b.classList.toggle('on', (b.dataset.m === '1') === on)); toast(on ? 'Real S7 memory: MW10 is byte 10 and byte 11, and M10.0 is a bit of it. The PLC was reset.' : 'Simple memory: bits and words are kept apart. The PLC was reset.'); }
+          break;
+        }
         case 'speed': this.speed = this.speed === 1 ? 0.25 : this.speed === 0.25 ? 0.1 : 1; btn.textContent = this.speed === 1 ? '1×' : this.speed === 0.25 ? '¼×' : '0.1×'; toast('Simulation speed ' + btn.textContent); break;
         case 'zoom': this.ladder.opts.zoom = this.ladder.opts.zoom === 'fit' ? 1 : 'fit'; this.ladder.fit(); toast(this.ladder.opts.zoom === 'fit' ? 'Zoom: fit width' : 'Zoom: 100 %'); break;
         case 'undo': if (this.hi > 0) { this.hi--; this.restore(this.hist[this.hi]); } break;

@@ -139,6 +139,7 @@
 <p>Each bit of a byte or word has a <b>weight</b>: 1, 2, 4, 8, 16, 32, 64, 128 … The value is the sum of the weights of the bits that are 1. <code>0000 0101</code> = 4 + 1 = <b>5</b>. Programmers often write it in <b>hex</b> (groups of 4 bits): <code>16#05</code>. Switch the bits below and watch the byte and word values change.</p>
 [[mem:explorer]]
 <h3>The trap on real PLCs: addresses overlap</h3>
+<div class="callout where"><b>Try it:</b> the lesson <a href="#lesson-memory-map">The memory wall</a> lets you put addresses on a wall of lamps and see the overlap.</div>
 <p>On a Siemens PLC the areas sit on top of each other: <b>MW10 is MB10 and MB11</b>, which are <b>M10.0 … M11.7</b>. Writing M10.0 changes MW10! And <b>MW10 and MW11 share MB11</b>, so two words next to each other destroy each other. That is why real programs use <b>even</b> word numbers: MW10, MW12, MW14 (and MD10, MD14 for double words). In Siemens the <b>first</b> byte is the <b>high</b> byte of the word (shown above).</p>
 <div class="callout tip"><b>In PLC Start</b> the bits (M10.0) and the words (MW10) are kept apart, so a beginner cannot break a counter by writing a bit, and the projects sometimes use MW20, MW21, MW22 next to each other. On a real S7 PLC you would number them MW20, MW22, MW24. CODESYS numbers %MW by words (%MW1 = bytes 2 and 3) and Rockwell uses named tags, so there the overlap looks different, but the idea is the same.</div>
 <div class="callout where"><b>Where you meet this:</b> every I/O list (byte.bit addresses), every analog value (a word), every HMI tag (BOOL, INT, REAL), and every time you read a PLC manual's "memory map".</div>`,
@@ -291,6 +292,43 @@
       takeaways: ['SET writes only 1, RESET writes only 0.', 'Same scan, both true → the lower rung wins.'],
       mistakes: ['Using a normal coil and a SET coil on the same bit.', 'Forgetting that set bits may survive a power cycle.'],
       challenges: ['set-reset'],
+    },
+    {
+      id: 'memory-map', level: 2, title: 'The memory wall: where every address lives', min: 9,
+      summary: 'M1.4, MB2, MW4, MD4: what each address means, which bytes it uses, why two addresses can be the same memory, and how to never hit that bug. With a wall of lamps to try it.',
+      body: `
+<p>The memory of a PLC is one long row of <b>bytes</b>. Every byte has a number: 0, 1, 2, 3 … Every byte has 8 <b>bits</b>, numbered 7 down to 0. That is all there is. An address is only a way to say <b>where you start</b> and <b>how much you take</b>.</p>
+<div class="tbl"><table>
+<tr><th>Address</th><th>You take</th><th>Read it as</th></tr>
+<tr><td><code>M1.4</code></td><td>1 bit</td><td>byte 1, bit 4</td></tr>
+<tr><td><code>MB2</code></td><td>1 byte = 8 bits</td><td>byte 2: M2.0 to M2.7</td></tr>
+<tr><td><code>MW4</code></td><td>1 word = 2 bytes</td><td>byte 4 <b>and byte 5</b></td></tr>
+<tr><td><code>MD4</code></td><td>1 double word = 4 bytes</td><td>bytes 4, 5, 6 <b>and 7</b></td></tr>
+</table></div>
+<p>The letter says the size: nothing = bit, <b>B</b> = byte, <b>W</b> = word, <b>D</b> = double word. The number says the byte where it starts. The same rule holds for inputs (I, IB, IW) and outputs (Q, QB, QW).</p>
+<h3>1. The wall</h3>
+<p>Each row is one byte. Tap lamps, type addresses, write numbers. Then do the missions: they are the questions of a real project.</p>
+[[hw:memwall]]
+<h3>2. Three rules from the wall</h3>
+<ol>
+<li><b>A word takes two bytes, a double word takes four.</b> So words go in steps of 2 (MW0, MW2, MW4) and double words in steps of 4 (MD0, MD4, MD8).</li>
+<li><b>MW4 and MW5 are not neighbours: they overlap.</b> Both use byte 5. A write to one changes the other.</li>
+<li><b>A bit can live inside a word.</b> M4.0 is a bit of MW4. A flag there changes the number, and a new number changes the flag.</li>
+</ol>
+<div class="callout warn"><b>High byte first.</b> On a Siemens PLC the first byte of a word holds the big part. MW4 = 1 switches on M5.0, not M4.0. You need this when you read a status word bit by bit.</div>
+<h3>3. Why this bug is so hard to see</h3>
+<p>Each rung is right. Each rung works when you test it alone. The program has no error and no warning. Only the two together break, and the values look random: 256, 257, a counter that counts double, a motor that stops when an alarm is reset. When numbers change and no rung writes them, think of <b>overlap</b> first.</p>
+<h3>4. How professionals avoid it</h3>
+<ul>
+<li><b>Do not use addresses at all.</b> Give every value a name and a type, in a data block (Siemens), as a tag (Rockwell) or as a variable (CODESYS). The software finds the place. This is the normal way today.</li>
+<li>If you must use M addresses: keep <b>one list</b>, in blocks. For example bits in MB0 to MB19, words from MW20 in steps of 2, double words from MD100 in steps of 4.</li>
+<li>Use the tool: the <b>assignment list</b> in TIA Portal shows every byte and who uses it. In the Lab of PLC Start: <b>Cross-ref</b>.</li>
+</ul>
+<div class="callout where"><b>In PLC Start</b> bits and words are normally kept apart, so a beginner cannot break a counter with a flag. To get the real thing, open the I/O list in the Lab and switch the memory to <b>Real S7</b>. Three <b>Fix it</b> cases run on real S7 memory.</div>
+<details class="callout tip"><summary>Exercise: is this list free of overlap? M10.0, MW10, MW12, MD14, MW16</summary><p>No, twice. <b>M10.0</b> is in byte 10, and MW10 uses bytes 10 and 11. And <b>MD14</b> uses bytes 14, 15, 16, 17, so <b>MW16</b> (bytes 16, 17) is inside it. A clean list: M0.0, MW10, MW12, MD14, MW18.</p></details>`,
+      takeaways: ['An address = where it starts + how much it takes.', 'Word = 2 bytes, double word = 4 bytes: step 2 and step 4.', 'MW4 and MW5 share byte 5. M4.0 is inside MW4.', 'Siemens: the high byte comes first.', 'Best: no addresses, but named values in data blocks or tags.'],
+      mistakes: ['Using MW10 and MW11 as two counters.', 'Putting the next word right after a double word: MD20, then MW22.', 'A flag bit in a byte that a word uses.', 'Clearing 8 flags with MOV 0 to a word: 16 bits are cleared.'],
+      challenges: ['fx-mem-bit', 'fx-mem-dword', 'fx-mem-clear'],
     },
     {
       id: 'memory-bits', level: 2, title: 'Internal memory bits (M)', min: 6,
@@ -4223,6 +4261,9 @@ IF TankFull THEN Inlet.Close(); END_IF</pre>
     ['Timing chart', 'A drawing of signals over time: one row for each signal, up is 1, down is 0, time runs to the right. Used to describe what a machine must do.'],
     ['FAT (factory acceptance test)', 'The customer tests the machine at the builder, before it is delivered.'],
     ['SAT (site acceptance test)', 'The customer tests the machine in its final place, after installation. Then the hand-over is signed.'],
+    ['Overlap (memory)', 'Two addresses that use the same bytes, like MW10 and MW11, or M10.0 and MW10 on a Siemens PLC. A write to one changes the other.'],
+    ['Assignment list', 'A table in the programming software that shows every byte of memory and which address uses it. It shows overlaps.'],
+    ['High byte / low byte', 'The two bytes of a word. The high byte holds the big part of the number. Siemens stores the high byte first: MW4 = MB4 (high) + MB5 (low).'],
     ['Warm restart', 'The normal start of a PLC after a power cut or STOP to RUN: retentive memory is kept, the rest starts from its start value.'],
     ['Cold restart', 'A start where all memory goes back to its start values, retentive memory too.'],
     ['Power-cut test', 'A commissioning test: switch the main switch off in the middle of a cycle and on again. Nothing may start by itself, and the totals must still be right.'],
@@ -4519,6 +4560,11 @@ IF TankFull THEN Inlet.Close(); END_IF</pre>
 
   // ───────────────────────── concept quiz ─────────────────────────
   LL.QUIZ = [
+    { l: 2, q: "On a Siemens PLC: which bytes does MW4 use?", a: ["Only byte 4", "Bytes 4 and 5", "Bytes 3 and 4", "Bytes 8 and 9"], c: 1, why: "The number is the byte where the word starts. A word is 2 bytes: 4 and 5." },
+    { l: 2, q: "Siemens: a program uses MW10 and MW11 as two counters. What happens?", a: ["Nothing: they are two different words", "They share byte 11: counting in one changes the other", "The PLC stops with an address error", "MW11 is rounded to MW12 by the software"], c: 1, why: "MW10 = bytes 10 and 11. MW11 = bytes 11 and 12. Words must be 2 apart." },
+    { l: 2, q: "Siemens: MD20 is a counter. Which is the next free word?", a: ["MW21", "MW22", "MW24", "MW28"], c: 2, why: "A double word takes 4 bytes: 20, 21, 22, 23. The next free byte is 24." },
+    { l: 2, q: "Siemens: you write 1 into MW4. Which bit goes on?", a: ["M4.0", "M4.7", "M5.0", "M5.7"], c: 2, why: "The high byte comes first, so the low byte of MW4 is byte 5. The value 1 is bit 0 of the low byte: M5.0." },
+    { l: 2, q: "A counter in MW10 jumps by 256 when a motor starts. No rung writes MW10 at that moment. What do you suspect?", a: ["A broken input card", "A flag bit in byte 10, such as M10.0: it is bit 8 of the word", "A too slow scan", "A wrong timer"], c: 1, why: "256 is bit 8. In MW10 that is M10.0. A value that changes without a write means overlap." },
     { l: 3, q: "In a timing chart the output is a copy of the input, but its start is 2 s late. The end is at the same moment. Which instruction?", a: ["TOF with 2 s", "TON with 2 s", "TP with 2 s", "A counter"], c: 1, why: "Late start, end at once: an on-delay. A TOF is the other way round: start at once, late end." },
     { l: 3, q: "In a timing chart the output is on for exactly 3 s after each rising edge of the input, for a short and for a long input. Which instruction?", a: ["TON", "TOF", "TP", "SET"], c: 2, why: "A fixed length that does not depend on the input is a pulse timer." },
     { l: 3, q: "How do you read a timing chart?", a: ["One row after the other, from top to bottom", "In columns: at each edge of an output, go up and find the signal that changed at that moment", "From right to left", "Only the first second matters"], c: 1, why: "All rows share the time axis. Cause and effect stand above each other. If no input changes at an output edge, a timer or a counter is behind it." },
@@ -4836,6 +4882,9 @@ IF TankFull THEN Inlet.Close(); END_IF</pre>
     { l: 5, q: "What does a monitored reset (monitored start) need?", a: ["A new press of the reset button", "The reset button held down all the time", "A reset signal from the E-stop itself", "No button: the relay starts by itself"], c: 0, why: "The relay looks for a change of the button signal. A button that is stuck or bridged does not start the machine." },
   ];
   LL.QUIZ_IV = [
+    { t: "Basics", q: "Explain the address MW4 on a Siemens PLC.", a: ["Memory word number 4, the fourth word in the PLC, with its own 16 bits", "A memory word that starts at byte 4: it uses bytes 4 and 5", "A memory bit, word-sized", "Module 4, wire W"], c: 1, why: "M = memory area, W = word (16 bits), 4 = the byte where it starts. Then say what follows from it: MW5 would overlap, the next free word is MW6." },
+    { t: "Troubleshooting", q: "Two values in a Siemens program change each other, but every rung is right when you test it alone. What do you check?", a: ["The scan time of the PLC and the order of the rungs in the block", "The addresses: do they use the same bytes (MW10 and MW11, MD20 and MW22, a bit inside a word)", "The network", "The power supply"], c: 1, why: "Overlap gives no error and no warning. The assignment list in the software shows every byte and who uses it." },
+    { t: "Programming", q: "How do you avoid overlapping memory addresses in a new project?", a: ["Leave ten free bytes between all the addresses, and write the list on paper", "Do not use addresses: named variables in data blocks or tags, placed by the software", "Use only bits", "Use only double words"], c: 1, why: "Symbolic programming is the standard today. If M addresses are required: one list, words in steps of 2, double words in steps of 4." },
     {t: "Timers & counters", q: "A TON is set to 2 s. Its input is on for 1.5 s, off, then on for 4 s. What does the output do?", a: ["On twice: each time it comes on 2 s after the input and goes off with it", "It never comes on, because the first signal was too short", "Only the second time: on after 2 s, off with the input", "On for exactly 2 s after each rising edge"], c: 2, why: "A TON needs its input for the whole time. A shorter signal sets the time back to 0. When the input drops, the output drops at once."},
     {t: "Timers & counters", q: "A fan must keep running for 30 s after the heater is switched off. Which timer do you use?", a: ["TON", "TOF", "TP", "A counter"], c: 1, why: "Off-delay: the output comes on with the input and stays for the time after the input goes off."},
     {t: "Timers & counters", q: "A TP (pulse timer) is set to 1 s. The input stays on for 5 s. How long is the output on?", a: ["5 s", "1 s", "6 s", "Until a reset"], c: 1, why: "A pulse timer gives a fixed length. A longer input does not make it longer, and a new edge during the pulse is ignored."},

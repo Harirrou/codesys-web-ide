@@ -10,7 +10,7 @@
   // Small signs used inside text and on buttons by every module: drawn once here, never as emoji
   // (an emoji looks different on every phone and breaks the look of a technical drawing).
   // the name and the version of the app: one place (the Android build reads the version from this line)
-  LL.APP = { name: 'PLC Start', version: '1.12.0' };
+  LL.APP = { name: 'PLC Start', version: '1.13.0' };
   LL.SYM = {
     warn: '<svg class="sym" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 21.5 20h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>',
     bolt: '<svg class="sym" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 2.5 5 13.5h6l-1.5 8L18.5 10h-6z"/></svg>',
@@ -69,6 +69,17 @@
     locBase: /^#[A-Za-z_]\w*$/,
   };
   const norm = (s) => { const t = String(s == null ? '' : s).trim().replace(/\s+/g, ''); if (t[0] === '#') { const i = t.indexOf('.'); return i < 0 ? t : t.slice(0, i) + t.slice(i).toUpperCase(); } return t.toUpperCase(); };
+  // Real S7 memory: the assignment list. Every byte of the M area that the program uses, and who uses it.
+  // Two bits in one byte are fine. A word or a double word that shares a byte with anything else is an overlap.
+  LL.s7Assign = function (keys) {
+    const by = {};
+    keys.forEach((k) => {
+      let m;
+      if ((m = /^M(\d+)\.([0-7])$/.exec(k))) (by[+m[1]] = by[+m[1]] || []).push({ k, bit: true });
+      else if ((m = /^M([WD])(\d+)(?:\.\d+)?$/.exec(k))) for (let i = 0; i < (m[1] === 'W' ? 2 : 4); i++) { const L = (by[+m[2] + i] = by[+m[2] + i] || []); if (!L.some((x) => x.k === 'M' + m[1] + m[2])) L.push({ k: 'M' + m[1] + m[2] }); }
+    });
+    return Object.keys(by).map(Number).sort((a, b) => a - b).map((n) => ({ n, use: by[n], clash: by[n].length > 1 && by[n].some((x) => !x.bit) }));
+  };
   // memory that survives a power cut: M50.0 and up, MW50 and up, MD50 and up (counters, RTO times and data blocks too)
   LL.isRetentive = (k) => { const m = /^M([WD]?)(\d+)(\.[0-7])?$/.exec(k); return !!m && +m[2] >= 50; };
   const isBitAddr = (a) => dbType(a) === 'BOOL' || RE.bit.test(a) || RE.sm.test(a) || RE.tBit.test(a) || RE.cBit.test(a) || RE.loc.test(a) || RE.axBit.test(a) || RE.mc.test(a) || RE.mwBit.test(a);
@@ -421,7 +432,33 @@
       this.phase = 0;
       this.error = null;            // a reset takes the PLC out of STOP
       this.off = false; this.cold = false;
+      if (this.s7) this.s7Wrap();
       this.load(this.prog);
+    }
+
+    /* Real S7 memory: the M area is one row of bytes. M10.3 is bit 3 of byte 10. MW10 is byte 10 (high) and byte 11 (low).
+     * MD10 is bytes 10 to 13. So addresses overlap: MW10 and MW11 share byte 11, and M10.0 is a bit inside MW10.
+     * Without this mode the bits and the words are kept apart (easier for a beginner). The rest of the engine does not
+     * change: this.bits and this.words answer for the M addresses from the byte row. */
+    setS7(on) { this.s7 = !!on; this.reset(); }
+    s7Wrap() {
+      const mem = (this.mb = new Uint8Array(1032));
+      const B = /^M(\d{1,3})\.([0-7])$/, W = /^M([WD])(\d{1,3})$/;
+      const isB = (k) => (typeof k === 'string' ? B.exec(k) : null), isW = (k) => (typeof k === 'string' ? W.exec(k) : null);
+      this.bits = new Proxy(this.bits, {
+        get: (t, k) => { const m = isB(k); return m ? (mem[+m[1]] >> +m[2]) & 1 : t[k]; },
+        set: (t, k, v) => { const m = isB(k); if (m) { if (v) mem[+m[1]] |= 1 << +m[2]; else mem[+m[1]] &= ~(1 << +m[2]); } else t[k] = v; return true; },
+        has: (t, k) => !!isB(k) || k in t,
+        deleteProperty: (t, k) => { const m = isB(k); if (m) mem[+m[1]] &= ~(1 << +m[2]); else delete t[k]; return true; },
+      });
+      const rd = (m) => { const n = +m[2]; return m[1] === 'W' ? (((mem[n] << 8) | mem[n + 1]) << 16) >> 16 : ((mem[n] << 24) | (mem[n + 1] << 16) | (mem[n + 2] << 8) | mem[n + 3]) | 0; };
+      const wr = (m, v) => { const n = +m[2]; v = Math.trunc(+v) || 0; if (m[1] === 'W') { mem[n] = (v >> 8) & 255; mem[n + 1] = v & 255; } else { mem[n] = (v >>> 24) & 255; mem[n + 1] = (v >>> 16) & 255; mem[n + 2] = (v >>> 8) & 255; mem[n + 3] = v & 255; } };
+      this.words = new Proxy(this.words, {
+        get: (t, k) => { const m = isW(k); return m ? rd(m) : t[k]; },
+        set: (t, k, v) => { const m = isW(k); if (m) wr(m, v); else t[k] = v; return true; },
+        has: (t, k) => !!isW(k) || k in t,
+        deleteProperty: (t, k) => { const m = isW(k); if (m) wr(m, 0); else delete t[k]; return true; },
+      });
     }
 
     /* Power cut. The supply is gone: the outputs drop and the PLC stops scanning. Normal memory is lost.
@@ -431,6 +468,7 @@
       const keep = (k) => LL.isRetentive(k);
       for (const k in this.bits) if (!keep(k)) delete this.bits[k];
       for (const k in this.words) if (!keep(k)) delete this.words[k];
+      if (this.s7 && this.mb) this.mb.fill(0, 0, 50);                             // S7 memory: bytes 0 to 49 are lost, byte 50 and up stay
       for (const n in this.timers) { const t = this.timers[n]; if (t.type !== 'RTO') { t.et = 0; t.q = 0; } t.tt = 0; t.en = 0; t.prevIn = 0; }
       for (const k in this.edges) if (!/#c$/.test(k)) delete this.edges[k];      // counters remember their input
       for (const n in this.axes) { const x = this.axes[n]; x.en = 0; this.axisStep(+n, 0); x.on = 0; x.v = 0; x.homed = 0; }

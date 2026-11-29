@@ -1434,3 +1434,9 @@ a.dy-card:hover { border-color: #b45309; box-shadow: 0 4px 14px rgba(0, 0, 0, .1
 :root[data-theme="dark"] .tm-svg.in .tm-line { stroke: #60a5fa; } :root[data-theme="dark"] .tm-svg.want .tm-line { stroke: #4ade80; } :root[data-theme="dark"] .tm-c.on { box-shadow: inset 0 4px 0 #22d3ee; background: rgba(34, 211, 238, .18); } :root[data-theme="dark"] .tm-c.edge { border-left-color: #22d3ee; }
 
 .tm-pz .chip, .chal .chip { white-space: nowrap; }
+
+/* ── Memory model switch (Lab I/O list) ── */
+.mem-row td { padding-top: 10px !important; padding-bottom: 10px !important; }
+.mem-row .mem-l { font: 700 var(--t-12)/1 var(--f-body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-right: 10px; }
+.mem-row .mem-fix { font: 600 var(--t-13) var(--f-body); color: var(--ink-2); }
+.mem-row .mem-fix.s7 { color: #b45309; }

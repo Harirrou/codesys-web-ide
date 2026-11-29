@@ -17,7 +17,7 @@
       blurb: 'Contacts, coils, NO / NC, AND / OR and the scan cycle.',
       intro: 'What you learn here: how a PLC reads inputs and switches outputs. Contacts, coils, NO and NC, AND and OR, addresses and the scan cycle.',
       start: 'what-is-plc',
-      lessons: ['what-is-plc', 'scan-cycle', 'addresses', 'no-contact', 'nc-contact', 'and-or', 'field-vs-program', 'data-sizes'],
+      lessons: ['what-is-plc', 'scan-cycle', 'addresses', 'no-contact', 'nc-contact', 'and-or', 'field-vs-program', 'data-sizes', 'memory-map'],
       tasks: [
         'first-light', 'ready-lamp', 'two-hand', 'hall-light', 'permissive', 'xor-stairs', 'majority', 'bug-or',
         'stop-nc', 'fix-stop'
@@ -84,7 +84,7 @@
       blurb: 'Counters, compare, maths, shift registers and encoders.',
       intro: 'What you learn here: how to count and calculate. Counters, compare, words and maths, 32-bit numbers, shift registers and encoders.',
       start: 'counters',
-      lessons: ['counters', 'data-sizes', 'compare-math', 'shift-registers', 'dint-real', 'encoders'],
+      lessons: ['counters', 'data-sizes', 'memory-map', 'compare-math', 'shift-registers', 'dint-real', 'encoders'],
       tasks: [
         'count-boxes', 'ctd-batch', 'parking', 'trig-count', 'trig-motor', 'bug-trig-batch', 'binary-switches',
         'compare', 'math', 'stages-cmp', 'iv-clock', 'iv-direction', 'sr-hand', 'bug-sr-edge', 'sr-clear', 'sr-delay',
@@ -254,7 +254,7 @@
       blurb: 'Data blocks, arrays, recipes, strings and barcodes.',
       intro: 'What you learn here: how to store and use data. Data blocks, arrays, recipes, text strings, and a barcode reader that sends codes to a label printer.',
       start: 'data-blocks',
-      lessons: ['data-blocks', 'data-sizes', 'barcode-printer', 'hmi-texts', 'tool-id', 'st-loops'],
+      lessons: ['data-blocks', 'data-sizes', 'memory-map', 'barcode-printer', 'hmi-texts', 'tool-id', 'st-loops'],
       tasks: [
         'bcr-1', 'bcr-2', 'db-recipe', 'bug-db-index', 'bcr-3', 'fixture-id', 'fixture', 'fixture-man', 'fixture-c',
         'fixture-orders', 'st-for-bargraph', 'st-while-slot', 'st-average', 'st-elevator', 'st-fixture', 'fixture-modes',
@@ -316,7 +316,7 @@
       tasks: [
         'cio-1', 'cio-2', 'cio-plaus', 'diag-reed', 'diag-stop', 'diag-eye', 'diag-tank', 'diag-vacuum', 'diag-door',
         'diag-relay'
-      , 'fx-hold-start', 'fx-one-more', 'fx-door-car', 'fx-pump-chatter', 'fx-next-dead', 'fx-ghost-fault', 'fx-stop-restart', 'fx-truck', 'fx-service', 'fx-monday', 'fx-star-delta', 'fx-taped-button', 'fx-lazy-pump', 'fx-pw-count', 'fx-pw-restart', 'fx-pw-step', 'fx-pw-edge', 'day-io-in', 'day-io-out', 'day-start', 'day-spindle', 'day-eject', 'day-count', 'day-stop', 'day-power'],
+      , 'fx-hold-start', 'fx-one-more', 'fx-door-car', 'fx-pump-chatter', 'fx-next-dead', 'fx-ghost-fault', 'fx-stop-restart', 'fx-truck', 'fx-service', 'fx-monday', 'fx-star-delta', 'fx-taped-button', 'fx-lazy-pump', 'fx-pw-count', 'fx-pw-restart', 'fx-pw-step', 'fx-pw-edge', 'fx-mem-bit', 'fx-mem-dword', 'fx-mem-clear', 'day-io-in', 'day-io-out', 'day-start', 'day-spindle', 'day-eject', 'day-count', 'day-stop', 'day-power'],
       machines: ['cylinders', 'motor', 'conveyor', 'tank', 'pickplace', 'lift', 'safecell', 'garage', 'panel', 'stardelta', 'drill'],
       quiz: [
 
@@ -384,7 +384,7 @@
       blurb: 'TIA Portal, Studio 5000, CODESYS, Schneider, TwinCAT, Omron.',
       intro: 'What you learn here: how your ladder looks in real software. TIA Portal, Studio 5000, CODESYS, Schneider, TwinCAT and Omron: the names, and how to translate.',
       start: 'real-software',
-      lessons: ['real-software', 'project-setup', 'iec', 'standards'],
+      lessons: ['real-software', 'project-setup', 'iec', 'standards', 'memory-map'],
       tasks: ['port-rk'],
       machines: [],
       quiz: [

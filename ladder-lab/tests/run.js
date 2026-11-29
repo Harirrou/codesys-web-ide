@@ -1,6 +1,6 @@
 // node ladder-lab/tests/run.js — verifies engine + every challenge solution
 const path = require('path');
-['engine', 'st', 'plants', 'plants-robot', 'plants-starters', 'plants-valves', 'plants-life', 'challenges', 'lessons', 'topics', 'quiz-read', 'fbdview', 'hw-flow', 'hw-safety', 'hw-valves', 'hw-life', 'hw-retain', 'timing', 'hw-blocks'].forEach((f) => { try { require(path.join(__dirname, '../js/' + f + '.js')); } catch (e) { if (f !== 'lessons') throw e; } });
+['engine', 'st', 'plants', 'plants-robot', 'plants-starters', 'plants-valves', 'plants-life', 'challenges', 'lessons', 'topics', 'quiz-read', 'fbdview', 'hw-flow', 'hw-safety', 'hw-valves', 'hw-life', 'hw-retain', 'timing', 'hw-memwall', 'hw-blocks'].forEach((f) => { try { require(path.join(__dirname, '../js/' + f + '.js')); } catch (e) { if (f !== 'lessons') throw e; } });
 const LL = globalThis.LL;
 let fail = 0, pass = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
@@ -216,6 +216,42 @@ if (LL.EC && LL.EC.freeFor) LL.EC.FREE_SCN.forEach((scn) => {
       ok(x.c.fix.why.length > 60 && x.c.fix.real, 'day ' + x.c.id + ': why and real');
     });
     ok(LL.PATH_BY_ID.ladder.all.filter((id) => LL.CH_BY_ID[id].day).length === 8, 'day: all jobs are in the ladder path');
+  }
+  // real S7 memory: bits, words and double words share the same bytes; and the memory wall of the lesson
+  {
+    const P = LL.parseProgram('NAME t\nRUNG\nNO(I0.0) COIL(M10.0)\nRUNG\nP(I0.1) ADD(MW10,1,MW10)\nRUNG\nP(I0.2) ADD(MD20,1,MD20)\nRUNG\nP(I0.2) ADD(MW22,1,MW22)\nRUNG\nNO(I0.3) MOV(-1,MW30)\nRUNG\nNO(M31.7) COIL(Q0.0)\nRUNG\nNO(I0.4) MOV(1000,MW4)');
+    const go = (s7) => { const m = new LL.Machine(P); if (s7) m.setS7(true); const run = (I) => { m.setInputs(I); m.scan(10); m.scan(10); }; run({ 'I0.0': 1 }); run({ 'I0.0': 1, 'I0.1': 1 }); run({ 'I0.2': 1 }); run({ 'I0.2': 0 }); run({ 'I0.2': 1 }); run({ 'I0.3': 1, 'I0.4': 1 }); return m; };
+    let m = go(false);
+    ok(m.word('MW10') === 1 && m.word('MD20') === 2 && m.word('MW22') === 2 && m.bit('Q0.0') === 0 && m.bit('M5.3') === 0, 'simple memory: bits and words are kept apart');
+    m = go(true);
+    ok(m.word('MW10') === 257, 's7 memory: M10.0 is bit 8 of MW10 (' + m.word('MW10') + ')');
+    ok(m.word('MD20') === 4 && m.word('MW22') === 4, 's7 memory: MW22 is the low half of MD20');
+    ok(m.bit('Q0.0') === 1 && m.word('MW30') === -1, 's7 memory: MW30 = -1 sets M31.7');
+    ok(m.word('MW4') === 1000 && m.bit('M5.3') === 1 && m.bit('M4.0') === 1 && m.bit('M4.2') === 0 && m.bit('MW4.3') === 1, 's7 memory: high byte first (1000 = 16#03E8)');
+    m.setWord('MW60', 7); m.setWord('MD100', -5); m.powerDown(); m.powerUp();
+    ok(m.word('MW10') === 0 && m.word('MW60') === 7 && m.word('MD100') === -5, 's7 memory: byte 50 and up survives a power cut');
+    m.reset(); ok(m.s7 && m.word('MW60') === 0 && m.bit('M10.0') === 0, 's7 memory: a reset clears it and keeps the mode');
+    m.setS7(false); m.setWord('MW10', 256); ok(m.bit('M10.0') === 0, 's7 memory can be switched off again');
+    const A = LL.s7Assign(['M10.0', 'M10.1', 'MW10', 'MW12', 'MD14', 'MW16', 'M0.0', 'M0.1', 'Q0.0']);
+    ok(A.find((r) => r.n === 0).clash === false && A.find((r) => r.n === 10).clash && !A.find((r) => r.n === 11).clash && !A.find((r) => r.n === 12).clash && A.find((r) => r.n === 16).clash && A.find((r) => r.n === 17).clash && !A.find((r) => r.n === 15).clash, 'assignment list: two bits in a byte are fine, a word over a bit or over a word is an overlap');
+    LL.CHALLENGES.filter((c) => c.s7).forEach((c) => {
+      ok(c.fix && LL.s7Assign(LL.usedAddrs(LL.parseProgram(c.starter))).some((r) => r.clash), 's7 case ' + c.id + ': the broken program has an overlap');
+      ok(!LL.s7Assign(LL.usedAddrs(LL.parseProgram(c.solution))).some((r) => r.clash), 's7 case ' + c.id + ': the solution has none');
+    });
+    ok(LL.CHALLENGES.filter((c) => c.s7).length >= 3, 's7 cases');
+    const W = LL.MemWall, p = (t) => W.parse(t, 's7'), mem = new Uint8Array(W.ROWS);
+    ok(p('M1.4').kind === 'bit' && p('%MX1.4').bit === 4 && p('mb2').kind === 'byte' && p('MW4').len === 2 && p('MD4').len === 4 && p('Q0.0') === null && p('MW') === null, 'wall: parses addresses');
+    W.write(mem, p('MW4'), 1000, 's7'); ok(mem[4] === 3 && mem[5] === 232 && W.read(mem, p('MW4'), 's7') === 1000 && W.read(mem, p('M5.3'), 's7') === 1 && W.hex(mem, p('MW4')) === '16#03E8', 'wall: a word is two bytes, high byte first');
+    ok(W.read(mem, p('MW5'), 's7') === -6144 && W.read(mem, p('MD4'), 's7') === 65536000 && W.read(mem, p('MB5'), 's7') === 232, 'wall: the same bytes read as other addresses');
+    W.write(mem, p('MW0'), -1, 's7'); ok(mem[0] === 255 && mem[1] === 255 && W.read(mem, p('MW0'), 's7') === -1, 'wall: -1 is all bits on');
+    ok(W.shared(p('MW4'), p('MW5')).length === 8 && W.shared(p('MW4'), p('MW6')).length === 0 && W.shared(p('MD0'), p('MW2')).length === 16 && W.shared(p('MW4'), p('M5.0')).length === 1 && W.shared(p('MD0'), p('MW4')).length === 0, 'wall: overlap');
+    const nm = W.names(5, 0, 's7'); ok(nm.bit === 'M5.0' && nm.byte === 'MB5' && nm.words[0][0] === 'MW4' && nm.words[0][1] === 0 && nm.words[1][0] === 'MW5' && nm.words[1][1] === 8 && nm.dwords.join() === 'MD2,MD3,MD4,MD5', 'wall: every name of one lamp');
+    const i4 = W.parse('%MW4', 'iec'), im = new Uint8Array(W.ROWS); W.write(im, i4, 1, 'iec');
+    ok(i4.first === 8 && im[8] === 1 && im[9] === 0 && W.parse('%MD1', 'iec').first === 4 && W.label(i4, 'iec') === '%MW4' && !W.fits(p('MW11')) && W.fits(p('MW10')), 'wall: the IEC style counts words, low byte first');
+    ok(W.MISSIONS.length >= 10 && W.MISSIONS.every((x) => x.t && x.why.length > 40 && !x.check({ mem: new Uint8Array(W.ROWS), A: null, B: null, hit: null })), 'wall: no mission is done on an empty wall');
+    const S5 = { mem: new Uint8Array(W.ROWS), A: p('MW8'), B: p('M8.0'), hit: null }; W.write(S5.mem, S5.A, 5, 's7'); W.write(S5.mem, S5.B, 1, 's7');
+    ok(W.MISSIONS[9].check(S5) && W.read(S5.mem, S5.A, 's7') === 261, 'wall: a flag inside a counter adds 256');
+    ok(LL.LESSONS.find((l) => l.id === 'memory-map').body.includes('[[hw:memwall]]'), 'memory lesson mounts the wall');
   }
   { const L = LL.LifeSim, run = (st, ms) => { for (let i = 0; i < ms / 10; i++) L.scan(st, 10); return st; };
     [0, 1].forEach((adv) => {
