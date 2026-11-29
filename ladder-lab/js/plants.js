@@ -4306,6 +4306,7 @@
    *   order Q0.0+ Q0.1+ Q0.0- ms               output edges must happen in this order
    *   pulses A ms min max                      count rising edges over a window
    *   stays A=0 ms                             value must hold for the whole window
+   *   power ms                                 power cut: outputs off, normal memory lost; then the PLC starts again
    */
   // The values and names a test looks at. env: { m, plant, ctrl, st, I } (the Lab passes getters, so a reset is followed).
   function testVals(env, opts) {
@@ -4346,6 +4347,7 @@
           case 'tap': env.ctrl[p[1]] = true; yield* run(+(p[2] || 150)); env.ctrl[p[1]] = false; yield* run(150); break;
           case 'wait': yield* run(+p[1]); break;
           case 'poke': env.m.setWord(LL.norm(p[1]), +p[2]); yield* run(10); break;
+          case 'power': env.m.powerDown(); if (env.onPower) env.onPower(false); yield* run(+(p[1] || 1000)); env.m.powerUp(); if (env.onPower) env.onPower(true); yield* run(30); break;
           case 'same': { const a = LL.norm(p[1]), b = LL.norm(p[2]), tol = +(p[3] || 0); if (Math.abs(val(a) - val(b)) > tol) throw new Error(name(a) + ' is ' + val(a) + ' but ' + name(b) + ' is ' + val(b) + '; they should be equal.'); break; }
           case 'action': { const a = env.plant.actions.find((x) => x.id === p[1]); a.run(env.st); env.acted = a; yield* run(20); break; }
           case 'expect': {
@@ -4445,6 +4447,7 @@
       case 'tap': return 'tap ' + n(p[1]) + (p[2] ? ' for ' + (+p[2] / 1000) + ' s' : '');
       case 'wait': return 'wait ' + (+p[1] / 1000) + ' s';
       case 'poke': return 'write ' + p[2] + ' into ' + n(p[1]);
+      case 'power': return 'power cut for ' + (+(p[1] || 1000) / 1000) + ' s, then power back';
       case 'same': return 'check ' + n(p[1]) + ' = ' + n(p[2]);
       case 'action': return p[1];
       case 'expect': return 'check ' + p.slice(1).map(cond).join(', ');

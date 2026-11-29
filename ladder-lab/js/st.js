@@ -106,7 +106,8 @@
     function signedInt() { let s = 1; if (isOp('-')) { next(); s = -1; } const t = next(); if (t.t !== 'num') fail('Expected a number.', t); return s * t.v; }
     function parseVarBlock() {
       next(); // VAR...
-      while (isKw('CONSTANT') || isKw('RETAIN')) next();
+      let retain = false;
+      while (isKw('CONSTANT') || isKw('RETAIN')) { if (isKw('RETAIN')) retain = true; next(); }
       while (!isKw('END_VAR')) {
         if (is('eof')) fail('Missing END_VAR.');
         const names = [];
@@ -127,7 +128,7 @@
           if (at && type.fb) fail('A function block cannot be bound to an address.', nm);
           if (at && type.arr) fail('An array cannot be bound with AT here. Copy inputs into it instead.', nm);
           if (at && at.kind === 'bit' && type.base !== 'BOOL') fail(nm.raw + ' is on a bit address, so it must be BOOL.', nm);
-          decls[nm.v] = { name: nm.raw, U: nm.v, type, at, init, line: nm.line };
+          decls[nm.v] = { name: nm.raw, U: nm.v, type, at, init, line: nm.line, retain };
           order.push(nm.v);
         });
       }
@@ -378,7 +379,7 @@
     load(prog) { this.prog = prog; this.reset(); }
     reset() {
       this.bits = {}; this.words = {}; this.inputs = {}; this.vars = {};
-      this.scanCount = 0; this.time = 0; this.phase = 0; this.error = null;
+      this.scanCount = 0; this.time = 0; this.phase = 0; this.error = null; this.off = false;
       this.timers = {};
       if (!this.prog.ok) { this.error = 'Line ' + this.prog.error.line + ': ' + this.prog.error.msg; return; }
       const D = this.prog.ast.decls;
@@ -393,6 +394,19 @@
         else if (d.init && d.at.io !== 'I') this.writeAddr(d.at, coerce(this.ev(d.init), d.type.base));
       }
     }
+    /* Power cut: everything starts again from its start value, but VAR RETAIN variables (and M50 / MW50 and up) keep their value. */
+    powerDown() {
+      const keepV = {}, keepB = {}, keepW = {};
+      if (this.prog.ok) { const D = this.prog.ast.decls; for (const k in D) if (D[k].retain && !D[k].at && !D[k].type.fb) keepV[k] = this.vars[k]; }
+      for (const k in this.bits) if (LL.isRetentive(k)) keepB[k] = this.bits[k];
+      for (const k in this.words) if (LL.isRetentive(k)) keepW[k] = this.words[k];
+      const t = this.time, n = this.scanCount;
+      this.reset();
+      this.time = t; this.scanCount = n;
+      Object.assign(this.vars, keepV); Object.assign(this.bits, keepB); Object.assign(this.words, keepW);
+      this.off = true;
+    }
+    powerUp() { this.off = false; }
     setInputs(obj) { for (const k in obj) this.inputs[k] = /^AIW/.test(k) ? Math.round(+obj[k] || 0) : obj[k] ? 1 : 0; }
 
     // I/O image
@@ -536,7 +550,7 @@
     }
     scan(dt) {
       dt = dt || 10;
-      if (this.error) return;
+      if (this.error || this.off) return;
       for (const k in this.inputs) { if (/^I/.test(k)) this.bits[k] = this.inputs[k]; else if (/^AIW/.test(k)) this.words[k] = this.inputs[k]; }
       try { this.exec(this.prog.ast.body); }
       catch (x) {

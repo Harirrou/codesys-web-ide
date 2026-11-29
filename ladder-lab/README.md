@@ -114,6 +114,10 @@ The look comes from the control cabinet and its drawings, and it lives in the to
 - **Fix it** (`#fixit`): every task that starts from something broken is a case (`LL.FIX_CASES` in `js/challenges.js`):
   a complaint, a rank (Easy, Tricky, Nasty, Expert), stars (3 without hints), and "why it happened" after the fix.
   A new case sets `fix: { rank, complaint, why, real }`; its starter must pass the first test and fail a later one.
+- **Power cut**: `Machine.powerDown()` / `powerUp()` in `js/engine.js`. Outputs go off, normal memory is lost,
+  retentive memory stays (`LL.isRetentive`: M50.0 and up, MW50 / MD50 and up; also counters, RTO times, data blocks;
+  in ST: `VAR RETAIN`). The first scan after power-up has SM0.1 on. In the Lab: the Power cut button. In a test: the
+  step `power <ms>`. Lesson `power-cut` with the widget `[[hw:retain]]` (`js/hw-retain.js`).
 - No emoji. Signs are inline SVG (`LL.SYM` in `js/engine.js`, `I` in `js/app.js`).
 
 ## Android app and Google Play

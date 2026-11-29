@@ -1,6 +1,6 @@
 // node ladder-lab/tests/run.js — verifies engine + every challenge solution
 const path = require('path');
-['engine', 'st', 'plants', 'plants-robot', 'plants-starters', 'plants-valves', 'plants-life', 'challenges', 'lessons', 'topics', 'quiz-read', 'fbdview', 'hw-flow', 'hw-safety', 'hw-valves', 'hw-life', 'hw-blocks'].forEach((f) => { try { require(path.join(__dirname, '../js/' + f + '.js')); } catch (e) { if (f !== 'lessons') throw e; } });
+['engine', 'st', 'plants', 'plants-robot', 'plants-starters', 'plants-valves', 'plants-life', 'challenges', 'lessons', 'topics', 'quiz-read', 'fbdview', 'hw-flow', 'hw-safety', 'hw-valves', 'hw-life', 'hw-retain', 'hw-blocks'].forEach((f) => { try { require(path.join(__dirname, '../js/' + f + '.js')); } catch (e) { if (f !== 'lessons') throw e; } });
 const LL = globalThis.LL;
 let fail = 0, pass = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
@@ -143,6 +143,39 @@ if (LL.EC && LL.EC.freeFor) LL.EC.FREE_SCN.forEach((scn) => {
   vs = vrun({ gen: 1, mass: 5, cup: 30 }, 1); vrun({ gen: 1, lift: 1, mass: 5, cup: 30 }, 1, vs); ok(vs.dropped && !vs.held, 'vacuum: too heavy for the cup when it moves');
   vs = vrun({ gen: 1, leak: 1, mass: 2, cup: 30, sw: 50 }, 1); ok(!vs.sw, 'vacuum: a leak keeps the switch off');
   ok(Math.abs(Vc.force(60, 30) - 42.4) < 0.1, 'vacuum: force = vacuum × area');
+  // power cut: normal memory is lost, retentive memory stays, the first scan has SM0.1
+  {
+    const P = LL.parseProgram('NAME p\nRUNG a\nNO(I0.0) SET(M0.0)\nRUNG b\nNO(I0.0) SET(M50.0)\nRUNG c\nP(I0.1) ADD(MW10,1,MW10)\nRUNG d\nP(I0.1) ADD(MW50,1,MW50)\nRUNG e\nNO(I0.1) CTU(C0,9)\nRUNG f\nNO(M0.0) TON(T0,5s)\nRUNG g\nNO(M50.0) RTO(T1,5s)\nRUNG h\nNO(SM0.1) ADD(MW51,1,MW51)\nRUNG i\nNO(M0.0) COIL(Q0.0)\nRUNG j\nP(I0.2) SET(Q0.1)');
+    const m = new LL.Machine(P), run = (ins, n) => { for (let i = 0; i < n; i++) { m.setInputs(ins); m.scan(10); } };
+    run({ 'I0.0': 1, 'I0.1': 0, 'I0.2': 1 }, 2); run({ 'I0.0': 0, 'I0.1': 1 }, 2); run({ 'I0.1': 0 }, 2); run({ 'I0.1': 1 }, 100);
+    ok(m.word('MW10') === 2 && m.word('MW50') === 2 && m.word('C0.CV') === 2 && m.bit('Q0.0') === 1 && m.word('MW51') === 1, 'power: before the cut');
+    ok(m.timers[0].et > 900 && m.timers[1].et > 900, 'power: both timers ran');
+    m.bits['Q0.1'] = 0;
+    m.powerDown();
+    ok(m.off && m.bit('Q0.0') === 0 && Object.keys(m.outputs()).every((k) => !m.outputs()[k]), 'power: outputs off while the power is off');
+    const sc = m.scanCount; run({ 'I0.1': 1, 'I0.2': 1 }, 20); ok(m.scanCount === sc && m.bit('Q0.0') === 0, 'power: no scan without power');
+    m.powerUp(); run({ 'I0.1': 1, 'I0.2': 1 }, 1);
+    ok(m.bit('M0.0') === 0 && m.bit('M50.0') === 1, 'power: normal bit lost, retentive bit kept');
+    ok(m.word('MW10') === 1 && m.word('MW50') === 3, 'power: normal word lost (and the held sensor makes a new edge), retentive word kept');
+    ok(m.word('C0.CV') === 2, 'power: a counter keeps its value and does not count a held input again');
+    ok(m.timers[0].et === 0 && m.timers[1].et > 900, 'power: TON time lost, RTO time kept');
+    ok(m.word('MW51') === 2, 'power: SM0.1 is on in the first scan after power-up');
+    ok(m.bit('Q0.1') === 1, 'power: edge memory is lost, a signal that stayed on makes an edge');
+    run({}, 5); ok(m.word('MW51') === 2, 'power: SM0.1 only for one scan');
+    ok(LL.isRetentive('M50.0') && LL.isRetentive('MW50') && LL.isRetentive('MD120') && !LL.isRetentive('M49.7') && !LL.isRetentive('MW49') && !LL.isRetentive('Q0.0'), 'power: the retentive rule');
+    m.reset(); ok(!m.off, 'power: a reset switches the PLC on again');
+    const sp = LL.compileST('PROGRAM p\nVAR RETAIN\n  total : INT;\nEND_VAR\nVAR\n  n : INT;\n  go AT %QX0.0 : BOOL;\nEND_VAR\ntotal := total + 1; n := n + 1; go := TRUE;\nEND_PROGRAM');
+    ok(sp.ok, 'power ST: VAR RETAIN compiles');
+    const sm = LL.makeMachine(sp); for (let i = 0; i < 5; i++) sm.scan(10);
+    sm.powerDown(); ok(!sm.outputs()['Q0.0'], 'power ST: outputs off'); sm.scan(10); sm.powerUp(); sm.scan(10);
+    ok(sm.vars.TOTAL === 6 && sm.vars.N === 1, 'power ST: VAR RETAIN kept, VAR lost (' + sm.vars.TOTAL + ', ' + sm.vars.N + ')');
+    const R = LL.RetainSim; let rs = R.init();
+    R.start(rs); R.part(rs); R.part(rs); R.tick(rs, 2000); R.cut(rs);
+    ok(!rs.on && rs.q === 0 && rs.v.MW10 === 0 && rs.v.MW50 === 2 && rs.v.C0 === 2 && rs.v.T0 === 0 && rs.v.T1 === 2000 && rs.v['M0.0'] === 0 && rs.v['M50.0'] === 1, 'retain widget: the cut');
+    R.powerOn(rs); ok(rs.on && rs.q === 0 && !rs.selfStart && rs.first > 0, 'retain widget: motor on M0.0 stays off');
+    rs.runBit = 'M50.0'; R.start(rs); R.cut(rs); R.powerOn(rs); ok(rs.q === 1 && rs.selfStart, 'retain widget: motor on M50.0 starts by itself');
+    rs.firstRst = true; R.cut(rs); R.powerOn(rs); ok(rs.q === 0 && !rs.selfStart && rs.v['M50.0'] === 0, 'retain widget: the first-scan reset prevents it');
+  }
   { const L = LL.LifeSim, run = (st, ms) => { for (let i = 0; i < ms / 10; i++) L.scan(st, 10); return st; };
     [0, 1].forEach((adv) => {
       const nm = adv ? 'heartbeat stopwatch: ' : 'heartbeat TON: ';

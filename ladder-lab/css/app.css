@@ -1331,3 +1331,13 @@ ul.guide { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 6
   .lab[data-view="program"] .only-task, .lab[data-view="machine"] .only-task { display: none; }
 }
 @media (max-width: 1000px) { .lab[data-view="task"] .dock-sticky { display: none !important; } }
+
+/* ── Power cut (Lab) ── */
+.pwrbtn.on { background: var(--amber-bg, #fef3c7); border-color: #d97706; color: #92400e; }
+.lab[data-off] .lab-bar .scanstate { color: #b45309; font-weight: 700; }
+.lab[data-off] .prog-scroll, .lab[data-off] .st-wrap { opacity: .45; filter: grayscale(1); transition: opacity .2s; }
+.lab[data-off] .prog-card::before, .lab[data-off] .st-card::before { content: 'POWER OFF · outputs are off · tap the power button to switch on'; display: block; padding: 8px 12px; background: #fef3c7; color: #92400e; font: 600 var(--t-13, 13px) var(--f-sans); border-bottom: 1px solid #f59e0b; border-radius: var(--r-card, 10px) var(--r-card, 10px) 0 0; }
+.iotable .kind.keep { color: #7c3aed; font-weight: 600; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pwrbtn.on { background: #422006; color: #fbbf24; } :root:not([data-theme="light"]) .iotable .kind.keep { color: #c4b5fd; } }
+:root[data-theme="dark"] .pwrbtn.on { background: #422006; color: #fbbf24; }
+:root[data-theme="dark"] .iotable .kind.keep { color: #c4b5fd; }

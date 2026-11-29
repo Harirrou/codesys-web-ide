@@ -48,7 +48,7 @@
       blurb: 'Seal-in, set / reset, edges and interlocks.',
       intro: 'What you learn here: how a program remembers. Seal-in, set and reset, edges (one-shots), interlocks and the traps of the scan.',
       start: 'seal-in',
-      lessons: ['seal-in', 'set-reset', 'memory-bits', 'interlock', 'edges', 'scan-traps', 'triggers-advanced'],
+      lessons: ['seal-in', 'set-reset', 'memory-bits', 'interlock', 'edges', 'scan-traps', 'triggers-advanced', 'power-cut'],
       tasks: [
         'start-stop', 'fix-stop', 'two-station', 'jog-run', 'bug-latch', 'set-reset', 'interlock', 'toggle',
         'trig-release', 'trig-own', 'bug-trig-flicker', 'fix-double-coil', 'iv-buzzer', 'trig-count', 'trig-motor',
@@ -312,12 +312,12 @@
       blurb: 'I/O check, drawings, broken sensors, wires and valves.',
       intro: 'What you learn here: how to start a new machine and find faults on it. The I/O check, reading electrical drawings, and finding a broken sensor, wire or valve.',
       start: 'commissioning',
-      lessons: ['commissioning', 'drawings', 'troubleshooting', 'structure'],
+      lessons: ['commissioning', 'drawings', 'troubleshooting', 'power-cut', 'structure'],
       tasks: [
         'cio-1', 'cio-2', 'cio-plaus', 'diag-reed', 'diag-stop', 'diag-eye', 'diag-tank', 'diag-vacuum', 'diag-door',
         'diag-relay'
-      , 'fx-hold-start', 'fx-one-more', 'fx-door-car', 'fx-pump-chatter', 'fx-next-dead', 'fx-ghost-fault', 'fx-stop-restart', 'fx-truck', 'fx-service', 'fx-monday', 'fx-star-delta', 'fx-taped-button', 'fx-lazy-pump'],
-      machines: ['cylinders', 'motor', 'conveyor', 'tank', 'pickplace', 'lift', 'safecell', 'garage', 'panel', 'stardelta'],
+      , 'fx-hold-start', 'fx-one-more', 'fx-door-car', 'fx-pump-chatter', 'fx-next-dead', 'fx-ghost-fault', 'fx-stop-restart', 'fx-truck', 'fx-service', 'fx-monday', 'fx-star-delta', 'fx-taped-button', 'fx-lazy-pump', 'fx-pw-count', 'fx-pw-restart', 'fx-pw-step', 'fx-pw-edge'],
+      machines: ['cylinders', 'motor', 'conveyor', 'tank', 'pickplace', 'lift', 'safecell', 'garage', 'panel', 'stardelta', 'drill'],
       quiz: [
 
         { mode: 'iv', sel: 'Diagnostics', label: 'Interview: Diagnostics' },        { mode: 'iv', sel: 'Troubleshooting', label: 'Interview: Troubleshooting' },
@@ -330,7 +330,7 @@
       blurb: 'OEE, part counters, downtime and the PLC clock.',
       intro: 'What you learn here: how a machine reports what it makes. Part counters, run time and downtime, OEE, and the PLC clock for schedules.',
       start: 'production-data',
-      lessons: ['production-data', 'plc-clock'],
+      lessons: ['production-data', 'plc-clock', 'power-cut'],
       tasks: ['prod-1', 'tod-1', 'service-hours', 'tod-2', 'iv-clock', 'prod-2', 'prod-3'],
       machines: ['prodcell', 'building', 'panel'],
       quiz: [],

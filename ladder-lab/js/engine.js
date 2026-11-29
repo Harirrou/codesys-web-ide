@@ -10,7 +10,7 @@
   // Small signs used inside text and on buttons by every module: drawn once here, never as emoji
   // (an emoji looks different on every phone and breaks the look of a technical drawing).
   // the name and the version of the app: one place (the Android build reads the version from this line)
-  LL.APP = { name: 'PLC Start', version: '1.10.0' };
+  LL.APP = { name: 'PLC Start', version: '1.11.0' };
   LL.SYM = {
     warn: '<svg class="sym" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 21.5 20h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>',
     bolt: '<svg class="sym" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 2.5 5 13.5h6l-1.5 8L18.5 10h-6z"/></svg>',
@@ -69,6 +69,8 @@
     locBase: /^#[A-Za-z_]\w*$/,
   };
   const norm = (s) => { const t = String(s == null ? '' : s).trim().replace(/\s+/g, ''); if (t[0] === '#') { const i = t.indexOf('.'); return i < 0 ? t : t.slice(0, i) + t.slice(i).toUpperCase(); } return t.toUpperCase(); };
+  // memory that survives a power cut: M50.0 and up, MW50 and up, MD50 and up (counters, RTO times and data blocks too)
+  LL.isRetentive = (k) => { const m = /^M([WD]?)(\d+)(\.[0-7])?$/.exec(k); return !!m && +m[2] >= 50; };
   const isBitAddr = (a) => dbType(a) === 'BOOL' || RE.bit.test(a) || RE.sm.test(a) || RE.tBit.test(a) || RE.cBit.test(a) || RE.loc.test(a) || RE.axBit.test(a) || RE.mc.test(a) || RE.mwBit.test(a);
   const isWordAddr = (a) => dbType(a) === 'INT' || dbType(a) === 'DINT' || RE.tWord.test(a) || RE.cWord.test(a) || RE.mw.test(a) || RE.md.test(a) || RE.hc.test(a) || RE.axWord.test(a) || RE.aiw.test(a) || RE.aqw.test(a) || RE.int.test(a) || RE.loc.test(a) || RE.hexbin.test(a) || RE.mr.test(a) || RE.real.test(a);
   const isWritableWord = (a) => dbType(a) === 'INT' || dbType(a) === 'DINT' || RE.mw.test(a) || RE.md.test(a) || RE.aqw.test(a) || RE.locBase.test(a) || RE.mr.test(a);
@@ -418,8 +420,29 @@
       this.time = 0;
       this.phase = 0;
       this.error = null;            // a reset takes the PLC out of STOP
+      this.off = false; this.cold = false;
       this.load(this.prog);
     }
+
+    /* Power cut. The supply is gone: the outputs drop and the PLC stops scanning. Normal memory is lost.
+     * Retentive memory stays: M50.0 and up, MW50 / MD50 and up, counters, the time of RTO timers, data blocks.
+     * powerUp() starts the PLC again: the first scan has SM0.1 on. */
+    powerDown() {
+      const keep = (k) => LL.isRetentive(k);
+      for (const k in this.bits) if (!keep(k)) delete this.bits[k];
+      for (const k in this.words) if (!keep(k)) delete this.words[k];
+      for (const n in this.timers) { const t = this.timers[n]; if (t.type !== 'RTO') { t.et = 0; t.q = 0; } t.tt = 0; t.en = 0; t.prevIn = 0; }
+      for (const k in this.edges) if (!/#c$/.test(k)) delete this.edges[k];      // counters remember their input
+      for (const n in this.axes) { const x = this.axes[n]; x.en = 0; this.axisStep(+n, 0); x.on = 0; x.v = 0; x.homed = 0; }
+      this.pidState = {}; this.mcs = {}; this.hmiPrev = {}; this.strs = {};
+      this.inputs = {};
+      this.ctx = null; this.jmp = null;
+      this.trace = this.prog.rungs.map(mkTrace); this.itrace = {};
+      this.error = null;
+      this.phase = 0;
+      this.off = true;
+    }
+    powerUp() { this.off = false; this.cold = true; this.phase = 0; }      // the scan count goes on; SM0.1 is on for the next scan
 
     str(a) { a = this.res(a); if (RE.dbf.test(a)) { const k = this.dbKey(a); return k ? String(this.dbv[k] == null ? '' : this.dbv[k]) : ''; } if (RE.strLit.test(a)) return a.slice(1, -1); if (/^ISTR/.test(a)) return String(this.inputs[a] == null ? '' : this.inputs[a]); return (this.strs || {})[a] || ''; }
     setStr(a, v) { a = this.res(a); if (RE.dbf.test(a)) { const k = this.dbKey(a); if (k) this.dbv[k] = String(v).slice(0, 80); return; } if (isWritableStr(a)) { this.strs = this.strs || {}; this.strs[a] = String(v).slice(0, 80); } }
@@ -713,7 +736,7 @@
           const c = this.counter(this.ckey(cell.addr), cell.type);
           c.pv = cell.pv;
           if (!c.init) { c.init = true; if (c.mode === 'down') c.cv = c.pv; }
-          const ek = this.ek(cell.id), prev = this.edges[ek] || 0;
+          const ek = this.ek(cell.id) + '#c', prev = this.edges[ek] || 0;
           this.edges[ek] = p;
           if (p && !prev) {
             if (cell.type === 'CTU') c.cv = Math.min(32767, c.cv + 1);
@@ -831,16 +854,17 @@
       for (const k in this.inputs) { if (/^I/.test(k)) this.bits[k] = this.inputs[k]; else if (RE.aiw.test(k)) this.words[k] = Math.max(-32768, Math.min(32767, this.inputs[k])); else if (RE.hc.test(k)) this.words[k] = this.inputs[k]; }
       this.jmp = null; this.mcrZone = false; this.mcrOff = false;
       this.bits['SM0.0'] = 1;
-      this.bits['SM0.1'] = this.scanCount === 0 ? 1 : 0;
+      this.bits['SM0.1'] = this.scanCount === 0 || this.cold ? 1 : 0;
       this.bits['SM0.5'] = (this.time % 1000) < 500 ? 1 : 0;
     }
     endScan(dt) {
       if (this.jmp != null) { this.error = this.error || 'JMP ' + this.jmp + ': there is no rung with LBL ' + this.jmp + ' below the jump. A real PLC goes to STOP or will not download this.'; this.jmp = null; }
-      for (const n in this.axes) this.axisStep(+n, dt); this.scanCount++; this.time += dt;
+      for (const n in this.axes) this.axisStep(+n, dt); this.scanCount++; this.time += dt; this.cold = false;
     }
 
     scan(dt) {
       dt = dt || 10;
+      if (this.off) return;
       this.beginScan();
       for (let i = 0; i < this.prog.rungs.length; i++) this.evalRung(i, dt);
       this.endScan(dt);
@@ -851,6 +875,7 @@
      * 1..n = solve rung n, n+1 = write outputs. Returns the phase executed. */
     stepPhase(dt) {
       dt = dt || 10;
+      if (this.off) return 0;
       const n = this.prog.rungs.length;
       const ph = this.phase;
       if (ph === 0) this.beginScan();

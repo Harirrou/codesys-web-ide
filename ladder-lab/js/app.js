@@ -35,6 +35,7 @@
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
     step: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg>',
+    power: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg>',
     reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
     undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>',
     redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg>',
@@ -1546,6 +1547,7 @@
             <button class="btn small runbtn" data-a="run"></button>
             <button class="btn small" data-a="step" title="Execute one scan phase">${I.step}<span class="hide-s">Step</span></button>
             <button class="btn small" data-a="reset" title="Reset PLC memory and machine">${I.reset}</button>
+            <button class="btn small pwrbtn" data-a="power" title="Power cut: switch the PLC supply off, then on again. Normal memory is lost, retentive memory stays.">${I.power}<span class="hide-s">Power cut</span></button>
             <button class="btn small" data-a="speed" title="Simulation speed">1×</button>
             <button class="btn small ld-only" data-a="zoom" title="Zoom: fit width or 100 %">${I.zoom}</button>
             <span class="sep"></span>
@@ -1953,6 +1955,11 @@
         case 'run': this.running = !this.running; if (this.running) { this.ladder.setActiveRung(-1); this.scanText(''); } this.updateRunBtn(); break;
         case 'step': this.running = false; this.updateRunBtn(); this.stepPhase(); break;
         case 'reset': this.m.reset(); this.pst = this.initPlant(); this.acc = 0; this.ctrl = {}; this.forces = {}; this.buildDevices(); this.ladder.setActiveRung(-1); this.scanText(''); toast('PLC memory and machine reset'); break;
+        case 'power':
+          if (this.m.off) { this.m.powerUp(); toast(this.lang === 'st' ? 'Power is back. The program starts again. Kept: VAR RETAIN variables.' : 'Power is back. First scan: SM0.1 is on. Kept: M50.0 and up, MW50 and up, counters, RTO times, data blocks.'); }
+          else { this.m.powerDown(); this.ladder.setActiveRung(-1); if (!this.running) { this.running = true; this.updateRunBtn(); } toast('Power cut. The outputs are off and normal memory is lost. Tap again to switch the power on.'); }
+          this.updatePower();
+          break;
         case 'speed': this.speed = this.speed === 1 ? 0.25 : this.speed === 0.25 ? 0.1 : 1; btn.textContent = this.speed === 1 ? '1×' : this.speed === 0.25 ? '¼×' : '0.1×'; toast('Simulation speed ' + btn.textContent); break;
         case 'zoom': this.ladder.opts.zoom = this.ladder.opts.zoom === 'fit' ? 1 : 'fit'; this.ladder.fit(); toast(this.ladder.opts.zoom === 'fit' ? 'Zoom: fit width' : 'Zoom: 100 %'); break;
         case 'undo': if (this.hi > 0) { this.hi--; this.restore(this.hist[this.hi]); } break;
@@ -2016,6 +2023,14 @@
       b.classList.toggle('running', this.running);
       b.innerHTML = this.running ? `<span class="rd">●</span> RUN` : `${I.play} Run`;
       b.title = this.running ? 'PLC is running. Tap to stop.' : 'Start the PLC';
+    }
+    updatePower() {
+      this._off = !!this.m.off;
+      const b = $('[data-a="power"]', this.el);
+      if (!b) return;
+      b.classList.toggle('on', this._off);
+      b.innerHTML = I.power + '<span class="hide-s">' + (this._off ? 'Power on' : 'Power cut') + '</span>';
+      const lab = $('.lab', this.el); if (lab) lab.toggleAttribute('data-off', this._off);
     }
     scanText(t) { const e = $('.scanstate', this.el); if (e.textContent !== t) { e.textContent = t; e.classList.toggle('hot', t === this._notice && this._noticeUntil > performance.now()); } }
 
@@ -2405,8 +2420,9 @@
           if (this._replay && LL.LabTools && !LL.LabTools.replayScan(this)) break;   // "Watch this test": the test steps drive the buttons
         }
         if (n >= 30) this.acc = 0;
-        this.scanText(this._noticeUntil > performance.now() ? this._notice : 'scan ' + this.m.scanCount + ' · 10 ms');
+        this.scanText(this.m.off ? 'POWER OFF' : this._noticeUntil > performance.now() ? this._notice : 'scan ' + this.m.scanCount + ' · 10 ms');
       }
+      if (!!this.m.off !== !!this._off) this.updatePower();
       // views
       if (this.lang !== 'st') { if (this.blk) { const mon = this.monInst && this.m.monitor(this.monInst); if (mon && mon.trace) this.ladder.update(mon, true); } else this.ladder.update(this.m, true); }
       this.drawPlant();
@@ -2449,7 +2465,8 @@
         else if (/^M\d/.test(a)) parts.push([a, this.m.bit(a)]);
       });
       const tags = this.tags();
-      const html = parts.map(([a, v]) => `<tr><td>${esc(a)}</td><td>${esc(tags[a] || '')}<span class="kind">${/^M\d/.test(a) ? 'memory' : /^MR\d/.test(a) ? 'REAL' : /^MW\d+\.\d+$/.test(a) ? 'bit of ' + a.split('.')[0] : ''}</span></td><td class="${v === 1 ? 'v1' : ''}">${esc(v)}</td></tr>`).join('');
+      const keeps = (a) => LL.isRetentive(a) || /^C\d+\.CV$/.test(a) || /^DB\d/.test(a) || (/^T\d+\.ET$/.test(a) && (this.m.timers[+a.slice(1).split('.')[0]] || {}).type === 'RTO');
+      const html = parts.map(([a, v]) => `<tr><td>${esc(a)}</td><td>${esc(tags[a] || '')}<span class="kind${keeps(a) ? ' keep' : ''}">${keeps(a) ? 'retentive' : /^M\d/.test(a) ? 'memory' : /^MR\d/.test(a) ? 'REAL' : /^MW\d+\.\d+$/.test(a) ? 'bit of ' + a.split('.')[0] : ''}</span></td><td class="${v === 1 ? 'v1' : ''}">${esc(v)}</td></tr>`).join('');
       const tb = $('.valrows', this.el);
       if (tb && tb._h !== html) { tb.innerHTML = html; tb._h = html; }
     }

@@ -1718,6 +1718,55 @@ CMP(MW0==5) NO(Z up) NC(metal)  MOV(20,MW0)   → to the chute block 20…23, wh
       challenges: ['tank', 'garage', 'gate', 'compressor'],
     },
     {
+      id: 'power-cut', level: 5, title: 'Power cut: what the PLC remembers', min: 9,
+      summary: 'The power goes off in the middle of a cycle and comes back. What is lost, what is kept, what the first scan is for, and the four classic bugs that only show up on that day.',
+      body: `
+<p>A PLC has two kinds of memory. <b>Normal memory</b> is lost when the power goes. <b>Retentive memory</b> is kept (flash, or a capacitor or battery behind the RAM). You choose where each value lives. That choice decides what the machine does when the power returns.</p>
+<h3>1. Try it</h3>
+<p>Start the motor, add some parts, then cut the power. Then let the motor follow the retentive bit and cut it again.</p>
+[[hw:retain]]
+<h3>2. What is lost, what is kept</h3>
+<div class="tbl"><table>
+<tr><th>Lost in a power cut</th><th>Kept</th></tr>
+<tr><td>Outputs: all off</td><td>Retentive bits and words</td></tr>
+<tr><td>Normal bits and words</td><td>Counters (in most PLCs)</td></tr>
+<tr><td>TON / TOF / TP times</td><td>RTO time (retentive timer)</td></tr>
+<tr><td>Edge memory of P and N contacts</td><td>Data blocks marked "retain"</td></tr>
+<tr><td>The step you were in, if it is in normal memory</td><td>The program itself</td></tr>
+</table></div>
+<div class="callout where"><b>In PLC Start:</b> retentive = <code>M50.0</code> and up, <code>MW50</code> / <code>MD50</code> and up, counters, RTO times, data blocks. All the rest starts at 0. In Structured Text: <code>VAR RETAIN</code>.</div>
+<h3>3. In real PLCs</h3>
+<div class="tbl"><table>
+<tr><th>Brand</th><th>What is retentive</th></tr>
+<tr><td>Siemens S7-1200 / 1500</td><td>Nothing, until you tick <b>Retain</b>: for M memory in the tag table, for each value in a data block</td></tr>
+<tr><td>Rockwell (Studio 5000)</td><td><b>Every tag</b> keeps its value. At start-up the "prescan" switches off normal coils (OTE) and resets TON timers. Latches (OTL), counters and RTO stay</td></tr>
+<tr><td>CODESYS, TwinCAT, Schneider</td><td>Variables in <code>VAR RETAIN</code> (also <code>PERSISTENT</code>: survives a new download too)</td></tr>
+<tr><td>Omron</td><td>Holding area (HR / H), data memory (DM / D) and counters. The CIO and work areas are cleared</td></tr>
+</table></div>
+<h3>4. Three rules</h3>
+<ol>
+<li><b>Data is retentive.</b> Part totals, run hours, recipes, setpoints: the plant wants them back.</li>
+<li><b>Commands are not.</b> "Motor runs", "cycle active", "start requested" must die with the power. A machine must <b>not start by itself</b> when the power returns (EN 60204-1). Somebody may have a hand in it.</li>
+<li><b>The first scan puts the machine in a known state.</b> <code>SM0.1</code> is on for one scan after power-up. Use it to cancel a running cycle, reset commands, and load start values.</li>
+</ol>
+<pre class="code">SM0.1                →  RST  M50.0        a retentive run bit must not survive
+SM0.1  MW60 >= 1     →  MOV 6 → MW60      a running cycle goes to "retract"</pre>
+<h3>5. The four bugs of that day</h3>
+<div class="tbl"><table>
+<tr><th>What the operator sees</th><th>Why</th></tr>
+<tr><td>The total is 0 again</td><td>The count is in normal memory. Or: a backup exists, but the first scan copies a fresh 0 over it</td></tr>
+<tr><td>The machine starts by itself</td><td>The run command is a SET on a retentive bit</td></tr>
+<tr><td>It continues in the middle of the cycle and crashes</td><td>The step number is retentive, but the machine moved while the power was off: clamps open, cylinders fall back</td></tr>
+<tr><td>It starts, and there is no retentive bit at all</td><td>Edge memory is lost. A switch that is still ON looks like a new edge in the first scan</td></tr>
+</table></div>
+<p>All four are in <b>Fix it</b>. In the Lab, the <b>Power cut</b> button in the toolbar switches the PLC supply off and on. The I/O list marks retentive values.</p>
+<div class="callout tip"><b>At commissioning:</b> always do the power-cut test. Switch the main switch off in the middle of a cycle, wait, switch on. Watch what moves. Then check the totals. Do it again with a part in front of a sensor.</div>
+<details class="callout tip"><summary>Warm restart, cold restart: what is the difference?</summary><p><b>Warm restart</b>: the normal start after a power cut or STOP → RUN. Retentive memory is kept, the rest starts from its start value. <b>Cold restart</b>: everything goes back to its start value, retentive memory too (memory reset, or a download that re-initialises the data blocks). After a cold restart the totals and recipes are gone: save them first.</p></details>`,
+      takeaways: ['Data (totals, hours, recipes) goes in retentive memory.', 'Commands (run, start, step) do not: no restart by itself.', 'Use the first scan (SM0.1) to reach a known state.', 'Edge memory is lost too: a signal that is still on makes an edge in the first scan.', 'Do a power-cut test on every machine.'],
+      mistakes: ['A SET coil on a retentive bit for a motor.', 'Copying a normal word over the retentive backup in every scan.', 'A retentive step number on a machine whose valves move without power.', 'Thinking "I used an edge, so it cannot restart".'],
+      challenges: ['fx-pw-count', 'fx-pw-restart', 'fx-pw-step', 'fx-pw-edge'],
+    },
+    {
       id: 'modes', level: 5, title: 'Operating modes: OFF / MANUAL / AUTO & changeover', min: 12,
       summary: 'Every production machine has modes. What each mode may do, how to switch safely, homing, and automatic changeover between products.',
       body: `
@@ -4138,7 +4187,11 @@ IF TankFull THEN Inlet.Close(); END_IF</pre>
     ['CODESYS', 'Hardware-independent IEC 61131-3 development environment used by many PLC brands.'],
     ['POU', 'Program Organisation Unit (IEC): a program, function block or function.'],
     ['Function block (FB)', 'Reusable block with its own memory, e.g. a TON or your own "Motor" block.'],
-    ['Retentive memory', 'Memory that keeps its value through a power cycle.'],
+    ['Retentive memory', 'Memory that keeps its value through a power cut. Use it for data (totals, hours, recipes), not for run commands. Siemens: "Retain". CODESYS: VAR RETAIN. Rockwell: every tag.'],
+    ['Warm restart', 'The normal start of a PLC after a power cut or STOP to RUN: retentive memory is kept, the rest starts from its start value.'],
+    ['Cold restart', 'A start where all memory goes back to its start values, retentive memory too.'],
+    ['Power-cut test', 'A commissioning test: switch the main switch off in the middle of a cycle and on again. Nothing may start by itself, and the totals must still be right.'],
+    ['Prescan (Rockwell)', 'A special scan at start-up of a Logix PLC: it switches off normal coils (OTE) and resets non-retentive timers. Latches (OTL) stay.'],
     ['Force', 'Overriding an input or output value from the programming tool. Use with great care.'],
     ['Online monitoring', 'Watching the running program live, with power flow and values shown.'],
     ['Cross-reference', 'List of every place an address is used. Essential for troubleshooting.'],
@@ -4431,6 +4484,11 @@ IF TankFull THEN Inlet.Close(); END_IF</pre>
 
   // ───────────────────────── concept quiz ─────────────────────────
   LL.QUIZ = [
+    { l: 5, q: "A motor is switched on with SET M50.0 (retentive memory). The power fails and comes back. What happens?", a: ["The motor stays off until START", "The motor starts by itself", "The PLC goes to STOP", "M50.0 becomes 0 in the first scan"], c: 1, why: "A retentive bit keeps its value. It was ON, so it is ON again: the motor starts with nobody at the button. Run commands belong in normal memory, or reset them on the first scan." },
+    { l: 5, q: "Which of these should be in retentive memory?", a: ["The run command of a conveyor", "The total of parts made in this shift", "The edge memory of a START button", "The \"start requested\" bit"], c: 1, why: "Data such as totals, run hours and recipes must survive. Commands must not: the machine may not start by itself when the power returns." },
+    { l: 5, q: "The program has P(I0.4) SET(M0.0). I0.4 is a switch that is ON. Nothing is retentive. The power comes back. What does M0.0 do?", a: ["Stays 0: no edge, the switch did not move", "Becomes 1: the edge memory was lost, so the first scan sees an edge", "Becomes 1 only after one second", "The PLC reports an error"], c: 1, why: "An edge contact compares with the last scan. After a power cut that memory is 0. Was 0, is 1: an edge. Block it with NC(SM0.1)." },
+    { l: 5, q: "The step number of a clamp-and-drill sequence is retentive. The clamp has a spring-return valve. The power fails in the drilling step. What is the danger?", a: ["None: the machine continues where it stopped", "After power-up the PLC is in the drilling step, but the clamp has opened", "The step number is lost", "The counter is reset"], c: 1, why: "Retentive memory keeps numbers, not the machine. The valve dropped, the clamp opened. On the first scan cancel the cycle and go to a safe state." },
+    { l: 5, q: "What is SM0.1 (first scan bit) good for after a power cut?", a: ["It keeps the outputs on during the cut", "It is on for one scan after power-up: reset commands, cancel a running cycle, load start values", "It makes all memory retentive", "It shows that the battery is low"], c: 1, why: "The first scan is the place to bring the program to a known state before any other rung acts on old values." },
     { l: 6, q: "The cable to a remote level transmitter is cut and the level now reads 0. What can go wrong?", a: ["Nothing: 0 is a safe value", "The level control thinks the tank is empty and starts the pump: overflow", "The PLC goes to STOP", "The level shows 100 %"], c: 1, why: "A dead link often looks like a real value. Only the watchdog can tell old or missing data from a real 0." },
     { l: 6, q: "How long should a comm watchdog time be?", a: ["As short as possible, 10 ms", "About 3 to 5 times the normal answer time", "Always exactly 1 s", "As long as possible, 1 minute"], c: 1, why: "Short enough to react before damage, long enough that a normal late answer does not raise an alarm." },
     { l: 6, q: "Why does a comm watchdog check that the echo CHANGES, and not that echo = life word?", a: ["The echo arrives a little late, so it is almost never equal, even on a good link", "Comparing two words is not allowed in ladder", "The echo is always 0 on a good link", "Equal would need a REAL"], c: 0, why: "Transport delay and the other side's scan make the echo late. A changing echo proves the other side is alive." },
@@ -4740,6 +4798,9 @@ IF TankFull THEN Inlet.Close(); END_IF</pre>
     { l: 5, q: "What does a monitored reset (monitored start) need?", a: ["A new press of the reset button", "The reset button held down all the time", "A reset signal from the E-stop itself", "No button: the relay starts by itself"], c: 0, why: "The relay looks for a change of the button signal. A button that is stuck or bridged does not start the machine." },
   ];
   LL.QUIZ_IV = [
+    { t: "Programming", q: "What is retentive memory, and what do you put in it?", a: ["Memory that keeps its value through a power cut. Data goes in it: totals, run hours, recipes. Run commands do not", "Faster memory for timers", "Memory that only the HMI can write", "Memory for the safety program"], c: 0, why: "Then add the reason: a retentive run command would restart the machine when the power returns, and that is not allowed." },
+    { t: "Troubleshooting", q: "The customer says: \"After a power cut the machine started by itself.\" Where do you look first?", a: ["At the network settings", "At run and step memory that is retentive (SET / latch bits), and at edges on signals that stay on", "At the analog scaling", "At the scan time"], c: 1, why: "Two causes: a command in retentive memory (in Rockwell every OTL latch), or a maintained signal that makes an edge in the first scan. Fix: normal memory or a first-scan reset." },
+    { t: "Troubleshooting", q: "How do you test what a machine does after a power cut?", a: ["Read the program carefully", "Switch the main switch off in the middle of a cycle, wait, switch on: watch what moves, then check the totals", "Put the PLC in STOP and back in RUN once", "Unplug the HMI"], c: 1, why: "Only the real test shows valves that drop, clamps that open and values that are lost. Do it in several steps of the cycle." },
     { t: "Programming", q: "What is the difference between an FC and an FB?", a: ["An FC has no memory of its own; an FB keeps static data in an instance for every call", "An FC is written in ladder and an FB only in Structured Text", "An FB runs faster because it has no parameters", "An FC can call blocks; an FB cannot"], c: 0, why: "FC: same inputs, same outputs, only temporary variables. FB: static variables, timers and edges live in its instance." },
     { t: "Programming", q: "You need a block for a motor with a start/stop latch and a feedback timeout. FC or FB?", a: ["FC, because it is called many times", "FB: the latch and the timer must remember their state between scans", "Either: memory does not matter in blocks", "Neither: latches cannot be in blocks"], c: 1, why: "Anything that remembers (latch, timer, edge, counter) needs the static memory of an FB instance." },
     { t: "Programming", q: "Two motors use the same FB, and starting one also starts the other. The most likely reason?", a: ["The PLC scan is too slow", "The block uses a global M bit, or both calls share one instance", "The FB needs an IN_OUT parameter", "FBs cannot run two motors"], c: 1, why: "Memory inside an FB must be #static (one per instance), and every call needs its own instance." },
