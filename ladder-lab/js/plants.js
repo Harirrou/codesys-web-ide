@@ -4306,6 +4306,7 @@
    *   order Q0.0+ Q0.1+ Q0.0- ms               output edges must happen in this order
    *   pulses A ms min max                      count rising edges over a window
    *   stays A=0 ms                             value must hold for the whole window
+   *   chart k                                  play timing chart k of the task (ch.charts) and compare the outputs
    *   power ms                                 power cut: outputs off, normal memory lost; then the PLC starts again
    */
   // The values and names a test looks at. env: { m, plant, ctrl, st, I } (the Lab passes getters, so a reset is followed).
@@ -4347,6 +4348,23 @@
           case 'tap': env.ctrl[p[1]] = true; yield* run(+(p[2] || 150)); env.ctrl[p[1]] = false; yield* run(150); break;
           case 'wait': yield* run(+p[1]); break;
           case 'poke': env.m.setWord(LL.norm(p[1]), +p[2]); yield* run(10); break;
+          case 'chart': {
+            // play the input signals of a timing chart and compare the outputs with the chart (edges may be ±150 ms off)
+            const sp = opts.charts[+p[1]], want = LL.Timing.expect(sp, opts.sol), ins = Object.keys(sp.in), w = 15;
+            for (let i = 0; i < want.n; i++) {
+              ins.forEach((a) => (env.ctrl[a] = !!LL.Timing.inAt(sp, a, i * dt)));
+              yield;
+              for (const a of sp.out) {
+                const v = val(a) ? 1 : 0, e = want.rows[a];
+                if (v === e[i]) continue;
+                let steady = true;
+                for (let j = Math.max(0, i - w); j <= Math.min(want.n - 1, i + w); j++) if (e[j] !== e[i]) { steady = false; break; }
+                if (steady) throw new Error('at ' + (i * dt / 1000).toFixed(1) + ' s ' + name(a) + ' is ' + (v ? 'ON' : 'OFF') + ', but the chart says ' + (e[i] ? 'ON' : 'OFF') + '.');
+              }
+            }
+            ins.forEach((a) => (env.ctrl[a] = false));
+            break;
+          }
           case 'power': env.m.powerDown(); if (env.onPower) env.onPower(false); yield* run(+(p[1] || 1000)); env.m.powerUp(); if (env.onPower) env.onPower(true); yield* run(30); break;
           case 'same': { const a = LL.norm(p[1]), b = LL.norm(p[2]), tol = +(p[3] || 0); if (Math.abs(val(a) - val(b)) > tol) throw new Error(name(a) + ' is ' + val(a) + ' but ' + name(b) + ' is ' + val(b) + '; they should be equal.'); break; }
           case 'action': { const a = env.plant.actions.find((x) => x.id === p[1]); a.run(env.st); env.acted = a; yield* run(20); break; }
@@ -4447,6 +4465,7 @@
       case 'tap': return 'tap ' + n(p[1]) + (p[2] ? ' for ' + (+p[2] / 1000) + ' s' : '');
       case 'wait': return 'wait ' + (+p[1] / 1000) + ' s';
       case 'poke': return 'write ' + p[2] + ' into ' + n(p[1]);
+      case 'chart': return 'play chart ' + (+p[1] + 1) + ' and compare the outputs';
       case 'power': return 'power cut for ' + (+(p[1] || 1000) / 1000) + ' s, then power back';
       case 'same': return 'check ' + n(p[1]) + ' = ' + n(p[2]);
       case 'action': return p[1];
@@ -4495,7 +4514,7 @@
     }
     const tags = Object.assign({}, LL.plantTags(ch.plant), ch.tags || {});
     return ch.tests.map((t) => {
-      try { runTest(prog, ch.plant, t.steps, { never: ch.never, tags, faults: ropts.faults }); return { name: t.name, ok: true }; }
+      try { runTest(prog, ch.plant, t.steps, { never: ch.never, tags, faults: ropts.faults, charts: ch.charts, sol: ch.solution }); return { name: t.name, ok: true }; }
       catch (e) { return { name: t.name, ok: false, msg: e.message }; }
     });
   };

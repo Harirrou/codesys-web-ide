@@ -142,7 +142,7 @@
     Object.keys(lab.ctrl).forEach((key) => delete lab.ctrl[key]);
     if (lab.ladder && lab.ladder.setActiveRung) lab.ladder.setActiveRung(-1);
     const env = { plant: lab.plant, idx: 0, get m() { return lab.m; }, get ctrl() { return lab.ctrl; }, get st() { return lab.pst; }, get I() { return lab.I || {}; } };
-    const opts = { tags, never: ch.never };
+    const opts = { tags, never: ch.never, charts: ch.charts, sol: ch.solution };
     const bar = document.createElement('div'); bar.className = 'lt-rp'; bar.setAttribute('role', 'status');
     bar.innerHTML = `<div class="lt-rp-h"><b>▶ Watching: ${esc(t.name)}<small data-t></small></b><span><button class="btn small" data-r="speed" title="Play faster">1×</button><button class="btn small" data-r="again" hidden>Watch again</button><button class="btn small" data-r="prog" hidden>Show the program</button><button class="btn small ghost" data-r="stop">Stop</button></span></div><ol class="lt-rp-dots">${t.steps.map((x, i) => `<li title="${esc(LL.describeStep(x, tags))}">${i + 1}</li>`).join('')}</ol><p class="lt-rp-now"></p><p class="lt-rp-msg" hidden></p>`;
     const mach = lab.el.querySelector('.card.machine'); mach.insertBefore(bar, mach.querySelector('canvas'));

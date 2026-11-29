@@ -1,6 +1,6 @@
 // node ladder-lab/tests/run.js — verifies engine + every challenge solution
 const path = require('path');
-['engine', 'st', 'plants', 'plants-robot', 'plants-starters', 'plants-valves', 'plants-life', 'challenges', 'lessons', 'topics', 'quiz-read', 'fbdview', 'hw-flow', 'hw-safety', 'hw-valves', 'hw-life', 'hw-retain', 'hw-blocks'].forEach((f) => { try { require(path.join(__dirname, '../js/' + f + '.js')); } catch (e) { if (f !== 'lessons') throw e; } });
+['engine', 'st', 'plants', 'plants-robot', 'plants-starters', 'plants-valves', 'plants-life', 'challenges', 'lessons', 'topics', 'quiz-read', 'fbdview', 'hw-flow', 'hw-safety', 'hw-valves', 'hw-life', 'hw-retain', 'timing', 'hw-blocks'].forEach((f) => { try { require(path.join(__dirname, '../js/' + f + '.js')); } catch (e) { if (f !== 'lessons') throw e; } });
 const LL = globalThis.LL;
 let fail = 0, pass = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
@@ -175,6 +175,47 @@ if (LL.EC && LL.EC.freeFor) LL.EC.FREE_SCN.forEach((scn) => {
     R.powerOn(rs); ok(rs.on && rs.q === 0 && !rs.selfStart && rs.first > 0, 'retain widget: motor on M0.0 stays off');
     rs.runBit = 'M50.0'; R.start(rs); R.cut(rs); R.powerOn(rs); ok(rs.q === 1 && rs.selfStart, 'retain widget: motor on M50.0 starts by itself');
     rs.firstRst = true; R.cut(rs); R.powerOn(rs); ok(rs.q === 0 && !rs.selfStart && rs.v['M50.0'] === 0, 'retain widget: the first-scan reset prevents it');
+  }
+  // timing charts: every puzzle has one clear answer, every chart task follows its chart
+  {
+    const T = LL.Timing;
+    ok(T.PUZZLES.length >= 18 && new Set(T.PUZZLES.map((p) => p.id)).size === T.PUZZLES.length, 'timing: ' + T.PUZZLES.length + ' puzzles with unique ids');
+    T.PUZZLES.forEach((p) => {
+      const prog = LL.parseProgram(p.prog), a = T.answer(p), sp = p.spec;
+      ok(!LL.lint(prog).some((x) => x.level === 'error') && !a.error, 'timing ' + p.id + ': the program is clean');
+      ok(sp.len % sp.cell === 0 && sp.len / sp.cell <= 24 && p.level >= 1 && p.level <= 4 && p.why.length > 40, 'timing ' + p.id + ': cells, level, explanation');
+      ok(sp.out.every((o) => T.clear(a.rows[o], sp)), 'timing ' + p.id + ': no edge in the middle of a cell');
+      ok(sp.out.every((o) => { const c = T.cells(a.rows[o], sp); return c.includes(1) && c.includes(0); }), 'timing ' + p.id + ': the output changes');
+      ok(Object.keys(sp.in).every((i) => sp.in[i].every((e) => e[0] % sp.cell === 0 && e[1] % sp.cell === 0 && e[1] > e[0] && e[1] <= sp.len)), 'timing ' + p.id + ': input edges on the grid');
+    });
+    const tc = LL.CHALLENGES.filter((c) => c.charts);
+    ok(tc.length >= 10, 'timing: ' + tc.length + ' chart tasks');
+    tc.forEach((c) => {
+      ok(c.plant === 'panel' && c.charts.length >= 2 && c.tests.length === c.charts.length, 'chart task ' + c.id + ': two charts, one test each');
+      c.charts.forEach((sp, k) => {
+        const w = T.expect(sp, c.solution);
+        ok(sp.out.every((o) => T.clear(w.rows[o], sp) && w.rows[o].includes(1)), 'chart task ' + c.id + ' chart ' + (k + 1) + ': clear and not empty');
+        ok(!Object.keys(sp.in).includes('I0.3'), 'chart task ' + c.id + ': no NC button in a chart');
+        ok(T.diff(sp, T.run(LL.parseProgram('RUNG\nNO(I0.0) COIL(Q0.7)'), sp), w).length > 0, 'chart task ' + c.id + ' chart ' + (k + 1) + ': an empty program is different');
+        ok(T.diff(sp, T.run(LL.parseProgram(c.solution), sp), w).length === 0, 'chart task ' + c.id + ' chart ' + (k + 1) + ': the solution is the same');
+      });
+      ok(typeof T.taskHtml(c, LL.parseProgram(c.solution)) === 'string' && T.taskHtml(c, LL.parseProgram(c.solution)).includes('yours: the same'), 'chart task ' + c.id + ': draws the chart with your output');
+    });
+    ok(T.PRINTS.every((p) => { const r = T.run(LL.parseProgram('RUNG\n' + p[2].split('\n').slice(0, 1).join('\n') + (p[2].includes('\n') ? '\nRUNG\n' + p[2].split('\n').slice(1).join('\n') : '')), T.PRINT_SPEC); return r.rows['Q0.0'].includes(1) && !r.error; }), 'timing: every fingerprint gives an output');
+    ok(LL.LESSONS.find((l) => l.id === 'timing-charts').body.includes('[[hw:tchart]]'), 'timing lesson mounts its widget');
+  }
+  // commissioning day: the fixed program of a job is the start of the next job, and it still passes all jobs before
+  {
+    const D = LL.DAYS[0], jobs = D.jobs, pj = jobs.filter((x) => x.c.kind !== 'diagnose');
+    ok(jobs.length === 8 && jobs.every((x, i) => x.no === i + 1 && x.c.plant === D.plant && x.f.complaint && x.f.who), 'day: 8 jobs in order, each with a speaker and a complaint');
+    ok(jobs.every((x) => !LL.FIX_CASES.some((y) => y.c === x.c)) && jobs.every((x) => LL.fixCase(x.c) === x), 'day: the jobs are not in the Fix it list, and fixCase finds them');
+    ok(jobs[0].c.kind === 'diagnose' && jobs[1].c.kind === 'diagnose' && jobs[0].c.starter === pj[0].c.starter, 'day: the I/O check comes first, with the program of the morning');
+    pj.forEach((x, k) => {
+      if (k + 1 < pj.length) ok(pj[k + 1].c.starter === x.c.solution, 'day ' + x.c.id + ': its solution is the start of the next job');
+      pj.slice(0, k).forEach((y) => ok(LL.runChallenge(LL.parseProgram(x.c.solution), y.c).every((r) => r.ok), 'day ' + x.c.id + ': still passes ' + y.c.id));
+      ok(x.c.fix.why.length > 60 && x.c.fix.real, 'day ' + x.c.id + ': why and real');
+    });
+    ok(LL.PATH_BY_ID.ladder.all.filter((id) => LL.CH_BY_ID[id].day).length === 8, 'day: all jobs are in the ladder path');
   }
   { const L = LL.LifeSim, run = (st, ms) => { for (let i = 0; i < ms / 10; i++) L.scan(st, 10); return st; };
     [0, 1].forEach((adv) => {

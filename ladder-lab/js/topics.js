@@ -66,11 +66,11 @@
       blurb: 'TON, TOF, TP, RTO, flashers and timed steps.',
       intro: 'What you learn here: how to wait, delay and flash. TON, TOF, TP and RTO timers, and machines that run on time.',
       start: 'ton',
-      lessons: ['ton', 'tof-tp-rto', 'timer-patterns', 'timed-sequences'],
+      lessons: ['ton', 'tof-tp-rto', 'timer-patterns', 'timing-charts', 'timed-sequences'],
       tasks: [
         'delay-on', 'cascade', 'warning-horn', 'fan-overrun', 'one-pulse', 'service-hours', 'stair-timer', 'flasher',
         'bug-flasher', 'traffic', 'star-delta', 'iv-reverse', 'iv-seqstop', 'iv-testbench', 'stages-cmp', 'ped-crossing',
-        'traffic-night'
+        'traffic-night', 'tc-delay', 'tc-after', 'tc-stretch', 'tc-toggle', 'tc-third', 'tc-blink', 'tc-chain', 'tc-onoff', 'tc-first', 'tc-alt'
       ],
       machines: ['panel', 'traffic', 'stardelta', 'conveyor', 'motor'],
       quiz: [
@@ -316,7 +316,7 @@
       tasks: [
         'cio-1', 'cio-2', 'cio-plaus', 'diag-reed', 'diag-stop', 'diag-eye', 'diag-tank', 'diag-vacuum', 'diag-door',
         'diag-relay'
-      , 'fx-hold-start', 'fx-one-more', 'fx-door-car', 'fx-pump-chatter', 'fx-next-dead', 'fx-ghost-fault', 'fx-stop-restart', 'fx-truck', 'fx-service', 'fx-monday', 'fx-star-delta', 'fx-taped-button', 'fx-lazy-pump', 'fx-pw-count', 'fx-pw-restart', 'fx-pw-step', 'fx-pw-edge'],
+      , 'fx-hold-start', 'fx-one-more', 'fx-door-car', 'fx-pump-chatter', 'fx-next-dead', 'fx-ghost-fault', 'fx-stop-restart', 'fx-truck', 'fx-service', 'fx-monday', 'fx-star-delta', 'fx-taped-button', 'fx-lazy-pump', 'fx-pw-count', 'fx-pw-restart', 'fx-pw-step', 'fx-pw-edge', 'day-io-in', 'day-io-out', 'day-start', 'day-spindle', 'day-eject', 'day-count', 'day-stop', 'day-power'],
       machines: ['cylinders', 'motor', 'conveyor', 'tank', 'pickplace', 'lift', 'safecell', 'garage', 'panel', 'stardelta', 'drill'],
       quiz: [
 

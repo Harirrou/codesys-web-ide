@@ -15,7 +15,7 @@
   let S = { lessons: {}, ch: {}, chTried: {}, programs: {}, st: {}, lang: {}, plant: {}, quiz: { best: 0, predict: 0, predictBest: 0 }, theme: '', brand: 'll' };
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { /* storage unavailable */ }
   LL.brand = S.brand || 'll';
-  S.st = S.st || {}; S.lang = S.lang || {}; S.ui = S.ui && typeof S.ui === 'object' ? S.ui : {}; S.fx = S.fx && typeof S.fx === 'object' ? S.fx : {};
+  S.st = S.st || {}; S.lang = S.lang || {}; S.ui = S.ui && typeof S.ui === 'object' ? S.ui : {}; S.fx = S.fx && typeof S.fx === 'object' ? S.fx : {}; S.tm = S.tm && typeof S.tm === 'object' ? S.tm : {};
   let saveT = 0;
   function saveNow() { clearTimeout(saveT); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
   function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 250); }
@@ -36,6 +36,8 @@
     pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
     step: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg>',
     power: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h4V7h5v10h4V7h5"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
     undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>',
     redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg>',
@@ -811,7 +813,7 @@
       ${TOPICS.length ? `<section class="tp-home" id="topics"><div class="sec-head"><div><h2>Topics</h2><p>Tap a rung to close its contact: the group opens.</p></div><span class="sec-n">${TOPICS.length}</span></div><div class="tp-index"></div></section>` : ''}
       <div class="sec-head"><h2>Your progress</h2><span class="sec-n">${d.l}/${LL.LESSONS.length} lessons · ${d.c}/${LL.CHALLENGES.length} tasks</span></div>
       <div class="levels-strip"></div>
-      <div class="sec-head"><h2>Ways to practise</h2><span class="sec-n">9</span></div>
+      <div class="sec-head"><h2>Ways to practise</h2><span class="sec-n">11</span></div>
       <div class="paths">
         <a class="path" href="#learn" style="--tc:#16a34a"><span class="ic">${I.learn}</span><h3>Lessons</h3><p>What, why and where, each with live examples you can press.</p></a>
         <a class="path" href="#lab" style="--tc:#2563eb"><span class="ic">${I.lab}</span><h3>Lab</h3><p>Draw rungs and drive a motor, a tank, a conveyor, an elevator, a mixer, a sorter or a filling line.</p></a>
@@ -819,6 +821,8 @@
         <a class="path" href="#path" style="--tc:#0d9488"><span class="ic">${I.target}</span><h3>Guided path</h3><p>All tasks in the order to solve them, from your first contact to whole machines.</p></a>
         <a class="path" href="#path-blocks" style="--tc:#4f46e5"><span class="ic">${I.fbd}</span><h3>FC &amp; FB workshop</h3><p>Functions and function blocks from the first block to interview level: short lessons, a block simulator, 18 tasks.</p></a>
         <a class="path" href="#fixit" style="--tc:#db2777"><span class="ic">${LL.SYM.wrench}</span><h3>Fix it</h3><p>Solve it if you can: ${LL.FIX_CASES.length} machines with a complaint and a program that looks right. Find the bug, win the stars.</p></a>
+        <a class="path" href="#day" style="--tc:#b45309"><span class="ic">${I.clock}</span><h3>Commissioning day</h3><p>One machine, one day, eight jobs: the I/O check, the bugs of the first START, a customer wish, the power-cut test. Get the signature.</p></a>
+        <a class="path" href="#timing" style="--tc:#0e7490"><span class="ic">${I.chart}</span><h3>Chart it</h3><p>Timing charts: read a program and draw its output, or read a chart and write the program. ${LL.Timing.PUZZLES.length} charts, ${LL.CHALLENGES.filter((c) => c.charts).length} tasks.</p></a>
         <a class="path" href="#path-interview" style="--tc:#be123c"><span class="ic">${I.book}</span><h3>Interview path</h3><p>The classic PLC interview tasks, in the order to prepare them.</p></a>
         <a class="path" href="#quiz" style="--tc:#9333ea"><span class="ic">${I.quiz}</span><h3>Quiz</h3><p>Concept questions and endless drills: predict the output, read a program.</p></a>
         <a class="path" href="#calc" style="--tc:#ea580c"><span class="ic">${I.calc}</span><h3>Calculators</h3><p>The numbers for a project: fill a tank, pump, pipe, cable, 24 V supply, analog scaling and more.</p></a>
@@ -1124,7 +1128,8 @@
   const fxSolve = (id) => { const f = fxGet(id); if (f.s == null) { f.s = f.sol ? 0 : Math.max(1, 3 - (f.h || 0)); save(); } return f.s; };
   // stars to show: earned ones when solved, else the ones still to win
   const fxStars = (c) => { const f = own(S.fx, c.id) && S.fx[c.id] ? S.fx[c.id] : {}; const done = !!S.ch[c.id]; const n = done ? (f.s == null ? 1 : f.s) : f.sol ? 0 : Math.max(1, 3 - (f.h || 0)); return `<span class="fx-stars${done ? ' won' : ''}" title="${done ? n + ' of 3 stars' : 'Up to ' + n + ' stars to win'}" aria-label="${done ? n + ' of 3 stars' : 'up to ' + n + ' stars to win'}">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${I.star}</i>`).join('')}</span>`; };
-  const modeSwitch = (cur) => `<div class="mode-sw" role="tablist" aria-label="Kind of task"><a role="tab" href="#challenges" class="${cur === 'build' ? 'on' : ''}" aria-selected="${cur === 'build'}">${I.target}<span><b>Build it</b><small>A job and a machine: write the program</small></span></a><a role="tab" href="#fixit" class="${cur === 'fix' ? 'on' : ''}" aria-selected="${cur === 'fix'}">${LL.SYM.wrench}<span><b>Fix it</b><small>It is built, but something is wrong</small></span></a></div>`;
+  const MODES4 = [['build', '#challenges', 'Build it', 'A job and a machine: write the program'], ['fix', '#fixit', 'Fix it', 'It is built, but something is wrong'], ['chart', '#timing', 'Chart it', 'Signals over time: draw them, or build them'], ['day', '#day', 'Commissioning day', 'One machine, eight jobs, one long day']];
+  const modeSwitch = (cur) => `<div class="mode-sw" role="tablist" aria-label="Kind of task">${MODES4.map(([k, href, t, sub]) => `<a role="tab" href="${href}" class="${cur === k ? 'on' : ''}" aria-selected="${cur === k}">${k === 'build' ? I.target : k === 'fix' ? LL.SYM.wrench : k === 'chart' ? I.chart : I.clock}<span><b>${t}</b><small>${sub}</small></span></a>`).join('')}</div>`;
   function pageFixit() {
     const all = LL.FIX_CASES, done = all.filter((x) => S.ch[x.c.id]);
     const stars = done.reduce((a, x) => { const f = S.fx[x.c.id] || {}; return a + (f.s == null ? 1 : f.s); }, 0);
@@ -1154,6 +1159,143 @@
     main().appendChild(el);
   }
   function fxRule(n, t) { return `<span><span class="fx-stars won">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${I.star}</i>`).join('')}</span> ${t}</span>`; }
+
+  // ───────── Chart it: timing charts ─────────
+  // S.tm[id] = { n: checks done, s: stars when solved, ans: the answer was shown }
+  const tmStars = (id) => { const f = own(S.tm, id) && S.tm[id] ? S.tm[id] : {}; const done = f.s != null, n = done ? f.s : f.ans ? 0 : Math.max(1, 3 - (f.n || 0)); return `<span class="fx-stars${done ? ' won' : ''}" title="${done ? n + ' of 3 stars' : 'Up to ' + n + ' stars to win'}">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${I.star}</i>`).join('')}</span>`; };
+  const TM_LV = [null, { name: 'Contacts', color: '#16a34a', tag: 'AND, OR, NOT: where does the power pass?' }, { name: 'Memory and timers', color: '#d97706', tag: 'The output depends on what happened before.' }, { name: 'Edges and counters', color: '#db2777', tag: 'One scan decides. Count the edges.' }, { name: 'Whole circuits', color: '#7c3aed', tag: 'Several rungs that work on each other.' }];
+  function pageTiming(id) {
+    const T = LL.Timing;
+    if (id && own(T.PZ_BY_ID, id)) return timingPuzzle(T.PZ_BY_ID[id]);
+    const pz = T.PUZZLES, done = pz.filter((p) => S.tm[p.id] && S.tm[p.id].s != null), stars = done.reduce((a, p) => a + S.tm[p.id].s, 0);
+    const tasks = LL.CHALLENGES.filter((c) => c.charts), tdone = tasks.filter((c) => S.ch[c.id]).length;
+    const el = h(`<div class="wrap fx-page tm-page">${modeSwitch('chart')}
+      <header class="fx-top"><div><h1>Chart it</h1><p class="fx-sub" style="color:#0e7490">Signals over time.</p>
+        <p class="fx-intro">A timing chart shows every signal as a line: up is 1, down is 0, time runs to the right. It is how engineers describe what a machine must do, and what interviewers draw on the whiteboard. Two ways to train: read a program and draw its output, or read a chart and write the program.</p></div>
+        <div class="fx-score"><div><b>${done.length}<small>/${pz.length}</small></b><span>charts drawn</span></div><div><b>${stars}<small>/${pz.length * 3}</small></b><span>stars</span></div><div><b>${tdone}<small>/${tasks.length}</small></b><span>programs written</span></div></div></header>
+      <div class="tm-sec"><h2>1. Read the program, draw the chart</h2><p>You get a few rungs and the input signals. Draw the output. First try right: 3 stars.</p></div><div class="fx-list tm-l1"></div>
+      <div class="tm-sec"><h2>2. Read the chart, write the program</h2><p>You get the chart. Find the instruction behind it and write the program in the Lab. The tests play the chart on your program.</p></div><div class="tm-l2"></div></div>`);
+    const l1 = $('.tm-l1', el);
+    [1, 2, 3, 4].forEach((lv) => {
+      const cs = pz.filter((p) => p.level === lv), R = TM_LV[lv], ok = cs.filter((p) => S.tm[p.id] && S.tm[p.id].s != null).length;
+      l1.appendChild(h(`<section class="fx-rank" style="--tc:${R.color}"><div class="fx-rank-h"><span class="fx-badge">${'<i></i>'.repeat(lv)}</span><div><h2>${R.name}</h2><p>${R.tag}</p></div><span class="fx-rank-n">${ok}/${cs.length}</span></div>
+        <div class="fx-grid">${cs.map((p) => { const f = S.tm[p.id] || {}, st = f.s != null ? 'solved' : f.n ? 'open' : 'new', a = T.answer(p), o = p.spec.out[0];
+          return `<a class="fx-card tm-card ${st}" href="#timing-${p.id}"><span class="fx-no">Chart ${String(pz.indexOf(p) + 1).padStart(2, '0')}</span><span class="fx-kind">${p.spec.out.length > 1 ? p.spec.out.length + ' outputs' : Object.keys(p.spec.in).length + ' input' + (Object.keys(p.spec.in).length > 1 ? 's' : '')}</span>
+            <span class="tm-ct">${esc(p.title)}</span><span class="tm-mini">${T.track(a.rows[Object.keys(p.spec.in)[0]], a.n, 'in')}${st === 'solved' ? T.track(a.rows[o], a.n, 'want') : '<span class="tm-q">?</span>'}</span>
+            <span class="fx-foot">${tmStars(p.id)}<span class="fx-state">${st === 'solved' ? 'Drawn' : st === 'open' ? 'In progress' : 'Open'}</span></span></a>`; }).join('')}</div></section>`));
+    });
+    $('.tm-l2', el).innerHTML = `<div class="fx-grid">${tasks.map((c, k) => { const st = S.ch[c.id] ? 'solved' : S.chTried[c.id] ? 'open' : 'new', sp = c.charts[0], w = T.expect(sp, c.solution);
+      return `<a class="fx-card tm-card ${st}" href="#ch-${c.id}" style="--tc:${(LL.LEVELS.find((l) => l.n === c.level) || {}).color || '#0e7490'}"><span class="fx-no">Task ${String(k + 1).padStart(2, '0')}</span><span class="fx-kind">level ${c.level}</span>
+        <span class="tm-ct">${esc(c.title.replace(/^Chart: /, '').replace(/^./, (x) => x.toUpperCase()))}</span><span class="tm-mini">${T.track(w.rows[Object.keys(sp.in)[0]], w.n, 'in')}${T.track(w.rows[sp.out[0]], w.n, 'want')}</span>
+        <span class="fx-foot"><span class="fx-state">${st === 'solved' ? 'Passed' : st === 'open' ? 'In progress' : 'Open'}</span><span class="ls-go" aria-hidden="true">${I.arrow}</span></span></a>`; }).join('')}</div>`;
+    main().appendChild(el);
+  }
+  function timingPuzzle(p) {
+    const T = LL.Timing, sp = p.spec, ans = T.answer(p), N = sp.len / sp.cell, pz = T.PUZZLES, no = pz.indexOf(p) + 1;
+    const f = own(S.tm, p.id) && S.tm[p.id] && typeof S.tm[p.id] === 'object' ? S.tm[p.id] : (S.tm[p.id] = {});
+    const prog = LL.parseProgram(p.prog), R = TM_LV[p.level];
+    const draw = {}; sp.out.forEach((a) => (draw[a] = new Array(N).fill(0)));
+    let bad = {}, shown = f.s != null || !!f.ans, raf = 0;
+    const want = (a) => T.cells(ans.rows[a], sp);
+    if (shown) sp.out.forEach((a) => (draw[a] = want(a)));
+    const next = pz.slice(no).find((x) => !(S.tm[x.id] && S.tm[x.id].s != null)) || pz.find((x) => x !== p && !(S.tm[x.id] && S.tm[x.id].s != null));
+    const el = h(`<div class="wrap tm-pz" style="--tc:${R.color}">
+      <div class="row" style="justify-content:space-between;margin-top:6px"><span class="plate fx-plate">Chart ${String(no).padStart(2, '0')} · ${R.name}</span><a class="chip" href="#timing">${I.back} All charts</a></div>
+      <h1>${esc(p.title)}</h1><div class="fx-status tm-status"></div>
+      <div class="tm-cols"><section class="card tm-prog"><div class="panel-title">The program</div><div class="ladder-host"></div></section>
+        <section class="card tm-work"><div class="panel-title">Draw ${sp.out.length > 1 ? 'the outputs' : 'the output'}: tap or drag over the cells</div><div class="tm-chart tm-live"></div>
+          <div class="row tm-btns"><button class="btn go" data-a="check">${I.check} Check</button><button class="btn" data-a="clear">Clear</button><button class="btn" data-a="play">${I.play} Play it</button><button class="btn ghost" data-a="answer" hidden>Show the answer</button></div>
+          <div class="tm-res" aria-live="polite"></div></section></div></div>`);
+    main().appendChild(el);
+    const view = new LL.LadderView($('.ladder-host', el), { fit: true });
+    view.setProgram(prog, sp.names || {}); requestAnimationFrame(() => view.fit());
+    const chart = $('.tm-chart', el);
+    const cellRow = (a) => `<div class="tm-row draw" data-row="${a}"><div class="tm-lab"><code>${esc(a)}</code><span>${esc((sp.names || {})[a] || '')}</span><em>${shown ? 'output' : 'draw it'}</em></div><div class="tm-trk tm-cells" style="grid-template-columns:repeat(${N},1fr)">${draw[a].map((v, i) => `<button type="button" class="tm-c" data-i="${i}" aria-label="${(i * sp.cell / 1000).toFixed(1)} s" aria-pressed="false"></button>`).join('')}</div></div>`;
+    function build() {
+      chart.innerHTML = Object.keys(sp.in).map((a) => T.row(sp, a, 'in', 'input', T.track(ans.rows[a], ans.n, 'in'))).join('') +
+        (shown ? (sp.show || []).map((a) => T.row(Object.assign({}, sp, { names: { [a]: 'time of ' + a } }), a, 'ramp', 'timer', T.ramp(ans.rows[a], ans.n))).join('') : '') +
+        sp.out.map(cellRow).join('') + T.axis(sp);
+      paint();
+    }
+    function paint() {
+      sp.out.forEach((a) => { const cs = $$('.tm-row[data-row="' + a + '"] .tm-c', chart); cs.forEach((c, i) => { const v = draw[a][i]; c.className = 'tm-c' + (v ? ' on' : '') + (i > 0 && draw[a][i - 1] !== v ? ' edge' : '') + (bad[a] && bad[a][i] ? ' bad' : ''); c.setAttribute('aria-pressed', v ? 'true' : 'false'); }); });
+      $('.tm-status', el).innerHTML = tmStars(p.id) + `<span>${f.s != null ? 'Drawn' : f.ans ? 'The answer was shown: no stars for this chart' : 'First check right: 3 stars · second: 2 · later: 1'}</span>`;
+      $('[data-a="answer"]', el).hidden = shown || !(f.n >= 2);
+      $('[data-a="check"]', el).hidden = shown; $('[data-a="clear"]', el).hidden = shown;
+      $('[data-a="play"]', el).hidden = !shown && !(f.n >= 1);   // watching the rungs is a hint: it opens after the first check
+    }
+    // tap one cell or drag over many: all get the value the first one changed to
+    let paintV = null;
+    const cellAt = (e) => { const t = document.elementFromPoint(e.clientX, e.clientY); return t && t.classList && t.classList.contains('tm-c') && chart.contains(t) ? t : null; };
+    const setCell = (c) => { const a = c.closest('.tm-row').dataset.row, i = +c.dataset.i; if (draw[a][i] !== paintV) { draw[a][i] = paintV; bad = {}; paint(); } };
+    chart.addEventListener('pointerdown', (e) => { const c = e.target.closest('.tm-c'); if (!c || shown) return; const a = c.closest('.tm-row').dataset.row; paintV = draw[a][+c.dataset.i] ? 0 : 1; setCell(c); chart._row = a; e.preventDefault(); });
+    chart.addEventListener('pointermove', (e) => { if (paintV == null) return; const c = cellAt(e); if (c && c.closest('.tm-row').dataset.row === chart._row) setCell(c); });
+    const up = () => { paintV = null; }; window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    chart.addEventListener('keydown', (e) => { const c = e.target.closest('.tm-c'); if (!c || shown || (e.key !== ' ' && e.key !== 'Enter')) return; e.preventDefault(); const a = c.closest('.tm-row').dataset.row; paintV = draw[a][+c.dataset.i] ? 0 : 1; setCell(c); paintV = null; c.focus(); });
+    const res = $('.tm-res', el);
+    const explain = () => `<div class="fx-why"><h4>Why</h4><p>${esc(p.why)}</p></div>` + (next ? `<a class="btn" href="#timing-${next.id}">Next chart: ${esc(next.title)} ${I.arrow}</a>` : `<a class="btn" href="#timing">All charts ${I.arrow}</a>`);
+    if (shown) res.innerHTML = explain();
+    function play() {
+      cancelAnimationFrame(raf);
+      const m = new LL.Machine(prog); let t = 0, last = performance.now(); chart.classList.add('playing');
+      const frame = (now) => {
+        if (!document.body.contains(el)) return;
+        let adv = Math.min(100, now - last) * 1.5; last = now;
+        while (adv >= 10 && t < sp.len) { const In = {}; Object.keys(sp.in).forEach((a) => (In[a] = T.inAt(sp, a, t))); m.setInputs(In); m.scan(10); t += 10; adv -= 10; }
+        view.update(m, true); chart.style.setProperty('--cur', (t / sp.len * 100).toFixed(2) + '%');
+        if (t < sp.len) raf = requestAnimationFrame(frame); else setTimeout(() => chart.classList.remove('playing'), 600);
+      };
+      raf = requestAnimationFrame(frame);
+    }
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      const a = b.dataset.a;
+      if (a === 'clear') { sp.out.forEach((o) => draw[o].fill(0)); bad = {}; res.innerHTML = ''; paint(); }
+      if (a === 'play') play();
+      if (a === 'answer') { f.ans = 1; save(); shown = true; sp.out.forEach((o) => (draw[o] = want(o))); bad = {}; build(); res.innerHTML = explain(); play(); }
+      if (a === 'check') {
+        let wrong = 0; bad = {};
+        sp.out.forEach((o) => { const w = want(o); bad[o] = draw[o].map((v, i) => (v !== w[i] ? 1 : 0)); wrong += bad[o].reduce((x, y) => x + y, 0); });
+        f.n = (f.n || 0) + 1;
+        if (!wrong) { f.s = f.ans ? 0 : Math.max(1, 4 - f.n); save(); shown = true; bad = {}; build(); res.innerHTML = `<div class="passed-banner"><span>Right. That is the output.</span></div>` + explain(); toast('Chart drawn!'); play(); }
+        else { save(); paint(); res.innerHTML = `<div class="res bad"><span class="ri">×</span><div><b>${wrong} ${wrong === 1 ? 'cell is' : 'cells are'} not right.</b><div class="rm">The red cells are wrong. Go through the program for that moment: which contacts pass power? "Play it" is open now: watch the rungs.</div></div></div>`; }
+      }
+    });
+    build();
+  }
+
+  // ───────── Commissioning day ─────────
+  function dayCarry(ch) {   // the program of the solved job before this one (a diagnosis job has no program of its own)
+    if (!ch || !ch.day) return null;
+    const jobs = LL.DAY_BY_ID[ch.day.id].jobs;
+    for (let k = jobs.findIndex((x) => x.c === ch) - 1; k >= 0; k--) { const c = jobs[k].c; if (c.kind === 'diagnose') continue; return S.ch[c.id] && S.programs['ch:' + c.id] ? S.programs['ch:' + c.id] : null; }
+    return null;
+  }
+  function pageDay() {
+    const D = LL.DAYS[0], jobs = D.jobs, done = jobs.filter((x) => S.ch[x.c.id]);
+    const stars = done.reduce((a, x) => { const f = S.fx[x.c.id] || {}; return a + (f.s == null ? 1 : f.s); }, 0), max = jobs.length * 3, all = done.length === jobs.length;
+    const verdict = !all ? null : stars >= max - 4 ? ['Signed.', 'The customer signs the hand-over without a remark. A clean day.', 'good'] : stars >= max / 2 ? ['Signed, with remarks.', 'The machine runs and the customer signs. The report lists what took too long.', 'mid'] : ['Signed, late.', 'It runs, but it was a long day. Start the day again and try it with fewer hints.', 'low'];
+    const KC = { 'I/O check': '#0e7490', Program: '#db2777', 'Customer wish': '#7c3aed', 'Power test': '#d97706' };
+    const el = h(`<div class="wrap fx-page dy-page">${modeSwitch('day')}
+      <header class="fx-top"><div><h1>${esc(D.title)}</h1><p class="fx-sub" style="color:#b45309">${esc(D.sub)} · 07:30 to ${D.end}</p>
+        <p class="fx-intro">${esc(D.intro)}</p><p class="dy-rule">${LL.SYM.wrench}<span><b>One program all day.</b> What you fix in one job is in the PLC for the next job.</span></p></div>
+        <div class="fx-score"><div><b>${done.length}<small>/${jobs.length}</small></b><span>jobs done</span></div><div><b>${stars}<small>/${max}</small></b><span>stars</span></div></div></header>
+      <ol class="dy-log"></ol><div class="dy-report"></div>
+      <p style="margin-top:18px"><button class="btn ghost" data-a="again">${I.reset} Start the day again</button></p></div>`);
+    const log = $('.dy-log', el);
+    jobs.forEach((x, k) => {
+      const c = x.c, open = k === 0 || !!S.ch[jobs[k - 1].c.id], st = S.ch[c.id] ? 'solved' : !open ? 'locked' : S.chTried[c.id] || (S.fx[c.id] && S.fx[c.id].t) ? 'open' : 'new';
+      const body = `<span class="dy-kind" style="--tc:${KC[c.day.kind] || '#475569'}">${esc(c.day.kind)}</span><span class="dy-t">${esc(c.title)}</span>
+        ${st === 'locked' ? '' : `<span class="dy-say"><small>${esc(x.f.who)}</small>${esc(x.f.complaint)}</span>`}
+        <span class="fx-foot">${st === 'locked' ? '<span class="fx-state">Locked: finish the job before</span>' : fxStars(c) + `<span class="fx-state">${st === 'solved' ? 'Done' : st === 'open' ? 'In progress' : 'Open'}</span><span class="ls-go" aria-hidden="true">${I.arrow}</span>`}</span>`;
+      log.appendChild(h(`<li class="dy-job ${st}${st !== 'locked' && st !== 'solved' && (k === 0 || S.ch[jobs[k - 1].c.id]) ? ' now' : ''}"><time>${c.day.time}</time><i class="dy-dot" aria-hidden="true"></i>${st === 'locked' ? `<div class="dy-card">${body}</div>` : `<a class="dy-card" href="#ch-${c.id}">${body}</a>`}</li>`));
+    });
+    log.appendChild(h(`<li class="dy-job dy-end ${all ? 'solved ' + verdict[2] : 'locked'}"><time>${D.end}</time><i class="dy-dot" aria-hidden="true"></i><div class="dy-card"><span class="dy-kind" style="--tc:#16a34a">Hand-over</span><span class="dy-t">${all ? verdict[0] : 'The customer comes to sign'}</span><span class="dy-say">${all ? verdict[1] + ' ' + stars + ' of ' + max + ' stars.' : 'Finish all ' + jobs.length + ' jobs to get the signature.'}</span></div></li>`));
+    if (done.length) $('.dy-report', el).innerHTML = `<h2>Your commissioning report</h2><p class="muted">What was wrong, and why. This is what you write down at the end of a real day.</p><div class="tbl"><table><tr><th>Time</th><th>Job</th><th>Cause</th></tr>${done.map((x) => `<tr><td>${x.c.day.time}</td><td>${esc(x.c.title)}</td><td>${esc(x.f.why || x.c.proof || '')}</td></tr>`).join('')}</table></div>`;
+    $('[data-a="again"]', el).onclick = () => modal('Start the day again?', '<p>Your programs, hints and stars of the eight jobs of this day are deleted. Nothing else is touched.</p>', [
+      { label: 'Start again', cls: 'primary', run: () => { jobs.forEach((x) => { delete S.ch[x.c.id]; delete S.chTried[x.c.id]; delete S.fx[x.c.id]; delete S.programs['ch:' + x.c.id]; }); saveNow(); main().innerHTML = ''; pageDay(); window.scrollTo(0, 0); } }, { label: 'Keep it' }]);
+    main().appendChild(el);
+  }
 
   function pageChallenges() {
     const total = LL.CHALLENGES.filter((c) => !LL.isFix(c)).length, passed = LL.CHALLENGES.filter((c) => !LL.isFix(c) && S.ch[c.id]).length;
@@ -1468,7 +1610,9 @@
       this.opts = opts;
       this.ch = opts.challenge || null;
       this.key = this.ch ? 'ch:' + this.ch.id : 'lab';
-      const text = S.programs[this.key] || (this.ch ? (this.ch.starter || 'NAME ' + this.ch.title + '\nRUNG\n') : LL.OPEN_PROGRAMS.video.program);
+      const carried = !S.programs[this.key] && dayCarry(this.ch);
+      this._carried = !!carried;
+      const text = S.programs[this.key] || carried || (this.ch ? (this.ch.starter || 'NAME ' + this.ch.title + '\nRUNG\n') : LL.OPEN_PROGRAMS.video.program);
       try { this.prog = LL.parseProgram(text); } catch (e) { this.prog = LL.parseProgram('RUNG\n'); }
       if (this.ch && !S.programs[this.key]) this.prog.name = this.ch.title;
       if (!this.prog.rungs.length) this.prog.rungs.push(LL.emptyRung(this.prog.cols));
@@ -2245,13 +2389,15 @@
       const io = plant.inputs.map((d) => d.kind === 'sel3' ? `<tr><td>${d.addr} / ${d.addr2}</td><td>${esc(d.name)} <span class="kind">selector: ${d.addr} = MANUAL, ${d.addr2} = AUTO</span></td></tr>` : `<tr><td>${d.addr}</td><td>${esc(tags[d.addr] || d.name)} <span class="kind">${d.kind === 'pbnc' ? 'NC button' : d.kind === 'pb' ? 'NO button' : d.kind === 'sw' ? 'switch' : 'sensor'}</span></td></tr>`)
         .concat(plant.outputs.map((o) => `<tr><td>${o.addr}</td><td>${esc(tags[o.addr] || o.name)} <span class="kind">output</span></td></tr>`)).join('');
       const PP = this.pathOf(), pIdx = PP ? PP.all.indexOf(ch.id) : -1;
-      const fxi = LL.isFix(ch) ? LL.FIX_CASES.find((x) => x.c === ch) : null, fxs = fxi ? fxGet(ch.id) : null;
-      const head = fxi ? `<span class="plate fx-plate" style="--tc:${LL.FIX_RANKS[fxi.f.rank].color}">Case ${String(fxi.no).padStart(2, '0')} · ${LL.FIX_RANKS[fxi.f.rank].name}</span><a class="chip" href="#fixit">${I.back} All cases</a>` : `<span class="plate">Challenge · Level ${ch.level}</span>${PP ? `<a class="chip" href="#path-${PP.id}">${esc(PP.short)} · ${pIdx + 1}/${PP.all.length}</a>` : ''}`;
+      const fxi = LL.isFix(ch) ? LL.fixCase(ch) : null, fxs = fxi ? fxGet(ch.id) : null, dj = ch.day ? LL.DAY_BY_ID[ch.day.id] : null;
+      const head = dj ? `<span class="plate fx-plate" style="--tc:#b45309">${ch.day.time} · Job ${ch.day.no} of ${dj.jobs.length}</span><a class="chip" href="#day">${I.back} The day</a>` : fxi ? `<span class="plate fx-plate" style="--tc:${LL.FIX_RANKS[fxi.f.rank].color}">Case ${String(fxi.no).padStart(2, '0')} · ${LL.FIX_RANKS[fxi.f.rank].name}</span><a class="chip" href="#fixit">${I.back} All cases</a>` : `<span class="plate">Challenge · Level ${ch.level}</span>${PP ? `<a class="chip" href="#path-${PP.id}">${esc(PP.short)} · ${pIdx + 1}/${PP.all.length}</a>` : ''}`;
       box.innerHTML = `<div class="row" style="justify-content:space-between">${head}${S.ch[ch.id] ? '<span class="chip ok">✓ passed</span>' : ''}</div>
         <h2>${esc(ch.title)}</h2>
         ${fxi ? `<div class="fx-status">${fxStars(ch)}<span>${S.ch[ch.id] ? 'Solved' : fxs.sol ? 'The solution was loaded: no stars for this case' : ch.kind === 'diagnose' ? 'First answer right: 3 stars · a hint or a wrong answer costs one' : 'No hint: 3 stars · one hint: 2 · more: 1'}</span></div>` : ''}
-        ${ch.fix ? `<blockquote class="fx-says"><span>The operator says</span>${esc(fxi.f.complaint)}</blockquote><p class="fx-must">What it must do</p>` : ''}
+        ${ch.fix || dj ? `<blockquote class="fx-says"><span>${esc(fxi.f.who)}</span>${esc(fxi.f.complaint)}</blockquote><p class="fx-must">${ch.kind === 'diagnose' ? 'Your job' : 'What it must do'}</p>` : ''}
         <p class="brief">${ch.brief}</p>
+        ${this._carried ? '<p class="dy-carry">The program in the PLC is yours, from the job before.</p>' : ''}
+        ${ch.charts ? `<div class="tm-task">${LL.Timing.taskHtml(ch)}</div>` : ''}
         <details class="card" style="background:var(--surface-2)"><summary class="panel-title" style="cursor:pointer">I/O list · ${esc(plant.name)}</summary><table class="iotable">${io}</table></details>
         ${ch.hints.slice(0, this.hint).map((t, k) => `<div class="hint"><b>Hint ${k + 1}.</b> ${esc(t)}</div>`).join('')}
         ${ch.kind === 'diagnose' ? `<div class="diag"><h3>What is wrong?</h3>${ch.options.map((o, k) => `<button class="diag-opt" data-opt="${k}">${esc(o.t)}</button>`).join('')}<div class="diag-res"></div></div>` : ''}
@@ -2267,14 +2413,15 @@
         $$('.diag-opt', box).forEach((x) => x.classList.remove('good', 'bad'));
         b.classList.add(o.ok ? 'good' : 'bad');
         if (o.ok) {
-          res.innerHTML = `<div class="passed-banner"><span>Found it! ${esc(o.why)}</span>${this.nextCh() ? `<a class="btn small" href="#ch-${this.nextCh().id}">Next case: ${esc(this.nextCh().title)} ${I.arrow}</a>` : ''}</div><div class="hint"><b>How a technician proves it:</b> ${esc(ch.proof)}</div>`;
+          res.innerHTML = `<div class="passed-banner"><span>Found it! ${esc(o.why)}</span>${this.nextCh() ? `<a class="btn small" href="#ch-${this.nextCh().id}">Next ${dj ? 'job' : 'case'}: ${esc(this.nextCh().title)} ${I.arrow}</a>` : ''}</div><div class="hint"><b>How a technician proves it:</b> ${esc(ch.proof)}</div>`;
           fxSolve(ch.id); S.ch[ch.id] = 1; save(); this.renderTaskBadge(); const fs = $('.fx-status', box); if (fs) fs.innerHTML = fxStars(ch) + '<span>Solved</span>'; toast('Fault found!');
         } else { if (!S.ch[ch.id]) fxNote(ch.id, 'h', (fxGet(ch.id).h || 0) + 1); const fs = $('.fx-status', box); if (fs && !S.ch[ch.id]) fs.innerHTML = fxStars(ch) + '<span>A wrong answer costs a star</span>'; res.innerHTML = `<div class="res bad"><span class="ri">×</span><div><b>Not this one.</b><div class="rm">${esc(o.why)}</div></div></div>`; }
       }));
     }
 
     runTests() {
-      const fix = LL.isFix(this.ch), fxc = fix ? LL.FIX_CASES.find((x) => x.c === this.ch) : null;
+      const fix = LL.isFix(this.ch), fxc = fix ? LL.fixCase(this.ch) : null, dj = !!this.ch.day;
+      if (this.ch.charts && this.lang !== 'st') { const tk = $('.tm-task', this.el); if (tk) tk.innerHTML = LL.Timing.taskHtml(this.ch, this.prog); }
       if (fix) { fxNote(this.ch.id, 't', 1); const sb = $('[data-a="solution"]', this.el); if (sb) { sb.classList.remove('locked'); sb.removeAttribute('title'); } }
       const res = LL.runChallenge(this.lang === 'st' ? (this._lastCompile || this.stProg) : this.prog, this.ch);
       const allOk = res.every((r) => r.ok);
@@ -2284,10 +2431,10 @@
       const canWatch = !!LL.LabTools && !this.ch.faults && !res.some((r) => !r.ok && /^(Not run\.|Fix |This project is|This task )/.test(r.msg));
       if (allOk && fix) fxSolve(this.ch.id);
       const why = allOk && fxc && fxc.f.why ? `<div class="fx-why"><h4>Why it happened</h4><p>${esc(fxc.f.why)}</p>${fxc.f.real ? `<h4>In real plants</h4><p>${esc(fxc.f.real)}</p>` : ''}</div>` : '';
-      box.innerHTML = (allOk ? `<div class="passed-banner"><span>${fix ? 'Fixed. All ' + res.length + ' tests passed.' : 'All ' + res.length + ' tests passed. Machine commissioned!'}</span>${this.nextCh() ? `<a class="btn small" href="#ch-${this.nextCh().id}">${fix ? 'Next case' : this.pathOf() ? 'Next in the path' : 'Next challenge'}: ${esc(this.nextCh().title)} ${I.arrow}</a>` : ''}</div>` + why : '') +
+      box.innerHTML = (allOk ? `<div class="passed-banner"><span>${fix ? 'Fixed. All ' + res.length + ' tests passed.' : 'All ' + res.length + ' tests passed. Machine commissioned!'}</span>${this.nextCh() ? `<a class="btn small" href="#ch-${this.nextCh().id}">${dj ? 'Next job' : fix ? 'Next case' : this.pathOf() ? 'Next in the path' : 'Next challenge'}: ${esc(this.nextCh().title)} ${I.arrow}</a>` : dj ? `<a class="btn small" href="#day">To the hand-over ${I.arrow}</a>` : ''}</div>` + why : '') +
         res.map((r, k) => `<div class="res ${r.ok ? 'ok' : 'bad'}"><span class="ri">${r.ok ? '✓' : '×'}</span><div><b>${esc(r.name)}</b>${r.ok ? '' : `<div class="rm">${esc(r.msg)}</div><ol class="steps-list">${this.ch.tests[k].steps.map((st) => `<li>${esc(LL.describeStep(st, tags))}</li>`).join('')}</ol>`}${canWatch ? `<div><button type="button" class="btn small lt-watch" data-watch="${k}" title="Run the steps of this test live on the machine">${I.play} Watch this test${r.ok ? '' : ' fail'}</button></div>` : ''}</div></div>`).join('');
       box.onclick = (e) => { const b = e.target.closest('[data-watch]'); if (b) LL.LabTools.replay(this, +b.dataset.watch); };
-      if (allOk) { S.ch[this.ch.id] = 1; save(); this.renderTaskBadge(); const fs = $('.fx-status', this.el); if (fs) fs.innerHTML = fxStars(this.ch) + '<span>Solved</span>'; toast(fix ? 'Case solved!' : 'Challenge passed!'); }
+      if (allOk) { S.ch[this.ch.id] = 1; save(); this.renderTaskBadge(); const fs = $('.fx-status', this.el); if (fs) fs.innerHTML = fxStars(this.ch) + '<span>Solved</span>'; toast(dj ? 'Job done!' : fix ? 'Case solved!' : 'Challenge passed!'); }
       else toast(res.filter((r) => !r.ok).length + ' test(s) failed. See the details.');
       if (this.view !== 'task' && window.innerWidth <= 1000) this.setView('task');
     }
@@ -2311,7 +2458,7 @@
       this.commit('Editor emptied');
       toast('Editor emptied. Undo (↶) brings your program back.');
     }
-    nextCh() { if (LL.isFix(this.ch)) { const L = LL.FIX_CASES, i = L.findIndex((x) => x.c === this.ch); const nx = L.slice(i + 1).find((x) => !S.ch[x.c.id]) || L.find((x) => !S.ch[x.c.id] && x.c !== this.ch); return nx ? nx.c : null; } const P = this.pathOf(); if (P) { const ids = P.all, i = ids.indexOf(this.ch.id); const nx = ids.slice(i + 1).find((id) => !S.ch[id]) || ids[i + 1]; return nx ? LL.CH_BY_ID[nx] : null; } const i = LL.CHALLENGES.indexOf(this.ch); return LL.CHALLENGES[i + 1]; }
+    nextCh() { if (this.ch.day) { const J = LL.DAY_BY_ID[this.ch.day.id].jobs, nx = J[J.findIndex((x) => x.c === this.ch) + 1]; return nx ? nx.c : null; } if (this.ch.charts) { const L = LL.CHALLENGES.filter((c) => c.charts), i = L.indexOf(this.ch); return L.slice(i + 1).find((c) => !S.ch[c.id]) || null; } if (LL.isFix(this.ch)) { const L = LL.FIX_CASES, i = L.findIndex((x) => x.c === this.ch); const nx = L.slice(i + 1).find((x) => !S.ch[x.c.id]) || L.find((x) => !S.ch[x.c.id] && x.c !== this.ch); return nx ? nx.c : null; } const P = this.pathOf(); if (P) { const ids = P.all, i = ids.indexOf(this.ch.id); const nx = ids.slice(i + 1).find((id) => !S.ch[id]) || ids[i + 1]; return nx ? LL.CH_BY_ID[nx] : null; } const i = LL.CHALLENGES.indexOf(this.ch); return LL.CHALLENGES[i + 1]; }
     pathOf() { const pref = own(LL.PATH_BY_ID, S.path) ? LL.PATH_BY_ID[S.path] : LL.PATH_BY_ID.ladder; if (pref && pref.all.includes(this.ch.id)) return pref; return LL.PATHS.find((P) => P.all.includes(this.ch.id)); }
 
     askSolution() {
@@ -2524,6 +2671,7 @@
     if (hsh === 'learn' || hsh.startsWith('lesson-') || hsh === 'glossary' || hsh === 'cheat') tab = 'learn';
     else if (hsh === 'lab') tab = 'lab';
     else if (hsh === 'circuits' || hsh.startsWith('circuit-')) tab = 'circuits';
+    else if (hsh === 'timing' || hsh.startsWith('timing-') || hsh === 'day' || (chId && (LL.CH_BY_ID[chId].day || LL.CH_BY_ID[chId].charts))) tab = 'challenges';
     else if (hsh === 'fixit' || (chId && LL.isFix(LL.CH_BY_ID[chId]))) tab = 'fixit';
     else if (hsh === 'challenges' || chId) tab = 'challenges';
     else if (hsh === 'path' || hsh.startsWith('path-')) tab = 'path';
@@ -2538,6 +2686,8 @@
     else if (hsh === 'challenges') pageChallenges();
     else if (hsh === 'fixit') pageFixit();
     else if (hsh === 'path' || hsh.startsWith('path-')) pagePath(hsh.slice(5) || S.path || 'ladder');
+    else if (hsh === 'timing' || hsh.startsWith('timing-')) pageTiming(hsh.slice(7));
+    else if (hsh === 'day') pageDay();
     else if (chId) new Lab({ challenge: LL.CH_BY_ID[chId] });
     else if (hsh === 'quiz' || hsh.startsWith('quiz-')) pageQuiz(hsh.slice(5));
     else if (hsh === 'glossary') pageGlossary();

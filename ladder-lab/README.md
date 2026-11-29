@@ -114,6 +114,13 @@ The look comes from the control cabinet and its drawings, and it lives in the to
 - **Fix it** (`#fixit`): every task that starts from something broken is a case (`LL.FIX_CASES` in `js/challenges.js`):
   a complaint, a rank (Easy, Tricky, Nasty, Expert), stars (3 without hints), and "why it happened" after the fix.
   A new case sets `fix: { rank, complaint, why, real }`; its starter must pass the first test and fail a later one.
+- **Chart it** (`#timing`, `js/timing.js`): timing charts. `LL.Timing.run(program, spec)` plays input signals into a
+  PLC and records the outputs. `LL.Timing.PUZZLES`: read a program and draw the output (cells of 0.5 s, checked against
+  the simulated answer). A Lab task with `charts: [spec, ...]` shows the charts in the task card; its tests use the step
+  `chart k` (edges may be 0.15 s off) and after a test run the learner's own output is drawn under the wanted one.
+- **Commissioning day** (`#day`, `LL.DAYS` in `js/challenges.js`): tasks with `day: { id, no, time, kind }` are the jobs
+  of one day on one machine. They are not in the Fix it list. The solution of a job is the starter of the next job, and
+  the learner's own program is carried from a solved job to the next one (`dayCarry` in `js/app.js`).
 - **Power cut**: `Machine.powerDown()` / `powerUp()` in `js/engine.js`. Outputs go off, normal memory is lost,
   retentive memory stays (`LL.isRetentive`: M50.0 and up, MW50 / MD50 and up; also counters, RTO times, data blocks;
   in ST: `VAR RETAIN`). The first scan after power-up has SM0.1 on. In the Lab: the Power cut button. In a test: the
