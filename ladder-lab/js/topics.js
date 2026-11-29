@@ -44,11 +44,26 @@
       icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5 5 13.5h6.5l-1 8 8.5-11h-6.5z"/></svg>',
     },
     {
+      id: 'addresses', title: 'Memory & addresses', color: '#0f766e',
+      blurb: 'Bits, bytes, words: where every value lives, in every brand.',
+      intro: 'What you learn here: how PLC memory is built and how to read an address in Siemens, CODESYS, Schneider, Omron and Rockwell. Which addresses overlap, what survives a power cut, and how to keep a clean tag table. Start with the memory wall.',
+      start: 'memory-map',
+      tool: { href: '#memory', title: 'Open the memory wall' },
+      lessons: ['memory-map', 'addresses', 'data-sizes', 'memory-bits', 'data-blocks', 'power-cut'],
+      tasks: ['fx-mem-bit', 'fx-mem-dword', 'fx-mem-clear', 'fx-pw-count', 'fx-pw-restart'],
+      machines: ['conveyor', 'panel', 'motor'],
+      quiz: [
+        { mode: 'concept', sel: 2, label: 'Level 2 quiz' },
+        { mode: 'iv', sel: 'Basics', label: 'Interview: Basics' },
+      ],
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/><rect x="10.5" y="11.5" width="3" height="2" fill="currentColor"/></svg>',
+    },
+    {
       id: 'memory', title: 'Latches & memory', color: '#0d9488',
       blurb: 'Seal-in, set / reset, edges and interlocks.',
       intro: 'What you learn here: how a program remembers. Seal-in, set and reset, edges (one-shots), interlocks and the traps of the scan.',
       start: 'seal-in',
-      lessons: ['seal-in', 'set-reset', 'memory-bits', 'interlock', 'edges', 'scan-traps', 'triggers-advanced', 'power-cut'],
+      lessons: ['seal-in', 'set-reset', 'memory-bits', 'memory-map', 'interlock', 'edges', 'scan-traps', 'triggers-advanced', 'power-cut'],
       tasks: [
         'start-stop', 'fix-stop', 'two-station', 'jog-run', 'bug-latch', 'set-reset', 'interlock', 'toggle',
         'trig-release', 'trig-own', 'bug-trig-flicker', 'fix-double-coil', 'iv-buzzer', 'trig-count', 'trig-motor',

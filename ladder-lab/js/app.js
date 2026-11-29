@@ -36,6 +36,7 @@
     pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
     step: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg>',
     power: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg>',
+    mem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg>',
     chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h4V7h5v10h4V7h5"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
@@ -656,6 +657,7 @@
     LL.CHALLENGES.forEach((c) => add({ type: 'task', href: '#ch-' + c.id, title: c.title, sub: plainText(c.brief), meta: 'Level ' + c.level + (c.lang === 'st' ? ' · ST' : '') + ' · ' + plantName(c.plant), id: c.id }));
     LL.PLANT_ORDER.forEach((p) => { const M = LL.Plants[p]; if (M) add({ type: 'machine', href: '#lab', title: M.name, sub: plainText(M.blurb), plant: p, meta: 'Machine in the Lab' }); });
     ((LL.Calc && LL.Calc.LIST) || []).forEach((c) => add({ type: 'calc', href: '#calc-' + c.id, title: c.t, sub: c.d, body: c.key || '', meta: 'Calculator · ' + LL.Calc.LEVELS[c.lv] }));
+    if (LL.MemPage) [['#memory', 'Memory wall: where every address lives', 'Put addresses on a wall of lamps: Siemens, CODESYS, Schneider, Omron, Rockwell. See what overlaps.', 'memory address M MB MW MD %MW %MD W D byte word double word overlap bit'], ['#memory-declare', 'Declare variables, do not address', 'Names and types in, places out: offsets in a data block, tags, variables.', 'data block DB DBX DBW DBD offset tag variable optimized'], ['#memory-io', 'I/O card: from the terminal to the bit', 'A wire on a terminal is a bit in memory: the address in every brand.', 'input output terminal I0.3 %IX %I0.3 CIO Local:1:I.Data'], ['#memory-tables', 'Tag tables: an address for every signal', 'Give each signal an address with no overlap.', 'tag table assignment list symbol table'], ['#quiz-addr', 'Address drill', 'Endless questions: which bytes, next free word, overlap or not.', 'memory address quiz drill']].forEach(([href, title, sub, body]) => add({ type: 'calc', href, title, sub, body, meta: 'Tool' }));
     (LL.GLOSSARY || []).forEach(([t, d]) => add({ type: 'term', href: '#glossary', title: t, sub: d, term: t, meta: 'Glossary' }));
     SIDX = out;
     return out;
@@ -813,7 +815,7 @@
       ${TOPICS.length ? `<section class="tp-home" id="topics"><div class="sec-head"><div><h2>Topics</h2><p>Tap a rung to close its contact: the group opens.</p></div><span class="sec-n">${TOPICS.length}</span></div><div class="tp-index"></div></section>` : ''}
       <div class="sec-head"><h2>Your progress</h2><span class="sec-n">${d.l}/${LL.LESSONS.length} lessons · ${d.c}/${LL.CHALLENGES.length} tasks</span></div>
       <div class="levels-strip"></div>
-      <div class="sec-head"><h2>Ways to practise</h2><span class="sec-n">11</span></div>
+      <div class="sec-head"><h2>Ways to practise</h2><span class="sec-n">12</span></div>
       <div class="paths">
         <a class="path" href="#learn" style="--tc:#16a34a"><span class="ic">${I.learn}</span><h3>Lessons</h3><p>What, why and where, each with live examples you can press.</p></a>
         <a class="path" href="#lab" style="--tc:#2563eb"><span class="ic">${I.lab}</span><h3>Lab</h3><p>Draw rungs and drive a motor, a tank, a conveyor, an elevator, a mixer, a sorter or a filling line.</p></a>
@@ -823,6 +825,7 @@
         <a class="path" href="#fixit" style="--tc:#db2777"><span class="ic">${LL.SYM.wrench}</span><h3>Fix it</h3><p>Solve it if you can: ${LL.FIX_CASES.length} machines with a complaint and a program that looks right. Find the bug, win the stars.</p></a>
         <a class="path" href="#day" style="--tc:#b45309"><span class="ic">${I.clock}</span><h3>Commissioning day</h3><p>One machine, one day, eight jobs: the I/O check, the bugs of the first START, a customer wish, the power-cut test. Get the signature.</p></a>
         <a class="path" href="#timing" style="--tc:#0e7490"><span class="ic">${I.chart}</span><h3>Chart it</h3><p>Timing charts: read a program and draw its output, or read a chart and write the program. ${LL.Timing.PUZZLES.length} charts, ${LL.CHALLENGES.filter((c) => c.charts).length} tasks.</p></a>
+        <a class="path" href="#memory" style="--tc:#0d9488"><span class="ic">${I.mem}</span><h3>Memory &amp; addresses</h3><p>The memory wall: where every bit lives in Siemens, CODESYS, Schneider, Omron and Rockwell. See what overlaps, declare variables, build a tag table.</p></a>
         <a class="path" href="#path-interview" style="--tc:#be123c"><span class="ic">${I.book}</span><h3>Interview path</h3><p>The classic PLC interview tasks, in the order to prepare them.</p></a>
         <a class="path" href="#quiz" style="--tc:#9333ea"><span class="ic">${I.quiz}</span><h3>Quiz</h3><p>Concept questions and endless drills: predict the output, read a program.</p></a>
         <a class="path" href="#calc" style="--tc:#ea580c"><span class="ic">${I.calc}</span><h3>Calculators</h3><p>The numbers for a project: fill a tank, pump, pipe, cable, 24 V supply, analog scaling and more.</p></a>
@@ -860,7 +863,7 @@
   }
 
   function pageLearn() {
-    const el = h(`<div class="wrap"><span class="plate">Course</span><h1 style="margin:10px 0 6px">Lessons</h1><p class="muted" style="margin:0 0 26px;max-width:62ch">Work through the levels in order. Every lesson explains <b>what</b> an instruction is, <b>why</b> it exists and <b>where</b> it is used, with live examples. Then practise in the linked challenges.</p><a class="srch-learn" href="#search">${I.search}<span>Search lessons, tasks, machines and terms</span></a>${TOPICS.length ?`<div class="tp-pick"><div class="tp-pick-h"><h2>Or pick a topic</h2><a class="tp-all" href="#topics">All ${TOPICS.length} topics ${I.arrow}</a></div><div class="tp-strip tp-swipe">${TOPICS.map((T) => topicChip(T)).join('')}</div><p class="tp-swipe-hint" aria-hidden="true">Swipe for more topics →</p></div>` : ''}<div class="pk-head"><h2>Levels</h2><p>Switch on a level to see its lessons, or the main switch for all.</p></div><div class="lv-pick"></div><div class="levels"></div><div class="sec-head"><div><h2>Reference</h2><p>Terms you'll hear on site, in plain words.</p></div><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#glossary">${I.book} Open glossary</a><a class="btn" href="#calc">Calculators</a></span></div></div>`);
+    const el = h(`<div class="wrap"><span class="plate">Course</span><h1 style="margin:10px 0 6px">Lessons</h1><p class="muted" style="margin:0 0 26px;max-width:62ch">Work through the levels in order. Every lesson explains <b>what</b> an instruction is, <b>why</b> it exists and <b>where</b> it is used, with live examples. Then practise in the linked challenges.</p><a class="srch-learn" href="#search">${I.search}<span>Search lessons, tasks, machines and terms</span></a>${TOPICS.length ?`<div class="tp-pick"><div class="tp-pick-h"><h2>Or pick a topic</h2><a class="tp-all" href="#topics">All ${TOPICS.length} topics ${I.arrow}</a></div><div class="tp-strip tp-swipe">${TOPICS.map((T) => topicChip(T)).join('')}</div><p class="tp-swipe-hint" aria-hidden="true">Swipe for more topics →</p></div>` : ''}<div class="pk-head"><h2>Levels</h2><p>Switch on a level to see its lessons, or the main switch for all.</p></div><div class="lv-pick"></div><div class="levels"></div><div class="sec-head"><div><h2>Reference</h2><p>Terms you'll hear on site, in plain words.</p></div><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#glossary">${I.book} Open glossary</a><a class="btn" href="#memory">${I.mem} Memory &amp; addresses</a><a class="btn" href="#calc">Calculators</a></span></div></div>`);
     const lv = $('.levels', el);
     const lvItems = LL.LEVELS.map((L) => { const ls = LL.LESSONS.filter((l) => l.level === L.n); return { v: L.n, n: L.n, name: L.name, short: LEVEL_SHORT[L.n] || L.name, color: L.color, done: ls.filter((l) => S.lessons[l.id]).length, of: ls.length }; });
     const firstOpen = (lvItems.find((it) => it.done < it.of) || lvItems[0]).v;
@@ -959,7 +962,8 @@
     const startL = LL.LESSONS[lessonIdx(T.start)];
     const nextL = startL && !S.lessons[startL.id] ? startL : lessons.find((l) => !S.lessons[l.id]);
     const nextC = tasks.find((c) => !S.ch[c.id]);
-    const go = nextL ? `<a class="btn primary" href="${lhref(nextL)}">${nextL === startL ? 'Start here' : 'Continue'}: ${esc(nextL.title)} ${I.arrow}</a>`
+    const tool = T.tool ? ` <a class="btn" href="${T.tool.href}">${esc(T.tool.title)} ${I.arrow}</a>` : '';
+    const go = nextL ? `<a class="btn primary" href="${lhref(nextL)}">${nextL === startL ? 'Start here' : 'Continue'}: ${esc(nextL.title)} ${I.arrow}</a>` + tool
       : nextC ? `<a class="btn primary" href="#ch-${nextC.id}">Next task: ${esc(nextC.title)} ${I.arrow}</a>`
       : '<span class="chip ok">✓ All done in this topic. Well done!</span>';
     const P = T.path && own(LL.PATH_BY_ID, T.path.id) ? LL.PATH_BY_ID[T.path.id] : null;
@@ -1370,6 +1374,7 @@
       ['predict', 'Predict', '#16a34a', 'Predict the output', 'Random rungs and input states. Will the lamp light? Endless.', 'Best streak ' + (S.quiz.predictBest || 0)],
       ['read', 'Read', '#2563eb', 'Read a program', 'Several rungs and a short story: buttons pressed, time passing. What is ON at the end? Endless.', 'Best streak ' + (S.quiz.readBest || 0)],
       ['drill', 'Timers', '#d97706', 'Timer & counter drill', 'TON, TOF, TP, RTO, CTU, CTD scenarios. Endless.', 'Best streak ' + (S.quiz.drillBest || 0)],
+      ['addr', 'Addresses', '#0d9488', 'Address drill', 'Which bytes does it use? What is the next free word? Do these two overlap? For Siemens, CODESYS, Schneider and Omron. Endless.', 'Best streak ' + (S.quiz.addrBest || 0)],
       ['concept', 'Concepts', '#9333ea', 'Concept check', LL.QUIZ.length + ' questions, 10 per round, pick a level.', 'Best score ' + (S.quiz.best || 0) + '/10'],
       ['iv', 'Interview', '#be123c', 'Interview questions', (LL.QUIZ_IV || []).length + ' questions asked in PLC job interviews, by topic, with a model answer.', 'Best score ' + (S.quiz.ivBest || 0) + '/10'],
       ['net', 'Networks', '#0891b2', 'Industrial networks', (LL.QUIZ_NET || []).length + ' questions: RS-232 / RS-485, Modbus, PROFIBUS, CAN, LIN, AS-i, HART, IO-Link, PROFINET, EtherNet/IP, EtherCAT, OPC UA, MQTT and more.', 'Best score ' + (S.quiz.netBest || 0) + '/10']];
@@ -1378,7 +1383,7 @@
       cap.style.setProperty('--tc', m[2]);
       cap.innerHTML = `<span class="sw-pos-n">Position ${MODES.indexOf(m) + 1} of ${MODES.length}</span><h2>${esc(m[3])}</h2><p>${esc(m[4])}</p><span class="sw-best">${esc(m[5])}</span>`;
       area.innerHTML = '';
-      if (k === 'predict') predict(area); else if (k === 'read') readQuiz(area); else if (k === 'drill') drill(area); else concept(area, k);
+      if (k === 'predict') predict(area); else if (k === 'read') readQuiz(area); else if (k === 'drill') drill(area); else if (k === 'addr') addrDrill(area); else concept(area, k);
     };
     const k0 = MODES.some((m) => m[0] === start) ? start : MODES.some((m) => m[0] === S.ui.quiz) ? S.ui.quiz : 'predict';
     LL.Panels.selector($('.sw-host', el), MODES.map((m) => ({ v: m[0], name: m[1], color: m[2] })), { value: k0, label: 'Quiz mode', onChange: (k) => { S.ui.quiz = k; save(); run(k); } });
@@ -1457,6 +1462,26 @@
       case 7: { const s = r(2, 5); const opts = ['1', String(s * 100), String(s), '0'].sort(() => Math.random() - 0.5); return { tag: 'CTU', q: `A CTU input is held ON for ${s} s (scan time 10 ms). How much does CV increase?`, a: opts, c: opts.indexOf('1'), why: 'Counters count rising edges, not scans: one press = +1.' }; }
       default: { const pt = r(2, 6), x = r(1, 9); const on = x < pt; return { tag: 'TOF', q: `Fan overrun: TOF with PT = ${pt} s fed by the light switch. The switch went off ${x} s ago. Is the fan running?`, a: ['Running', 'Stopped'], c: onoff(on), why: `Off-delay: the fan stops PT = ${pt} s after the switch goes off.` }; }
     }
+  }
+  // memory addresses: endless questions made by LL.MemWall.quiz for the brand you pick
+  function addrDrill(area) {
+    const W = LL.MemWall; let streak = 0, brand = W.WALL.includes(S.ui.addrBrand) ? S.ui.addrBrand : 's7';
+    const show = () => {
+      const g = W.quiz(brand);
+      area.innerHTML = `<div class="card qcard"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="langsw" role="group" aria-label="Brand">${W.WALL.map((b) => `<button class="${b === brand ? 'on' : ''}" data-b="${b}">${W.BR[b].name}</button>`).join('')}</span><span class="scorebar">Streak <b>${streak}</b> · Best <b>${S.quiz.addrBest || 0}</b></span></div><span class="eyebrow" style="margin-top:10px">Address drill · ${esc(g.tag)}</span><h2>${esc(g.q)}</h2><div class="opts">${g.a.map((a, k) => `<button class="opt" data-k="${k}"><span class="k">${'ABCD'[k]}</span>${esc(a)}</button>`).join('')}</div><div class="fb"></div><p class="muted" style="font-size:var(--t-13);margin:12px 0 0">Not sure? Try it on the <a href="#memory">memory wall</a>.</p></div>`;
+      $$('[data-b]', area).forEach((b) => (b.onclick = () => { brand = b.dataset.b; S.ui.addrBrand = brand; save(); delete area.dataset.lock; show(); }));
+      $$('.opt', area).forEach((b) => (b.onclick = () => {
+        if (area.dataset.lock) return; area.dataset.lock = 1;
+        const ok = +b.dataset.k === g.c;
+        streak = ok ? streak + 1 : 0;
+        S.quiz.addrBest = Math.max(S.quiz.addrBest || 0, streak); save();
+        b.classList.add(ok ? 'right' : 'wrong'); $$('.opt', area)[g.c].classList.add('right');
+        $('.fb', area).innerHTML = `<div class="why"><b>${ok ? 'Correct.' : 'Not quite.'}</b> ${esc(g.why)}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-n>Next ${I.arrow}</button></div>`;
+        $('[data-n]', area).onclick = () => { delete area.dataset.lock; show(); };
+      }));
+    };
+    delete area.dataset.lock;
+    show();
   }
   function drill(area) {
     let streak = 0;
@@ -1664,7 +1689,7 @@
 
     get plant() { return LL.Plants[this.plantId]; }
     s7on() { return this.ch ? !!this.ch.s7 : !!S.ui.s7; }
-    memRow() { const on = this.s7on(); return this.lang === 'st' ? '' : `<tr class="mem-row"><td colspan="4"><span class="mem-l">M memory</span>${this.ch ? `<b class="mem-fix${on ? ' s7' : ''}">${on ? 'Real S7: bits and words share the same bytes' : 'Simple: bits and words are kept apart'}</b>` : `<span class="langsw" role="group" aria-label="Memory model"><button class="${on ? '' : 'on'}" data-a="mem" data-m="0" title="Bits and words are kept apart: MW10 and MW11 are two different words">Simple</button><button class="${on ? 'on' : ''}" data-a="mem" data-m="1" title="Like a real Siemens PLC: MW10 is byte 10 and byte 11, M10.0 is a bit of MW10">Real S7</button></span>`}</td></tr>`; }
+    memRow() { const on = this.s7on(); return this.lang === 'st' ? '' : `<tr class="mem-row"><td colspan="4"><span class="mem-l">M memory</span>${this.ch ? `<b class="mem-fix${on ? ' s7' : ''}">${on ? 'Real S7: bits and words share the same bytes' : 'Simple: bits and words are kept apart'}</b>` : `<span class="langsw" role="group" aria-label="Memory model"><button class="${on ? '' : 'on'}" data-a="mem" data-m="0" title="Bits and words are kept apart: MW10 and MW11 are two different words">Simple</button><button class="${on ? 'on' : ''}" data-a="mem" data-m="1" title="Like a real Siemens PLC: MW10 is byte 10 and byte 11, M10.0 is a bit of MW10">Real S7</button></span>`} <button class="btn small" data-a="memview" title="Show the M memory of this program as lamps, live">Live memory</button></td></tr>`; }
     tags() { return Object.assign({}, LL.plantTags(this.plantId), (this.ch && this.ch.tags) || {}, this.prog.tags || {}); }
 
     stTemplate() {
@@ -2107,6 +2132,7 @@
           else { this.m.powerDown(); this.ladder.setActiveRung(-1); if (!this.running) { this.running = true; this.updateRunBtn(); } toast('Power cut. The outputs are off and normal memory is lost. Tap again to switch the power on.'); }
           this.updatePower();
           break;
+        case 'memview': if (LL.LabTools) LL.LabTools.toggleMem(this); break;
         case 'mem': {
           const on = btn.dataset.m === '1';
           if (on !== !!S.ui.s7) { S.ui.s7 = on; save(); this.m.setS7(on); this.pst = this.initPlant(); $$('[data-a="mem"]', this.el).forEach((b) => b.classList.toggle('on', (b.dataset.m === '1') === on)); toast(on ? 'Real S7 memory: MW10 is byte 10 and byte 11, and M10.0 is a bit of it. The PLC was reset.' : 'Simple memory: bits and words are kept apart. The PLC was reset.'); }
@@ -2582,6 +2608,7 @@
       if (this.lang !== 'st') { if (this.blk) { const mon = this.monInst && this.m.monitor(this.monInst); if (mon && mon.trace) this.ladder.update(mon, true); } else this.ladder.update(this.m, true); }
       this.drawPlant();
       if (this._trend && LL.LabTools) LL.LabTools.sample(this);
+      if (this._mem && LL.LabTools) LL.LabTools.memTick(this);
       if (this._replay && LL.LabTools) LL.LabTools.replayDraw(this);
       if (this._fbd && LL.FBD) LL.FBD.tick(this);
       const Q = this.m.outputs();
@@ -2685,7 +2712,7 @@
     else if (hsh === 'path' || hsh.startsWith('path-')) tab = 'path';
     else if (hsh === 'quiz' || hsh.startsWith('quiz-') || hsh === 'oral') tab = 'quiz';
     else if (hsh === 'search' || hsh.startsWith('search-')) tab = 'search';
-    else if (hsh === 'calc' || hsh.startsWith('calc-')) tab = 'learn';
+    else if (hsh === 'calc' || hsh.startsWith('calc-') || hsh === 'memory' || hsh.startsWith('memory-')) tab = 'learn';
     $$('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab || a.dataset.tab2 === tab));
     if (hsh === 'learn') pageLearn();
     else if (hsh.startsWith('lesson-')) { const [lid, tid] = hsh.slice(7).split('~'); pageLesson(lid, tid); }
@@ -2696,6 +2723,7 @@
     else if (hsh === 'path' || hsh.startsWith('path-')) pagePath(hsh.slice(5) || S.path || 'ladder');
     else if (hsh === 'timing' || hsh.startsWith('timing-')) pageTiming(hsh.slice(7));
     else if (hsh === 'day') pageDay();
+    else if ((hsh === 'memory' || hsh.startsWith('memory-')) && LL.MemPage) LL.MemPage(m, hsh.slice(7));
     else if (chId) new Lab({ challenge: LL.CH_BY_ID[chId] });
     else if (hsh === 'quiz' || hsh.startsWith('quiz-')) pageQuiz(hsh.slice(5));
     else if (hsh === 'glossary') pageGlossary();

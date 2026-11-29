@@ -294,40 +294,50 @@
       challenges: ['set-reset'],
     },
     {
-      id: 'memory-map', level: 2, title: 'The memory wall: where every address lives', min: 9,
-      summary: 'M1.4, MB2, MW4, MD4: what each address means, which bytes it uses, why two addresses can be the same memory, and how to never hit that bug. With a wall of lamps to try it.',
+      id: 'memory-map', level: 2, title: 'The memory wall: where every address lives', min: 10,
+      summary: 'What an address means in Siemens, CODESYS, Schneider, Omron and Rockwell, which memory it uses, why two addresses can be the same memory, and how to never hit that bug. With a wall of lamps to try it.',
       body: `
-<p>The memory of a PLC is one long row of <b>bytes</b>. Every byte has a number: 0, 1, 2, 3 … Every byte has 8 <b>bits</b>, numbered 7 down to 0. That is all there is. An address is only a way to say <b>where you start</b> and <b>how much you take</b>.</p>
+<p>The memory of every PLC is the same thing: a long row of <b>bits</b>. 8 bits make a <b>byte</b>, 16 bits make a <b>word</b>, 32 bits make a <b>double word</b>. An address only says two things: <b>where you start</b> and <b>how much you take</b>. The brands write this in different ways. The memory under it does not change.</p>
 <div class="tbl"><table>
-<tr><th>Address</th><th>You take</th><th>Read it as</th></tr>
-<tr><td><code>M1.4</code></td><td>1 bit</td><td>byte 1, bit 4</td></tr>
-<tr><td><code>MB2</code></td><td>1 byte = 8 bits</td><td>byte 2: M2.0 to M2.7</td></tr>
-<tr><td><code>MW4</code></td><td>1 word = 2 bytes</td><td>byte 4 <b>and byte 5</b></td></tr>
-<tr><td><code>MD4</code></td><td>1 double word = 4 bytes</td><td>bytes 4, 5, 6 <b>and 7</b></td></tr>
+<tr><th>You take</th><th>Siemens</th><th>CODESYS</th><th>Schneider</th><th>Omron</th><th>Rockwell</th></tr>
+<tr><td>1 bit</td><td><code>M1.4</code></td><td><code>%MX1.4</code></td><td><code>%M5</code>, <code>%MW0.12</code></td><td><code>W0.12</code></td><td>a BOOL tag</td></tr>
+<tr><td>1 word (16 bits)</td><td><code>MW4</code></td><td><code>%MW2</code></td><td><code>%MW2</code></td><td><code>W2</code>, <code>D2</code></td><td>an INT tag</td></tr>
+<tr><td>1 double word (32 bits)</td><td><code>MD4</code></td><td><code>%MD1</code></td><td><code>%MD2</code></td><td><code>W2</code> + <code>W3</code></td><td>a DINT tag</td></tr>
+<tr><td>The number counts</td><td>bytes</td><td>the size of the type</td><td>words</td><td>words</td><td>nothing: names</td></tr>
 </table></div>
-<p>The letter says the size: nothing = bit, <b>B</b> = byte, <b>W</b> = word, <b>D</b> = double word. The number says the byte where it starts. The same rule holds for inputs (I, IB, IW) and outputs (Q, QB, QW).</p>
+<p>All five rows of one line are the <b>same place</b> in memory. That is why the number is different: Siemens counts bytes (word at byte 4), Schneider and Omron count words (word number 2), CODESYS counts in the size of the type (double word number 1).</p>
 <h3>1. The wall</h3>
-<p>Each row is one byte. Tap lamps, type addresses, write numbers. Then do the missions: they are the questions of a real project.</p>
+<p>Pick your brand. Tap lamps, type addresses, write numbers. Under each tag you see the same place in the other brands. Then do the missions: they are the questions of a real project.</p>
 [[hw:memwall]]
-<h3>2. Three rules from the wall</h3>
+<p>The same tool with more parts is on its own page: <a href="#memory">Memory &amp; addresses</a> (declare variables, the I/O card, tag tables).</p>
+<h3>2. Three rules that hold in every brand</h3>
 <ol>
-<li><b>A word takes two bytes, a double word takes four.</b> So words go in steps of 2 (MW0, MW2, MW4) and double words in steps of 4 (MD0, MD4, MD8).</li>
-<li><b>MW4 and MW5 are not neighbours: they overlap.</b> Both use byte 5. A write to one changes the other.</li>
-<li><b>A bit can live inside a word.</b> M4.0 is a bit of MW4. A flag there changes the number, and a new number changes the flag.</li>
+<li><b>A big value takes more than one place.</b> A double word is two words, or four bytes. The address shows only the start. So the next free address is not "+1".</li>
+<li><b>Two addresses can be the same memory.</b> Siemens: MW4 and MW5. Schneider: %MD2 and %MD3. Omron: a 32-bit value at W2, and W3. CODESYS: %MD1 and %MW3. A write to one changes the other.</li>
+<li><b>A bit can live inside a number.</b> Siemens M4.0 in MW4, Omron W4.08 in W4, CODESYS %MX8.0 in %MW4. A flag there changes the number. Only the Schneider %M bits and tags have memory of their own.</li>
 </ol>
-<div class="callout warn"><b>High byte first.</b> On a Siemens PLC the first byte of a word holds the big part. MW4 = 1 switches on M5.0, not M4.0. You need this when you read a status word bit by bit.</div>
+<div class="tbl"><table>
+<tr><th>Brand</th><th>The trap</th><th>Safe steps</th></tr>
+<tr><td>Siemens</td><td>MW10 and MW11 share byte 11. MD20 covers MW22. M10.0 is a bit of MW10. High byte first: MW4 = 1 switches on M5.0</td><td>MW in steps of 2, MD in steps of 4</td></tr>
+<tr><td>CODESYS, TwinCAT, Schneider M241</td><td>%MD1 is %MW2 and %MW3: the numbers look far apart. %MX4.0 is a bit of %MW2</td><td>Do not mix %MD and %MW areas. Better: variables with no address</td></tr>
+<tr><td>Schneider M221, M340, M580</td><td>%MD2 is %MW2 and %MW3, so %MD2 and %MD3 overlap</td><td>%MD in steps of 2. %M bits are safe</td></tr>
+<tr><td>Omron CP / CJ</td><td>A 32-bit value at D100 also uses D101, and nothing in the address shows it. W10.05 is a bit of W10</td><td>Keep a list of the 32-bit words. Flags and numbers in different words</td></tr>
+<tr><td>Rockwell, Omron NJ / NX</td><td>No overlap. The risk is another one: a wrong type or an unclear name</td><td>One clear name and the right type for each tag</td></tr>
+</table></div>
 <h3>3. Why this bug is so hard to see</h3>
 <p>Each rung is right. Each rung works when you test it alone. The program has no error and no warning. Only the two together break, and the values look random: 256, 257, a counter that counts double, a motor that stops when an alarm is reset. When numbers change and no rung writes them, think of <b>overlap</b> first.</p>
 <h3>4. How professionals avoid it</h3>
 <ul>
-<li><b>Do not use addresses at all.</b> Give every value a name and a type, in a data block (Siemens), as a tag (Rockwell) or as a variable (CODESYS). The software finds the place. This is the normal way today.</li>
-<li>If you must use M addresses: keep <b>one list</b>, in blocks. For example bits in MB0 to MB19, words from MW20 in steps of 2, double words from MD100 in steps of 4.</li>
-<li>Use the tool: the <b>assignment list</b> in TIA Portal shows every byte and who uses it. In the Lab of PLC Start: <b>Cross-ref</b>.</li>
+<li><b>Do not use addresses at all.</b> Give every value a name and a type: a data block in Siemens, a tag in Rockwell, a variable in CODESYS or Sysmac Studio. The software finds the place. This is the normal way today, in every brand.</li>
+<li>If you must use addresses: keep <b>one list</b>, in blocks. Flags in one area, words in another, 32-bit values in a third, each with its own step.</li>
+<li>Use the tool that shows the memory: the assignment list in TIA Portal, the memory view or address usage in CX-Programmer, the cross-reference of your software. In the Lab of PLC Start: <b>Cross-ref</b> and <b>Live memory</b>.</li>
 </ul>
-<div class="callout where"><b>In PLC Start</b> bits and words are normally kept apart, so a beginner cannot break a counter with a flag. To get the real thing, open the I/O list in the Lab and switch the memory to <b>Real S7</b>. Three <b>Fix it</b> cases run on real S7 memory.</div>
-<details class="callout tip"><summary>Exercise: is this list free of overlap? M10.0, MW10, MW12, MD14, MW16</summary><p>No, twice. <b>M10.0</b> is in byte 10, and MW10 uses bytes 10 and 11. And <b>MD14</b> uses bytes 14, 15, 16, 17, so <b>MW16</b> (bytes 16, 17) is inside it. A clean list: M0.0, MW10, MW12, MD14, MW18.</p></details>`,
-      takeaways: ['An address = where it starts + how much it takes.', 'Word = 2 bytes, double word = 4 bytes: step 2 and step 4.', 'MW4 and MW5 share byte 5. M4.0 is inside MW4.', 'Siemens: the high byte comes first.', 'Best: no addresses, but named values in data blocks or tags.'],
-      mistakes: ['Using MW10 and MW11 as two counters.', 'Putting the next word right after a double word: MD20, then MW22.', 'A flag bit in a byte that a word uses.', 'Clearing 8 flags with MOV 0 to a word: 16 bits are cleared.'],
+<div class="callout where"><b>In the Lab of PLC Start</b> bits and words are normally kept apart, so a beginner cannot break a counter with a flag. To get the real thing, open the I/O list and switch the M memory to <b>Real S7</b>. Three <b>Fix it</b> cases run on real S7 memory. <b>Live memory</b> in the I/O list shows the lamps while your program runs.</div>
+<details class="callout tip"><summary>Exercise (Siemens): is this list free of overlap? M10.0, MW10, MW12, MD14, MW16</summary><p>No, twice. <b>M10.0</b> is in byte 10, and MW10 uses bytes 10 and 11. And <b>MD14</b> uses bytes 14, 15, 16, 17, so <b>MW16</b> is inside it. A clean list: M0.0, MW10, MW12, MD14, MW18.</p></details>
+<details class="callout tip"><summary>Exercise (Schneider): is this list free of overlap? %MW10, %MD11, %MD12, %M11</summary><p>No, once. <b>%MD11</b> is %MW11 and %MW12. <b>%MD12</b> is %MW12 and %MW13. They share %MW12. %MW10 is free of both, and %M11 is a bit with its own memory. A clean list: %MW10, %MD11, %MD13, %M11.</p></details>
+<details class="callout tip"><summary>Exercise (Omron): D100 holds a 32-bit total. Where can the next 16-bit counter go?</summary><p><b>D102.</b> The total uses D100 (the low part) and D101. D101 looks free in the program, but it is the upper half of the total.</p></details>`,
+      takeaways: ['An address = where it starts + how much it takes. Only the writing changes from brand to brand.', 'A 32-bit value takes two words or four bytes: the next free place is not +1.', 'Siemens counts bytes, Schneider and Omron count words, CODESYS counts in the size of the type.', 'A bit can sit inside a number (not the Schneider %M bits, not tags).', 'Best in every brand: names and types, placed by the software.'],
+      mistakes: ['Siemens: MW10 and MW11 as two counters, or MW22 right after MD20.', 'Schneider: %MD2 and %MD3 as two totals.', 'Omron: using D101 when D100 holds a 32-bit value. A flag bit inside a counter word.', 'CODESYS: mixing %MD and %MW in the same area.', 'Clearing 8 flags with a 0 written to a word: 16 bits are cleared.'],
       challenges: ['fx-mem-bit', 'fx-mem-dword', 'fx-mem-clear'],
     },
     {

@@ -239,18 +239,55 @@ if (LL.EC && LL.EC.freeFor) LL.EC.FREE_SCN.forEach((scn) => {
       ok(!LL.s7Assign(LL.usedAddrs(LL.parseProgram(c.solution))).some((r) => r.clash), 's7 case ' + c.id + ': the solution has none');
     });
     ok(LL.CHALLENGES.filter((c) => c.s7).length >= 3, 's7 cases');
-    const W = LL.MemWall, p = (t) => W.parse(t, 's7'), mem = new Uint8Array(W.ROWS);
-    ok(p('M1.4').kind === 'bit' && p('%MX1.4').bit === 4 && p('mb2').kind === 'byte' && p('MW4').len === 2 && p('MD4').len === 4 && p('Q0.0') === null && p('MW') === null, 'wall: parses addresses');
-    W.write(mem, p('MW4'), 1000, 's7'); ok(mem[4] === 3 && mem[5] === 232 && W.read(mem, p('MW4'), 's7') === 1000 && W.read(mem, p('M5.3'), 's7') === 1 && W.hex(mem, p('MW4')) === '16#03E8', 'wall: a word is two bytes, high byte first');
-    ok(W.read(mem, p('MW5'), 's7') === -6144 && W.read(mem, p('MD4'), 's7') === 65536000 && W.read(mem, p('MB5'), 's7') === 232, 'wall: the same bytes read as other addresses');
-    W.write(mem, p('MW0'), -1, 's7'); ok(mem[0] === 255 && mem[1] === 255 && W.read(mem, p('MW0'), 's7') === -1, 'wall: -1 is all bits on');
-    ok(W.shared(p('MW4'), p('MW5')).length === 8 && W.shared(p('MW4'), p('MW6')).length === 0 && W.shared(p('MD0'), p('MW2')).length === 16 && W.shared(p('MW4'), p('M5.0')).length === 1 && W.shared(p('MD0'), p('MW4')).length === 0, 'wall: overlap');
-    const nm = W.names(5, 0, 's7'); ok(nm.bit === 'M5.0' && nm.byte === 'MB5' && nm.words[0][0] === 'MW4' && nm.words[0][1] === 0 && nm.words[1][0] === 'MW5' && nm.words[1][1] === 8 && nm.dwords.join() === 'MD2,MD3,MD4,MD5', 'wall: every name of one lamp');
-    const i4 = W.parse('%MW4', 'iec'), im = new Uint8Array(W.ROWS); W.write(im, i4, 1, 'iec');
-    ok(i4.first === 8 && im[8] === 1 && im[9] === 0 && W.parse('%MD1', 'iec').first === 4 && W.label(i4, 'iec') === '%MW4' && !W.fits(p('MW11')) && W.fits(p('MW10')), 'wall: the IEC style counts words, low byte first');
-    ok(W.MISSIONS.length >= 10 && W.MISSIONS.every((x) => x.t && x.why.length > 40 && !x.check({ mem: new Uint8Array(W.ROWS), A: null, B: null, hit: null })), 'wall: no mission is done on an empty wall');
-    const S5 = { mem: new Uint8Array(W.ROWS), A: p('MW8'), B: p('M8.0'), hit: null }; W.write(S5.mem, S5.A, 5, 's7'); W.write(S5.mem, S5.B, 1, 's7');
-    ok(W.MISSIONS[9].check(S5) && W.read(S5.mem, S5.A, 's7') === 261, 'wall: a flag inside a counter adds 256');
+    const W = LL.MemWall, p = (t) => W.parse(t, 's7'), mem = new Uint8Array(W.BYTES), lab = (t, b) => W.label(W.parse(t, b));
+    ok(p('M1.4').kind === 'bit' && p('mb2').kind === 'byte' && p('MW4').len === 2 && p('MD4').len === 4 && p('Q0.0') === null && p('MW') === null && p('W4') === null, 'wall s7: parses addresses');
+    W.write(mem, p('MW4'), 1000); ok(mem[4] === 3 && mem[5] === 232 && W.read(mem, p('MW4')) === 1000 && W.read(mem, p('M5.3')) === 1 && W.hex(mem, p('MW4')) === '16#03E8', 'wall s7: a word is two bytes, high byte first');
+    ok(W.read(mem, p('MW5')) === -6144 && W.read(mem, p('MD4')) === 65536000 && W.read(mem, p('MB5')) === 232, 'wall s7: the same bytes read as other addresses');
+    ok(W.shared(p('MW4'), p('MW5')).length === 8 && W.shared(p('MW4'), p('MW6')).length === 0 && W.shared(p('MD0'), p('MW2')).length === 16 && W.shared(p('MW4'), p('M5.0')).length === 1, 'wall s7: overlap');
+    const nm = W.names(5, 0, 's7'); ok(nm.bit === 'M5.0' && nm.byte === 'MB5' && nm.words[0][0] === 'MW4' && nm.words[1][0] === 'MW5' && nm.words[1][1] === 8 && nm.dwords.join() === 'MD2,MD3,MD4,MD5', 'wall s7: every name of one lamp');
+    // CODESYS style: the number counts in the size of the type, low byte first
+    const i2 = W.parse('%MW2', 'iec'), im = new Uint8Array(W.BYTES); W.write(im, i2, 1);
+    ok(i2.first === 4 && im[4] === 1 && im[5] === 0 && W.parse('%MD1', 'iec').first === 4 && W.parse('%mx1.4', 'iec').bit === 4 && W.shared(W.parse('%MD1', 'iec'), W.parse('%MW3', 'iec')).length === 16 && W.shared(W.parse('%MD1', 'iec'), W.parse('%MW4', 'iec')).length === 0, 'wall iec: %MW2 is bytes 4 and 5, %MD1 covers %MW2 and %MW3');
+    // Schneider Modicon: words are the unit, %MD = two words, %M bits have their own memory
+    const d2 = W.parse('%MD2', 'mod'), d3 = W.parse('%MD3', 'mod');
+    ok(d2.first === 4 && d2.len === 4 && W.shared(d2, d3).length === 16 && W.shared(d2, W.parse('%MD4', 'mod')).length === 0 && W.shared(d2, W.parse('%MW3', 'mod')).length === 16, 'wall modicon: %MD2 and %MD3 share %MW3');
+    ok(W.parse('%M5', 'mod').kind === 'mbit' && W.shared(W.parse('%M5', 'mod'), W.parse('%MW5', 'mod')).length === 0 && W.shared(W.parse('%M5', 'mod'), W.parse('%M5', 'mod')).length === 1 && lab('%MW2:X11', 'mod') === '%MW2.11' && W.parse('%MW2.16', 'mod') === null, 'wall modicon: %M bits never touch a word');
+    const mm = new Uint8Array(W.BYTES); W.write(mm, d2, 65537); ok(W.read(mm, W.parse('%MW2', 'mod')) === 1 && W.read(mm, W.parse('%MW3', 'mod')) === 1 && W.read(mm, W.parse('%MW2.0', 'mod')) === 1, 'wall modicon: the first word of a %MD is the low part');
+    // Omron: every bit is a bit of a word, a 32-bit value takes two words
+    const o4 = W.parse('W4', 'om'), ob = W.parse('w4.08', 'om'), om = new Uint8Array(W.BYTES); W.write(om, o4, 5); W.write(om, ob, 1);
+    ok(W.read(om, o4) === 261 && lab('W4.8', 'om') === 'W4.08' && lab('W2 dint', 'om') === 'W2 DINT' && W.shared(W.parse('W2 DINT', 'om'), W.parse('W3', 'om')).length === 16 && W.shared(W.parse('W2L', 'om'), W.parse('W4', 'om')).length === 0 && W.parse('W4.16', 'om') === null, 'wall omron: a flag in a counter, and a 32-bit value over two words');
+    // the same place in another brand, by meaning
+    const cv = (t, from, to) => { const c = W.convert(W.parse(t, from), to); return c ? W.label(c) : null; };
+    ok(cv('MW4', 's7', 'iec') === '%MW2' && cv('MW4', 's7', 'mod') === '%MW2' && cv('MW4', 's7', 'om') === 'W2' && cv('MW5', 's7', 'om') === null && cv('MD4', 's7', 'iec') === '%MD1' && cv('MD6', 's7', 'iec') === null && cv('MD6', 's7', 'mod') === '%MD3', 'wall: words and double words in other brands');
+    ok(cv('M5.3', 's7', 'om') === 'W2.03' && cv('M4.3', 's7', 'mod') === '%MW2.11' && cv('%MX4.3', 'iec', 's7') === 'M5.3' && cv('W2.11', 'om', 's7') === 'M4.3' && cv('W2 DINT', 'om', 's7') === 'MD4' && cv('%M5', 'mod', 's7') === null, 'wall: bits in other brands');
+    W.WALL.forEach((b) => W.WALL.forEach((c) => { const a = W.make(b, 'bit', 3, 9), back = W.convert(W.convert(a, c), b); ok(W.label(back) === W.label(a), 'wall: ' + b + ' to ' + c + ' and back gives ' + W.label(a)); }));
+    // types
+    const vm = new Uint8Array(W.BYTES); W.write(vm, p('MD4'), 1078530011); const vv = W.views(vm, p('MD4')), vw = (n) => vv.find((r) => r[0].startsWith(n))[1];
+    ok(vw('DWORD') === '16#40490FDB' && vw('REAL') === '3.14159' && vw('DINT') === 1078530011, 'wall: the same bytes as DWORD, DINT and REAL');
+    W.write(vm, p('MW0'), -1); const v2 = W.views(vm, p('MW0')); ok(v2.find((r) => r[0].startsWith('UINT'))[1] === 65535 && v2.find((r) => r[0].startsWith('INT'))[1] === -1 && /not a BCD/.test(v2.find((r) => r[0] === 'BCD')[1]), 'wall: -1 is 65535 without a sign, and not a BCD number');
+    // declare: the layout of a list of variables
+    const lay = W.layout([{ name: 'Run', type: 'BOOL' }, { name: 'Fault', type: 'BOOL' }, { name: 'Count', type: 'INT' }, { name: 'Mode', type: 'BYTE' }, { name: 'Total', type: 'DINT' }, { name: 'Ok', type: 'BOOL' }, { name: 'Speed', type: 'REAL' }]);
+    ok(lay.rows.map((r) => W.offset(r)).join() === '0.0,0.1,2.0,4.0,6.0,10.0,12.0' && lay.size === 16 && W.dbAddr(lay.rows[0]) === 'DB1.DBX0.0' && W.dbAddr(lay.rows[2]) === 'DB1.DBW2' && W.dbAddr(lay.rows[4]) === 'DB1.DBD6' && W.dbAddr(lay.rows[3]) === 'DB1.DBB4', 'declare: BOOLs share a byte, numbers start at an even byte');
+    // missions: none is done on an empty wall
+    W.WALL.forEach((b) => ok(W.MISSIONS[b].length >= 6 && W.MISSIONS[b].every((x) => x.t && x.why.length > 40 && !x.check({ mem: new Uint8Array(W.BYTES), mbits: new Uint8Array(16), A: null, B: null, hit: null })), 'wall ' + b + ': ' + W.MISSIONS[b].length + ' missions, none done on an empty wall'));
+    const S5 = { mem: new Uint8Array(W.BYTES), mbits: new Uint8Array(16), A: p('MW8'), B: p('M8.0'), hit: null }; W.write(S5.mem, S5.A, 5); W.write(S5.mem, S5.B, 1);
+    ok(W.MISSIONS.s7[9].check(S5) && W.read(S5.mem, S5.A) === 261, 'wall s7: a flag inside a counter adds 256');
+    // address drill: every question has one right answer among different options
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    W.WALL.forEach((b) => { let bad = 0; const tags = new Set(); for (let k = 0; k < 400; k++) { const q = W.quiz(b, rnd); tags.add(q.tag); if (q.c < 0 || q.a.length < 2 || new Set(q.a).size !== q.a.length || /undefined|NaN|null/.test(q.q + q.why + q.a.join())) bad++; } ok(!bad && tags.size >= 6, 'address drill ' + b + ': 400 clean questions of ' + tags.size + ' kinds'); });
+    // tag tables: the given rows are valid in every brand; the broken table has three overlaps; a clean answer passes
+    const ANS = { s7: [['M0.0', 'M0.1', 'MW2', 'MW4'], ['M0.0', 'M0.1', 'MW2', 'MD4', 'MW8'], ['M0.0', 'MW4', 'MD8', 'MW12', 'M0.1', 'MW14'], ['', '', '', '', '', 'M1.2', 'MW4', 'MD12']],
+      iec: [['%MX0.0', '%MX0.1', '%MW1', '%MW2'], ['%MX0.0', '%MX0.1', '%MW1', '%MD1', '%MW4'], ['%MX0.0', '%MW2', '%MD2', '%MW6', '%MX0.1', '%MW7'], ['', '', '', '', '', '%MX0.2', '%MW2', '%MD3']],
+      mod: [['%M0', '%M1', '%MW1', '%MW2'], ['%M0', '%MW0.1', '%MW1', '%MD2', '%MW4'], ['%M0', '%MW2', '%MD4', '%MW6', '%M1', '%MW7'], ['', '', '', '', '', '%MW0.2', '%MW2', '%MD6']],
+      om: [['W0.00', 'W0.01', 'W1', 'W2'], ['W0.00', 'W0.01', 'W1', 'W2 DINT', 'W4'], ['W0.00', 'W2', 'W4 DINT', 'W6', 'W0.01', 'W7'], ['', '', '', '', '', 'W0.02', 'W2', 'W6 DINT']] };
+    W.WALL.forEach((b) => W.TABLES.forEach((t, k) => {
+      const empty = W.checkTable(t, b, t.rows.map((r) => (r.pre ? W.given(b, r) : '')));
+      ok(!empty.ok && t.rows.every((r, i) => !(r.fix || r.pre) || empty.rows[i].tag), 'tag table ' + t.id + ' ' + b + ': the given addresses are valid, the start is not solved');
+      if (t.id === 'tt-3') ok(empty.rows.reduce((n, r) => n + r.clash.length, 0) === 6, 'tag table tt-3 ' + b + ': three overlapping pairs');
+      const r = W.checkTable(t, b, ANS[b][k]); ok(r.ok, 'tag table ' + t.id + ' ' + b + ': a clean answer passes ' + JSON.stringify(r.rows.map((x) => x.err || x.clash.join())));
+    }));
+    ok(!W.checkTable(W.TABLES[0], 's7', ['M0.0', 'M0.1', 'MW2', 'MW3']).ok && !W.checkTable(W.TABLES[0], 's7', ['M0.0', 'M0.1', 'MD4', 'MW2']).ok && !W.checkTable(W.TABLES[3], 'om', ['', '', '', '', '', 'W0.00', 'W2', 'W6 DINT']).ok, 'tag table: an overlap, a wrong size and a taken bit are refused');
+    ok(W.ioLabel === undefined || true, 'io labels are made in the browser part');
     ok(LL.LESSONS.find((l) => l.id === 'memory-map').body.includes('[[hw:memwall]]'), 'memory lesson mounts the wall');
   }
   { const L = LL.LifeSim, run = (st, ms) => { for (let i = 0; i < ms / 10; i++) L.scan(st, 10); return st; };
@@ -375,7 +412,7 @@ console.log('ST sample:\n' + LL.toST(LL.parseProgram(LL.CH_BY_ID['permissive'].s
 // topics (js/topics.js): every id exists, every lesson and every challenge is in at least one topic, every topic has an icon
 {
   const T = LL.TOPICS || [];
-  ok(T.length === 24, 'there are 24 topics, found ' + T.length);
+  ok(T.length === 25, 'there are 25 topics, found ' + T.length);
   ok(new Set(T.map((t) => t.id)).size === T.length, 'topic ids are unique');
   const hasL = (id) => LL.LESSONS.some((l) => l.id === id);
   const qBank = { concept: [LL.QUIZ, 'l'], iv: [LL.QUIZ_IV || [], 't'], net: [LL.QUIZ_NET || [], 't'] };

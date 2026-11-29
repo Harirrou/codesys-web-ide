@@ -87,6 +87,49 @@
     });
   }
 
+  // ───────────── live memory: the M area of this program as lamps ─────────────
+  // Real S7 memory: one row for each byte in use (bits, words and double words share them).
+  // Simple memory: a row for each byte of flag bits, and a row of its own for every word and double word.
+  function memRows(lab) {
+    const keys = Object.keys(collect(lab.prog)), m = lab.m, rows = [];
+    if (m.s7) {
+      LL.s7Assign(keys).forEach((r) => rows.push({ name: 'MB' + r.n, who: r.use.map((x) => x.k).join(', '), clash: r.clash, bits: [7, 6, 5, 4, 3, 2, 1, 0].map((b) => (m.mb[r.n] >> b) & 1) }));
+      return rows;
+    }
+    const bytes = {}; let x;
+    keys.forEach((k) => { if ((x = /^M(\d+)\.([0-7])$/.exec(k))) (bytes[+x[1]] = bytes[+x[1]] || []).push(k); });
+    Object.keys(bytes).map(Number).sort((a, b) => a - b).forEach((n) => rows.push({ name: 'M' + n + '.x', who: bytes[n].join(', '), bits: [7, 6, 5, 4, 3, 2, 1, 0].map((b) => m.bit('M' + n + '.' + b)) }));
+    [...new Set(keys.map((k) => ((x = /^(M[WD]\d+)/.exec(k)) ? x[1] : null)).filter(Boolean))].sort((a, b) => +a.slice(2) - +b.slice(2)).forEach((k) => {
+      const n = k[1] === 'W' ? 16 : 32, v = m.word(k) | 0;
+      rows.push({ name: k, who: 'value ' + v + ' · its own memory', bits: Array.from({ length: n }, (_, i) => (v >>> (n - 1 - i)) & 1) });
+    });
+    return rows;
+  }
+  function memHtml(lab) {
+    const rows = memRows(lab);
+    if (!rows.length) return '<p class="muted" style="margin:0;font-size:var(--t-13)">This program uses no M memory yet. Add a memory bit (M0.0) or a word (MW10).</p>';
+    return rows.map((r) => `<div class="lt-mr${r.clash ? ' clash' : ''}"><b>${esc(r.name)}</b><span class="lt-ml" style="grid-template-columns:repeat(${Math.min(16, r.bits.length)},minmax(0,1fr))">${r.bits.map((b) => `<i class="${b ? 'on' : ''}"></i>`).join('')}</span><small>${esc(r.who)}${r.clash ? ' · overlap' : ''}</small></div>`).join('');
+  }
+  function toggleMem(lab) {
+    css();
+    if (lab._mem) { lab._mem.box.remove(); lab._mem = null; return false; }
+    const box = document.createElement('div'); box.className = 'card lt-mem only-machine';
+    box.innerHTML = `<div class="lt-th"><b>Live memory · ${lab.m && lab.m.s7 ? 'real S7: bytes are shared' : 'simple: bits and words kept apart'}</b><span><a class="btn small ghost" href="#memory">Memory wall</a> <button class="btn small ghost" data-t="close">Close</button></span></div><div class="lt-mb"></div>`;
+    const mach = lab.el.querySelector('.card.machine'); mach.parentNode.insertBefore(box, mach.nextSibling);
+    lab._mem = { box, h: '' };
+    box.addEventListener('click', (e) => { const b = e.target.closest('[data-t="close"]'); if (b) toggleMem(lab); });
+    memTick(lab);
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return true;
+  }
+  function memTick(lab) {
+    const M = lab._mem; if (!M) return;
+    if (!document.body.contains(M.box)) { lab._mem = null; return; }
+    const h = memHtml(lab), t = 'Live memory · ' + (lab.m && lab.m.s7 ? 'real S7: bytes are shared' : 'simple: bits and words kept apart');
+    if (h !== M.h) { M.box.querySelector('.lt-mb').innerHTML = h; M.h = h; }
+    const b = M.box.querySelector('.lt-th b'); if (b.textContent !== t) b.textContent = t;
+  }
+
   // ───────────── trend ─────────────
   const WIN = 20000, COL = ['#1a9b4b', '#2c6cc4', '#e9a100', '#cf3a2e', '#2c6cc4', '#2a7f86', '#2c6cc4', '#6f8f1e'];
   const isWord = (a) => /^(AIW|AQW|MW|MD|MR|HC)\d/.test(a) || /\.(CV|ET|POS|VEL)$/.test(a);
@@ -213,5 +256,5 @@
     const now = R.bar.querySelector('.lt-rp-now'), n = R.test.steps.length;
     now.innerHTML = idx < 0 ? '<i>Starting the PLC…</i>' : idx >= n ? '<i>All ' + n + ' steps done.</i>' : '<i>Step ' + (idx + 1) + ' of ' + n + ':</i> ' + esc(LL.describeStep(R.test.steps[idx], R.tags));
   }
-  LL.LabTools = { xref, toggleTrend, sample, replay, replayScan, replayDraw, stopReplay };
+  LL.LabTools = { xref, toggleTrend, sample, replay, replayScan, replayDraw, stopReplay, toggleMem, memTick };
 })();

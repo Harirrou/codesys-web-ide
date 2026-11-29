@@ -124,8 +124,16 @@ The look comes from the control cabinet and its drawings, and it lives in the to
 - **Memory**: by default M bits and MW / MD words are kept apart. `Machine.setS7(true)` switches to real S7 memory:
   the M area is one row of bytes, MW10 = byte 10 (high) + byte 11, MD10 = bytes 10 to 13, M10.0 is a bit of byte 10, so
   addresses overlap. A task with `s7: true` runs and is tested in that mode; the free Lab has a switch in the I/O list;
-  Cross-ref then starts with the assignment list (`LL.s7Assign`). Lesson `memory-map` with the widget `[[hw:memwall]]`
-  (`js/hw-memwall.js`, model `LL.MemWall`): a wall of lamps, two tags, overlap in red, ten missions, three brands.
+  Cross-ref then starts with the assignment list (`LL.s7Assign`), and "Live memory" in the I/O list shows the M bytes
+  of the program as lamps while it runs.
+- **Memory & addresses** (`#memory`, `js/hw-memwall.js`, model `LL.MemWall`): one model for five ways to write an
+  address: `s7` Siemens (the number is the byte, high byte first), `iec` CODESYS style (%MW2 = word number 2),
+  `mod` Schneider Modicon (%MD2 = %MW2 + %MW3, %M bits have their own memory), `om` Omron (W2.04, a 32-bit value
+  takes two words), `ab` tags (Rockwell, no addresses). `MW.convert` gives the same place in another brand.
+  The page has four parts: the wall (two tags, overlap in red, missions for each brand, the same bytes as other
+  types), Declare (names and types in, offsets out: `MW.layout`), I/O card (terminal to bit in every brand) and
+  Tag tables (`MW.TABLES`, `MW.checkTable`). The lesson `memory-map` mounts the wall with `[[hw:memwall]]`. The Quiz
+  has an endless address drill (`MW.quiz`, `#quiz-addr`). The topic `addresses` collects all of it.
 - **Power cut**: `Machine.powerDown()` / `powerUp()` in `js/engine.js`. Outputs go off, normal memory is lost,
   retentive memory stays (`LL.isRetentive`: M50.0 and up, MW50 / MD50 and up; also counters, RTO times, data blocks;
   in ST: `VAR RETAIN`). The first scan after power-up has SM0.1 on. In the Lab: the Power cut button. In a test: the
