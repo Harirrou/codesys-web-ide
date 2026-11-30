@@ -30,8 +30,8 @@ android {
         applicationId = "com.harirrou.petwindow"
         minSdk = 24
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.0.0"
+        versionCode = 11
+        versionName = "1.0.1"
 
         buildConfigField("boolean", "HAS_FIREBASE_CONFIG", hasFirebaseConfig.toString())
 
@@ -109,6 +109,8 @@ dependencies {
 
     implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
     implementation("com.google.firebase:firebase-firestore")
+    // Google Play services still asks for fragment 1.1.0, which Play Console flags as outdated.
+    implementation("androidx.fragment:fragment:1.9.1")
     implementation("com.google.firebase:firebase-auth")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
 
