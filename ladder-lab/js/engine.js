@@ -10,7 +10,7 @@
   // Small signs used inside text and on buttons by every module: drawn once here, never as emoji
   // (an emoji looks different on every phone and breaks the look of a technical drawing).
   // the name and the version of the app: one place (the Android build reads the version from this line)
-  LL.APP = { name: 'PLC Start', version: '1.14.0' };
+  LL.APP = { name: 'PLC Start', version: '1.15.0' };
   LL.SYM = {
     warn: '<svg class="sym" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 21.5 20h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>',
     bolt: '<svg class="sym" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 2.5 5 13.5h6l-1.5 8L18.5 10h-6z"/></svg>',
@@ -174,7 +174,7 @@
     if (tok === '-') return mkCell('WIRE');
     if (tok === '.') return null;
     const m = /^([A-Za-z_]+)(?:\((.*)\))?$/.exec(tok);
-    if (!m) throw new Error('Cannot read "' + tok + '"');
+    if (!m) throw new Error(`${LL.tf('Cannot read "{0}"', tok)}`);
     const t = m[1].toUpperCase();
     const args = m[2] == null ? [] : m[2].split(',').map((x) => x.trim());
     switch (t) {
@@ -184,7 +184,7 @@
       case 'NOT': return mkCell('NOT');
       case 'CMP': {
         const c = parseCmp(args.join(','));
-        if (!c) throw new Error('Bad compare "' + tok + '"');
+        if (!c) throw new Error(`${LL.tf('Bad compare "{0}"', tok)}`);
         return mkCell('CMP', c);
       }
       case 'TON': case 'TOF': case 'TP': case 'RTO':
@@ -222,7 +222,7 @@
       case 'MCR': return mkCell(t, {});
       case 'FFL': return mkCell(t, { src: norm(args[0] || 'MW10'), dst: norm(args[1] || 'MW100'), n: parseInt(args[2] || '8', 10) });
       case 'FFU': case 'LFU': return mkCell(t, { src: norm(args[0] || 'MW100'), n: parseInt(args[1] || '8', 10), dst: norm(args[2] || 'MW12') });
-      default: throw new Error('Unknown element "' + t + '"');
+      default: throw new Error(`${LL.tf('Unknown element "{0}"', t)}`);
     }
   }
 
@@ -292,7 +292,7 @@
           c = cols;
           continue;
         }
-        if (c >= cols - 1) throw new Error('Rung row too long: "' + line.trim() + '"');
+        if (c >= cols - 1) throw new Error(`${LL.tf('Rung row too long: "{0}"', line.trim())}`);
         rung.cells[r][c++] = cell;
       }
     });
@@ -327,7 +327,8 @@
    */
   function parseProgram(text, opts) {
     opts = opts || {};
-    const prog = { name: 'Untitled', cols: opts.cols || 7, tags: {}, rungs: [], blocks: [], dbs: [] };
+    if (LL.trProgram && LL.locale !== 'en') text = LL.trProgram(text);   // rung comments in the user's language
+    const prog = { name: LL.t('Untitled'), cols: opts.cols || 7, tags: {}, rungs: [], blocks: [], dbs: [] };
     let cur = null, blk = null, dbx = null;
     const flush = () => { if (cur) { (blk ? blk.rungs : prog.rungs).push(parseRung(cur.lines.length ? cur.lines : [''], prog.cols, cur.comment)); cur = null; } };
     const lines = String(text).replace(/\r/g, '').split('\n');
@@ -484,7 +485,7 @@
 
     str(a) { a = this.res(a); if (RE.dbf.test(a)) { const k = this.dbKey(a); return k ? String(this.dbv[k] == null ? '' : this.dbv[k]) : ''; } if (RE.strLit.test(a)) return a.slice(1, -1); if (/^ISTR/.test(a)) return String(this.inputs[a] == null ? '' : this.inputs[a]); return (this.strs || {})[a] || ''; }
     setStr(a, v) { a = this.res(a); if (RE.dbf.test(a)) { const k = this.dbKey(a); if (k) this.dbv[k] = String(v).slice(0, 80); return; } if (isWritableStr(a)) { this.strs = this.strs || {}; this.strs[a] = String(v).slice(0, 80); } }
-    setInputs(obj) { this.hmiPrev = this.hmiPrev || {}; for (const k in obj) if (/^ISTR\d$/.test(k)) this.inputs[k] = String(obj[k] == null ? '' : obj[k]); for (const k in obj) if (/^M\d{1,2}\.[0-7]$/.test(k)) { const v = obj[k] ? 1 : 0; if (this.hmiPrev[k] !== v) { this.bits[k] = v; this.hmiPrev[k] = v; } } for (const k in obj) if (!/^M\d/.test(k) && !/^ISTR/.test(k)) this.inputs[k] = RE.aiw.test(k) || RE.hc.test(k) ? Math.round(+obj[k] || 0) : obj[k] ? 1 : 0; for (const n in this.axes) if (this.inputs['AX' + n + '.FAULT'] && !this.axes[n].err) { const ax = this.axes[n]; ax.err = 1; ax.msg = 'the drive reports a fault (overload / following error)'; if (ax.cmd) this.mcFinish(ax, false, ax.msg); } }
+    setInputs(obj) { this.hmiPrev = this.hmiPrev || {}; for (const k in obj) if (/^ISTR\d$/.test(k)) this.inputs[k] = String(obj[k] == null ? '' : obj[k]); for (const k in obj) if (/^M\d{1,2}\.[0-7]$/.test(k)) { const v = obj[k] ? 1 : 0; if (this.hmiPrev[k] !== v) { this.bits[k] = v; this.hmiPrev[k] = v; } } for (const k in obj) if (!/^M\d/.test(k) && !/^ISTR/.test(k)) this.inputs[k] = RE.aiw.test(k) || RE.hc.test(k) ? Math.round(+obj[k] || 0) : obj[k] ? 1 : 0; for (const n in this.axes) if (this.inputs['AX' + n + '.FAULT'] && !this.axes[n].err) { const ax = this.axes[n]; ax.err = 1; ax.msg = LL.t('the drive reports a fault (overload / following error)'); if (ax.cmd) this.mcFinish(ax, false, ax.msg); } }
 
     // block context: #Name → mapped actual address, or instance memory "@Inst:Name"
     res(a) { return a && a[0] === '#' && this.ctx ? this.ctx.res(a) : a; }
@@ -501,8 +502,8 @@
     }
     callBlock(cell, dt) {
       const b = this.blocks[cell.block];
-      if (!b) { this.error = 'CALL: block "' + cell.block + '" does not exist.'; return; }
-      if ((this.depth || 0) > 6) { this.error = 'Blocks call each other too deeply (recursion?).'; return; }
+      if (!b) { this.error = `${LL.tf('CALL: block "{0}" does not exist.', cell.block)}`; return; }
+      if ((this.depth || 0) > 6) { this.error = LL.t('Blocks call each other too deeply (recursion?).'); return; }
       const fc = b.kind === 'FC';
       const inst = (this.ctx ? this.ctx.inst + '.' : '') + (fc ? b.name + '@' + cell.id : cell.inst);
       if (fc) { const pre = '@' + inst + ':'; for (const k in this.bits) if (k.startsWith(pre)) delete this.bits[k]; for (const k in this.words) if (k.startsWith(pre)) delete this.words[k]; }
@@ -531,11 +532,11 @@
     // resolve a data-block address to its storage key; an index outside the array stops the PLC, as on a real one
     dbKey(a) {
       const d = dbField(a);
-      if (!d || !d.f) { this.error = 'Unknown data-block field ' + a + '.'; return null; }
+      if (!d || !d.f) { this.error = `${LL.tf('Unknown data-block field {0}.', a)}`; return null; }
       const key = 'DB' + d.db.num + '.' + d.f.name.toUpperCase();
       if (d.f.lo == null) return key;
       let i = d.idx == null ? null : RE.int.test(d.idx) ? +d.idx : this.word(d.idx);
-      if (i == null || i < d.f.lo || i > d.f.hi) { this.error = 'Array index out of range: ' + a + (d.idx && !RE.int.test(d.idx) ? ' with ' + d.idx + ' = ' + i : '') + ' (allowed ' + d.f.lo + ' … ' + d.f.hi + '). A real PLC stops here or calls its error routine.'; return null; }
+      if (i == null || i < d.f.lo || i > d.f.hi) { this.error = `${LL.tf('Array index out of range: {0}{1} (allowed {2} … {3}). A real PLC stops here or calls its error routine.', a, d.idx && !RE.int.test(d.idx) ? ` ${LL.tf('with {0} =', d.idx)} ${i}` : '', d.f.lo, d.f.hi)}`; return null; }
       return key + '[' + i + ']';
     }
     axis(n) { return this.axes[n] || (this.axes[n] = { pos: 0, v: 0, en: 0, onT: 0, on: 0, homed: 0, err: 0, msg: '', cmd: null }); }
@@ -545,13 +546,13 @@
       const T = this.mcTag(tag);
       T.done = 0; T.err = 0; T.abort = 0; T.msg = '';
       const fail = (msg) => { T.err = 1; T.busy = 0; T.msg = msg; T.keep = T.ex ? 0 : 1; };
-      if (ax.err) return fail('the axis is in error: reset it first (MC_RESET)');
-      if (!ax.on) return fail('the axis is not powered (MC_POWER)');
-      if (cmd.type === 'ABS' && !ax.homed) return fail('the axis is not homed, so it does not know where it is: home it first');
+      if (ax.err) return fail(LL.t('the axis is in error: reset it first (MC_RESET)'));
+      if (!ax.on) return fail(LL.t('the axis is not powered (MC_POWER)'));
+      if (cmd.type === 'ABS' && !ax.homed) return fail(LL.t('the axis is not homed, so it does not know where it is: home it first'));
       const cfg = this.axCfg(ax.n);
-      if ((cmd.type === 'ABS' || cmd.type === 'REL') && !(cmd.vel > 0)) return fail('the velocity must be above 0');
+      if ((cmd.type === 'ABS' || cmd.type === 'REL') && !(cmd.vel > 0)) return fail(LL.t('the velocity must be above 0'));
       if (cmd.type === 'REL') cmd.target = (ax.cmd && ax.cmd.target != null && ax.cmd.type !== 'HOME' ? ax.cmd.target : ax.pos) + cmd.dist;
-      if ((cmd.type === 'ABS' || cmd.type === 'REL') && ax.homed && (cmd.target < cfg.min || cmd.target > cfg.max)) { ax.err = 1; ax.msg = 'target ' + Math.round(cmd.target) + ' mm is outside the software limits (' + cfg.min + ' … ' + cfg.max + ' mm)'; return fail(ax.msg); }
+      if ((cmd.type === 'ABS' || cmd.type === 'REL') && ax.homed && (cmd.target < cfg.min || cmd.target > cfg.max)) { ax.err = 1; ax.msg = `${LL.tf('target {0} mm is outside the software limits ({1} … {2} mm)', Math.round(cmd.target), cfg.min, cfg.max)}`; return fail(ax.msg); }
       if (cmd.vel) cmd.vel = Math.min(cmd.vel, cfg.vmax);
       if (ax.cmd && ax.cmd.tag && ax.cmd.tag !== tag) { const o = this.mcTag(ax.cmd.tag); if (o.busy) { o.busy = 0; o.abort = 1; o.keep = o.ex ? 0 : 1; } }
       cmd.tag = tag; ax.cmd = cmd; T.busy = 1;
@@ -566,7 +567,7 @@
       ax.onT = ax.en ? ax.onT + dt : 0;
       const wasOn = ax.on;
       ax.on = ax.en && ax.onT >= 100 && !ax.err ? 1 : 0;
-      if (!ax.on) { ax.v = 0; if (ax.cmd) this.mcFinish(ax, false, wasOn ? 'the axis was switched off' : 'the axis is not powered'); return; }
+      if (!ax.on) { ax.v = 0; if (ax.cmd) this.mcFinish(ax, false, wasOn ? LL.t('the axis was switched off') : LL.t('the axis is not powered')); return; }
       const c = ax.cmd;
       const dv = cfg.acc * s;
       const toward = (vdes, k) => { const d = dv * (k || 1); ax.v = ax.v < vdes ? Math.min(vdes, ax.v + d) : Math.max(vdes, ax.v - d); };
@@ -585,7 +586,7 @@
         else { toward(-cfg.homeVel); ax.pos += ax.v * s; }
       }
       if (ax.homed && (ax.pos < cfg.min - 0.5 || ax.pos > cfg.max + 0.5)) {
-        ax.pos = Math.max(cfg.min, Math.min(cfg.max, ax.pos)); ax.v = 0; ax.err = 1; ax.msg = 'software limit reached (' + cfg.min + ' … ' + cfg.max + ' mm)';
+        ax.pos = Math.max(cfg.min, Math.min(cfg.max, ax.pos)); ax.v = 0; ax.err = 1; ax.msg = `${LL.tf('software limit reached ({0} … {1} mm)', cfg.min, cfg.max)}`;
         if (ax.cmd) this.mcFinish(ax, false, ax.msg); ax.cmd = null;
       }
     }
@@ -732,8 +733,8 @@
           case 'MC_ABS': if (rise) this.mcStart(ax, cell.addr, { type: 'ABS', target: this.word(cell.a), vel: this.word(cell.b) }); break;
           case 'MC_REL': if (rise) this.mcStart(ax, cell.addr, { type: 'REL', dist: this.word(cell.a), vel: this.word(cell.b) }); break;
           case 'MC_STOP': if (rise) { const T = this.mcTag(cell.addr); T.done = 0; T.err = 0; T.abort = 0; if (ax.cmd && ax.cmd.tag) { const o = this.mcTag(ax.cmd.tag); if (o.busy) { o.busy = 0; o.abort = 1; } } ax.cmd = { type: 'STOP', tag: cell.addr }; T.busy = 1; } break;
-          case 'MC_SETPOS': if (rise) { const T = this.mcTag(cell.addr); T.done = 0; T.err = 0; T.abort = 0; T.keep = 0; if (Math.abs(ax.v) > 0.001 || (ax.cmd && ax.cmd.type !== 'JOG')) { T.err = 1; T.msg = 'set the position only while the axis stands still'; } else { const v = this.word(cell.a), cfg = this.axCfg(ax.n); if (v < cfg.min || v > cfg.max) { T.err = 1; T.msg = 'home value ' + v + ' is outside the travel (' + cfg.min + ' … ' + cfg.max + ' mm)'; } else { ax.pos = v; ax.homed = 1; T.done = 1; } } } break;
-          case 'MC_RESET': if (rise) { const T = this.mcTag(cell.addr); T.done = 0; T.err = 0; T.keep = 0; if (this.inputs['AX' + ax.n + '.FAULT']) { T.err = 1; T.msg = 'the drive still reports a fault: remove the cause first'; } else { ax.err = 0; ax.msg = ''; T.done = 1; } } break;
+          case 'MC_SETPOS': if (rise) { const T = this.mcTag(cell.addr); T.done = 0; T.err = 0; T.abort = 0; T.keep = 0; if (Math.abs(ax.v) > 0.001 || (ax.cmd && ax.cmd.type !== 'JOG')) { T.err = 1; T.msg = LL.t('set the position only while the axis stands still'); } else { const v = this.word(cell.a), cfg = this.axCfg(ax.n); if (v < cfg.min || v > cfg.max) { T.err = 1; T.msg = `${LL.tf('home value {0} is outside the travel ({1} … {2} mm)', v, cfg.min, cfg.max)}`; } else { ax.pos = v; ax.homed = 1; T.done = 1; } } } break;
+          case 'MC_RESET': if (rise) { const T = this.mcTag(cell.addr); T.done = 0; T.err = 0; T.keep = 0; if (this.inputs['AX' + ax.n + '.FAULT']) { T.err = 1; T.msg = LL.t('the drive still reports a fault: remove the cause first'); } else { ax.err = 0; ax.msg = ''; T.done = 1; } } break;
         }
         return;
       }
@@ -796,7 +797,7 @@
         case 'ADD': if (p) this.setWord(cell.dst, this.word(cell.a) + this.word(cell.b)); break;
         case 'SUB': if (p) this.setWord(cell.dst, this.word(cell.a) - this.word(cell.b)); break;
         case 'MUL': if (p) this.setWord(cell.dst, this.word(cell.a) * this.word(cell.b)); break;
-        case 'DIV': if (p) { const d = this.word(cell.b); if (d === 0) { this.error = this.error || 'Division by zero: DIV(' + cell.a + ',' + cell.b + ',' + cell.dst + ') with ' + cell.b + ' = 0. A real PLC stops or logs a fault here (CODESYS: exception, Studio 5000: math overflow fault, TIA: ENO = FALSE). Check the divisor first.'; break; } const q = this.word(cell.a) / d; this.setWord(cell.dst, isRealAddr(this.res(cell.a)) || isRealAddr(this.res(cell.b)) ? q : Math.trunc(q)); } break;   // INT ÷ INT = INT (7 / 2 = 3), even into a REAL
+        case 'DIV': if (p) { const d = this.word(cell.b); if (d === 0) { this.error = this.error || `${LL.tf('Division by zero: DIV({0},{1},{2}) with {3} = 0. A real PLC stops or logs a fault here (CODESYS: exception, Studio 5000: math overflow fault, TIA: ENO = FALSE). Check the divisor first.', cell.a, cell.b, cell.dst, cell.b)}`; break; } const q = this.word(cell.a) / d; this.setWord(cell.dst, isRealAddr(this.res(cell.a)) || isRealAddr(this.res(cell.b)) ? q : Math.trunc(q)); } break;   // INT ÷ INT = INT (7 / 2 = 3), even into a REAL
         case 'MOD': if (p) { const d = this.word(cell.b); this.setWord(cell.dst, d === 0 ? 0 : this.word(cell.a) % d); } break;
         case 'SHL': case 'SHR': if (p) { const n = Math.max(0, Math.min(16, this.word(cell.b))); const x = this.word(cell.a) & 0xffff; let v = (cell.type === 'SHL' ? x << n : x >>> n) & 0xffff; if (v > 32767) v -= 65536; this.setWord(cell.dst, v); } break;
         case 'SHRB': if (p) {
@@ -818,7 +819,7 @@
         // REAL conversions. CONV REAL → integer rounds to the nearest (x.5 to even, like TIA CONV); integer → REAL is exact
         case 'CONV': case 'ROUND': if (p) { const v = this.word(cell.src); this.setWord(cell.dst, isRealAddr(this.res(cell.dst)) ? (cell.type === 'ROUND' ? roundEven(v) : v) : roundEven(v)); } break;
         case 'TRUNC': if (p) this.setWord(cell.dst, Math.trunc(this.word(cell.src))); break;
-        case 'NORM_X': if (p) { const lo = this.word(cell.a), hi = this.word(cell.b); if (hi === lo) { this.error = this.error || 'NORM_X(' + cell.a + ',' + cell.src + ',' + cell.b + ',' + cell.dst + '): MIN and MAX are equal, so it would divide by zero.'; break; } this.setWord(cell.dst, (this.word(cell.src) - lo) / (hi - lo)); } break;
+        case 'NORM_X': if (p) { const lo = this.word(cell.a), hi = this.word(cell.b); if (hi === lo) { this.error = this.error || `${LL.tf('NORM_X({0},{1},{2},{3}): MIN and MAX are equal, so it would divide by zero.', cell.a, cell.src, cell.b, cell.dst)}`; break; } this.setWord(cell.dst, (this.word(cell.src) - lo) / (hi - lo)); } break;
         case 'SCALE_X': if (p) { const lo = this.word(cell.a), hi = this.word(cell.b), v = this.word(cell.src) * (hi - lo) + lo; this.setWord(cell.dst, isRealAddr(this.res(cell.dst)) ? v : roundEven(v)); } break;
         case 'PID': {
           const k = this.ek(cell.id), st = this.pidState[k] || (this.pidState[k] = { i: 0, pe: null, out: 0 });
@@ -845,7 +846,7 @@
     // FIFO / LIFO in a word table: MWn holds the count, MWn+1 … MWn+size the data (oldest first)
     fifoOp(cell) {
       const T = cell.type, tbl = T === 'FFL' ? cell.dst : cell.src, m = /^MW(\d+)$/.exec(this.res(tbl) || '');
-      if (!m) { this.error = this.error || T + ': the table must be a memory word like MW100 (MW100 = count, MW101 … = data).'; return; }
+      if (!m) { this.error = this.error || `${(T)}${LL.t(': the table must be a memory word like MW100 (MW100 = count, MW101 … = data).')}`; return; }
       const b = +m[1], n = Math.max(1, Math.min(32, Math.abs(+cell.n) || 8)), cnt = Math.max(0, Math.min(n, this.word('MW' + b)));
       if (T === 'FFL') { if (cnt < n) { this.setWord('MW' + (b + 1 + cnt), this.word(cell.src)); this.setWord('MW' + b, cnt + 1); } return; }   // a full table refuses the load
       if (cnt === 0) return;                                                  // an empty table gives nothing
@@ -896,7 +897,7 @@
       this.bits['SM0.5'] = (this.time % 1000) < 500 ? 1 : 0;
     }
     endScan(dt) {
-      if (this.jmp != null) { this.error = this.error || 'JMP ' + this.jmp + ': there is no rung with LBL ' + this.jmp + ' below the jump. A real PLC goes to STOP or will not download this.'; this.jmp = null; }
+      if (this.jmp != null) { this.error = this.error || `${LL.tf('JMP {0}: there is no rung with LBL {1} below the jump. A real PLC goes to STOP or will not download this.', this.jmp, this.jmp)}`; this.jmp = null; }
       for (const n in this.axes) this.axisStep(+n, dt); this.scanCount++; this.time += dt; this.cold = false;
     }
 
@@ -943,12 +944,12 @@
       ['addr', 'a', 'b', 'src', 'dst'].forEach((k) => {
         const v = c[k]; if (typeof v !== 'string' || !/^DB\d/.test(v)) return;
         const d = dbField(v), msg = (t) => all.push({ level: 'error', rung: i + 1, block: where || undefined, msg: t });
-        if (!d) return msg('"' + v + '" is not a valid data-block address: write DB10.NAME or DB10.NAME[index].');
-        if (!d.db) return msg('There is no DB ' + d.m[1] + ' in this program (add it with + DB).');
-        if (!d.f) return msg('DB' + d.db.num + ' (' + d.db.name + ') has no field ' + d.m[2] + '.');
-        if (d.f.lo != null && d.idx == null) return msg(v + ' is an array: give an index, e.g. ' + v + '[' + d.f.lo + '] or ' + v + '[MW30].');
-        if (d.f.lo == null && d.idx != null) return msg(d.f.name + ' is not an array: remove the [ ].');
-        if (d.idx != null && RE.int.test(d.idx) && (+d.idx < d.f.lo || +d.idx > d.f.hi)) msg('Index ' + d.idx + ' is outside ' + d.f.name + '[' + d.f.lo + '..' + d.f.hi + '].');
+        if (!d) return msg(`${LL.tf('"{0}" is not a valid data-block address: write DB10.NAME or DB10.NAME[index].', v)}`);
+        if (!d.db) return msg(`${LL.tf('There is no DB {0} in this program (add it with + DB).', d.m[1])}`);
+        if (!d.f) return msg(`${LL.tf('DB{0} ({1}) has no field {2}.', d.db.num, d.db.name, d.m[2])}`);
+        if (d.f.lo != null && d.idx == null) return msg(`${(v)} ${LL.tf('is an array: give an index, e.g. {0}[{1}] or {2}[MW30].', v, d.f.lo, v)}`);
+        if (d.f.lo == null && d.idx != null) return msg(`${(d.f.name)} ${LL.t('is not an array: remove the [ ].')}`);
+        if (d.idx != null && RE.int.test(d.idx) && (+d.idx < d.f.lo || +d.idx > d.f.hi)) msg(`${LL.tf('Index {0} is outside {1}[{2}..{3}].', d.idx, d.f.name, d.f.lo, d.f.hi)}`);
       });
     })));
     dbCheck(prog.rungs, '');
@@ -959,7 +960,7 @@
     (prog.blocks || []).forEach((b) => lintRungs(prog, b.rungs, b, blocks).forEach((x) => all.push(Object.assign(x, { block: b.name }))));
     // instance names: one CALL per instance
     const seen = {};
-    const visit = (rungs, where) => rungs.forEach((r, i) => r.cells.forEach((row) => row.forEach((c) => { if (c && c.type === 'CALL' && c.inst && !(prog.blocks || []).some((b) => b.name === c.block && b.kind === 'FC')) { const k = (where ? where + '.' : '') + c.inst; if (seen[k]) all.push({ level: 'error', rung: i + 1, block: where || undefined, msg: 'Instance "' + c.inst + '" is called twice. Every call needs its own instance (its own memory), e.g. ' + c.inst + 'b.' }); seen[k] = 1; } })));
+    const visit = (rungs, where) => rungs.forEach((r, i) => r.cells.forEach((row) => row.forEach((c) => { if (c && c.type === 'CALL' && c.inst && !(prog.blocks || []).some((b) => b.name === c.block && b.kind === 'FC')) { const k = (where ? where + '.' : '') + c.inst; if (seen[k]) all.push({ level: 'error', rung: i + 1, block: where || undefined, msg: `${LL.tf('Instance "{0}" is called twice. Every call needs its own instance (its own memory), e.g. {1}b.', c.inst, c.inst)}` }); seen[k] = 1; } })));
     visit(prog.rungs, '');
     (prog.blocks || []).forEach((b) => visit(b.rungs, b.name));
     return all;
@@ -972,36 +973,36 @@
     const warn = (msg) => issues.push({ level: 'warn', rung: n, msg });
     const R = (a) => isRealAddr(a || ''), num = (a) => isWordAddr(a || '');
     const litVal = (a) => (RE.real.test(a) ? parseFloat(a) : litInt(a));
-    const MIS = 'type mismatch — use CONV, ROUND or TRUNC';
+    const MIS = LL.t('type mismatch — use CONV, ROUND or TRUNC');
     if (['MOV', 'ADD', 'SUB', 'MUL', 'DIV'].includes(T) && c.dst && isWritableWord(c.dst) && !R(c.dst)) {
       const r = (T === 'MOV' ? [c.src] : [c.a, c.b]).find(R);
-      if (r) err(T + ': ' + MIS + '. ' + r + ' is a REAL (a number with decimals), but ' + c.dst + ' holds whole numbers only, so the decimals would be lost. TIA Portal refuses this too. Example: ROUND(' + r + ',' + c.dst + ').');
+      if (r) err(`${(T)}${LL.tf(': {0}. {1} is a REAL (a number with decimals), but {2} holds whole numbers only, so the decimals would be lost. TIA Portal refuses this too. Example: ROUND({3},{4}).', MIS, r, c.dst, r, c.dst)}`);
     }
-    if (T === 'DIV' && R(c.dst) && num(c.a) && num(c.b) && !R(c.a) && !R(c.b)) warn('DIV of two whole numbers gives a whole number: 7 / 2 = 3, also into ' + c.dst + '. For 3.5, divide REAL values: CONV(' + c.a + ',MR…) first, or write 2.0.');
-    if (['MOD', 'SHL', 'SHR'].includes(T) && [c.a, c.b, c.dst].some(R)) err(T + ' works on whole numbers (INT) only, not on REAL values (MRn, 1.5).');
-    if (T === 'ITOS' && R(c.a)) err('ITOS turns a whole number into text. ' + c.a + ' is a REAL: ROUND or TRUNC it into a word first.');
+    if (T === 'DIV' && R(c.dst) && num(c.a) && num(c.b) && !R(c.a) && !R(c.b)) warn(`${LL.tf('DIV of two whole numbers gives a whole number: 7 / 2 = 3, also into {0}. For 3.5, divide REAL values: CONV({1},MR…) first, or write 2.0.', c.dst, c.a)}`);
+    if (['MOD', 'SHL', 'SHR'].includes(T) && [c.a, c.b, c.dst].some(R)) err(`${(T)} ${LL.t('works on whole numbers (INT) only, not on REAL values (MRn, 1.5).')}`);
+    if (T === 'ITOS' && R(c.a)) err(`${LL.tf('ITOS turns a whole number into text. {0} is a REAL: ROUND or TRUNC it into a word first.', c.a)}`);
     if (T === 'LIM') {
-      if (![c.a, c.src, c.b].every(num)) err('LIM(low,value,high) needs three numbers or words, e.g. LIM(10,MW0,20): it passes power while 10 ≤ MW0 ≤ 20.');
-      else if (isNumLit(c.a) && isNumLit(c.b) && litVal(c.a) > litVal(c.b)) warn('LIM: the low limit ' + c.a + ' is above the high limit ' + c.b + ', so it is never true here (like TIA IN_RANGE). Careful: Rockwell LIM then tests OUTSIDE the range.');
+      if (![c.a, c.src, c.b].every(num)) err(LL.t('LIM(low,value,high) needs three numbers or words, e.g. LIM(10,MW0,20): it passes power while 10 ≤ MW0 ≤ 20.'));
+      else if (isNumLit(c.a) && isNumLit(c.b) && litVal(c.a) > litVal(c.b)) warn(`${LL.tf('LIM: the low limit {0} is above the high limit {1}, so it is never true here (like TIA IN_RANGE). Careful: Rockwell LIM then tests OUTSIDE the range.', c.a, c.b)}`);
     }
     if (WORDLOGIC.includes(T)) {
       const ins = T === 'WNOT' ? [c.a] : [c.a, c.b];
-      if (!ins.every(num) || !isWritableWord(c.dst || '')) err(T + ' needs ' + (T === 'WNOT' ? 'a word' : 'two words or numbers (MW10, 16#00FF, 2#0000_0101)') + ' and a word for the result (MW, MD, AQW).');
-      else if (ins.concat(c.dst).some(R)) err(T + ' works on the 16 bits of a whole-number word. A REAL (MRn, 1.5) has no bits you can use like this.');
+      if (!ins.every(num) || !isWritableWord(c.dst || '')) err(`${(T)} ${LL.tf('needs {0} and a word for the result (MW, MD, AQW).', T === 'WNOT' ? LL.t('a word') : LL.t('two words or numbers (MW10, 16#00FF, 2#0000_0101)'))}`);
+      else if (ins.concat(c.dst).some(R)) err(`${(T)} ${LL.t('works on the 16 bits of a whole-number word. A REAL (MRn, 1.5) has no bits you can use like this.')}`);
     }
     if (BCD_OPS.includes(T)) {
-      if (!num(c.src) || !isWritableWord(c.dst || '')) err(T + ' needs a word or number and a word for the result, e.g. ' + T + '(MW10,MW12).');
-      else if (R(c.src) || R(c.dst)) err(T + ' works on whole-number words (INT), not on REAL values.');
-      else if (T === 'I_BCD' && isNumLit(c.src) && (litInt(c.src) < 0 || litInt(c.src) > 9999)) err('I_BCD: four BCD digits hold 0 … 9999 only.');
+      if (!num(c.src) || !isWritableWord(c.dst || '')) err(`${(T)} ${LL.tf('needs a word or number and a word for the result, e.g. {0}(MW10,MW12).', T)}`);
+      else if (R(c.src) || R(c.dst)) err(`${(T)} ${LL.t('works on whole-number words (INT), not on REAL values.')}`);
+      else if (T === 'I_BCD' && isNumLit(c.src) && (litInt(c.src) < 0 || litInt(c.src) > 9999)) err(LL.t('I_BCD: four BCD digits hold 0 … 9999 only.'));
     }
     if (REAL_OPS.includes(T)) {
       const four = T === 'NORM_X' || T === 'SCALE_X';
-      if (![c.a, c.src, c.b].slice(four ? 0 : 1, four ? 3 : 2).every(num) || !isWritableWord(c.dst || '')) { err(T + (four ? '(min,value,max,result)' : '(source,result)') + ' needs numbers or words, and a word for the result (MR, MW, MD, AQW).'); return; }
-      if ((T === 'ROUND' || T === 'TRUNC') && !R(c.src)) warn(T + ': ' + c.src + ' is already a whole number, so there is nothing to ' + (T === 'ROUND' ? 'round' : 'cut off') + '. Use MOV.');
-      if (T === 'CONV' && numType(c.src) === numType(c.dst)) warn('CONV: ' + c.src + ' and ' + c.dst + ' have the same type (' + numType(c.dst) + '), so nothing is converted. Use MOV.');
-      if (T === 'NORM_X' && !R(c.dst)) err('NORM_X: ' + MIS + '. The result is 0.0 … 1.0, so it must go to a REAL (MR0 … MR99), not to ' + c.dst + '.');
-      if (T === 'NORM_X' && isNumLit(c.a) && isNumLit(c.b) && litVal(c.a) === litVal(c.b)) err('NORM_X: MIN and MAX are the same, so it would divide by zero.');
-      if (T === 'SCALE_X' && !R(c.src)) warn('SCALE_X expects a REAL value from 0.0 to 1.0 (for example the result of NORM_X), not the whole number ' + c.src + '.');
+      if (![c.a, c.src, c.b].slice(four ? 0 : 1, four ? 3 : 2).every(num) || !isWritableWord(c.dst || '')) { err(`${(T + (four ? '(min,value,max,result)' : '(source,result)'))} ${LL.t('needs numbers or words, and a word for the result (MR, MW, MD, AQW).')}`); return; }
+      if ((T === 'ROUND' || T === 'TRUNC') && !R(c.src)) warn(`${(T)}${LL.tf(': {0} is already a whole number, so there is nothing to {1}. Use MOV.', c.src, T === 'ROUND' ? 'round' : LL.t('cut off'))}`);
+      if (T === 'CONV' && numType(c.src) === numType(c.dst)) warn(`${LL.tf('CONV: {0} and {1} have the same type ({2}), so nothing is converted. Use MOV.', c.src, c.dst, numType(c.dst))}`);
+      if (T === 'NORM_X' && !R(c.dst)) err(`${LL.tf('NORM_X: {0}. The result is 0.0 … 1.0, so it must go to a REAL (MR0 … MR99), not to {1}.', MIS, c.dst)}`);
+      if (T === 'NORM_X' && isNumLit(c.a) && isNumLit(c.b) && litVal(c.a) === litVal(c.b)) err(LL.t('NORM_X: MIN and MAX are the same, so it would divide by zero.'));
+      if (T === 'SCALE_X' && !R(c.src)) warn(`${LL.tf('SCALE_X expects a REAL value from 0.0 to 1.0 (for example the result of NORM_X), not the whole number {0}.', c.src)}`);
     }
   }
   function lintRungs(prog, rungs, blk, blocks) {
@@ -1013,20 +1014,20 @@
       const lbl = {}, jmps = []; let mcr = 0, mcrAt = 0;
       rungs.forEach((rung, i) => rung.cells.forEach((row) => row.forEach((c) => {
         if (!c) return; const n = i + 1;
-        if (FLOW_OPS.includes(c.type) && blk) issues.push({ level: 'error', rung: n, msg: c.type + ' is only allowed in the main program here, not inside a block.' });
-        if ((c.type === 'JMP' || c.type === 'LBL') && !/^L\d{1,2}$/.test(c.addr || '')) issues.push({ level: 'error', rung: n, msg: c.type + ' needs a label name like L1.' });
-        if (c.type === 'LBL') { if (lbl[c.addr]) issues.push({ level: 'error', rung: n, msg: 'Label ' + c.addr + ' is used twice (rung ' + lbl[c.addr] + ' and here). A label must be unique.' }); else lbl[c.addr] = n; }
+        if (FLOW_OPS.includes(c.type) && blk) issues.push({ level: 'error', rung: n, msg: `${(c.type)} ${LL.t('is only allowed in the main program here, not inside a block.')}` });
+        if ((c.type === 'JMP' || c.type === 'LBL') && !/^L\d{1,2}$/.test(c.addr || '')) issues.push({ level: 'error', rung: n, msg: `${(c.type)} ${LL.t('needs a label name like L1.')}` });
+        if (c.type === 'LBL') { if (lbl[c.addr]) issues.push({ level: 'error', rung: n, msg: `${LL.tf('Label {0} is used twice (rung {1} and here). A label must be unique.', c.addr, lbl[c.addr])}` }); else lbl[c.addr] = n; }
         if (c.type === 'JMP') jmps.push([c.addr, n]);
         if (c.type === 'MCR') { mcr++; mcrAt = n; if (mcr % 2 === 0) mcrEnd.add(n); }
         if (FIFO_OPS.includes(c.type)) {
           const tbl = c.type === 'FFL' ? c.dst : c.src, val = c.type === 'FFL' ? c.src : c.dst;
-          if (!/^MW\d{1,4}$/.test(tbl || '')) issues.push({ level: 'error', rung: n, msg: c.type + ': the table must be a memory word like MW100. MW100 then holds the count and MW101 … the data.' });
-          if (!(c.n >= 1 && c.n <= 32)) issues.push({ level: 'error', rung: n, msg: c.type + ': the size must be 1 … 32.' });
-          if (c.type === 'FFL' ? !isWordAddr(val || '') : !isWritableWord(val || '')) issues.push({ level: 'error', rung: n, msg: c.type + (c.type === 'FFL' ? ': the value to load must be a word or a number.' : ': the value must go to a word like MW12.') });
+          if (!/^MW\d{1,4}$/.test(tbl || '')) issues.push({ level: 'error', rung: n, msg: `${(c.type)}${LL.t(': the table must be a memory word like MW100. MW100 then holds the count and MW101 … the data.')}` });
+          if (!(c.n >= 1 && c.n <= 32)) issues.push({ level: 'error', rung: n, msg: `${(c.type)}${LL.t(': the size must be 1 … 32.')}` });
+          if (c.type === 'FFL' ? !isWordAddr(val || '') : !isWritableWord(val || '')) issues.push({ level: 'error', rung: n, msg: c.type + (c.type === 'FFL' ? LL.t(': the value to load must be a word or a number.') : LL.t(': the value must go to a word like MW12.')) });
         }
       })));
-      jmps.forEach(([a, n]) => { if (!lbl[a]) issues.push({ level: 'error', rung: n, msg: 'JMP ' + a + ': there is no rung with LBL ' + a + '.' }); else if (lbl[a] <= n) issues.push({ level: 'error', rung: n, msg: 'JMP ' + a + ' jumps backwards (the label is in rung ' + lbl[a] + '). A loop that never ends stops a real PLC: put the label below the jump.' }); });
-      if (mcr % 2) issues.push({ level: 'error', rung: mcrAt, msg: 'An MCR zone needs two MCR instructions: one starts the zone (with its condition), one ends it. There ' + (mcr === 1 ? 'is 1' : 'are ' + mcr) + '.' });
+      jmps.forEach(([a, n]) => { if (!lbl[a]) issues.push({ level: 'error', rung: n, msg: `${LL.tf('JMP {0}: there is no rung with LBL {1}.', a, a)}` }); else if (lbl[a] <= n) issues.push({ level: 'error', rung: n, msg: `${LL.tf('JMP {0} jumps backwards (the label is in rung {1}). A loop that never ends stops a real PLC: put the label below the jump.', a, lbl[a])}` }); });
+      if (mcr % 2) issues.push({ level: 'error', rung: mcrAt, msg: `${LL.tf('An MCR zone needs two MCR instructions: one starts the zone (with its condition), one ends it. There {0}.', mcr === 1 ? LL.t('is 1') : 'are ' + mcr)}` });
     }
     rungs.forEach((rung, i) => {
       const n = i + 1;
@@ -1037,100 +1038,100 @@
         if (isOutput(c.type)) hasOut = true;
         const need = ['NO', 'NC', 'P', 'N', 'COIL', 'NCOIL', 'SET', 'RST'];
         if (need.includes(c.type)) {
-          if (!c.addr) issues.push({ level: 'error', rung: n, msg: c.type + ' has no address.' });
-          else if (c.addr[0] === '#' && blk && !RE.loc.test(c.addr)) issues.push({ level: 'error', rung: n, msg: '"' + c.addr + '" is not a valid block variable name.' });
+          if (!c.addr) issues.push({ level: 'error', rung: n, msg: `${(c.type)} ${LL.t('has no address.')}` });
+          else if (c.addr[0] === '#' && blk && !RE.loc.test(c.addr)) issues.push({ level: 'error', rung: n, msg: `${LL.tf('"{0}" is not a valid block variable name.', c.addr)}` });
           else if (!isBitAddr(c.addr) && !(c.type === 'RST' && isWritableWord(c.addr)))
-            issues.push({ level: 'error', rung: n, msg: '"' + c.addr + '" is not a valid bit address.' });
+            issues.push({ level: 'error', rung: n, msg: `${LL.tf('"{0}" is not a valid bit address.', c.addr)}` });
         }
         if (['COIL', 'NCOIL', 'SET'].includes(c.type) && c.addr && !isWritableBit(c.addr))
-          issues.push({ level: 'error', rung: n, msg: 'Cannot write to ' + c.addr + '. Coils drive outputs (Q) or memory bits (M) only.' });
+          issues.push({ level: 'error', rung: n, msg: `${LL.tf('Cannot write to {0}. Coils drive outputs (Q) or memory bits (M) only.', c.addr)}` });
         if (['COIL', 'NCOIL'].includes(c.type) && c.addr) (coils[c.addr] = coils[c.addr] || []).push(n);
         if (TIMERS.includes(c.type)) {
-          if (!(RE.tBit.test(c.addr) || (blk && RE.locBase.test(c.addr))) || /\./.test(c.addr)) issues.push({ level: 'error', rung: n, msg: c.type + ' needs a timer name like T0' + (blk ? ' or #Delay' : '') + '.' });
+          if (!(RE.tBit.test(c.addr) || (blk && RE.locBase.test(c.addr))) || /\./.test(c.addr)) issues.push({ level: 'error', rung: n, msg: `${(c.type)} ${LL.tf('needs a timer name like T0{0}.', blk ? ' ' + LL.t('or #Delay') + '' : '')}` });
           (timers[c.addr] = timers[c.addr] || []).push(n);
-          if (!(c.pt > 0)) issues.push({ level: 'error', rung: n, msg: c.addr + ' needs a preset time above zero.' });
+          if (!(c.pt > 0)) issues.push({ level: 'error', rung: n, msg: `${(c.addr)} ${LL.t('needs a preset time above zero.')}` });
         }
         if (COUNTERS.includes(c.type)) {
-          if (!(RE.cBit.test(c.addr) || (blk && RE.locBase.test(c.addr))) || /\./.test(c.addr)) issues.push({ level: 'error', rung: n, msg: c.type + ' needs a counter name like C0' + (blk ? ' or #Count' : '') + '.' });
+          if (!(RE.cBit.test(c.addr) || (blk && RE.locBase.test(c.addr))) || /\./.test(c.addr)) issues.push({ level: 'error', rung: n, msg: `${(c.type)} ${LL.tf('needs a counter name like C0{0}.', blk ? ' ' + LL.t('or #Count') + '' : '')}` });
           (ctr[c.addr + c.type] = ctr[c.addr + c.type] || []).push(n);
         }
         if (STRING_OPS.includes(c.type)) {
           const S = (x) => isStrAddr(x || '');
-          if (!isWritableStr(c.dst || '')) issues.push({ level: 'error', rung: n, msg: c.type + ': the result must go to a string: STR0 … STR31, or QSTR0 (to a device such as a printer).' });
-          if (c.type === 'SMOV' && !S(c.src)) issues.push({ level: 'error', rung: n, msg: "SMOV copies a string: STRn, ISTRn (from a device) or a text in quotes like 'ABC'." });
-          if (c.type === 'CONCAT' && (!S(c.a) || !S(c.b))) issues.push({ level: 'error', rung: n, msg: 'CONCAT joins two strings (STRn, ISTRn or a text in quotes).' });
-          if (c.type === 'ITOS' && (!isWordAddr(c.a) || !(c.n >= 0 && c.n <= 10))) issues.push({ level: 'error', rung: n, msg: 'ITOS turns a word into text: ITOS(MW10,4,STR1) gives 0007 for 7 (4 = number of digits, 0 = no leading zeros).' });
-          if (c.type === 'SMID' && (!S(c.src) || !isWordAddr(c.a) || !isWordAddr(c.b))) issues.push({ level: 'error', rung: n, msg: 'SMID(source,start,length,destination): take part of a string, start counts from 1.' });
+          if (!isWritableStr(c.dst || '')) issues.push({ level: 'error', rung: n, msg: `${(c.type)}${LL.t(': the result must go to a string: STR0 … STR31, or QSTR0 (to a device such as a printer).')}` });
+          if (c.type === 'SMOV' && !S(c.src)) issues.push({ level: 'error', rung: n, msg: LL.t('SMOV copies a string: STRn, ISTRn (from a device) or a text in quotes like \'ABC\'.') });
+          if (c.type === 'CONCAT' && (!S(c.a) || !S(c.b))) issues.push({ level: 'error', rung: n, msg: LL.t('CONCAT joins two strings (STRn, ISTRn or a text in quotes).') });
+          if (c.type === 'ITOS' && (!isWordAddr(c.a) || !(c.n >= 0 && c.n <= 10))) issues.push({ level: 'error', rung: n, msg: LL.t('ITOS turns a word into text: ITOS(MW10,4,STR1) gives 0007 for 7 (4 = number of digits, 0 = no leading zeros).') });
+          if (c.type === 'SMID' && (!S(c.src) || !isWordAddr(c.a) || !isWordAddr(c.b))) issues.push({ level: 'error', rung: n, msg: LL.t('SMID(source,start,length,destination): take part of a string, start counts from 1.') });
         }
         if (c.type === 'CMP' && (isStrAddr(c.a || '') || isStrAddr(c.b || ''))) {
-          if (!isStrAddr(c.a || '') || !isStrAddr(c.b || '')) issues.push({ level: 'error', rung: n, msg: 'A string can only be compared with another string, e.g. CMP(STR0==ISTR1).' });
+          if (!isStrAddr(c.a || '') || !isStrAddr(c.b || '')) issues.push({ level: 'error', rung: n, msg: LL.t('A string can only be compared with another string, e.g. CMP(STR0==ISTR1).') });
         } else if (c.type === 'CMP') {
-          if (!isWordAddr(c.a) || !isWordAddr(c.b)) issues.push({ level: 'error', rung: n, msg: 'Compare needs numbers or words (MW0, T0.ET, C0.CV).' });
+          if (!isWordAddr(c.a) || !isWordAddr(c.b)) issues.push({ level: 'error', rung: n, msg: LL.t('Compare needs numbers or words (MW0, T0.ET, C0.CV).') });
         }
-        if (c.type === 'MOV' && (!isWordAddr(c.src) || !isWritableWord(c.dst))) issues.push({ level: 'error', rung: n, msg: 'MOV copies a number or word into an MW, MD or AQW word.' });
-        if (MATH.includes(c.type) && (!isWordAddr(c.a) || !isWordAddr(c.b) || !isWritableWord(c.dst))) issues.push({ level: 'error', rung: n, msg: c.type + ' needs two operands and an MW, MD or AQW destination.' });
+        if (c.type === 'MOV' && (!isWordAddr(c.src) || !isWritableWord(c.dst))) issues.push({ level: 'error', rung: n, msg: LL.t('MOV copies a number or word into an MW, MD or AQW word.') });
+        if (MATH.includes(c.type) && (!isWordAddr(c.a) || !isWordAddr(c.b) || !isWritableWord(c.dst))) issues.push({ level: 'error', rung: n, msg: `${(c.type)} ${LL.t('needs two operands and an MW, MD or AQW destination.')}` });
         lintNew(c, n, issues, blk);
-        ['addr', 'a', 'b', 'src', 'dst'].forEach((k) => { if (!blk && typeof c[k] === 'string' && c[k][0] === '#') issues.push({ level: 'error', rung: n, msg: c[k] + ' is a block variable: names with # only work inside a block.' }); });
+        ['addr', 'a', 'b', 'src', 'dst'].forEach((k) => { if (!blk && typeof c[k] === 'string' && c[k][0] === '#') issues.push({ level: 'error', rung: n, msg: `${(c[k])} ${LL.t('is a block variable: names with # only work inside a block.')}` }); });
         if (blk && blk.kind === 'FC') {
           const isParam = (a) => typeof a === 'string' && a[0] === '#' && blk.params.some((pp) => pp.name === a.slice(1).split('.')[0]);
-          if ((TIMERS.includes(c.type) || COUNTERS.includes(c.type)) && !isParam(c.addr)) issues.push({ level: 'error', rung: n, msg: 'FC ' + blk.name + ': a ' + c.type + ' needs memory that lasts from scan to scan, and an FC has none. Change the block to an FB (it then gets an instance).' });
-          if (c.type === 'P' || c.type === 'N') issues.push({ level: 'error', rung: n, msg: 'FC ' + blk.name + ': an edge must remember the signal of the last scan, and an FC has no memory. Change the block to an FB, or make the edge outside and pass the pulse in.' });
-          if (c.type === 'PID') issues.push({ level: 'error', rung: n, msg: 'FC ' + blk.name + ': a PID keeps its integral from scan to scan, so it needs an FB.' });
-          if (c.type === 'CALL' && blocks[c.block] && blocks[c.block].kind !== 'FC') issues.push({ level: 'error', rung: n, msg: 'FC ' + blk.name + ': it cannot hold the instance of FB ' + c.block + '. Call the FB from an FB or from the main program.' });
+          if ((TIMERS.includes(c.type) || COUNTERS.includes(c.type)) && !isParam(c.addr)) issues.push({ level: 'error', rung: n, msg: `${LL.tf('FC {0}: a {1} needs memory that lasts from scan to scan, and an FC has none. Change the block to an FB (it then gets an instance).', blk.name, c.type)}` });
+          if (c.type === 'P' || c.type === 'N') issues.push({ level: 'error', rung: n, msg: `${LL.tf('FC {0}: an edge must remember the signal of the last scan, and an FC has no memory. Change the block to an FB, or make the edge outside and pass the pulse in.', blk.name)}` });
+          if (c.type === 'PID') issues.push({ level: 'error', rung: n, msg: `${LL.tf('FC {0}: a PID keeps its integral from scan to scan, so it needs an FB.', blk.name)}` });
+          if (c.type === 'CALL' && blocks[c.block] && blocks[c.block].kind !== 'FC') issues.push({ level: 'error', rung: n, msg: `${LL.tf('FC {0}: it cannot hold the instance of FB {1}. Call the FB from an FB or from the main program.', blk.name, c.block)}` });
         }
         if (c.type === 'CALL') {
           const b = blocks[c.block];
-          if (!b) issues.push({ level: 'error', rung: n, msg: 'CALL: there is no block called "' + c.block + '".' });
+          if (!b) issues.push({ level: 'error', rung: n, msg: `${LL.tf('CALL: there is no block called "{0}".', c.block)}` });
           else {
-            if (blk && b.name === blk.name) issues.push({ level: 'error', rung: n, msg: 'A block cannot call itself.' });
-            if (b.kind !== 'FC' && !/^[A-Za-z_]\w*$/.test(c.inst || '')) issues.push({ level: 'error', rung: n, msg: 'CALL ' + b.name + ': an FB needs an instance name (its own memory: letters, digits, _), e.g. ' + b.name.replace(/^FB_?/i, '') + '1.' });
-            if (b.kind === 'FC' && c.inst) issues.push({ level: 'warn', rung: n, msg: 'CALL ' + b.name + ': an FC has no instance (no memory of its own), so the name "' + c.inst + '" is ignored.' });
+            if (blk && b.name === blk.name) issues.push({ level: 'error', rung: n, msg: LL.t('A block cannot call itself.') });
+            if (b.kind !== 'FC' && !/^[A-Za-z_]\w*$/.test(c.inst || '')) issues.push({ level: 'error', rung: n, msg: `${LL.tf('CALL {0}: an FB needs an instance name (its own memory: letters, digits, _), e.g. {1}1.', b.name, b.name.replace(/^FB_?/i, ''))}` });
+            if (b.kind === 'FC' && c.inst) issues.push({ level: 'warn', rung: n, msg: `${LL.tf('CALL {0}: an FC has no instance (no memory of its own), so the name "{1}" is ignored.', b.name, c.inst)}` });
             b.params.forEach((pp) => {
               const v = c.args && c.args[pp.name];
-              if (v == null || v === '') { issues.push({ level: 'error', rung: n, msg: 'CALL ' + b.name + ': parameter ' + pp.name + ' is not connected.' }); return; }
+              if (v == null || v === '') { issues.push({ level: 'error', rung: n, msg: `${LL.tf('CALL {0}: parameter {1} is not connected.', b.name, pp.name)}` }); return; }
               const okType = pp.type === 'INT' ? isWordAddr(v) : isBitAddr(v) || ['0', '1', 'TRUE', 'FALSE'].includes(v);
-              if (!okType) issues.push({ level: 'error', rung: n, msg: 'CALL ' + b.name + ': ' + pp.name + ' needs ' + (pp.type === 'INT' ? 'a word or number' : 'a bit address') + ', not "' + v + '".' });
-              else if (pp.dir !== 'IN' && !(pp.type === 'INT' ? isWritableWord(v) : isWritableBit(v))) issues.push({ level: 'error', rung: n, msg: 'CALL ' + b.name + ': output ' + pp.name + ' must go to something writable (Q, M, MW, AQW), not "' + v + '".' });
+              if (!okType) issues.push({ level: 'error', rung: n, msg: `${LL.tf('CALL {0}: {1} needs {2}, not "{3}".', b.name, pp.name, pp.type === 'INT' ? LL.t('a word or number') : LL.t('a bit address'), v)}` });
+              else if (pp.dir !== 'IN' && !(pp.type === 'INT' ? isWritableWord(v) : isWritableBit(v))) issues.push({ level: 'error', rung: n, msg: `${LL.tf('CALL {0}: output {1} must go to something writable (Q, M, MW, AQW), not "{2}".', b.name, pp.name, v)}` });
             });
-            Object.keys(c.args || {}).forEach((k) => { if (!b.params.some((pp) => pp.name === k)) issues.push({ level: 'warn', rung: n, msg: 'CALL ' + b.name + ': it has no parameter called ' + k + '.' }); });
+            Object.keys(c.args || {}).forEach((k) => { if (!b.params.some((pp) => pp.name === k)) issues.push({ level: 'warn', rung: n, msg: `${LL.tf('CALL {0}: it has no parameter called {1}.', b.name, k)}` }); });
           }
         }
         if (MOTION.includes(c.type)) {
-          if (!RE.ax.test(c.ax || '')) issues.push({ level: 'error', rung: n, msg: c.type + ': the axis must be AX0 … AX3.' });
-          if (!['MC_POWER', 'MC_JOG'].includes(c.type) && !/^MC\d{1,2}$/.test(c.addr || '')) issues.push({ level: 'error', rung: n, msg: c.type + ' needs a command tag like MC1 (it holds .DONE, .BUSY, .ERR).' });
-          if (c.type === 'MC_HOME' && !isBitAddr(c.src)) issues.push({ level: 'error', rung: n, msg: 'MC_HOME: the reference (home) switch must be a bit, e.g. I0.0.' });
-          if (c.type === 'MC_SETPOS' && !isWordAddr(c.a)) issues.push({ level: 'error', rung: n, msg: 'MC_SETPOS: the home position value must be a number or a word.' });
-          if (['MC_ABS', 'MC_REL', 'MC_JOG'].includes(c.type) && (!isWordAddr(c.a) || (c.type !== 'MC_JOG' && !isWordAddr(c.b)))) issues.push({ level: 'error', rung: n, msg: c.type + ': position / distance and velocity must be numbers or words.' });
+          if (!RE.ax.test(c.ax || '')) issues.push({ level: 'error', rung: n, msg: `${(c.type)}${LL.t(': the axis must be AX0 … AX3.')}` });
+          if (!['MC_POWER', 'MC_JOG'].includes(c.type) && !/^MC\d{1,2}$/.test(c.addr || '')) issues.push({ level: 'error', rung: n, msg: `${(c.type)} ${LL.t('needs a command tag like MC1 (it holds .DONE, .BUSY, .ERR).')}` });
+          if (c.type === 'MC_HOME' && !isBitAddr(c.src)) issues.push({ level: 'error', rung: n, msg: LL.t('MC_HOME: the reference (home) switch must be a bit, e.g. I0.0.') });
+          if (c.type === 'MC_SETPOS' && !isWordAddr(c.a)) issues.push({ level: 'error', rung: n, msg: LL.t('MC_SETPOS: the home position value must be a number or a word.') });
+          if (['MC_ABS', 'MC_REL', 'MC_JOG'].includes(c.type) && (!isWordAddr(c.a) || (c.type !== 'MC_JOG' && !isWordAddr(c.b)))) issues.push({ level: 'error', rung: n, msg: `${(c.type)}${LL.t(': position / distance and velocity must be numbers or words.')}` });
           if (c.addr && /^MC/.test(c.addr)) (timers['mc:' + c.addr] = timers['mc:' + c.addr] || []).push(n);
         }
         if (c.type === 'PID') {
-          if (!isWordAddr(c.a) || !isWordAddr(c.b) || !isWritableWord(c.dst)) issues.push({ level: 'error', rung: n, msg: 'PID needs PV and SP as words or numbers and OUT as a writable word (MW, AQW).' });
-          if (!(c.kp > 0)) issues.push({ level: 'error', rung: n, msg: 'PID: the gain Kp must be above 0.' });
+          if (!isWordAddr(c.a) || !isWordAddr(c.b) || !isWritableWord(c.dst)) issues.push({ level: 'error', rung: n, msg: LL.t('PID needs PV and SP as words or numbers and OUT as a writable word (MW, AQW).') });
+          if (!(c.kp > 0)) issues.push({ level: 'error', rung: n, msg: LL.t('PID: the gain Kp must be above 0.') });
         }
         if (c.type === 'SHRB') {
-          if (!isBitAddr(c.src)) issues.push({ level: 'error', rung: n, msg: 'SHRB: the data input must be a bit address, e.g. I0.3.' });
-          if (!/^[QM]\d{1,2}\.[0-7]$/.test(c.addr)) issues.push({ level: 'error', rung: n, msg: 'SHRB: the register must start at an M or Q bit, e.g. M10.0.' });
-          else if (!shiftBits(c.addr, Math.abs(c.n))) issues.push({ level: 'error', rung: n, msg: 'SHRB: length must be 1 … 64 (negative = shift the other way).' });
+          if (!isBitAddr(c.src)) issues.push({ level: 'error', rung: n, msg: LL.t('SHRB: the data input must be a bit address, e.g. I0.3.') });
+          if (!/^[QM]\d{1,2}\.[0-7]$/.test(c.addr)) issues.push({ level: 'error', rung: n, msg: LL.t('SHRB: the register must start at an M or Q bit, e.g. M10.0.') });
+          else if (!shiftBits(c.addr, Math.abs(c.n))) issues.push({ level: 'error', rung: n, msg: LL.t('SHRB: length must be 1 … 64 (negative = shift the other way).') });
           if (!rung.cells.some((rw) => rw.some((x) => x && (x.type === 'P' || x.type === 'N' || (x.type === 'NO' && /^[TC]\d/.test(x.addr || ''))))))
-            issues.push({ level: 'warn', rung: n, msg: 'SHRB shifts on EVERY scan while its rung is true. Put an edge (P) or a one-scan pulse in front so it shifts once per event.' });
+            issues.push({ level: 'warn', rung: n, msg: LL.t('SHRB shifts on EVERY scan while its rung is true. Put an edge (P) or a one-scan pulse in front so it shifts once per event.') });
         }
-        if (isOutput(c.type) && col !== rung.cols - 1) issues.push({ level: 'error', rung: n, msg: 'Outputs belong in the right-most column.' });
+        if (isOutput(c.type) && col !== rung.cols - 1) issues.push({ level: 'error', rung: n, msg: LL.t('Outputs belong in the right-most column.') });
       }));
       for (let r = 0; r < rung.rows; r++) for (let col = 1; col < rung.cols; col++) {
         const c = rung.cells[r][col];
         if (!c || rung.cells[r][col - 1] || rung.links[r][col] || (r > 0 && rung.links[r - 1][col])) continue;
         if (c.type === 'LBL' || (c.type === 'MCR' && mcrEnd.has(n))) continue;   // a label and the end of an MCR zone stand alone on their rung
-        issues.push({ level: 'warn', rung: n, msg: 'Row ' + (r + 1) + ': ' + (c.addr || c.type) + ' is not connected on its left side, so it never gets power. Add a vertical link (Branch tool) or a wire.' });
+        issues.push({ level: 'warn', rung: n, msg: `${LL.tf('Row {0}: {1} is not connected on its left side, so it never gets power. Add a vertical link (Branch tool) or a wire.', r + 1, c.addr || c.type)}` });
         break;
       }
-      if (hasAny && !hasOut) issues.push({ level: 'warn', rung: n, msg: 'This rung has no output, so it does nothing.' });
+      if (hasAny && !hasOut) issues.push({ level: 'warn', rung: n, msg: LL.t('This rung has no output, so it does nothing.') });
     });
     for (const a in coils) if (coils[a].length > 1)
-      issues.push({ level: 'warn', rung: coils[a][0], msg: 'Double coil: ' + a + ' is driven in rungs ' + coils[a].join(', ') + '. Only the last one wins each scan.' });
+      issues.push({ level: 'warn', rung: coils[a][0], msg: `${LL.tf('Double coil: {0} is driven in rungs {1}. Only the last one wins each scan.', a, coils[a].join(', '))}` });
     for (const a in timers) if (timers[a].length > 1)
-      issues.push({ level: 'warn', rung: timers[a][0], msg: /^mc:/.test(a) ? 'Command tag ' + a.slice(3) + ' is used by rungs ' + timers[a].join(', ') + '. Give every motion instruction its own MC tag, or their DONE / BUSY bits get mixed up.' : 'Timer ' + a + ' is used by rungs ' + timers[a].join(', ') + '. Give each timer instruction its own number.' });
+      issues.push({ level: 'warn', rung: timers[a][0], msg: /^mc:/.test(a) ? `${LL.tf('Command tag {0} is used by rungs {1}. Give every motion instruction its own MC tag, or their DONE / BUSY bits get mixed up.', a.slice(3), timers[a].join(', '))}` : `${LL.tf('Timer {0} is used by rungs {1}. Give each timer instruction its own number.', a, timers[a].join(', '))}` });
     for (const a in ctr) if (ctr[a].length > 1)
-      issues.push({ level: 'warn', rung: ctr[a][0], msg: 'The same counter instruction appears in rungs ' + ctr[a].join(', ') + '.' });
+      issues.push({ level: 'warn', rung: ctr[a][0], msg: `${LL.tf('The same counter instruction appears in rungs {0}.', ctr[a].join(', '))}` });
     return issues;
   }
 
@@ -1209,18 +1210,18 @@
     const put = (dst, expr, note) => out.push('IF ' + e + ' THEN ' + n(dst) + ' := ' + expr + ';' + (note ? '   (* ' + note + ' *)' : '') + ' END_IF');
     if (T === 'JMP') {
       // Sysmac Studio ST has no jump statement: only the note, no code
-      if (brand === 'sysmac') out.push('(* JMP ' + cell.addr + ': Sysmac ST has no jump. Put the rungs from here down to the label ' + cell.addr + ' inside IF NOT (' + e + ') THEN … END_IF *)');
+      if (brand === 'sysmac') out.push('(* JMP ' + cell.addr + '' + LL.t(': Sysmac ST has no jump. Put the rungs from here down to the label') + ' ' + cell.addr + ' ' + LL.t('inside IF NOT (') + '' + e + ') THEN … END_IF *)');
       else out.push('IF ' + e + ' THEN ' + (dia === 'tia' ? 'GOTO ' : 'JMP ') + cell.addr + '; END_IF   (* better: put the skipped code inside IF NOT (' + e + ') THEN … END_IF *)');
       return true;
     }
-    if (T === 'LBL') { out.push(brand === 'sysmac' ? '(* label ' + cell.addr + ': the part that the jump skips ends here *)' : cell.addr + ':   (* the jump lands here *)'); return true; }
+    if (T === 'LBL') { out.push(brand === 'sysmac' ? `${LL.tf('(* label {0}: the part that the jump skips ends here *)', cell.addr)}` : `${(cell.addr)}${LL.t(':   (* the jump lands here *)')}`); return true; }
     if (T === 'MCR') {
-      out.push(zoneEnd ? '(* MCR: end of the zone *)' : '(* MCR: zone start. ST has no MCR: write the rungs of the zone inside IF ' + e + ' THEN … ELSE <outputs of the zone> := FALSE; END_IF *)');
+      out.push(zoneEnd ? LL.t('(* MCR: end of the zone *)') : `${LL.tf('(* MCR: zone start. ST has no MCR: write the rungs of the zone inside IF {0} THEN … ELSE', e)} <outputs of the zone> := FALSE; END_IF *)`);
       return true;
     }
     if (FIFO_OPS.includes(T)) {
       const tbl = T === 'FFL' ? cell.dst : cell.src, cnt = n(tbl), sz = cell.n;
-      out.push('(* ' + T + ' on a rising edge of: ' + e + '. Table ' + tbl + ': ' + cnt + ' = count, the next ' + sz + ' words = data. In ST use an ARRAY[1..' + sz + '] OF INT and a count: *)');
+      out.push(`${LL.tf('(* {0} on a rising edge of: {1}. Table {2}: {3} = count, the next {4} words = data. In ST use an ARRAY[1..{5}] OF INT and a count: *)', T, e, tbl, cnt, sz, sz)}`);
       if (T === 'FFL') out.push('(*   IF edge AND Count < ' + sz + ' THEN Count := Count + 1; Data[Count] := ' + n(cell.src) + '; END_IF *)');
       else if (T === 'FFU') out.push('(*   IF edge AND Count > 0 THEN ' + n(cell.dst) + ' := Data[1]; FOR i := 1 TO Count - 1 DO Data[i] := Data[i + 1]; END_FOR; Count := Count - 1; END_IF *)');
       else out.push('(*   IF edge AND Count > 0 THEN ' + n(cell.dst) + ' := Data[Count]; Count := Count - 1; END_IF *)');
@@ -1230,19 +1231,19 @@
     if (['ADD', 'SUB', 'MUL', 'DIV'].includes(T) && (R(cell.a) || R(cell.b) || R(cell.dst))) {
       const op = { ADD: '+', SUB: '-', MUL: '*', DIV: '/' }[T];
       if (R(cell.a) || R(cell.b)) put(cell.dst, asReal(cell.a) + ' ' + op + ' ' + asReal(cell.b));
-      else put(cell.dst, conv(n(cell.a) + ' ' + op + ' ' + n(cell.b), numType(cell.a) === 'DINT' || numType(cell.b) === 'DINT' ? 'DINT' : 'INT', 'REAL'), T === 'DIV' ? 'whole-number division first: 7 / 2 = 3' : '');
+      else put(cell.dst, conv(n(cell.a) + ' ' + op + ' ' + n(cell.b), numType(cell.a) === 'DINT' || numType(cell.b) === 'DINT' ? 'DINT' : 'INT', 'REAL'), T === 'DIV' ? LL.t('whole-number division first: 7 / 2 = 3') : '');
       return true;
     }
-    if (WORDLOGIC.includes(T)) { put(cell.dst, T === 'WNOT' ? 'NOT ' + n(cell.a) : n(cell.a) + ' ' + { WAND: 'AND', WOR: 'OR', WXOR: 'XOR' }[T] + ' ' + n(cell.b), 'bit by bit, on all 16 bits'); return true; }
+    if (WORDLOGIC.includes(T)) { put(cell.dst, T === 'WNOT' ? 'NOT ' + n(cell.a) : n(cell.a) + ' ' + { WAND: 'AND', WOR: 'OR', WXOR: 'XOR' }[T] + ' ' + n(cell.b), LL.t('bit by bit, on all 16 bits')); return true; }
     if (T === 'I_BCD') {
       const s = n(cell.src);
-      put(cell.dst, '(' + s + ' / 1000) * 4096 + (' + s + ' / 100 MOD 10) * 256 + (' + s + ' / 10 MOD 10) * 16 + ' + s + ' MOD 10', 'INT → BCD, 1234 → 16#1234: every digit takes 4 bits (4096 = 16#1000)' + (dia === 'tia' ? '. LAD: CONV Int → Bcd16' : ''));
+      put(cell.dst, '(' + s + ' / 1000) * 4096 + (' + s + ' / 100 MOD 10) * 256 + (' + s + ' / 10 MOD 10) * 16 + ' + s + ' MOD 10', `${LL.t('INT → BCD, 1234 → 16#1234: every digit takes 4 bits (4096 = 16#1000)')}${dia === 'tia' ? LL.t('. LAD: CONV Int → Bcd16') : ''}`);
       return true;
     }
     if (T === 'BCD_I') {
       const w = 'INT_TO_WORD(' + n(cell.src) + ')';
       const dig = (sh) => 'WORD_TO_INT(' + (sh ? (dia === 'tia' ? 'SHR(IN := ' + w + ', N := ' + sh + ')' : 'SHR(' + w + ', ' + sh + ')') : w) + ' AND 16#F)';
-      out.push('IF ' + e + ' THEN   (* BCD → INT, 16#1234 → 1234: every 4 bits hold one decimal digit' + (dia === 'tia' ? '. LAD: CONV Bcd16 → Int' : '') + ' *)');
+      out.push(`${LL.tf('IF {0} THEN   (* BCD → INT, 16#1234 → 1234: every 4 bits hold one decimal digit{1} *)', e, dia === 'tia' ? LL.t('. LAD: CONV Bcd16 → Int') : '')}`);
       out.push('  ' + n(cell.dst) + ' := ' + dig(12) + ' * 1000 + ' + dig(8) + ' * 100');
       out.push('    + ' + dig(4) + ' * 10 + ' + dig(0) + ';');
       out.push('END_IF');
@@ -1250,7 +1251,7 @@
     }
     if (T === 'CONV') {
       const f = numType(cell.src), t = numType(cell.dst);
-      put(cell.dst, isNumLit(cell.src) && t === 'REAL' ? asReal(cell.src) : conv(n(cell.src), f, t), f === 'REAL' && t !== 'REAL' ? 'REAL → whole number: rounds to the nearest' : '');
+      put(cell.dst, isNumLit(cell.src) && t === 'REAL' ? asReal(cell.src) : conv(n(cell.src), f, t), f === 'REAL' && t !== 'REAL' ? LL.t('REAL → whole number: rounds to the nearest') : '');
       return true;
     }
     if (T === 'ROUND' || T === 'TRUNC') {
@@ -1259,7 +1260,7 @@
       if (f !== 'REAL') x = conv(s, f, t);
       else if (T === 'ROUND') x = t === 'REAL' ? 'DINT_TO_REAL(REAL_TO_DINT(' + s + '))' : dia === 'tia' ? 'ROUND(' + s + ')' : 'REAL_TO_' + t + '(' + s + ')';
       else x = t === 'REAL' ? 'DINT_TO_REAL(TRUNC(' + s + '))' : dia !== 'tia' && t === 'INT' ? 'TRUNC_INT(' + s + ')' : 'TRUNC(' + s + ')';
-      put(cell.dst, x, T === 'ROUND' ? 'to the nearest whole number' : 'cut off the decimals: 2.9 → 2, -2.9 → -2');
+      put(cell.dst, x, T === 'ROUND' ? LL.t('to the nearest whole number') : LL.t('cut off the decimals: 2.9 → 2, -2.9 → -2'));
       return true;
     }
     if (T === 'NORM_X' || T === 'SCALE_X') {
@@ -1267,14 +1268,14 @@
       if (dia === 'tia') { put(cell.dst, T + '(MIN := ' + n(cell.a) + ', VALUE := ' + n(cell.src) + ', MAX := ' + n(cell.b) + ')'); return true; }
       const lo = asReal(cell.a), hi = asReal(cell.b), v = asReal(cell.src);
       const x = T === 'NORM_X' ? '(' + v + ' - ' + lo + ') / (' + hi + ' - ' + lo + ')' : v + ' * (' + hi + ' - ' + lo + ') + ' + lo;
-      put(cell.dst, t === 'REAL' ? x : 'REAL_TO_' + t + '(' + x + ')', T === 'NORM_X' ? 'NORM_X: 0.0 at MIN, 1.0 at MAX' : 'SCALE_X: 0.0 gives MIN, 1.0 gives MAX');
+      put(cell.dst, t === 'REAL' ? x : 'REAL_TO_' + t + '(' + x + ')', T === 'NORM_X' ? LL.t('NORM_X: 0.0 at MIN, 1.0 at MAX') : LL.t('SCALE_X: 0.0 gives MIN, 1.0 gives MAX'));
       return true;
     }
     return false;
   }
   function toST(prog) {
     const tags = prog.tags || {};
-    const out = ['(* ' + prog.name + ' — Structured Text equivalent generated from the ladder *)'];
+    const out = [`${LL.tf('(* {0} — Structured Text equivalent generated from the ladder *)', prog.name)}`];
     const used = { timers: {}, counters: {}, edges: 0 };
     const dia = prog._dialect, brand = prog._brand, tia = dia === 'tia', sys = brand === 'sysmac';
     const fbT = new Set();
@@ -1350,7 +1351,7 @@
     prog.rungs.forEach((rung, i) => {
       const R = rung.rows, C = rung.cols, cur = curs[i];
       out.push('');
-      out.push('(* Rung ' + (i + 1) + (rung.comment ? ': ' + rung.comment : '') + ' *)');
+      out.push(`${LL.tf('(* Rung {0}{1} *)', i + 1, rung.comment ? ': ' + rung.comment : '')}`);
       for (let r = 0; r < R; r++) {
         const cell = rung.cells[r][C - 1];
         if (!cell) continue;
@@ -1362,7 +1363,7 @@
         const sb = ['COIL', 'NCOIL', 'SET', 'RST'].includes(cell.type) ? sysBit(cell.addr) : null;
         if (sb) {   // Sysmac: write one bit of an INT with OR (bit on) and AND (bit off)
           const on = sb.w + ' := WORD_TO_INT(INT_TO_WORD(' + sb.w + ') OR ' + sb.mask + ');', off = sb.w + ' := WORD_TO_INT(INT_TO_WORD(' + sb.w + ') AND ' + sb.inv + ');';
-          const note = '   (* bit ' + cell.addr.split('.')[1] + ' of ' + sb.w + ': Sysmac has no Word.3 on an INT *)';
+          const note = `   ${LL.tf('(* bit {0} of {1}: Sysmac has no Word.3 on an INT *)', cell.addr.split('.')[1], sb.w)}`;
           if (cell.type === 'COIL') out.push('IF ' + e + ' THEN ' + on + ' ELSE ' + off + ' END_IF' + note);
           else if (cell.type === 'NCOIL') out.push('IF ' + e + ' THEN ' + off + ' ELSE ' + on + ' END_IF' + note);
           else out.push('IF ' + e + ' THEN ' + (cell.type === 'SET' ? on : off) + ' END_IF' + note);
@@ -1374,12 +1375,12 @@
           case 'SET': out.push('IF ' + e + ' THEN ' + n(cell.addr) + ' := TRUE; END_IF'); break;
           case 'RST': {
             const a = cell.addr, tt = tType[a], ck = cKind[a], nme = iname(a);
-            if (tt === 'RTO') out.push('(* reset of the retentive timer ' + nme + ': it is the ' + (tia ? 'R' : sys ? 'Reset' : 'RESET') + ' input of its call *)');
+            if (tt === 'RTO') out.push(`${LL.tf('(* reset of the retentive timer {0}: it is the {1} input of its call *)', nme, tia ? 'R' : sys ? LL.t('Reset') : 'RESET')}`);
             else if (tt && tia) out.push('IF ' + e + ' THEN RESET_TIMER(' + nme + '); END_IF  (* reset timer *)');
             else if (tt === 'TON') out.push('IF ' + e + ' THEN ' + nme + '(IN := FALSE); END_IF  (* reset timer: a call with IN = FALSE clears a TON *)');
-            else if (tt) out.push('(* reset of ' + nme + ': the IEC ' + tt + ' block has no reset input. If you need it, stop its IN input with: AND NOT (' + e + ') *)');
-            else if (ck) out.push('(* reset of the counter ' + nme + ': it is the ' + (ck === 'CTD' ? LOADIN + ' input (load PV)' : RSTIN + ' input') + ' of its call *)');
-            else if (RE.tBit.test(a) || RE.cBit.test(a)) out.push('(* reset of ' + a + ': this ' + (a[0] === 'T' ? 'timer' : 'counter') + ' is not called here. Reset it where it is called, with the reset input of its call *)');
+            else if (tt) out.push(`${LL.tf('(* reset of {0}: the IEC {1} block has no reset input. If you need it, stop its IN input with: AND NOT ({2}) *)', nme, tt, e)}`);
+            else if (ck) out.push(`${LL.tf('(* reset of the counter {0}: it is the {1} of its call *)', nme, ck === 'CTD' ? `${(LOADIN)} ${LL.t('input (load PV)')}` : RSTIN + ' input')}`);
+            else if (RE.tBit.test(a) || RE.cBit.test(a)) out.push(`${LL.tf('(* reset of {0}: this {1} is not called here. Reset it where it is called, with the reset input of its call *)', a, a[0] === 'T' ? 'timer' : 'counter')}`);
             else out.push('IF ' + e + ' THEN ' + n(a) + ' := FALSE; END_IF');
             break;
           }
@@ -1390,17 +1391,17 @@
             // retentive timer: TONR in TIA, AccumulationTimer in Sysmac, your own block (FB_RTO, printed at the end) in CODESYS / TwinCAT
             if (tia) out.push(nme + '(IN := ' + e + (rs ? ', R := ' + orAll(rs) : '') + ', PT := ' + pt + ');');
             else if (sys) out.push(nme + '(In := ' + e + ', PT := ' + pt + (rs ? ', Reset := ' + orAll(rs) : '') + ');   (* retentive timer: AccumulationTimer *)');
-            else out.push(nme + '(IN := ' + e + ', RESET := ' + (rs ? orAll(rs) : 'FALSE') + ', PT := ' + pt + ');   (* retentive timer: IEC has no TONR, so ' + nme + ' is an FB_RTO, the small block at the end *)');
+            else out.push(nme + '(IN := ' + e + ', RESET := ' + (rs ? orAll(rs) : 'FALSE') + ', PT := ' + pt + '' + LL.t(');   (* retentive timer: IEC has no TONR, so') + ' ' + nme + ' ' + LL.t('is an FB_RTO, the small block at the end *)') + '');
             break;
           }
           case 'CTU': case 'CTD': {
             const a = cell.addr, nme = iname(a), k = cKind[a], rs = resets[a];
             if (a[0] !== '#') used.counters[a] = k;
             if (k === 'CTUD') {   // counted up and down: ONE instance and ONE call with both inputs
-              if (cFirst[a] !== cell) { out.push('(* ' + nme + ' counts ' + (cell.type === 'CTU' ? 'up' : 'down') + ' here: it is the ' + (cell.type === 'CTU' ? 'CU' : 'CD') + ' input of the CTUD call above *)'); break; }
-              out.push(nme + '(CU := ' + orAll(cu[a] || ['FALSE']) + ', CD := ' + orAll(cd[a] || ['FALSE']) + (rs ? ', ' + RSTIN + ' := ' + orAll(rs) : '') + ', PV := ' + cell.pv + ');   (* up / down counter: one CTUD, its output is ' + nme + '.QU *)');
+              if (cFirst[a] !== cell) { out.push(`${LL.tf('(* {0} counts {1} here: it is the {2} input of the CTUD call above *)', nme, cell.type === 'CTU' ? 'up' : 'down', cell.type === 'CTU' ? 'CU' : 'CD')}`); break; }
+              out.push(nme + '(CU := ' + orAll(cu[a] || ['FALSE']) + ', CD := ' + orAll(cd[a] || ['FALSE']) + (rs ? ', ' + RSTIN + ' := ' + orAll(rs) : '') + ', PV := ' + cell.pv + '' + LL.t(');   (* up / down counter: one CTUD, its output is') + ' ' + nme + '.QU *)');
             } else if (k === 'CTU') out.push(nme + '(CU := ' + e + (rs ? ', ' + RSTIN + ' := ' + orAll(rs) : '') + ', PV := ' + cell.pv + ');');
-            else out.push(nme + '(CD := ' + e + ', ' + LOADIN + ' := ' + orAll(['FirstScan'].concat(rs || [])) + ', PV := ' + cell.pv + ');   (* a CTD starts at 0: ' + LOADIN + ' loads PV, at the first scan and at every reset *)');
+            else out.push(nme + '(CD := ' + e + ', ' + LOADIN + ' := ' + orAll(['FirstScan'].concat(rs || [])) + ', PV := ' + cell.pv + '' + LL.t(');   (* a CTD starts at 0:') + ' ' + LOADIN + ' ' + LL.t('loads PV, at the first scan and at every reset *)') + '');
             break;
           }
           case 'MOV': out.push('IF ' + e + ' THEN ' + n(cell.dst) + ' := ' + n(cell.src) + '; END_IF'); break;
@@ -1426,19 +1427,19 @@
           }
           case 'MC_POWER': used.mc = used.mc || {}; used.mc['Power_' + cell.ax] = 'MC_Power'; out.push('Power_' + cell.ax + '(Axis := ' + cell.ax + ', Enable := ' + e + ');'); break;
           case 'MC_JOG': used.mc = used.mc || {}; used.mc['Jog_' + cell.ax] = 'MC_Jog'; out.push('Jog_' + cell.ax + '(Axis := ' + cell.ax + ', JogForward := ' + e + ' AND ' + n(cell.a) + ' > 0, JogBackward := ' + e + ' AND ' + n(cell.a) + ' < 0, Velocity := ABS(' + n(cell.a) + '));'); break;
-          case 'MC_HOME': used.mc = used.mc || {}; used.mc[cell.addr] = 'MC_Home'; out.push(cell.addr + '(Axis := ' + cell.ax + ', Execute := ' + e + ');   (* reference switch ' + n(cell.src) + ' is set in the axis configuration *)'); break;
+          case 'MC_HOME': used.mc = used.mc || {}; used.mc[cell.addr] = 'MC_Home'; out.push(cell.addr + '(Axis := ' + cell.ax + ', Execute := ' + e + '' + LL.t(');   (* reference switch') + ' ' + n(cell.src) + ' ' + LL.t('is set in the axis configuration *)') + ''); break;
           case 'MC_ABS': used.mc = used.mc || {}; used.mc[cell.addr] = 'MC_MoveAbsolute'; out.push(cell.addr + '(Axis := ' + cell.ax + ', Execute := ' + e + ', Position := ' + n(cell.a) + ', Velocity := ' + n(cell.b) + ');'); break;
           case 'MC_REL': used.mc = used.mc || {}; used.mc[cell.addr] = 'MC_MoveRelative'; out.push(cell.addr + '(Axis := ' + cell.ax + ', Execute := ' + e + ', Distance := ' + n(cell.a) + ', Velocity := ' + n(cell.b) + ');'); break;
           case 'MC_STOP': used.mc = used.mc || {}; used.mc[cell.addr] = 'MC_Stop'; out.push(cell.addr + '(Axis := ' + cell.ax + ', Execute := ' + e + ');'); break;
           case 'MC_SETPOS': used.mc = used.mc || {}; used.mc[cell.addr] = 'MC_SetPosition'; out.push(cell.addr + '(Axis := ' + cell.ax + ', Execute := ' + e + ', Position := ' + n(cell.a) + ');   (* TIA Portal: MC_Home with Mode := 0 *)'); break;
           case 'MC_RESET': used.mc = used.mc || {}; used.mc[cell.addr] = 'MC_Reset'; out.push(cell.addr + '(Axis := ' + cell.ax + ', Execute := ' + e + ');'); break;
-          case 'PID': used.pid = (used.pid || 0) + 1; out.push('IF ' + e + ' THEN  (* PID: Kp ' + cell.kp + ', Ti ' + cell.ti + ' s, Td ' + cell.td + ' s *)'); out.push('  PID' + used.pid + '(PV := ' + n(cell.a) + ', SP := ' + n(cell.b) + ');'); out.push('  ' + n(cell.dst) + ' := PID' + used.pid + '.Y;'); out.push('END_IF'); break;
+          case 'PID': used.pid = (used.pid || 0) + 1; out.push(`${LL.tf('IF {0} THEN  (* PID: Kp {1}, Ti {2} s, Td {3} s *)', e, cell.kp, cell.ti, cell.td)}`); out.push('  PID' + used.pid + '(PV := ' + n(cell.a) + ', SP := ' + n(cell.b) + ');'); out.push('  ' + n(cell.dst) + ' := PID' + used.pid + '.Y;'); out.push('END_IF'); break;
           case 'SHRB': {
             const bits = shiftBits(cell.addr, Math.abs(cell.n)) || [];
             const lines = [];
             if (cell.n > 0) { for (let k = bits.length - 1; k > 0; k--) lines.push('  ' + n(bits[k]) + ' := ' + n(bits[k - 1]) + ';'); lines.push('  ' + n(bits[0]) + ' := ' + n(cell.src) + ';'); }
             else { for (let k = 0; k < bits.length - 1; k++) lines.push('  ' + n(bits[k]) + ' := ' + n(bits[k + 1]) + ';'); lines.push('  ' + n(bits[bits.length - 1]) + ' := ' + n(cell.src) + ';'); }
-            out.push('IF ' + e + ' THEN  (* shift register ' + cell.addr + ', ' + cell.n + ' bits *)'); lines.forEach((l) => out.push(l)); out.push('END_IF');
+            out.push(`${LL.tf('IF {0} THEN  (* shift register {1}, {2} bits *)', e, cell.addr, cell.n)}`); lines.forEach((l) => out.push(l)); out.push('END_IF');
             break;
           }
           default: {
@@ -1451,14 +1452,14 @@
     const decl = ['VAR'];
     Object.keys(used.timers).forEach((t) => decl.push('  ' + t + ' : ' + used.timers[t] + ';'));
     Object.keys(used.counters).forEach((c) => decl.push('  ' + c + ' : ' + used.counters[c] + ';'));
-    if (used.edges) decl.push('  (* R_TRIG / F_TRIG: each edge contact needs its own trigger instance *)');
-    Object.keys(used.inst || {}).forEach((k) => decl.push('  ' + k + ' : ' + used.inst[k] + ';   (* instance = its own memory *)'));
-    Object.keys(used.mc || {}).forEach((k) => decl.push('  ' + k + ' : ' + used.mc[k] + ';   (* PLCopen motion block *)'));
+    if (used.edges) decl.push('  ' + LL.t('(* R_TRIG / F_TRIG: each edge contact needs its own trigger instance *)') + '');
+    Object.keys(used.inst || {}).forEach((k) => decl.push(`  ${k} ${LL.tf(': {0};   (* instance = its own memory *)', used.inst[k])}`));
+    Object.keys(used.mc || {}).forEach((k) => decl.push(`  ${k} ${LL.tf(': {0};   (* PLCopen motion block *)', used.mc[k])}`));
     if (used.pid) for (let k = 1; k <= used.pid; k++) decl.push('  PID' + k + ' : PID;   (* the PLC\'s PID function block, e.g. PID_Compact / PIDE *)');
     if (!prog._inBlock && !prog._dialect) {   // REAL memory MRn becomes a REAL variable (TIA: a Real tag, named exports: declared with the I/O)
       const mrs = new Set();
       [prog.rungs].concat((prog.blocks || []).map((b) => b.rungs)).forEach((rs) => rs.forEach((r) => r.cells.forEach((row) => row.forEach((c) => { if (c) ['a', 'b', 'src', 'dst'].forEach((k) => { if (RE.mr.test(c[k] || '')) mrs.add(c[k]); }); }))));
-      [...mrs].sort((x, y) => +x.slice(2) - +y.slice(2)).forEach((a) => decl.push('  ' + stName(a, tags) + ' : REAL;   (* ' + a + ': a number with decimals *)'));
+      [...mrs].sort((x, y) => +x.slice(2) - +y.slice(2)).forEach((a) => decl.push(`  ${stName(a, tags)} ${LL.tf(': REAL;   (* {0}: a number with decimals *)', a)}`));
     }
     decl.push('END_VAR');
     let fbs = '';
@@ -1478,7 +1479,7 @@
     if (rtoType === 'FB_RTO' && [prog.rungs].concat((prog.blocks || []).map((b) => b.rungs)).some((rs) => rs.some((r) => r.cells.some((row) => row.some((c) => c && c.type === 'RTO'))))) {
       fbs += '\n' + ['FUNCTION_BLOCK FB_RTO   (* retentive on-delay timer: the time adds up while IN is TRUE, only RESET clears it *)',
         'VAR_INPUT', '  IN : BOOL;', '  RESET : BOOL;', '  PT : TIME;', 'END_VAR',
-        'VAR_OUTPUT', '  Q : BOOL;    (* TRUE when ET has reached PT *)', '  ET : TIME;', 'END_VAR',
+        'VAR_OUTPUT', '  ' + LL.t('Q : BOOL;    (* TRUE when ET has reached PT *)') + '', '  ET : TIME;', 'END_VAR',
         'VAR', '  Last : TIME;', '  WasOn : BOOL;', 'END_VAR',
         'IF RESET THEN', '  ET := T#0s;', 'ELSIF IN AND WasOn AND ET < PT THEN', '  ET := ET + (TIME() - Last);   (* add the time since the last call *)', 'END_IF',
         'IF ET > PT THEN ET := PT; END_IF', 'Last := TIME();', 'WasOn := IN;', 'Q := (ET >= PT) AND NOT RESET;', 'END_FUNCTION_BLOCK'].join('\n') + '\n';
@@ -1488,9 +1489,12 @@
     (prog.dbs || []).forEach((d) => {
       const ty = (f) => (f.type === 'STRING' ? 'STRING(80)' : f.type);
       const val = (f, v) => (f.type === 'STRING' ? "'" + String(v).replace(/^'|'$/g, '') + "'" : f.type === 'BOOL' ? (/^(1|TRUE)$/i.test(String(v)) ? 'TRUE' : 'FALSE') : String(+v || 0));
-      dbs += '\nTYPE ST_' + d.name + ' :   (* data block DB' + d.num + (d.comment ? ': ' + d.comment : '') + ' *)\nSTRUCT\n' + d.fields.map((f) => '  ' + f.name + ' : ' + (f.lo != null ? 'ARRAY[' + f.lo + '..' + f.hi + '] OF ' : '') + ty(f) + (f.init.length ? ' := ' + (f.lo != null ? '[' + f.init.map((v) => val(f, v)).join(', ') + ']' : val(f, f.init[0])) : '') + ';' + (f.comment ? '   (* ' + f.comment + ' *)' : '')).join('\n') + '\nEND_STRUCT\nEND_TYPE\nVAR_GLOBAL\n  ' + d.name + ' : ST_' + d.name + ';\nEND_VAR\n';
+      dbs += '\nTYPE ST_' + d.name + ' ' + LL.t(':   (* data block DB') + '' + d.num + (d.comment ? ': ' + d.comment : '') + ' *)\nSTRUCT\n' + d.fields.map((f) => '  ' + f.name + ' : ' + (f.lo != null ? 'ARRAY[' + f.lo + '..' + f.hi + '] OF ' : '') + ty(f) + (f.init.length ? ' := ' + (f.lo != null ? '[' + f.init.map((v) => val(f, v)).join(', ') + ']' : val(f, f.init[0])) : '') + ';' + (f.comment ? '   (* ' + f.comment + ' *)' : '')).join('\n') + '\nEND_STRUCT\nEND_TYPE\nVAR_GLOBAL\n  ' + d.name + ' : ST_' + d.name + ';\nEND_VAR\n';
     });
-    return (dbs ? '(* ═════ Data blocks ═════ *)' + dbs + '\n' : '') + (decl.length > 2 ? decl.join('\n') + '\n\n' : '') + out.join('\n') + (fbs ? '\n\n(* ═════ Function blocks ═════ *)' + fbs : '');
+    return (dbs ? `${LL.t('(* ═════ Data blocks ═════ *)')}${dbs}
+` : '') + (decl.length > 2 ? decl.join('\n') + '\n\n' : '') + out.join('\n') + (fbs ? `
+
+${LL.t('(* ═════ Function blocks ═════ *)')}${fbs}` : '');
   }
 
   /* Rockwell Studio 5000 / Logix Designer: the same ladder as "neutral text", the rung text that
@@ -1543,56 +1547,56 @@
       const t = cell.type;
       switch (t) {
         case 'COIL': return 'OTE(' + tg(cell.addr) + ')';
-        case 'NCOIL': notes.push('Logix has no negated coil: invert the conditions (XIC ↔ XIO) in front of an OTE.'); return 'OTE(' + tg(cell.addr) + ')';
+        case 'NCOIL': notes.push(LL.t('Logix has no negated coil: invert the conditions (XIC ↔ XIO) in front of an OTE.')); return 'OTE(' + tg(cell.addr) + ')';
         case 'SET': return 'OTL(' + tg(cell.addr) + ')';
         case 'RST': return timers.has(cell.addr) || counters.has(cell.addr) || RE.tBit.test(cell.addr) || RE.cBit.test(cell.addr) ? 'RES(' + tmr(cell.addr) + ')' : isWritableWord(cell.addr) ? 'CLR(' + tg(cell.addr) + ')' : 'OTU(' + tg(cell.addr) + ')';
         case 'TON': case 'TOF': case 'RTO': return t + '(' + tmr(cell.addr) + ',' + cell.pt + ',0)';
-        case 'TP': notes.push('Logix ladder has no pulse timer (TP): use a one-shot (ONS) that latches a bit, and a TON that unlatches it.'); return 'TON(' + tmr(cell.addr) + ',' + cell.pt + ',0)';
+        case 'TP': notes.push(LL.t('Logix ladder has no pulse timer (TP): use a one-shot (ONS) that latches a bit, and a TON that unlatches it.')); return 'TON(' + tmr(cell.addr) + ',' + cell.pt + ',0)';
         case 'CTU': case 'CTD': return t + '(' + tmr(cell.addr) + ',' + cell.pv + ',0)';
         case 'MOV': return 'MOV(' + tg(cell.src) + ',' + tg(cell.dst) + ')';
-        case 'SMOV': notes.push('Logix strings are STRING tags: copy one with COP(src,dest,1), or MOV the .LEN and COP the .DATA.'); return 'COP(' + tg(cell.src) + ',' + tg(cell.dst) + ',1)';
+        case 'SMOV': notes.push(LL.t('Logix strings are STRING tags: copy one with COP(src,dest,1), or MOV the .LEN and COP the .DATA.')); return 'COP(' + tg(cell.src) + ',' + tg(cell.dst) + ',1)';
         case 'CONCAT': return 'CONCAT(' + tg(cell.a) + ',' + tg(cell.b) + ',' + tg(cell.dst) + ')';
-        case 'ITOS': notes.push('DTOS turns a number into a string; add the leading zeros with CONCAT, or CPT the number + 10000 and MID the last digits.'); return 'DTOS(' + tg(cell.a) + ',' + tg(cell.dst) + ')';
+        case 'ITOS': notes.push(LL.t('DTOS turns a number into a string; add the leading zeros with CONCAT, or CPT the number + 10000 and MID the last digits.')); return 'DTOS(' + tg(cell.a) + ',' + tg(cell.dst) + ')';
         case 'SMID': return 'MID(' + tg(cell.src) + ',' + tg(cell.b) + ',' + tg(cell.a) + ',' + tg(cell.dst) + ')';
         case 'ADD': case 'SUB': case 'MUL': case 'DIV': case 'MOD': return t + '(' + tg(cell.a) + ',' + tg(cell.b) + ',' + tg(cell.dst) + ')';
         case 'SHL': case 'SHR': {
           const n = parseInt(cell.b, 10);
           if (RE.int.test(String(cell.b))) return (t === 'SHL' ? 'MUL' : 'DIV') + '(' + tg(cell.a) + ',' + Math.pow(2, n) + ',' + tg(cell.dst) + ')';
-          notes.push('Logix has no word shift in ladder: use CPT with a multiplication / division by a power of 2.'); return 'CPT(' + tg(cell.dst) + ',' + tg(cell.a) + (t === 'SHL' ? '*' : '/') + '(2**' + tg(cell.b) + '))';
+          notes.push(LL.t('Logix has no word shift in ladder: use CPT with a multiplication / division by a power of 2.')); return 'CPT(' + tg(cell.dst) + ',' + tg(cell.a) + (t === 'SHL' ? '*' : '/') + '(2**' + tg(cell.b) + '))';
         }
-        case 'SHRB': notes.push('Bit shift: BSL / BSR work on a DINT array. Create an array for the register and a CONTROL tag for it; .LEN = ' + Math.abs(cell.n) + '.'); return (cell.n < 0 ? 'BSR(' : 'BSL(') + 'SR_' + tg(cell.addr) + '[0],SR_' + tg(cell.addr) + '_Ctl,' + tg(cell.src) + ',' + Math.abs(cell.n) + ')';
+        case 'SHRB': notes.push(`${LL.tf('Bit shift: BSL / BSR work on a DINT array. Create an array for the register and a CONTROL tag for it; .LEN = {0}.', Math.abs(cell.n))}`); return (cell.n < 0 ? 'BSR(' : 'BSL(') + 'SR_' + tg(cell.addr) + '[0],SR_' + tg(cell.addr) + '_Ctl,' + tg(cell.src) + ',' + Math.abs(cell.n) + ')';
         case 'CALL': {
           const b = (prog.blocks || []).find((x) => x.name === cell.block);
           const args = b ? b.params.map((pp) => tg((cell.args || {})[pp.name] || '?')) : [];
-          if (b && b.kind === 'FC') { const ins = b.params.filter((pp) => pp.dir !== 'OUT'), outs = b.params.filter((pp) => pp.dir !== 'IN'); notes.push('FC ' + b.name + ' = a routine called with JSR: input parameters, then return parameters (SBR / RET inside the routine).'); return 'JSR(' + b.name + ',' + ins.length + [''].concat(ins.map((pp) => tg((cell.args || {})[pp.name] || '?')), outs.map((pp) => tg((cell.args || {})[pp.name] || '?'))).join(',') + ')'; }
+          if (b && b.kind === 'FC') { const ins = b.params.filter((pp) => pp.dir !== 'OUT'), outs = b.params.filter((pp) => pp.dir !== 'IN'); notes.push(`${LL.tf('FC {0} = a routine called with JSR: input parameters, then return parameters (SBR / RET inside the routine).', b.name)}`); return 'JSR(' + b.name + ',' + ins.length + [''].concat(ins.map((pp) => tg((cell.args || {})[pp.name] || '?')), outs.map((pp) => tg((cell.args || {})[pp.name] || '?'))).join(',') + ')'; }
           return cell.block + '(' + [cell.inst].concat(args).join(',') + ')';
         }
-        case 'MC_POWER': notes.push('Logix: MSO switches the servo on (once, on the rung going true) and MSF switches it off.'); return 'MSO(' + cell.ax + ',MSO_' + cell.ax + ')';
-        case 'MC_JOG': notes.push('Logix: MAJ jogs, MAS stops it when the button is released. Operands shortened: Logix also asks for units, acceleration and profile.'); return 'MAJ(' + cell.ax + ',MAJ_' + cell.ax + ',' + (String(cell.a)[0] === '-' ? 'Reverse' : 'Forward') + ',' + tg(String(cell.a).replace(/^-/, '')) + ')';
+        case 'MC_POWER': notes.push(LL.t('Logix: MSO switches the servo on (once, on the rung going true) and MSF switches it off.')); return 'MSO(' + cell.ax + ',MSO_' + cell.ax + ')';
+        case 'MC_JOG': notes.push(LL.t('Logix: MAJ jogs, MAS stops it when the button is released. Operands shortened: Logix also asks for units, acceleration and profile.')); return 'MAJ(' + cell.ax + ',MAJ_' + cell.ax + ',' + (String(cell.a)[0] === '-' ? 'Reverse' : 'Forward') + ',' + tg(String(cell.a).replace(/^-/, '')) + ')';
         case 'MC_HOME': return 'MAH(' + cell.ax + ',' + cell.addr + ')';
-        case 'MC_ABS': case 'MC_REL': notes.push('Logix MAM: move type 0 = absolute, 1 = incremental. Operands shortened: Logix also asks for units, acceleration, deceleration and profile.'); return 'MAM(' + cell.ax + ',' + cell.addr + ',' + (cell.type === 'MC_ABS' ? 0 : 1) + ',' + tg(cell.a) + ',' + tg(cell.b) + ')';
+        case 'MC_ABS': case 'MC_REL': notes.push(LL.t('Logix MAM: move type 0 = absolute, 1 = incremental. Operands shortened: Logix also asks for units, acceleration, deceleration and profile.')); return 'MAM(' + cell.ax + ',' + cell.addr + ',' + (cell.type === 'MC_ABS' ? 0 : 1) + ',' + tg(cell.a) + ',' + tg(cell.b) + ')';
         case 'MC_STOP': return 'MAS(' + cell.ax + ',' + cell.addr + ',All)';
         case 'MC_RESET': return 'MAFR(' + cell.ax + ',' + cell.addr + ')';
         case 'MC_SETPOS': return 'MRP(' + cell.ax + ',' + cell.addr + ',Absolute,Actual,' + tg(cell.a) + ')';
         case 'JMP': case 'LBL': return t + '(' + cell.addr + ')';
         case 'MCR': return 'MCR()';
-        case 'FFL': notes.push('FFL / FFU / LFU need an array tag and a CONTROL tag (its .POS is the count, .EM = empty, .DN = full).'); return 'FFL(' + tg(cell.src) + ',Fifo[0],FifoCtl,' + cell.n + ',0)';
-        case 'FFU': case 'LFU': notes.push('FFL / FFU / LFU need an array tag and a CONTROL tag (its .POS is the count, .EM = empty, .DN = full).'); return t + '(Fifo[0],' + tg(cell.dst) + ',FifoCtl,' + cell.n + ',0)';
+        case 'FFL': notes.push(LL.t('FFL / FFU / LFU need an array tag and a CONTROL tag (its .POS is the count, .EM = empty, .DN = full).')); return 'FFL(' + tg(cell.src) + ',Fifo[0],FifoCtl,' + cell.n + ',0)';
+        case 'FFU': case 'LFU': notes.push(LL.t('FFL / FFU / LFU need an array tag and a CONTROL tag (its .POS is the count, .EM = empty, .DN = full).')); return t + '(Fifo[0],' + tg(cell.dst) + ',FifoCtl,' + cell.n + ',0)';
         case 'WAND': case 'WOR': case 'WXOR': return { WAND: 'AND', WOR: 'OR', WXOR: 'XOR' }[t] + '(' + tg(cell.a) + ',' + tg(cell.b) + ',' + tg(cell.dst) + ')';
         case 'WNOT': return 'NOT(' + tg(cell.a) + ',' + tg(cell.dst) + ')';
-        case 'I_BCD': notes.push('TOD = "to BCD": 1234 becomes 16#1234. FRD = "from BCD" does the opposite.'); return 'TOD(' + tg(cell.src) + ',' + tg(cell.dst) + ')';
-        case 'BCD_I': notes.push('FRD = "from BCD": 16#1234 becomes 1234. TOD = "to BCD" does the opposite.'); return 'FRD(' + tg(cell.src) + ',' + tg(cell.dst) + ')';
-        case 'CONV': case 'ROUND': notes.push('Logix converts by itself when MOV copies between INT, DINT and REAL tags. REAL → INT rounds to the nearest (x.5 to the even number).'); return 'MOV(' + tg(cell.src) + ',' + tg(cell.dst) + ')';
+        case 'I_BCD': notes.push(LL.t('TOD = "to BCD": 1234 becomes 16#1234. FRD = "from BCD" does the opposite.')); return 'TOD(' + tg(cell.src) + ',' + tg(cell.dst) + ')';
+        case 'BCD_I': notes.push(LL.t('FRD = "from BCD": 16#1234 becomes 1234. TOD = "to BCD" does the opposite.')); return 'FRD(' + tg(cell.src) + ',' + tg(cell.dst) + ')';
+        case 'CONV': case 'ROUND': notes.push(LL.t('Logix converts by itself when MOV copies between INT, DINT and REAL tags. REAL → INT rounds to the nearest (x.5 to the even number).')); return 'MOV(' + tg(cell.src) + ',' + tg(cell.dst) + ')';
         case 'TRUNC': return 'TRN(' + tg(cell.src) + ',' + tg(cell.dst) + ')';
         case 'NORM_X': case 'SCALE_X': {
           // Logix 5000 has no SCP (that is SLC 500 / MicroLogix): scale with CPT. Limits written with a decimal point make Logix calculate in REAL
           const rl = (a) => { const s = RE.int.test(String(a)) ? a + '.0' : tg(a); return /^-/.test(s) ? '(' + s + ')' : s; };
           const real = [cell.src, cell.a, cell.b].some((a) => isNumLit(String(a)) || isRealAddr(a));
           const v = (real ? '' : '1.0*') + rl(cell.src), lo = rl(cell.a), hi = rl(cell.b);
-          notes.push('Logix 5000 has no SCP instruction (SCP is SLC 500 / MicroLogix): scale with CPT and the formula. Write the limits with a decimal point (0.0, 27648.0), or Logix divides in whole numbers.');
+          notes.push(LL.t('Logix 5000 has no SCP instruction (SCP is SLC 500 / MicroLogix): scale with CPT and the formula. Write the limits with a decimal point (0.0, 27648.0), or Logix divides in whole numbers.'));
           return 'CPT(' + tg(cell.dst) + ',' + (t === 'NORM_X' ? '(' + v + '-' + lo + ')/(' + hi + '-' + lo + ')' : v + '*(' + hi + '-' + lo + ')+' + lo) + ')';
         }
-        case 'PID': notes.push('PID: put SP = ' + tg(cell.b) + ', KP = ' + cell.kp + ', KI and KD in the PID tag (' + 'PID_' + tg(cell.dst) + '); many plants use PIDE in a function block diagram instead.'); return 'PID(PID_' + tg(cell.dst) + ',' + tg(cell.a) + ',0,' + tg(cell.dst) + ',0,0,0)';
+        case 'PID': notes.push(`${LL.tf('PID: put SP = {0}, KP = {1}, KI and KD in the PID tag (PID_{2}); many plants use PIDE in a function block diagram instead.', tg(cell.b), cell.kp, tg(cell.dst))}`); return 'PID(PID_' + tg(cell.dst) + ',' + tg(cell.a) + ',0,' + tg(cell.dst) + ',0,0,0)';
       }
       return '';
     };
@@ -1647,17 +1651,17 @@
         if (!groups.length) out.push('NOP();');
       });
     };
-    out.push('// ' + (prog.name || 'Program') + ': Studio 5000 / Logix Designer rung text (neutral text)');
+    out.push('// ' + (prog.name || LL.t('Program')) + LL.t(': Studio 5000 / Logix Designer rung text (neutral text)'));
     out.push('// Paste one rung at a time: double-click the rung number in Logix Designer and paste the text.');
     out.push('// Timers / counters: create TIMER / COUNTER tags with these names. Times are in ms (PRE).');
     { const ua = [...usedAddrs(prog)]; (prog.blocks || []).forEach((b) => usedAddrs({ rungs: b.rungs }).forEach((a) => ua.push(a)));
       const mr = ua.filter((a) => RE.mr.test(a)), mb = ua.filter((a) => RE.mwBit.test(a));
-      if (mr.length) out.push('// REAL tags (numbers with decimals): ' + [...new Set(mr)].map(tg).join(', ') + '. Create them with the data type REAL.');
-      if (mb.length) out.push('// Bit of a word: ' + [...new Set(mb)].map((a) => { const m = RE.mwBit.exec(a); return tg(a) + ' = bit ' + m[2] + ' of the INT tag ' + tg('MW' + m[1]); }).join(', ') + ' (bit 0 = the lowest bit).'); }
+      if (mr.length) out.push('// REAL tags (numbers with decimals): ' + [...new Set(mr)].map(tg).join(', ') + LL.t('. Create them with the data type REAL.'));
+      if (mb.length) out.push('// Bit of a word: ' + [...new Set(mb)].map((a) => { const m = RE.mwBit.exec(a); return `${(tg(a))} ${LL.tf('= bit {0} of the INT tag', m[2])} ${tg('MW' + m[1])}`; }).join(', ') + ' ' + LL.t('(bit 0 = the lowest bit).') + ''); }
     rungs(prog.rungs, 'MainRoutine');
     (prog.blocks || []).forEach((b) => {
       out.push('');
-      out.push('// ═════ ' + (b.kind === 'FC' ? 'Routine (called with JSR) ' : 'Add-On Instruction ') + b.name + (b.comment ? ': ' + b.comment : '') + ' ═════');
+      out.push('// ═════ ' + (b.kind === 'FC' ? '' + LL.t('Routine (called with JSR)') + ' ' : 'Add-On Instruction ') + b.name + (b.comment ? ': ' + b.comment : '') + ' ═════');
       b.params.forEach((pp) => out.push('//   ' + (pp.dir === 'IN' ? 'Input ' : pp.dir === 'OUT' ? 'Output' : 'InOut ') + ' ' + pp.name + ' : ' + (pp.type === 'INT' ? 'INT' : 'BOOL') + (pp.comment ? '   (' + pp.comment + ')' : '')));
       out.push(b.kind === 'FC' ? '//   Other names inside are program tags. Logix has no temporary memory: every tag keeps its value, so write a tag before you read it.' : '//   Other names inside are local tags of the AOI (each instance tag has its own copy, and it keeps its value).');
       rungs(b.rungs, b.name + ' Logic');
@@ -1745,7 +1749,7 @@
     out.push('VAR');
     vars.forEach((v) => {
       const at = sysmac ? '' : v.kind === 'I' ? ' AT %I*' : v.kind === 'Q' ? ' AT %Q*' : '';
-      out.push('  ' + v.name + at + ' : ' + v.type + ';   // ' + v.a + (sysmac && v.kind !== 'M' ? ' → map in the I/O Map' : ''));
+      out.push('  ' + v.name + at + ' : ' + v.type + ';   // ' + v.a + (sysmac && v.kind !== 'M' ? ' ' + LL.t('→ map in the I/O Map') + '' : ''));
     });
     decl.forEach((l) => out.push(l.replace(/\(\*/g, '//').replace(/\*\)/g, '')));
     out.push('END_VAR');
@@ -1753,7 +1757,7 @@
     let b = body.replace(/\bFirstScan\b/g, sysmac ? 'P_First_RunMode' : 'bFirstCycle').replace(/\bClock_1Hz\b/g, sysmac ? 'Get1sClk()' : 'bClock1Hz');
     if (!sysmac && /bFirstCycle/.test(b)) out.splice(out.indexOf('END_VAR'), 0, '  bFirstCycle : BOOL;   // = _TaskInfo[GETCURTASKINDEXEX()].FirstCycle');
     if (!sysmac && /bClock1Hz/.test(b)) {   // TwinCAT has no ready-made blink block in its standard libraries: two timers make the 1 Hz clock
-      out.splice(out.indexOf('END_VAR'), 0, '  bClock1Hz : BOOL;   // 1 Hz clock, made with the two timers below (or write your own blink FB)', '  fbClockOff, fbClockOn : TON;');
+      out.splice(out.indexOf('END_VAR'), 0, '  ' + LL.t('bClock1Hz : BOOL;   // 1 Hz clock, made with the two timers below (or write your own blink FB)') + '', '  fbClockOff, fbClockOn : TON;');
       b = '// 1 Hz clock: 0.5 s off, 0.5 s on\nfbClockOff(IN := NOT fbClockOn.Q, PT := T#500MS);\nfbClockOn(IN := fbClockOff.Q, PT := T#500MS);\nbClock1Hz := fbClockOff.Q;\n\n' + b;
     }
     // the blocks are POUs of their own: they come after END_PROGRAM, not inside the program
@@ -1809,7 +1813,7 @@
     // bit of a word: slice access "Status".%X3 / %MW10.%X3
     b = codeOnly(b, (code) => code.replace(/("[^"\n]+"|%MW\d+)\.(\d{1,2})(?![\d.])/g, '$1.%X$2'));
     const out = ['// Siemens TIA Portal: SCL (Structured Control Language) for an S7-1200 / S7-1500 block, e.g. OB1 or an FB.',
-      '// Create in the PLC tag table: ' + (Object.keys(tags).length ? Object.keys(tags).map((a) => '"' + tags[a] + '" = %' + tiaAddr(a)).join(', ') : 'the addresses used below') + '.'];
+      '// Create in the PLC tag table: ' + (Object.keys(tags).length ? Object.keys(tags).map((a) => '"' + tags[a] + '" = %' + tiaAddr(a)).join(', ') : LL.t('the addresses used below')) + '.'];
     { const bits = [...used].filter((a) => RE.mwBit.test(a)).sort();
       if (bits.length) out.push('// Bit of a word = slice access: %MW10.%X3 is bit 3 of MW10 (bit 0 = the lowest bit). Careful, Siemens byte order:',
         '//   MW10 = MB10 (HIGH byte) + MB11 (LOW byte), so bit 3 of MW10 is %M11.3 and bit 8 is %M10.0. Here: ' + bits.map((a) => { const m = RE.mwBit.exec(a), k = +m[2]; return a + ' = %M' + (+m[1] + (k < 8 ? 1 : 0)) + '.' + (k % 8); }).join(', ') + '.',
@@ -1817,7 +1821,7 @@
       if ([...used].some((a) => RE.mr.test(a))) out.push('// REAL: MRn becomes a tag of type Real (4 bytes, a %MD address). TIA does not put a Real into an Int by itself: use CONV, ROUND or TRUNC.'); }
     const td = Object.keys(inst);
     if (td.length) out.push('// Create these instance data blocks (or multi-instances in an FB): ' + td.map((k) => '"' + k + '" : ' + (/^(TON|TOF|TP|TONR)$/.test(inst[k]) ? 'IEC_TIMER' : /^(CTU|CTD|CTUD)$/.test(inst[k]) ? 'IEC_COUNTER' : '"' + inst[k] + '"')).join(', ') + '.');
-    (prog.dbs || []).forEach((d) => out.push('// Global DB "' + d.name + '" (DB' + d.num + '): ' + d.fields.map((f) => f.name + ' : ' + (f.lo != null ? 'Array[' + f.lo + '..' + f.hi + '] of ' : '') + (f.type === 'STRING' ? 'String' : f.type === 'BOOL' ? 'Bool' : f.type === 'INT' ? 'Int' : 'DInt')).join(', ') + ' (start values in the DB editor).'));
+    (prog.dbs || []).forEach((d) => out.push('// Global DB "' + d.name + '" (DB' + d.num + '): ' + d.fields.map((f) => f.name + ' : ' + (f.lo != null ? 'Array[' + f.lo + '..' + f.hi + '] of ' : '') + (f.type === 'STRING' ? 'String' : f.type === 'BOOL' ? 'Bool' : f.type === 'INT' ? 'Int' : 'DInt')).join(', ') + ' ' + LL.t('(start values in the DB editor).') + ''));
     if (/"FirstScan"/.test(b)) out.push('// "FirstScan": the first-cycle bit of the system memory byte (Device configuration → System and clock memory), or use OB100.');
     if (/"Clock_1Hz"/.test(b)) out.push('// "Clock_1Hz": bit 5 of the clock memory byte (Device configuration → System and clock memory).');
     if (/R_TRIG\(|F_TRIG\(/.test(b)) out.push('// Edges: SCL has no edge contact. R_TRIG(x) / F_TRIG(x) below is short for an edge instance: create one R_TRIG / F_TRIG instance per edge,',
@@ -1926,11 +1930,11 @@
         const cell = rung.cells[r][C - 1];
         if (!cell || LOGIC.has(cell.type)) continue;
         // a label has no condition, and the second MCR of a pair closes the zone without one: print them also when they stand alone on the rung
-        if (cell.type === 'LBL') { lines.push('JME(005) ' + jn(cell.addr) + '   // the jump lands here (JME needs no condition)'); continue; }
+        if (cell.type === 'LBL') { lines.push(`${LL.tf('JME(005) {0}   // the jump lands here (JME needs no condition)', jn(cell.addr))}`); continue; }
         if (cell.type === 'MCR') {
           const end = zoneOpen; zoneOpen = !zoneOpen;
-          if (end) { lines.push('ILC(003)   // end of the zone (no condition)'); continue; }
-          if (!cur[r]) { lines.push('LD P_Off', 'IL(002)   // zone start with nothing in front: this zone is always off'); continue; }
+          if (end) { lines.push(LL.t('ILC(003)   // end of the zone (no condition)')); continue; }
+          if (!cur[r]) { lines.push('LD P_Off', LL.t('IL(002)   // zone start with nothing in front: this zone is always off')); continue; }
         }
         if (!cur[r]) continue;
         block(cur[r]);
@@ -1944,18 +1948,18 @@
           case 'TON': lines.push('TIM ' + nT(cell.addr) + ' #' + Math.max(1, Math.round(cell.pt / 100))); break;
           case 'TOF': lines.push('// TOF: no TIM type for it on CP1: NOT of the input into a TIM, or TOF in Sysmac'); lines.push('TIM ' + nT(cell.addr) + ' #' + Math.max(1, Math.round(cell.pt / 100))); break;
           case 'TP': lines.push('// TP: make a pulse with DIFU + KEEP + TIM'); lines.push('TIM ' + nT(cell.addr) + ' #' + Math.max(1, Math.round(cell.pt / 100))); break;
-          case 'RTO': lines.push('LD P_Off   // second input of TTIM = its reset input (here the reset is done with CNR elsewhere)'); lines.push('TTIM(087) ' + nT(cell.addr) + ' #' + Math.max(1, Math.round(cell.pt / 100)) + '   // accumulative timer'); break;
-          case 'CTU': case 'CTD': lines.push('LD P_Off   // reset input of the counter (use CNR elsewhere)'); lines.push('CNT ' + nT(cell.addr) + ' #' + cell.pv + (T === 'CTU' ? '   // counts DOWN from ' + cell.pv + ': done at 0' : '')); break;
+          case 'RTO': lines.push(LL.t('LD P_Off   // second input of TTIM = its reset input (here the reset is done with CNR elsewhere)')); lines.push(`${LL.tf('TTIM(087) {0} #{1}   // accumulative timer', nT(cell.addr), Math.max(1, Math.round(cell.pt / 100)))}`); break;
+          case 'CTU': case 'CTD': lines.push(LL.t('LD P_Off   // reset input of the counter (use CNR elsewhere)')); lines.push('CNT ' + nT(cell.addr) + ' #' + cell.pv + (T === 'CTU' ? '   // counts DOWN from ' + cell.pv + LL.t(': done at 0') : '')); break;
           case 'MOV': lines.push(isR(cell.dst) ? (isR(cell.src) ? 'MOVL(498) ' : 'FLT(452) ') + omAddr(cell.src) + ' ' + omAddr(cell.dst) + '   // REAL = 2 words' : 'MOV(021) ' + omAddr(cell.src) + ' ' + omAddr(cell.dst)); break;
-          case 'JMP': lines.push('CJP(510) ' + jn(cell.addr) + '   // jumps to JME ' + jn(cell.addr) + ' while the condition is ON. (JMP(004) is the opposite: it jumps while the condition is OFF)'); break;
-          case 'MCR': lines.push('IL(002)   // zone start; the zone end is ILC(003), without a condition'); break;
-          case 'FFL': lines.push('PUSH(632) ' + omAddr(cell.dst) + ' ' + omAddr(cell.src) + '   // the stack must be set up once with SSET(630)'); break;
+          case 'JMP': lines.push(`${LL.tf('CJP(510) {0}   // jumps to JME {1} while the condition is ON. (JMP(004) is the opposite: it jumps while the condition is OFF)', jn(cell.addr), jn(cell.addr))}`); break;
+          case 'MCR': lines.push(LL.t('IL(002)   // zone start; the zone end is ILC(003), without a condition')); break;
+          case 'FFL': lines.push(`${LL.tf('PUSH(632) {0} {1}   // the stack must be set up once with SSET(630)', omAddr(cell.dst), omAddr(cell.src))}`); break;
           case 'FFU': lines.push('FIFO(633) ' + omAddr(cell.src) + ' ' + omAddr(cell.dst)); break;
           case 'LFU': lines.push('LIFO(634) ' + omAddr(cell.src) + ' ' + omAddr(cell.dst)); break;
           case 'WAND': case 'WOR': case 'WXOR': lines.push({ WAND: 'ANDW(034) ', WOR: 'ORW(035) ', WXOR: 'XORW(036) ' }[T] + omAddr(cell.a) + ' ' + omAddr(cell.b) + ' ' + omAddr(cell.dst)); break;
-          case 'WNOT': lines.push('MOV(021) ' + omAddr(cell.a) + ' ' + omAddr(cell.dst)); lines.push('COM(029) ' + omAddr(cell.dst) + '   // invert all 16 bits'); break;
-          case 'I_BCD': lines.push('BCD(024) ' + omAddr(cell.src) + ' ' + omAddr(cell.dst) + '   // binary → BCD'); break;
-          case 'BCD_I': lines.push('BIN(023) ' + omAddr(cell.src) + ' ' + omAddr(cell.dst) + '   // BCD → binary'); break;
+          case 'WNOT': lines.push('MOV(021) ' + omAddr(cell.a) + ' ' + omAddr(cell.dst)); lines.push(`${LL.tf('COM(029) {0}   // invert all 16 bits', omAddr(cell.dst))}`); break;
+          case 'I_BCD': lines.push(`${LL.tf('BCD(024) {0} {1}   // binary → BCD', omAddr(cell.src), omAddr(cell.dst))}`); break;
+          case 'BCD_I': lines.push(`${LL.tf('BIN(023) {0} {1}   // BCD → binary', omAddr(cell.src), omAddr(cell.dst))}`); break;
           case 'CONV': case 'ROUND': case 'TRUNC':
             if (!isR(cell.src)) lines.push('FLT(452) ' + omAddr(cell.src) + ' ' + omAddr(cell.dst) + '   // INT → REAL');
             else if (isR(cell.dst)) lines.push('MOVL(498) ' + omAddr(cell.src) + ' ' + omAddr(cell.dst));
@@ -1963,18 +1967,18 @@
             break;
           case 'NORM_X': case 'SCALE_X': {
             // floating-point maths: a REAL takes 2 words. (SCL(194) also scales, but its result is a 4-digit BCD number, not a REAL)
-            lines.push('// ' + T + ': ' + (T === 'NORM_X' ? '(value − min) / (max − min)' : 'value × (max − min) + min') + ' in floating point. A REAL takes 2 words; D2980 … D2991 are work words');
-            const f = (a, w) => { if (fc(a)) return fc(a); if (isR(a)) return omAddr(a); lines.push('FLT(452) ' + omAddr(a) + ' ' + w + '   // whole number → REAL'); return w; };
+            lines.push('// ' + T + ': ' + (T === 'NORM_X' ? LL.t('(value − min) / (max − min)') : LL.t('value × (max − min) + min')) + ' ' + LL.t('in floating point. A REAL takes 2 words; D2980 … D2991 are work words') + '');
+            const f = (a, w) => { if (fc(a)) return fc(a); if (isR(a)) return omAddr(a); lines.push(`${LL.tf('FLT(452) {0} {1}   // whole number → REAL', omAddr(a), w)}`); return w; };
             const v = f(cell.src, 'D2980'), lo = f(cell.a, 'D2982'), hi = f(cell.b, 'D2984'), res = isR(cell.dst) ? omAddr(cell.dst) : 'D2990';
             lines.push('-F(455) ' + hi + ' ' + lo + ' D2986   // max − min');
-            if (T === 'NORM_X') lines.push('-F(455) ' + v + ' ' + lo + ' D2988   // value − min', '/F(457) D2988 D2986 ' + res);
+            if (T === 'NORM_X') lines.push(`${LL.tf('-F(455) {0} {1} D2988   // value − min', v, lo)}`, '/F(457) D2988 D2986 ' + res);
             else lines.push('*F(456) ' + v + ' D2986 D2988', '+F(454) D2988 ' + lo + ' ' + res);
-            if (!isR(cell.dst)) lines.push('FIX(450) D2990 ' + omAddr(cell.dst) + '   // REAL → whole number (FIX cuts the decimals)');
+            if (!isR(cell.dst)) lines.push(`${LL.tf('FIX(450) D2990 {0}   // REAL → whole number (FIX cuts the decimals)', omAddr(cell.dst))}`);
             break;
           }
-          case 'SMOV': lines.push('MOV$(664) ' + cell.src + ' ' + cell.dst + '   // string move'); break;
-          case 'CONCAT': lines.push('+$(656) ' + cell.a + ' ' + cell.b + ' ' + cell.dst + '   // string concatenation'); break;
-          case 'ITOS': lines.push('STR4(601) ' + omAddr(cell.a) + ' ' + cell.dst + '   // number to ASCII'); break;
+          case 'SMOV': lines.push(`${LL.tf('MOV$(664) {0} {1}   // string move', cell.src, cell.dst)}`); break;
+          case 'CONCAT': lines.push(`${LL.tf('+$(656) {0} {1} {2}   // string concatenation', cell.a, cell.b, cell.dst)}`); break;
+          case 'ITOS': lines.push(`${LL.tf('STR4(601) {0} {1}   // number to ASCII', omAddr(cell.a), cell.dst)}`); break;
           case 'SMID': lines.push('MID$(652) ' + cell.src + ' ' + omAddr(cell.b) + ' ' + omAddr(cell.a) + ' ' + cell.dst); break;
           case 'ADD': case 'SUB': case 'MUL': case 'DIV': if (fl(cell)) { lines.push({ ADD: '+F(454) ', SUB: '-F(455) ', MUL: '*F(456) ', DIV: '/F(457) ' }[T] + omv(cell, cell.a) + ' ' + omv(cell, cell.b) + ' ' + omAddr(cell.dst) + '   // floating point (REAL)'); break; }
             // falls through: whole-number maths
@@ -1983,22 +1987,22 @@
             if ([cell.a, cell.b].some((x) => RE.md.test(String(x)) || RE.hc.test(String(x)))) lines.push('// a 32-bit operand takes 2 words: use the double-word versions +L(401), -L(411), *L(421), /L(431)');
             if (T === 'ADD') lines.push('+(400) ' + ab + d);
             else if (T === 'SUB') lines.push('-(410) ' + ab + d);
-            else if (T === 'MUL' && RE.md.test(cell.dst)) lines.push('*(420) ' + ab + d + '   // the product takes 2 words');
-            else if (T === 'MUL') lines.push('*(420) ' + ab + W + '   // the product takes 2 words (' + W + ', D2981): do not let it overwrite the word after ' + d, 'MOV(021) ' + W + ' ' + d);
-            else lines.push('/(430) ' + ab + W + '   // quotient in ' + W + ', remainder in D2981', 'MOV(021) ' + (T === 'MOD' ? 'D2981 ' : W + ' ') + d + (T === 'MOD' ? '   // the remainder' : '   // the quotient'));
+            else if (T === 'MUL' && RE.md.test(cell.dst)) lines.push(`${LL.tf('*(420) {0}{1}   // the product takes 2 words', ab, d)}`);
+            else if (T === 'MUL') lines.push(`${LL.tf('*(420) {0}{1}   // the product takes 2 words ({2}, D2981): do not let it overwrite the word after', ab, W, W)} ${d}`, 'MOV(021) ' + W + ' ' + d);
+            else lines.push('/(430) ' + ab + W + '   // quotient in ' + W + LL.t(', remainder in D2981'), 'MOV(021) ' + (T === 'MOD' ? 'D2981 ' : W + ' ') + d + (T === 'MOD' ? '   // the remainder' : '   // the quotient'));
             break;
           }
           case 'SHL': case 'SHR': {
             // NASL / NASR shift a word by N bits in place. Control word: the last two hex digits are the number of bits, first digit 0 = zeros come in
             const d = omAddr(cell.dst), cnt = RE.int.test(String(cell.b)) ? '#' + (+cell.b & 0xff).toString(16).toUpperCase().padStart(4, '0') : omAddr(cell.b);
-            if (omAddr(cell.a) !== d) lines.push('MOV(021) ' + omAddr(cell.a) + ' ' + d + '   // the shift works in the word itself: copy the source first');
+            if (omAddr(cell.a) !== d) lines.push(`${LL.tf('MOV(021) {0} {1}   // the shift works in the word itself: copy the source first', omAddr(cell.a), d)}`);
             lines.push((T === 'SHL' ? 'NASL(580) ' : 'NASR(581) ') + d + ' ' + cnt + '   // shift ' + cell.b + ' bits');
             break;
           }
-          case 'SHRB': lines.push('SFT(010) ' + omAddr(cell.addr).replace(/\.\d+$/, '') + ' ' + omAddr(cell.addr).replace(/\.\d+$/, '') + '   // data and reset inputs before it'); break;
-          case 'CALL': lines.push('// CALL ' + cell.block + ': place the FB instance ' + (cell.inst || '') + ' in the ladder'); break;
-          case 'PID': lines.push('PIDAT(191) ' + omAddr(cell.a) + ' D100 ' + omAddr(cell.dst) + '   // set point and gains in the parameter words D100 …'); break;
-          default: lines.push('// ' + T + ': use the motion / positioning instructions of the unit (e.g. PLS2, ACC on CP1)');
+          case 'SHRB': lines.push(`${LL.tf('SFT(010) {0} {1}   // data and reset inputs before it', omAddr(cell.addr).replace(/\.\d+$/, ''), omAddr(cell.addr).replace(/\.\d+$/, ''))}`); break;
+          case 'CALL': lines.push('// CALL ' + cell.block + '' + LL.t(': place the FB instance') + ' ' + (cell.inst || '') + ' ' + LL.t('in the ladder') + ''); break;
+          case 'PID': lines.push(`${LL.tf('PIDAT(191) {0} D100 {1}   // set point and gains in the parameter words D100 …', omAddr(cell.a), omAddr(cell.dst))}`); break;
+          default: lines.push('// ' + T + LL.t(': use the motion / positioning instructions of the unit (e.g. PLS2, ACC on CP1)'));
         }
       }
       out.push(...lines, '');

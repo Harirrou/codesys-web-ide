@@ -6,14 +6,14 @@
 
   // every memory cell of the small PLC: keep = survives a power cut
   const CELLS = [
-    { a: 'M0.0', n: 'Run memory', keep: 0, bit: 1 },
-    { a: 'MW10', n: 'Part count', keep: 0 },
-    { a: 'T0', n: 'TON time (run time)', keep: 0, time: 1 },
-    { a: 'EDGE', n: 'Edge memory of P contacts', keep: 0, bit: 1 },
-    { a: 'M50.0', n: 'Run memory', keep: 1, bit: 1 },
-    { a: 'MW50', n: 'Part count', keep: 1 },
-    { a: 'C0', n: 'Counter CTU', keep: 1 },
-    { a: 'T1', n: 'RTO time (run hours)', keep: 1, time: 1 },
+    { a: 'M0.0', n: LL.t('Run memory'), keep: 0, bit: 1 },
+    { a: 'MW10', n: LL.t('Part count'), keep: 0 },
+    { a: 'T0', n: LL.t('TON time (run time)'), keep: 0, time: 1 },
+    { a: 'EDGE', n: LL.t('Edge memory of P contacts'), keep: 0, bit: 1 },
+    { a: 'M50.0', n: LL.t('Run memory'), keep: 1, bit: 1 },
+    { a: 'MW50', n: LL.t('Part count'), keep: 1 },
+    { a: 'C0', n: LL.t('Counter CTU'), keep: 1 },
+    { a: 'T1', n: LL.t('RTO time (run hours)'), keep: 1, time: 1 },
   ];
   const RetainSim = {
     CELLS,
@@ -96,13 +96,13 @@
   LL.HW = LL.HW || {};
   LL.HW.retain = function (ph) {
     if (!document.getElementById('hw-retain-css')) { const s = document.createElement('style'); s.id = 'hw-retain-css'; s.textContent = CSS; document.head.appendChild(s); }
-    const S = RetainSim; let st = S.init(), say = 'Press START, add some parts, then cut the power.', sayCls = '', flash = {};
+    const S = RetainSim; let st = S.init(), say = LL.t('Press START, add some parts, then cut the power.'), sayCls = '', flash = {};
     const box = document.createElement('div'); box.className = 'hw-box hw-retain';
-    const shelf = (keep) => `<div class="rt-shelf${keep ? ' keep' : ''}" data-keep="${keep}"><h4>${keep ? 'Retentive memory' : 'Normal memory'}<small>${keep ? 'survives a power cut' : 'lost in a power cut'}</small></h4>${S.CELLS.filter((c) => c.keep === keep).map((c) => `<div class="rt-cell" data-a="${c.a}"><code>${c.a === 'EDGE' ? 'P' : c.a}</code><span>${esc(c.n)}</span><b></b></div>`).join('')}</div>`;
+    const shelf = (keep) => `<div class="rt-shelf${keep ? ' keep' : ''}" data-keep="${keep}"><h4>${keep ? LL.t('Retentive memory') : LL.t('Normal memory')}<small>${keep ? LL.t('survives a power cut') : LL.t('lost in a power cut')}</small></h4>${S.CELLS.filter((c) => c.keep === keep).map((c) => `<div class="rt-cell" data-a="${c.a}"><code>${c.a === 'EDGE' ? 'P' : c.a}</code><span>${esc(c.n)}</span><b></b></div>`).join('')}</div>`;
     box.innerHTML = `<div class="rt-top"><div class="rt-feed"></div>
-        <div class="rt-ctl"><button type="button" class="rt-go" data-do="start">START</button><button type="button" class="rt-st" data-do="stop">STOP</button><button type="button" data-do="part" style="grid-column:1/-1">+1 part at the sensor</button><button type="button" class="rt-pw" data-do="power"></button></div></div>
-      <div class="rt-opt"><span>The motor follows</span><span class="seg2" role="radiogroup" aria-label="Run memory"><button type="button" data-run="M0.0">M0.0 (normal)</button><button type="button" data-run="M50.0">M50.0 (retentive)</button></span>
-        <label><input type="checkbox" data-first> First-scan rung: <code>SM0.1 → RST M50.0</code></label></div>
+        <div class="rt-ctl"><button type="button" class="rt-go" data-do="start">START</button><button type="button" class="rt-st" data-do="stop">STOP</button><button type="button" data-do="part" style="grid-column:1/-1">${LL.t('+1 part at the sensor')}</button><button type="button" class="rt-pw" data-do="power"></button></div></div>
+      <div class="rt-opt">${LL.t('<span>The motor follows</span><span class="seg2" role="radiogroup" aria-label="Run memory">')}<button type="button" data-run="M0.0">M0.0 (normal)</button><button type="button" data-run="M50.0">${LL.t('M50.0 (retentive)')}</button></span>
+        <label><input type="checkbox" data-first> ${LL.t('First-scan rung: <code>SM0.1 → RST M50.0</code>')}</label></div>
       <div class="rt-shelves">${shelf(0)}${shelf(1)}</div>
       <div class="rt-say" aria-live="polite"></div>`;
     ph.replaceWith(box);
@@ -110,22 +110,22 @@
     function feed() {
       const on = st.on, q = st.q, first = st.first > 0;
       const wire = on ? '#16a34a' : 'var(--edge)';
-      return `<svg viewBox="0 0 330 120" role="img" aria-label="Power supply, PLC and motor">
-        <text x="6" y="16" font-size="11" fill="var(--muted)">24 V supply</text>
+      return `<svg viewBox="0 0 330 120" role="img" aria-label="${LL.t('Power supply, PLC and motor')}">
+        <text x="6" y="16" font-size="11" fill="var(--muted)">${LL.t('24 V supply')}</text>
         <line x1="6" y1="34" x2="52" y2="34" stroke="#16a34a" stroke-width="3"/>
         <circle cx="52" cy="34" r="4" fill="var(--ink)"/><circle cx="92" cy="34" r="4" fill="var(--ink)"/>
         <line x1="52" y1="34" x2="${on ? 92 : 86}" y2="${on ? 34 : 12}" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>
         <line x1="92" y1="34" x2="108" y2="34" stroke="${wire}" stroke-width="3"/>
         <rect x="108" y="10" width="136" height="100" rx="7" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.8"/>
         <text x="176" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">PLC</text>
-        <circle cx="124" cy="50" r="6" fill="${on ? '#22c55e' : 'var(--surface-3)'}" stroke="var(--ink)"/><text x="136" y="54" font-size="11" fill="var(--ink-2)">${on ? 'RUN' : 'no power'}</text>
-        <circle cx="124" cy="72" r="6" fill="${first ? '#f59e0b' : 'var(--surface-3)'}" stroke="var(--ink)"/><text x="136" y="76" font-size="11" fill="var(--ink-2)">SM0.1 first scan</text>
+        <circle cx="124" cy="50" r="6" fill="${on ? '#22c55e' : 'var(--surface-3)'}" stroke="var(--ink)"/><text x="136" y="54" font-size="11" fill="var(--ink-2)">${on ? 'RUN' : LL.t('no power')}</text>
+        <circle cx="124" cy="72" r="6" fill="${first ? '#f59e0b' : 'var(--surface-3)'}" stroke="var(--ink)"/><text x="136" y="76" font-size="11" fill="var(--ink-2)">${LL.t('SM0.1 first scan')}</text>
         <circle cx="124" cy="94" r="6" fill="${q ? '#22c55e' : 'var(--surface-3)'}" stroke="var(--ink)"/><text x="136" y="98" font-size="11" fill="var(--ink-2)">Q0.0</text>
         <line x1="244" y1="94" x2="264" y2="94" stroke="${q ? '#16a34a' : 'var(--edge)'}" stroke-width="3"/>
         <circle cx="290" cy="80" r="28" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.8"/>
         <g class="${q ? 'rt-spin' : ''}"><path d="M290 58v44M268 80h44" stroke="${q ? '#16a34a' : 'var(--edge)'}" stroke-width="5" stroke-linecap="round"/></g>
         <circle cx="290" cy="80" r="5" fill="var(--ink)"/>
-        <text x="290" y="24" text-anchor="middle" font-size="11" fill="${q ? '#15803d' : 'var(--muted)'}" font-weight="600">${q ? 'motor runs' : 'motor off'}</text></svg>`;
+        <text x="290" y="24" text-anchor="middle" font-size="11" fill="${q ? '#15803d' : 'var(--muted)'}" font-weight="600">${q ? LL.t('motor runs') : LL.t('motor off')}</text></svg>`;
     }
     let lastKey = '';
     function draw() {
@@ -143,28 +143,28 @@
       flash = {};
       box.querySelectorAll('.rt-shelf').forEach((s) => s.classList.toggle('dead', !st.on && s.dataset.keep === '0'));
       box.querySelectorAll('[data-run]').forEach((b) => b.classList.toggle('on', b.dataset.run === st.runBit));
-      const pw = $('.rt-pw'); pw.textContent = st.on ? 'Cut the power' : 'Switch the power on'; pw.classList.toggle('off', !st.on);
+      const pw = $('.rt-pw'); pw.textContent = st.on ? LL.t('Cut the power') : LL.t('Switch the power on'); pw.classList.toggle('off', !st.on);
       box.querySelectorAll('[data-do="start"],[data-do="stop"],[data-do="part"]').forEach((b) => (b.disabled = !st.on));
       const s = $('.rt-say'); if (s._t !== say) { s.textContent = say; s._t = say; } s.className = 'rt-say ' + sayCls;
     }
     box.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.run) { st.runBit = b.dataset.run; S.logic(st); say = st.runBit === 'M50.0' ? 'The motor now follows the retentive bit M50.0. Start it and cut the power.' : 'The motor now follows the normal bit M0.0.'; sayCls = ''; }
+      if (b.dataset.run) { st.runBit = b.dataset.run; S.logic(st); say = st.runBit === 'M50.0' ? LL.t('The motor now follows the retentive bit M50.0. Start it and cut the power.') : LL.t('The motor now follows the normal bit M0.0.'); sayCls = ''; }
       const d = b.dataset.do;
-      if (d === 'start') { S.start(st); st.lost = {}; st.kept = {}; say = 'START sets the run memory. The timers run while the motor runs.'; sayCls = ''; }
-      if (d === 'stop') { S.stop(st); say = 'STOP resets the run memory.'; sayCls = ''; }
-      if (d === 'part') { S.part(st); st.lost = {}; st.kept = {}; say = 'One part: +1 in MW10, in MW50 and in the counter C0.'; sayCls = ''; }
+      if (d === 'start') { S.start(st); st.lost = {}; st.kept = {}; say = LL.t('START sets the run memory. The timers run while the motor runs.'); sayCls = ''; }
+      if (d === 'stop') { S.stop(st); say = LL.t('STOP resets the run memory.'); sayCls = ''; }
+      if (d === 'part') { S.part(st); st.lost = {}; st.kept = {}; say = LL.t('One part: +1 in MW10, in MW50 and in the counter C0.'); sayCls = ''; }
       if (d === 'power') {
-        if (st.on) { S.cut(st); Object.keys(st.lost).forEach((a) => (flash[a] = 1)); say = 'No power. The outputs are off. Normal memory is gone: bits, words, TON times, edge memory. The retentive side still holds its values.'; sayCls = ''; }
+        if (st.on) { S.cut(st); Object.keys(st.lost).forEach((a) => (flash[a] = 1)); say = LL.t('No power. The outputs are off. Normal memory is gone: bits, words, TON times, edge memory. The retentive side still holds its values.'); sayCls = ''; }
         else {
           S.powerOn(st);
-          if (st.selfStart) { say = 'Power is back. M50.0 was still ON, so the motor started by itself. Nobody pressed START. Use normal memory for a run command, or tick the first-scan rung.'; sayCls = 'bad'; }
-          else { say = 'Power is back. The first scan runs with SM0.1 on. Normal memory starts at 0: MW10 = 0. The retentive count is still ' + st.v.MW50 + '. The motor waits for START.'; sayCls = 'good'; }
+          if (st.selfStart) { say = LL.t('Power is back. M50.0 was still ON, so the motor started by itself. Nobody pressed START. Use normal memory for a run command, or tick the first-scan rung.'); sayCls = 'bad'; }
+          else { say = `${LL.tf('Power is back. The first scan runs with SM0.1 on. Normal memory starts at 0: MW10 = 0. The retentive count is still {0}. The motor waits for START.', st.v.MW50)}`; sayCls = 'good'; }
         }
       }
       draw();
     });
-    $('[data-first]').addEventListener('change', (e) => { st.firstRst = e.target.checked; say = st.firstRst ? 'Now the first scan resets M50.0. Start the motor on M50.0 and cut the power again.' : 'The first-scan rung is off.'; sayCls = ''; draw(); });
+    $('[data-first]').addEventListener('change', (e) => { st.firstRst = e.target.checked; say = st.firstRst ? LL.t('Now the first scan resets M50.0. Start the motor on M50.0 and cut the power again.') : LL.t('The first-scan rung is off.'); sayCls = ''; draw(); });
     let last = performance.now();
     let seen = false;
     (function loop(now) {

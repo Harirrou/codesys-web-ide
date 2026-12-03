@@ -113,7 +113,7 @@
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), o.ms || 2600);
   }
   function modal(title, bodyHtml, actions) {
-    const m = h(`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="card"><div class="mh"><h2>${esc(title)}</h2><button class="iconbtn" data-x aria-label="Close">${I.x}</button></div><div class="mb">${bodyHtml}</div><div class="row ma"></div></div></div>`);
+    const m = h(`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="card"><div class="mh"><h2>${esc(title)}</h2><button class="iconbtn" data-x aria-label="${LL.t('Close')}">${I.x}</button></div><div class="mb">${bodyHtml}</div><div class="row ma"></div></div></div>`);
     const close = () => { m.remove(); document.removeEventListener('keydown', onKey); };
     const onKey = (e) => { if (e.key === 'Escape' && $$('.modal').pop() === m) close(); }; // only the top window
     document.addEventListener('keydown', onKey);
@@ -205,11 +205,11 @@
       this.running = !spec.step;
       this.acc = 0;
       const el = h(`<div class="mini card">
-        <div class="mini-head"><span class="eyebrow"><span class="live-dot"></span>${esc(opts.label || 'Live example · press the buttons')}</span>
+        <div class="mini-head"><span class="eyebrow"><span class="live-dot"></span>${esc(opts.label || LL.t('Live example · press the buttons'))}</span>
           <span class="row"><span class="scanstate"></span>
-          ${spec.step ? `<button class="btn small" data-a="run">${I.play} Run</button><button class="btn small" data-a="step">${I.step} Step</button>` : ''}
-          <button class="btn small ghost" data-a="reset" title="Reset memory">${I.reset}</button>
-          ${opts.noOpen ? '' : `<button class="btn small" data-a="open">Open in Lab ${I.arrow}</button>`}</span></div>
+          ${spec.step ? `<button class="btn small" data-a="run">${I.play} ${LL.t('Run')}</button><button class="btn small" data-a="step">${I.step} ${LL.t('Step')}</button>` : ''}
+          <button class="btn small ghost" data-a="reset" title="${LL.t('Reset memory')}">${I.reset}</button>
+          ${opts.noOpen ? '' : `<button class="btn small" data-a="open">${LL.t('Open in Lab')} ${I.arrow}</button>`}</span></div>
         ${this.st ? `<pre class="code st-code">${LL.highlightST(spec.program)}</pre><div class="mini-err" hidden></div>` : '<div class="ladder-host"></div>'}
         <div class="mini-io"></div>
         ${spec.note ? `<div class="mini-note">${esc(spec.note)}</div>` : ''}
@@ -231,8 +231,8 @@
         const b = e.target.closest('[data-a]'); if (!b) return;
         const a = b.dataset.a;
         if (a === 'reset') { this.m.reset(); this.phaseText(''); }
-        if (a === 'run') { this.running = !this.running; b.innerHTML = this.running ? I.pause + ' Pause' : I.play + ' Run'; if (this.view) this.view.setActiveRung(-1); this.phaseText(''); }
-        if (a === 'step') { this.running = false; const rb = $('[data-a="run"]', el); if (rb) rb.innerHTML = I.play + ' Run'; this.stepPhase(); }
+        if (a === 'run') { this.running = !this.running; b.innerHTML = this.running ? I.pause + ' Pause' : `${(I.play)} ${LL.t('Run')}`; if (this.view) this.view.setActiveRung(-1); this.phaseText(''); }
+        if (a === 'step') { this.running = false; const rb = $('[data-a="run"]', el); if (rb) rb.innerHTML = `${(I.play)} ${LL.t('Run')}`; this.stepPhase(); }
         if (a === 'open') openInLab(this.spec);
       });
       this.visible = true;
@@ -258,7 +258,7 @@
       if (this.m.phase === 0) this.m.setInputs(this.inputs());
       const ph = this.m.stepPhase(10);
       this.view.setActiveRung(ph >= 1 && ph <= n ? ph - 1 : -1);
-      this.phaseText(ph === 0 ? '① read inputs' : ph <= n ? '② solved rung ' + ph : '③ wrote outputs');
+      this.phaseText(ph === 0 ? LL.t('① read inputs') : ph <= n ? `${LL.t('② solved rung')} ${ph}` : LL.t('③ wrote outputs'));
       this.render();
     }
     tick(dt) {
@@ -276,7 +276,7 @@
       this.lamps.forEach((l) => l.classList.toggle('on', !!this.m.bit(l.dataset.a)));
       if (this.st) {
         const er = $('.mini-err', this.el);
-        const msg = this.m.error ? 'PLC in STOP · ' + this.m.error : '';
+        const msg = this.m.error ? `${LL.t('PLC in STOP ·')} ${this.m.error}` : '';
         if (er._m !== msg) { er._m = msg; er.hidden = !msg; er.textContent = msg; }
         const html = this.m.listVars().filter((v) => !v.at).map((v) => `<span class="val">${esc(v.name)} <b>${esc(v.value)}</b></span>`).join('');
         if (html !== this._vh) { this.vals.innerHTML = html; this._vh = html; }
@@ -299,12 +299,12 @@
   // a lesson example (MiniSim spec) → the Lab; it asks first if that would replace the learner's program
   function openInLab(spec, msg) {
     if (spec.lang === 'st') return labReplace({ lang: 'st', text: spec.program, plant: spec.plant || 'panel', name: spec.name, msg });
-    const lines = ['NAME ' + (spec.name || 'Lesson example'), 'COLS 7'];
+    const lines = ['NAME ' + (spec.name || LL.t('Lesson example')), 'COLS 7'];
     Object.keys(spec.inputs || {}).forEach((a) => lines.push('TAG ' + a + ' ' + spec.inputs[a].name));
     Object.keys(spec.outputs || {}).forEach((a) => lines.push('TAG ' + a + ' ' + spec.outputs[a]));
     const p = LL.parseProgram(spec.program);
     const body = LL.programToText(p).split('\n').filter((l) => !/^(NAME|COLS) /.test(l));
-    labReplace({ lang: 'ld', text: lines.concat(body).join('\n'), plant: spec.plant || 'panel', name: spec.name || 'Lesson example', msg });
+    labReplace({ lang: 'ld', text: lines.concat(body).join('\n'), plant: spec.plant || 'panel', name: spec.name || LL.t('Lesson example'), msg });
   }
 
   // ═════════════ MY WORK: never lose a Lab program · My programs · backup file ═════════════
@@ -324,8 +324,8 @@
   let labUndo = null; // one-shot: the program the last replacement threw out; the next free Lab offers Undo
   const BAD_KEY = (k) => k === '__proto__' || k === 'constructor' || k === 'prototype';
   const liveLab = () => (labNow && labNow.el && document.body.contains(labNow.el) ? labNow : null);
-  const plantName = (p) => (own(LL.Plants, p) ? LL.Plants[p].name : 'Trainer panel');
-  const langName = (l) => (l === 'st' ? 'Structured Text' : 'Ladder');
+  const plantName = (p) => (own(LL.Plants, p) ? LL.Plants[p].name : LL.t('Trainer panel'));
+  const langName = (l) => (l === 'st' ? LL.t('Structured Text') : 'Ladder');
   const labText = (lang) => (lang === 'st' ? S.st.lab : S.programs.lab);
   const newId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const fmtDate = (ms) => { try { return new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
@@ -344,7 +344,7 @@
   }
   function progName(lang, t) {
     if (lang === 'st') { const m = /\bPROGRAM\s+(\w+)/i.exec(t || ''); return m ? m[1] : 'ST program'; }
-    try { return LL.parseProgram(t).name || 'Untitled'; } catch (e) { return 'Untitled'; }
+    try { return LL.parseProgram(t).name || LL.t('Untitled'); } catch (e) { return LL.t('Untitled'); }
   }
   function progSize(lang, t) {
     if (lang === 'st') return plural(String(t || '').split('\n').filter((l) => l.trim()).length, 'line');
@@ -359,8 +359,8 @@
   }
   // a copy in My programs (null when the list is full)
   function keepProgram(o, at) {
-    if (S.saved.length >= SAVED_MAX) { toast('My programs is full (' + SAVED_MAX + ' programs). Delete one first.', { ms: 4500 }); return null; }
-    const e = { id: newId(), name: String(o.name || 'Untitled').trim().slice(0, 80) || 'Untitled', lang: o.lang === 'st' ? 'st' : 'ld', text: String(o.text), plant: own(LL.Plants, o.plant) ? o.plant : 'panel', at: Date.now() };
+    if (S.saved.length >= SAVED_MAX) { toast(`${LL.tf('My programs is full ({0} programs). Delete one first.', SAVED_MAX)}`, { ms: 4500 }); return null; }
+    const e = { id: newId(), name: String(o.name || LL.t('Untitled')).trim().slice(0, 80) || LL.t('Untitled'), lang: o.lang === 'st' ? 'st' : 'ld', text: String(o.text), plant: own(LL.Plants, o.plant) ? o.plant : 'panel', at: Date.now() };
     S.saved.splice(at == null ? 0 : at, 0, e); saveNow();
     return e;
   }
@@ -373,11 +373,11 @@
     if (!before || normProg(lang, old) === normProg(lang, o.text)) return go();
     const nm = progName(lang, old);
     const kept = S.saved.some((e) => e.lang === lang && normProg(lang, e.text) === normProg(lang, old));
-    modal(o.title || 'Replace your Lab program?', `<p class="mp-q">The Lab has your ${langName(lang)} program <b>${esc(nm)}</b> (${esc(progSize(lang, old))}).${o.title ? '' : ` <b>${esc(o.name || progName(lang, o.text))}</b> will take its place.`}</p>
-      <p class="muted mp-why">Why ask? The Lab keeps only one ${langName(lang)} program. ${kept ? 'A copy of yours is already in <b>My programs</b>.' : 'Save yours in <b>My programs</b> and you can load it again later.'}</p>`, [
-      ...(kept ? [] : [{ label: 'Save it to My programs first', cls: 'primary', run: () => { const e = keepProgram({ lang, text: old, name: nm, plant: S.plant.lab }); if (!e) return false; setTimeout(() => go('Your program is saved in My programs. ')); } }]),
-      { label: o.verb || 'Replace', cls: kept ? 'primary' : '', run: () => { setTimeout(() => go()); } },
-      { label: 'Cancel' },
+    modal(o.title || LL.t('Replace your Lab program?'), `<p class="mp-q">${LL.tf('The Lab has your {0} program <b>{1}</b> ({2}).', langName(lang), esc(nm), esc(progSize(lang, old)))}${o.title ? '' : ` ${LL.tf('<b>{0}</b> will take its place.', esc(o.name || progName(lang, o.text)))}`}</p>
+      <p class="muted mp-why">${LL.tf('Why ask? The Lab keeps only one {0} program.', langName(lang))} ${kept ? LL.t('A copy of yours is already in <b>My programs</b>.') : LL.t('Save yours in <b>My programs</b> and you can load it again later.')}</p>`, [
+      ...(kept ? [] : [{ label: LL.t('Save it to My programs first'), cls: 'primary', run: () => { const e = keepProgram({ lang, text: old, name: nm, plant: S.plant.lab }); if (!e) return false; setTimeout(() => go('Your program is saved in My programs. ')); } }]),
+      { label: o.verb || LL.t('Replace'), cls: kept ? 'primary' : '', run: () => { setTimeout(() => go()); } },
+      { label: LL.t('Cancel') },
     ]);
   }
   // write the program into the Lab: in place when the free Lab is on screen in that language, else via the router
@@ -415,18 +415,18 @@
     (dlNs = dlNs || C.use('downloads')).then((d) => {
       if (!d) return plain();
       return d.save({ filename: name, data: text }).then(
-        () => toast('Saved: ' + name),
-        (e) => { const c = e && e.code; if (c === 'declined') toast('Not saved.'); else if (c === 'rate_limited') toast('A save is already waiting for your answer.'); else toast('Saving files is not possible in this view.'); });
+        () => toast(`${LL.t('Saved:')} ${name}`),
+        (e) => { const c = e && e.code; if (c === 'declined') toast(LL.t('Not saved.')); else if (c === 'rate_limited') toast(LL.t('A save is already waiting for your answer.')); else toast(LL.t('Saving files is not possible in this view.')); });
     }, plain);
   }
   function pickFile(accept, cb) {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept; inp.hidden = true;
     inp.onchange = () => {
       const f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
-      if (f.size > 8 * 1024 * 1024) { toast('This file is too big (more than 8 MB).'); return; }
+      if (f.size > 8 * 1024 * 1024) { toast(LL.t('This file is too big (more than 8 MB).')); return; }
       const r = new FileReader();
       r.onload = () => cb(f, String(r.result || ''));
-      r.onerror = () => toast('Could not read the file.');
+      r.onerror = () => toast(LL.t('Could not read the file.'));
       r.readAsText(f);
     };
     document.body.appendChild(inp); inp.click();
@@ -434,30 +434,30 @@
   const fileSlug = (s) => String(s || 'program').normalize('NFKD').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'program';
   function downloadProgram() {
     const c = labCurrent();
-    if (!c.text.trim()) { toast('The Lab program is empty. Nothing to download.'); return; }
+    if (!c.text.trim()) { toast(LL.t('The Lab program is empty. Nothing to download.')); return; }
     const text = c.lang === 'st' ? c.text : LL.programToText(LL.parseProgram(c.text));
     download(fileSlug(c.name) + (c.lang === 'st' ? '.st.txt' : '.txt'), text);
-    toast('Downloaded: ' + fileSlug(c.name) + (c.lang === 'st' ? '.st.txt' : '.txt'));
+    toast(`${LL.t('Downloaded:')} ${fileSlug(c.name)}${c.lang === 'st' ? '.st.txt' : '.txt'}`);
   }
   // a .txt file → { lang, text, name } or { error }
   function readProgramFile(text, fname) {
     text = String(text).replace(/^﻿/, '').replace(/\r\n?/g, '\n');
     const base = String(fname || '').replace(/(\.st)?\.txt$/i, '').replace(/[-_]+/g, ' ').trim();
-    if (!text.trim()) return { error: 'The file is empty.' };
+    if (!text.trim()) return { error: LL.t('The file is empty.') };
     if (/^\s*RUNG\b/m.test(text) && !/\bEND_PROGRAM\b/i.test(text)) {
-      try { const p = LL.parseProgram(text); if (!/^\s*NAME /m.test(text) && base) p.name = base; return { lang: 'ld', text: LL.programToText(p), name: p.name || base || 'Untitled' }; } catch (e) { return { error: 'This looks like a Ladder program, but line "' + e.message + '" is wrong.' }; }
+      try { const p = LL.parseProgram(text); if (!/^\s*NAME /m.test(text) && base) p.name = base; return { lang: 'ld', text: LL.programToText(p), name: p.name || base || LL.t('Untitled') }; } catch (e) { return { error: `${LL.tf('This looks like a Ladder program, but line "{0}" is wrong.', e.message)}` }; }
     }
     if (/:=|\bEND_PROGRAM\b|\bEND_IF\b|\bEND_VAR\b/i.test(text)) {
       const r = LL.compileST(text, 'ST program');
-      return { lang: 'st', text, name: progName('st', text) !== 'ST program' ? progName('st', text) : base || 'ST program', warn: r.ok ? '' : 'It has an error on line ' + r.error.line + ': ' + r.error.msg };
+      return { lang: 'st', text, name: progName('st', text) !== 'ST program' ? progName('st', text) : base || 'ST program', warn: r.ok ? '' : `${LL.tf('It has an error on line {0}:', r.error.line)} ${r.error.msg}` };
     }
     return { error: 'This is not a PLC Start program. A Ladder file has RUNG lines; an ST file has := or END_PROGRAM.' };
   }
   function openProgramFile() {
     pickFile('.txt,.st,text/plain', (f, text) => {
       const r = readProgramFile(text, f.name);
-      if (r.error) { modal('Cannot open this file', `<p>${esc(r.error)}</p><p class="muted">Use a file that <b>Download this program (.txt)</b> made.</p>`, [{ label: 'OK' }]); return; }
-      labReplace({ lang: r.lang, text: r.text, name: r.name, msg: 'Opened "' + r.name + '" in the Lab.' + (r.warn ? ' ' + r.warn : '') });
+      if (r.error) { modal(LL.t('Cannot open this file'), `<p>${esc(r.error)}</p><p class="muted">${LL.t('Use a file that <b>Download this program (.txt)</b> made.')}</p>`, [{ label: 'OK' }]); return; }
+      labReplace({ lang: r.lang, text: r.text, name: r.name, msg: `${LL.tf('Opened "{0}" in the Lab.', r.name)}${r.warn ? ' ' + r.warn : ''}` });
     });
   }
 
@@ -477,7 +477,7 @@
     try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (storeKey(k)) store[k] = localStorage.getItem(k); } } catch (e) { /* storage unavailable */ }
     const name = 'plc-start-backup-' + new Date().toISOString().slice(0, 10) + '.json';
     download(name, JSON.stringify({ format: 'ladder-lab-backup', version: 1, exported: new Date().toISOString(), app: S, store }, null, 1), 'application/json');
-    toast('Backup downloaded: ' + name + '. Keep it somewhere safe.', { ms: 4500 });
+    toast(`${LL.tf('Backup downloaded: {0}. Keep it somewhere safe.', name)}`, { ms: 4500 });
   }
   function checkBackup(d) {
     if (!isObj(d)) return null;
@@ -498,7 +498,7 @@
     const progs = isObj(a.programs) ? a.programs : {}, sts = isObj(a.st) ? a.st : {};
     const taskWork = Object.keys(progs).concat(Object.keys(sts)).filter((k) => k.startsWith('ch:')).length;
     const labs = [];
-    if (!progEmpty('ld', progs.lab)) labs.push('Ladder "' + progName('ld', progs.lab) + '"');
+    if (!progEmpty('ld', progs.lab)) labs.push(`${LL.tf('Ladder "{0}"', progName('ld', progs.lab))}`);
     if (!progEmpty('st', sts.lab)) labs.push('ST "' + progName('st', sts.lab) + '"');
     const q = isObj(a.quiz) ? a.quiz : {};
     const best = Object.keys(q).filter((k) => /best/i.test(k) && typeof q[k] === 'number' && q[k] > 0).length;
@@ -508,23 +508,23 @@
     pickFile('.json,application/json', (f, text) => {
       let d = null; try { d = JSON.parse(text); } catch (e) { /* not JSON */ }
       const b = checkBackup(d);
-      if (!b) { modal('Not a backup file', '<p>This file is not a PLC Start backup. Choose the <b>.json</b> file that <b>Export my work</b> made.</p>', [{ label: 'OK' }]); return; }
+      if (!b) { modal(LL.t('Not a backup file'), `<p>${LL.t('This file is not a PLC Start backup. Choose the <b>.json</b> file that <b>Export my work</b> made.')}</p>`, [{ label: 'OK' }]); return; }
       const w = workSummary(b.app), here = workSummary(S), nStore = Object.keys(b.store).length;
       const li = [
-        `<li><b>${w.lessons}</b> of ${LL.LESSONS.length} lessons done</li>`,
-        `<li><b>${w.tasks}</b> task${w.tasks === 1 ? '' : 's'} passed${w.taskWork ? ` · your programs for <b>${w.taskWork}</b> task${w.taskWork === 1 ? '' : 's'}` : ''}</li>`,
-        `<li>Lab: ${w.labs.length ? esc(w.labs.join(' and ')) : '<span class="muted">no Lab program</span>'}</li>`,
-        `<li><b>${w.saved}</b> program${w.saved === 1 ? '' : 's'} in My programs</li>`,
-        `<li>Quiz: ${w.quiz ? `<b>${w.quiz}</b> best score${w.quiz === 1 ? '' : 's'}` : 'no scores yet'}${w.miss ? ` · <b>${w.miss}</b> questions to repeat` : ''}</li>`,
-        nStore ? `<li>Settings of <b>${nStore}</b> simulator${nStore === 1 ? '' : 's'} (rack, network…)</li>` : '',
+        `<li>${LL.tf('<b>{0}</b> of {1} lessons done', w.lessons, LL.LESSONS.length)}</li>`,
+        `<li>${LL.tf('<b>{0}</b> task{1} passed', w.tasks, w.tasks === 1 ? '' : 's')}${w.taskWork ? ` ${LL.tf('· your programs for <b>{0}</b> task', w.taskWork)}${w.taskWork === 1 ? '' : 's'}` : ''}</li>`,
+        `<li>${LL.t('Lab:')} ${w.labs.length ? esc(w.labs.join(' and ')) : LL.t('<span class="muted">no Lab program</span>')}</li>`,
+        `<li>${LL.tf('<b>{0}</b> program{1} in My programs', w.saved, w.saved === 1 ? '' : 's')}</li>`,
+        `<li>${LL.t('Quiz:')} ${w.quiz ? `${LL.tf('<b>{0}</b> best score', w.quiz)}${w.quiz === 1 ? '' : 's'}` : LL.t('no scores yet')}${w.miss ? ` ${LL.tf('· <b>{0}</b> questions to repeat', w.miss)}` : ''}</li>`,
+        nStore ? `<li>${LL.tf('Settings of <b>{0}</b> simulator{1} (rack, network…)', nStore, nStore === 1 ? '' : 's')}</li>` : '',
       ].join('');
       const when = b.exported ? fmtDate(Date.parse(b.exported)) : '';
-      modal('Import this backup?', `<p style="margin-top:0">File <b>${esc(f.name)}</b>${when ? ', saved ' + esc(when) : ''}. It has:</p><ul class="bk-sum">${li}</ul>
-        <div class="bk-how"><p><b>Merge</b>: keep your work here and add what is new in the file. Nothing is deleted.</p><p><b>Replace</b>: delete your work here and use only the file.</p></div>
-        <p class="muted" style="margin-bottom:0">Here now: ${here.lessons} lessons, ${here.tasks} tasks, ${here.saved} saved programs.</p>`, [
-        { label: 'Merge with my work', cls: 'primary', run: () => applyImport(b, 'merge') },
-        { label: 'Replace my work', run: () => { setTimeout(() => modal('Replace all your work?', '<p>Your progress and programs in this browser are deleted. Only the file stays. Merge is the safe choice.</p>', [{ label: 'Replace everything', cls: 'primary', run: () => applyImport(b, 'replace') }, { label: 'Cancel' }])); } },
-        { label: 'Cancel' },
+      modal(LL.t('Import this backup?'), `<p style="margin-top:0">${LL.tf('File <b>{0}</b>{1}. It has:', esc(f.name), when ? `${LL.t(', saved')} ${esc(when)}` : '')}</p><ul class="bk-sum">${li}</ul>
+        <div class="bk-how"><p>${LL.t('<b>Merge</b>: keep your work here and add what is new in the file. Nothing is deleted.')}</p><p>${LL.t('<b>Replace</b>: delete your work here and use only the file.')}</p></div>
+        <p class="muted" style="margin-bottom:0">${LL.tf('Here now: {0} lessons, {1} tasks, {2} saved programs.', here.lessons, here.tasks, here.saved)}</p>`, [
+        { label: LL.t('Merge with my work'), cls: 'primary', run: () => applyImport(b, 'merge') },
+        { label: LL.t('Replace my work'), run: () => { setTimeout(() => modal(LL.t('Replace all your work?'), `<p>${LL.t('Your progress and programs in this browser are deleted. Only the file stays. Merge is the safe choice.')}</p>`, [{ label: LL.t('Replace everything'), cls: 'primary', run: () => applyImport(b, 'replace') }, { label: LL.t('Cancel') }])); } },
+        { label: LL.t('Cancel') },
       ]);
     });
   }
@@ -550,7 +550,7 @@
             const mine = next[k][p], theirs = b.app[k][p];
             if (mine == null || progEmpty(lang, mine)) next[k][p] = theirs;
             // two different Lab programs: yours stays in the Lab, the file's goes to My programs
-            else if (p === 'lab' && !progEmpty(lang, theirs) && normProg(lang, mine) !== normProg(lang, theirs)) extra.push({ id: newId(), name: progName(lang, theirs) + ' (from backup)', lang, text: theirs, plant: (isObj(b.app.plant) && own(LL.Plants, b.app.plant.lab) && b.app.plant.lab) || 'panel', at: Date.now() });
+            else if (p === 'lab' && !progEmpty(lang, theirs) && normProg(lang, mine) !== normProg(lang, theirs)) extra.push({ id: newId(), name: `${(progName(lang, theirs))} ${LL.t('(from backup)')}`, lang, text: theirs, plant: (isObj(b.app.plant) && own(LL.Plants, b.app.plant.lab) && b.app.plant.lab) || 'panel', at: Date.now() });
           });
           return;
         }
@@ -571,33 +571,31 @@
       Object.keys(b.store).forEach((k) => { if (mode === 'replace' || localStorage.getItem(k) == null) localStorage.setItem(k, b.store[k]); });
     } catch (e) { /* storage unavailable */ }
     saveNow();
-    try { sessionStorage.setItem('ladderlab.toast', (mode === 'replace' ? 'Backup imported. Your work now comes from the file.' : 'Backup imported and merged with your work.') + (lost ? ' ' + lost + ' saved programs did not fit (max ' + SAVED_MAX + ').' : '')); } catch (e) { /* storage unavailable */ }
+    try { sessionStorage.setItem('ladderlab.toast', (mode === 'replace' ? LL.t('Backup imported. Your work now comes from the file.') : LL.t('Backup imported and merged with your work.')) + (lost ? ` ${lost} ${LL.tf('saved programs did not fit (max {0}).', SAVED_MAX)}` : '')); } catch (e) { /* storage unavailable */ }
     location.reload();
   }
 
   // ── the My programs window ──
   function myPrograms() {
-    const m = modal('My programs', '<div class="mp"><div class="mp-now"></div><div class="mp-head"><h3>Saved programs</h3><span class="mp-count"></span></div><ul class="mp-list"></ul>' +
-      `<div class="mp-files"><h3>Program file</h3><p class="muted">A plain text file. Open it in the Lab on another computer, or send it to your teacher.</p><div class="row"><button class="btn small" data-mf="down">${I.download} Download this program (.txt)</button><button class="btn small" data-mf="open">${I.upload} Open a .txt program</button></div>` +
-      `<h3>Backup of all your work</h3><p class="muted">One file with your progress, Lab programs, My programs and quiz scores. Your work lives only in this browser: make a backup now and then.</p><div class="row"><button class="btn small" data-mf="export">${I.download} Export my work</button><button class="btn small" data-mf="import">${I.upload} Import</button></div></div></div>`, [{ label: 'Close' }]);
+    const m = modal(LL.t('My programs'), `<div class="mp"><div class="mp-now"></div><div class="mp-head"><h3>${LL.t('Saved programs')}</h3><span class="mp-count"></span></div><ul class="mp-list"></ul><div class="mp-files"><h3>${LL.t('Program file')}</h3><p class="muted">${LL.t('A plain text file. Open it in the Lab on another computer, or send it to your teacher.')}</p><div class="row"><button class="btn small" data-mf="down">${I.download} ${LL.t('Download this program (.txt)')}</button><button class="btn small" data-mf="open">${I.upload} ${LL.t('Open a .txt program')}</button></div><h3>${LL.t('Backup of all your work')}</h3><p class="muted">${LL.t('One file with your progress, Lab programs, My programs and quiz scores. Your work lives only in this browser: make a backup now and then.')}</p><div class="row"><button class="btn small" data-mf="export">${I.download} ${LL.t('Export my work')}</button><button class="btn small" data-mf="import">${I.upload} ${LL.t('Import')}</button></div></div></div>`, [{ label: LL.t('Close') }]);
     m.classList.add('mp-modal');
     const closeAll = () => { const x = $('[data-x]', m); if (x) x.click(); else m.remove(); };
     const draw = () => {
       const c = labCurrent();
-      $('.mp-now', m).innerHTML = `<div class="mp-cur"><span class="eyebrow">In the Lab now</span><b>${esc(c.name)}</b><span class="mp-meta"><span class="chip mp-lang">${c.lang === 'st' ? 'ST' : 'LD'}</span>${esc(plantName(c.plant))}${c.empty ? ' · <span class="muted">start program</span>' : ''}</span></div>
-        <div class="mp-saveas"><button class="btn small primary" data-mp="saveas"${c.empty ? ' disabled' : ''}>${I.folder} Save current as…</button></div>
-        <form class="mp-form" hidden><label class="mp-lbl" for="mp-name">Name</label><input id="mp-name" maxlength="80" autocomplete="off"><button class="btn small primary" type="submit">Save</button><button class="btn small" type="button" data-mp="nosave">Cancel</button></form>`;
+      $('.mp-now', m).innerHTML = `<div class="mp-cur">${LL.tf('<span class="eyebrow">In the Lab now</span><b>{0}</b><span class="mp-meta"><span class="chip mp-lang">{1}</span>{2}{3}</span>', esc(c.name), c.lang === 'st' ? 'ST' : 'LD', esc(plantName(c.plant)), c.empty ? ' ' + LL.t('· <span class="muted">start program</span>') + '' : '')}</div>
+        <div class="mp-saveas"><button class="btn small primary" data-mp="saveas"${c.empty ? ' disabled' : ''}>${I.folder} ${LL.t('Save current as…')}</button></div>
+        <form class="mp-form" hidden><label class="mp-lbl" for="mp-name">${LL.t('Name')}</label><input id="mp-name" maxlength="80" autocomplete="off"><button class="btn small primary" type="submit">${LL.t('Save')}</button><button class="btn small" type="button" data-mp="nosave">${LL.t('Cancel')}</button></form>`;
       $('.mp-count', m).textContent = S.saved.length + ' / ' + SAVED_MAX;
       $('.mp-list', m).innerHTML = S.saved.length ? S.saved.map((e) => `<li class="mp-item" data-id="${esc(e.id)}">
           <div class="mp-info"><b class="mp-name">${esc(e.name)}</b><span class="mp-meta"><span class="chip mp-lang">${e.lang === 'st' ? 'ST' : 'LD'}</span>${esc(plantName(e.plant))} · ${esc(fmtDate(e.at))}</span></div>
-          <div class="mp-act"><button class="btn small primary" data-mp="load">Load</button><button class="btn small" data-mp="ren">Rename</button><button class="btn small" data-mp="dup">Duplicate</button><button class="btn small mp-del" data-mp="del" aria-label="Delete ${esc(e.name)}" title="Delete">${I.trash}</button></div>
-        </li>`).join('') : '<li class="mp-empty">No saved programs yet. Press <b>Save current as…</b> to keep a copy of your Lab program. Then you can try something new and load your copy again later.</li>';
+          <div class="mp-act"><button class="btn small primary" data-mp="load">${LL.t('Load')}</button><button class="btn small" data-mp="ren">${LL.t('Rename')}</button><button class="btn small" data-mp="dup">${LL.t('Duplicate')}</button><button class="btn small mp-del" data-mp="del" aria-label="${LL.t('Delete')} ${esc(e.name)}" title="${LL.t('Delete')}">${I.trash}</button></div>
+        </li>`).join('') : `<li class="mp-empty">${LL.t('No saved programs yet. Press <b>Save current as…</b> to keep a copy of your Lab program. Then you can try something new and load your copy again later.')}</li>`;
       const form = $('.mp-form', m);
       form.onsubmit = (ev) => {
         ev.preventDefault();
         const cur = labCurrent(), nm = $('#mp-name', m).value.trim() || cur.name;
         const e = keepProgram({ lang: cur.lang, text: cur.text, plant: cur.plant, name: nm });
-        if (e) { toast('Saved in My programs: "' + e.name + '"'); draw(); }
+        if (e) { toast(`${LL.tf('Saved in My programs: "{0}"', e.name)}`); draw(); }
       };
     };
     m.addEventListener('click', (ev) => {
@@ -606,20 +604,20 @@
       const k = b.dataset.mp || b.dataset.mf;
       if (k === 'saveas') { const f = $('.mp-form', m); f.hidden = false; $('.mp-saveas', m).hidden = true; const i = $('#mp-name', m); i.value = labCurrent().name; i.focus(); i.select(); }
       else if (k === 'nosave') draw();
-      else if (k === 'load' && e) { closeAll(); labReplace({ lang: e.lang, text: e.text, plant: e.plant, name: e.name, msg: 'Loaded "' + e.name + '" from My programs.' }); }
+      else if (k === 'load' && e) { closeAll(); labReplace({ lang: e.lang, text: e.text, plant: e.plant, name: e.name, msg: `${LL.tf('Loaded "{0}" from My programs.', e.name)}` }); }
       else if (k === 'ren' && e) {
-        const r = modal('Rename program', `<div class="field"><label for="mp-rn">New name</label><input id="mp-rn" maxlength="80" value="${esc(e.name)}" autocomplete="off"></div>`, [
-          { label: 'Cancel' },
-          { label: 'Rename', cls: 'primary', run: () => { const v = $('#mp-rn', r).value.trim(); if (!v) return false; e.name = v.slice(0, 80); saveNow(); draw(); toast('Renamed'); } },
+        const r = modal(LL.t('Rename program'), `<div class="field"><label for="mp-rn">${LL.t('New name')}</label><input id="mp-rn" maxlength="80" value="${esc(e.name)}" autocomplete="off"></div>`, [
+          { label: LL.t('Cancel') },
+          { label: LL.t('Rename'), cls: 'primary', run: () => { const v = $('#mp-rn', r).value.trim(); if (!v) return false; e.name = v.slice(0, 80); saveNow(); draw(); toast(LL.t('Renamed')); } },
         ]);
         const i = $('#mp-rn', r); i.focus(); i.select();
         i.addEventListener('keydown', (kv) => { if (kv.key === 'Enter') { kv.preventDefault(); $('.ma .primary', r).click(); } });
       }
-      else if (k === 'dup' && e) { const c = keepProgram({ lang: e.lang, text: e.text, plant: e.plant, name: e.name + ' (copy)' }, S.saved.indexOf(e) + 1); if (c) { draw(); toast('Copy made: "' + c.name + '"'); } }
+      else if (k === 'dup' && e) { const c = keepProgram({ lang: e.lang, text: e.text, plant: e.plant, name: e.name + ' (copy)' }, S.saved.indexOf(e) + 1); if (c) { draw(); toast(`${LL.tf('Copy made: "{0}"', c.name)}`); } }
       else if (k === 'del' && e) {
-        modal('Delete "' + e.name + '"?', '<p>The program is removed from My programs. This cannot be undone.</p><p class="muted">Not sure? Load it and press <b>Download this program (.txt)</b> first.</p>', [
-          { label: 'Cancel' },
-          { label: 'Delete', cls: 'mp-danger', run: () => { const i = S.saved.indexOf(e); if (i >= 0) S.saved.splice(i, 1); saveNow(); draw(); toast('Deleted "' + e.name + '"'); } },
+        modal(`${LL.tf('Delete "{0}"?', e.name)}`, `<p>${LL.t('The program is removed from My programs. This cannot be undone.')}</p><p class="muted">${LL.t('Not sure? Load it and press <b>Download this program (.txt)</b> first.')}</p>`, [
+          { label: LL.t('Cancel') },
+          { label: LL.t('Delete'), cls: 'mp-danger', run: () => { const i = S.saved.indexOf(e); if (i >= 0) S.saved.splice(i, 1); saveNow(); draw(); toast(`${LL.tf('Deleted "{0}"', e.name)}`); } },
         ]);
       }
       else if (k === 'down') downloadProgram();
@@ -652,13 +650,13 @@
     const out = [];
     const add = (o) => { o.n = out.length; o.lt = o.title.toLowerCase(); o.ls = (o.sub || '').toLowerCase(); o.lb = (o.body || '').toLowerCase(); out.push(o); };
     TOPICS.forEach((T) => add({ type: 'topic', href: '#topic-' + T.id, title: T.title, sub: plainText(T.blurb), body: plainText(T.intro), T, meta: topicCounts(T).replace(/<[^>]+>/g, '') }));
-    LL.LESSONS.forEach((l) => add({ type: 'lesson', href: '#lesson-' + l.id, title: l.title, sub: plainText(l.summary), body: plainText(l.body) + ' ' + (l.takeaways || []).join(' '), meta: 'Lesson ' + lessonNo(l) + ' · ' + l.min + ' min', done: !!S.lessons[l.id] }));
-    ((LL.EC && LL.EC.TASKS) || []).forEach((c) => add({ type: 'task', href: '#circuit-' + c.id, title: c.title, sub: plainText(c.brief), meta: 'Circuits · Level ' + c.level, id: c.id }));
-    LL.CHALLENGES.forEach((c) => add({ type: 'task', href: '#ch-' + c.id, title: c.title, sub: plainText(c.brief), meta: 'Level ' + c.level + (c.lang === 'st' ? ' · ST' : '') + ' · ' + plantName(c.plant), id: c.id }));
-    LL.PLANT_ORDER.forEach((p) => { const M = LL.Plants[p]; if (M) add({ type: 'machine', href: '#lab', title: M.name, sub: plainText(M.blurb), plant: p, meta: 'Machine in the Lab' }); });
-    ((LL.Calc && LL.Calc.LIST) || []).forEach((c) => add({ type: 'calc', href: '#calc-' + c.id, title: c.t, sub: c.d, body: c.key || '', meta: 'Calculator · ' + LL.Calc.LEVELS[c.lv] }));
-    if (LL.MemPage) [['#memory', 'Memory wall: where every address lives', 'Put addresses on a wall of lamps: Siemens, CODESYS, Schneider, Omron, Rockwell. See what overlaps.', 'memory address M MB MW MD %MW %MD W D byte word double word overlap bit'], ['#memory-declare', 'Declare variables, do not address', 'Names and types in, places out: offsets in a data block, tags, variables.', 'data block DB DBX DBW DBD offset tag variable optimized'], ['#memory-io', 'I/O card: from the terminal to the bit', 'A wire on a terminal is a bit in memory: the address in every brand.', 'input output terminal I0.3 %IX %I0.3 CIO Local:1:I.Data'], ['#memory-tables', 'Tag tables: an address for every signal', 'Give each signal an address with no overlap.', 'tag table assignment list symbol table'], ['#quiz-addr', 'Address drill', 'Endless questions: which bytes, next free word, overlap or not.', 'memory address quiz drill']].forEach(([href, title, sub, body]) => add({ type: 'calc', href, title, sub, body, meta: 'Tool' }));
-    (LL.GLOSSARY || []).forEach(([t, d]) => add({ type: 'term', href: '#glossary', title: t, sub: d, term: t, meta: 'Glossary' }));
+    LL.LESSONS.forEach((l) => add({ type: 'lesson', href: '#lesson-' + l.id, title: l.title, sub: plainText(l.summary), body: plainText(l.body) + ' ' + (l.takeaways || []).join(' '), meta: `${LL.tf('Lesson {0} · {1} min', lessonNo(l), l.min)}`, done: !!S.lessons[l.id] }));
+    ((LL.EC && LL.EC.TASKS) || []).forEach((c) => add({ type: 'task', href: '#circuit-' + c.id, title: c.title, sub: plainText(c.brief), meta: `${LL.t('Circuits · Level')} ${c.level}`, id: c.id }));
+    LL.CHALLENGES.forEach((c) => add({ type: 'task', href: '#ch-' + c.id, title: c.title, sub: plainText(c.brief), meta: `${LL.tf('Level {0}{1} ·', c.level, c.lang === 'st' ? ' · ST' : '')} ${plantName(c.plant)}`, id: c.id }));
+    LL.PLANT_ORDER.forEach((p) => { const M = LL.Plants[p]; if (M) add({ type: 'machine', href: '#lab', title: M.name, sub: plainText(M.blurb), plant: p, meta: LL.t('Machine in the Lab') }); });
+    ((LL.Calc && LL.Calc.LIST) || []).forEach((c) => add({ type: 'calc', href: '#calc-' + c.id, title: c.t, sub: c.d, body: c.key || '', meta: `${LL.t('Calculator ·')} ${LL.Calc.LEVELS[c.lv]}` }));
+    if (LL.MemPage) [['#memory', LL.t('Memory wall: where every address lives'), LL.t('Put addresses on a wall of lamps: Siemens, CODESYS, Schneider, Omron, Rockwell. See what overlaps.'), LL.t('memory address M MB MW MD %MW %MD W D byte word double word overlap bit')], ['#memory-declare', LL.t('Declare variables, do not address'), LL.t('Names and types in, places out: offsets in a data block, tags, variables.'), LL.t('data block DB DBX DBW DBD offset tag variable optimized')], ['#memory-io', LL.t('I/O card: from the terminal to the bit'), LL.t('A wire on a terminal is a bit in memory: the address in every brand.'), LL.t('input output terminal I0.3 %IX %I0.3 CIO Local:1:I.Data')], ['#memory-tables', LL.t('Tag tables: an address for every signal'), LL.t('Give each signal an address with no overlap.'), LL.t('tag table assignment list symbol table')], ['#quiz-addr', LL.t('Address drill'), LL.t('Endless questions: which bytes, next free word, overlap or not.'), LL.t('memory address quiz drill')]].forEach(([href, title, sub, body]) => add({ type: 'calc', href, title, sub, body, meta: LL.t('Tool') }));
+    (LL.GLOSSARY || []).forEach(([t, d]) => add({ type: 'term', href: '#glossary', title: t, sub: d, term: t, meta: LL.t('Glossary') }));
     SIDX = out;
     return out;
   }
@@ -700,13 +698,13 @@
     hits.sort((a, b) => b.sc - a.sc || a.it.n - b.it.n);
     return { words, hits };
   }
-  const SEARCH_GROUPS = [['topic', 'Topics'], ['lesson', 'Lessons'], ['task', 'Tasks'], ['machine', 'Machines'], ['calc', 'Calculators'], ['term', 'Glossary']];
+  const SEARCH_GROUPS = [['topic', LL.t('Topics')], ['lesson', LL.t('Lessons')], ['task', LL.t('Tasks')], ['machine', 'Machines'], ['calc', LL.t('Calculators')], ['term', LL.t('Glossary')]];
   const SEARCH_TRY = ['seal-in', 'TON', 'PNP', 'counter', 'Modbus', 'PID', 'star-delta', 'safety', 'interview', 'CASE'];
   function pageSearch(q0) {
-    const el = h(`<div class="wrap srch"><span class="plate">Search</span><h1>Search</h1>
-      <div class="srch-box">${I.search}<input type="search" id="srch-q" placeholder="Lessons, tasks, machines, terms…" aria-label="Search lessons, tasks, machines, glossary and topics" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+    const el = h(`<div class="wrap srch">${LL.t('<span class="plate">Search</span>')}<h1>${LL.t('Search')}</h1>
+      <div class="srch-box">${I.search}<input type="search" id="srch-q" placeholder="${LL.t('Lessons, tasks, machines, terms…')}" aria-label="${LL.t('Search lessons, tasks, machines, glossary and topics')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
       <p class="srch-count" aria-live="polite"></p><div class="srch-res"></div>
-      <p class="srch-foot muted">The best way to explore is still <a href="#topics">by topic</a>: every lesson, task and machine of one subject in one place.</p></div>`);
+      <p class="srch-foot muted">${LL.t('The best way to explore is still <a href="#topics">by topic</a>: every lesson, task and machine of one subject in one place.')}</p></div>`);
     const inp = $('#srch-q', el), res = $('.srch-res', el), cnt = $('.srch-count', el);
     const open = {}; // groups opened with "Show all"
     const hitHtml = (it, words) => {
@@ -720,16 +718,16 @@
       const q = inp.value;
       const r = runSearch(q);
       if (q.trim().length < 2) {
-        cnt.textContent = q.trim() ? 'Type one more letter.' : '';
-        res.innerHTML = `<div class="srch-try"><span class="muted">Try:</span>${SEARCH_TRY.map((w) => `<button type="button" class="srch-chip" data-try="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+        cnt.textContent = q.trim() ? LL.t('Type one more letter.') : '';
+        res.innerHTML = `<div class="srch-try">${LL.t('<span class="muted">Try:</span>')}${SEARCH_TRY.map((w) => `<button type="button" class="srch-chip" data-try="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
         return;
       }
-      cnt.innerHTML = r.hits.length ? `<b>${r.hits.length}</b> result${r.hits.length === 1 ? '' : 's'} for “${esc(q.trim())}”` : `No result for “${esc(q.trim())}”. Try a shorter word or another spelling (for example <i>timer</i> instead of <i>timers</i>).`;
+      cnt.innerHTML = r.hits.length ? `${LL.tf('<b>{0}</b> result{1} for “{2}”', r.hits.length, r.hits.length === 1 ? '' : 's', esc(q.trim()))}` : `${LL.tf('No result for “{0}”. Try a shorter word or another spelling (for example <i>timer</i> instead of <i>timers</i>).', esc(q.trim()))}`;
       res.innerHTML = SEARCH_GROUPS.map(([type, name]) => {
         const g = r.hits.filter((x) => x.it.type === type);
         if (!g.length) return '';
         const lim = open[type] ? g.length : type === 'term' ? 4 : 5;
-        return `<section class="srch-grp"><h2>${esc(name)} <span class="muted">${g.length}</span></h2><div class="srch-list">${g.slice(0, lim).map((x) => hitHtml(x.it, r.words)).join('')}</div>${g.length > lim ? `<button type="button" class="btn small srch-more" data-more="${type}">Show all ${g.length} ${esc(name.toLowerCase())}</button>` : ''}</section>`;
+        return `<section class="srch-grp"><h2>${esc(name)} <span class="muted">${g.length}</span></h2><div class="srch-list">${g.slice(0, lim).map((x) => hitHtml(x.it, r.words)).join('')}</div>${g.length > lim ? `<button type="button" class="btn small srch-more" data-more="${type}">${LL.t('Show all')} ${g.length} ${esc(name.toLowerCase())}</button>` : ''}</section>`;
       }).join('');
     };
     let qt = 0;
@@ -746,7 +744,7 @@
       const t = e.target.closest('[data-try]'); if (t) { inp.value = t.dataset.try; draw(); setUrl(); inp.focus(); return; }
       const mo = e.target.closest('[data-more]'); if (mo) { open[mo.dataset.more] = 1; draw(); return; }
       const a = e.target.closest('.srch-hit'); if (!a) return;
-      if (a.dataset.plant) { S.plant.lab = a.dataset.plant; labView = 'machine'; saveNow(); toast('Machine: ' + plantName(a.dataset.plant) + '. Your program is kept: press Clear for an empty editor, or How it works for its working program.', { ms: 6500, top: true }); }
+      if (a.dataset.plant) { S.plant.lab = a.dataset.plant; labView = 'machine'; saveNow(); toast(`${LL.tf('Machine: {0}. Your program is kept: press Clear for an empty editor, or How it works for its working program.', plantName(a.dataset.plant))}`, { ms: 6500, top: true }); }
       if (a.dataset.term) glossQ = a.dataset.term;
     });
     inp.value = q0 || '';
@@ -764,22 +762,22 @@
   // ───────────────────────── topics (js/topics.js) ─────────────────────────
   // Each topic element carries its colour as --tc; css/app.css mixes the icon stroke and tint from it.
   const TOPICS = LL.TOPICS || [];
-  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const plural = (n, w) => n + ' ' + LL.t(w) + (n === 1 ? '' : 's');
   // "8 lessons · 10 tasks · 2 machines": every part stays on one line, so a narrow card wraps only between parts
   const topicCounts = (T) => [[T.lessons.length, 'lesson'], [T.tasks.length, 'task'], [T.machines.length, 'machine']].filter(([n]) => n).map(([n, w]) => `<span class="nw">${plural(n, w)}</span>`).join(' · ');
   const topicDone = (T) => { const l = T.lessons.filter((id) => S.lessons[id]).length, c = T.tasks.filter((id) => S.ch[id]).length; return { l, c, n: l + c, of: T.lessons.length + T.tasks.length }; };
   // the topics in the order of the home index, in groups; a topic's number is its place in that order (like a sheet number)
-  const LEVEL_SHORT = { 1: 'Basics', 2: 'Memory', 3: 'Timers', 4: 'Counters', 5: 'Sequences', 6: 'Projects', 7: 'ST' };
+  const LEVEL_SHORT = { 1: LL.t('Basics'), 2: LL.t('Memory'), 3: LL.t('Timers'), 4: LL.t('Counters'), 5: LL.t('Sequences'), 6: LL.t('Projects'), 7: 'ST' };
   const TOPIC_GROUPS = [
-    ['Fundamentals', ['basics', 'electrical', 'memory', 'timers', 'counters']],
-    ['Program structure', ['blocks', 'sequences', 'data', 'st']],
-    ['Fluid power', ['pneumatics', 'hydraulics']],
-    ['Motors and motion', ['motors', 'starting', 'motion']],
-    ['Process, safety and HMI', ['analog', 'safety', 'alarms', 'production']],
-    ['Systems and site work', ['networks', 'setup', 'commissioning', 'brands']],
-    ['Projects and career', ['machines', 'interview']],
+    [LL.t('Fundamentals'), ['basics', 'electrical', 'memory', 'timers', 'counters']],
+    [LL.t('Program structure'), ['blocks', 'sequences', 'data', 'st']],
+    [LL.t('Fluid power'), ['pneumatics', 'hydraulics']],
+    [LL.t('Motors and motion'), ['motors', 'starting', 'motion']],
+    [LL.t('Process, safety and HMI'), ['analog', 'safety', 'alarms', 'production']],
+    [LL.t('Systems and site work'), ['networks', 'setup', 'commissioning', 'brands']],
+    [LL.t('Projects and career'), ['machines', 'interview']],
   ];
-  { const seen = TOPIC_GROUPS.reduce((a, g) => a.concat(g[1]), []); const rest = TOPICS.filter((T) => seen.indexOf(T.id) < 0).map((T) => T.id); if (rest.length) TOPIC_GROUPS.push(['More', rest]); }
+  { const seen = TOPIC_GROUPS.reduce((a, g) => a.concat(g[1]), []); const rest = TOPICS.filter((T) => seen.indexOf(T.id) < 0).map((T) => T.id); if (rest.length) TOPIC_GROUPS.push([LL.t('More'), rest]); }
   const TOPIC_ORDER = TOPIC_GROUPS.reduce((a, g) => a.concat(g[1]), []).filter((id) => LL.TOPIC_BY_ID && own(LL.TOPIC_BY_ID, id));
   const topicNo = (T) => String(TOPIC_ORDER.indexOf(T.id) + 1).padStart(2, '0');
   const topicIc = (T, cls) => `<span class="tp-ic${cls ? ' ' + cls : ''}" aria-hidden="true">${T.icon}</span>`;
@@ -791,7 +789,7 @@
     const hw = n(/\[\[hw:\w+\]\]/g), comm = n(/\[\[comm:\w+\]\]/g), live = n(/\[\[sim:\w+\]\]/g) + n(/\[\[mem:explorer\]\]/g);
     if (hw) out.push(hw > 1 ? hw + ' simulators' : 'simulator');
     if (comm) out.push(comm > 1 ? comm + ' animations' : 'animation');
-    if (live) out.push(live > 1 ? live + ' live examples' : 'live example');
+    if (live) out.push(live > 1 ? `${(live)} ${LL.t('live examples')}` : LL.t('live example'));
     return out;
   };
   let labView = ''; // one-shot: the Lab opens on this view (phones show one pane at a time)
@@ -802,44 +800,43 @@
     const el = h(`<div class="wrap">
       <section class="hero">
         <div class="hero-t">
-          <span class="plate">PLC ladder logic trainer</span>
-          <h1>Learn ladder logic by <em>wiring it</em>, not memorising it.</h1>
-          <p class="lead">${LL.LESSONS.length} short lessons, a PLC simulator with ${LL.PLANT_ORDER.length} machines, and ${LL.CHALLENGES.length} tasks that test your program like a commissioning engineer would.</p>
+          ${LL.t('<span class="plate">PLC ladder logic trainer</span>')}
+          <h1>${LL.t('Learn ladder logic by <em>wiring it</em>, not memorising it.')}</h1>
+          <p class="lead">${LL.LESSONS.length} ${LL.tf('short lessons, a PLC simulator with {0} machines, and {1} tasks that test your program like a commissioning engineer would.', LL.PLANT_ORDER.length, LL.CHALLENGES.length)}</p>
           <div class="row">
-            <a class="btn primary" href="#lesson-${next.id}">${d.l ? 'Continue: ' + esc(next.title) : 'Start lesson 1'} ${I.arrow}</a>
-            <a class="btn" href="#lab">${I.lab} Open the Lab</a>
+            ${LL.tf('<a class="btn primary" href="#lesson-{0}">{1} {2}</a>\n            <a class="btn" href="#lab">{3} Open the Lab</a>', next.id, d.l ? `${LL.t('Continue:')} ${esc(next.title)}` : LL.t('Start lesson 1'), I.arrow, I.lab)}
           </div>
         </div>
-        <div class="card hero-demo"><div class="demo-cap"><span class="eyebrow">Try it now: tap START, then STOP</span></div><div class="demo"></div></div>
+        <div class="card hero-demo"><div class="demo-cap">${LL.t('<span class="eyebrow">Try it now: tap START, then STOP</span>')}</div><div class="demo"></div></div>
       </section>
-      ${TOPICS.length ? `<section class="tp-home" id="topics"><div class="sec-head"><div><h2>Topics</h2><p>Tap a rung to close its contact: the group opens.</p></div><span class="sec-n">${TOPICS.length}</span></div><div class="tp-index"></div></section>` : ''}
-      <div class="sec-head"><h2>Your progress</h2><span class="sec-n">${d.l}/${LL.LESSONS.length} lessons · ${d.c}/${LL.CHALLENGES.length} tasks</span></div>
+      ${TOPICS.length ? `<section class="tp-home" id="topics"><div class="sec-head"><div><h2>${LL.t('Topics')}</h2><p>${LL.t('Tap a rung to close its contact: the group opens.')}</p></div><span class="sec-n">${TOPICS.length}</span></div><div class="tp-index"></div></section>` : ''}
+      <div class="sec-head"><h2>${LL.t('Your progress')}</h2><span class="sec-n">${d.l}/${LL.LESSONS.length} lessons · ${d.c}/${LL.CHALLENGES.length} tasks</span></div>
       <div class="levels-strip"></div>
-      <div class="sec-head"><h2>Ways to practise</h2><span class="sec-n">12</span></div>
+      <div class="sec-head"><h2>${LL.t('Ways to practise')}</h2><span class="sec-n">12</span></div>
       <div class="paths">
-        <a class="path" href="#learn" style="--tc:#16a34a"><span class="ic">${I.learn}</span><h3>Lessons</h3><p>What, why and where, each with live examples you can press.</p></a>
-        <a class="path" href="#lab" style="--tc:#2563eb"><span class="ic">${I.lab}</span><h3>Lab</h3><p>Draw rungs and drive a motor, a tank, a conveyor, an elevator, a mixer, a sorter or a filling line.</p></a>
-        <a class="path" href="#circuits" style="--tc:#d97706"><span class="ic">${I.circ}</span><h3>Circuits</h3><p>Wire real motor starters with contactors, relays and push buttons, then power them on.</p></a>
-        <a class="path" href="#path" style="--tc:#0d9488"><span class="ic">${I.target}</span><h3>Guided path</h3><p>All tasks in the order to solve them, from your first contact to whole machines.</p></a>
-        <a class="path" href="#path-blocks" style="--tc:#4f46e5"><span class="ic">${I.fbd}</span><h3>FC &amp; FB workshop</h3><p>Functions and function blocks from the first block to interview level: short lessons, a block simulator, 18 tasks.</p></a>
-        <a class="path" href="#fixit" style="--tc:#db2777"><span class="ic">${LL.SYM.wrench}</span><h3>Fix it</h3><p>Solve it if you can: ${LL.FIX_CASES.length} machines with a complaint and a program that looks right. Find the bug, win the stars.</p></a>
-        <a class="path" href="#day" style="--tc:#b45309"><span class="ic">${I.clock}</span><h3>Commissioning day</h3><p>One machine, one day, eight jobs: the I/O check, the bugs of the first START, a customer wish, the power-cut test. Get the signature.</p></a>
-        <a class="path" href="#timing" style="--tc:#0e7490"><span class="ic">${I.chart}</span><h3>Chart it</h3><p>Timing charts: read a program and draw its output, or read a chart and write the program. ${LL.Timing.PUZZLES.length} charts, ${LL.CHALLENGES.filter((c) => c.charts).length} tasks.</p></a>
-        <a class="path" href="#memory" style="--tc:#0d9488"><span class="ic">${I.mem}</span><h3>Memory &amp; addresses</h3><p>The memory wall: where every bit lives in Siemens, CODESYS, Schneider, Omron and Rockwell. See what overlaps, declare variables, build a tag table.</p></a>
-        <a class="path" href="#path-interview" style="--tc:#be123c"><span class="ic">${I.book}</span><h3>Interview path</h3><p>The classic PLC interview tasks, in the order to prepare them.</p></a>
-        <a class="path" href="#quiz" style="--tc:#9333ea"><span class="ic">${I.quiz}</span><h3>Quiz</h3><p>Concept questions and endless drills: predict the output, read a program.</p></a>
-        <a class="path" href="#calc" style="--tc:#ea580c"><span class="ic">${I.calc}</span><h3>Calculators</h3><p>The numbers for a project: fill a tank, pump, pipe, cable, 24 V supply, analog scaling and more.</p></a>
+        <a class="path" href="#learn" style="--tc:#16a34a"><span class="ic">${I.learn}</span><h3>${LL.t('Lessons')}</h3><p>${LL.t('What, why and where, each with live examples you can press.')}</p></a>
+        <a class="path" href="#lab" style="--tc:#2563eb"><span class="ic">${I.lab}</span><h3>${LL.t('Lab')}</h3><p>${LL.t('Draw rungs and drive a motor, a tank, a conveyor, an elevator, a mixer, a sorter or a filling line.')}</p></a>
+        <a class="path" href="#circuits" style="--tc:#d97706"><span class="ic">${I.circ}</span><h3>Circuits</h3><p>${LL.t('Wire real motor starters with contactors, relays and push buttons, then power them on.')}</p></a>
+        <a class="path" href="#path" style="--tc:#0d9488"><span class="ic">${I.target}</span><h3>${LL.t('Guided path')}</h3><p>${LL.t('All tasks in the order to solve them, from your first contact to whole machines.')}</p></a>
+        <a class="path" href="#path-blocks" style="--tc:#4f46e5"><span class="ic">${I.fbd}</span><h3>${LL.t('FC &amp; FB workshop')}</h3><p>${LL.t('Functions and function blocks from the first block to interview level: short lessons, a block simulator, 18 tasks.')}</p></a>
+        <a class="path" href="#fixit" style="--tc:#db2777"><span class="ic">${LL.SYM.wrench}</span><h3>${LL.t('Fix it')}</h3><p>${LL.tf('Solve it if you can: {0} machines with a complaint and a program that looks right. Find the bug, win the stars.', LL.FIX_CASES.length)}</p></a>
+        <a class="path" href="#day" style="--tc:#b45309"><span class="ic">${I.clock}</span><h3>${LL.t('Commissioning day')}</h3><p>${LL.t('One machine, one day, eight jobs: the I/O check, the bugs of the first START, a customer wish, the power-cut test. Get the signature.')}</p></a>
+        <a class="path" href="#timing" style="--tc:#0e7490"><span class="ic">${I.chart}</span><h3>${LL.t('Chart it')}</h3><p>${LL.tf('Timing charts: read a program and draw its output, or read a chart and write the program. {0} charts, {1} tasks.', LL.Timing.PUZZLES.length, LL.CHALLENGES.filter((c) => c.charts).length)}</p></a>
+        <a class="path" href="#memory" style="--tc:#0d9488"><span class="ic">${I.mem}</span><h3>${LL.t('Memory &amp; addresses')}</h3><p>${LL.t('The memory wall: where every bit lives in Siemens, CODESYS, Schneider, Omron and Rockwell. See what overlaps, declare variables, build a tag table.')}</p></a>
+        <a class="path" href="#path-interview" style="--tc:#be123c"><span class="ic">${I.book}</span><h3>${LL.t('Interview path')}</h3><p>${LL.t('The classic PLC interview tasks, in the order to prepare them.')}</p></a>
+        <a class="path" href="#quiz" style="--tc:#9333ea"><span class="ic">${I.quiz}</span><h3>Quiz</h3><p>${LL.t('Concept questions and endless drills: predict the output, read a program.')}</p></a>
+        <a class="path" href="#calc" style="--tc:#ea580c"><span class="ic">${I.calc}</span><h3>${LL.t('Calculators')}</h3><p>${LL.t('The numbers for a project: fill a tank, pump, pipe, cable, 24 V supply, analog scaling and more.')}</p></a>
       </div>
       <section class="card mp-home" aria-labelledby="mp-home-h">
         <span class="mp-home-ic" aria-hidden="true">${I.folder}</span>
-        <div class="mp-home-t"><h2 id="mp-home-h">Keep your work safe</h2><p>Your progress and programs are saved only in this browser. If you clear the browser data, they are gone. Export a backup file now and then. Import it on another computer to continue there.</p></div>
-        <div class="row mp-home-b"><button class="btn primary" data-bk="export">${I.download} Export my work</button><button class="btn" data-bk="import">${I.upload} Import</button><button class="btn" data-bk="my">${I.folder} My programs${S.saved.length ? ' (' + S.saved.length + ')' : ''}</button></div>
+        <div class="mp-home-t"><h2 id="mp-home-h">${LL.t('Keep your work safe')}</h2><p>${LL.t('Your progress and programs are saved only in this browser. If you clear the browser data, they are gone. Export a backup file now and then. Import it on another computer to continue there.')}</p></div>
+        <div class="row mp-home-b"><button class="btn primary" data-bk="export">${I.download} ${LL.t('Export my work')}</button><button class="btn" data-bk="import">${I.upload} ${LL.t('Import')}</button><button class="btn" data-bk="my">${I.folder} ${LL.t('My programs')}${S.saved.length ? ' (' + S.saved.length + ')' : ''}</button></div>
       </section>
-      <p class="app-foot"><a href="#about">About, privacy and licences</a><span>${esc(LL.APP.name)} ${esc(LL.APP.version)}</span></p>
+      <p class="app-foot">${LL.tf('<a href="#about">About, privacy and licences</a><span>{0} {1}</span>', esc(LL.APP.name), esc(LL.APP.version))}</p>
     </div>`);
     main().appendChild(el);
     workBox(el);
-    new MiniSim($('.demo', el), { program: 'RUNG Start/stop with seal-in\nNO(I0.3) | NO(I0.0) | COIL(Q0.0)\n. NO(Q0.0)', inputs: { 'I0.0': { name: 'START', kind: 'pb' }, 'I0.3': { name: 'STOP', kind: 'pbnc' } }, outputs: { 'Q0.0': 'Motor' } }, { label: 'Live rung', noOpen: true });
+    new MiniSim($('.demo', el), { program: 'RUNG Start/stop with seal-in\nNO(I0.3) | NO(I0.0) | COIL(Q0.0)\n. NO(Q0.0)', inputs: { 'I0.0': { name: 'START', kind: 'pb' }, 'I0.3': { name: 'STOP', kind: 'pbnc' } }, outputs: { 'Q0.0': LL.t('Motor') } }, { label: LL.t('Live rung'), noOpen: true });
     const ti = $('.tp-index', el);
     if (ti) {
       const groups = TOPIC_GROUPS.map(([name, ids], gi) => {
@@ -849,7 +846,7 @@
         return { id: name, name, color: Ts[0].color, tag: 'R' + String(gi + 1).padStart(2, '0'),
           meta: (Ts.length > 1 ? topicNo(Ts[0]) + '–' + topicNo(Ts[Ts.length - 1]) : topicNo(Ts[0])) + ' · ' + plural(Ts.length, 'topic'),
           done: dd.reduce((a, d) => a + d.n, 0), of: dd.reduce((a, d) => a + d.of, 0), started: dd.some((d) => d.n && d.n < d.of),
-          body: () => h(`<div class="rg-rows">${Ts.map((T, k) => { const d = dd[k]; return `<a class="tp-row${d.n ? ' started' : ''}" href="#topic-${T.id}" style="--tc:${T.color}"><span class="tp-no">${topicNo(T)}</span>${topicIc(T)}<span class="tp-t"><b>${esc(T.title)}</b><span class="tp-b">${esc(T.blurb)}</span></span><span class="tp-pg" title="${d.n} of ${d.of} lessons and tasks done">${d.n}/${d.of}</span></a>`; }).join('')}</div>`) };
+          body: () => h(`<div class="rg-rows">${Ts.map((T, k) => { const d = dd[k]; return `<a class="tp-row${d.n ? ' started' : ''}" href="#topic-${T.id}" style="--tc:${T.color}"><span class="tp-no">${topicNo(T)}</span>${topicIc(T)}<span class="tp-t"><b>${esc(T.title)}</b><span class="tp-b">${esc(T.blurb)}</span></span><span class="tp-pg" title="${LL.tf('{0} of {1} lessons and tasks done', d.n, d.of)}">${d.n}/${d.of}</span></a>`; }).join('')}</div>`) };
       }).filter(Boolean);
       const open = Array.isArray(S.ui.rungs) ? S.ui.rungs : [(groups.find((g) => g.started) || groups[0]).id];
       LL.Panels.rungs(ti, groups, { open, onChange: (v) => { S.ui.rungs = v; save(); } });
@@ -863,7 +860,7 @@
   }
 
   function pageLearn() {
-    const el = h(`<div class="wrap"><span class="plate">Course</span><h1 style="margin:10px 0 6px">Lessons</h1><p class="muted" style="margin:0 0 26px;max-width:62ch">Work through the levels in order. Every lesson explains <b>what</b> an instruction is, <b>why</b> it exists and <b>where</b> it is used, with live examples. Then practise in the linked challenges.</p><a class="srch-learn" href="#search">${I.search}<span>Search lessons, tasks, machines and terms</span></a>${TOPICS.length ?`<div class="tp-pick"><div class="tp-pick-h"><h2>Or pick a topic</h2><a class="tp-all" href="#topics">All ${TOPICS.length} topics ${I.arrow}</a></div><div class="tp-strip tp-swipe">${TOPICS.map((T) => topicChip(T)).join('')}</div><p class="tp-swipe-hint" aria-hidden="true">Swipe for more topics →</p></div>` : ''}<div class="pk-head"><h2>Levels</h2><p>Switch on a level to see its lessons, or the main switch for all.</p></div><div class="lv-pick"></div><div class="levels"></div><div class="sec-head"><div><h2>Reference</h2><p>Terms you'll hear on site, in plain words.</p></div><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#glossary">${I.book} Open glossary</a><a class="btn" href="#memory">${I.mem} Memory &amp; addresses</a><a class="btn" href="#calc">Calculators</a></span></div></div>`);
+    const el = h(`<div class="wrap">${LL.t('<span class="plate">Course</span>')}<h1 style="margin:10px 0 6px">${LL.t('Lessons')}</h1><p class="muted" style="margin:0 0 26px;max-width:62ch">${LL.t('Work through the levels in order. Every lesson explains <b>what</b> an instruction is, <b>why</b> it exists and <b>where</b> it is used, with live examples. Then practise in the linked challenges.')}</p>${LL.tf('<a class="srch-learn" href="#search">{0}<span>Search lessons, tasks, machines and terms</span></a>', I.search)}${TOPICS.length ?`<div class="tp-pick"><div class="tp-pick-h"><h2>${LL.t('Or pick a topic')}</h2>${LL.tf('<a class="tp-all" href="#topics">All {0} topics {1}</a>', TOPICS.length, I.arrow)}</div><div class="tp-strip tp-swipe">${TOPICS.map((T) => topicChip(T)).join('')}</div><p class="tp-swipe-hint" aria-hidden="true">${LL.t('Swipe for more topics →')}</p></div>` : ''}<div class="pk-head"><h2>${LL.t('Levels')}</h2><p>${LL.t('Switch on a level to see its lessons, or the main switch for all.')}</p></div><div class="lv-pick"></div><div class="levels"></div><div class="sec-head"><div><h2>${LL.t('Reference')}</h2><p>${LL.t('Terms you\'ll hear on site, in plain words.')}</p></div>${LL.tf('<span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#glossary">{0} Open glossary</a><a class="btn" href="#memory">{1} Memory &amp; addresses</a><a class="btn" href="#calc">Calculators</a></span>', I.book, I.mem)}</div></div>`);
     const lv = $('.levels', el);
     const lvItems = LL.LEVELS.map((L) => { const ls = LL.LESSONS.filter((l) => l.level === L.n); return { v: L.n, n: L.n, name: L.name, short: LEVEL_SHORT[L.n] || L.name, color: L.color, done: ls.filter((l) => S.lessons[l.id]).length, of: ls.length }; });
     const firstOpen = (lvItems.find((it) => it.done < it.of) || lvItems[0]).v;
@@ -878,7 +875,7 @@
       });
     };
     const v0 = S.ui.learnLv === 'all' || lvItems.some((it) => it.v === S.ui.learnLv) ? S.ui.learnLv : firstOpen;
-    LL.Panels.breakers($('.lv-pick', el), lvItems, { value: v0, all: 'All levels', label: 'Lesson levels', onChange: (v) => { S.ui.learnLv = v; save(); drawLv(v); } });
+    LL.Panels.breakers($('.lv-pick', el), lvItems, { value: v0, all: LL.t('All levels'), label: LL.t('Lesson levels'), onChange: (v) => { S.ui.learnLv = v; save(); drawLv(v); } });
     drawLv(v0);
     main().appendChild(el);
     swipeStrip($('.tp-swipe', el));
@@ -903,29 +900,29 @@
     const lhref = (x) => '#lesson-' + x.id + (T ? '~' + T.id : '');
     const lvl = LL.LEVELS[l.level - 1];
     const tps = LL.topicsOfLesson ? LL.topicsOfLesson(l.id) : [];
-    const nextNote = T ? `<p class="tp-next">${next ? `Next in <b>${esc(T.title)}</b>: ${esc(next.title)}` : `Last lesson in <b>${esc(T.title)}</b>. The button takes you back to the topic and its tasks.`}</p>` : '';
+    const nextNote = T ? `<p class="tp-next">${next ? `${LL.tf('Next in <b>{0}</b>:', esc(T.title))} ${esc(next.title)}` : `${LL.tf('Last lesson in <b>{0}</b>. The button takes you back to the topic and its tasks.', esc(T.title))}`}</p>` : '';
     let body = l.body.replace(/\[\[sim:(\w+)\]\]/g, (m, k) => `<div class="sim-ph" data-sim="${k}"></div>`).replace(/\[\[mem:explorer\]\]/g, '<div class="mem-ph"></div>').replace(/\[\[brands:table\]\]/g, () => LL.brandTableHTML()).replace(/\[\[comm:(\w+)\]\]/g, (m, k) => `<div class="comm-ph" data-comm="${k}"></div>`).replace(/\[\[hw:(\w+)\]\]/g, (m, k) => `<div class="hw-ph" data-hw="${k}"></div>`);
     const tc = (T || tps[0] || {}).color || (lvl && lvl.color) || '#475569';
     const el = h(`<div class="wrap"><div class="lesson" style="--tc:${tc}">
       <article>
-        ${T ? `<a class="btn small ghost" href="#topic-${T.id}">${I.back} ${esc(T.title)}</a>` : `<a class="btn small ghost" href="#learn">${I.back} All lessons</a>`}
-        <div class="eyebrow" style="margin-top:14px">${T ? `${esc(T.title)}: step ${k + 1} of ${seq.length} · ` : ''}Lesson ${lessonNo(l)} · Level ${l.level}: ${esc(lvl.name)} · ${l.min} min</div>
+        ${T ? `<a class="btn small ghost" href="#topic-${T.id}">${I.back} ${esc(T.title)}</a>` : `${LL.tf('<a class="btn small ghost" href="#learn">{0} All lessons</a>', I.back)}`}
+        <div class="eyebrow" style="margin-top:14px">${T ? `${esc(T.title)}${LL.tf(': step {0} of {1} ·', k + 1, seq.length)} ` : ''}${LL.tf('Lesson {0} · Level {1}: {2} · {3} min', lessonNo(l), l.level, esc(lvl.name), l.min)}</div>
         <h1>${esc(l.title)}</h1>
-        ${tps.length ? `<div class="tp-chips tp-lesson"><span class="tp-lbl">Topic${tps.length > 1 ? 's' : ''}</span>${tps.map((X) => topicChip(X, T && X.id === T.id ? 'true' : false)).join('')}</div>` : ''}
+        ${tps.length ? `<div class="tp-chips tp-lesson">${LL.tf('<span class="tp-lbl">Topic{0}</span>', tps.length > 1 ? 's' : '')}${tps.map((X) => topicChip(X, T && X.id === T.id ? 'true' : false)).join('')}</div>` : ''}
         <p class="sum">${esc(l.summary)}</p>
         <div class="prose">${body}</div>
         <div class="lesson-nav">
           ${prev ? `<a class="btn" href="${lhref(prev)}">${I.back} ${esc(prev.title)}</a>` : '<span></span>'}
-          <button class="btn go" data-done>${S.lessons[l.id] ? 'Completed ✓' : 'Mark complete'}${next ? ' & continue' : T ? ' & back to the topic' : ''}</button>
+          <button class="btn go" data-done>${S.lessons[l.id] ? LL.t('Completed ✓') : LL.t('Mark complete')}${next ? ' ' + LL.t('& continue') + '' : T ? ' ' + LL.t('& back to the topic') + '' : ''}</button>
         </div>
         ${nextNote}
       </article>
       <aside><div class="ls-side">
-        <section class="ls-box ls-remember"><h4>${I.check} Remember</h4><ul>${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>
-        ${l.mistakes && l.mistakes.length ? `<section class="ls-box ls-mistakes"><h4>${I.x} Common mistakes</h4><ul>${l.mistakes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
-        <section class="ls-box ls-practise"><h4>${I.target} Practise now</h4>
-        ${l.challenges.map((c) => { const ch = LL.CH_BY_ID[c]; return `<a class="ch-link" href="#ch-${c}"><span class="ch-ic">${I.target}</span><span class="ch-t"><b>${esc(ch.title)}</b><small>Task · level ${ch.level}${S.ch[c] ? ' · passed' : ''}</small></span><span class="ch-go" aria-hidden="true">${S.ch[c] ? I.check : I.arrow}</span></a>`; }).join('')}
-        <a class="ch-link" href="#lab"><span class="ch-ic">${I.lab}</span><span class="ch-t"><b>Free play in the Lab</b><small>Any machine, your own program</small></span><span class="ch-go" aria-hidden="true">${I.arrow}</span></a></section>
+        <section class="ls-box ls-remember"><h4>${I.check} ${LL.t('Remember')}</h4><ul>${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>
+        ${l.mistakes && l.mistakes.length ? `<section class="ls-box ls-mistakes"><h4>${I.x} ${LL.t('Common mistakes')}</h4><ul>${l.mistakes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
+        <section class="ls-box ls-practise"><h4>${I.target} ${LL.t('Practise now')}</h4>
+        ${l.challenges.map((c) => { const ch = LL.CH_BY_ID[c]; return `${LL.tf('<a class="ch-link" href="#ch-{0}"><span class="ch-ic">{1}</span><span class="ch-t"><b>{2}</b><small>Task · level {3}{4}</small></span><span class="ch-go" aria-hidden="true">{5}</span></a>', c, I.target, esc(ch.title), ch.level, S.ch[c] ? ' ' + LL.t('· passed') + '' : '', S.ch[c] ? I.check : I.arrow)}`; }).join('')}
+        ${LL.tf('<a class="ch-link" href="#lab"><span class="ch-ic">{0}</span><span class="ch-t"><b>Free play in the Lab</b><small>Any machine, your own program</small></span><span class="ch-go" aria-hidden="true">{1}</span></a>', I.lab, I.arrow)}</section>
       </div></aside>
     </div></div>`);
     main().appendChild(el);
@@ -935,15 +932,15 @@
     $$('.sim-ph', el).forEach((ph) => { const spec = l.sims[ph.dataset.sim]; if (spec) new MiniSim(ph, Object.assign({ name: l.title }, spec)); });
     $$('[data-open]', el).forEach((o) => {
       const spec = LL.OPEN_PROGRAMS[o.dataset.open];
-      const b = h(`<button class="btn primary">${I.lab} Open the video circuit${spec.lang === 'st' ? ' (ST)' : ''} in the Lab</button>`);
+      const b = h(`<button class="btn primary">${I.lab} ${LL.tf('Open the video circuit{0} in the Lab', spec.lang === 'st' ? ' (ST)' : '')}</button>`);
       b.onclick = () => labReplace({ lang: spec.lang === 'st' ? 'st' : 'ld', text: spec.program, plant: spec.plant, name: progName(spec.lang === 'st' ? 'st' : 'ld', spec.program) });
       o.appendChild(b);
     });
     $('[data-done]', el).onclick = () => {
       S.lessons[l.id] = 1; save();
       if (next) location.hash = lhref(next).slice(1);
-      else if (T) { toast('All lessons of ' + T.title + ' done. Now try its tasks.', { ms: 4000 }); location.hash = 'topic-' + T.id; }
-      else { toast('Course complete. Well done!'); location.hash = 'learn'; }
+      else if (T) { toast(`${LL.tf('All lessons of {0} done. Now try its tasks.', T.title)}`, { ms: 4000 }); location.hash = 'topic-' + T.id; }
+      else { toast(LL.t('Course complete. Well done!')); location.hash = 'learn'; }
     };
   }
 
@@ -963,52 +960,52 @@
     const nextL = startL && !S.lessons[startL.id] ? startL : lessons.find((l) => !S.lessons[l.id]);
     const nextC = tasks.find((c) => !S.ch[c.id]);
     const tool = T.tool ? ` <a class="btn" href="${T.tool.href}">${esc(T.tool.title)} ${I.arrow}</a>` : '';
-    const go = nextL ? `<a class="btn primary" href="${lhref(nextL)}">${nextL === startL ? 'Start here' : 'Continue'}: ${esc(nextL.title)} ${I.arrow}</a>` + tool
-      : nextC ? `<a class="btn primary" href="#ch-${nextC.id}">Next task: ${esc(nextC.title)} ${I.arrow}</a>`
-      : '<span class="chip ok">✓ All done in this topic. Well done!</span>';
+    const go = nextL ? `<a class="btn primary" href="${lhref(nextL)}">${nextL === startL ? LL.t('Start here') : LL.t('Continue')}: ${esc(nextL.title)} ${I.arrow}</a>` + tool
+      : nextC ? `${LL.tf('<a class="btn primary" href="#ch-{0}">Next task: {1} {2}</a>', nextC.id, esc(nextC.title), I.arrow)}`
+      : LL.t('<span class="chip ok">✓ All done in this topic. Well done!</span>');
     const P = T.path && own(LL.PATH_BY_ID, T.path.id) ? LL.PATH_BY_ID[T.path.id] : null;
     const pathBtn = P ? `<a class="btn" href="#path-${P.id}">${esc(T.path.label || P.title)} ${I.arrow}</a>` : '';
     const prog = [lessons.length ? `<b>${d.l}/${lessons.length}</b> lessons` : '', tasks.length ? `<b>${d.c}/${tasks.length}</b> tasks` : ''].filter(Boolean).join(' · ');
     // the sections, and the jump buttons, in page order; a topic can show its quiz first
     // (interview: the questions are what people look for there)
     const SEC = {
-      lessons: ['Lessons', 'Lessons', 'Ride the line from top to bottom. Some stations have a simulator or an animation you can try.', lessons.length],
-      tasks: ['Tasks', 'Tasks', `Tasks with a machine and automatic tests. <b>${d.c}/${tasks.length}</b> passed. Tap a terminal to read the task.`, tasks.length],
-      machines: ['Machines', 'Machines in the Lab', 'Free play: open a machine and try your own program.', machines.length],
-      quiz: ['Quiz', 'Quiz', 'Check what you know: up to 10 questions per round.', quiz.length],
+      lessons: [LL.t('Lessons'), LL.t('Lessons'), LL.t('Ride the line from top to bottom. Some stations have a simulator or an animation you can try.'), lessons.length],
+      tasks: [LL.t('Tasks'), LL.t('Tasks'), `${LL.tf('Tasks with a machine and automatic tests. <b>{0}/{1}</b> passed. Tap a terminal to read the task.', d.c, tasks.length)}`, tasks.length],
+      machines: ['Machines', LL.t('Machines in the Lab'), LL.t('Free play: open a machine and try your own program.'), machines.length],
+      quiz: ['Quiz', 'Quiz', LL.t('Check what you know: up to 10 questions per round.'), quiz.length],
     };
     const order = (T.quizFirst ? ['quiz', 'lessons', 'tasks', 'machines'] : ['lessons', 'tasks', 'machines', 'quiz']).filter((k) => SEC[k][3]);
     const sec = (k) => `<section class="tp-sec" id="tp-${k}"><div class="sec-head"><div><h2>${SEC[k][1]}</h2><p>${SEC[k][2]}</p></div></div><div class="tp-${k}"></div></section>`;
     // no number on the Quiz pill: its buttons count questions, not quiz buttons
     const jump = (k) => `<button type="button" data-jump="tp-${k}">${SEC[k][0]}${k === 'quiz' ? '' : ` <span>${SEC[k][3]}</span>`}</button>`;
     const el = h(`<div class="wrap tp-page" style="--tc:${T.color}">
-      <a class="btn small ghost" href="#topics">${I.back} All topics</a>
+      ${LL.tf('<a class="btn small ghost" href="#topics">{0} All topics</a>', I.back)}
       <header class="card tp-hero">
         ${topicIc(T, 'big')}
         <div class="tp-hero-t">
-          <span class="eyebrow">Topic · ${topicCounts(T)}</span>
+          ${LL.tf('<span class="eyebrow">Topic · {0}</span>', topicCounts(T))}
           <h1>${esc(T.title)}</h1>
           <p>${esc(T.intro)}</p>
           <div class="tp-hero-go">${go}${pathBtn}${prog ? `<div class="tp-prog"><span>${prog} done</span><div class="meter"><i style="width:${pct}%"></i></div></div>` : ''}</div>
         </div>
       </header>
-      ${order.length > 1 ? `<div class="filters tp-jump" role="group" aria-label="Jump to">${order.map(jump).join('')}</div>` : ''}
+      ${order.length > 1 ? `<div class="filters tp-jump" role="group" aria-label="${LL.t('Jump to')}">${order.map(jump).join('')}</div>` : ''}
       ${order.map(sec).join('')}
-      <section class="tp-sec tp-others"><div class="sec-head"><div><h2>Other topics</h2><p>Jump to another subject.</p></div></div><div class="tp-strip">${TOPICS.map((X) => topicChip(X, X.id === T.id)).join('')}</div></section>
+      <section class="tp-sec tp-others"><div class="sec-head"><div><h2>${LL.t('Other topics')}</h2><p>${LL.t('Jump to another subject.')}</p></div></div><div class="tp-strip">${TOPICS.map((X) => topicChip(X, X.id === T.id)).join('')}</div></section>
     </div>`);
     // lessons: a line map. Every lesson is a station on the topic's line; done stations are lit, the next one says
     // "You are here", the rest wait. The big number is the step in this topic, the course number is small text.
     const here = lessons.find((l) => !S.lessons[l.id]);
     $('.tp-lessons', el).appendChild(h(`<ol class="lm">${lessons.map((l, k) => {
       const w = lessonWidgets(l), st = S.lessons[l.id] ? 'done' : l === here ? 'here' : 'todo';
-      return `<li class="lm-st ${st}"><a href="${lhref(l)}"><span class="lm-dot" aria-hidden="true">${st === 'done' ? I.check : k + 1}</span><span class="lm-t"><span class="lm-no">${st === 'here' ? '<b class="lm-here">You are here</b> · ' : ''}Lesson ${lessonNo(l)} · ${l.min} min${st === 'done' ? ' · done' : ''}</span><b class="lm-title">${esc(l.title)}</b><span class="lm-sum">${esc(l.summary)}</span>${w.length ? `<span class="tp-ws">${w.map((x) => `<span class="tp-w">${I.play}${esc(x)}</span>`).join('')}</span>` : ''}</span></a></li>`;
+      return `<li class="lm-st ${st}">${LL.tf('<a href="{0}"><span class="lm-dot" aria-hidden="true">{1}</span><span class="lm-t"><span class="lm-no">{2}Lesson {3} · {4} min{5}</span><b class="lm-title">{6}</b><span class="lm-sum">{7}</span>{8}</span></a>', lhref(l), st === 'done' ? I.check : k + 1, st === 'here' ? '' + LL.t('<b class="lm-here">You are here</b> ·') + ' ' : '', lessonNo(l), l.min, st === 'done' ? ' ' + LL.t('· done') + '' : '', esc(l.title), esc(l.summary), w.length ? `<span class="tp-ws">${w.map((x) => `<span class="tp-w">${I.play}${esc(x)}</span>`).join('')}</span>` : '')}</li>`;
     }).join('')}</ol>`));
     // tasks: a terminal strip per machine. Every task is a numbered terminal with a status lamp and level bars;
     // tap one to read it, then open it. The next task not passed sits on top.
     const tBox = $('.tp-tasks', el), num = (c) => String(tasks.indexOf(c) + 1).padStart(2, '0');
     const bars = (lv) => { const n = Math.max(1, Math.min(5, Math.ceil(lv * 5 / 7))); return `<span class="ts-bars" title="Level ${lv}" aria-label="Level ${lv}">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; };
     const stOf = (c) => (S.ch[c.id] ? 'pass' : S.chTried[c.id] ? 'try' : 'new');
-    if (nextC) tBox.appendChild(h(`<a class="ts-next" href="#ch-${nextC.id}"><span class="ts-next-k">Next task · T${num(nextC)} · Level ${nextC.level}</span><b>${esc(nextC.title)}</b><span class="ts-next-m">${esc(LL.Plants[nextC.plant].name)}</span></a>`));
+    if (nextC) tBox.appendChild(h(`${LL.tf('<a class="ts-next" href="#ch-{0}"><span class="ts-next-k">Next task · T{1} · Level {2}</span><b>{3}</b><span class="ts-next-m">{4}</span></a>', nextC.id, num(nextC), nextC.level, esc(nextC.title), esc(LL.Plants[nextC.plant].name))}`));
     const plants = [...new Set(tasks.map((c) => c.plant))];
     plants.forEach((pid) => {
       const list = tasks.filter((c) => c.plant === pid), ok = list.filter((c) => S.ch[c.id]).length;
@@ -1016,7 +1013,7 @@
       const rail = $('.ts-rail', g), prev = $('.ts-prev', g);
       list.forEach((c) => {
         const t = chKind(c);
-        const tile = h(`<button type="button" class="ts-t ${stOf(c)}" role="listitem" aria-expanded="false" title="${esc(c.title)}"><span class="ts-top"><span class="ts-no">T${num(c)}</span><span class="ts-lamp" aria-label="${stOf(c) === 'pass' ? 'passed' : stOf(c) === 'try' ? 'in progress' : 'not tried'}"></span></span><span class="ts-name">${esc(c.title)}</span><span class="ts-foot">${bars(c.level)}${t.st ? '<span class="ts-kind">ST</span>' : t.bug ? '<span class="ts-kind">bug</span>' : c.kind === 'diagnose' ? '<span class="ts-kind">fault</span>' : ''}</span></button>`);
+        const tile = h(`<button type="button" class="ts-t ${stOf(c)}" role="listitem" aria-expanded="false" title="${esc(c.title)}"><span class="ts-top"><span class="ts-no">T${num(c)}</span><span class="ts-lamp" aria-label="${stOf(c) === 'pass' ? 'passed' : stOf(c) === 'try' ? LL.t('in progress') : LL.t('not tried')}"></span></span><span class="ts-name">${esc(c.title)}</span><span class="ts-foot">${bars(c.level)}${t.st ? '<span class="ts-kind">ST</span>' : t.bug ? '<span class="ts-kind">bug</span>' : c.kind === 'diagnose' ? '<span class="ts-kind">fault</span>' : ''}</span></button>`);
         tile.onclick = () => {
           const open = tile.classList.contains('sel');
           $$('.ts-t.sel', tBox).forEach((x) => { x.classList.remove('sel'); x.setAttribute('aria-expanded', 'false'); });
@@ -1024,8 +1021,8 @@
           if (open) return;
           tile.classList.add('sel'); tile.setAttribute('aria-expanded', 'true');
           const plain = c.brief.replace(/<[^>]+>/g, '');
-          const state = S.ch[c.id] ? '<span class="chip ok">✓ passed</span>' : S.chTried[c.id] ? '<span class="chip">in progress</span>' : '';
-          prev.innerHTML = `<div class="ts-prev-h"><span class="eyebrow">T${num(c)} · Level ${c.level} · ${esc(LL.Plants[c.plant].name)}${t.st ? ' · Structured Text' : ''}</span>${state}</div><h4>${esc(c.title)}</h4><p>${esc(plain.length > 320 ? plain.slice(0, 318) + '…' : plain)}</p><a class="btn primary" href="#ch-${c.id}">Open this task ${I.arrow}</a>`;
+          const state = S.ch[c.id] ? LL.t('<span class="chip ok">✓ passed</span>') : S.chTried[c.id] ? LL.t('<span class="chip">in progress</span>') : '';
+          prev.innerHTML = `<div class="ts-prev-h">${LL.tf('<span class="eyebrow">T{0} · Level {1} · {2}{3}</span>', num(c), c.level, esc(LL.Plants[c.plant].name), t.st ? ' ' + LL.t('· Structured Text') + '' : '')}${state}</div><h4>${esc(c.title)}</h4><p>${esc(plain.length > 320 ? plain.slice(0, 318) + '…' : plain)}</p>${LL.tf('<a class="btn primary" href="#ch-{0}">Open this task {1}</a>', c.id, I.arrow)}`;
           prev.hidden = false;
           if (prev.getBoundingClientRect().bottom > innerHeight) prev.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         };
@@ -1037,23 +1034,23 @@
     machines.forEach((pid) => {
       // count only the tasks on this page: that is where the learner looks for them
       const M = LL.Plants[pid], n = tasks.filter((c) => c.plant === pid).length;
-      const a = h(`<a class="card tp-mach" href="#lab"><h4>${esc(M.name)}</h4><p>${esc(M.blurb || '')}</p><div class="tp-mfoot"><span class="muted">${n ? 'Used in ' + plural(n, 'task') + ' here' : 'Free play'}</span><span class="btn small">${I.lab} Open in the Lab</span></div></a>`);
+      const a = h(`<a class="card tp-mach" href="#lab"><h4>${esc(M.name)}</h4><p>${esc(M.blurb || '')}</p><div class="tp-mfoot">${LL.tf('<span class="muted">{0}</span><span class="btn small">{1} Open in the Lab</span>', n ? `${LL.tf('Used in {0} here', plural(n, 'task'))}` : LL.t('Free play'), I.lab)}</div></a>`);
       // same as picking the machine in the Lab's machine list: your program is kept, so say it with the Lab's words
-      a.onclick = () => { S.plant.lab = pid; labView = 'machine'; saveNow(); toast('Machine: ' + M.name + '. Your program is kept: press Clear for an empty editor, or How it works for its working program.', { ms: 6500, top: true }); };
+      a.onclick = () => { S.plant.lab = pid; labView = 'machine'; saveNow(); toast(`${LL.tf('Machine: {0}. Your program is kept: press Clear for an empty editor, or How it works for its working program.', M.name)}`, { ms: 6500, top: true }); };
       mbox.appendChild(a);
     });
     // phones (css): the first 4 machines, then a "Show all" button
     if (machines.length > 4) {
       mbox.classList.add('cut');
-      const more = h(`<button type="button" class="btn small tp-more">Show all ${machines.length} machines</button>`);
+      const more = h(`<button type="button" class="btn small tp-more">${LL.tf('Show all {0} machines', machines.length)}</button>`);
       more.onclick = () => { mbox.classList.remove('cut'); more.remove(); };
       mbox.after(more);
     }
     // quiz buttons: preselect the level / topic in that quiz bank, like its filter buttons do
-    const QNAME = { concept: 'Concept check', iv: 'Interview questions', net: 'Industrial networks' };
+    const QNAME = { concept: LL.t('Concept check'), iv: LL.t('Interview questions'), net: LL.t('Industrial networks') };
     [...new Set(quiz.map((q) => q.mode))].forEach((mode) => {
       const B = BANKS[mode], items = quiz.filter((q) => q.mode === mode);
-      const label = (q) => (mode === 'concept' ? 'Level ' + q.sel + (LL.LEVELS[q.sel - 1] ? ': ' + LL.LEVELS[q.sel - 1].name : '') : String(q.sel));
+      const label = (q) => (mode === 'concept' ? `${LL.t('Level')} ${q.sel}${LL.LEVELS[q.sel - 1] ? ': ' + LL.LEVELS[q.sel - 1].name : ''}` : LL.t(String(q.sel)));
       const nq = (q) => B.list().filter((x) => String(x[B.by]) === String(q.sel)).length;
       const g = h(`<div class="card tp-qg${items.length > 3 ? ' wide' : ''}"><div class="tp-qh">${I.quiz}<b>${QNAME[mode]}</b></div><div class="tp-qb">${items.map((q) => `<button type="button" class="btn small" data-qs="${esc(String(q.sel))}">${esc(label(q))} <span class="tp-qn">· ${plural(nq(q), 'question')}</span></button>`).join('')}</div></div>`);
       $$('[data-qs]', g).forEach((b) => (b.onclick = () => { S.quiz[B.sel] = b.dataset.qs; saveNow(); location.hash = 'quiz-' + mode; }));
@@ -1076,23 +1073,23 @@
     S.path = P.id; save();
     const ps = pathState(P);
     const pct = Math.round((ps.done / P.all.length) * 100);
-    const el = h(`<div class="wrap"><span class="plate">Guided path</span><h1 style="margin:10px 0 6px">${esc(P.title)}</h1>
+    const el = h(`<div class="wrap">${LL.t('<span class="plate">Guided path</span>')}<h1 style="margin:10px 0 6px">${esc(P.title)}</h1>
       <p class="muted" style="margin:0 0 14px;max-width:66ch">${esc(P.blurb)}</p>
-      <div class="filters" role="group" aria-label="Path">${LL.PATHS.map((x) => `<a class="${x.id === P.id ? 'on' : ''}" href="#path-${x.id}">${esc(x.short)} <span>${x.all.filter((id) => S.ch[id]).length}/${x.all.length}</span></a>`).join('')}</div>
+      <div class="filters" role="group" aria-label="${LL.t('Path')}">${LL.PATHS.map((x) => `<a class="${x.id === P.id ? 'on' : ''}" href="#path-${x.id}">${esc(x.short)} <span>${x.all.filter((id) => S.ch[id]).length}/${x.all.length}</span></a>`).join('')}</div>
       <div class="card path-now"><div class="path-prog"><span><b>${ps.done}/${P.all.length}</b> solved</span><div class="meter"><i style="width:${pct}%"></i></div></div>
-        ${ps.next ? `<a class="btn primary" href="#ch-${ps.next.id}">${ps.done ? 'Continue' : 'Start'}: ${esc(ps.next.title)} ${I.arrow}</a>` : '<span class="chip ok">✓ Path complete. Impressive!</span>'}</div>
+        ${ps.next ? `<a class="btn primary" href="#ch-${ps.next.id}">${ps.done ? LL.t('Continue') : LL.t('Start')}: ${esc(ps.next.title)} ${I.arrow}</a>` : LL.t('<span class="chip ok">✓ Path complete. Impressive!</span>')}</div>
       <div class="stages"></div></div>`);
     let n = 0;
     P.stages.forEach((stg, k) => {
       const sd = stg.ids.filter((id) => S.ch[id]).length;
-      const b = h(`<section class="level-block path-stage" style="--tc:${(LL.LEVELS[k % LL.LEVELS.length] || {}).color}"><div class="level-head"><span class="big">${k + 1}</span><div><h2>${esc(stg.title)}</h2><p>${esc(stg.sub)} · ${sd}/${stg.ids.length} solved</p></div></div>
+      const b = h(`<section class="level-block path-stage" style="--tc:${(LL.LEVELS[k % LL.LEVELS.length] || {}).color}"><div class="level-head"><span class="big">${k + 1}</span><div><h2>${esc(stg.title)}</h2><p>${esc(stg.sub)} ${LL.tf('· {0}/{1} solved', sd, stg.ids.length)}</p></div></div>
         <div class="read-first">${stg.lessons.filter((l) => lessonIdx(l) >= 0).map((l) => { const L = LL.LESSONS[lessonIdx(l)]; return `<a class="chip" href="#lesson-${l}">${I.learn} ${esc(L.title)}${S.lessons[l] ? ' ✓' : ''}</a>`; }).join('')}</div>
         <ol class="pathlist"></ol></section>`);
       stg.ids.forEach((id) => {
         const c = LL.CH_BY_ID[id]; n++;
         if (!c) return;
         const isNext = ps.next && ps.next.id === id;
-        $('.pathlist', b).appendChild(h(`<li class="${S.ch[id] ? 'done' : ''} ${isNext ? 'next' : ''}"><a href="#ch-${id}"><span class="pn">${S.ch[id] ? '✓' : n}</span><span class="pt"><b>${esc(c.title)}</b><span>${c.lang === 'st' ? 'ST · ' : ''}${esc(LL.Plants[c.plant].name)}</span></span>${isNext ? '<span class="chip">next</span>' : S.chTried[id] && !S.ch[id] ? '<span class="chip">in progress</span>' : ''}</a></li>`));
+        $('.pathlist', b).appendChild(h(`<li class="${S.ch[id] ? 'done' : ''} ${isNext ? 'next' : ''}"><a href="#ch-${id}"><span class="pn">${S.ch[id] ? '✓' : n}</span><span class="pt"><b>${esc(c.title)}</b><span>${c.lang === 'st' ? 'ST · ' : ''}${esc(LL.Plants[c.plant].name)}</span></span>${isNext ? '<span class="chip">next</span>' : S.chTried[id] && !S.ch[id] ? LL.t('<span class="chip">in progress</span>') : ''}</a></li>`));
       });
       $('.stages', el).appendChild(b);
     });
@@ -1102,8 +1099,8 @@
   // interactive bit / byte / word explorer (Siemens layout: MW10 = MB10 high byte + MB11 low byte)
   function memExplorer(host) {
     const bits = new Array(16).fill(0);    // index 0..7 = M10.7..M10.0, 8..15 = M11.7..M11.0
-    const el = h(`<div class="card memx"><div class="memx-head"><span class="eyebrow">Memory explorer · tap the bits</span><span class="row"><button class="btn small" data-x="clr">all 0</button><button class="btn small" data-x="inc">+1</button><button class="btn small" data-x="shl">SHL</button></span></div>
-      <div class="memx-bytes">${[10, 11].map((b, bi) => `<div class="memx-byte"><div class="memx-lbl">MB${b} ${bi ? '(low byte)' : '(high byte)'}</div><div class="memx-bits">${[7, 6, 5, 4, 3, 2, 1, 0].map((k) => `<button class="memx-bit" data-i="${bi * 8 + (7 - k)}"><b>0</b><small>M${b}.${k}</small><i>${1 << k}</i></button>`).join('')}</div><div class="memx-val" data-b="${bi}"></div></div>`).join('')}</div>
+    const el = h(`<div class="card memx"><div class="memx-head">${LL.t('<span class="eyebrow">Memory explorer · tap the bits</span><span class="row">')}<button class="btn small" data-x="clr">all 0</button><button class="btn small" data-x="inc">+1</button><button class="btn small" data-x="shl">SHL</button></span></div>
+      <div class="memx-bytes">${[10, 11].map((b, bi) => `<div class="memx-byte"><div class="memx-lbl">MB${b} ${bi ? LL.t('(low byte)') : LL.t('(high byte)')}</div><div class="memx-bits">${[7, 6, 5, 4, 3, 2, 1, 0].map((k) => `<button class="memx-bit" data-i="${bi * 8 + (7 - k)}"><b>0</b><small>M${b}.${k}</small><i>${1 << k}</i></button>`).join('')}</div><div class="memx-val" data-b="${bi}"></div></div>`).join('')}</div>
       <div class="memx-word"></div></div>`);
     host.replaceWith(el);
     const draw = () => {
@@ -1111,7 +1108,7 @@
       const byte = (bi) => bits.slice(bi * 8, bi * 8 + 8).reduce((a, v) => a * 2 + v, 0);
       [0, 1].forEach((bi) => { const v = byte(bi); $(`[data-b="${bi}"]`, el).innerHTML = `= <b>${v}</b> · 16#${v.toString(16).toUpperCase().padStart(2, '0')}`; });
       const w = byte(0) * 256 + byte(1), si = w > 32767 ? w - 65536 : w;
-      $('.memx-word', el).innerHTML = `<b>MW10</b> = MB10 × 256 + MB11 = <b>${w}</b> as WORD · <b>${si}</b> as INT · 16#${w.toString(16).toUpperCase().padStart(4, '0')}<br><span class="muted">binary ${bits.slice(0, 8).join('')} ${bits.slice(8).join('')}</span>`;
+      $('.memx-word', el).innerHTML = `${LL.tf('<b>MW10</b> = MB10 × 256 + MB11 = <b>{0}</b> as WORD · <b>{1}</b> as INT · 16#{2}<br><span class="muted">binary {3} {4}</span>', w, si, w.toString(16).toUpperCase().padStart(4, '0'), bits.slice(0, 8).join(''), bits.slice(8).join(''))}`;
     };
     el.addEventListener('click', (e) => {
       const b = e.target.closest('.memx-bit'); if (b) { const i = +b.dataset.i; bits[i] = bits[i] ? 0 : 1; draw(); return; }
@@ -1131,20 +1128,20 @@
   const fxNote = (id, k, v) => { const f = fxGet(id); if (k === 'h') f.h = Math.max(f.h || 0, v); else f[k] = v; save(); return f; };
   const fxSolve = (id) => { const f = fxGet(id); if (f.s == null) { f.s = f.sol ? 0 : Math.max(1, 3 - (f.h || 0)); save(); } return f.s; };
   // stars to show: earned ones when solved, else the ones still to win
-  const fxStars = (c) => { const f = own(S.fx, c.id) && S.fx[c.id] ? S.fx[c.id] : {}; const done = !!S.ch[c.id]; const n = done ? (f.s == null ? 1 : f.s) : f.sol ? 0 : Math.max(1, 3 - (f.h || 0)); return `<span class="fx-stars${done ? ' won' : ''}" title="${done ? n + ' of 3 stars' : 'Up to ' + n + ' stars to win'}" aria-label="${done ? n + ' of 3 stars' : 'up to ' + n + ' stars to win'}">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${I.star}</i>`).join('')}</span>`; };
-  const MODES4 = [['build', '#challenges', 'Build it', 'A job and a machine: write the program'], ['fix', '#fixit', 'Fix it', 'It is built, but something is wrong'], ['chart', '#timing', 'Chart it', 'Signals over time: draw them, or build them'], ['day', '#day', 'Commissioning day', 'One machine, eight jobs, one long day']];
-  const modeSwitch = (cur) => `<div class="mode-sw" role="tablist" aria-label="Kind of task">${MODES4.map(([k, href, t, sub]) => `<a role="tab" href="${href}" class="${cur === k ? 'on' : ''}" aria-selected="${cur === k}">${k === 'build' ? I.target : k === 'fix' ? LL.SYM.wrench : k === 'chart' ? I.chart : I.clock}<span><b>${t}</b><small>${sub}</small></span></a>`).join('')}</div>`;
+  const fxStars = (c) => { const f = own(S.fx, c.id) && S.fx[c.id] ? S.fx[c.id] : {}; const done = !!S.ch[c.id]; const n = done ? (f.s == null ? 1 : f.s) : f.sol ? 0 : Math.max(1, 3 - (f.h || 0)); return `<span class="fx-stars${done ? ' won' : ''}" title="${done ? `${(n)} ${LL.t('of 3 stars')}` : `${LL.tf('Up to {0} stars to win', n)}`}" aria-label="${done ? `${(n)} ${LL.t('of 3 stars')}` : `${LL.tf('up to {0} stars to win', n)}`}">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${I.star}</i>`).join('')}</span>`; };
+  const MODES4 = [['build', '#challenges', LL.t('Build it'), LL.t('A job and a machine: write the program')], ['fix', '#fixit', LL.t('Fix it'), LL.t('It is built, but something is wrong')], ['chart', '#timing', LL.t('Chart it'), LL.t('Signals over time: draw them, or build them')], ['day', '#day', LL.t('Commissioning day'), LL.t('One machine, eight jobs, one long day')]];
+  const modeSwitch = (cur) => `<div class="mode-sw" role="tablist" aria-label="${LL.t('Kind of task')}">${MODES4.map(([k, href, t, sub]) => `<a role="tab" href="${href}" class="${cur === k ? 'on' : ''}" aria-selected="${cur === k}">${k === 'build' ? I.target : k === 'fix' ? LL.SYM.wrench : k === 'chart' ? I.chart : I.clock}<span><b>${t}</b><small>${sub}</small></span></a>`).join('')}</div>`;
   function pageFixit() {
     const all = LL.FIX_CASES, done = all.filter((x) => S.ch[x.c.id]);
     const stars = done.reduce((a, x) => { const f = S.fx[x.c.id] || {}; return a + (f.s == null ? 1 : f.s); }, 0);
-    const TAG = [null, 'Warm-up: the classic mistakes.', 'It works, until one thing happens.', 'It looks right. Read it scan by scan.', 'Two problems in one. Think before you touch it.'];
+    const TAG = [null, LL.t('Warm-up: the classic mistakes.'), LL.t('It works, until one thing happens.'), LL.t('It looks right. Read it scan by scan.'), LL.t('Two problems in one. Think before you touch it.')];
     const el = h(`<div class="wrap fx-page">${modeSwitch('fix')}
-      <header class="fx-top"><div><h1>Fix it</h1><p class="fx-sub">Solve it if you can.</p>
-        <p class="fx-intro">Every case is a machine with a complaint. The program is finished and it works on a normal day. Find the one situation where it fails, then fix it. Use the Lab tools: Step, force, the I/O list, the trend.</p></div>
+      <header class="fx-top"><div><h1>${LL.t('Fix it')}</h1><p class="fx-sub">${LL.t('Solve it if you can.')}</p>
+        <p class="fx-intro">${LL.t('Every case is a machine with a complaint. The program is finished and it works on a normal day. Find the one situation where it fails, then fix it. Use the Lab tools: Step, force, the I/O list, the trend.')}</p></div>
         <div class="fx-score"><div><b>${done.length}<small>/${all.length}</small></b><span>cases solved</span></div><div><b>${stars}<small>/${all.length * 3}</small></b><span>stars</span></div></div></header>
-      <p class="fx-rules">${fxRule(3, 'no hint')}${fxRule(2, 'one hint')}${fxRule(1, 'more hints')}<span>The solution opens after your first test run, and gives no stars.</span></p>
-      <div class="filters" role="group" aria-label="Filter"></div><div class="fx-list"></div></div>`);
-    const F = [['all', 'All cases'], ['prog', 'The program is wrong'], ['field', 'The program is fine: a part is broken'], ['todo', 'Not solved yet']];
+      <p class="fx-rules">${fxRule(3, LL.t('no hint'))}${fxRule(2, LL.t('one hint'))}${fxRule(1, LL.t('more hints'))}${LL.t('<span>The solution opens after your first test run, and gives no stars.</span>')}</p>
+      <div class="filters" role="group" aria-label="${LL.t('Filter')}"></div><div class="fx-list"></div></div>`);
+    const F = [['all', LL.t('All cases')], ['prog', LL.t('The program is wrong')], ['field', LL.t('The program is fine: a part is broken')], ['todo', LL.t('Not solved yet')]];
     const cur = F.some((x) => x[0] === S.ui.fxF) ? S.ui.fxF : 'all';
     const match = (x, k) => k === 'all' || (k === 'todo' ? !S.ch[x.c.id] : x.f.kind === k);
     F.forEach(([k, l]) => { const b = h(`<button class="${k === cur ? 'on' : ''}">${l} <span>${all.filter((x) => match(x, k)).length}</span></button>`); b.onclick = () => { S.ui.fxF = k; save(); main().innerHTML = ''; pageFixit(); }; $('.filters', el).appendChild(b); });
@@ -1155,43 +1152,37 @@
       const R = LL.FIX_RANKS[r], ok = cs.filter((x) => S.ch[x.c.id]).length;
       list.appendChild(h(`<section class="fx-rank" style="--tc:${R.color}"><div class="fx-rank-h"><span class="fx-badge">${'<i></i>'.repeat(r)}</span><div><h2>${R.name}</h2><p>${TAG[r]}</p></div><span class="fx-rank-n">${ok}/${cs.length}</span></div>
         <div class="fx-grid">${cs.map((x) => { const c = x.c, st = S.ch[c.id] ? 'solved' : S.chTried[c.id] || (S.fx[c.id] && S.fx[c.id].t) ? 'open' : 'new';
-          return `<a class="fx-card ${st}" href="#ch-${c.id}"><span class="fx-no">Case ${String(x.no).padStart(2, '0')}</span><span class="fx-kind">${x.f.kind === 'field' ? 'broken part' : c.lang === 'st' ? 'program · ST' : 'program'}</span>
-            <span class="fx-say">${esc(x.f.complaint)}</span><span class="fx-mach">${esc(LL.Plants[c.plant].name)}</span>
-            <span class="fx-foot">${fxStars(c)}<span class="fx-state">${st === 'solved' ? 'Solved' : st === 'open' ? 'In progress' : 'Open'}</span></span></a>`; }).join('')}</div></section>`));
+          return `${LL.tf('<a class="fx-card {0}" href="#ch-{1}"><span class="fx-no">Case {2}</span><span class="fx-kind">{3}</span>\n            <span class="fx-say">{4}</span><span class="fx-mach">{5}</span>\n            <span class="fx-foot">{6}<span class="fx-state">{7}</span></span></a>', st, c.id, String(x.no).padStart(2, '0'), x.f.kind === 'field' ? LL.t('broken part') : c.lang === 'st' ? LL.t('program · ST') : 'program', esc(x.f.complaint), esc(LL.Plants[c.plant].name), fxStars(c), st === 'solved' ? LL.t('Solved') : st === 'open' ? LL.t('In progress') : LL.t('Open'))}`; }).join('')}</div></section>`));
     });
-    if (!list.children.length) list.innerHTML = '<p class="muted">Nothing here. All solved? Try another filter.</p>';
+    if (!list.children.length) list.innerHTML = `<p class="muted">${LL.t('Nothing here. All solved? Try another filter.')}</p>`;
     main().appendChild(el);
   }
   function fxRule(n, t) { return `<span><span class="fx-stars won">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${I.star}</i>`).join('')}</span> ${t}</span>`; }
 
   // ───────── Chart it: timing charts ─────────
   // S.tm[id] = { n: checks done, s: stars when solved, ans: the answer was shown }
-  const tmStars = (id) => { const f = own(S.tm, id) && S.tm[id] ? S.tm[id] : {}; const done = f.s != null, n = done ? f.s : f.ans ? 0 : Math.max(1, 3 - (f.n || 0)); return `<span class="fx-stars${done ? ' won' : ''}" title="${done ? n + ' of 3 stars' : 'Up to ' + n + ' stars to win'}">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${I.star}</i>`).join('')}</span>`; };
-  const TM_LV = [null, { name: 'Contacts', color: '#16a34a', tag: 'AND, OR, NOT: where does the power pass?' }, { name: 'Memory and timers', color: '#d97706', tag: 'The output depends on what happened before.' }, { name: 'Edges and counters', color: '#db2777', tag: 'One scan decides. Count the edges.' }, { name: 'Whole circuits', color: '#7c3aed', tag: 'Several rungs that work on each other.' }];
+  const tmStars = (id) => { const f = own(S.tm, id) && S.tm[id] ? S.tm[id] : {}; const done = f.s != null, n = done ? f.s : f.ans ? 0 : Math.max(1, 3 - (f.n || 0)); return `<span class="fx-stars${done ? ' won' : ''}" title="${done ? `${(n)} ${LL.t('of 3 stars')}` : `${LL.tf('Up to {0} stars to win', n)}`}">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${I.star}</i>`).join('')}</span>`; };
+  const TM_LV = [null, { name: 'Contacts', color: '#16a34a', tag: LL.t('AND, OR, NOT: where does the power pass?') }, { name: LL.t('Memory and timers'), color: '#d97706', tag: LL.t('The output depends on what happened before.') }, { name: LL.t('Edges and counters'), color: '#db2777', tag: LL.t('One scan decides. Count the edges.') }, { name: LL.t('Whole circuits'), color: '#7c3aed', tag: LL.t('Several rungs that work on each other.') }];
   function pageTiming(id) {
     const T = LL.Timing;
     if (id && own(T.PZ_BY_ID, id)) return timingPuzzle(T.PZ_BY_ID[id]);
     const pz = T.PUZZLES, done = pz.filter((p) => S.tm[p.id] && S.tm[p.id].s != null), stars = done.reduce((a, p) => a + S.tm[p.id].s, 0);
     const tasks = LL.CHALLENGES.filter((c) => c.charts), tdone = tasks.filter((c) => S.ch[c.id]).length;
     const el = h(`<div class="wrap fx-page tm-page">${modeSwitch('chart')}
-      <header class="fx-top"><div><h1>Chart it</h1><p class="fx-sub" style="color:#0e7490">Signals over time.</p>
-        <p class="fx-intro">A timing chart shows every signal as a line: up is 1, down is 0, time runs to the right. It is how engineers describe what a machine must do, and what interviewers draw on the whiteboard. Two ways to train: read a program and draw its output, or read a chart and write the program.</p></div>
+      <header class="fx-top"><div><h1>${LL.t('Chart it')}</h1><p class="fx-sub" style="color:#0e7490">${LL.t('Signals over time.')}</p>
+        <p class="fx-intro">${LL.t('A timing chart shows every signal as a line: up is 1, down is 0, time runs to the right. It is how engineers describe what a machine must do, and what interviewers draw on the whiteboard. Two ways to train: read a program and draw its output, or read a chart and write the program.')}</p></div>
         <div class="fx-score"><div><b>${done.length}<small>/${pz.length}</small></b><span>charts drawn</span></div><div><b>${stars}<small>/${pz.length * 3}</small></b><span>stars</span></div><div><b>${tdone}<small>/${tasks.length}</small></b><span>programs written</span></div></div></header>
-      <div class="tm-sec"><h2>1. Read the program, draw the chart</h2><p>You get a few rungs and the input signals. Draw the output. First try right: 3 stars.</p></div><div class="fx-list tm-l1"></div>
-      <div class="tm-sec"><h2>2. Read the chart, write the program</h2><p>You get the chart. Find the instruction behind it and write the program in the Lab. The tests play the chart on your program.</p></div><div class="tm-l2"></div></div>`);
+      <div class="tm-sec"><h2>${LL.t('1. Read the program, draw the chart')}</h2><p>${LL.t('You get a few rungs and the input signals. Draw the output. First try right: 3 stars.')}</p></div><div class="fx-list tm-l1"></div>
+      <div class="tm-sec"><h2>${LL.t('2. Read the chart, write the program')}</h2><p>${LL.t('You get the chart. Find the instruction behind it and write the program in the Lab. The tests play the chart on your program.')}</p></div><div class="tm-l2"></div></div>`);
     const l1 = $('.tm-l1', el);
     [1, 2, 3, 4].forEach((lv) => {
       const cs = pz.filter((p) => p.level === lv), R = TM_LV[lv], ok = cs.filter((p) => S.tm[p.id] && S.tm[p.id].s != null).length;
       l1.appendChild(h(`<section class="fx-rank" style="--tc:${R.color}"><div class="fx-rank-h"><span class="fx-badge">${'<i></i>'.repeat(lv)}</span><div><h2>${R.name}</h2><p>${R.tag}</p></div><span class="fx-rank-n">${ok}/${cs.length}</span></div>
         <div class="fx-grid">${cs.map((p) => { const f = S.tm[p.id] || {}, st = f.s != null ? 'solved' : f.n ? 'open' : 'new', a = T.answer(p), o = p.spec.out[0];
-          return `<a class="fx-card tm-card ${st}" href="#timing-${p.id}"><span class="fx-no">Chart ${String(pz.indexOf(p) + 1).padStart(2, '0')}</span><span class="fx-kind">${p.spec.out.length > 1 ? p.spec.out.length + ' outputs' : Object.keys(p.spec.in).length + ' input' + (Object.keys(p.spec.in).length > 1 ? 's' : '')}</span>
-            <span class="tm-ct">${esc(p.title)}</span><span class="tm-mini">${T.track(a.rows[Object.keys(p.spec.in)[0]], a.n, 'in')}${st === 'solved' ? T.track(a.rows[o], a.n, 'want') : '<span class="tm-q">?</span>'}</span>
-            <span class="fx-foot">${tmStars(p.id)}<span class="fx-state">${st === 'solved' ? 'Drawn' : st === 'open' ? 'In progress' : 'Open'}</span></span></a>`; }).join('')}</div></section>`));
+          return `${LL.tf('<a class="fx-card tm-card {0}" href="#timing-{1}"><span class="fx-no">Chart {2}</span><span class="fx-kind">{3}</span>\n            <span class="tm-ct">{4}</span><span class="tm-mini">{5}{6}</span>\n            <span class="fx-foot">{7}<span class="fx-state">{8}</span></span></a>', st, p.id, String(pz.indexOf(p) + 1).padStart(2, '0'), p.spec.out.length > 1 ? p.spec.out.length + ' outputs' : Object.keys(p.spec.in).length + ' input' + (Object.keys(p.spec.in).length > 1 ? 's' : ''), esc(p.title), T.track(a.rows[Object.keys(p.spec.in)[0]], a.n, 'in'), st === 'solved' ? T.track(a.rows[o], a.n, 'want') : '<span class="tm-q">?</span>', tmStars(p.id), st === 'solved' ? LL.t('Drawn') : st === 'open' ? LL.t('In progress') : LL.t('Open'))}`; }).join('')}</div></section>`));
     });
     $('.tm-l2', el).innerHTML = `<div class="fx-grid">${tasks.map((c, k) => { const st = S.ch[c.id] ? 'solved' : S.chTried[c.id] ? 'open' : 'new', sp = c.charts[0], w = T.expect(sp, c.solution);
-      return `<a class="fx-card tm-card ${st}" href="#ch-${c.id}" style="--tc:${(LL.LEVELS.find((l) => l.n === c.level) || {}).color || '#0e7490'}"><span class="fx-no">Task ${String(k + 1).padStart(2, '0')}</span><span class="fx-kind">level ${c.level}</span>
-        <span class="tm-ct">${esc(c.title.replace(/^Chart: /, '').replace(/^./, (x) => x.toUpperCase()))}</span><span class="tm-mini">${T.track(w.rows[Object.keys(sp.in)[0]], w.n, 'in')}${T.track(w.rows[sp.out[0]], w.n, 'want')}</span>
-        <span class="fx-foot"><span class="fx-state">${st === 'solved' ? 'Passed' : st === 'open' ? 'In progress' : 'Open'}</span><span class="ls-go" aria-hidden="true">${I.arrow}</span></span></a>`; }).join('')}</div>`;
+      return `${LL.tf('<a class="fx-card tm-card {0}" href="#ch-{1}" style="--tc:{2}"><span class="fx-no">Task {3}</span><span class="fx-kind">level {4}</span>\n        <span class="tm-ct">{5}</span><span class="tm-mini">{6}{7}</span>\n        <span class="fx-foot"><span class="fx-state">{8}</span><span class="ls-go" aria-hidden="true">{9}</span></span></a>', st, c.id, (LL.LEVELS.find((l) => l.n === c.level) || {}).color || '#0e7490', String(k + 1).padStart(2, '0'), c.level, esc(c.title.replace(/^Chart: /, '').replace(/^./, (x) => x.toUpperCase())), T.track(w.rows[Object.keys(sp.in)[0]], w.n, 'in'), T.track(w.rows[sp.out[0]], w.n, 'want'), st === 'solved' ? LL.t('Passed') : st === 'open' ? LL.t('In progress') : LL.t('Open'), I.arrow)}`; }).join('')}</div>`;
     main().appendChild(el);
   }
   function timingPuzzle(p) {
@@ -1204,26 +1195,26 @@
     if (shown) sp.out.forEach((a) => (draw[a] = want(a)));
     const next = pz.slice(no).find((x) => !(S.tm[x.id] && S.tm[x.id].s != null)) || pz.find((x) => x !== p && !(S.tm[x.id] && S.tm[x.id].s != null));
     const el = h(`<div class="wrap tm-pz" style="--tc:${R.color}">
-      <div class="row" style="justify-content:space-between;margin-top:6px"><span class="plate fx-plate">Chart ${String(no).padStart(2, '0')} · ${R.name}</span><a class="chip" href="#timing">${I.back} All charts</a></div>
+      <div class="row" style="justify-content:space-between;margin-top:6px">${LL.tf('<span class="plate fx-plate">Chart {0} · {1}</span><a class="chip" href="#timing">{2} All charts</a>', String(no).padStart(2, '0'), R.name, I.back)}</div>
       <h1>${esc(p.title)}</h1><div class="fx-status tm-status"></div>
-      <div class="tm-cols"><section class="card tm-prog"><div class="panel-title">The program</div><div class="ladder-host"></div></section>
-        <section class="card tm-work"><div class="panel-title">Draw ${sp.out.length > 1 ? 'the outputs' : 'the output'}: tap or drag over the cells</div><div class="tm-chart tm-live"></div>
-          <div class="row tm-btns"><button class="btn go" data-a="check">${I.check} Check</button><button class="btn" data-a="clear">Clear</button><button class="btn" data-a="play">${I.play} Play it</button><button class="btn ghost" data-a="answer" hidden>Show the answer</button></div>
+      <div class="tm-cols"><section class="card tm-prog"><div class="panel-title">${LL.t('The program')}</div><div class="ladder-host"></div></section>
+        <section class="card tm-work"><div class="panel-title">${LL.tf('Draw {0}: tap or drag over the cells', sp.out.length > 1 ? LL.t('the outputs') : LL.t('the output'))}</div><div class="tm-chart tm-live"></div>
+          <div class="row tm-btns"><button class="btn go" data-a="check">${I.check} ${LL.t('Check')}</button><button class="btn" data-a="clear">${LL.t('Clear')}</button><button class="btn" data-a="play">${I.play} ${LL.t('Play it')}</button><button class="btn ghost" data-a="answer" hidden>${LL.t('Show the answer')}</button></div>
           <div class="tm-res" aria-live="polite"></div></section></div></div>`);
     main().appendChild(el);
     const view = new LL.LadderView($('.ladder-host', el), { fit: true });
     view.setProgram(prog, sp.names || {}); requestAnimationFrame(() => view.fit());
     const chart = $('.tm-chart', el);
-    const cellRow = (a) => `<div class="tm-row draw" data-row="${a}"><div class="tm-lab"><code>${esc(a)}</code><span>${esc((sp.names || {})[a] || '')}</span><em>${shown ? 'output' : 'draw it'}</em></div><div class="tm-trk tm-cells" style="grid-template-columns:repeat(${N},1fr)">${draw[a].map((v, i) => `<button type="button" class="tm-c" data-i="${i}" aria-label="${(i * sp.cell / 1000).toFixed(1)} s" aria-pressed="false"></button>`).join('')}</div></div>`;
+    const cellRow = (a) => `<div class="tm-row draw" data-row="${a}"><div class="tm-lab"><code>${esc(a)}</code><span>${esc((sp.names || {})[a] || '')}</span><em>${shown ? LL.t('output') : LL.t('draw it')}</em></div><div class="tm-trk tm-cells" style="grid-template-columns:repeat(${N},1fr)">${draw[a].map((v, i) => `<button type="button" class="tm-c" data-i="${i}" aria-label="${(i * sp.cell / 1000).toFixed(1)} s" aria-pressed="false"></button>`).join('')}</div></div>`;
     function build() {
       chart.innerHTML = Object.keys(sp.in).map((a) => T.row(sp, a, 'in', 'input', T.track(ans.rows[a], ans.n, 'in'))).join('') +
-        (shown ? (sp.show || []).map((a) => T.row(Object.assign({}, sp, { names: { [a]: 'time of ' + a } }), a, 'ramp', 'timer', T.ramp(ans.rows[a], ans.n))).join('') : '') +
+        (shown ? (sp.show || []).map((a) => T.row(Object.assign({}, sp, { names: { [a]: `${LL.t('time of')} ${a}` } }), a, 'ramp', 'timer', T.ramp(ans.rows[a], ans.n))).join('') : '') +
         sp.out.map(cellRow).join('') + T.axis(sp);
       paint();
     }
     function paint() {
       sp.out.forEach((a) => { const cs = $$('.tm-row[data-row="' + a + '"] .tm-c', chart); cs.forEach((c, i) => { const v = draw[a][i]; c.className = 'tm-c' + (v ? ' on' : '') + (i > 0 && draw[a][i - 1] !== v ? ' edge' : '') + (bad[a] && bad[a][i] ? ' bad' : ''); c.setAttribute('aria-pressed', v ? 'true' : 'false'); }); });
-      $('.tm-status', el).innerHTML = tmStars(p.id) + `<span>${f.s != null ? 'Drawn' : f.ans ? 'The answer was shown: no stars for this chart' : 'First check right: 3 stars · second: 2 · later: 1'}</span>`;
+      $('.tm-status', el).innerHTML = tmStars(p.id) + `<span>${f.s != null ? LL.t('Drawn') : f.ans ? LL.t('The answer was shown: no stars for this chart') : LL.t('First check right: 3 stars · second: 2 · later: 1')}</span>`;
       $('[data-a="answer"]', el).hidden = shown || !(f.n >= 2);
       $('[data-a="check"]', el).hidden = shown; $('[data-a="clear"]', el).hidden = shown;
       $('[data-a="play"]', el).hidden = !shown && !(f.n >= 1);   // watching the rungs is a hint: it opens after the first check
@@ -1237,7 +1228,7 @@
     const up = () => { paintV = null; }; window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     chart.addEventListener('keydown', (e) => { const c = e.target.closest('.tm-c'); if (!c || shown || (e.key !== ' ' && e.key !== 'Enter')) return; e.preventDefault(); const a = c.closest('.tm-row').dataset.row; paintV = draw[a][+c.dataset.i] ? 0 : 1; setCell(c); paintV = null; c.focus(); });
     const res = $('.tm-res', el);
-    const explain = () => `<div class="fx-why"><h4>Why</h4><p>${esc(p.why)}</p></div>` + (next ? `<a class="btn" href="#timing-${next.id}">Next chart: ${esc(next.title)} ${I.arrow}</a>` : `<a class="btn" href="#timing">All charts ${I.arrow}</a>`);
+    const explain = () => `<div class="fx-why"><h4>${LL.t('Why')}</h4><p>${esc(p.why)}</p></div>${next ? `${LL.tf('<a class="btn" href="#timing-{0}">Next chart: {1} {2}</a>', next.id, esc(next.title), I.arrow)}` : `${LL.tf('<a class="btn" href="#timing">All charts {0}</a>', I.arrow)}`}`;
     if (shown) res.innerHTML = explain();
     function play() {
       cancelAnimationFrame(raf);
@@ -1261,8 +1252,8 @@
         let wrong = 0; bad = {};
         sp.out.forEach((o) => { const w = want(o); bad[o] = draw[o].map((v, i) => (v !== w[i] ? 1 : 0)); wrong += bad[o].reduce((x, y) => x + y, 0); });
         f.n = (f.n || 0) + 1;
-        if (!wrong) { f.s = f.ans ? 0 : Math.max(1, 4 - f.n); save(); shown = true; bad = {}; build(); res.innerHTML = `<div class="passed-banner"><span>Right. That is the output.</span></div>` + explain(); toast('Chart drawn!'); play(); }
-        else { save(); paint(); res.innerHTML = `<div class="res bad"><span class="ri">×</span><div><b>${wrong} ${wrong === 1 ? 'cell is' : 'cells are'} not right.</b><div class="rm">The red cells are wrong. Go through the program for that moment: which contacts pass power? "Play it" is open now: watch the rungs.</div></div></div>`; }
+        if (!wrong) { f.s = f.ans ? 0 : Math.max(1, 4 - f.n); save(); shown = true; bad = {}; build(); res.innerHTML = `<div class="passed-banner">${LL.t('<span>Right. That is the output.</span>')}</div>${explain()}`; toast(LL.t('Chart drawn!')); play(); }
+        else { save(); paint(); res.innerHTML = `<div class="res bad"><span class="ri">×</span><div>${LL.tf('<b>{0} {1} not right.</b>', wrong, wrong === 1 ? LL.t('cell is') : LL.t('cells are'))}<div class="rm">${LL.t('The red cells are wrong. Go through the program for that moment: which contacts pass power? "Play it" is open now: watch the rungs.')}</div></div></div>`; }
       }
     });
     build();
@@ -1278,35 +1269,35 @@
   function pageDay() {
     const D = LL.DAYS[0], jobs = D.jobs, done = jobs.filter((x) => S.ch[x.c.id]);
     const stars = done.reduce((a, x) => { const f = S.fx[x.c.id] || {}; return a + (f.s == null ? 1 : f.s); }, 0), max = jobs.length * 3, all = done.length === jobs.length;
-    const verdict = !all ? null : stars >= max - 4 ? ['Signed.', 'The customer signs the hand-over without a remark. A clean day.', 'good'] : stars >= max / 2 ? ['Signed, with remarks.', 'The machine runs and the customer signs. The report lists what took too long.', 'mid'] : ['Signed, late.', 'It runs, but it was a long day. Start the day again and try it with fewer hints.', 'low'];
+    const verdict = !all ? null : stars >= max - 4 ? [LL.t('Signed.'), LL.t('The customer signs the hand-over without a remark. A clean day.'), 'good'] : stars >= max / 2 ? [LL.t('Signed, with remarks.'), LL.t('The machine runs and the customer signs. The report lists what took too long.'), 'mid'] : [LL.t('Signed, late.'), LL.t('It runs, but it was a long day. Start the day again and try it with fewer hints.'), 'low'];
     const KC = { 'I/O check': '#0e7490', Program: '#db2777', 'Customer wish': '#7c3aed', 'Power test': '#d97706' };
     const el = h(`<div class="wrap fx-page dy-page">${modeSwitch('day')}
-      <header class="fx-top"><div><h1>${esc(D.title)}</h1><p class="fx-sub" style="color:#b45309">${esc(D.sub)} · 07:30 to ${D.end}</p>
-        <p class="fx-intro">${esc(D.intro)}</p><p class="dy-rule">${LL.SYM.wrench}<span><b>One program all day.</b> What you fix in one job is in the PLC for the next job.</span></p></div>
+      <header class="fx-top"><div><h1>${esc(D.title)}</h1><p class="fx-sub" style="color:#b45309">${esc(D.sub)} ${LL.t('· 07:30 to')} ${D.end}</p>
+        <p class="fx-intro">${esc(D.intro)}</p><p class="dy-rule">${LL.SYM.wrench}${LL.t('<span><b>One program all day.</b> What you fix in one job is in the PLC for the next job.</span>')}</p></div>
         <div class="fx-score"><div><b>${done.length}<small>/${jobs.length}</small></b><span>jobs done</span></div><div><b>${stars}<small>/${max}</small></b><span>stars</span></div></div></header>
       <ol class="dy-log"></ol><div class="dy-report"></div>
-      <p style="margin-top:18px"><button class="btn ghost" data-a="again">${I.reset} Start the day again</button></p></div>`);
+      <p style="margin-top:18px"><button class="btn ghost" data-a="again">${I.reset} ${LL.t('Start the day again')}</button></p></div>`);
     const log = $('.dy-log', el);
     jobs.forEach((x, k) => {
       const c = x.c, open = k === 0 || !!S.ch[jobs[k - 1].c.id], st = S.ch[c.id] ? 'solved' : !open ? 'locked' : S.chTried[c.id] || (S.fx[c.id] && S.fx[c.id].t) ? 'open' : 'new';
-      const body = `<span class="dy-kind" style="--tc:${KC[c.day.kind] || '#475569'}">${esc(c.day.kind)}</span><span class="dy-t">${esc(c.title)}</span>
+      const body = `<span class="dy-kind" style="--tc:${KC[c.day.kind] || '#475569'}">${esc(LL.t(c.day.kind))}</span><span class="dy-t">${esc(c.title)}</span>
         ${st === 'locked' ? '' : `<span class="dy-say"><small>${esc(x.f.who)}</small>${esc(x.f.complaint)}</span>`}
-        <span class="fx-foot">${st === 'locked' ? '<span class="fx-state">Locked: finish the job before</span>' : fxStars(c) + `<span class="fx-state">${st === 'solved' ? 'Done' : st === 'open' ? 'In progress' : 'Open'}</span><span class="ls-go" aria-hidden="true">${I.arrow}</span>`}</span>`;
+        <span class="fx-foot">${st === 'locked' ? LL.t('<span class="fx-state">Locked: finish the job before</span>') : fxStars(c) + `<span class="fx-state">${st === 'solved' ? LL.t('Done') : st === 'open' ? LL.t('In progress') : LL.t('Open')}</span><span class="ls-go" aria-hidden="true">${I.arrow}</span>`}</span>`;
       log.appendChild(h(`<li class="dy-job ${st}${st !== 'locked' && st !== 'solved' && (k === 0 || S.ch[jobs[k - 1].c.id]) ? ' now' : ''}"><time>${c.day.time}</time><i class="dy-dot" aria-hidden="true"></i>${st === 'locked' ? `<div class="dy-card">${body}</div>` : `<a class="dy-card" href="#ch-${c.id}">${body}</a>`}</li>`));
     });
-    log.appendChild(h(`<li class="dy-job dy-end ${all ? 'solved ' + verdict[2] : 'locked'}"><time>${D.end}</time><i class="dy-dot" aria-hidden="true"></i><div class="dy-card"><span class="dy-kind" style="--tc:#16a34a">Hand-over</span><span class="dy-t">${all ? verdict[0] : 'The customer comes to sign'}</span><span class="dy-say">${all ? verdict[1] + ' ' + stars + ' of ' + max + ' stars.' : 'Finish all ' + jobs.length + ' jobs to get the signature.'}</span></div></li>`));
-    if (done.length) $('.dy-report', el).innerHTML = `<h2>Your commissioning report</h2><p class="muted">What was wrong, and why. This is what you write down at the end of a real day.</p><div class="tbl"><table><tr><th>Time</th><th>Job</th><th>Cause</th></tr>${done.map((x) => `<tr><td>${x.c.day.time}</td><td>${esc(x.c.title)}</td><td>${esc(x.f.why || x.c.proof || '')}</td></tr>`).join('')}</table></div>`;
-    $('[data-a="again"]', el).onclick = () => modal('Start the day again?', '<p>Your programs, hints and stars of the eight jobs of this day are deleted. Nothing else is touched.</p>', [
-      { label: 'Start again', cls: 'primary', run: () => { jobs.forEach((x) => { delete S.ch[x.c.id]; delete S.chTried[x.c.id]; delete S.fx[x.c.id]; delete S.programs['ch:' + x.c.id]; }); saveNow(); main().innerHTML = ''; pageDay(); window.scrollTo(0, 0); } }, { label: 'Keep it' }]);
+    log.appendChild(h(`<li class="dy-job dy-end ${all ? 'solved ' + verdict[2] : 'locked'}"><time>${D.end}</time><i class="dy-dot" aria-hidden="true"></i><div class="dy-card">${LL.tf('<span class="dy-kind" style="--tc:#16a34a">Hand-over</span><span class="dy-t">{0}</span><span class="dy-say">{1}</span>', all ? verdict[0] : LL.t('The customer comes to sign'), all ? `${(verdict[1])} ${stars} ${LL.tf('of {0} stars.', max)}` : `${LL.tf('Finish all {0} jobs to get the signature.', jobs.length)}`)}</div></li>`));
+    if (done.length) $('.dy-report', el).innerHTML = `<h2>${LL.t('Your commissioning report')}</h2><p class="muted">${LL.t('What was wrong, and why. This is what you write down at the end of a real day.')}</p><div class="tbl"><table><tr><th>${LL.t('Time')}</th><th>${LL.t('Job')}</th><th>Cause</th></tr>${done.map((x) => `<tr><td>${x.c.day.time}</td><td>${esc(x.c.title)}</td><td>${esc(x.f.why || x.c.proof || '')}</td></tr>`).join('')}</table></div>`;
+    $('[data-a="again"]', el).onclick = () => modal(LL.t('Start the day again?'), `<p>${LL.t('Your programs, hints and stars of the eight jobs of this day are deleted. Nothing else is touched.')}</p>`, [
+      { label: LL.t('Start again'), cls: 'primary', run: () => { jobs.forEach((x) => { delete S.ch[x.c.id]; delete S.chTried[x.c.id]; delete S.fx[x.c.id]; delete S.programs['ch:' + x.c.id]; }); saveNow(); main().innerHTML = ''; pageDay(); window.scrollTo(0, 0); } }, { label: LL.t('Keep it') }]);
     main().appendChild(el);
   }
 
   function pageChallenges() {
     const total = LL.CHALLENGES.filter((c) => !LL.isFix(c)).length, passed = LL.CHALLENGES.filter((c) => !LL.isFix(c) && S.ch[c.id]).length;
-    const el = h(`<div class="wrap">${modeSwitch('build')}<h1 style="margin:10px 0 6px">Build it</h1><p class="muted" style="margin:0 0 14px;max-width:64ch">Each task gives you a machine and a job. Build the program, try it by hand, then press <b>Run tests</b>: the checker presses buttons, waits and checks the outputs like a commissioning engineer. Stuck? Hints first, solution last. <b>${passed}/${total}</b> passed.</p>
-      <div class="path-banner">${LL.PATHS.map((P) => { const ps = pathState(P); return `<a class="card" href="#path-${P.id}"><span class="eyebrow">Guided path</span><b>${esc(P.title)}</b><div class="meter"><i style="width:${Math.round((ps.done / P.all.length) * 100)}%"></i></div><span class="muted">${ps.done}/${P.all.length} · ${ps.next ? 'next: ' + esc(ps.next.title) : 'complete'}</span></a>`; }).join('')}</div>
-      <div class="filters" role="group" aria-label="Filter"></div><div class="pk-head"><h2>Levels</h2><p>Seat a fuse to power one level, or the main fuse for all.</p></div><div class="ch-pick"></div><div class="lv"></div></div>`);
-    const F = [['all', 'All'], ['ld', 'Ladder'], ['st', 'Structured Text'], ['project', 'Projects'], ['todo', 'Not passed yet']];
+    const el = h(`<div class="wrap">${modeSwitch('build')}<h1 style="margin:10px 0 6px">${LL.t('Build it')}</h1><p class="muted" style="margin:0 0 14px;max-width:64ch">${LL.tf('Each task gives you a machine and a job. Build the program, try it by hand, then press <b>Run tests</b>: the checker presses buttons, waits and checks the outputs like a commissioning engineer. Stuck? Hints first, solution last. <b>{0}/{1}</b> passed.', passed, total)}</p>
+      <div class="path-banner">${LL.PATHS.map((P) => { const ps = pathState(P); return `${LL.tf('<a class="card" href="#path-{0}"><span class="eyebrow">Guided path</span><b>{1}</b>', P.id, esc(P.title))}<div class="meter"><i style="width:${Math.round((ps.done / P.all.length) * 100)}%"></i></div><span class="muted">${ps.done}/${P.all.length} · ${ps.next ? 'next: ' + esc(ps.next.title) : 'complete'}</span></a>`; }).join('')}</div>
+      <div class="filters" role="group" aria-label="${LL.t('Filter')}"></div><div class="pk-head"><h2>${LL.t('Levels')}</h2><p>${LL.t('Seat a fuse to power one level, or the main fuse for all.')}</p></div><div class="ch-pick"></div><div class="lv"></div></div>`);
+    const F = [['all', LL.t('All')], ['ld', 'Ladder'], ['st', LL.t('Structured Text')], ['project', LL.t('Projects')], ['todo', LL.t('Not passed yet')]];
     const cur = F.some((x) => x[0] === S.chFilter) ? S.chFilter : 'all';
     const BUILD = LL.CHALLENGES.filter((c) => !LL.isFix(c));
     const fl = $('.filters', el);
@@ -1327,37 +1318,37 @@
       list.forEach((c) => {
         const plain = c.brief.replace(/<[^>]+>/g, '');
         const t = chKind(c);
-        $('.ch-grid', b).appendChild(h(`<a class="card ch-card" href="#ch-${c.id}"><div class="top-line"><span class="eyebrow">${t.st ? 'ST · ' : ''}${esc(LL.Plants[c.plant].name)}</span>${S.ch[c.id] ? '<span class="chip ok">✓ passed</span>' : S.chTried[c.id] ? '<span class="chip">in progress</span>' : t.bug ? '<span class="chip">bug hunt</span>' : ''}</div><h4>${esc(c.title)}</h4><p>${esc(plain.length > 130 ? plain.slice(0, 128) + '…' : plain)}</p></a>`));
+        $('.ch-grid', b).appendChild(h(`<a class="card ch-card" href="#ch-${c.id}"><div class="top-line"><span class="eyebrow">${t.st ? 'ST · ' : ''}${esc(LL.Plants[c.plant].name)}</span>${S.ch[c.id] ? LL.t('<span class="chip ok">✓ passed</span>') : S.chTried[c.id] ? LL.t('<span class="chip">in progress</span>') : t.bug ? LL.t('<span class="chip">bug hunt</span>') : ''}</div><h4>${esc(c.title)}</h4><p>${esc(plain.length > 130 ? plain.slice(0, 128) + '…' : plain)}</p></a>`));
       });
       $('.lv', el).appendChild(b);
     });
-    if (!$('.lv', el).children.length) $('.lv', el).innerHTML = '<p class="muted">Nothing here. All passed? Try another filter.</p>';
+    if (!$('.lv', el).children.length) $('.lv', el).innerHTML = `<p class="muted">${LL.t('Nothing here. All passed? Try another filter.')}</p>`;
     };
     const c0 = S.ui.chLv === 'all' || chItems.some((it) => it.v === S.ui.chLv) ? S.ui.chLv : 'all';
-    if (chItems.length) LL.Panels.fuses($('.ch-pick', el), chItems, { value: c0, all: 'All levels', label: 'Task levels', onChange: (v) => { S.ui.chLv = v; save(); drawCh(v); } });
+    if (chItems.length) LL.Panels.fuses($('.ch-pick', el), chItems, { value: c0, all: LL.t('All levels'), label: LL.t('Task levels'), onChange: (v) => { S.ui.chLv = v; save(); drawCh(v); } });
     drawCh(chItems.length ? c0 : 'all');
     main().appendChild(el);
   }
 
   function pageGlossary() {
-    const el = h(`<div class="wrap"><span class="plate">Reference</span><h1 style="margin:10px 0 8px">Glossary</h1><p style="margin:0 0 12px"><a class="btn small" href="#cheat">Cheat sheet: everything on one page</a> <a class="btn small" href="#calc">Calculators</a></p><input class="gl-search" id="gl-q" type="search" placeholder="Search ${LL.GLOSSARY.length} terms: seal-in, TON, PNP…" aria-label="Search glossary"><div class="gl-list"></div></div>`);
+    const el = h(`<div class="wrap">${LL.t('<span class="plate">Reference</span>')}<h1 style="margin:10px 0 8px">${LL.t('Glossary')}</h1><p style="margin:0 0 12px">${LL.t('<a class="btn small" href="#cheat">Cheat sheet: everything on one page</a> <a class="btn small" href="#calc">Calculators</a>')}</p><input class="gl-search" id="gl-q" type="search" placeholder="${LL.tf('Search {0} terms: seal-in, TON, PNP…', LL.GLOSSARY.length)}" aria-label="${LL.t('Search glossary')}"><div class="gl-list"></div></div>`);
     const list = $('.gl-list', el);
     // A to Z: each letter has its own colour, a jump bar on top, the terms sorted
     const PAL = ['#2563eb', '#16a34a', '#d97706', '#9333ea', '#0891b2', '#db2777', '#ea580c', '#4f46e5', '#0d9488', '#be123c'];
-    const key = (t) => { const c = t.replace(/^[^A-Za-z0-9]+/, '').charAt(0).toUpperCase(); return /[A-Z]/.test(c) ? c : '#'; };
+    const key = (t) => { const c = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^[^A-Za-z0-9]+/, '').charAt(0).toUpperCase(); return /[A-Z]/.test(c) ? c : '#'; };
     const colOf = (k) => (k === '#' ? '#475569' : PAL[(k.charCodeAt(0) - 65) % PAL.length]);
-    const sorted = LL.GLOSSARY.slice().sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
-    const az = h('<nav class="gl-az" aria-label="Jump to a letter"></nav>');
+    const sorted = LL.GLOSSARY.slice().sort((a, b) => a[0].localeCompare(b[0], LL.locale, { sensitivity: 'base' }));
+    const az = h(`<nav class="gl-az" aria-label="${LL.t('Jump to a letter')}"></nav>`);
     list.before(az);
     const mark = (text, q) => { const e = esc(text); if (!q) return e; const i = e.toLowerCase().indexOf(esc(q).toLowerCase()); return i < 0 ? e : e.slice(0, i) + '<mark>' + e.slice(i, i + esc(q).length) + '</mark>' + e.slice(i + esc(q).length); };
     const draw = (q) => {
       q = (q || '').trim().toLowerCase();
-      const hits = sorted.filter(([t, d]) => !q || t.toLowerCase().includes(q) || d.toLowerCase().includes(q));
+      const hits = sorted.filter(([t, d, en]) => !q || t.toLowerCase().includes(q) || d.toLowerCase().includes(q) || (en && en.toLowerCase().includes(q)));
       const groups = {};
       hits.forEach((x) => { (groups[key(x[0])] = groups[key(x[0])] || []).push(x); });
       const letters = Object.keys(groups).sort((a, b) => (a === '#') - (b === '#') || a.localeCompare(b));
       az.innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((k) => `<a href="#glossary" data-k="${k}" style="--tc:${colOf(k)}" class="${groups[k] ? '' : 'off'}">${k}</a>`).join('');
-      list.innerHTML = letters.map((k) => `<section class="gl-sec" style="--tc:${colOf(k)}"><div class="gl-letter" id="gl-${k === '#' ? 'num' : k}"><b>${k}</b><span></span><i>${groups[k].length}</i></div>${groups[k].map(([t, d]) => `<div class="gl-item"><h4>${mark(t, q)}</h4><p>${mark(d, q)}</p></div>`).join('')}</section>`).join('') || '<p class="muted">No match. Try a shorter word.</p>';
+      list.innerHTML = letters.map((k) => `<section class="gl-sec" style="--tc:${colOf(k)}"><div class="gl-letter" id="gl-${k === '#' ? 'num' : k}"><b>${k}</b><span></span><i>${groups[k].length}</i></div>${groups[k].map(([t, d, en]) => `<div class="gl-item"><h4>${mark(t, q)}${en && en !== t ? `<small class="gl-en" lang="en">${mark(en, q)}</small>` : ''}</h4><p>${mark(d, q)}</p></div>`).join('')}</section>`).join('') || `<p class="muted">${LL.t('No match. Try a shorter word.')}</p>`;
     };
     az.addEventListener('click', (e) => { const a = e.target.closest('[data-k]'); if (!a) return; e.preventDefault(); const t = document.getElementById('gl-' + a.dataset.k); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     $('#gl-q', el).addEventListener('input', (e) => draw(e.target.value));
@@ -1368,34 +1359,34 @@
 
   // ───────────────────────── quiz ─────────────────────────
   function pageQuiz(start) {
-    const el = h(`<div class="wrap quiz-wrap"><span class="plate">Drill</span><h1 style="margin:10px 0 6px">Quiz</h1><p class="muted" style="margin:0 0 20px">Short sessions, often. That's how it sticks. Turn the selector to choose a mode.</p><div class="quiz-top"><div class="sw-host"></div><div class="sw-side"><div class="sw-cap"></div><div class="sw-more"><a class="path" href="#oral" style="--tc:#be123c"><span class="ic">${I.quiz}</span><h3>Answer out loud</h3><p>Interview questions without choices: say it, then compare.</p></a><a class="path" href="#cheat" style="--tc:#475569"><span class="ic">${I.book}</span><h3>Cheat sheet</h3><p>One printable page with the rungs and rules to remember.</p></a></div></div></div><div class="qarea" style="margin-top:20px"></div></div>`);
+    const el = h(`<div class="wrap quiz-wrap">${LL.t('<span class="plate">Drill</span>')}<h1 style="margin:10px 0 6px">Quiz</h1><p class="muted" style="margin:0 0 20px">${LL.t('Short sessions, often. That\'s how it sticks. Turn the selector to choose a mode.')}</p><div class="quiz-top"><div class="sw-host"></div><div class="sw-side"><div class="sw-cap"></div><div class="sw-more"><a class="path" href="#oral" style="--tc:#be123c"><span class="ic">${I.quiz}</span><h3>${LL.t('Answer out loud')}</h3><p>${LL.t('Interview questions without choices: say it, then compare.')}</p></a><a class="path" href="#cheat" style="--tc:#475569"><span class="ic">${I.book}</span><h3>${LL.t('Cheat sheet')}</h3><p>${LL.t('One printable page with the rungs and rules to remember.')}</p></a></div></div></div><div class="qarea" style="margin-top:20px"></div></div>`);
     const area = $('.qarea', el), cap = $('.sw-cap', el);
     const MODES = [
-      ['predict', 'Predict', '#16a34a', 'Predict the output', 'Random rungs and input states. Will the lamp light? Endless.', 'Best streak ' + (S.quiz.predictBest || 0)],
-      ['read', 'Read', '#2563eb', 'Read a program', 'Several rungs and a short story: buttons pressed, time passing. What is ON at the end? Endless.', 'Best streak ' + (S.quiz.readBest || 0)],
-      ['drill', 'Timers', '#d97706', 'Timer & counter drill', 'TON, TOF, TP, RTO, CTU, CTD scenarios. Endless.', 'Best streak ' + (S.quiz.drillBest || 0)],
-      ['addr', 'Addresses', '#0d9488', 'Address drill', 'Which bytes does it use? What is the next free word? Do these two overlap? For Siemens, CODESYS, Schneider and Omron. Endless.', 'Best streak ' + (S.quiz.addrBest || 0)],
-      ['concept', 'Concepts', '#9333ea', 'Concept check', LL.QUIZ.length + ' questions, 10 per round, pick a level.', 'Best score ' + (S.quiz.best || 0) + '/10'],
-      ['iv', 'Interview', '#be123c', 'Interview questions', (LL.QUIZ_IV || []).length + ' questions asked in PLC job interviews, by topic, with a model answer.', 'Best score ' + (S.quiz.ivBest || 0) + '/10'],
-      ['net', 'Networks', '#0891b2', 'Industrial networks', (LL.QUIZ_NET || []).length + ' questions: RS-232 / RS-485, Modbus, PROFIBUS, CAN, LIN, AS-i, HART, IO-Link, PROFINET, EtherNet/IP, EtherCAT, OPC UA, MQTT and more.', 'Best score ' + (S.quiz.netBest || 0) + '/10']];
+      ['predict', LL.t('Predict'), '#16a34a', LL.t('Predict the output'), LL.t('Random rungs and input states. Will the lamp light? Endless.'), `${LL.t('Best streak')} ${S.quiz.predictBest || 0}`],
+      ['read', LL.t('Read'), '#2563eb', LL.t('Read a program'), LL.t('Several rungs and a short story: buttons pressed, time passing. What is ON at the end? Endless.'), `${LL.t('Best streak')} ${S.quiz.readBest || 0}`],
+      ['drill', LL.t('Timers'), '#d97706', LL.t('Timer & counter drill'), LL.t('TON, TOF, TP, RTO, CTU, CTD scenarios. Endless.'), `${LL.t('Best streak')} ${S.quiz.drillBest || 0}`],
+      ['addr', LL.t('Addresses'), '#0d9488', LL.t('Address drill'), LL.t('Which bytes does it use? What is the next free word? Do these two overlap? For Siemens, CODESYS, Schneider and Omron. Endless.'), `${LL.t('Best streak')} ${S.quiz.addrBest || 0}`],
+      ['concept', LL.t('Concepts'), '#9333ea', LL.t('Concept check'), `${(LL.QUIZ.length)} ${LL.t('questions, 10 per round, pick a level.')}`, `${LL.tf('Best score {0}/10', S.quiz.best || 0)}`],
+      ['iv', LL.t('Interview'), '#be123c', LL.t('Interview questions'), `${((LL.QUIZ_IV || []).length)} ${LL.t('questions asked in PLC job interviews, by topic, with a model answer.')}`, `${LL.tf('Best score {0}/10', S.quiz.ivBest || 0)}`],
+      ['net', LL.t('Networks'), '#0891b2', LL.t('Industrial networks'), `${((LL.QUIZ_NET || []).length)} ${LL.t('questions: RS-232 / RS-485, Modbus, PROFIBUS, CAN, LIN, AS-i, HART, IO-Link, PROFINET, EtherNet/IP, EtherCAT, OPC UA, MQTT and more.')}`, `${LL.tf('Best score {0}/10', S.quiz.netBest || 0)}`]];
     const run = (k) => {
       const m = MODES.find((x) => x[0] === k) || MODES[0];
       cap.style.setProperty('--tc', m[2]);
-      cap.innerHTML = `<span class="sw-pos-n">Position ${MODES.indexOf(m) + 1} of ${MODES.length}</span><h2>${esc(m[3])}</h2><p>${esc(m[4])}</p><span class="sw-best">${esc(m[5])}</span>`;
+      cap.innerHTML = `${LL.tf('<span class="sw-pos-n">Position {0} of {1}</span>', MODES.indexOf(m) + 1, MODES.length)}<h2>${esc(m[3])}</h2><p>${esc(m[4])}</p><span class="sw-best">${esc(m[5])}</span>`;
       area.innerHTML = '';
       if (k === 'predict') predict(area); else if (k === 'read') readQuiz(area); else if (k === 'drill') drill(area); else if (k === 'addr') addrDrill(area); else concept(area, k);
     };
     const k0 = MODES.some((m) => m[0] === start) ? start : MODES.some((m) => m[0] === S.ui.quiz) ? S.ui.quiz : 'predict';
-    LL.Panels.selector($('.sw-host', el), MODES.map((m) => ({ v: m[0], name: m[1], color: m[2] })), { value: k0, label: 'Quiz mode', onChange: (k) => { S.ui.quiz = k; save(); run(k); } });
+    LL.Panels.selector($('.sw-host', el), MODES.map((m) => ({ v: m[0], name: m[1], color: m[2] })), { value: k0, label: LL.t('Quiz mode'), onChange: (k) => { S.ui.quiz = k; save(); run(k); } });
     main().appendChild(el);
     run(k0);
   }
 
   // question banks: the concept bank is filtered by level, the interview and network banks by topic
   const BANKS = {
-    concept: { list: () => LL.QUIZ, by: 'l', all: 'All levels', vals: () => [1, 2, 3, 4, 5, 6, 7], name: (v) => 'Level ' + v, sel: 'lvl', best: 'best', tag: (q) => 'Level ' + q.l, more: 'Re-read the lessons behind the ones you missed.' },
-    iv: { list: () => LL.QUIZ_IV || [], by: 't', all: 'All topics', vals: () => [...new Set((LL.QUIZ_IV || []).map((q) => q.t))], name: (v) => v, sel: 'ivT', best: 'ivBest', tag: (q) => 'Interview · ' + q.t, more: 'In an interview, say the answer in your own words and add one example from a machine.' },
-    net: { list: () => LL.QUIZ_NET || [], by: 't', all: 'All topics', vals: () => [...new Set((LL.QUIZ_NET || []).map((q) => q.t))], name: (v) => v, sel: 'netT', best: 'netBest', tag: (q) => 'Networks · ' + q.t, more: 'The lesson "Networks: PLCs that talk to each other" shows how the data reaches your program.' },
+    concept: { list: () => LL.QUIZ, by: 'l', all: LL.t('All levels'), vals: () => [1, 2, 3, 4, 5, 6, 7], name: (v) => `${LL.t('Level')} ${v}`, sel: 'lvl', best: 'best', tag: (q) => `${LL.t('Level')} ${q.l}`, more: LL.t('Re-read the lessons behind the ones you missed.') },
+    iv: { list: () => LL.QUIZ_IV || [], by: 't', all: LL.t('All topics'), vals: () => [...new Set((LL.QUIZ_IV || []).map((q) => q.t))], name: (v) => LL.t(v), sel: 'ivT', best: 'ivBest', tag: (q) => `${LL.t('Interview ·')} ${LL.t(q.t)}`, more: LL.t('In an interview, say the answer in your own words and add one example from a machine.') },
+    net: { list: () => LL.QUIZ_NET || [], by: 't', all: LL.t('All topics'), vals: () => [...new Set((LL.QUIZ_NET || []).map((q) => q.t))], name: (v) => LL.t(v), sel: 'netT', best: 'netBest', tag: (q) => `${LL.t('Networks ·')} ${LL.t(q.t)}`, more: LL.t('The lesson "Networks: PLCs that talk to each other" shows how the data reaches your program.') },
   };
   function concept(area, mode) {
     mode = BANKS[mode] ? mode : 'concept';
@@ -1414,15 +1405,15 @@
       return Object.assign({}, q, { a: order.map((i) => q.a[i]), c: order.indexOf(q.c) });
     });
     const nMiss = () => all.filter((q) => miss.has(q.q)).length;
-    const lvlBar = () => `<div class="filters" style="margin:0">${['all', ...B.vals()].map((L) => `<button data-lvl="${esc(String(L))}" class="${String(L) === String(sel) ? 'on' : ''}">${L === 'all' ? B.all : esc(B.name(L))} <span>${all.filter((q) => match(q, L)).length}</span></button>`).join('')}${nMiss() ? `<button data-lvl="miss" class="miss ${sel === 'miss' ? 'on' : ''}" title="Questions you answered wrong. They leave this list when you answer them right.">↻ My mistakes <span>${nMiss()}</span></button>` : ''}</div>`;
+    const lvlBar = () => `<div class="filters" style="margin:0">${['all', ...B.vals()].map((L) => `<button data-lvl="${esc(String(L))}" class="${String(L) === String(sel) ? 'on' : ''}">${L === 'all' ? B.all : esc(B.name(L))} <span>${all.filter((q) => match(q, L)).length}</span></button>`).join('')}${nMiss() ? `<button data-lvl="miss" class="miss ${sel === 'miss' ? 'on' : ''}" title="${LL.t('Questions you answered wrong. They leave this list when you answer them right.')}">${LL.tf('↻ My mistakes <span>{0}</span>', nMiss())}</button>` : ''}</div>`;
     const bindLvl = () => $$('[data-lvl]', area).forEach((b) => (b.onclick = () => { S.quiz[B.sel] = b.dataset.lvl; save(); concept(area, mode); }));
     let i = 0, score = 0;
     const show = () => {
       if (i >= qs.length) {
         S.quiz[B.best] = Math.max(S.quiz[B.best] || 0, score); save();
-        area.innerHTML = `<div class="card qcard"><span class="eyebrow">Result</span><h2>${score} / ${qs.length}</h2><p class="muted">${score >= 8 ? 'Excellent. You can explain this to someone else now.' : (score >= 5 ? 'Good. ' : 'Keep going. ') + B.more}</p><div class="row"><button class="btn primary" data-again>Another round</button></div></div>`;
+        area.innerHTML = `<div class="card qcard">${LL.t('<span class="eyebrow">Result</span>')}<h2>${score} / ${qs.length}</h2><p class="muted">${score >= 8 ? LL.t('Excellent. You can explain this to someone else now.') : (score >= 5 ? '' + LL.t('Good.') + ' ' : '' + LL.t('Keep going.') + ' ') + B.more}</p><div class="row"><button class="btn primary" data-again>${LL.t('Another round')}</button></div></div>`;
         $('[data-again]', area).onclick = () => concept(area, mode);
-        if (nMiss()) { const mb = h(`<button class="btn" data-missb>↻ Repeat my mistakes (${nMiss()})</button>`); mb.onclick = () => { S.quiz[B.sel] = 'miss'; save(); concept(area, mode); }; $('[data-again]', area).after(mb); }
+        if (nMiss()) { const mb = h(`<button class="btn" data-missb>${LL.tf('↻ Repeat my mistakes ({0})', nMiss())}</button>`); mb.onclick = () => { S.quiz[B.sel] = 'miss'; save(); concept(area, mode); }; $('[data-again]', area).after(mb); }
         return;
       }
       const q = qs[i];
@@ -1438,8 +1429,8 @@
         keepMiss();
         b.classList.add(ok ? 'right' : 'wrong');
         $$('.opt', area)[q.c].classList.add('right');
-        const note = ok && wasMiss ? ' <span class="chip ok">removed from your mistakes</span>' : !ok ? ' <span class="chip">added to "My mistakes": it will come back</span>' : '';
-        $('.fb', area).innerHTML = `<div class="why"><b>${ok ? 'Correct.' : 'Not quite.'}</b> ${esc(q.why)}${note}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-n>${i + 1 < qs.length ? 'Next' : 'See result'} ${I.arrow}</button></div>`;
+        const note = ok && wasMiss ? ' ' + LL.t('<span class="chip ok">removed from your mistakes</span>') + '' : !ok ? ' ' + LL.t('<span class="chip">added to "My mistakes": it will come back</span>') + '' : '';
+        $('.fb', area).innerHTML = `<div class="why"><b>${ok ? 'Correct.' : LL.t('Not quite.')}</b> ${esc(q.why)}${note}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-n>${i + 1 < qs.length ? LL.t('Next') : LL.t('See result')} ${I.arrow}</button></div>`;
         $('[data-n]', area).onclick = () => { delete area.dataset.lock; i++; show(); };
       }));
     };
@@ -1452,15 +1443,15 @@
     const t = r(0, 8);
     const onoff = (on) => (on ? 0 : 1);
     switch (t) {
-      case 0: { const pt = r(2, 6), on = r(1, 8); return { tag: 'TON', q: `TON with PT = ${pt} s. Its input has been ON for ${on} s without interruption. Is the output (done bit) ON?`, a: ['ON', 'OFF'], c: onoff(on >= pt), why: `A TON turns on after its input has been on continuously for PT: ${on} s ${on >= pt ? '≥' : '<'} ${pt} s.` }; }
-      case 1: { const pt = r(4, 6), a = r(1, pt - 1), off = r(1, 3), b = r(1, pt - 1); return { tag: 'TON', q: `TON with PT = ${pt} s. Input ON for ${a} s, OFF for ${off} s, then ON again for ${b} s. Is the output ON now?`, a: ['ON', 'OFF'], c: 1, why: `A TON restarts from zero every time its input goes off, so only the last ${b} s count (${b} s < ${pt} s).` }; }
-      case 2: { const pt = r(4, 7), a = r(1, pt - 1), off = r(1, 3), b = r(1, pt); return { tag: 'RTO', q: `Retentive timer RTO with PT = ${pt} s. Input ON for ${a} s, OFF for ${off} s, then ON again for ${b} s. Is the output ON now?`, a: ['ON', 'OFF'], c: onoff(a + b >= pt), why: `An RTO keeps its time while the input is off: ${a} + ${b} = ${a + b} s ${a + b >= pt ? '≥' : '<'} ${pt} s.` }; }
-      case 3: { const pt = r(3, 8), ago = r(1, 10); return { tag: 'TOF', q: `TOF with PT = ${pt} s. Its input was ON and switched OFF ${ago} s ago. Is the output still ON?`, a: ['ON', 'OFF'], c: onoff(ago < pt), why: `A TOF stays on for PT after the input goes off: ${ago} s ${ago < pt ? '<' : '≥'} ${pt} s.` }; }
-      case 4: { const pt = r(2, 5), hold = r(1, 8), x = r(1, 8); const on = x < pt; return { tag: 'TP', q: `Pulse timer TP with PT = ${pt} s. A button is pressed and held for ${hold} s. ${x} s after the press, is the output ON?`, a: ['ON', 'OFF'], c: onoff(on), why: `A TP gives exactly PT = ${pt} s from the rising edge, however long the button is held: ${x} s ${on ? '<' : '≥'} ${pt} s.` }; }
-      case 5: { const n = r(3, 8), k = r(1, 10); return { tag: 'CTU', q: `CTU with PV = ${n}. The input has had ${k} rising edges since the last reset. Is the done bit ON?`, a: ['ON', 'OFF'], c: onoff(k >= n), why: `CTU is done when CV ≥ PV: CV = ${k}, PV = ${n}.` }; }
-      case 6: { const n = r(3, 8), k = r(1, n + 2); const ans = String(n - k); const opts = [...new Set([ans, String(n + k), String(k), String(n), String(n - k - 1)])].slice(0, 4).sort(() => Math.random() - 0.5); return { tag: 'CTD', q: `CTD with PV = ${n}, freshly loaded (reset). After ${k} pulses, what is CV?`, a: opts, c: opts.indexOf(ans), why: `CTD starts at PV and counts down: ${n} − ${k} = ${n - k}. Done when CV ≤ 0.` }; }
-      case 7: { const s = r(2, 5); const opts = ['1', String(s * 100), String(s), '0'].sort(() => Math.random() - 0.5); return { tag: 'CTU', q: `A CTU input is held ON for ${s} s (scan time 10 ms). How much does CV increase?`, a: opts, c: opts.indexOf('1'), why: 'Counters count rising edges, not scans: one press = +1.' }; }
-      default: { const pt = r(2, 6), x = r(1, 9); const on = x < pt; return { tag: 'TOF', q: `Fan overrun: TOF with PT = ${pt} s fed by the light switch. The switch went off ${x} s ago. Is the fan running?`, a: ['Running', 'Stopped'], c: onoff(on), why: `Off-delay: the fan stops PT = ${pt} s after the switch goes off.` }; }
+      case 0: { const pt = r(2, 6), on = r(1, 8); return { tag: 'TON', q: `${LL.tf('TON with PT = {0} s. Its input has been ON for {1} s without interruption. Is the output (done bit) ON?', pt, on)}`, a: ['ON', 'OFF'], c: onoff(on >= pt), why: `${LL.tf('A TON turns on after its input has been on continuously for PT: {0} s {1} {2} s.', on, on >= pt ? '≥' : '<', pt)}` }; }
+      case 1: { const pt = r(4, 6), a = r(1, pt - 1), off = r(1, 3), b = r(1, pt - 1); return { tag: 'TON', q: `${LL.tf('TON with PT = {0} s. Input ON for {1} s, OFF for {2} s, then ON again for {3} s. Is the output ON now?', pt, a, off, b)}`, a: ['ON', 'OFF'], c: 1, why: `${LL.tf('A TON restarts from zero every time its input goes off, so only the last {0} s count ({1} s < {2} s).', b, b, pt)}` }; }
+      case 2: { const pt = r(4, 7), a = r(1, pt - 1), off = r(1, 3), b = r(1, pt); return { tag: 'RTO', q: `${LL.tf('Retentive timer RTO with PT = {0} s. Input ON for {1} s, OFF for {2} s, then ON again for {3} s. Is the output ON now?', pt, a, off, b)}`, a: ['ON', 'OFF'], c: onoff(a + b >= pt), why: `${LL.tf('An RTO keeps its time while the input is off: {0} + {1} = {2} s {3} {4} s.', a, b, a + b, a + b >= pt ? '≥' : '<', pt)}` }; }
+      case 3: { const pt = r(3, 8), ago = r(1, 10); return { tag: 'TOF', q: `${LL.tf('TOF with PT = {0} s. Its input was ON and switched OFF {1} s ago. Is the output still ON?', pt, ago)}`, a: ['ON', 'OFF'], c: onoff(ago < pt), why: `${LL.tf('A TOF stays on for PT after the input goes off: {0} s {1} {2} s.', ago, ago < pt ? '<' : '≥', pt)}` }; }
+      case 4: { const pt = r(2, 5), hold = r(1, 8), x = r(1, 8); const on = x < pt; return { tag: 'TP', q: `${LL.tf('Pulse timer TP with PT = {0} s. A button is pressed and held for {1} s. {2} s after the press, is the output ON?', pt, hold, x)}`, a: ['ON', 'OFF'], c: onoff(on), why: `${LL.tf('A TP gives exactly PT = {0} s from the rising edge, however long the button is held: {1} s {2} {3} s.', pt, x, on ? '<' : '≥', pt)}` }; }
+      case 5: { const n = r(3, 8), k = r(1, 10); return { tag: 'CTU', q: `${LL.tf('CTU with PV = {0}. The input has had {1} rising edges since the last reset. Is the done bit ON?', n, k)}`, a: ['ON', 'OFF'], c: onoff(k >= n), why: `${LL.tf('CTU is done when CV ≥ PV: CV = {0}, PV = {1}.', k, n)}` }; }
+      case 6: { const n = r(3, 8), k = r(1, n + 2); const ans = String(n - k); const opts = [...new Set([ans, String(n + k), String(k), String(n), String(n - k - 1)])].slice(0, 4).sort(() => Math.random() - 0.5); return { tag: 'CTD', q: `${LL.tf('CTD with PV = {0}, freshly loaded (reset). After {1} pulses, what is CV?', n, k)}`, a: opts, c: opts.indexOf(ans), why: `${LL.tf('CTD starts at PV and counts down: {0} − {1} = {2}. Done when CV ≤ 0.', n, k, n - k)}` }; }
+      case 7: { const s = r(2, 5); const opts = ['1', String(s * 100), String(s), '0'].sort(() => Math.random() - 0.5); return { tag: 'CTU', q: `${LL.tf('A CTU input is held ON for {0} s (scan time 10 ms). How much does CV increase?', s)}`, a: opts, c: opts.indexOf('1'), why: LL.t('Counters count rising edges, not scans: one press = +1.') }; }
+      default: { const pt = r(2, 6), x = r(1, 9); const on = x < pt; return { tag: 'TOF', q: `${LL.tf('Fan overrun: TOF with PT = {0} s fed by the light switch. The switch went off {1} s ago. Is the fan running?', pt, x)}`, a: [LL.t('Running'), LL.t('Stopped')], c: onoff(on), why: `${LL.tf('Off-delay: the fan stops PT = {0} s after the switch goes off.', pt)}` }; }
     }
   }
   // memory addresses: endless questions made by LL.MemWall.quiz for the brand you pick
@@ -1468,7 +1459,7 @@
     const W = LL.MemWall; let streak = 0, brand = W.WALL.includes(S.ui.addrBrand) ? S.ui.addrBrand : 's7';
     const show = () => {
       const g = W.quiz(brand);
-      area.innerHTML = `<div class="card qcard"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="langsw" role="group" aria-label="Brand">${W.WALL.map((b) => `<button class="${b === brand ? 'on' : ''}" data-b="${b}">${W.BR[b].name}</button>`).join('')}</span><span class="scorebar">Streak <b>${streak}</b> · Best <b>${S.quiz.addrBest || 0}</b></span></div><span class="eyebrow" style="margin-top:10px">Address drill · ${esc(g.tag)}</span><h2>${esc(g.q)}</h2><div class="opts">${g.a.map((a, k) => `<button class="opt" data-k="${k}"><span class="k">${'ABCD'[k]}</span>${esc(a)}</button>`).join('')}</div><div class="fb"></div><p class="muted" style="font-size:var(--t-13);margin:12px 0 0">Not sure? Try it on the <a href="#memory">memory wall</a>.</p></div>`;
+      area.innerHTML = `<div class="card qcard"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">${LL.tf('<span class="langsw" role="group" aria-label="Brand">{0}</span><span class="scorebar">Streak <b>{1}</b> · Best <b>{2}</b></span>', W.WALL.map((b) => `<button class="${b === brand ? 'on' : ''}" data-b="${b}">${W.BR[b].name}</button>`).join(''), streak, S.quiz.addrBest || 0)}</div>${LL.tf('<span class="eyebrow" style="margin-top:10px">Address drill · {0}</span>', esc(g.tag))}<h2>${esc(g.q)}</h2><div class="opts">${g.a.map((a, k) => `<button class="opt" data-k="${k}"><span class="k">${'ABCD'[k]}</span>${esc(a)}</button>`).join('')}</div><div class="fb"></div><p class="muted" style="font-size:var(--t-13);margin:12px 0 0">${LL.t('Not sure? Try it on the <a href="#memory">memory wall</a>.')}</p></div>`;
       $$('[data-b]', area).forEach((b) => (b.onclick = () => { brand = b.dataset.b; S.ui.addrBrand = brand; save(); delete area.dataset.lock; show(); }));
       $$('.opt', area).forEach((b) => (b.onclick = () => {
         if (area.dataset.lock) return; area.dataset.lock = 1;
@@ -1476,7 +1467,7 @@
         streak = ok ? streak + 1 : 0;
         S.quiz.addrBest = Math.max(S.quiz.addrBest || 0, streak); save();
         b.classList.add(ok ? 'right' : 'wrong'); $$('.opt', area)[g.c].classList.add('right');
-        $('.fb', area).innerHTML = `<div class="why"><b>${ok ? 'Correct.' : 'Not quite.'}</b> ${esc(g.why)}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-n>Next ${I.arrow}</button></div>`;
+        $('.fb', area).innerHTML = `<div class="why"><b>${ok ? 'Correct.' : LL.t('Not quite.')}</b> ${esc(g.why)}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-n>${LL.t('Next')} ${I.arrow}</button></div>`;
         $('[data-n]', area).onclick = () => { delete area.dataset.lock; show(); };
       }));
     };
@@ -1487,14 +1478,14 @@
     let streak = 0;
     const show = () => {
       const g = genDrill();
-      area.innerHTML = `<div class="card qcard"><div class="row" style="justify-content:space-between"><span class="eyebrow">Timer & counter drill · ${g.tag}</span><span class="scorebar">Streak <b>${streak}</b> · Best <b>${S.quiz.drillBest || 0}</b></span></div><h2>${esc(g.q)}</h2><div class="opts">${g.a.map((a, k) => `<button class="opt" data-k="${k}"><span class="k">${'ABCD'[k]}</span>${esc(a)}</button>`).join('')}</div><div class="fb"></div></div>`;
+      area.innerHTML = `<div class="card qcard"><div class="row" style="justify-content:space-between">${LL.tf('<span class="eyebrow">Timer & counter drill · {0}</span><span class="scorebar">Streak <b>{1}</b> · Best <b>{2}</b></span>', g.tag, streak, S.quiz.drillBest || 0)}</div><h2>${esc(g.q)}</h2><div class="opts">${g.a.map((a, k) => `<button class="opt" data-k="${k}"><span class="k">${'ABCD'[k]}</span>${esc(a)}</button>`).join('')}</div><div class="fb"></div></div>`;
       $$('.opt', area).forEach((b) => (b.onclick = () => {
         if (area.dataset.lock) return; area.dataset.lock = 1;
         const ok = +b.dataset.k === g.c;
         streak = ok ? streak + 1 : 0;
         S.quiz.drillBest = Math.max(S.quiz.drillBest || 0, streak); save();
         b.classList.add(ok ? 'right' : 'wrong'); $$('.opt', area)[g.c].classList.add('right');
-        $('.fb', area).innerHTML = `<div class="why"><b>${ok ? 'Correct.' : 'Not quite.'}</b> ${esc(g.why)}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-n>Next ${I.arrow}</button></div>`;
+        $('.fb', area).innerHTML = `<div class="why"><b>${ok ? 'Correct.' : LL.t('Not quite.')}</b> ${esc(g.why)}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-n>${LL.t('Next')} ${I.arrow}</button></div>`;
         $('[data-n]', area).onclick = () => { delete area.dataset.lock; show(); };
       }));
     };
@@ -1519,7 +1510,7 @@
     }
     const n = t >= 5 ? 4 : t >= 2 ? 3 : 2;
     const tags = {}; for (let k = 0; k < n; k++) tags[addr[k]] = names[k];
-    tags['Q0.0'] = 'Lamp';
+    tags['Q0.0'] = LL.t('Lamp');
     const ins = {}; for (let k = 0; k < n; k++) ins[addr[k]] = Math.random() < 0.5 ? 1 : 0;
     const prog = compactParse('RUNG\n' + rows.join('\n'));
     const m = new LL.Machine(prog);
@@ -1531,11 +1522,11 @@
     let streak = S.quiz.predict || 0;
     const show = () => {
       const g = genPredict();
-      area.innerHTML = `<div class="card qcard"><div class="row" style="justify-content:space-between"><span class="eyebrow">Predict the output</span><span class="scorebar">Streak <b>${streak}</b> · Best <b>${S.quiz.predictBest || 0}</b></span></div>
-        <h2>With these inputs, is the lamp ON or OFF?</h2>
+      area.innerHTML = `<div class="card qcard"><div class="row" style="justify-content:space-between">${LL.tf('<span class="eyebrow">Predict the output</span><span class="scorebar">Streak <b>{0}</b> · Best <b>{1}</b></span>', streak, S.quiz.predictBest || 0)}</div>
+        <h2>${LL.t('With these inputs, is the lamp ON or OFF?')}</h2>
         <div class="predict-ins">${g.addr.slice(0, g.n).map((a, k) => `<span class="val ${g.ins[a] ? 'one' : ''}">${g.names[k]} = ${a} = <b>${g.ins[a]}</b></span>`).join('')}</div>
         <div class="ladder-host card" style="padding:6px;overflow-x:auto"></div>
-        <div class="row"><button class="btn" data-v="1" style="flex:1">Lamp ON</button><button class="btn" data-v="0" style="flex:1">Lamp OFF</button></div><div class="fb"></div></div>`;
+        <div class="row"><button class="btn" data-v="1" style="flex:1">${LL.t('Lamp ON')}</button><button class="btn" data-v="0" style="flex:1">${LL.t('Lamp OFF')}</button></div><div class="fb"></div></div>`;
       const view = new LL.LadderView($('.ladder-host', area), { fit: true });
       view.setProgram(g.prog, g.tags);
       view.update(g.m, false);
@@ -1547,7 +1538,7 @@
         if (ok) b.classList.add('go');
         view.update(g.m, true);
         const st = LL.toST(Object.assign(g.prog, { tags: g.tags, name: 'Quiz' })).split('\n').filter((l) => /:=/.test(l)).join('\n');
-        $('.fb', area).innerHTML = `<div class="why"><b>${ok ? 'Correct!' : 'Not this time.'}</b> The lamp is <b>${g.ans ? 'ON' : 'OFF'}</b>. Green shows where power can flow. Remember: NO passes on 1, NC passes on 0.<pre class="code" style="margin:8px 0 0;font-family:var(--f-mono);font-size:var(--t-14);white-space:pre-wrap">${esc(st)}</pre></div><div class="row" style="margin-top:12px"><button class="btn primary" data-n>Next rung ${I.arrow}</button></div>`;
+        $('.fb', area).innerHTML = `<div class="why">${LL.tf('<b>{0}</b> The lamp is <b>{1}</b>. Green shows where power can flow. Remember: NO passes on 1, NC passes on 0.', ok ? LL.t('Correct!') : LL.t('Not this time.'), g.ans ? 'ON' : 'OFF')}<pre class="code" style="margin:8px 0 0;font-family:var(--f-mono);font-size:var(--t-14);white-space:pre-wrap">${esc(st)}</pre></div><div class="row" style="margin-top:12px"><button class="btn primary" data-n>${LL.t('Next rung')} ${I.arrow}</button></div>`;
         $('[data-n]', area).onclick = () => { delete area.dataset.lock; show(); };
       }));
     };
@@ -1562,12 +1553,12 @@
       const g = LL.genRead(), r = LL.readRun(g), pick = {};
       const nm = (a) => (g.tags[a] ? `<b>${esc(g.tags[a])}</b> <small>${a}</small>` : `<b>${a}</b>`);
       const initOn = Object.keys(g.init).filter((a) => g.init[a]);
-      area.innerHTML = `<div class="card qcard"><div class="row" style="justify-content:space-between"><span class="eyebrow">Read a program · ${esc(g.kind)}</span><span class="scorebar">Streak <b>${streak}</b> · Best <b>${S.quiz.readBest || 0}</b></span></div>
-        <h2>What is ON at the end?</h2>
-        <ol class="rd-steps"><li class="rd-0">The PLC is running. All inputs are 0${initOn.length ? ', only ' + initOn.map((a) => esc(g.tags[a] || a)).join(' and ') + ' is 1 (wired NC, not pressed)' : ''}.</li>${g.steps.map((x) => `<li>${x.say}</li>`).join('')}</ol>
+      area.innerHTML = `<div class="card qcard"><div class="row" style="justify-content:space-between">${LL.tf('<span class="eyebrow">Read a program · {0}</span><span class="scorebar">Streak <b>{1}</b> · Best <b>{2}</b></span>', esc(g.kind), streak, S.quiz.readBest || 0)}</div>
+        <h2>${LL.t('What is ON at the end?')}</h2>
+        <ol class="rd-steps"><li class="rd-0">${LL.tf('The PLC is running. All inputs are 0{0}.', initOn.length ? `${LL.tf(', only {0} is 1 (wired NC, not pressed)', initOn.map((a) => esc(g.tags[a] || a)).join(' and '))}` : '')}</li>${g.steps.map((x) => `<li>${x.say}</li>`).join('')}</ol>
         <div class="ladder-host card" style="padding:6px;overflow-x:auto"></div>
         <div class="rd-ask">${g.ask.map((a) => `<div class="rd-q" data-q="${a}"><span>${nm(a)}</span><span class="rd-seg"><button type="button" data-v="1">ON</button><button type="button" data-v="0">OFF</button></span></div>`).join('')}</div>
-        <div class="row"><button class="btn primary" data-check disabled>Check</button></div><div class="fb"></div></div>`;
+        <div class="row"><button class="btn primary" data-check disabled>${LL.t('Check')}</button></div><div class="fb"></div></div>`;
       const view = new LL.LadderView($('.ladder-host', area), { fit: true });
       view.setProgram(r.prog, g.tags);
       view.update(new LL.Machine(r.prog), false);
@@ -1582,10 +1573,10 @@
         const ok = g.ask.every((a) => pick[a] === r.got[a]);
         streak = ok ? streak + 1 : 0;
         S.quiz.read = streak; S.quiz.readBest = Math.max(S.quiz.readBest || 0, streak); save();
-        g.ask.forEach((a) => { const q = $(`.rd-q[data-q="${a}"]`, area); q.classList.add(pick[a] === r.got[a] ? 'ok' : 'bad'); q.firstElementChild.insertAdjacentHTML('beforeend', `<span class="rd-res">${pick[a] === r.got[a] ? '✓ right' : '× it is ' + (r.got[a] ? 'ON' : 'OFF')}</span>`); });
+        g.ask.forEach((a) => { const q = $(`.rd-q[data-q="${a}"]`, area); q.classList.add(pick[a] === r.got[a] ? 'ok' : 'bad'); q.firstElementChild.insertAdjacentHTML('beforeend', `<span class="rd-res">${pick[a] === r.got[a] ? LL.t('✓ right') : `${LL.t('× it is')} ${r.got[a] ? 'ON' : 'OFF'}`}</span>`); });
         $('[data-check]', area).parentNode.remove();
         view.update(r.m, true);
-        $('.fb', area).innerHTML = `<div class="why"><b>${ok ? 'Correct!' : 'Not this time.'}</b> ${g.why} <span class="muted">The ladder above now shows the end of the story: green is where power flows.</span></div><div class="row" style="margin-top:12px"><button class="btn primary" data-n>Next program ${I.arrow}</button></div>`;
+        $('.fb', area).innerHTML = `<div class="why">${LL.tf('<b>{0}</b> {1} <span class="muted">The ladder above now shows the end of the story: green is where power flows.</span>', ok ? LL.t('Correct!') : LL.t('Not this time.'), g.why)}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-n>${LL.t('Next program')} ${I.arrow}</button></div>`;
         $('[data-n]', area).onclick = () => { delete area.dataset.lock; show(); };
       };
     };
@@ -1595,8 +1586,8 @@
 
   // ───────────────────────── the Lab ─────────────────────────
   const TOOL_GROUPS = [
-    [['select', 'Select'], ['erase', 'Erase'], ['link', 'Branch']],
-    [['NO', '-| |-'], ['NC', '-|/|-'], ['P', 'P edge'], ['N', 'N edge'], ['CMP', 'Compare'], ['LIM', 'In range'], ['WIRE', 'Wire'], ['NOT', 'NOT']],
+    [['select', LL.t('Select')], ['erase', LL.t('Erase')], ['link', LL.t('Branch')]],
+    [['NO', '-| |-'], ['NC', '-|/|-'], ['P', LL.t('P edge')], ['N', LL.t('N edge')], ['CMP', LL.t('Compare')], ['LIM', LL.t('In range')], ['WIRE', LL.t('Wire')], ['NOT', 'NOT']],
     [['COIL', '( )'], ['SET', '(S)'], ['RST', '(R)'], ['NCOIL', '(/)']],
     [['TON', 'TON'], ['TOF', 'TOF'], ['TP', 'TP'], ['RTO', 'RTO'], ['CTU', 'CTU'], ['CTD', 'CTD']],
     [['MOV', 'MOV'], ['ADD', 'ADD'], ['SUB', 'SUB'], ['MUL', 'MUL'], ['DIV', 'DIV'], ['MOD', 'MOD']],
@@ -1604,9 +1595,9 @@
     [['WAND', 'W AND'], ['WOR', 'W OR'], ['WXOR', 'W XOR'], ['WNOT', 'W NOT'], ['I_BCD', 'INT→BCD'], ['BCD_I', 'BCD→INT']],
     [['CONV', 'CONV'], ['ROUND', 'ROUND'], ['TRUNC', 'TRUNC'], ['NORM_X', 'NORM_X'], ['SCALE_X', 'SCALE_X']],
     [['SMOV', 'S MOV'], ['CONCAT', 'CONCAT'], ['ITOS', 'INT→STR'], ['SMID', 'MID']],
-    [['JMP', 'JMP'], ['LBL', 'LBL'], ['MCR', 'MCR'], ['FFL', 'FIFO in'], ['FFU', 'FIFO out'], ['LFU', 'LIFO out']],
-    [['CALL', 'CALL block'], ['PID', 'PID']],
-    [['MC_POWER', 'MC Power'], ['MC_HOME', 'MC Home'], ['MC_ABS', 'Move abs'], ['MC_REL', 'Move rel'], ['MC_JOG', 'MC Jog'], ['MC_STOP', 'MC Stop'], ['MC_RESET', 'MC Reset'], ['MC_SETPOS', 'Set pos']],
+    [['JMP', 'JMP'], ['LBL', 'LBL'], ['MCR', 'MCR'], ['FFL', LL.t('FIFO in')], ['FFU', LL.t('FIFO out')], ['LFU', LL.t('LIFO out')]],
+    [['CALL', LL.t('CALL block')], ['PID', 'PID']],
+    [['MC_POWER', 'MC Power'], ['MC_HOME', 'MC Home'], ['MC_ABS', LL.t('Move abs')], ['MC_REL', LL.t('Move rel')], ['MC_JOG', 'MC Jog'], ['MC_STOP', 'MC Stop'], ['MC_RESET', 'MC Reset'], ['MC_SETPOS', LL.t('Set pos')]],
   ];
   function toolIcon(k) {
     const s = 'stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"';
@@ -1676,20 +1667,20 @@
     // "Your old program was replaced. [Undo]" (it goes away when you hide it or leave the Lab)
     offerUndo(u) {
       const old = $('.mp-undo', this.el); if (old) old.remove();
-      const bar = h(`<div class="mp-undo" role="status"><span class="mp-undo-ic" aria-hidden="true">${I.undo}</span><span class="mp-undo-t">Your old program <b>${esc(progName(u.lang, u.text))}</b> was replaced.</span><button type="button" class="btn small" data-u>Undo</button><button type="button" class="iconbtn" data-ux aria-label="Hide this message">✕</button></div>`);
+      const bar = h(`<div class="mp-undo" role="status">${LL.tf('<span class="mp-undo-ic" aria-hidden="true">{0}</span><span class="mp-undo-t">Your old program <b>{1}</b> was replaced.</span>', I.undo, esc(progName(u.lang, u.text)))}<button type="button" class="btn small" data-u>${LL.t('Undo')}</button><button type="button" class="iconbtn" data-ux aria-label="${LL.t('Hide this message')}">✕</button></div>`);
       $('[data-ux]', bar).onclick = () => bar.remove();
       $('[data-u]', bar).onclick = () => {
         bar.remove();
         // unchanged since the replacement: straight back; changed: the guard asks again (nothing is lost)
-        if (normProg(u.lang, labText(u.lang)) === u.after) labPut(u.lang, u.text, u.plant, null, 'Your old program is back.');
-        else labReplace({ lang: u.lang, text: u.text, plant: u.plant, name: progName(u.lang, u.text), msg: 'Your old program is back.' });
+        if (normProg(u.lang, labText(u.lang)) === u.after) labPut(u.lang, u.text, u.plant, null, LL.t('Your old program is back.'));
+        else labReplace({ lang: u.lang, text: u.text, plant: u.plant, name: progName(u.lang, u.text), msg: LL.t('Your old program is back.') });
       };
       $('.fault-host', this.el).before(bar);
     }
 
     get plant() { return LL.Plants[this.plantId]; }
     s7on() { return this.ch ? !!this.ch.s7 : !!S.ui.s7; }
-    memRow() { const on = this.s7on(); return this.lang === 'st' ? '' : `<tr class="mem-row"><td colspan="4"><span class="mem-l">M memory</span>${this.ch ? `<b class="mem-fix${on ? ' s7' : ''}">${on ? 'Real S7: bits and words share the same bytes' : 'Simple: bits and words are kept apart'}</b>` : `<span class="langsw" role="group" aria-label="Memory model"><button class="${on ? '' : 'on'}" data-a="mem" data-m="0" title="Bits and words are kept apart: MW10 and MW11 are two different words">Simple</button><button class="${on ? 'on' : ''}" data-a="mem" data-m="1" title="Like a real Siemens PLC: MW10 is byte 10 and byte 11, M10.0 is a bit of MW10">Real S7</button></span>`} <button class="btn small" data-a="memview" title="Show the M memory of this program as lamps, live">Live memory</button></td></tr>`; }
+    memRow() { const on = this.s7on(); return this.lang === 'st' ? '' : `<tr class="mem-row"><td colspan="4">${LL.t('<span class="mem-l">M memory</span>')}${this.ch ? `<b class="mem-fix${on ? ' s7' : ''}">${on ? LL.t('Real S7: bits and words share the same bytes') : LL.t('Simple: bits and words are kept apart')}</b>` : `<span class="langsw" role="group" aria-label="${LL.t('Memory model')}"><button class="${on ? '' : 'on'}" data-a="mem" data-m="0" title="${LL.t('Bits and words are kept apart: MW10 and MW11 are two different words')}">Simple</button><button class="${on ? 'on' : ''}" data-a="mem" data-m="1" title="${LL.t('Like a real Siemens PLC: MW10 is byte 10 and byte 11, M10.0 is a bit of MW10')}">${LL.t('Real S7')}</button></span>`} <button class="btn small" data-a="memview" title="${LL.t('Show the M memory of this program as lamps, live')}">${LL.t('Live memory')}</button></td></tr>`; }
     tags() { return Object.assign({}, LL.plantTags(this.plantId), (this.ch && this.ch.tags) || {}, this.prog.tags || {}); }
 
     stTemplate() {
@@ -1712,26 +1703,26 @@
       const st = this.lang === 'st';
       const el = h(`<div class="wrap"><div class="lab" data-lang="${this.lang}" data-view="${ch ? 'task' : 'program'}">
         <div class="lab-main">
-          <div class="seg" role="tablist">${ch ? '<button data-v="task">Task</button>' : ''}<button data-v="program">Program</button><button data-v="machine">Machine</button></div>
+          <div class="seg" role="tablist">${ch ? `<button data-v="task">${LL.t('Task')}</button>` : ''}<button data-v="program">${LL.t('Program')}</button><button data-v="machine">Machine</button></div>
           <div class="card lab-bar">
-            <span class="title" title="${esc(this.prog.name)}">${ch ? '' : st ? 'Structured Text' : esc(this.prog.name)}</span>
-            ${ch ? (st ? '<span class="chip">ST</span>' : '') : `<span class="langsw" role="group" aria-label="Language"><button class="${st ? '' : 'on'}" data-a="lang-ld">Ladder</button><button class="${st ? 'on' : ''}" data-a="lang-st">ST</button></span>`}
+            <span class="title" title="${esc(this.prog.name)}">${ch ? '' : st ? LL.t('Structured Text') : esc(this.prog.name)}</span>
+            ${ch ? (st ? '<span class="chip">ST</span>' : '') : `<span class="langsw" role="group" aria-label="${LL.t('Language')}"><button class="${st ? '' : 'on'}" data-a="lang-ld">Ladder</button><button class="${st ? 'on' : ''}" data-a="lang-st">ST</button></span>`}
             <button class="btn small runbtn" data-a="run"></button>
-            <button class="btn small" data-a="step" title="Execute one scan phase">${I.step}<span class="hide-s">Step</span></button>
-            <button class="btn small" data-a="reset" title="Reset PLC memory and machine">${I.reset}</button>
-            <button class="btn small pwrbtn" data-a="power" title="Power cut: switch the PLC supply off, then on again. Normal memory is lost, retentive memory stays.">${I.power}<span class="hide-s">Power cut</span></button>
-            <button class="btn small" data-a="speed" title="Simulation speed">1×</button>
-            <button class="btn small ld-only" data-a="zoom" title="Zoom: fit width or 100 %">${I.zoom}</button>
+            <button class="btn small" data-a="step" title="${LL.t('Execute one scan phase')}">${I.step}${LL.t('<span class="hide-s">Step</span>')}</button>
+            <button class="btn small" data-a="reset" title="${LL.t('Reset PLC memory and machine')}">${I.reset}</button>
+            <button class="btn small pwrbtn" data-a="power" title="${LL.t('Power cut: switch the PLC supply off, then on again. Normal memory is lost, retentive memory stays.')}">${I.power}${LL.t('<span class="hide-s">Power cut</span>')}</button>
+            <button class="btn small" data-a="speed" title="${LL.t('Simulation speed')}">1×</button>
+            <button class="btn small ld-only" data-a="zoom" title="${LL.t('Zoom: fit width or 100 %')}">${I.zoom}</button>
             <span class="sep"></span>
-            <button class="btn small ld-only" data-a="undo" title="Undo">${I.undo}</button>
-            <button class="btn small ld-only" data-a="redo" title="Redo">${I.redo}</button>
-            <button class="btn small ld-only" data-a="brands" title="This ladder in TIA Portal, Studio 5000, Schneider, TwinCAT, Omron and as Structured Text">${I.code} Other brands</button>
-            <button class="btn small ld-only" data-a="xref" title="Cross-reference: where is each address written and read?">${I.xref}<span class="hide-s">Cross-ref</span></button>
-            <button class="btn small ld-only" data-a="fbd" title="FBD: see the same program as a function block diagram (AND / OR boxes), live">${I.fbd}<span class="hide-s">FBD</span></button>
-            <button class="btn small" data-a="trend" title="Trend: a live chart of the signals you pick">${I.trend}<span class="hide-s">Trend</span></button>
-            <button class="btn small" data-a="clear" title="Empty the editor">${I.trash}<span class="hide-s">Clear</span></button>
-            <button class="btn small" data-a="file" title="New, examples, import/export">${I.file} File</button>
-            ${ch ? '' : `<button class="btn small" data-a="myprogs" title="My programs: save, load, download and back up your programs">${I.folder}<span class="hide-s">My programs</span></button>`}
+            <button class="btn small ld-only" data-a="undo" title="${LL.t('Undo')}">${I.undo}</button>
+            <button class="btn small ld-only" data-a="redo" title="${LL.t('Redo')}">${I.redo}</button>
+            <button class="btn small ld-only" data-a="brands" title="${LL.t('This ladder in TIA Portal, Studio 5000, Schneider, TwinCAT, Omron and as Structured Text')}">${I.code} ${LL.t('Other brands')}</button>
+            <button class="btn small ld-only" data-a="xref" title="${LL.t('Cross-reference: where is each address written and read?')}">${I.xref}${LL.t('<span class="hide-s">Cross-ref</span>')}</button>
+            <button class="btn small ld-only" data-a="fbd" title="${LL.t('FBD: see the same program as a function block diagram (AND / OR boxes), live')}">${I.fbd}<span class="hide-s">FBD</span></button>
+            <button class="btn small" data-a="trend" title="${LL.t('Trend: a live chart of the signals you pick')}">${I.trend}${LL.t('<span class="hide-s">Trend</span>')}</button>
+            <button class="btn small" data-a="clear" title="${LL.t('Empty the editor')}">${I.trash}${LL.t('<span class="hide-s">Clear</span>')}</button>
+            <button class="btn small" data-a="file" title="${LL.t('New, examples, import/export')}">${I.file} ${LL.t('File')}</button>
+            ${ch ? '' : `<button class="btn small" data-a="myprogs" title="${LL.t('My programs: save, load, download and back up your programs')}">${I.folder}${LL.t('<span class="hide-s">My programs</span>')}</button>`}
             <span class="scanstate"></span>
           </div>
           <div class="fault-host"></div>
@@ -1740,7 +1731,7 @@
           <div class="card inspector only-program ld-only"></div>
           <div class="card issues only-program ld-only" hidden></div>
           <div class="card st-card only-program st-only">
-            <div class="st-wrap"><pre class="st-gutter" aria-hidden="true"></pre><textarea class="st-ed" id="st-src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Structured Text program"></textarea></div>
+            <div class="st-wrap"><pre class="st-gutter" aria-hidden="true"></pre><textarea class="st-ed" id="st-src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="${LL.t('Structured Text program')}"></textarea></div>
             <div class="keybar">${[':=', ';', '(', ')', 'AND', 'OR', 'NOT', 'TRUE', 'FALSE', 'IF  THEN\n\nEND_IF', 'ELSE', 'CASE  OF\n\nEND_CASE', 'FOR i := 1 TO 10 DO\n\nEND_FOR', 'WHILE  DO\n\nEND_WHILE', 'T#1s', '(*  *)'].map((k) => `<button type="button" data-k="${esc(k)}">${esc(k.split('\n')[0].replace('  ', ' … '))}</button>`).join('')}</div>
             <div class="st-status"></div>
           </div>
@@ -1748,12 +1739,12 @@
         <div class="lab-side">
           ${ch ? '<div class="card chal only-task"></div>' : ''}
           <div class="card machine only-machine">
-            <div class="machine-head"><span class="eyebrow">Machine</span>${ch ? `<b>${esc(this.plant.name)}</b>` : `<select id="plant-sel" aria-label="Machine">${LL.PLANT_ORDER.map((p) => `<option value="${p}">${esc(LL.Plants[p].name)}</option>`).join('')}</select>`}<button class="btn small how-btn" data-a="how" title="How this machine works and its working program">${I.info} How it works</button></div>
-            <canvas width="640" height="360" aria-label="Machine animation"></canvas>
+            <div class="machine-head"><span class="eyebrow">Machine</span>${ch ? `<b>${esc(this.plant.name)}</b>` : `<select id="plant-sel" aria-label="Machine">${LL.PLANT_ORDER.map((p) => `<option value="${p}">${esc(LL.Plants[p].name)}</option>`).join('')}</select>`}<button class="btn small how-btn" data-a="how" title="${LL.t('How this machine works and its working program')}">${I.info} ${LL.t('How it works')}</button></div>
+            <canvas width="640" height="360" aria-label="${LL.t('Machine animation')}"></canvas>
             <p class="blurb"></p>
             <div class="dock desktop-only"></div>
           </div>
-          <details class="card details-card only-machine" open><summary>I/O &amp; values</summary><table class="iotable live-io"></table></details>
+          <details class="card details-card only-machine" open><summary>${LL.t('I/O &amp; values')}</summary><table class="iotable live-io"></table></details>
         </div>
         <div class="dock dock-sticky mobile-only"></div>
       </div></div>`);
@@ -1772,7 +1763,7 @@
       const fieldAt = (e) => { if (!this.plant.hmiFields) return null; const r = this.canvas.getBoundingClientRect(); const x = (e.clientX - r.left) * 640 / r.width, y = (e.clientY - r.top) * 360 / r.height; return this.plant.hmiFields.find((f) => x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h); };
       this.canvas.addEventListener('pointerdown', (e) => {
         const f = fieldAt(e); if (!f) return; e.preventDefault();
-        modal('HMI: ' + f.label, `<div class="field"><label for="hmiv">${esc(f.label)}${f.unit ? ' (' + esc(f.unit) + ')' : ''} → ${f.addr}</label><input id="hmiv" type="number" inputmode="numeric" value="${this.m.word(f.addr)}"></div><p class="muted" style="font-size:var(--t-14);margin:0">The touch panel writes the number straight into the PLC word ${f.addr}, as a real HMI does.</p>`, [{ label: 'Cancel' }, { label: 'Write', cls: 'primary', run: (mm) => { const v = Math.round(+$('#hmiv', mm).value); if (isNaN(v)) return false; this.m.setWord(f.addr, v); toast(f.addr + ' = ' + v); } }]);
+        modal('HMI: ' + f.label, `<div class="field"><label for="hmiv">${esc(f.label)}${f.unit ? ' (' + esc(f.unit) + ')' : ''} → ${f.addr}</label><input id="hmiv" type="number" inputmode="numeric" value="${this.m.word(f.addr)}"></div><p class="muted" style="font-size:var(--t-14);margin:0">${LL.tf('The touch panel writes the number straight into the PLC word {0}, as a real HMI does.', f.addr)}</p>`, [{ label: LL.t('Cancel') }, { label: LL.t('Write'), cls: 'primary', run: (mm) => { const v = Math.round(+$('#hmiv', mm).value); if (isNaN(v)) return false; this.m.setWord(f.addr, v); toast(f.addr + ' = ' + v); } }]);
         setTimeout(() => { const i = document.getElementById('hmiv'); if (i) { i.focus(); i.select(); } }, 50);
       });
       this.canvas.addEventListener('pointermove', (e) => { if (fieldAt(e)) this.canvas.style.cursor = 'pointer'; });
@@ -1797,7 +1788,7 @@
       this.setView(ch ? 'task' : labView || 'program');
       labView = '';
       const ps = $('#plant-sel', el);
-      if (ps) { ps.value = this.plantId; ps.onchange = () => { this.plantId = ps.value; S.plant.lab = ps.value; save(); this.newMachine(); toast('Machine: ' + this.plant.name + '. Your program is kept: press Clear for an empty editor, or How it works for its working program.'); }; }
+      if (ps) { ps.value = this.plantId; ps.onchange = () => { this.plantId = ps.value; S.plant.lab = ps.value; save(); this.newMachine(); toast(`${LL.tf('Machine: {0}. Your program is kept: press Clear for an empty editor, or How it works for its working program.', this.plant.name)}`); }; }
       if (ch) this.renderTask();
       this.updateRunBtn();
       this.resizeCanvas();
@@ -1836,13 +1827,13 @@
         this.m = LL.makeMachine(p);
         const nv = p.ast.order.length;
         status.className = 'st-status ok';
-        status.textContent = '✓ Compiled: ' + p.lines + ' lines, ' + nv + ' variable' + (nv === 1 ? '' : 's') + '. PLC restarted with the new program.';
-        if (!initial) this.notice('Compiled · PLC restarted');
+        status.textContent = `${LL.tf('✓ Compiled: {0} lines, {1} variable{2}. PLC restarted with the new program.', p.lines, nv, nv === 1 ? '' : 's')}`;
+        if (!initial) this.notice(LL.t('Compiled · PLC restarted'));
       } else {
         this.stProg = p.ok ? p : this.stProg && this.stProg.ok ? Object.assign({}, this.stProg, { pendingError: p.error }) : p;
         if (!this.m || !this.stProg.ok) this.m = LL.makeMachine(p);
         status.className = 'st-status bad';
-        status.textContent = 'Line ' + p.error.line + ': ' + p.error.msg + (this.stProg.ok ? '  (the last good program keeps running)' : '');
+        status.textContent = `${LL.tf('Line {0}:', p.error.line)} ${p.error.msg}${this.stProg.ok ? '  ' + LL.t('(the last good program keeps running)') + '' : ''}`;
         this._errLine = p.error.line;
       }
       this._lastCompile = p;
@@ -1874,13 +1865,13 @@
         dock.innerHTML = '';
         devs.filter((d) => !d.group).forEach((d) => { const b = deviceEl(Object.assign({}, d, { name: d.kind === 'sel3' ? d.name : tags[d.addr] || d.name }), this.ctrl); dock.appendChild(b); this.devButtons.push(b); });
         [...new Set(devs.filter((d) => d.group).map((d) => d.group))].forEach((g) => {
-          const title = (this.plant.groups && this.plant.groups[g]) || (g === 'hmi' ? 'HMI touch keys' : g);
+          const title = (this.plant.groups && this.plant.groups[g]) || (g === 'hmi' ? LL.t('HMI touch keys') : g);
           const det = h(`<details class="hmikeys"><summary>${esc(title)}</summary><div class="hmikeys-in"></div></details>`);
           devs.filter((d) => d.group === g).forEach((d) => { const b = deviceEl(Object.assign({}, d, { name: tags[d.addr] || d.name }), this.ctrl); $('.hmikeys-in', det).appendChild(b); this.devButtons.push(b); });
           dock.appendChild(det);
         });
         this.plant.actions.forEach((a) => {
-          const b = h(`<button class="dev act" type="button"><span class="lbl">${esc(a.label)}<span class="sub">${a.toggle ? 'toggle' : 'event'}</span></span></button>`);
+          const b = h(`<button class="dev act" type="button"><span class="lbl">${esc(a.label)}<span class="sub">${a.toggle ? LL.t('toggle') : LL.t('event')}</span></span></button>`);
           b.onclick = () => { a.run(this.pst); if (a.toggle) $$('.dev.act', this.el).filter((x) => x.textContent.startsWith(a.label)).forEach((x) => x.classList.toggle('down')); };
           dock.appendChild(b);
         });
@@ -1891,14 +1882,14 @@
       this.lampEls = $$('.dock .lamp', this.el);
       $('.blurb', this.el).textContent = this.plant.blurb;
       // IO table
-      const rows = this.plant.inputs.flatMap((d) => d.kind === 'sel3' ? [d.addr, d.addr2].map((a, k) => `<tr><td>${a}</td><td>${esc(d.name)} ${k ? 'AUTO' : 'MANUAL'}<span class="kind">selector position</span></td><td data-io="${a}">0</td></tr>`) : [`<tr><td>${d.addr}</td><td>${esc(tags[d.addr] || d.name)}<span class="kind">${d.kind === 'pbnc' ? 'button, wired NC' : d.kind === 'pb' ? 'button, NO' : d.kind === 'sw' ? 'switch' : d.kind === 'hmi' ? 'HMI touch button (writes the M bit)' : d.kind === 'hmiw' ? 'HMI number field (tap it on the screen)' : 'sensor'}</span>${d.note ? `<div class="kind" style="margin:0">${esc(d.note)}</div>` : ''}</td><td data-io="${d.addr}">0</td></tr>`])
-        .concat(this.plant.outputs.map((o) => `<tr><td>${o.addr}</td><td>${esc(tags[o.addr] || o.name)}<span class="kind">output</span></td><td data-io="${o.addr}">0</td></tr>`));
-      $('.live-io', this.el).innerHTML = `<tr class="force-head"><td colspan="4"><span class="muted" style="font-size:var(--t-13)">Tap <b>F</b> to force a bit: ON → OFF → normal. Forcing overrides the program or the field, like a real programming tool. On a real machine: only with the danger area clear.</span></td></tr>` + rows.join('') + this.memRow() + '<tbody class="valrows"></tbody>';
+      const rows = this.plant.inputs.flatMap((d) => d.kind === 'sel3' ? [d.addr, d.addr2].map((a, k) => `<tr><td>${a}</td><td>${esc(d.name)} ${k ? 'AUTO' : 'MANUAL'}${LL.t('<span class="kind">selector position</span>')}</td><td data-io="${a}">0</td></tr>`) : [`<tr><td>${d.addr}</td><td>${esc(tags[d.addr] || d.name)}<span class="kind">${d.kind === 'pbnc' ? LL.t('button, wired NC') : d.kind === 'pb' ? LL.t('button, NO') : d.kind === 'sw' ? LL.t('switch') : d.kind === 'hmi' ? LL.t('HMI touch button (writes the M bit)') : d.kind === 'hmiw' ? LL.t('HMI number field (tap it on the screen)') : LL.t('sensor')}</span>${d.note ? `<div class="kind" style="margin:0">${esc(d.note)}</div>` : ''}</td><td data-io="${d.addr}">0</td></tr>`])
+        .concat(this.plant.outputs.map((o) => `<tr><td>${o.addr}</td><td>${esc(tags[o.addr] || o.name)}<span class="kind">${LL.t('output')}</span></td><td data-io="${o.addr}">0</td></tr>`));
+      $('.live-io', this.el).innerHTML = `<tr class="force-head"><td colspan="4">${LL.t('<span class="muted" style="font-size:var(--t-13)">Tap <b>F</b> to force a bit: ON → OFF → normal. Forcing overrides the program or the field, like a real programming tool. On a real machine: only with the danger area clear.</span>')}</td></tr>${rows.join('')}${this.memRow()}<tbody class="valrows"></tbody>`;
       this.ioCells = $$('[data-io]', this.el);
       this.ioCells.forEach((c) => {
         const a = c.dataset.io;
         if (!/^[IQ]\d+\.\d$/.test(a)) return;
-        const fb = h(`<button class="frc" type="button" title="Force ${a}">F</button>`);
+        const fb = h(`<button class="frc" type="button" title="${LL.t('Force')} ${a}">F</button>`);
         c.parentNode.appendChild(h('<td class="frc-td"></td>')).appendChild(fb);
         fb.onclick = () => {
           this.forces = this.forces || {};
@@ -1908,7 +1899,7 @@
           fb.textContent = v === undefined ? 'F' : 'F' + v; fb.classList.toggle('on', v !== undefined);
           c.parentNode.classList.toggle('forced', v !== undefined);
           const n = Object.keys(this.forces).length;
-          toast(v === undefined ? a + ' back to normal' + (n ? ' · ' + n + ' force(s) still active' : '') : a + ' forced ' + (v ? 'ON' : 'OFF'));
+          toast(v === undefined ? `${(a)} ${LL.t('back to normal')}${n ? ` ${LL.tf('· {0} force(s) still active', n)}` : ''}` : a + ' forced ' + (v ? 'ON' : 'OFF'));
         };
       });
     }
@@ -1938,18 +1929,18 @@
       const BR = LL.BRANDS[S.brand] || LL.BRANDS.ll; LL.brand = S.brand || 'll';
       const kindOf = (b) => (b.kind === 'FC' ? 'FC' : 'FB');
       LL.blockKinds = {}; blocks.forEach((b) => (LL.blockKinds[b.name] = kindOf(b)));
-      let html = `<div class="blk-tabs"><button class="${cur || this.dbSel != null ? '' : 'on'}" data-blk="">Main program</button>${blocks.map((b) => `<button class="${cur && cur.name === b.name ? 'on' : ''}" data-blk="${esc(b.name)}">${esc(b.name)} <small class="blk-kind">${esc(BR[kindOf(b) === 'FC' ? 'fc' : 'fb'])}</small></button>`).join('')}<button data-blk-new title="Create a reusable block">+ Block</button>${(this.prog.dbs || []).map((d) => `<button class="${this.dbSel === d.num ? 'on' : ''}" data-db="${d.num}">DB${d.num} ${esc(d.name)} <small class="blk-kind">DB</small></button>`).join('')}<button data-db-new title="Create a data block: named values, arrays, recipes">+ DB</button><label class="blk-brand muted">Names as <select data-brand>${Object.keys(LL.BRANDS).map((k) => `<option value="${k}" ${k === (S.brand || 'll') ? 'selected' : ''}>${esc(LL.BRANDS[k].name)}</option>`).join('')}</select></label></div>`;
+      let html = `<div class="blk-tabs"><button class="${cur || this.dbSel != null ? '' : 'on'}" data-blk="">${LL.t('Main program')}</button>${blocks.map((b) => `<button class="${cur && cur.name === b.name ? 'on' : ''}" data-blk="${esc(b.name)}">${esc(b.name)} <small class="blk-kind">${esc(BR[kindOf(b) === 'FC' ? 'fc' : 'fb'])}</small></button>`).join('')}<button data-blk-new title="${LL.t('Create a reusable block')}">${LL.t('+ Block')}</button>${(this.prog.dbs || []).map((d) => `<button class="${this.dbSel === d.num ? 'on' : ''}" data-db="${d.num}">DB${d.num} ${esc(d.name)} <small class="blk-kind">DB</small></button>`).join('')}<button data-db-new title="${LL.t('Create a data block: named values, arrays, recipes')}">+ DB</button><label class="blk-brand muted">${LL.t('Names as')} <select data-brand>${Object.keys(LL.BRANDS).map((k) => `<option value="${k}" ${k === (S.brand || 'll') ? 'selected' : ''}>${esc(LL.BRANDS[k].name)}</option>`).join('')}</select></label></div>`;
       if (cur && this.dbSel == null) {
         const insts = [];
-        const scan = (rungs, pre) => rungs.forEach((r, ri) => r.cells.forEach((row) => row.forEach((c) => { if (c && c.type === 'CALL' && c.block === cur.name) insts.push(kindOf(cur) === 'FC' ? { key: pre + cur.name + '@' + c.id, label: 'call in rung ' + (ri + 1) } : { key: pre + c.inst, label: c.inst }); })));
+        const scan = (rungs, pre) => rungs.forEach((r, ri) => r.cells.forEach((row) => row.forEach((c) => { if (c && c.type === 'CALL' && c.block === cur.name) insts.push(kindOf(cur) === 'FC' ? { key: pre + cur.name + '@' + c.id, label: `${LL.t('call in rung')} ${ri + 1}` } : { key: pre + c.inst, label: c.inst }); })));
         scan(this.prog.rungs, '');
         blocks.forEach((b) => { if (b !== cur) { const outer = []; scan.call(null, [], ''); void outer; } });
         if (!this.monInst || !insts.some((i) => i.key === this.monInst)) this.monInst = insts[0] ? insts[0].key : '';
         const isFC = kindOf(cur) === 'FC';
-        html += `<div class="card blk-iface"><div class="row" style="justify-content:space-between;gap:8px"><span class="eyebrow">${esc(BR.name)} · ${esc(isFC ? BR.fcLong : BR.fbLong)}</span><span class="row" style="gap:6px">${insts.length ? `<label class="muted" style="font-size:var(--t-13)">Monitor <select data-mon>${insts.map((i) => `<option value="${esc(i.key)}" ${i.key === this.monInst ? 'selected' : ''}>${esc(i.label)}</option>`).join('')}</select></label>` : '<span class="muted" style="font-size:var(--t-13)">not called yet: add CALL ' + esc(cur.name) + ' in the main program</span>'}<button class="btn small" data-blk-del style="color:var(--danger)">Delete block</button></span></div>
-          <div class="blk-row"><label>Kind <select data-bkind><option value="FB" ${isFC ? '' : 'selected'}>${esc(BR.fb)} (with memory)</option><option value="FC" ${isFC ? 'selected' : ''}>${esc(BR.fc)} (no memory)</option></select></label><label>Name <input data-bname value="${esc(cur.name)}" class="mono"></label><label style="flex:1">Comment <input data-bcom value="${esc(cur.comment || '')}" placeholder="what the block does"></label></div>
-          <table class="blk-params"><tr><th>Dir</th><th>Name</th><th>Type</th><th>Comment</th><th></th></tr>${cur.params.map((pp, k) => `<tr data-pk="${k}"><td><select data-pf="dir">${['IN', 'OUT', 'INOUT'].map((d) => `<option value="${d}" ${d === pp.dir ? 'selected' : ''}>${esc(BR.dirs[d])}</option>`).join('')}</select></td><td><input data-pf="name" class="mono" value="${esc(pp.name)}"></td><td><select data-pf="type">${['BOOL', 'INT'].map((d) => `<option ${d === pp.type ? 'selected' : ''}>${d}</option>`).join('')}</select></td><td><input data-pf="comment" value="${esc(pp.comment || '')}"></td><td><button class="btn small ghost" data-pdel>✕</button></td></tr>`).join('')}</table>
-          <div class="row"><button class="btn small" data-padd>+ Parameter</button><span class="muted" style="font-size:var(--t-13)">${isFC ? 'Any other #name you use inside is ' + esc(BR.temp) + ': it is cleared at every call, so an FC cannot remember anything (no latches, timers or edges inside: use an FB for that).' : 'Any other #name you use inside (e.g. #Latch, #Delay) is ' + esc(BR.stat) + ' memory: every ' + esc(BR.inst.split(' (')[0].toLowerCase()) + ' gets its own copy.'}</span></div>
+        html += `<div class="card blk-iface"><div class="row" style="justify-content:space-between;gap:8px"><span class="eyebrow">${esc(BR.name)} · ${esc(isFC ? BR.fcLong : BR.fbLong)}</span><span class="row" style="gap:6px">${insts.length ? `<label class="muted" style="font-size:var(--t-13)">${LL.t('Monitor')} <select data-mon>${insts.map((i) => `<option value="${esc(i.key)}" ${i.key === this.monInst ? 'selected' : ''}>${esc(i.label)}</option>`).join('')}</select></label>` : `${LL.tf('<span class="muted" style="font-size:var(--t-13)">not called yet: add CALL {0} in the main program</span>', esc(cur.name))}`}<button class="btn small" data-blk-del style="color:var(--danger)">${LL.t('Delete block')}</button></span></div>
+          <div class="blk-row"><label>${LL.t('Kind')} <select data-bkind><option value="FB" ${isFC ? '' : 'selected'}>${esc(BR.fb)} ${LL.t('(with memory)')}</option><option value="FC" ${isFC ? 'selected' : ''}>${esc(BR.fc)} ${LL.t('(no memory)')}</option></select></label><label>${LL.t('Name')} <input data-bname value="${esc(cur.name)}" class="mono"></label><label style="flex:1">${LL.t('Comment')} <input data-bcom value="${esc(cur.comment || '')}" placeholder="${LL.t('what the block does')}"></label></div>
+          <table class="blk-params"><tr><th>${LL.t('Dir')}</th><th>${LL.t('Name')}</th><th>Type</th><th>${LL.t('Comment')}</th><th></th></tr>${cur.params.map((pp, k) => `<tr data-pk="${k}"><td><select data-pf="dir">${['IN', 'OUT', 'INOUT'].map((d) => `<option value="${d}" ${d === pp.dir ? 'selected' : ''}>${esc(BR.dirs[d])}</option>`).join('')}</select></td><td><input data-pf="name" class="mono" value="${esc(pp.name)}"></td><td><select data-pf="type">${['BOOL', 'INT'].map((d) => `<option ${d === pp.type ? 'selected' : ''}>${d}</option>`).join('')}</select></td><td><input data-pf="comment" value="${esc(pp.comment || '')}"></td><td><button class="btn small ghost" data-pdel>✕</button></td></tr>`).join('')}</table>
+          <div class="row"><button class="btn small" data-padd>${LL.t('+ Parameter')}</button><span class="muted" style="font-size:var(--t-13)">${isFC ? `${LL.tf('Any other #name you use inside is {0}: it is cleared at every call, so an FC cannot remember anything (no latches, timers or edges inside: use an FB for that).', esc(BR.temp))}` : `${LL.tf('Any other #name you use inside (e.g. #Latch, #Delay) is {0} memory: every {1} gets its own copy.', esc(BR.stat), esc(BR.inst.split(' (')[0].toLowerCase()))}`}</span></div>
           <div class="hint blk-brand-note"><b>${esc(BR.name)}:</b> ${esc(BR.note)}</div></div>`;
       }
       const dbc = this.dbSel != null && (this.prog.dbs || []).find((d) => d.num === this.dbSel);
@@ -1960,31 +1951,31 @@
           if (f.lo == null) return show(key);
           const xs = []; for (let k = f.lo; k <= Math.min(f.hi, f.lo + 7); k++) xs.push(show(key + '[' + k + ']')); return xs.join(', ') + (f.hi - f.lo > 7 ? ' …' : '');
         };
-        html += `<div class="card blk-iface"><div class="row" style="justify-content:space-between;gap:8px"><span class="eyebrow">Data block · ${esc((LL.BRANDS[S.brand] || LL.BRANDS.ll).name)}: ${esc({ ll: 'global DB', tia: 'global data block (DB) with a PLC data type', rk: 'controller tags of a user-defined data type (UDT)', cds: 'GVL with a STRUCT (DUT)', sch: 'GVL with a STRUCT (DUT)', tc: 'GVL with a STRUCT (DUT)', om: 'global variable of a structure data type' }[S.brand] || 'global DB')}</span><button class="btn small" data-db-del style="color:var(--danger)">Delete DB</button></div>
-          <div class="blk-row"><label>Number <input data-dbnum class="mono" value="${dbc.num}" style="width:70px"></label><label>Name <input data-dbname class="mono" value="${esc(dbc.name)}"></label><label style="flex:1">Comment <input data-dbcom value="${esc(dbc.comment || '')}"></label></div>
-          <table class="blk-params"><tr><th>Field</th><th>Type</th><th>Array</th><th>Start values</th><th>Now</th><th>Comment</th><th></th></tr>${dbc.fields.map((f, k) => `<tr data-fk="${k}"><td><input data-ff="name" class="mono" value="${esc(f.name)}"></td><td><select data-ff="type">${['BOOL', 'INT', 'DINT', 'STRING'].map((t) => `<option ${t === f.type ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td><input data-ff="range" class="mono" placeholder="e.g. 1..3" value="${f.lo != null ? f.lo + '..' + f.hi : ''}" style="width:70px"></td><td><input data-ff="init" class="mono" placeholder="${f.lo != null ? '500,300,800' : '0'}" value="${esc((f.init || []).join(','))}"></td><td class="mono muted" style="font-size:var(--t-13);white-space:nowrap">${esc(cur2(f))}</td><td><input data-ff="comment" value="${esc(f.comment || '')}"></td><td><button class="btn small ghost" data-fdel>✕</button></td></tr>`).join('')}</table>
-          <div class="row"><button class="btn small" data-fadd>+ Field</button><span class="muted" style="font-size:var(--t-13)">Use it in the ladder as <b>DB${dbc.num}.NAME</b>, or for an array <b>DB${dbc.num}.NAME[2]</b> / <b>DB${dbc.num}.NAME[MW30]</b> (the index from a word). Start values are loaded at every download.</span></div></div>`;
+        html += `<div class="card blk-iface"><div class="row" style="justify-content:space-between;gap:8px">${LL.tf('<span class="eyebrow">Data block · {0}: {1}</span>', esc((LL.BRANDS[S.brand] || LL.BRANDS.ll).name), esc({ ll: LL.t('global DB'), tia: LL.t('global data block (DB) with a PLC data type'), rk: LL.t('controller tags of a user-defined data type (UDT)'), cds: LL.t('GVL with a STRUCT (DUT)'), sch: LL.t('GVL with a STRUCT (DUT)'), tc: LL.t('GVL with a STRUCT (DUT)'), om: LL.t('global variable of a structure data type') }[S.brand] || LL.t('global DB')))}<button class="btn small" data-db-del style="color:var(--danger)">${LL.t('Delete DB')}</button></div>
+          <div class="blk-row"><label>${LL.t('Number')} <input data-dbnum class="mono" value="${dbc.num}" style="width:70px"></label><label>${LL.t('Name')} <input data-dbname class="mono" value="${esc(dbc.name)}"></label><label style="flex:1">${LL.t('Comment')} <input data-dbcom value="${esc(dbc.comment || '')}"></label></div>
+          <table class="blk-params"><tr><th>${LL.t('Field')}</th><th>Type</th><th>${LL.t('Array')}</th><th>${LL.t('Start values')}</th><th>${LL.t('Now')}</th><th>${LL.t('Comment')}</th><th></th></tr>${dbc.fields.map((f, k) => `<tr data-fk="${k}"><td><input data-ff="name" class="mono" value="${esc(f.name)}"></td><td><select data-ff="type">${['BOOL', 'INT', 'DINT', 'STRING'].map((t) => `<option ${t === f.type ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td><input data-ff="range" class="mono" placeholder="e.g. 1..3" value="${f.lo != null ? f.lo + '..' + f.hi : ''}" style="width:70px"></td><td><input data-ff="init" class="mono" placeholder="${f.lo != null ? '500,300,800' : '0'}" value="${esc((f.init || []).join(','))}"></td><td class="mono muted" style="font-size:var(--t-13);white-space:nowrap">${esc(cur2(f))}</td><td><input data-ff="comment" value="${esc(f.comment || '')}"></td><td><button class="btn small ghost" data-fdel>✕</button></td></tr>`).join('')}</table>
+          <div class="row"><button class="btn small" data-fadd>${LL.t('+ Field')}</button>${LL.tf('<span class="muted" style="font-size:var(--t-13)">Use it in the ladder as <b>DB{0}.NAME</b>, or for an array <b>DB{1}.NAME[2]</b> / <b>DB{2}.NAME[MW30]</b> (the index from a word). Start values are loaded at every download.</span>', dbc.num, dbc.num, dbc.num)}</div></div>`;
       }
       bar.innerHTML = html;
-      const bs = $('[data-brand]', bar); if (bs) bs.onchange = () => { S.brand = bs.value; save(); this.refresh(); toast('Block names shown as ' + LL.BRANDS[bs.value].name); };
+      const bs = $('[data-brand]', bar); if (bs) bs.onchange = () => { S.brand = bs.value; save(); this.refresh(); toast(`${LL.t('Block names shown as')} ${LL.BRANDS[bs.value].name}`); };
       $$('[data-blk]', bar).forEach((b) => (b.onclick = () => { this.blk = b.dataset.blk || null; this.dbSel = null; this.sel = null; this.refresh(); }));
       $$('[data-db]', bar).forEach((b) => (b.onclick = () => { this.dbSel = +b.dataset.db; this.blk = null; this.sel = null; this.refresh(); }));
       const ndb = $('[data-db-new]', bar);
-      if (ndb) ndb.onclick = () => { this.prog.dbs = this.prog.dbs || []; let n = 10; while (this.prog.dbs.some((d) => d.num === n)) n++; this.prog.dbs.push({ num: n, name: n === 10 ? 'Recipes' : 'Data' + n, comment: '', fields: [{ name: 'Value', type: 'INT', lo: 1, hi: 3, init: ['0', '0', '0'], comment: '' }] }); this.dbSel = n; this.blk = null; this.commit('DB' + n + ' created: add fields, then use DB' + n + '.VALUE[1] in the ladder'); };
+      if (ndb) ndb.onclick = () => { this.prog.dbs = this.prog.dbs || []; let n = 10; while (this.prog.dbs.some((d) => d.num === n)) n++; this.prog.dbs.push({ num: n, name: n === 10 ? 'Recipes' : 'Data' + n, comment: '', fields: [{ name: 'Value', type: 'INT', lo: 1, hi: 3, init: ['0', '0', '0'], comment: '' }] }); this.dbSel = n; this.blk = null; this.commit(`${LL.tf('DB{0} created: add fields, then use DB{1}.VALUE[1] in the ladder', n, n)}`); };
       if (dbc) {
-        $('[data-dbnum]', bar).onchange = (e) => { const n = parseInt(e.target.value, 10); if (!(n >= 1 && n <= 999) || this.prog.dbs.some((d) => d !== dbc && d.num === n)) { toast('Use a free DB number 1 … 999'); e.target.value = dbc.num; return; } dbc.num = n; this.dbSel = n; this.commit('Renumbered: update the DB addresses in your rungs'); };
-        $('[data-dbname]', bar).onchange = (e) => { const v = e.target.value.trim(); if (!/^[A-Za-z_]\w*$/.test(v)) { toast('Letters, digits and _ only'); e.target.value = dbc.name; return; } dbc.name = v; this.commit(); };
+        $('[data-dbnum]', bar).onchange = (e) => { const n = parseInt(e.target.value, 10); if (!(n >= 1 && n <= 999) || this.prog.dbs.some((d) => d !== dbc && d.num === n)) { toast(LL.t('Use a free DB number 1 … 999')); e.target.value = dbc.num; return; } dbc.num = n; this.dbSel = n; this.commit(LL.t('Renumbered: update the DB addresses in your rungs')); };
+        $('[data-dbname]', bar).onchange = (e) => { const v = e.target.value.trim(); if (!/^[A-Za-z_]\w*$/.test(v)) { toast(LL.t('Letters, digits and _ only')); e.target.value = dbc.name; return; } dbc.name = v; this.commit(); };
         $('[data-dbcom]', bar).onchange = (e) => { dbc.comment = e.target.value; this.commit(); };
-        $('[data-db-del]', bar).onclick = () => modal('Delete DB' + dbc.num + '?', '<p>The data block is removed. Rungs that use it will show errors until you change them. Undo brings it back.</p>', [{ label: 'Cancel' }, { label: 'Delete', cls: 'primary', run: () => { this.prog.dbs.splice(this.prog.dbs.indexOf(dbc), 1); this.dbSel = null; this.commit('DB deleted'); } }]);
-        $('[data-fadd]', bar).onclick = () => { let k = dbc.fields.length + 1; while (dbc.fields.some((f) => f.name.toUpperCase() === 'FIELD' + k)) k++; dbc.fields.push({ name: 'Field' + k, type: 'INT', lo: null, hi: null, init: ['0'], comment: '' }); this.commit(); };
+        $('[data-db-del]', bar).onclick = () => modal(`${LL.tf('Delete DB{0}?', dbc.num)}`, `<p>${LL.t('The data block is removed. Rungs that use it will show errors until you change them. Undo brings it back.')}</p>`, [{ label: LL.t('Cancel') }, { label: LL.t('Delete'), cls: 'primary', run: () => { this.prog.dbs.splice(this.prog.dbs.indexOf(dbc), 1); this.dbSel = null; this.commit(LL.t('DB deleted')); } }]);
+        $('[data-fadd]', bar).onclick = () => { let k = dbc.fields.length + 1; while (dbc.fields.some((f) => f.name.toUpperCase() === 'FIELD' + k)) k++; dbc.fields.push({ name: `${LL.t('Field')}${k}`, type: 'INT', lo: null, hi: null, init: ['0'], comment: '' }); this.commit(); };
         $$('[data-fk]', bar).forEach((tr) => {
           const f = dbc.fields[+tr.dataset.fk];
-          $('[data-fdel]', tr).onclick = () => { dbc.fields.splice(+tr.dataset.fk, 1); this.commit('Field removed'); };
+          $('[data-fdel]', tr).onclick = () => { dbc.fields.splice(+tr.dataset.fk, 1); this.commit(LL.t('Field removed')); };
           $$('[data-ff]', tr).forEach((inp) => (inp.onchange = () => {
             const k = inp.dataset.ff, v = inp.value.trim();
-            if (k === 'name') { if (!/^[A-Za-z_]\w*$/.test(v) || dbc.fields.some((x) => x !== f && x.name.toUpperCase() === v.toUpperCase())) { toast('Invalid or duplicate field name'); inp.value = f.name; return; } f.name = v; }
+            if (k === 'name') { if (!/^[A-Za-z_]\w*$/.test(v) || dbc.fields.some((x) => x !== f && x.name.toUpperCase() === v.toUpperCase())) { toast(LL.t('Invalid or duplicate field name')); inp.value = f.name; return; } f.name = v; }
             else if (k === 'type') f.type = v;
-            else if (k === 'range') { if (!v) { f.lo = null; f.hi = null; } else { const m = /^(-?\d+)\s*\.\.\s*(-?\d+)$/.exec(v); if (!m || +m[2] < +m[1] || +m[2] - +m[1] > 999) { toast('Write the array range like 1..10'); inp.value = f.lo != null ? f.lo + '..' + f.hi : ''; return; } f.lo = +m[1]; f.hi = +m[2]; } }
+            else if (k === 'range') { if (!v) { f.lo = null; f.hi = null; } else { const m = /^(-?\d+)\s*\.\.\s*(-?\d+)$/.exec(v); if (!m || +m[2] < +m[1] || +m[2] - +m[1] > 999) { toast(LL.t('Write the array range like 1..10')); inp.value = f.lo != null ? f.lo + '..' + f.hi : ''; return; } f.lo = +m[1]; f.hi = +m[2]; } }
             else if (k === 'init') f.init = v ? v.split(',').map((x) => x.trim()) : [];
             else f.comment = v;
             this.commit();
@@ -1993,28 +1984,28 @@
       }
       const nb = $('[data-blk-new]', bar);
       if (nb) nb.onclick = () => {
-        const m = modal('New block', `<p class="muted" style="margin:0 0 10px">A block is a piece of ladder you write once and call many times, each call with its own inputs, outputs and memory (an FB with an instance in TIA Portal, an Add-On Instruction in Studio 5000, a function block in CODESYS).</p><div class="field"><label for="nbk">Kind</label><select id="nbk"><option value="FB">${esc(BR.fbLong)}</option><option value="FC">${esc(BR.fcLong)}</option></select></div><div class="field"><label for="nbn">Block name</label><input id="nbn" class="mono" value="FB_${blocks.length ? 'Block' + (blocks.length + 1) : 'Motor'}"></div><p class="muted" style="font-size:var(--t-14);margin:6px 0 0">Rule of thumb: if the block must remember anything from one scan to the next (a latch, a timer, an edge, a counter), it is an FB. If it only calculates its outputs from its inputs, an FC is enough.</p>`, [{ label: 'Cancel' }, { label: 'Create', cls: 'primary', run: (mm) => {
+        const m = modal(LL.t('New block'), `<p class="muted" style="margin:0 0 10px">${LL.t('A block is a piece of ladder you write once and call many times, each call with its own inputs, outputs and memory (an FB with an instance in TIA Portal, an Add-On Instruction in Studio 5000, a function block in CODESYS).')}</p><div class="field"><label for="nbk">${LL.t('Kind')}</label><select id="nbk"><option value="FB">${esc(BR.fbLong)}</option><option value="FC">${esc(BR.fcLong)}</option></select></div><div class="field"><label for="nbn">${LL.t('Block name')}</label><input id="nbn" class="mono" value="FB_${blocks.length ? `${LL.t('Block')}${blocks.length + 1}` : LL.t('Motor')}"></div><p class="muted" style="font-size:var(--t-14);margin:6px 0 0">${LL.t('Rule of thumb: if the block must remember anything from one scan to the next (a latch, a timer, an edge, a counter), it is an FB. If it only calculates its outputs from its inputs, an FC is enough.')}</p>`, [{ label: LL.t('Cancel') }, { label: LL.t('Create'), cls: 'primary', run: (mm) => {
           const kind = $('#nbk', mm).value;
           let nm = $('#nbn', mm).value.trim();
           if (kind === 'FC') nm = nm.replace(/^FB_/, 'FC_');
-          if (!/^[A-Za-z_]\w*$/.test(nm) || blocks.some((x) => x.name === nm)) { toast('Use a new name with letters, digits and _ only'); return false; }
+          if (!/^[A-Za-z_]\w*$/.test(nm) || blocks.some((x) => x.name === nm)) { toast(LL.t('Use a new name with letters, digits and _ only')); return false; }
           this.prog.blocks = this.prog.blocks || [];
-          this.prog.blocks.push({ name: nm, kind, comment: '', params: [{ dir: 'IN', name: 'Start', type: 'BOOL', comment: '' }, { dir: 'OUT', name: 'Run', type: 'BOOL', comment: '' }], rungs: [LL.emptyRung(this.prog.cols)] });
-          this.blk = nm; this.sel = null; this.commit('Block ' + nm + ' created. Write its rungs with #Start, #Run …, then CALL it from the main program.');
+          this.prog.blocks.push({ name: nm, kind, comment: '', params: [{ dir: 'IN', name: LL.t('Start'), type: 'BOOL', comment: '' }, { dir: 'OUT', name: LL.t('Run'), type: 'BOOL', comment: '' }], rungs: [LL.emptyRung(this.prog.cols)] });
+          this.blk = nm; this.sel = null; this.commit(`${LL.tf('Block {0} created. Write its rungs with #Start, #Run …, then CALL it from the main program.', nm)}`);
         } }]);
         const kSel = $('#nbk', m), nIn = $('#nbn', m); if (kSel) kSel.onchange = () => { nIn.value = kSel.value === 'FC' ? nIn.value.replace(/^FB_/, 'FC_') : nIn.value.replace(/^FC_/, 'FB_'); };
       };
       if (!cur) return;
       const ren = (old, nw) => { const fix = (rungs) => rungs.forEach((r) => r.cells.forEach((row) => row.forEach((c) => { if (c && c.type === 'CALL' && c.block === old) c.block = nw; }))); fix(this.prog.rungs); blocks.forEach((b) => fix(b.rungs)); };
-      $('[data-bname]', bar).onchange = (e) => { const nw = e.target.value.trim(); if (!/^[A-Za-z_]\w*$/.test(nw) || blocks.some((x) => x !== cur && x.name === nw)) { toast('Invalid or duplicate name'); e.target.value = cur.name; return; } ren(cur.name, nw); cur.name = nw; this.blk = nw; this.commit('Block renamed'); };
+      $('[data-bname]', bar).onchange = (e) => { const nw = e.target.value.trim(); if (!/^[A-Za-z_]\w*$/.test(nw) || blocks.some((x) => x !== cur && x.name === nw)) { toast(LL.t('Invalid or duplicate name')); e.target.value = cur.name; return; } ren(cur.name, nw); cur.name = nw; this.blk = nw; this.commit(LL.t('Block renamed')); };
       $('[data-bcom]', bar).onchange = (e) => { cur.comment = e.target.value; this.commit(); };
-      $('[data-bkind]', bar).onchange = (e) => { cur.kind = e.target.value; this.commit(cur.name + ' is now ' + (cur.kind === 'FC' ? 'an FC: no memory, no instance' : 'an FB: every call needs an instance')); };
+      $('[data-bkind]', bar).onchange = (e) => { cur.kind = e.target.value; this.commit(`${(cur.name)} ${LL.t('is now')} ${cur.kind === 'FC' ? LL.t('an FC: no memory, no instance') : LL.t('an FB: every call needs an instance')}`); };
       $$('[data-pk]', bar).forEach((tr) => {
         const pp = cur.params[+tr.dataset.pk];
         $$('[data-pf]', tr).forEach((inp) => (inp.onchange = () => {
           const f = inp.dataset.pf, v = inp.value.trim();
           if (f === 'name') {
-            if (!/^[A-Za-z_]\w*$/.test(v) || cur.params.some((x) => x !== pp && x.name === v)) { toast('Invalid or duplicate parameter name'); inp.value = pp.name; return; }
+            if (!/^[A-Za-z_]\w*$/.test(v) || cur.params.some((x) => x !== pp && x.name === v)) { toast(LL.t('Invalid or duplicate parameter name')); inp.value = pp.name; return; }
             const old = pp.name;
             cur.rungs.forEach((r) => r.cells.forEach((row) => row.forEach((c) => { if (!c) return; ['addr', 'a', 'b', 'src', 'dst'].forEach((k) => { if (typeof c[k] === 'string' && c[k].split('.')[0] === '#' + old) c[k] = '#' + v + c[k].slice(old.length + 1); }); })));
             const fixArgs = (rungs) => rungs.forEach((r) => r.cells.forEach((row) => row.forEach((c) => { if (c && c.type === 'CALL' && c.block === cur.name && c.args && old in c.args) { c.args[v] = c.args[old]; delete c.args[old]; } })));
@@ -2023,10 +2014,10 @@
           pp[f] = v;
           this.commit();
         }));
-        $('[data-pdel]', tr).onclick = () => { cur.params.splice(+tr.dataset.pk, 1); this.commit('Parameter removed'); };
+        $('[data-pdel]', tr).onclick = () => { cur.params.splice(+tr.dataset.pk, 1); this.commit(LL.t('Parameter removed')); };
       });
-      $('[data-padd]', bar).onclick = () => { let k = cur.params.length + 1; while (cur.params.some((x) => x.name === 'Param' + k)) k++; cur.params.push({ dir: 'IN', name: 'Param' + k, type: 'BOOL', comment: '' }); this.commit('Parameter added'); };
-      $('[data-blk-del]', bar).onclick = () => modal('Delete block ' + cur.name + '?', '<p>The block and its rungs are removed. CALLs to it will show an error until you remove them. Undo brings it back.</p>', [{ label: 'Cancel' }, { label: 'Delete', cls: 'primary', run: () => { this.prog.blocks.splice(this.prog.blocks.indexOf(cur), 1); this.blk = null; this.commit('Block deleted'); } }]);
+      $('[data-padd]', bar).onclick = () => { let k = cur.params.length + 1; while (cur.params.some((x) => x.name === 'Param' + k)) k++; cur.params.push({ dir: 'IN', name: 'Param' + k, type: 'BOOL', comment: '' }); this.commit(LL.t('Parameter added')); };
+      $('[data-blk-del]', bar).onclick = () => modal(`${LL.tf('Delete block {0}?', cur.name)}`, `<p>${LL.t('The block and its rungs are removed. CALLs to it will show an error until you remove them. Undo brings it back.')}</p>`, [{ label: LL.t('Cancel') }, { label: LL.t('Delete'), cls: 'primary', run: () => { this.prog.blocks.splice(this.prog.blocks.indexOf(cur), 1); this.blk = null; this.commit(LL.t('Block deleted')); } }]);
       const mon = $('[data-mon]', bar); if (mon) mon.onchange = () => { this.monInst = mon.value; };
     }
 
@@ -2041,7 +2032,7 @@
       // so no bit, timer or counter keeps a value written by the old program.
       this.m.load(this.prog);
       this.m.reset();
-      this.notice('Program updated · PLC restarted');
+      this.notice(LL.t('Program updated · PLC restarted'));
       this.refresh();
       if (msg) toast(msg);
     }
@@ -2055,7 +2046,7 @@
       if (LL.COUNTERS.includes(type)) { const u = this.usedNums(/^C(\d+)$/); let n = 0; while (u.has(n)) n++; return { addr: 'C' + n, pv: 5 }; }
       if (['COIL', 'NCOIL', 'SET', 'RST'].includes(type)) { const o = this.plant.outputs.find((x) => !used.has(x.addr)); return { addr: o ? o.addr : 'M0.0' }; }
       if (['NO', 'NC', 'P', 'N'].includes(type)) { const o = this.plant.inputs.find((x) => !used.has(x.addr)) || this.plant.inputs[0]; return { addr: o.addr }; }
-      if (type === 'CALL') { const bl = (this.prog.blocks || []).filter((x) => x.name !== this.blk); const b = bl[0]; const used2 = new Set(); [this.prog.rungs].concat((this.prog.blocks || []).map((x) => x.rungs)).flat().forEach((r) => r.cells.forEach((row) => row.forEach((c) => { if (c && c.type === 'CALL') used2.add(c.inst); }))); const base = b ? b.name.replace(/^FB_?/i, '') || 'Inst' : 'Inst'; let k = 1; while (used2.has(base + k)) k++; if (!b) toast('Create a block first with + Block above the ladder'); return { block: b ? b.name : '', inst: b && b.kind === 'FC' ? '' : base + k, args: {} }; }
+      if (type === 'CALL') { const bl = (this.prog.blocks || []).filter((x) => x.name !== this.blk); const b = bl[0]; const used2 = new Set(); [this.prog.rungs].concat((this.prog.blocks || []).map((x) => x.rungs)).flat().forEach((r) => r.cells.forEach((row) => row.forEach((c) => { if (c && c.type === 'CALL') used2.add(c.inst); }))); const base = b ? b.name.replace(/^FB_?/i, '') || 'Inst' : 'Inst'; let k = 1; while (used2.has(base + k)) k++; if (!b) toast(LL.t('Create a block first with + Block above the ladder')); return { block: b ? b.name : '', inst: b && b.kind === 'FC' ? '' : base + k, args: {} }; }
       if (LL.MOTION.includes(type)) {
         const usedMc = new Set(); [this.prog.rungs].concat((this.prog.blocks || []).map((x) => x.rungs)).flat().forEach((r) => r.cells.forEach((row) => row.forEach((c) => { if (c && /^MC\d/.test(c.addr || '')) usedMc.add(c.addr); })));
         let k = 0; while (usedMc.has('MC' + k)) k++;
@@ -2096,13 +2087,13 @@
           if (r === rung.rows - 1) this.addRow(rung);
           rung.links[r][b] = !rung.links[r][b];
           this.sel = { kind: 'cell', i: p.i, r, c };
-          this.commit(rung.links[r][b] ? 'Branch added on the right side of this cell' : 'Branch removed');
+          this.commit(rung.links[r][b] ? LL.t('Branch added on the right side of this cell') : LL.t('Branch removed'));
           return;
         }
       }
       const type = this.tool, isOut = LL.isOutput(type);
       if (isOut) c = C - 1;
-      else if (c === C - 1) { toast('Contacts go left of the output column (dashed amber).'); return; }
+      else if (c === C - 1) { toast(LL.t('Contacts go left of the output column (dashed amber).')); return; }
       const old = rung.cells[r][c];
       const keep = old && ((BIT_TYPES.includes(old.type) && BIT_TYPES.includes(type)) || (LL.TIMERS.includes(old.type) && LL.TIMERS.includes(type)) || (LL.COUNTERS.includes(old.type) && LL.COUNTERS.includes(type)));
       const props = keep ? { addr: old.addr, pt: old.pt, pv: old.pv } : this.defaultFor(type);
@@ -2126,51 +2117,51 @@
       switch (a) {
         case 'run': this.running = !this.running; if (this.running) { this.ladder.setActiveRung(-1); this.scanText(''); } this.updateRunBtn(); break;
         case 'step': this.running = false; this.updateRunBtn(); this.stepPhase(); break;
-        case 'reset': this.m.reset(); this.pst = this.initPlant(); this.acc = 0; this.ctrl = {}; this.forces = {}; this.buildDevices(); this.ladder.setActiveRung(-1); this.scanText(''); toast('PLC memory and machine reset'); break;
+        case 'reset': this.m.reset(); this.pst = this.initPlant(); this.acc = 0; this.ctrl = {}; this.forces = {}; this.buildDevices(); this.ladder.setActiveRung(-1); this.scanText(''); toast(LL.t('PLC memory and machine reset')); break;
         case 'power':
-          if (this.m.off) { this.m.powerUp(); toast(this.lang === 'st' ? 'Power is back. The program starts again. Kept: VAR RETAIN variables.' : 'Power is back. First scan: SM0.1 is on. Kept: M50.0 and up, MW50 and up, counters, RTO times, data blocks.'); }
-          else { this.m.powerDown(); this.ladder.setActiveRung(-1); if (!this.running) { this.running = true; this.updateRunBtn(); } toast('Power cut. The outputs are off and normal memory is lost. Tap again to switch the power on.'); }
+          if (this.m.off) { this.m.powerUp(); toast(this.lang === 'st' ? LL.t('Power is back. The program starts again. Kept: VAR RETAIN variables.') : LL.t('Power is back. First scan: SM0.1 is on. Kept: M50.0 and up, MW50 and up, counters, RTO times, data blocks.')); }
+          else { this.m.powerDown(); this.ladder.setActiveRung(-1); if (!this.running) { this.running = true; this.updateRunBtn(); } toast(LL.t('Power cut. The outputs are off and normal memory is lost. Tap again to switch the power on.')); }
           this.updatePower();
           break;
         case 'memview': if (LL.LabTools) LL.LabTools.toggleMem(this); break;
         case 'mem': {
           const on = btn.dataset.m === '1';
-          if (on !== !!S.ui.s7) { S.ui.s7 = on; save(); this.m.setS7(on); this.pst = this.initPlant(); $$('[data-a="mem"]', this.el).forEach((b) => b.classList.toggle('on', (b.dataset.m === '1') === on)); toast(on ? 'Real S7 memory: MW10 is byte 10 and byte 11, and M10.0 is a bit of it. The PLC was reset.' : 'Simple memory: bits and words are kept apart. The PLC was reset.'); }
+          if (on !== !!S.ui.s7) { S.ui.s7 = on; save(); this.m.setS7(on); this.pst = this.initPlant(); $$('[data-a="mem"]', this.el).forEach((b) => b.classList.toggle('on', (b.dataset.m === '1') === on)); toast(on ? LL.t('Real S7 memory: MW10 is byte 10 and byte 11, and M10.0 is a bit of it. The PLC was reset.') : LL.t('Simple memory: bits and words are kept apart. The PLC was reset.')); }
           break;
         }
-        case 'speed': this.speed = this.speed === 1 ? 0.25 : this.speed === 0.25 ? 0.1 : 1; btn.textContent = this.speed === 1 ? '1×' : this.speed === 0.25 ? '¼×' : '0.1×'; toast('Simulation speed ' + btn.textContent); break;
-        case 'zoom': this.ladder.opts.zoom = this.ladder.opts.zoom === 'fit' ? 1 : 'fit'; this.ladder.fit(); toast(this.ladder.opts.zoom === 'fit' ? 'Zoom: fit width' : 'Zoom: 100 %'); break;
+        case 'speed': this.speed = this.speed === 1 ? 0.25 : this.speed === 0.25 ? 0.1 : 1; btn.textContent = this.speed === 1 ? '1×' : this.speed === 0.25 ? '¼×' : '0.1×'; toast(`${LL.t('Simulation speed')} ${btn.textContent}`); break;
+        case 'zoom': this.ladder.opts.zoom = this.ladder.opts.zoom === 'fit' ? 1 : 'fit'; this.ladder.fit(); toast(this.ladder.opts.zoom === 'fit' ? LL.t('Zoom: fit width') : LL.t('Zoom: 100 %')); break;
         case 'undo': if (this.hi > 0) { this.hi--; this.restore(this.hist[this.hi]); } break;
         case 'redo': if (this.hi < this.hist.length - 1) { this.hi++; this.restore(this.hist[this.hi]); } break;
         case 'brands': {
           const prog = Object.assign({}, this.prog, { tags: this.tags() });
           const TABS = [
-            ['tia', 'TIA Portal', 'Siemens TIA Portal (S7-1200 / S7-1500) as SCL, with the tags and instance DBs to create.', () => LL.toTIA(prog)],
-            ['rk', 'Studio 5000', 'Rockwell rung text: XIC = NO, XIO = NC, OTE = coil, OTL / OTU = set / reset, [ , ] = branch. Paste a rung after double-clicking its number in Logix Designer.', () => LL.toRockwell(prog)],
-            ['sch', 'Schneider', 'Schneider EcoStruxure Machine Expert (CODESYS-based) Structured Text.', () => LL.toMachineExpert(prog)],
-            ['tc', 'TwinCAT 3', 'Beckhoff TwinCAT 3: PROGRAM MAIN with AT %I* / %Q* variables to link to the terminals.', () => LL.toTwinCAT(prog)],
-            ['om', 'Omron Sysmac', 'Omron Sysmac Studio (NJ / NX) Structured Text with the variables to create.', () => LL.toSysmac(prog)],
-            ['cx', 'Omron CX', 'Omron CX-Programmer (CP1 / CJ) mnemonics: LD, AND, OR, OUT, TIM, CNT …', () => LL.toOmronCX(prog)],
-            ['st', 'IEC ST', 'IEC 61131-3 Structured Text as in CODESYS: the common language of all of them.', () => LL.toST(prog)],
-            ['xref', 'Brand table', 'The same element in every brand.', null],
+            ['tia', 'TIA Portal', LL.t('Siemens TIA Portal (S7-1200 / S7-1500) as SCL, with the tags and instance DBs to create.'), () => LL.toTIA(prog)],
+            ['rk', 'Studio 5000', LL.t('Rockwell rung text: XIC = NO, XIO = NC, OTE = coil, OTL / OTU = set / reset, [ , ] = branch. Paste a rung after double-clicking its number in Logix Designer.'), () => LL.toRockwell(prog)],
+            ['sch', 'Schneider', LL.t('Schneider EcoStruxure Machine Expert (CODESYS-based) Structured Text.'), () => LL.toMachineExpert(prog)],
+            ['tc', 'TwinCAT 3', LL.t('Beckhoff TwinCAT 3: PROGRAM MAIN with AT %I* / %Q* variables to link to the terminals.'), () => LL.toTwinCAT(prog)],
+            ['om', 'Omron Sysmac', LL.t('Omron Sysmac Studio (NJ / NX) Structured Text with the variables to create.'), () => LL.toSysmac(prog)],
+            ['cx', 'Omron CX', LL.t('Omron CX-Programmer (CP1 / CJ) mnemonics: LD, AND, OR, OUT, TIM, CNT …'), () => LL.toOmronCX(prog)],
+            ['st', 'IEC ST', LL.t('IEC 61131-3 Structured Text as in CODESYS: the common language of all of them.'), () => LL.toST(prog)],
+            ['xref', LL.t('Brand table'), LL.t('The same element in every brand.'), null],
           ];
           const pick = { tia: 'tia', rk: 'rk', sch: 'sch', tc: 'tc', om: 'om', cds: 'st' }[S.brand] || S.exportTab || 'tia';
-          const m = modal('This program in other brands', `<div class="brand-tabs">${TABS.map(([k, n]) => `<button class="${k === pick ? 'on' : ''}" data-bt="${k}">${esc(n)}</button>`).join('')}</div><p class="muted brand-note" style="margin:8px 0"></p><div class="brand-out"></div>`, [{ label: 'Copy', run: () => { const t = $('.brand-out pre', m); if (t && navigator.clipboard) { navigator.clipboard.writeText(t.textContent).then(() => toast('Copied'), () => toast('Copy failed: select the text by hand')); } return false; } }, { label: 'Close', cls: 'primary' }]);
+          const m = modal(LL.t('This program in other brands'), `<div class="brand-tabs">${TABS.map(([k, n]) => `<button class="${k === pick ? 'on' : ''}" data-bt="${k}">${esc(n)}</button>`).join('')}</div><p class="muted brand-note" style="margin:8px 0"></p><div class="brand-out"></div>`, [{ label: LL.t('Copy'), run: () => { const t = $('.brand-out pre', m); if (t && navigator.clipboard) { navigator.clipboard.writeText(t.textContent).then(() => toast(LL.t('Copied')), () => toast(LL.t('Copy failed: select the text by hand'))); } return false; } }, { label: LL.t('Close'), cls: 'primary' }]);
           m.classList.add('wide');
           const show = (k) => {
             const t = TABS.find((x) => x[0] === k) || TABS[0];
             S.exportTab = t[0]; save();
             $$('[data-bt]', m).forEach((b) => b.classList.toggle('on', b.dataset.bt === t[0]));
             $('.brand-note', m).textContent = t[2];
-            let out; try { out = t[3] ? `<pre class="code brand-pre">${esc(t[3]())}</pre>` : LL.brandTableHTML(); } catch (e) { out = `<p class="muted">Could not translate this program: ${esc(e.message)}</p>`; }
+            let out; try { out = t[3] ? `<pre class="code brand-pre">${esc(t[3]())}</pre>` : LL.brandTableHTML(); } catch (e) { out = `<p class="muted">${LL.t('Could not translate this program:')} ${esc(e.message)}</p>`; }
             $('.brand-out', m).innerHTML = out;
           };
           $$('[data-bt]', m).forEach((b) => (b.onclick = () => show(b.dataset.bt)));
           show(pick);
           break;
         }
-        case 'rk': modal('Studio 5000 rung text', `<p class="muted" style="margin:0 0 10px">The same ladder in Rockwell's rung text (XIC = NO contact, XIO = NC contact, OTE = coil, OTL / OTU = set / reset, [ , ] = a parallel branch). Logix Designer shows it when you edit a rung as text, and you can paste a rung into it. See the lesson "From PLC Start to the real software".</p><pre>${esc(LL.toRockwell(Object.assign({}, this.prog, { tags: this.tags() })))}</pre>`, [{ label: 'Close' }]); break;
-        case 'st': modal('Structured Text', `<p class="muted" style="margin:0 0 10px">The same logic written as IEC 61131-3 Structured Text, as in CODESYS. Reading both side by side is a great way to learn.</p><pre>${esc(LL.toST(Object.assign({}, this.prog, { tags: this.tags() })))}</pre>`, [{ label: 'Close' }]); break;
+        case 'rk': modal(LL.t('Studio 5000 rung text'), `<p class="muted" style="margin:0 0 10px">${LL.t('The same ladder in Rockwell\'s rung text (XIC = NO contact, XIO = NC contact, OTE = coil, OTL / OTU = set / reset, [ , ] = a parallel branch). Logix Designer shows it when you edit a rung as text, and you can paste a rung into it. See the lesson "From PLC Start to the real software".')}</p><pre>${esc(LL.toRockwell(Object.assign({}, this.prog, { tags: this.tags() })))}</pre>`, [{ label: LL.t('Close') }]); break;
+        case 'st': modal(LL.t('Structured Text'), `<p class="muted" style="margin:0 0 10px">${LL.t('The same logic written as IEC 61131-3 Structured Text, as in CODESYS. Reading both side by side is a great way to learn.')}</p><pre>${esc(LL.toST(Object.assign({}, this.prog, { tags: this.tags() })))}</pre>`, [{ label: LL.t('Close') }]); break;
         case 'file': this.fileMenu(); break;
         case 'xref': if (LL.LabTools) LL.LabTools.xref(this, modal); break;
         case 'fbd': if (LL.FBD) { const on = LL.FBD.toggle(this); const pv = $('[data-v="program"]', this.el); if (on && pv && this.view !== 'program' && window.innerWidth <= 1000) pv.click(); } break;
@@ -2178,47 +2169,47 @@
         case 'myprogs': myPrograms(); break;
         case 'clear': this.clearEditor(); break;
         // rung ops
-        case 'r-add': { const i = this.sel.i; P.rungs.splice(i + 1, 0, LL.emptyRung(P.cols)); this.sel = { kind: 'rung', i: i + 1 }; this.commit('Rung added'); break; }
-        case 'r-above': { const i = this.sel.i; P.rungs.splice(i, 0, LL.emptyRung(P.cols)); this.sel = { kind: 'rung', i }; this.commit('Rung added'); break; }
-        case 'r-row': this.addRow(P.rungs[this.sel.i]); this.commit('Branch row added. Use the Branch tool to connect it.'); break;
-        case 'r-unrow': { const r = P.rungs[this.sel.i]; if (r.rows > 1 && r.cells[r.rows - 1].every((x) => !x)) { r.rows--; r.cells.pop(); r.links.pop(); r.links[r.rows - 1].fill(false); this.commit(); } else toast('The last row must be empty to remove it'); break; }
+        case 'r-add': { const i = this.sel.i; P.rungs.splice(i + 1, 0, LL.emptyRung(P.cols)); this.sel = { kind: 'rung', i: i + 1 }; this.commit(LL.t('Rung added')); break; }
+        case 'r-above': { const i = this.sel.i; P.rungs.splice(i, 0, LL.emptyRung(P.cols)); this.sel = { kind: 'rung', i }; this.commit(LL.t('Rung added')); break; }
+        case 'r-row': this.addRow(P.rungs[this.sel.i]); this.commit(LL.t('Branch row added. Use the Branch tool to connect it.')); break;
+        case 'r-unrow': { const r = P.rungs[this.sel.i]; if (r.rows > 1 && r.cells[r.rows - 1].every((x) => !x)) { r.rows--; r.cells.pop(); r.links.pop(); r.links[r.rows - 1].fill(false); this.commit(); } else toast(LL.t('The last row must be empty to remove it')); break; }
         case 'r-up': { const i = this.sel.i; if (i > 0) { [P.rungs[i - 1], P.rungs[i]] = [P.rungs[i], P.rungs[i - 1]]; this.sel.i--; this.commit(); } break; }
         case 'r-down': { const i = this.sel.i; if (i < P.rungs.length - 1) { [P.rungs[i + 1], P.rungs[i]] = [P.rungs[i], P.rungs[i + 1]]; this.sel.i++; this.commit(); } break; }
-        case 'r-dup': { const i = this.sel.i; const copy = LL.parseProgram('COLS ' + P.cols + '\nRUNG ' + (P.rungs[i].comment || '') + '\n' + LL.rungToLines(P.rungs[i]).join('\n')).rungs[0]; P.rungs.splice(i + 1, 0, copy); this.sel = { kind: 'rung', i: i + 1 }; this.commit('Rung duplicated'); break; }
-        case 'r-del': { if (P.rungs.length <= 1) { P.rungs[0] = LL.emptyRung(P.cols); } else P.rungs.splice(this.sel.i, 1); this.sel = null; this.commit('Rung deleted'); break; }
+        case 'r-dup': { const i = this.sel.i; const copy = LL.parseProgram('COLS ' + P.cols + '\nRUNG ' + (P.rungs[i].comment || '') + '\n' + LL.rungToLines(P.rungs[i]).join('\n')).rungs[0]; P.rungs.splice(i + 1, 0, copy); this.sel = { kind: 'rung', i: i + 1 }; this.commit(LL.t('Rung duplicated')); break; }
+        case 'r-del': { if (P.rungs.length <= 1) { P.rungs[0] = LL.emptyRung(P.cols); } else P.rungs.splice(this.sel.i, 1); this.sel = null; this.commit(LL.t('Rung deleted')); break; }
         case 'c-del': { const s = this.sel; P.rungs[s.i].cells[s.r][s.c] = null; this.sel = null; this.commit(); break; }
         case 'c-link': { const s = this.sel, rung = P.rungs[s.i], b = s.c < P.cols - 1 ? s.c + 1 : P.cols - 1; if (s.r === rung.rows - 1) this.addRow(rung); rung.links[s.r][b] = !rung.links[s.r][b]; this.commit(); break; }
         case 'tests': this.runTests(); break;
         case 'how': this.showGuide(); break;
         case 'lang-ld': case 'lang-st': { const l = a.slice(5); if (l !== this.lang) { S.lang.lab = l; saveNow(); current = ''; route(); } break; }
         case 'hint': this.hint++; if (LL.isFix(this.ch)) fxNote(this.ch.id, 'h', this.hint); this.renderTask(); break;
-        case 'solution': if (LL.isFix(this.ch) && !fxGet(this.ch.id).t) { toast('Run the tests once first: see which test fails, then decide.'); break; } this.askSolution(); break;
+        case 'solution': if (LL.isFix(this.ch) && !fxGet(this.ch.id).t) { toast(LL.t('Run the tests once first: see which test fails, then decide.')); break; } this.askSolution(); break;
       }
     }
 
     updateRunBtn() {
       const b = $('[data-a="run"]', this.el);
       b.classList.toggle('running', this.running);
-      b.innerHTML = this.running ? `<span class="rd">●</span> RUN` : `${I.play} Run`;
-      b.title = this.running ? 'PLC is running. Tap to stop.' : 'Start the PLC';
+      b.innerHTML = this.running ? `<span class="rd">●</span> RUN` : `${I.play} ${LL.t('Run')}`;
+      b.title = this.running ? LL.t('PLC is running. Tap to stop.') : LL.t('Start the PLC');
     }
     updatePower() {
       this._off = !!this.m.off;
       const b = $('[data-a="power"]', this.el);
       if (!b) return;
       b.classList.toggle('on', this._off);
-      b.innerHTML = I.power + '<span class="hide-s">' + (this._off ? 'Power on' : 'Power cut') + '</span>';
+      b.innerHTML = I.power + '<span class="hide-s">' + (this._off ? LL.t('Power on') : LL.t('Power cut')) + '</span>';
       const lab = $('.lab', this.el); if (lab) lab.toggleAttribute('data-off', this._off);
     }
     scanText(t) { const e = $('.scanstate', this.el); if (e.textContent !== t) { e.textContent = t; e.classList.toggle('hot', t === this._notice && this._noticeUntil > performance.now()); } }
 
     stepPhase() {
-      if (this.lang === 'st') { this.plantStep(10); this.m.scan(10); this.scanText('Scan ' + this.m.scanCount + ' done (one Step = one whole scan in ST)'); return; }
+      if (this.lang === 'st') { this.plantStep(10); this.m.scan(10); this.scanText(`${LL.tf('Scan {0} done (one Step = one whole scan in ST)', this.m.scanCount)}`); return; }
       const n = this.prog.rungs.length;
       if (this.m.phase === 0) this.plantStep(10);
       const ph = this.m.stepPhase(10);
       this.ladder.setActiveRung(ph >= 1 && ph <= n ? ph - 1 : -1);
-      this.scanText(ph === 0 ? 'Scan ' + this.m.scanCount + ' · 1 of 3: read inputs' : ph <= n ? '2 of 3: solved rung ' + ph + ' of ' + n : '3 of 3: wrote outputs');
+      this.scanText(ph === 0 ? `${LL.tf('Scan {0} · 1 of 3: read inputs', this.m.scanCount)}` : ph <= n ? `${LL.tf('2 of 3: solved rung {0} of', ph)} ${n}` : LL.t('3 of 3: wrote outputs'));
     }
 
     refresh() {
@@ -2237,7 +2228,7 @@
       const box = $('.issues', this.el);
       const iss = LL.lint(this.prog);
       box.hidden = !iss.length;
-      box.innerHTML = iss.map((x) => `<div class="issue ${x.level}"><span class="tagx">${x.level === 'error' ? 'ERROR' : 'CHECK'}</span><span>Rung ${x.rung}: ${esc(x.msg)}</span></div>`).join('');
+      box.innerHTML = iss.map((x) => `<div class="issue ${x.level}">${LL.tf('<span class="tagx">{0}</span><span>Rung {1}: {2}</span>', x.level === 'error' ? 'ERROR' : 'CHECK', x.rung, esc(x.msg))}</div>`).join('');
     }
 
     quickChips(field, list) {
@@ -2249,15 +2240,15 @@
       const s = this.sel;
       const tags = this.tags();
       if (!s) {
-        box.innerHTML = `<div class="ih"><h3>How to edit</h3></div><p class="desc">1. Pick a tool below the ladder (for example <b>-| |-</b>). 2. Tap a dashed box to place it; outputs jump to the amber column on the right. 3. Tap an element with <b>Select</b> to set its address. Use <b>Branch</b> on a cell to drop a parallel path from its right side. Tap a rung's header line for rung options.</p><div class="row"><button class="btn small" data-a2="addrung">+ Add rung at end</button></div>`;
-        $('[data-a2="addrung"]', box).onclick = () => { this.E.rungs.push(LL.emptyRung(this.prog.cols)); this.sel = { kind: 'rung', i: this.E.rungs.length - 1 }; this.commit('Rung added'); };
+        box.innerHTML = `<div class="ih"><h3>${LL.t('How to edit')}</h3></div><p class="desc">${LL.t('1. Pick a tool below the ladder (for example <b>-| |-</b>). 2. Tap a dashed box to place it; outputs jump to the amber column on the right. 3. Tap an element with <b>Select</b> to set its address. Use <b>Branch</b> on a cell to drop a parallel path from its right side. Tap a rung\'s header line for rung options.')}</p><div class="row"><button class="btn small" data-a2="addrung">${LL.t('+ Add rung at end')}</button></div>`;
+        $('[data-a2="addrung"]', box).onclick = () => { this.E.rungs.push(LL.emptyRung(this.prog.cols)); this.sel = { kind: 'rung', i: this.E.rungs.length - 1 }; this.commit(LL.t('Rung added')); };
         return;
       }
       if (s.kind === 'rung') {
         const r = this.E.rungs[s.i];
-        box.innerHTML = `<div class="ih"><h3>${this.blk ? esc(this.blk) + ' · ' : ''}Rung ${s.i + 1}</h3><span class="muted" style="font-size:var(--t-14)">${r.rows} row${r.rows > 1 ? 's' : ''}</span></div>
-          <div class="field"><label for="rc">Comment: say why this rung exists</label><input id="rc" value="${esc(r.comment)}" placeholder="e.g. Motor start/stop latch"></div>
-          <div class="row"><button class="btn small" data-a="r-above">+ Rung above</button><button class="btn small" data-a="r-add">+ Rung below</button><button class="btn small" data-a="r-row">+ Branch row</button><button class="btn small" data-a="r-unrow">− Last row</button><button class="btn small" data-a="r-up">↑</button><button class="btn small" data-a="r-down">↓</button><button class="btn small" data-a="r-dup">Duplicate</button><button class="btn small" data-a="r-del" style="color:var(--danger)">Delete rung</button></div>`;
+        box.innerHTML = `<div class="ih"><h3>${this.blk ? esc(this.blk) + ' · ' : ''}${LL.t('Rung')} ${s.i + 1}</h3><span class="muted" style="font-size:var(--t-14)">${r.rows} row${r.rows > 1 ? 's' : ''}</span></div>
+          <div class="field"><label for="rc">${LL.t('Comment: say why this rung exists')}</label><input id="rc" value="${esc(r.comment)}" placeholder="${LL.t('e.g. Motor start/stop latch')}"></div>
+          <div class="row"><button class="btn small" data-a="r-above">${LL.t('+ Rung above')}</button><button class="btn small" data-a="r-add">${LL.t('+ Rung below')}</button><button class="btn small" data-a="r-row">${LL.t('+ Branch row')}</button><button class="btn small" data-a="r-unrow">${LL.t('− Last row')}</button><button class="btn small" data-a="r-up">↑</button><button class="btn small" data-a="r-down">↓</button><button class="btn small" data-a="r-dup">${LL.t('Duplicate')}</button><button class="btn small" data-a="r-del" style="color:var(--danger)">${LL.t('Delete rung')}</button></div>`;
         $('#rc', box).oninput = (e) => { r.comment = e.target.value; clearTimeout(this._ct); this._ct = setTimeout(() => this.commit(), 400); };
         return;
       }
@@ -2267,7 +2258,7 @@
       const b = s.c < C - 1 ? s.c + 1 : C - 1;
       const linkOn = rung && rung.links[s.r][b];
       if (!cell) {
-        box.innerHTML = `<div class="ih"><h3>Empty cell</h3><span class="muted mono">rung ${s.i + 1} · row ${s.r + 1} · col ${s.c + 1}</span></div><p class="desc">Choose a tool in the palette, then tap this cell. ${s.c === C - 1 ? 'This is the output column: coils, timers, counters and math go here.' : 'Contacts, compares and wires go here.'}</p><div class="row"><button class="btn small" data-a="c-link">${linkOn ? 'Remove branch' : 'Branch down from right side'}</button></div>`;
+        box.innerHTML = `<div class="ih"><h3>${LL.t('Empty cell')}</h3>${LL.tf('<span class="muted mono">rung {0} · row {1} · col {2}</span>', s.i + 1, s.r + 1, s.c + 1)}</div><p class="desc">${LL.t('Choose a tool in the palette, then tap this cell.')} ${s.c === C - 1 ? LL.t('This is the output column: coils, timers, counters and math go here.') : LL.t('Contacts, compares and wires go here.')}</p><div class="row"><button class="btn small" data-a="c-link">${linkOn ? LL.t('Remove branch') : LL.t('Branch down from right side')}</button></div>`;
         return;
       }
       const [title, desc] = LL.ELEMENT_INFO[cell.type] || [cell.type, ''];
@@ -2286,19 +2277,19 @@
       let chips = '';
       const T = cell.type;
       if (BIT_TYPES.includes(T)) {
-        fields += `<div class="field"><label for="f-addr">Address</label><input id="f-addr" class="mono" data-f="addr" value="${esc(cell.addr)}" autocomplete="off" spellcheck="false"></div>`;
-        fields += `<div class="field"><label for="f-sym">Symbol name</label><input id="f-sym" data-sym value="${esc(nameOf(cell.addr))}" placeholder="e.g. Start_PB"></div>`;
-        const list = ['COIL', 'NCOIL', 'SET'].includes(T) ? outputs.concat(mem) : T === 'RST' ? outputs.concat(mem, tim, ctr) : inputs.concat(outputs, mem, tim, ctr, [['SM0.5', '1 Hz clock'], ['SM0.1', 'first scan'], ['SM0.0', 'always on']]);
+        fields += `<div class="field"><label for="f-addr">${LL.t('Address')}</label><input id="f-addr" class="mono" data-f="addr" value="${esc(cell.addr)}" autocomplete="off" spellcheck="false"></div>`;
+        fields += `<div class="field"><label for="f-sym">${LL.t('Symbol name')}</label><input id="f-sym" data-sym value="${esc(nameOf(cell.addr))}" placeholder="${LL.t('e.g. Start_PB')}"></div>`;
+        const list = ['COIL', 'NCOIL', 'SET'].includes(T) ? outputs.concat(mem) : T === 'RST' ? outputs.concat(mem, tim, ctr) : inputs.concat(outputs, mem, tim, ctr, [['SM0.5', LL.t('1 Hz clock')], ['SM0.1', LL.t('first scan')], ['SM0.0', LL.t('always on')]]);
         chips = this.quickChips('addr', list);
       } else if (LL.TIMERS.includes(T)) {
-        fields += `<div class="field"><label for="f-addr">Timer</label><input id="f-addr" class="mono" data-f="addr" value="${esc(cell.addr)}"></div><div class="field"><label for="f-pt">Preset time (s)</label><input id="f-pt" type="number" step="0.1" min="0.01" data-f="pt" value="${cell.pt / 1000}"></div>`;
+        fields += `<div class="field"><label for="f-addr">${LL.t('Timer')}</label><input id="f-addr" class="mono" data-f="addr" value="${esc(cell.addr)}"></div><div class="field"><label for="f-pt">${LL.t('Preset time (s)')}</label><input id="f-pt" type="number" step="0.1" min="0.01" data-f="pt" value="${cell.pt / 1000}"></div>`;
         fields += `<div class="field"><label for="f-type">Type</label><select id="f-type" data-type>${LL.TIMERS.map((t) => `<option ${t === T ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
       } else if (LL.COUNTERS.includes(T)) {
-        fields += `<div class="field"><label for="f-addr">Counter</label><input id="f-addr" class="mono" data-f="addr" value="${esc(cell.addr)}"></div><div class="field"><label for="f-pv">Preset (PV)</label><input id="f-pv" type="number" step="1" data-f="pv" value="${cell.pv}"></div>`;
+        fields += `<div class="field"><label for="f-addr">${LL.t('Counter')}</label><input id="f-addr" class="mono" data-f="addr" value="${esc(cell.addr)}"></div><div class="field"><label for="f-pv">${LL.t('Preset (PV)')}</label><input id="f-pv" type="number" step="1" data-f="pv" value="${cell.pv}"></div>`;
         fields += `<div class="field"><label for="f-type">Type</label><select id="f-type" data-type>${LL.COUNTERS.map((t) => `<option ${t === T ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
         chips = this.quickChips('addr', ctr);
       } else if (T === 'CMP') {
-        fields += `<div class="field"><label for="f-a">Value A</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div><div class="field"><label for="f-op">Compare</label><select id="f-op" data-f="op">${LL.CMP_OPS.map((o) => `<option ${o === cell.op ? 'selected' : ''}>${o}</option>`).join('')}</select></div><div class="field"><label for="f-b">Value B</label><input id="f-b" class="mono" data-f="b" value="${esc(cell.b)}"></div>`;
+        fields += `<div class="field"><label for="f-a">${LL.t('Value A')}</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div><div class="field"><label for="f-op">${LL.t('Compare')}</label><select id="f-op" data-f="op">${LL.CMP_OPS.map((o) => `<option ${o === cell.op ? 'selected' : ''}>${o}</option>`).join('')}</select></div><div class="field"><label for="f-b">${LL.t('Value B')}</label><input id="f-b" class="mono" data-f="b" value="${esc(cell.b)}"></div>`;
         chips = this.quickChips('a', words);
       } else if (T === 'MOV') {
         fields += `<div class="field"><label for="f-src">Source</label><input id="f-src" class="mono" data-f="src" value="${esc(cell.src)}"></div><div class="field"><label for="f-dst">Destination</label><input id="f-dst" class="mono" data-f="dst" value="${esc(cell.dst)}"></div>`;
@@ -2306,63 +2297,63 @@
         const blocks = this.prog.blocks || [];
         if (blocks.length && !blocks.some((x) => x.name === cell.block)) { const first = blocks.find((x) => x.name !== this.blk); if (first) cell.block = first.name; }
         const b = blocks.find((x) => x.name === cell.block);
-        fields += `<div class="field"><label for="f-blk">Block</label><select id="f-blk" data-call="block">${blocks.length ? '' : '<option value="">(no blocks yet: create one with + Block)</option>'}${blocks.filter((x) => x.name !== this.blk).map((x) => `<option ${x.name === cell.block ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>${b && b.kind === 'FC' ? `<p class="muted" style="font-size:var(--t-14);margin:0">${esc(b.name)} is an ${esc((LL.BRANDS[S.brand] || LL.BRANDS.ll).fc)}: no instance, no memory. Just connect the parameters.</p>` : `<div class="field"><label for="f-inst">${esc((LL.BRANDS[S.brand] || LL.BRANDS.ll).inst)}</label><input id="f-inst" class="mono" data-call="inst" value="${esc(cell.inst)}"></div>`}`;
+        fields += `<div class="field"><label for="f-blk">${LL.t('Block')}</label><select id="f-blk" data-call="block">${blocks.length ? '' : `<option value="">${LL.t('(no blocks yet: create one with + Block)')}</option>`}${blocks.filter((x) => x.name !== this.blk).map((x) => `<option ${x.name === cell.block ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>${b && b.kind === 'FC' ? `<p class="muted" style="font-size:var(--t-14);margin:0">${esc(b.name)} ${LL.tf('is an {0}: no instance, no memory. Just connect the parameters.', esc((LL.BRANDS[S.brand] || LL.BRANDS.ll).fc))}</p>` : `<div class="field"><label for="f-inst">${esc((LL.BRANDS[S.brand] || LL.BRANDS.ll).inst)}</label><input id="f-inst" class="mono" data-call="inst" value="${esc(cell.inst)}"></div>`}`;
         if (b) b.params.forEach((pp) => { fields += `<div class="field"><label>${pp.dir} ${esc(pp.name)} <span class="muted">${pp.type}${pp.comment ? ' · ' + esc(pp.comment) : ''}</span></label><input class="mono" data-arg="${esc(pp.name)}" data-ptype="${pp.type}" data-pdir="${pp.dir}" value="${esc((cell.args || {})[pp.name] || '')}" placeholder="${pp.type === 'INT' ? 'MW10, AIW0, 100 …' : pp.dir === 'IN' ? 'I0.0, M0.1 …' : 'Q0.0, M0.1 …'}"></div>`; });
       } else if (LL.STRING_OPS.includes(T)) {
         const fld = (f, label) => `<div class="field"><label for="f-${f}">${label}</label><input id="f-${f}" class="mono" data-f="${f}" value="${esc(cell[f])}"></div>`;
-        if (T === 'SMOV') fields += fld('src', "Source: STRn, ISTRn or a text in quotes 'ABC'") + fld('dst', 'Destination: STRn or QSTRn');
-        if (T === 'CONCAT') fields += fld('a', 'First string') + fld('b', "Second string (e.g. '-')") + fld('dst', 'Result: STRn or QSTRn');
-        if (T === 'ITOS') fields += fld('a', 'Number (word)') + `<div class="field"><label for="f-n">Digits (leading zeros; 0 = none)</label><input id="f-n" type="number" min="0" max="10" data-f="n" value="${cell.n}"></div>` + fld('dst', 'Result: STRn or QSTRn');
-        if (T === 'SMID') fields += fld('src', 'Source string') + fld('a', 'Start position (from 1)') + fld('b', 'Number of characters') + fld('dst', 'Result: STRn or QSTRn');
+        if (T === 'SMOV') fields += fld('src', LL.t('Source: STRn, ISTRn or a text in quotes \'ABC\'')) + fld('dst', LL.t('Destination: STRn or QSTRn'));
+        if (T === 'CONCAT') fields += fld('a', LL.t('First string')) + fld('b', LL.t('Second string (e.g. \'-\')')) + fld('dst', LL.t('Result: STRn or QSTRn'));
+        if (T === 'ITOS') fields += `${(fld('a', LL.t('Number (word)')))}<div class="field"><label for="f-n">${LL.t('Digits (leading zeros; 0 = none)')}</label><input id="f-n" type="number" min="0" max="10" data-f="n" value="${cell.n}"></div>${fld('dst', LL.t('Result: STRn or QSTRn'))}`;
+        if (T === 'SMID') fields += fld('src', LL.t('Source string')) + fld('a', LL.t('Start position (from 1)')) + fld('b', LL.t('Number of characters')) + fld('dst', LL.t('Result: STRn or QSTRn'));
       } else if (LL.MOTION.includes(T)) {
-        const axSel = `<div class="field"><label for="f-ax">Axis</label><select id="f-ax" data-f="ax">${['AX0', 'AX1', 'AX2', 'AX3'].map((x) => `<option ${x === cell.ax ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`;
-        const tagF = ['MC_POWER', 'MC_JOG'].includes(T) ? '' : `<div class="field"><label for="f-addr">Command tag (MC0 … MC99: its .DONE, .BUSY, .ERR, .ABORT bits)</label><input id="f-addr" class="mono" data-f="addr" value="${esc(cell.addr)}"></div>`;
-        const extra = T === 'MC_HOME' ? `<div class="field"><label for="f-src">Reference (home) switch</label><input id="f-src" class="mono" data-f="src" value="${esc(cell.src)}"></div>`
-          : T === 'MC_ABS' || T === 'MC_REL' ? `<div class="field"><label for="f-a">${T === 'MC_ABS' ? 'Position (mm)' : 'Distance (mm, negative = backwards)'}</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div><div class="field"><label for="f-b">Velocity (mm/s)</label><input id="f-b" class="mono" data-f="b" value="${esc(cell.b)}"></div>`
-          : T === 'MC_JOG' ? `<div class="field"><label for="f-a">Velocity (mm/s, negative = backwards)</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div>`
-          : T === 'MC_SETPOS' ? `<div class="field"><label for="f-a">Position value to set (mm)</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div>` : '';
-        fields += tagF + axSel + extra + `<p class="muted" style="font-size:var(--t-13);margin:4px 0 0">Read the axis with AX0.POS (mm), AX0.VEL, AX0.ON, AX0.HOMED, AX0.MOVING, AX0.ERR.</p>`;
+        const axSel = `<div class="field"><label for="f-ax">${LL.t('Axis')}</label><select id="f-ax" data-f="ax">${['AX0', 'AX1', 'AX2', 'AX3'].map((x) => `<option ${x === cell.ax ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`;
+        const tagF = ['MC_POWER', 'MC_JOG'].includes(T) ? '' : `<div class="field"><label for="f-addr">${LL.t('Command tag (MC0 … MC99: its .DONE, .BUSY, .ERR, .ABORT bits)')}</label><input id="f-addr" class="mono" data-f="addr" value="${esc(cell.addr)}"></div>`;
+        const extra = T === 'MC_HOME' ? `<div class="field"><label for="f-src">${LL.t('Reference (home) switch')}</label><input id="f-src" class="mono" data-f="src" value="${esc(cell.src)}"></div>`
+          : T === 'MC_ABS' || T === 'MC_REL' ? `<div class="field"><label for="f-a">${T === 'MC_ABS' ? 'Position (mm)' : LL.t('Distance (mm, negative = backwards)')}</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div><div class="field"><label for="f-b">${LL.t('Velocity (mm/s)')}</label><input id="f-b" class="mono" data-f="b" value="${esc(cell.b)}"></div>`
+          : T === 'MC_JOG' ? `<div class="field"><label for="f-a">${LL.t('Velocity (mm/s, negative = backwards)')}</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div>`
+          : T === 'MC_SETPOS' ? `<div class="field"><label for="f-a">${LL.t('Position value to set (mm)')}</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div>` : '';
+        fields += `${(tagF + axSel + extra)}<p class="muted" style="font-size:var(--t-13);margin:4px 0 0">${LL.t('Read the axis with AX0.POS (mm), AX0.VEL, AX0.ON, AX0.HOMED, AX0.MOVING, AX0.ERR.')}</p>`;
         if (T === 'MC_HOME') chips = this.quickChips('src', inputs);
       } else if (T === 'PID') {
-        fields += `<div class="field"><label for="f-a">PV: measured value (word)</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div><div class="field"><label for="f-b">SP: setpoint (word, same units)</label><input id="f-b" class="mono" data-f="b" value="${esc(cell.b)}"></div><div class="field"><label for="f-dst">OUT: 0 … 27648 = 0 … 100 %</label><input id="f-dst" class="mono" data-f="dst" value="${esc(cell.dst)}"></div><div class="field"><label for="f-kp">Kp: % output per unit of error</label><input id="f-kp" type="number" step="0.01" min="0.001" data-f="kp" value="${cell.kp}"></div><div class="field"><label for="f-ti">Ti: integral time in s (0 = no I)</label><input id="f-ti" type="number" step="0.1" min="0" data-f="ti" value="${cell.ti}"></div><div class="field"><label for="f-td">Td: derivative time in s (0 = no D)</label><input id="f-td" type="number" step="0.05" min="0" data-f="td" value="${cell.td}"></div>`;
+        fields += `<div class="field"><label for="f-a">${LL.t('PV: measured value (word)')}</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div><div class="field"><label for="f-b">${LL.t('SP: setpoint (word, same units)')}</label><input id="f-b" class="mono" data-f="b" value="${esc(cell.b)}"></div><div class="field"><label for="f-dst">OUT: 0 … 27648 = 0 … 100 %</label><input id="f-dst" class="mono" data-f="dst" value="${esc(cell.dst)}"></div><div class="field"><label for="f-kp">${LL.t('Kp: % output per unit of error')}</label><input id="f-kp" type="number" step="0.01" min="0.001" data-f="kp" value="${cell.kp}"></div><div class="field"><label for="f-ti">${LL.t('Ti: integral time in s (0 = no I)')}</label><input id="f-ti" type="number" step="0.1" min="0" data-f="ti" value="${cell.ti}"></div><div class="field"><label for="f-td">${LL.t('Td: derivative time in s (0 = no D)')}</label><input id="f-td" type="number" step="0.05" min="0" data-f="td" value="${cell.td}"></div>`;
         chips = this.quickChips('a', words);
       } else if (T === 'SHRB') {
-        fields += `<div class="field"><label for="f-src">DATA bit (enters the register)</label><input id="f-src" class="mono" data-f="src" value="${esc(cell.src)}"></div><div class="field"><label for="f-addr">START bit (first bit of the register)</label><input id="f-addr" class="mono" data-f="addr" value="${esc(cell.addr)}"></div><div class="field"><label for="f-n">Length N (negative = shift the other way)</label><input id="f-n" type="number" step="1" min="-64" max="64" data-f="n" value="${cell.n}"></div>`;
+        fields += `<div class="field"><label for="f-src">${LL.t('DATA bit (enters the register)')}</label><input id="f-src" class="mono" data-f="src" value="${esc(cell.src)}"></div><div class="field"><label for="f-addr">${LL.t('START bit (first bit of the register)')}</label><input id="f-addr" class="mono" data-f="addr" value="${esc(cell.addr)}"></div><div class="field"><label for="f-n">${LL.t('Length N (negative = shift the other way)')}</label><input id="f-n" type="number" step="1" min="-64" max="64" data-f="n" value="${cell.n}"></div>`;
         chips = this.quickChips('src', inputs.concat(mem));
       } else if (T === 'SHL' || T === 'SHR') {
-        fields += `<div class="field"><label for="f-a">IN (word)</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div><div class="field"><label for="f-b">N (bits to shift)</label><input id="f-b" class="mono" data-f="b" value="${esc(cell.b)}"></div><div class="field"><label for="f-dst">OUT (word)</label><input id="f-dst" class="mono" data-f="dst" value="${esc(cell.dst)}"></div>`;
+        fields += `<div class="field"><label for="f-a">${LL.t('IN (word)')}</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div><div class="field"><label for="f-b">${LL.t('N (bits to shift)')}</label><input id="f-b" class="mono" data-f="b" value="${esc(cell.b)}"></div><div class="field"><label for="f-dst">${LL.t('OUT (word)')}</label><input id="f-dst" class="mono" data-f="dst" value="${esc(cell.dst)}"></div>`;
       } else if (T === 'LIM' || (LL.WORDLOGIC || []).includes(T) || (LL.BCD_OPS || []).includes(T) || (LL.REAL_OPS || []).includes(T)) {
         // word logic, LIM, BCD and REAL: one labelled field per operand
         const fld = (f, label) => `<div class="field"><label for="f-${f}">${label}</label><input id="f-${f}" class="mono" data-f="${f}" value="${esc(cell[f])}" autocomplete="off" spellcheck="false"></div>`;
-        const res = (what) => fld('dst', 'Result ' + what);
+        const res = (what) => fld('dst', `${LL.t('Result')} ${what}`);
         let note;
-        if (T === 'LIM') { fields += fld('a', 'Low limit') + fld('src', 'Value to test') + fld('b', 'High limit'); note = 'Power passes while LOW ≤ VALUE ≤ HIGH. Use words (MW10, AIW0), REAL (MR0) or numbers (12.5).'; }
-        else if (T === 'WNOT') { fields += fld('a', 'IN (word)') + res('(word)'); note = 'Every bit flips: 16#00FF becomes 16#FF00.'; }
-        else if ((LL.WORDLOGIC || []).includes(T)) { fields += fld('a', 'A (word)') + fld('b', 'B (word or mask)') + res('(word)'); note = 'Write a mask in hex 16#00FF or binary 2#0000_0101. A word has 16 bits: bit 0 on the right … bit 15 on the left.'; }
-        else if (T === 'I_BCD') { fields += fld('src', 'Number 0 … 9999') + res('(BCD word)'); note = '1234 becomes 16#1234: one digit in every 4 bits, for a 7-segment display.'; }
-        else if (T === 'BCD_I') { fields += fld('src', 'BCD word') + res('(word)'); note = '16#1234 becomes 1234, e.g. from a thumbwheel switch. A 4-bit group above 9 is not BCD: then nothing is written.'; }
-        else if (T === 'NORM_X' || T === 'SCALE_X') { fields += fld('a', 'MIN') + fld('src', 'VALUE') + fld('b', 'MAX') + res(T === 'NORM_X' ? '(MRn)' : '(MRn or word)'); note = T === 'NORM_X' ? 'VALUE from MIN … MAX (e.g. AIW0, 0 … 27648) becomes 0.0 … 1.0 in a REAL (MR0 … MR99).' : 'VALUE 0.0 … 1.0 (a REAL, e.g. from NORM_X) becomes MIN … MAX. Into a word (MW, AQW) it is rounded.'; }
-        else { fields += fld('src', 'Source') + res(T === 'CONV' ? '(other type)' : '(word or MRn)'); note = T === 'CONV' ? 'INT → REAL: MW10 into MR0. REAL → INT: MR0 into MW10, rounded to the nearest (2.5 → 2, 3.5 → 4).' : T === 'ROUND' ? 'Source is a REAL (MR0 or 2.5). 2.4 → 2, 2.6 → 3, x.5 → the even number.' : 'Source is a REAL (MR0 or 2.5). The decimals are cut off: 2.9 → 2, -2.9 → -2.'; }
-        chips = `<p class="muted" style="font-size:var(--t-13);margin:0 0 6px">${note}${T === 'LIM' || (LL.REAL_OPS || []).includes(T) ? ' MR0 … MR99 hold REAL numbers: write them with a point (100.0).' : ''}</p>` + this.quickChips(T === 'LIM' || T === 'NORM_X' ? 'src' : (LL.WORDLOGIC || []).includes(T) ? 'a' : 'src', words);
+        if (T === 'LIM') { fields += fld('a', LL.t('Low limit')) + fld('src', LL.t('Value to test')) + fld('b', LL.t('High limit')); note = LL.t('Power passes while LOW ≤ VALUE ≤ HIGH. Use words (MW10, AIW0), REAL (MR0) or numbers (12.5).'); }
+        else if (T === 'WNOT') { fields += fld('a', LL.t('IN (word)')) + res('(word)'); note = LL.t('Every bit flips: 16#00FF becomes 16#FF00.'); }
+        else if ((LL.WORDLOGIC || []).includes(T)) { fields += fld('a', LL.t('A (word)')) + fld('b', LL.t('B (word or mask)')) + res('(word)'); note = LL.t('Write a mask in hex 16#00FF or binary 2#0000_0101. A word has 16 bits: bit 0 on the right … bit 15 on the left.'); }
+        else if (T === 'I_BCD') { fields += fld('src', LL.t('Number 0 … 9999')) + res('(BCD word)'); note = LL.t('1234 becomes 16#1234: one digit in every 4 bits, for a 7-segment display.'); }
+        else if (T === 'BCD_I') { fields += fld('src', LL.t('BCD word')) + res('(word)'); note = LL.t('16#1234 becomes 1234, e.g. from a thumbwheel switch. A 4-bit group above 9 is not BCD: then nothing is written.'); }
+        else if (T === 'NORM_X' || T === 'SCALE_X') { fields += fld('a', 'MIN') + fld('src', 'VALUE') + fld('b', 'MAX') + res(T === 'NORM_X' ? '(MRn)' : LL.t('(MRn or word)')); note = T === 'NORM_X' ? LL.t('VALUE from MIN … MAX (e.g. AIW0, 0 … 27648) becomes 0.0 … 1.0 in a REAL (MR0 … MR99).') : LL.t('VALUE 0.0 … 1.0 (a REAL, e.g. from NORM_X) becomes MIN … MAX. Into a word (MW, AQW) it is rounded.'); }
+        else { fields += fld('src', 'Source') + res(T === 'CONV' ? LL.t('(other type)') : LL.t('(word or MRn)')); note = T === 'CONV' ? LL.t('INT → REAL: MW10 into MR0. REAL → INT: MR0 into MW10, rounded to the nearest (2.5 → 2, 3.5 → 4).') : T === 'ROUND' ? LL.t('Source is a REAL (MR0 or 2.5). 2.4 → 2, 2.6 → 3, x.5 → the even number.') : LL.t('Source is a REAL (MR0 or 2.5). The decimals are cut off: 2.9 → 2, -2.9 → -2.'); }
+        chips = `<p class="muted" style="font-size:var(--t-13);margin:0 0 6px">${note}${T === 'LIM' || (LL.REAL_OPS || []).includes(T) ? ' ' + LL.t('MR0 … MR99 hold REAL numbers: write them with a point (100.0).') + '' : ''}</p>` + this.quickChips(T === 'LIM' || T === 'NORM_X' ? 'src' : (LL.WORDLOGIC || []).includes(T) ? 'a' : 'src', words);
       } else if ((LL.FLOW_OPS || []).includes(T) || (LL.FIFO_OPS || []).includes(T)) {
         // jump, label, MCR zone, FIFO / LIFO
         const fld = (f, label) => `<div class="field"><label for="f-${f}">${label}</label><input id="f-${f}" class="mono" data-f="${f}" value="${esc(cell[f])}" autocomplete="off" spellcheck="false"></div>`;
         let note;
-        if (T === 'JMP') { fields += fld('addr', 'Label (L1 … L99)'); note = 'While this rung is true, the PLC jumps to the rung with LBL of the same name, further down. The rungs in between are not scanned (shown pale): their outputs keep the last state.'; }
-        else if (T === 'LBL') { fields += fld('addr', 'Label (L1 … L99)'); note = 'A rung with only this label: the jump with the same name lands here.'; }
-        else if (T === 'MCR') note = 'Use two: the first MCR (with a condition) starts the zone, the second one (alone on its rung) ends it. While the condition is false, the rungs of the zone are solved as FALSE. Not a safety function.';
-        else if (T === 'FFL') { fields += fld('src', 'Value to load') + fld('dst', 'Table (MWn)') + fld('n', 'Size (1 … 32)'); note = 'One load on each rising edge. The table MW100 uses MW100 as the count and MW101 … for the data. Full when the count equals the size: test it with a Compare (MW100 >= 8).'; }
-        else { fields += fld('src', 'Table (MWn)') + fld('n', 'Size (1 … 32)') + fld('dst', 'Value goes to'); note = (T === 'FFU' ? 'FIFO: the oldest value comes out and the rest moves up.' : 'LIFO: the newest value comes out.') + ' One unload on each rising edge. Empty when the count (the first word) is 0.'; }
+        if (T === 'JMP') { fields += fld('addr', LL.t('Label (L1 … L99)')); note = LL.t('While this rung is true, the PLC jumps to the rung with LBL of the same name, further down. The rungs in between are not scanned (shown pale): their outputs keep the last state.'); }
+        else if (T === 'LBL') { fields += fld('addr', LL.t('Label (L1 … L99)')); note = LL.t('A rung with only this label: the jump with the same name lands here.'); }
+        else if (T === 'MCR') note = LL.t('Use two: the first MCR (with a condition) starts the zone, the second one (alone on its rung) ends it. While the condition is false, the rungs of the zone are solved as FALSE. Not a safety function.');
+        else if (T === 'FFL') { fields += fld('src', LL.t('Value to load')) + fld('dst', 'Table (MWn)') + fld('n', LL.t('Size (1 … 32)')); note = LL.t('One load on each rising edge. The table MW100 uses MW100 as the count and MW101 … for the data. Full when the count equals the size: test it with a Compare (MW100 >= 8).'); }
+        else { fields += fld('src', 'Table (MWn)') + fld('n', LL.t('Size (1 … 32)')) + fld('dst', LL.t('Value goes to')); note = `${(T === 'FFU' ? LL.t('FIFO: the oldest value comes out and the rest moves up.') : LL.t('LIFO: the newest value comes out.'))} ${LL.t('One unload on each rising edge. Empty when the count (the first word) is 0.')}`; }
         chips = `<p class="muted" style="font-size:var(--t-13);margin:0 0 6px">${note}</p>`;
       } else if (LL.MATH.includes(T)) {
-        fields += `<div class="field"><label for="f-a">A</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div><div class="field"><label for="f-b">B</label><input id="f-b" class="mono" data-f="b" value="${esc(cell.b)}"></div><div class="field"><label for="f-dst">Result</label><input id="f-dst" class="mono" data-f="dst" value="${esc(cell.dst)}"></div>`;
+        fields += `<div class="field"><label for="f-a">A</label><input id="f-a" class="mono" data-f="a" value="${esc(cell.a)}"></div><div class="field"><label for="f-b">B</label><input id="f-b" class="mono" data-f="b" value="${esc(cell.b)}"></div><div class="field"><label for="f-dst">${LL.t('Result')}</label><input id="f-dst" class="mono" data-f="dst" value="${esc(cell.dst)}"></div>`;
       }
       const swap = ['NO', 'NC', 'P', 'N'].includes(T) ? ['NO', 'NC', 'P', 'N'] : ['COIL', 'NCOIL', 'SET', 'RST'].includes(T) ? ['COIL', 'NCOIL', 'SET', 'RST'] : null;
-      box.innerHTML = `<div class="ih"><h3>${esc(title)}</h3><span class="muted mono" style="font-size:var(--t-13)">rung ${s.i + 1} · row ${s.r + 1} · col ${s.c + 1}</span></div>
+      box.innerHTML = `<div class="ih"><h3>${esc(title)}</h3>${LL.tf('<span class="muted mono" style="font-size:var(--t-13)">rung {0} · row {1} · col {2}</span>', s.i + 1, s.r + 1, s.c + 1)}</div>
         <p class="desc">${esc(desc)}</p>
         ${fields ? `<div class="fields">${fields}</div>` : ''}${chips}
         <div class="row">${swap ? swap.map((t) => `<button class="btn small ${t === T ? 'primary' : ''}" data-swap="${t}">${esc((LL.ELEMENT_INFO[t] || [t])[0])}</button>`).join('') : ''}</div>
-        <div class="row">${s.c < C - 1 || true ? `<button class="btn small" data-a="c-link">${linkOn ? 'Remove branch on the right' : 'Branch down from the right side'}</button>` : ''}<button class="btn small" data-a="c-del" style="color:var(--danger)">Delete</button></div>`;
+        <div class="row">${s.c < C - 1 || true ? `<button class="btn small" data-a="c-link">${linkOn ? LL.t('Remove branch on the right') : LL.t('Branch down from the right side')}</button>` : ''}<button class="btn small" data-a="c-del" style="color:var(--danger)">${LL.t('Delete')}</button></div>`;
       const apply = (f, v, inp) => {
         if (f === 'pt') { const ms = Math.round(parseFloat(v) * 1000); if (!(ms > 0)) { inp && inp.classList.add('bad'); return; } cell.pt = ms; }
         else if (f === 'pv') { const n = parseInt(v, 10); if (isNaN(n)) { inp && inp.classList.add('bad'); return; } cell.pv = n; }
@@ -2420,36 +2411,36 @@
       if (!box) return;
       const tags = this.tags();
       const plant = this.plant;
-      const io = plant.inputs.map((d) => d.kind === 'sel3' ? `<tr><td>${d.addr} / ${d.addr2}</td><td>${esc(d.name)} <span class="kind">selector: ${d.addr} = MANUAL, ${d.addr2} = AUTO</span></td></tr>` : `<tr><td>${d.addr}</td><td>${esc(tags[d.addr] || d.name)} <span class="kind">${d.kind === 'pbnc' ? 'NC button' : d.kind === 'pb' ? 'NO button' : d.kind === 'sw' ? 'switch' : 'sensor'}</span></td></tr>`)
-        .concat(plant.outputs.map((o) => `<tr><td>${o.addr}</td><td>${esc(tags[o.addr] || o.name)} <span class="kind">output</span></td></tr>`)).join('');
+      const io = plant.inputs.map((d) => d.kind === 'sel3' ? `<tr><td>${d.addr} / ${d.addr2}</td><td>${esc(d.name)} ${LL.tf('<span class="kind">selector: {0} = MANUAL, {1} = AUTO</span>', d.addr, d.addr2)}</td></tr>` : `<tr><td>${d.addr}</td><td>${esc(tags[d.addr] || d.name)} <span class="kind">${d.kind === 'pbnc' ? LL.t('NC button') : d.kind === 'pb' ? LL.t('NO button') : d.kind === 'sw' ? LL.t('switch') : LL.t('sensor')}</span></td></tr>`)
+        .concat(plant.outputs.map((o) => `<tr><td>${o.addr}</td><td>${esc(tags[o.addr] || o.name)} <span class="kind">${LL.t('output')}</span></td></tr>`)).join('');
       const PP = this.pathOf(), pIdx = PP ? PP.all.indexOf(ch.id) : -1;
       const fxi = LL.isFix(ch) ? LL.fixCase(ch) : null, fxs = fxi ? fxGet(ch.id) : null, dj = ch.day ? LL.DAY_BY_ID[ch.day.id] : null;
-      const head = dj ? `<span class="plate fx-plate" style="--tc:#b45309">${ch.day.time} · Job ${ch.day.no} of ${dj.jobs.length}</span><a class="chip" href="#day">${I.back} The day</a>` : fxi ? `<span class="plate fx-plate" style="--tc:${LL.FIX_RANKS[fxi.f.rank].color}">Case ${String(fxi.no).padStart(2, '0')} · ${LL.FIX_RANKS[fxi.f.rank].name}</span><a class="chip" href="#fixit">${I.back} All cases</a>` : `<span class="plate">Challenge · Level ${ch.level}</span>${PP ? `<a class="chip" href="#path-${PP.id}">${esc(PP.short)} · ${pIdx + 1}/${PP.all.length}</a>` : ''}`;
-      box.innerHTML = `<div class="row" style="justify-content:space-between">${head}${S.ch[ch.id] ? '<span class="chip ok">✓ passed</span>' : ''}</div>
+      const head = dj ? `${LL.tf('<span class="plate fx-plate" style="--tc:#b45309">{0} · Job {1} of {2}</span><a class="chip" href="#day">{3} The day</a>', ch.day.time, ch.day.no, dj.jobs.length, I.back)}` : fxi ? `${LL.tf('<span class="plate fx-plate" style="--tc:{0}">Case {1} · {2}</span><a class="chip" href="#fixit">{3} All cases</a>', LL.FIX_RANKS[fxi.f.rank].color, String(fxi.no).padStart(2, '0'), LL.FIX_RANKS[fxi.f.rank].name, I.back)}` : `${LL.tf('<span class="plate">Challenge · Level {0}</span>', ch.level)}${PP ? `<a class="chip" href="#path-${PP.id}">${esc(PP.short)} · ${pIdx + 1}/${PP.all.length}</a>` : ''}`;
+      box.innerHTML = `<div class="row" style="justify-content:space-between">${head}${S.ch[ch.id] ? LL.t('<span class="chip ok">✓ passed</span>') : ''}</div>
         <h2>${esc(ch.title)}</h2>
-        ${fxi ? `<div class="fx-status">${fxStars(ch)}<span>${S.ch[ch.id] ? 'Solved' : fxs.sol ? 'The solution was loaded: no stars for this case' : ch.kind === 'diagnose' ? 'First answer right: 3 stars · a hint or a wrong answer costs one' : 'No hint: 3 stars · one hint: 2 · more: 1'}</span></div>` : ''}
-        ${ch.fix || dj ? `<blockquote class="fx-says"><span>${esc(fxi.f.who)}</span>${esc(fxi.f.complaint)}</blockquote><p class="fx-must">${ch.kind === 'diagnose' ? 'Your job' : 'What it must do'}</p>` : ''}
+        ${fxi ? `<div class="fx-status">${fxStars(ch)}<span>${S.ch[ch.id] ? LL.t('Solved') : fxs.sol ? LL.t('The solution was loaded: no stars for this case') : ch.kind === 'diagnose' ? LL.t('First answer right: 3 stars · a hint or a wrong answer costs one') : LL.t('No hint: 3 stars · one hint: 2 · more: 1')}</span></div>` : ''}
+        ${ch.fix || dj ? `<blockquote class="fx-says"><span>${esc(fxi.f.who)}</span>${esc(fxi.f.complaint)}</blockquote><p class="fx-must">${ch.kind === 'diagnose' ? LL.t('Your job') : LL.t('What it must do')}</p>` : ''}
         <p class="brief">${ch.brief}</p>
-        ${this._carried ? '<p class="dy-carry">The program in the PLC is yours, from the job before.</p>' : ''}
+        ${this._carried ? `<p class="dy-carry">${LL.t('The program in the PLC is yours, from the job before.')}</p>` : ''}
         ${ch.charts ? `<div class="tm-task">${LL.Timing.taskHtml(ch)}</div>` : ''}
-        <details class="card" style="background:var(--surface-2)"><summary class="panel-title" style="cursor:pointer">I/O list · ${esc(plant.name)}</summary><table class="iotable">${io}</table></details>
-        ${ch.hints.slice(0, this.hint).map((t, k) => `<div class="hint"><b>Hint ${k + 1}.</b> ${esc(t)}</div>`).join('')}
-        ${ch.kind === 'diagnose' ? `<div class="diag"><h3>What is wrong?</h3>${ch.options.map((o, k) => `<button class="diag-opt" data-opt="${k}">${esc(o.t)}</button>`).join('')}<div class="diag-res"></div></div>` : ''}
+        <details class="card" style="background:var(--surface-2)"><summary class="panel-title" style="cursor:pointer">${LL.t('I/O list ·')} ${esc(plant.name)}</summary><table class="iotable">${io}</table></details>
+        ${ch.hints.slice(0, this.hint).map((t, k) => `<div class="hint">${LL.tf('<b>Hint {0}.</b>', k + 1)} ${esc(t)}</div>`).join('')}
+        ${ch.kind === 'diagnose' ? `<div class="diag"><h3>${LL.t('What is wrong?')}</h3>${ch.options.map((o, k) => `<button class="diag-opt" data-opt="${k}">${esc(o.t)}</button>`).join('')}<div class="diag-res"></div></div>` : ''}
         <div class="row" ${ch.kind === 'diagnose' ? 'style="display:none"' : ''}>
-          <button class="btn go" data-a="tests">${I.check} Run tests</button>
-          ${this.hint < ch.hints.length ? `<button class="btn" data-a="hint">Hint ${this.hint + 1}/${ch.hints.length}</button>` : ''}
-          <button class="btn ghost${fxi && !fxs.t ? ' locked' : ''}" data-a="solution"${fxi && !fxs.t ? ' title="Opens after your first test run"' : ''}>Solution</button>
+          <button class="btn go" data-a="tests">${I.check} ${LL.t('Run tests')}</button>
+          ${this.hint < ch.hints.length ? `<button class="btn" data-a="hint">${LL.tf('Hint {0}/', this.hint + 1)}${ch.hints.length}</button>` : ''}
+          <button class="btn ghost${fxi && !fxs.t ? ' locked' : ''}" data-a="solution"${fxi && !fxs.t ? ' ' + LL.t('title="Opens after your first test run"') + '' : ''}>Solution</button>
         </div>
         <div class="results"></div>
-        ${ch.kind === 'diagnose' && this.hint < ch.hints.length ? `<div class="row"><button class="btn" data-a="hint">Hint ${this.hint + 1}/${ch.hints.length}</button></div>` : ''}`;
+        ${ch.kind === 'diagnose' && this.hint < ch.hints.length ? `<div class="row"><button class="btn" data-a="hint">${LL.tf('Hint {0}/', this.hint + 1)}${ch.hints.length}</button></div>` : ''}`;
       if (ch.kind === 'diagnose') $$('.diag-opt', box).forEach((b) => (b.onclick = () => {
         const o = ch.options[+b.dataset.opt], res = $('.diag-res', box);
         $$('.diag-opt', box).forEach((x) => x.classList.remove('good', 'bad'));
         b.classList.add(o.ok ? 'good' : 'bad');
         if (o.ok) {
-          res.innerHTML = `<div class="passed-banner"><span>Found it! ${esc(o.why)}</span>${this.nextCh() ? `<a class="btn small" href="#ch-${this.nextCh().id}">Next ${dj ? 'job' : 'case'}: ${esc(this.nextCh().title)} ${I.arrow}</a>` : ''}</div><div class="hint"><b>How a technician proves it:</b> ${esc(ch.proof)}</div>`;
-          fxSolve(ch.id); S.ch[ch.id] = 1; save(); this.renderTaskBadge(); const fs = $('.fx-status', box); if (fs) fs.innerHTML = fxStars(ch) + '<span>Solved</span>'; toast('Fault found!');
-        } else { if (!S.ch[ch.id]) fxNote(ch.id, 'h', (fxGet(ch.id).h || 0) + 1); const fs = $('.fx-status', box); if (fs && !S.ch[ch.id]) fs.innerHTML = fxStars(ch) + '<span>A wrong answer costs a star</span>'; res.innerHTML = `<div class="res bad"><span class="ri">×</span><div><b>Not this one.</b><div class="rm">${esc(o.why)}</div></div></div>`; }
+          res.innerHTML = `<div class="passed-banner">${LL.tf('<span>Found it! {0}</span>', esc(o.why))}${this.nextCh() ? `${LL.tf('<a class="btn small" href="#ch-{0}">Next {1}: {2} {3}</a>', this.nextCh().id, dj ? 'job' : 'case', esc(this.nextCh().title), I.arrow)}` : ''}</div><div class="hint">${LL.t('<b>How a technician proves it:</b>')} ${esc(ch.proof)}</div>`;
+          fxSolve(ch.id); S.ch[ch.id] = 1; save(); this.renderTaskBadge(); const fs = $('.fx-status', box); if (fs) fs.innerHTML = `${(fxStars(ch))}${LL.t('<span>Solved</span>')}`; toast(LL.t('Fault found!'));
+        } else { if (!S.ch[ch.id]) fxNote(ch.id, 'h', (fxGet(ch.id).h || 0) + 1); const fs = $('.fx-status', box); if (fs && !S.ch[ch.id]) fs.innerHTML = `${(fxStars(ch))}${LL.t('<span>A wrong answer costs a star</span>')}`; res.innerHTML = `<div class="res bad"><span class="ri">×</span><div>${LL.t('<b>Not this one.</b>')}<div class="rm">${esc(o.why)}</div></div></div>`; }
       }));
     }
 
@@ -2462,43 +2453,43 @@
       const box = $('.results', this.el);
       const tags = this.tags();
       // the tests really ran (no "fix this first" message) and the machine in the Lab is the one that was tested
-      const canWatch = !!LL.LabTools && !this.ch.faults && !res.some((r) => !r.ok && /^(Not run\.|Fix |This project is|This task )/.test(r.msg));
+      const canWatch = !!LL.LabTools && !this.ch.faults && !res.some((r) => !r.ok && (r.pre || /^(Not run\.|Fix |This project is|This task )/.test(r.msg)));
       if (allOk && fix) fxSolve(this.ch.id);
-      const why = allOk && fxc && fxc.f.why ? `<div class="fx-why"><h4>Why it happened</h4><p>${esc(fxc.f.why)}</p>${fxc.f.real ? `<h4>In real plants</h4><p>${esc(fxc.f.real)}</p>` : ''}</div>` : '';
-      box.innerHTML = (allOk ? `<div class="passed-banner"><span>${fix ? 'Fixed. All ' + res.length + ' tests passed.' : 'All ' + res.length + ' tests passed. Machine commissioned!'}</span>${this.nextCh() ? `<a class="btn small" href="#ch-${this.nextCh().id}">${dj ? 'Next job' : fix ? 'Next case' : this.pathOf() ? 'Next in the path' : 'Next challenge'}: ${esc(this.nextCh().title)} ${I.arrow}</a>` : dj ? `<a class="btn small" href="#day">To the hand-over ${I.arrow}</a>` : ''}</div>` + why : '') +
-        res.map((r, k) => `<div class="res ${r.ok ? 'ok' : 'bad'}"><span class="ri">${r.ok ? '✓' : '×'}</span><div><b>${esc(r.name)}</b>${r.ok ? '' : `<div class="rm">${esc(r.msg)}</div><ol class="steps-list">${this.ch.tests[k].steps.map((st) => `<li>${esc(LL.describeStep(st, tags))}</li>`).join('')}</ol>`}${canWatch ? `<div><button type="button" class="btn small lt-watch" data-watch="${k}" title="Run the steps of this test live on the machine">${I.play} Watch this test${r.ok ? '' : ' fail'}</button></div>` : ''}</div></div>`).join('');
+      const why = allOk && fxc && fxc.f.why ? `<div class="fx-why"><h4>${LL.t('Why it happened')}</h4><p>${esc(fxc.f.why)}</p>${fxc.f.real ? `<h4>${LL.t('In real plants')}</h4><p>${esc(fxc.f.real)}</p>` : ''}</div>` : '';
+      box.innerHTML = (allOk ? `<div class="passed-banner"><span>${fix ? `${LL.tf('Fixed. All {0} tests passed.', res.length)}` : `${LL.tf('All {0} tests passed. Machine commissioned!', res.length)}`}</span>${this.nextCh() ? `<a class="btn small" href="#ch-${this.nextCh().id}">${dj ? LL.t('Next job') : fix ? LL.t('Next case') : this.pathOf() ? LL.t('Next in the path') : LL.t('Next challenge')}: ${esc(this.nextCh().title)} ${I.arrow}</a>` : dj ? `${LL.tf('<a class="btn small" href="#day">To the hand-over {0}</a>', I.arrow)}` : ''}</div>` + why : '') +
+        res.map((r, k) => `<div class="res ${r.ok ? 'ok' : 'bad'}"><span class="ri">${r.ok ? '✓' : '×'}</span><div><b>${esc(r.name)}</b>${r.ok ? '' : `<div class="rm">${esc(r.msg)}</div><ol class="steps-list">${this.ch.tests[k].steps.map((st) => `<li>${esc(LL.describeStep(st, tags))}</li>`).join('')}</ol>`}${canWatch ? `<div><button type="button" class="btn small lt-watch" data-watch="${k}" title="${LL.t('Run the steps of this test live on the machine')}">${I.play} ${LL.t('Watch this test')}${r.ok ? '' : ' fail'}</button></div>` : ''}</div></div>`).join('');
       box.onclick = (e) => { const b = e.target.closest('[data-watch]'); if (b) LL.LabTools.replay(this, +b.dataset.watch); };
-      if (allOk) { S.ch[this.ch.id] = 1; save(); this.renderTaskBadge(); const fs = $('.fx-status', this.el); if (fs) fs.innerHTML = fxStars(this.ch) + '<span>Solved</span>'; toast(dj ? 'Job done!' : fix ? 'Case solved!' : 'Challenge passed!'); }
-      else toast(res.filter((r) => !r.ok).length + ' test(s) failed. See the details.');
+      if (allOk) { S.ch[this.ch.id] = 1; save(); this.renderTaskBadge(); const fs = $('.fx-status', this.el); if (fs) fs.innerHTML = `${(fxStars(this.ch))}${LL.t('<span>Solved</span>')}`; toast(dj ? LL.t('Job done!') : fix ? LL.t('Case solved!') : LL.t('Challenge passed!')); }
+      else toast(`${(res.filter((r) => !r.ok).length)} ${LL.t('test(s) failed. See the details.')}`);
       if (this.view !== 'task' && window.innerWidth <= 1000) this.setView('task');
     }
-    renderTaskBadge() { const p = $('.chal .plate', this.el); if (p && !$('.chal .chip.ok', this.el)) p.insertAdjacentHTML('afterend', '<span class="chip ok">✓ passed</span>'); }
+    renderTaskBadge() { const p = $('.chal .plate', this.el); if (p && !$('.chal .chip.ok', this.el)) p.insertAdjacentHTML('afterend', LL.t('<span class="chip ok">✓ passed</span>')); }
     clearEditor() {
       // the free Lab: the guard offers "Save it to My programs first", then Undo
       if (!this.ch) {
         const st = this.lang === 'st';
-        labReplace({ lang: this.lang, text: st ? this.stTemplate() : 'NAME New program\nRUNG\n', title: st ? 'Empty the ST editor?' : 'Empty your Lab program?', verb: 'Empty it', msg: st ? 'ST editor emptied.' : 'Editor emptied. Undo (↶) brings your program back.' });
+        labReplace({ lang: this.lang, text: st ? this.stTemplate() : 'NAME New program\nRUNG\n', title: st ? LL.t('Empty the ST editor?') : LL.t('Empty your Lab program?'), verb: LL.t('Empty it'), msg: st ? LL.t('ST editor emptied.') : LL.t('Editor emptied. Undo (↶) brings your program back.') });
         return;
       }
       if (this.lang === 'st') {
-        modal('Empty the ST editor?', '<p>Your Structured Text is replaced by an empty program with the I/O of this machine. Copy it first (File) if you want to keep it.</p>', [
-          { label: 'Cancel' },
-          { label: 'Empty it', cls: 'primary', run: () => { const t = this.stTemplate(); this.src = t; S.st[this.key] = t; saveNow(); $('#st-src', this.el).value = t; this._gutter(); this.compile(); toast('ST editor emptied'); } },
+        modal(LL.t('Empty the ST editor?'), `<p>${LL.t('Your Structured Text is replaced by an empty program with the I/O of this machine. Copy it first (File) if you want to keep it.')}</p>`, [
+          { label: LL.t('Cancel') },
+          { label: LL.t('Empty it'), cls: 'primary', run: () => { const t = this.stTemplate(); this.src = t; S.st[this.key] = t; saveNow(); $('#st-src', this.el).value = t; this._gutter(); this.compile(); toast(LL.t('ST editor emptied')); } },
         ]);
         return;
       }
-      this.prog = LL.parseProgram('NAME ' + (this.ch ? this.ch.title : 'New program') + '\nRUNG\n');
+      this.prog = LL.parseProgram('NAME ' + (this.ch ? this.ch.title : LL.t('New program')) + '\nRUNG\n');
       this.sel = null; this.m.load(this.prog); this.m.reset(); this.pst = this.initPlant(); this.ctrl = {}; this.buildDevices();
-      this.commit('Editor emptied');
-      toast('Editor emptied. Undo (↶) brings your program back.');
+      this.commit(LL.t('Editor emptied'));
+      toast(LL.t('Editor emptied. Undo (↶) brings your program back.'));
     }
     nextCh() { if (this.ch.day) { const J = LL.DAY_BY_ID[this.ch.day.id].jobs, nx = J[J.findIndex((x) => x.c === this.ch) + 1]; return nx ? nx.c : null; } if (this.ch.charts) { const L = LL.CHALLENGES.filter((c) => c.charts), i = L.indexOf(this.ch); return L.slice(i + 1).find((c) => !S.ch[c.id]) || null; } if (LL.isFix(this.ch)) { const L = LL.FIX_CASES, i = L.findIndex((x) => x.c === this.ch); const nx = L.slice(i + 1).find((x) => !S.ch[x.c.id]) || L.find((x) => !S.ch[x.c.id] && x.c !== this.ch); return nx ? nx.c : null; } const P = this.pathOf(); if (P) { const ids = P.all, i = ids.indexOf(this.ch.id); const nx = ids.slice(i + 1).find((id) => !S.ch[id]) || ids[i + 1]; return nx ? LL.CH_BY_ID[nx] : null; } const i = LL.CHALLENGES.indexOf(this.ch); return LL.CHALLENGES[i + 1]; }
     pathOf() { const pref = own(LL.PATH_BY_ID, S.path) ? LL.PATH_BY_ID[S.path] : LL.PATH_BY_ID.ladder; if (pref && pref.all.includes(this.ch.id)) return pref; return LL.PATHS.find((P) => P.all.includes(this.ch.id)); }
 
     askSolution() {
-      modal('Load the solution?', '<p>Your current program will be replaced. You can get it back with <b>Undo</b>. Try one more hint first? Struggling a little is how it sticks.</p>', [
-        { label: 'Load solution', cls: 'primary', run: () => { if (LL.isFix(this.ch) && !S.ch[this.ch.id]) { fxNote(this.ch.id, 'sol', 1); const fs = $('.fx-status', this.el); if (fs) fs.innerHTML = fxStars(this.ch) + '<span>The solution was loaded: no stars for this case</span>'; } if (this.lang === 'st') { this.src = this.ch.solution; S.st[this.key] = this.src; saveNow(); $('#st-src', this.el).value = this.src; this._gutter(); this.compile(); toast('Solution loaded. Read it line by line, then run the tests.'); return; } const p = LL.parseProgram(this.ch.solution); p.name = this.ch.title; this.prog = p; this.sel = null; this.m.load(p); this.m.reset(); this.commit('Solution loaded. Study each rung, then run the tests.'); } },
-        { label: 'Keep trying' },
+      modal(LL.t('Load the solution?'), `<p>${LL.t('Your current program will be replaced. You can get it back with <b>Undo</b>. Try one more hint first? Struggling a little is how it sticks.')}</p>`, [
+        { label: LL.t('Load solution'), cls: 'primary', run: () => { if (LL.isFix(this.ch) && !S.ch[this.ch.id]) { fxNote(this.ch.id, 'sol', 1); const fs = $('.fx-status', this.el); if (fs) fs.innerHTML = `${(fxStars(this.ch))}${LL.t('<span>The solution was loaded: no stars for this case</span>')}`; } if (this.lang === 'st') { this.src = this.ch.solution; S.st[this.key] = this.src; saveNow(); $('#st-src', this.el).value = this.src; this._gutter(); this.compile(); toast(LL.t('Solution loaded. Read it line by line, then run the tests.')); return; } const p = LL.parseProgram(this.ch.solution); p.name = this.ch.title; this.prog = p; this.sel = null; this.m.load(p); this.m.reset(); this.commit(LL.t('Solution loaded. Study each rung, then run the tests.')); } },
+        { label: LL.t('Keep trying') },
       ]);
     }
 
@@ -2506,22 +2497,22 @@
       if (this.lang === 'st') return this.fileMenuST();
       const ex = [];
       LL.LESSONS.forEach((l) => Object.keys(l.sims || {}).forEach((k) => ex.push({ t: l.title, k, spec: l.sims[k] })));
-      const m = modal('Program', `<div class="grid" style="gap:14px">
-        <div class="field"><label for="pname">Program name</label><input id="pname" value="${esc(this.prog.name)}"></div>
-        <div class="row"><button class="btn small" data-m="new">New empty program</button><button class="btn small" data-m="video">Load the video circuit</button></div>
-        <div><div class="panel-title" style="padding-left:0">Text (copy to save or share, paste to import)</div><textarea id="ptext" spellcheck="false">${esc(LL.programToText(this.prog))}</textarea><div class="row" style="margin-top:8px"><button class="btn small" data-m="copy">Copy text</button><button class="btn small primary" data-m="import">Apply text</button></div></div>
-        ${this.ch ? '' : `<div><div class="panel-title" style="padding-left:0">Examples from the lessons</div><div class="ex-list">${ex.map((e, i) => `<button data-ex="${i}"><b>${esc(e.t)}</b><small>${esc(e.spec.program.split('\n')[0].replace(/^RUNG\s*/, ''))}</small></button>`).join('')}</div></div>`}
-      </div>`, [{ label: 'Done' }]);
-      $('#pname', m).oninput = (e) => { this.prog.name = e.target.value || 'Untitled'; clearTimeout(this._nt); this._nt = setTimeout(() => this.commit(), 300); };
+      const m = modal(LL.t('Program'), `<div class="grid" style="gap:14px">
+        <div class="field"><label for="pname">${LL.t('Program name')}</label><input id="pname" value="${esc(this.prog.name)}"></div>
+        <div class="row"><button class="btn small" data-m="new">${LL.t('New empty program')}</button><button class="btn small" data-m="video">${LL.t('Load the video circuit')}</button></div>
+        <div><div class="panel-title" style="padding-left:0">${LL.t('Text (copy to save or share, paste to import)')}</div><textarea id="ptext" spellcheck="false">${esc(LL.programToText(this.prog))}</textarea><div class="row" style="margin-top:8px"><button class="btn small" data-m="copy">${LL.t('Copy text')}</button><button class="btn small primary" data-m="import">${LL.t('Apply text')}</button></div></div>
+        ${this.ch ? '' : `<div><div class="panel-title" style="padding-left:0">${LL.t('Examples from the lessons')}</div><div class="ex-list">${ex.map((e, i) => `<button data-ex="${i}"><b>${esc(e.t)}</b><small>${esc(e.spec.program.split('\n')[0].replace(/^RUNG\s*/, ''))}</small></button>`).join('')}</div></div>`}
+      </div>`, [{ label: LL.t('Done') }]);
+      $('#pname', m).oninput = (e) => { this.prog.name = e.target.value || LL.t('Untitled'); clearTimeout(this._nt); this._nt = setTimeout(() => this.commit(), 300); };
       m.addEventListener('click', (e) => {
         const b = e.target.closest('[data-m],[data-ex]'); if (!b) return;
         const k = b.dataset.m;
-        if (!this.ch && (k === 'new' || k === 'video')) { m.remove(); labReplace(k === 'new' ? { lang: 'ld', text: 'NAME New program\nRUNG\n', name: 'a new empty program', msg: 'New program' } : { lang: 'ld', text: LL.OPEN_PROGRAMS.video.program, plant: 'cylinders', msg: 'Video circuit loaded' }); return; }
-        if (k === 'new') { this.prog = LL.parseProgram('NAME ' + (this.ch ? this.ch.title : 'New program') + '\nRUNG\n'); this.sel = null; this.m.load(this.prog); this.m.reset(); this.commit('New program'); m.remove(); }
-        if (k === 'video') { this.prog = LL.parseProgram(LL.OPEN_PROGRAMS.video.program); if (!this.ch) { this.plantId = 'cylinders'; S.plant.lab = 'cylinders'; const ps = $('#plant-sel', this.el); if (ps) ps.value = 'cylinders'; } this.sel = null; this.newMachine(); this.commit('Video circuit loaded'); m.remove(); }
-        if (k === 'copy') { const ta = $('#ptext', m); const t = ta.value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied'), () => { ta.focus(); ta.select(); toast('Select-all done: copy with your keyboard'); }); }
-        if (k === 'import') { try { const p = LL.parseProgram($('#ptext', m).value); if (!p.rungs.length) p.rungs.push(LL.emptyRung(p.cols)); this.prog = p; this.sel = null; this.m.load(p); this.m.reset(); this.commit('Program imported'); m.remove(); } catch (err) { toast('Could not read it: ' + err.message); } }
-        if (b.dataset.ex != null) { const e2 = ex[+b.dataset.ex]; m.remove(); openInLab(Object.assign({ name: e2.t }, e2.spec, { plant: 'panel' }), 'Example loaded on the trainer panel'); }
+        if (!this.ch && (k === 'new' || k === 'video')) { m.remove(); labReplace(k === 'new' ? { lang: 'ld', text: 'NAME New program\nRUNG\n', name: LL.t('a new empty program'), msg: LL.t('New program') } : { lang: 'ld', text: LL.OPEN_PROGRAMS.video.program, plant: 'cylinders', msg: LL.t('Video circuit loaded') }); return; }
+        if (k === 'new') { this.prog = LL.parseProgram('NAME ' + (this.ch ? this.ch.title : LL.t('New program')) + '\nRUNG\n'); this.sel = null; this.m.load(this.prog); this.m.reset(); this.commit(LL.t('New program')); m.remove(); }
+        if (k === 'video') { this.prog = LL.parseProgram(LL.OPEN_PROGRAMS.video.program); if (!this.ch) { this.plantId = 'cylinders'; S.plant.lab = 'cylinders'; const ps = $('#plant-sel', this.el); if (ps) ps.value = 'cylinders'; } this.sel = null; this.newMachine(); this.commit(LL.t('Video circuit loaded')); m.remove(); }
+        if (k === 'copy') { const ta = $('#ptext', m); const t = ta.value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(LL.t('Copied')), () => { ta.focus(); ta.select(); toast(LL.t('Select-all done: copy with your keyboard')); }); }
+        if (k === 'import') { try { const p = LL.parseProgram($('#ptext', m).value); if (!p.rungs.length) p.rungs.push(LL.emptyRung(p.cols)); this.prog = p; this.sel = null; this.m.load(p); this.m.reset(); this.commit(LL.t('Program imported')); m.remove(); } catch (err) { toast(`${LL.t('Could not read it:')} ${err.message}`); } }
+        if (b.dataset.ex != null) { const e2 = ex[+b.dataset.ex]; m.remove(); openInLab(Object.assign({ name: e2.t }, e2.spec, { plant: 'panel' }), LL.t('Example loaded on the trainer panel')); }
       });
     }
 
@@ -2529,24 +2520,24 @@
       const g = LL.MACHINE_GUIDE[this.plantId] || { how: [this.plant.blurb] };
       const exCh = g.ex && LL.CH_BY_ID[g.ex], stCh = g.st && LL.CH_BY_ID[g.st];
       const tags = this.tags();
-      const io = this.plant.inputs.map((d) => d.kind === 'sel3' ? `<tr><td>${d.addr} / ${d.addr2}</td><td>${esc(d.name)} selector</td><td class="muted">OFF = both 0, MAN = ${d.addr} on, AUTO = ${d.addr2} on</td></tr>` : `<tr><td>${d.addr}</td><td>${esc(tags[d.addr] || d.name)}</td><td class="muted">${d.kind === 'pbnc' ? 'button wired NC: 1 until pressed' : d.kind === 'pb' ? 'button: 1 while pressed' : d.kind === 'sw' ? 'switch' : esc(d.note || 'sensor')}</td></tr>`)
+      const io = this.plant.inputs.map((d) => d.kind === 'sel3' ? `<tr><td>${d.addr} / ${d.addr2}</td><td>${esc(d.name)} selector</td><td class="muted">${LL.tf('OFF = both 0, MAN = {0} on, AUTO = {1} on', d.addr, d.addr2)}</td></tr>` : `<tr><td>${d.addr}</td><td>${esc(tags[d.addr] || d.name)}</td><td class="muted">${d.kind === 'pbnc' ? LL.t('button wired NC: 1 until pressed') : d.kind === 'pb' ? LL.t('button: 1 while pressed') : d.kind === 'sw' ? LL.t('switch') : esc(d.note || LL.t('sensor'))}</td></tr>`)
         .concat(this.plant.outputs.map((o) => `<tr><td>${o.addr}</td><td>${esc(tags[o.addr] || o.name)}</td><td class="muted">output</td></tr>`)).join('');
       const proj = exCh || stCh;
-      const note = this.ch ? '<p class="muted">You are in a challenge: use <b>Hints</b> and <b>Solution</b> in the task panel.</p>'
-        : (proj || g.video) ? `<div class="callout tip" style="margin:12px 0 0">The working program below is the reference solution${proj ? ` of the project <a href="#ch-${proj.id}"><b>${esc(proj.title)}</b></a>` : ''}. Learning tip: try the project yourself first, then load this and compare. Every rung has a comment saying what it does.</div>` : '';
+      const note = this.ch ? `<p class="muted">${LL.t('You are in a challenge: use <b>Hints</b> and <b>Solution</b> in the task panel.')}</p>`
+        : (proj || g.video) ? `<div class="callout tip" style="margin:12px 0 0">${LL.tf('The working program below is the reference solution{0}. Learning tip: try the project yourself first, then load this and compare. Every rung has a comment saying what it does.', proj ? ` ${LL.tf('of the project <a href="#ch-{0}"><b>{1}</b></a>', proj.id, esc(proj.title))}` : '')}</div>` : '';
       const btns = [];
       if (!this.ch) {
-        if (g.video) btns.push({ label: 'Load working ladder (video circuit)', cls: 'primary', run: () => this.loadExample(null, 'video') });
-        if (exCh) btns.push({ label: 'Load working ladder program', cls: g.video ? '' : 'primary', run: () => this.loadExample(exCh, 'ld') });
-        if (stCh) btns.push({ label: 'Load working ST program', cls: exCh || g.video ? '' : 'primary', run: () => this.loadExample(stCh, 'st') });
+        if (g.video) btns.push({ label: LL.t('Load working ladder (video circuit)'), cls: 'primary', run: () => this.loadExample(null, 'video') });
+        if (exCh) btns.push({ label: LL.t('Load working ladder program'), cls: g.video ? '' : 'primary', run: () => this.loadExample(exCh, 'ld') });
+        if (stCh) btns.push({ label: LL.t('Load working ST program'), cls: exCh || g.video ? '' : 'primary', run: () => this.loadExample(stCh, 'st') });
       }
-      btns.push({ label: 'Close' });
-      modal('How the ' + this.plant.name.toLowerCase() + ' works', `<ul class="guide">${g.how.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${note}<details style="margin-top:12px"><summary class="panel-title" style="padding-left:0;cursor:pointer">I/O list (${this.plant.inputs.length + this.plant.outputs.length} signals)</summary><div class="tbl"><table>${io}</table></div></details>`, btns);
+      btns.push({ label: LL.t('Close') });
+      modal(`${LL.tf('How the {0} works', this.plant.name.toLowerCase())}`, `<ul class="guide">${g.how.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${note}<details style="margin-top:12px"><summary class="panel-title" style="padding-left:0;cursor:pointer">${LL.tf('I/O list ({0} signals)', this.plant.inputs.length + this.plant.outputs.length)}</summary><div class="tbl"><table>${io}</table></div></details>`, btns);
     }
     loadExample(ch, kind) {
-      const msg = 'Working program loaded: press the buttons and watch it run';
+      const msg = LL.t('Working program loaded: press the buttons and watch it run');
       if (kind === 'video') return labReplace({ lang: 'ld', text: LL.OPEN_PROGRAMS.video.program, plant: 'cylinders', msg });
-      if (kind === 'st') return labReplace({ lang: 'st', text: ch.solution, plant: ch.plant, name: 'the working ST program', msg });
+      if (kind === 'st') return labReplace({ lang: 'st', text: ch.solution, plant: ch.plant, name: LL.t('the working ST program'), msg });
       const head = (/^NAME /m.test(ch.solution) ? '' : 'NAME ' + ch.title + ' (example)\n') + Object.keys(ch.tags || {}).map((a) => 'TAG ' + a + ' ' + ch.tags[a] + '\n').join('');
       labReplace({ lang: 'ld', text: head + ch.solution, plant: ch.plant, msg });
     }
@@ -2554,24 +2545,24 @@
     fileMenuST() {
       const ex = [];
       LL.LESSONS.forEach((l) => Object.keys(l.sims || {}).forEach((k) => { if (l.sims[k].lang === 'st') ex.push({ t: l.title, spec: Object.assign({ plant: 'panel' }, l.sims[k]) }); }));
-      Object.keys(LL.OPEN_PROGRAMS).forEach((k) => { const o = LL.OPEN_PROGRAMS[k]; if (o.lang === 'st') ex.push({ t: 'Video circuit with CASE', spec: o }); });
-      const m = modal('Structured Text', `<div class="grid" style="gap:14px">
-        <div class="row"><button class="btn small primary" data-m="io">Insert I/O declarations for ${esc(this.plant.name)}</button><button class="btn small" data-m="new">New program</button></div>
-        <div><div class="panel-title" style="padding-left:0">Text (copy to save or share, paste to import)</div><textarea id="ptext" spellcheck="false">${esc(this.src)}</textarea><div class="row" style="margin-top:8px"><button class="btn small" data-m="copy">Copy text</button><button class="btn small primary" data-m="import">Apply text</button></div></div>
-        ${this.ch ? '' : `<div><div class="panel-title" style="padding-left:0">ST examples</div><div class="ex-list">${ex.map((e, i) => `<button data-ex="${i}"><b>${esc(e.t)}</b><small>${esc(LL.Plants[e.spec.plant || 'panel'].name)}</small></button>`).join('')}</div></div>`}
-      </div>`, [{ label: 'Done' }]);
+      Object.keys(LL.OPEN_PROGRAMS).forEach((k) => { const o = LL.OPEN_PROGRAMS[k]; if (o.lang === 'st') ex.push({ t: LL.t('Video circuit with CASE'), spec: o }); });
+      const m = modal(LL.t('Structured Text'), `<div class="grid" style="gap:14px">
+        <div class="row"><button class="btn small primary" data-m="io">${LL.t('Insert I/O declarations for')} ${esc(this.plant.name)}</button><button class="btn small" data-m="new">${LL.t('New program')}</button></div>
+        <div><div class="panel-title" style="padding-left:0">${LL.t('Text (copy to save or share, paste to import)')}</div><textarea id="ptext" spellcheck="false">${esc(this.src)}</textarea><div class="row" style="margin-top:8px"><button class="btn small" data-m="copy">${LL.t('Copy text')}</button><button class="btn small primary" data-m="import">${LL.t('Apply text')}</button></div></div>
+        ${this.ch ? '' : `<div><div class="panel-title" style="padding-left:0">${LL.t('ST examples')}</div><div class="ex-list">${ex.map((e, i) => `<button data-ex="${i}"><b>${esc(e.t)}</b><small>${esc(LL.Plants[e.spec.plant || 'panel'].name)}</small></button>`).join('')}</div></div>`}
+      </div>`, [{ label: LL.t('Done') }]);
       const setSrc = (t) => { this.src = t; S.st[this.key] = t; saveNow(); $('#st-src', this.el).value = t; this._gutter(); this.compile(); };
       m.addEventListener('click', (e) => {
         const b = e.target.closest('[data-m],[data-ex]'); if (!b) return;
         const k = b.dataset.m;
-        if (k === 'io') { const decl = LL.stIoDecls(this.plant, this.tags()); setSrc(/\bVAR\b[\s\S]*?\bEND_VAR\b/i.test(this.src) ? this.src.replace(/\bVAR\b[\s\S]*?\bEND_VAR\b/i, decl) : decl + '\n\n' + this.src); m.remove(); toast('I/O declarations inserted'); }
-        if (k === 'new' && !this.ch) { m.remove(); labReplace({ lang: 'st', text: this.stTemplate(), name: 'a new empty program', msg: 'New ST program' }); return; }
+        if (k === 'io') { const decl = LL.stIoDecls(this.plant, this.tags()); setSrc(/\bVAR\b[\s\S]*?\bEND_VAR\b/i.test(this.src) ? this.src.replace(/\bVAR\b[\s\S]*?\bEND_VAR\b/i, decl) : decl + '\n\n' + this.src); m.remove(); toast(LL.t('I/O declarations inserted')); }
+        if (k === 'new' && !this.ch) { m.remove(); labReplace({ lang: 'st', text: this.stTemplate(), name: LL.t('a new empty program'), msg: LL.t('New ST program') }); return; }
         if (k === 'new') { setSrc(this.stTemplate()); m.remove(); }
-        if (k === 'copy') { const ta = $('#ptext', m); (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(() => toast('Copied'), () => { ta.focus(); ta.select(); toast('Select-all done: copy with your keyboard'); }); }
+        if (k === 'copy') { const ta = $('#ptext', m); (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(() => toast(LL.t('Copied')), () => { ta.focus(); ta.select(); toast(LL.t('Select-all done: copy with your keyboard')); }); }
         // Apply text is an edit of your own text: no question, but the free Lab offers Undo
         if (k === 'import') { const was = this.src, t = $('#ptext', m).value; setSrc(t); m.remove(); if (!this.ch && !progEmpty('st', was) && normProg('st', was) !== normProg('st', t)) this.offerUndo({ lang: 'st', text: was, plant: this.plantId, after: normProg('st', t) }); }
-        if (b.dataset.ex != null && !this.ch) { const sp = ex[+b.dataset.ex].spec; m.remove(); labReplace({ lang: 'st', text: sp.program, plant: sp.plant || 'panel', name: ex[+b.dataset.ex].t, msg: 'Example loaded' }); return; }
-        if (b.dataset.ex != null) { const sp = ex[+b.dataset.ex].spec; m.remove(); this.plantId = sp.plant || 'panel'; S.plant.lab = this.plantId; const ps = $('#plant-sel', this.el); if (ps) ps.value = this.plantId; this.src = sp.program; S.st[this.key] = sp.program; saveNow(); $('#st-src', this.el).value = sp.program; this._gutter(); this.newMachine(); toast('Example loaded'); }
+        if (b.dataset.ex != null && !this.ch) { const sp = ex[+b.dataset.ex].spec; m.remove(); labReplace({ lang: 'st', text: sp.program, plant: sp.plant || 'panel', name: ex[+b.dataset.ex].t, msg: LL.t('Example loaded') }); return; }
+        if (b.dataset.ex != null) { const sp = ex[+b.dataset.ex].spec; m.remove(); this.plantId = sp.plant || 'panel'; S.plant.lab = this.plantId; const ps = $('#plant-sel', this.el); if (ps) ps.value = this.plantId; this.src = sp.program; S.st[this.key] = sp.program; saveNow(); $('#st-src', this.el).value = sp.program; this._gutter(); this.newMachine(); toast(LL.t('Example loaded')); }
       });
     }
 
@@ -2601,7 +2592,7 @@
           if (this._replay && LL.LabTools && !LL.LabTools.replayScan(this)) break;   // "Watch this test": the test steps drive the buttons
         }
         if (n >= 30) this.acc = 0;
-        this.scanText(this.m.off ? 'POWER OFF' : this._noticeUntil > performance.now() ? this._notice : 'scan ' + this.m.scanCount + ' · 10 ms');
+        this.scanText(this.m.off ? LL.t('POWER OFF') : this._noticeUntil > performance.now() ? this._notice : `${LL.tf('scan {0} · 10 ms', this.m.scanCount)}`);
       }
       if (!!this.m.off !== !!this._off) this.updatePower();
       // views
@@ -2616,10 +2607,10 @@
       this.ioCells.forEach((c) => { const a = c.dataset.io; const F = this.forces || {}; const v = a in F ? F[a] : a[0] === 'I' || /^(AIW|HC)/.test(a) ? (this.I[a] || 0) : /^(AQW|MW|MD)/.test(a) ? this.m.word(a) : /STR/.test(a) ? "'" + this.m.str(a) + "'" : this.m.bit(a); if (c._v !== v) { c.textContent = v; c.className = v === 1 ? 'v1' : ''; c._v = v; } });
       this.renderVals();
       const fh = $('.fault-host', this.el);
-      const f = this.pst.fault ? 'Machine fault: ' + this.pst.fault : this.m.error ? 'PLC in STOP · ' + this.m.error : '';
+      const f = this.pst.fault ? `${LL.t('Machine fault:')} ${this.pst.fault}` : this.m.error ? `${LL.t('PLC in STOP ·')} ${this.m.error}` : '';
       if (fh._f !== f) {
         fh._f = f;
-        fh.innerHTML = f ? `<div class="fault-banner"><span>${LL.SYM.warn} ${esc(f)}</span><button class="btn small" data-a="reset">Reset</button></div>` : '';
+        fh.innerHTML = f ? `<div class="fault-banner"><span>${LL.SYM.warn} ${esc(f)}</span><button class="btn small" data-a="reset">${LL.t('Reset')}</button></div>` : '';
       }
     }
 
@@ -2648,7 +2639,7 @@
       });
       const tags = this.tags();
       const keeps = (a) => LL.isRetentive(a) || /^C\d+\.CV$/.test(a) || /^DB\d/.test(a) || (/^T\d+\.ET$/.test(a) && (this.m.timers[+a.slice(1).split('.')[0]] || {}).type === 'RTO');
-      const html = parts.map(([a, v]) => `<tr><td>${esc(a)}</td><td>${esc(tags[a] || '')}<span class="kind${keeps(a) ? ' keep' : ''}">${keeps(a) ? 'retentive' : /^M\d/.test(a) ? 'memory' : /^MR\d/.test(a) ? 'REAL' : /^MW\d+\.\d+$/.test(a) ? 'bit of ' + a.split('.')[0] : ''}</span></td><td class="${v === 1 ? 'v1' : ''}">${esc(v)}</td></tr>`).join('');
+      const html = parts.map(([a, v]) => `<tr><td>${esc(a)}</td><td>${esc(tags[a] || '')}<span class="kind${keeps(a) ? ' keep' : ''}">${keeps(a) ? LL.t('retentive') : /^M\d/.test(a) ? LL.t('memory') : /^MR\d/.test(a) ? 'REAL' : /^MW\d+\.\d+$/.test(a) ? `${LL.t('bit of')} ${a.split('.')[0]}` : ''}</span></td><td class="${v === 1 ? 'v1' : ''}">${esc(v)}</td></tr>`).join('');
       const tb = $('.valrows', this.el);
       if (tb && tb._h !== html) { tb.innerHTML = html; tb._h = html; }
     }
@@ -2736,7 +2727,7 @@
     else pageHome();
     if (window.LLAndroid && typeof window.LLAndroid.nav === 'function') window.LLAndroid.nav(); // who owns the back gesture now
     const d = countDone();
-    const xp = $('.xp'); if (xp) xp.textContent = d.l + '/' + LL.LESSONS.length + ' lessons · ' + d.c + '/' + LL.CHALLENGES.length + ' challenges';
+    const xp = $('.xp'); if (xp) xp.textContent = d.l + '/' + LL.LESSONS.length + ' ' + LL.t('lessons ·') + ' ' + d.c + '/' + LL.CHALLENGES.length + ' ' + LL.t('challenges');
     // Back / Forward: the remembered place; a new page: the top, or for #topics (Home) "Explore by topic"
     const key = entryKey(), y = key ? scrollMem[key] : 0;
     const place = () => {
@@ -2752,16 +2743,21 @@
   function shell() {
     document.body.insertAdjacentHTML('afterbegin', `
       <header class="top"><div class="wrap">
-        <a class="brand" href="#home" aria-label="PLC Start home">${BRAND_SVG}<span>PLC <b>Start</b></span></a>
-        <nav class="nav"><a data-tab="learn" href="#learn">Learn</a><a data-tab="lab" href="#lab">Lab</a><a data-tab="circuits" href="#circuits">Circuits</a><a data-tab="path" href="#path">Path</a><a data-tab="challenges" href="#challenges">Challenges</a><a data-tab="fixit" href="#fixit">Fix it</a><a data-tab="quiz" href="#quiz">Quiz</a><a href="#glossary">Glossary</a></nav>
+        ${LL.tf('<a class="brand" href="#home" aria-label="PLC Start home">{0}<span>PLC <b>Start</b></span></a>', BRAND_SVG)}
+        <nav class="nav">${LL.t('<a data-tab="learn" href="#learn">Learn</a><a data-tab="lab" href="#lab">Lab</a><a data-tab="circuits" href="#circuits">Circuits</a><a data-tab="path" href="#path">Path</a><a data-tab="challenges" href="#challenges">Challenges</a><a data-tab="fixit" href="#fixit">Fix it</a><a data-tab="quiz" href="#quiz">Quiz</a><a href="#glossary">Glossary</a>')}</nav>
         <span class="spacer"></span><span class="xp"></span>
-        <a class="iconbtn srch-btn" data-tab="search" href="#search" aria-label="Search" title="Search (key /)">${I.search}</a>
-        <button class="iconbtn" id="theme-btn" aria-label="Switch light or dark theme"></button>
+        <a class="iconbtn srch-btn" data-tab="search" href="#search" aria-label="${LL.t('Search')}" title="${LL.t('Search (key /)')}">${I.search}</a>
+        <button class="iconbtn lang-btn" id="lang-btn" aria-label="Language · Langue" title="Language · Langue">${(LL.LOCALES.find((x) => x.id === LL.locale) || {}).short || 'EN'}</button>
+        <button class="iconbtn" id="theme-btn" aria-label="${LL.t('Switch light or dark theme')}"></button>
       </div></header>
       <main id="main"></main>
-      <nav class="tabs" aria-label="Sections">
-        <a data-tab="home" href="#home">${I.home}Home</a><a data-tab="learn" href="#learn">${I.learn}Learn</a><a data-tab="lab" href="#lab">${I.lab}Lab</a><a data-tab="circuits" href="#circuits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16M4 21h16M8 3v5M8 13v8M8 13L4.5 8.5M16 3v6M16 16v5"/><rect x="12.5" y="9" width="7" height="7" rx="1"/></svg>Circuits</a><a data-tab="challenges" data-tab2="fixit" href="#challenges">${I.target}Tasks</a><a data-tab="quiz" href="#quiz">${I.quiz}Quiz</a>
+      <nav class="tabs" aria-label="${LL.t('Sections')}">
+        ${LL.tf('<a data-tab="home" href="#home">{0}Home</a><a data-tab="learn" href="#learn">{1}Learn</a><a data-tab="lab" href="#lab">{2}Lab</a><a data-tab="circuits" href="#circuits">', I.home, I.learn, I.lab)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16M4 21h16M8 3v5M8 13v8M8 13L4.5 8.5M16 3v6M16 16v5"/><rect x="12.5" y="9" width="7" height="7" rx="1"/></svg>${LL.tf('Circuits</a><a data-tab="challenges" data-tab2="fixit" href="#challenges">{0}Tasks</a><a data-tab="quiz" href="#quiz">{1}Quiz</a>', I.target, I.quiz)}
       </nav>`);
+    $('#lang-btn').onclick = () => {
+      const m = modal('Language · Langue', '<p class="lang-pick">' + LL.LOCALES.map((x) => `<button class="btn${x.id === LL.locale ? ' primary' : ''}" data-lang="${x.id}">${x.name}</button>`).join('') + '</p>', []);
+      m.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== LL.locale) LL.setLocale(b.dataset.lang); else if (b) m.remove(); });
+    };
     const tb = $('#theme-btn');
     const setIcon = () => { tb.innerHTML = isDark() ? I.sun : I.moon; };
     tb.onclick = () => { S.theme = isDark() ? 'light' : 'dark'; save(); applyTheme(); setIcon(); };

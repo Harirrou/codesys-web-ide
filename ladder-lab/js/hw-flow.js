@@ -31,7 +31,7 @@
     },
     load(q, v, cap) { if (q.length >= cap) return false; q.push(v); return true; },
     unload(q, mode) { if (!q.length) return undefined; return mode === 'lifo' ? q.pop() : q.shift(); },
-    SEQ: { outs: ['Clamp', 'Drill motor', 'Drill down', 'Eject', 'Done lamp'], rows: [[1, 0, 0, 0, 0], [1, 1, 0, 0, 0], [1, 1, 1, 0, 0], [1, 1, 0, 0, 0], [0, 0, 0, 1, 0], [0, 0, 0, 0, 1]] },
+    SEQ: { outs: [LL.t('Clamp'), LL.t('Drill motor'), LL.t('Drill down'), LL.t('Eject'), LL.t('Done lamp')], rows: [[1, 0, 0, 0, 0], [1, 1, 0, 0, 0], [1, 1, 1, 0, 0], [1, 1, 0, 0, 0], [0, 0, 0, 1, 0], [0, 0, 0, 0, 1]] },
     next(pos, n) { return (pos + 1) % n; },
   };
   LL.FlowSim = FlowSim;
@@ -42,12 +42,12 @@
   const STORE = 'll-hw-flow';
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const CHECKS = [
-    ['jmp', 'Jump: start the motor (B on), switch SKIP on, then switch B off. The motor stays ON.'],
-    ['mcr', 'Zone: latch the valve (tap C), keep B on, then switch ENABLE off. The motor drops, the valve stays.'],
-    ['full', 'Queue: load parts until the queue is FULL.'],
-    ['fifo', 'Queue: with two or more parts inside, unload in FIFO. The oldest part comes out.'],
-    ['lifo', 'Queue: with two or more parts inside, unload in LIFO. The newest part comes out.'],
-    ['turn', 'Sequencer: step through the whole table until it starts again at row 1.'],
+    ['jmp', LL.t('Jump: start the motor (B on), switch SKIP on, then switch B off. The motor stays ON.')],
+    ['mcr', LL.t('Zone: latch the valve (tap C), keep B on, then switch ENABLE off. The motor drops, the valve stays.')],
+    ['full', LL.t('Queue: load parts until the queue is FULL.')],
+    ['fifo', LL.t('Queue: with two or more parts inside, unload in FIFO. The oldest part comes out.')],
+    ['lifo', LL.t('Queue: with two or more parts inside, unload in LIFO. The newest part comes out.')],
+    ['turn', LL.t('Sequencer: step through the whole table until it starts again at row 1.')],
   ];
   const CSS = `
 .hw-flow{border:1px solid var(--line);border-radius:var(--r-panel);background:var(--surface);padding:14px;margin:14px 0}
@@ -74,10 +74,10 @@
   LL.HW.flow = function (ph) {
     if (!document.getElementById('hw-flow-css')) { const st = document.createElement('style'); st.id = 'hw-flow-css'; st.textContent = CSS; document.head.appendChild(st); }
     let done = {}; try { done = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { done = {}; }
-    let tab = 'jmp', Z = FlowSim.newZone(), inp = { z: 0, b: 0, c: 0, d: 0, r: 0 }, q = [], qmode = 'fifo', qmsg = 'The camera checks every part and stores the result. Three stations later the reject arm takes the result out again.', pos = 0, auto = false, seen = new Set([0]), n = 0;
+    let tab = 'jmp', Z = FlowSim.newZone(), inp = { z: 0, b: 0, c: 0, d: 0, r: 0 }, q = [], qmode = 'fifo', qmsg = LL.t('The camera checks every part and stores the result. Three stations later the reject arm takes the result out again.'), pos = 0, auto = false, seen = new Set([0]), n = 0;
     const CAP = 6, SEQ = FlowSim.SEQ;
     const box = document.createElement('div'); box.className = 'hw-box hw-flow';
-    box.innerHTML = `<div class="hwf-tabs"><button data-t="jmp">Jump (JMP / LBL)</button><button data-t="mcr">Zone (MCR)</button><button data-t="q">Queue (FIFO / LIFO)</button><button data-t="seq">Sequencer</button></div><div class="hwf-body"></div><div class="hwf-sec"><span>Try these</span><span class="hwf-prog"></span></div><div class="hwf-chk"></div>`;
+    box.innerHTML = `<div class="hwf-tabs"><button data-t="jmp">${LL.t('Jump (JMP / LBL)')}</button><button data-t="mcr">Zone (MCR)</button><button data-t="q">${LL.t('Queue (FIFO / LIFO)')}</button><button data-t="seq">${LL.t('Sequencer')}</button></div><div class="hwf-body"></div><div class="hwf-sec">${LL.t('<span>Try these</span><span class="hwf-prog"></span>')}</div><div class="hwf-chk"></div>`;
     ph.replaceWith(box);
     const $ = (s) => box.querySelector(s), body = $('.hwf-body');
     const mark = (k) => { if (!done[k]) { done[k] = 1; try { localStorage.setItem(STORE, JSON.stringify(done)); } catch (e) { /* private mode */ } checks(); } };
@@ -85,25 +85,25 @@
     const sw = (k, label) => `<button type="button" class="hwf-sw ${inp[k] ? 'on' : ''}" data-i="${k}" aria-pressed="${inp[k] ? 'true' : 'false'}">${label}: ${inp[k] ? 'ON' : 'off'}</button>`;
     const lamp = (v, label) => `<span class="hwf-lamp ${v ? 'on' : ''}">${label}</span>`;
     function drawZone() {
-      const jmp = tab === 'jmp', T = Z.tr, word = { run: 'scanned', skip: 'not scanned', off: 'solved as FALSE' };
-      const rows = [[jmp ? 'SKIP ─┤ ├─ ( JMP L1 )' : 'ENABLE ─┤ ├─ ( MCR )   zone start', 'edge'], ['B ─┤ ├─ ( Motor )', 'zone'], ['C ─┤ ├─ ( S  Valve )   latch', 'zone'], ['B ─┤ ├─ [ TON T1  3 s ]', 'zone'], [jmp ? 'LBL L1   the jump lands here' : '( MCR )   zone end', 'edge'], ['D ─┤ ├─ ( Lamp )', ''], ['R ─┤ ├─ ( R  Valve )   unlatch', '']];
-      const state = jmp ? (inp.z ? 'SKIP is on: rungs 2 to 4 are <b>not scanned</b>. Nothing in there changes: the motor, the valve and the timer keep the state they had.' : 'SKIP is off: all rungs are scanned, like a normal program.') : (inp.z ? 'ENABLE is on: the zone works like normal rungs.' : 'ENABLE is off: rungs 2 to 4 are scanned but <b>solved as FALSE</b>. The normal coil drops and the timer resets. The latched valve stays, because a false SET rung does nothing.');
+      const jmp = tab === 'jmp', T = Z.tr, word = { run: 'scanned', skip: LL.t('not scanned'), off: LL.t('solved as FALSE') };
+      const rows = [[jmp ? 'SKIP ─┤ ├─ ( JMP L1 )' : LL.t('ENABLE ─┤ ├─ ( MCR )   zone start'), 'edge'], [LL.t('B ─┤ ├─ ( Motor )'), 'zone'], [LL.t('C ─┤ ├─ ( S  Valve )   latch'), 'zone'], ['B ─┤ ├─ [ TON T1  3 s ]', 'zone'], [jmp ? LL.t('LBL L1   the jump lands here') : LL.t('( MCR )   zone end'), 'edge'], [LL.t('D ─┤ ├─ ( Lamp )'), ''], [LL.t('R ─┤ ├─ ( R  Valve )   unlatch'), '']];
+      const state = jmp ? (inp.z ? LL.t('SKIP is on: rungs 2 to 4 are <b>not scanned</b>. Nothing in there changes: the motor, the valve and the timer keep the state they had.') : LL.t('SKIP is off: all rungs are scanned, like a normal program.')) : (inp.z ? LL.t('ENABLE is on: the zone works like normal rungs.') : LL.t('ENABLE is off: rungs 2 to 4 are scanned but <b>solved as FALSE</b>. The normal coil drops and the timer resets. The latched valve stays, because a false SET rung does nothing.'));
       body.innerHTML = `<div class="hwf-io">${sw('z', jmp ? 'SKIP' : 'ENABLE')}${sw('b', 'B')}${sw('c', 'C')}${sw('d', 'D')}${sw('r', 'R')}</div>
         <div class="hwf-rungs">${rows.map(([t, cls], i) => `<div class="hwf-r ${T[i]} ${cls}"><b>${i + 1}</b><span>${esc(t)}</span><i>${word[T[i]]}</i></div>`).join('')}</div>
-        <div class="hwf-io">${lamp(Z.motor, 'Motor')}${lamp(Z.valve, 'Valve (latched)')}<span class="hwf-lamp ${Z.t1 ? 'on' : ''}">T1 <span class="hwf-bar"><s style="width:${(Z.et / PT) * 100}%"></s></span> ${(Z.et / 1000).toFixed(1)} s</span>${lamp(Z.lamp, 'Lamp')}</div>
+        <div class="hwf-io">${lamp(Z.motor, LL.t('Motor'))}${lamp(Z.valve, LL.t('Valve (latched)'))}<span class="hwf-lamp ${Z.t1 ? 'on' : ''}">T1 <span class="hwf-bar"><s style="width:${(Z.et / PT) * 100}%"></s></span> ${(Z.et / 1000).toFixed(1)} s</span>${lamp(Z.lamp, LL.t('Lamp'))}</div>
         <div class="hwf-cap">${state}</div>`;
     }
     function drawQ() {
       const cells = []; for (let i = 0; i < CAP; i++) { const v = q[i]; cells.push(v ? `<div class="${v.ok ? 'g' : 'b'}">${v.ok ? 'good' : 'BAD'}<small>part ${v.n}</small></div>` : '<div>empty</div>'); }
-      body.innerHTML = `<div class="hwf-io"><span class="hwf-seg"><button data-m="fifo" class="${qmode === 'fifo' ? 'on' : ''}">FIFO: first in, first out</button> <button data-m="lifo" class="${qmode === 'lifo' ? 'on' : ''}">LIFO: last in, first out</button></span></div>
-        <div class="hwf-ends"><span>oldest</span><span>newest</span></div><div class="hwf-q">${cells.join('')}</div>
-        <div class="hwf-io"><button class="btn small" data-q="g">Load a good part</button><button class="btn small" data-q="b">Load a BAD part</button><button class="btn small primary" data-q="u">Unload one</button><button class="btn small ghost" data-q="c">Empty</button></div>
-        <div class="hwf-io">${lamp(!q.length, 'EMPTY')}${lamp(q.length >= CAP, 'FULL')}<span class="hwf-lamp">count ${q.length} of ${CAP}</span></div>
+      body.innerHTML = `<div class="hwf-io"><span class="hwf-seg"><button data-m="fifo" class="${qmode === 'fifo' ? 'on' : ''}">${LL.t('FIFO: first in, first out')}</button> <button data-m="lifo" class="${qmode === 'lifo' ? 'on' : ''}">${LL.t('LIFO: last in, first out')}</button></span></div>
+        <div class="hwf-ends">${LL.t('<span>oldest</span><span>newest</span>')}</div><div class="hwf-q">${cells.join('')}</div>
+        <div class="hwf-io"><button class="btn small" data-q="g">${LL.t('Load a good part')}</button><button class="btn small" data-q="b">${LL.t('Load a BAD part')}</button><button class="btn small primary" data-q="u">${LL.t('Unload one')}</button><button class="btn small ghost" data-q="c">${LL.t('Empty')}</button></div>
+        <div class="hwf-io">${lamp(!q.length, 'EMPTY')}${lamp(q.length >= CAP, 'FULL')}${LL.tf('<span class="hwf-lamp">count {0} of {1}</span>', q.length, CAP)}</div>
         <div class="hwf-cap">${qmsg}</div>`;
     }
     function drawSeq() {
-      body.innerHTML = `<div class="hwf-io"><button class="btn small primary" data-s="n">Next step (one pulse)</button><button class="btn small" data-s="a">${auto ? 'Stop' : 'Run by itself'}</button><button class="btn small ghost" data-s="r">Back to row 1</button></div>
-        <div style="overflow-x:auto"><table class="hwf-t"><tr><th>Row</th>${SEQ.outs.map((o) => `<th>${o}</th>`).join('')}</tr>${SEQ.rows.map((r, i) => `<tr class="${i === pos ? 'on' : ''}"><td>${i === pos ? '▶ ' : ''}${i + 1}</td>${r.map((v) => `<td class="${v ? 'one' : ''}">${v}</td>`).join('')}</tr>`).join('')}</table></div>
+      body.innerHTML = `<div class="hwf-io"><button class="btn small primary" data-s="n">${LL.t('Next step (one pulse)')}</button><button class="btn small" data-s="a">${auto ? 'Stop' : LL.t('Run by itself')}</button><button class="btn small ghost" data-s="r">${LL.t('Back to row 1')}</button></div>
+        <div style="overflow-x:auto"><table class="hwf-t"><tr><th>${LL.t('Row')}</th>${SEQ.outs.map((o) => `<th>${o}</th>`).join('')}</tr>${SEQ.rows.map((r, i) => `<tr class="${i === pos ? 'on' : ''}"><td>${i === pos ? '▶ ' : ''}${i + 1}</td>${r.map((v) => `<td class="${v ? 'one' : ''}">${v}</td>`).join('')}</tr>`).join('')}</table></div>
         <div class="hwf-io">${SEQ.outs.map((o, i) => lamp(SEQ.rows[pos][i], o)).join('')}</div>
         <div class="hwf-cap">The sequencer copies <b>row ${pos + 1}</b> of the table to the outputs. Every pulse (a sensor, a timer) moves it one row down; after the last row it starts again. Today you build the same with a step number and CASE, or with an array: <code>Outputs := Table[Step]</code>.</div>`;
     }
@@ -113,9 +113,9 @@
       if (b.dataset.t) { tab = b.dataset.t; if (tab === 'jmp' || tab === 'mcr') { Z = FlowSim.newZone(); inp = { z: tab === 'mcr' ? 1 : 0, b: 0, c: 0, d: 0, r: 0 }; } auto = false; }
       if (b.dataset.i) inp[b.dataset.i] = inp[b.dataset.i] ? 0 : 1;
       if (b.dataset.m) qmode = b.dataset.m;
-      if (b.dataset.q === 'g' || b.dataset.q === 'b') { n++; if (FlowSim.load(q, { ok: b.dataset.q === 'g', n }, CAP)) { qmsg = 'Part ' + n + ' is stored at the "newest" end.'; if (q.length >= CAP) { mark('full'); qmsg += ' The queue is FULL: stop the infeed, or the next result is lost.'; } } else { n--; qmsg = '<b>FULL:</b> the load is refused. On a real line this is the moment a result gets lost and the wrong part is rejected later.'; } }
-      if (b.dataset.q === 'u') { const had = q.length, v = FlowSim.unload(q, qmode); if (!v) qmsg = '<b>EMPTY:</b> there is nothing to unload. Always check the EMPTY bit first.'; else { qmsg = (qmode === 'fifo' ? 'FIFO gives the <b>oldest</b>: part ' : 'LIFO gives the <b>newest</b>: part ') + v.n + ' (' + (v.ok ? 'good, it passes' : 'BAD, the reject arm fires') + ').'; if (had >= 2) mark(qmode); } }
-      if (b.dataset.q === 'c') { q = []; qmsg = 'Queue emptied.'; }
+      if (b.dataset.q === 'g' || b.dataset.q === 'b') { n++; if (FlowSim.load(q, { ok: b.dataset.q === 'g', n }, CAP)) { qmsg = `${LL.tf('Part {0} is stored at the "newest" end.', n)}`; if (q.length >= CAP) { mark('full'); qmsg += ' ' + LL.t('The queue is FULL: stop the infeed, or the next result is lost.') + ''; } } else { n--; qmsg = LL.t('<b>FULL:</b> the load is refused. On a real line this is the moment a result gets lost and the wrong part is rejected later.'); } }
+      if (b.dataset.q === 'u') { const had = q.length, v = FlowSim.unload(q, qmode); if (!v) qmsg = LL.t('<b>EMPTY:</b> there is nothing to unload. Always check the EMPTY bit first.'); else { qmsg = (qmode === 'fifo' ? '' + LL.t('FIFO gives the <b>oldest</b>: part') + ' ' : '' + LL.t('LIFO gives the <b>newest</b>: part') + ' ') + v.n + ' (' + (v.ok ? LL.t('good, it passes') : LL.t('BAD, the reject arm fires')) + ').'; if (had >= 2) mark(qmode); } }
+      if (b.dataset.q === 'c') { q = []; qmsg = LL.t('Queue emptied.'); }
       if (b.dataset.s === 'n') stepSeq();
       if (b.dataset.s === 'a') auto = !auto;
       if (b.dataset.s === 'r') { pos = 0; seen = new Set([0]); }

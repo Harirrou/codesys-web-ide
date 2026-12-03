@@ -53,7 +53,7 @@
       if (src.startsWith('//', i)) { while (i < n && src[i] !== '\n') i++; continue; }
       const rest = src.slice(i, i + 64);
       let m;
-      if ((m = /^(?:T|TIME)#[-\d_.a-z]+/i.exec(rest))) { const v = parseTime(m[0].split('#')[1]); if (isNaN(v)) throw new STError(line, 'Bad time literal ' + m[0] + ' (use T#3s, T#500ms, T#1m30s).'); toks.push({ t: 'num', v, ty: 'TIME', line }); i += m[0].length; continue; }
+      if ((m = /^(?:T|TIME)#[-\d_.a-z]+/i.exec(rest))) { const v = parseTime(m[0].split('#')[1]); if (isNaN(v)) throw new STError(line, `${LL.tf('Bad time literal {0} (use T#3s, T#500ms, T#1m30s).', m[0])}`); toks.push({ t: 'num', v, ty: 'TIME', line }); i += m[0].length; continue; }
       if ((m = /^(2|8|16)#[0-9A-Fa-f_]+/.exec(rest))) { const [b, d] = m[0].split('#'); toks.push({ t: 'num', v: parseInt(d.replace(/_/g, ''), +b), ty: 'INT', line }); i += m[0].length; continue; }
       if ((m = /^\d[\d_]*(\.\d+)?([eE][+-]?\d+)?/.exec(rest)) && !/^\d+\.\./.test(rest.slice(0, m[0].length + 1))) {
         // "1..5" must lex as 1 .. 5
@@ -62,13 +62,13 @@
         toks.push({ t: 'num', v: +txt.replace(/_/g, ''), ty: /[.eE]/.test(txt) ? 'REAL' : 'INT', line }); i += txt.length; continue;
       }
       if ((m = /^\d+/.exec(rest))) { toks.push({ t: 'num', v: +m[0], ty: 'INT', line }); i += m[0].length; continue; }
-      if ((m = /^%[IQM][XBWD]?\d+(?:\.\d+)?/i.exec(rest))) { const k = addrKey(m[0]); if (!k) throw new STError(line, 'Unknown address ' + m[0] + '.'); toks.push({ t: 'addr', v: k, raw: m[0], line }); i += m[0].length; continue; }
+      if ((m = /^%[IQM][XBWD]?\d+(?:\.\d+)?/i.exec(rest))) { const k = addrKey(m[0]); if (!k) throw new STError(line, `${LL.tf('Unknown address {0}.', m[0])}`); toks.push({ t: 'addr', v: k, raw: m[0], line }); i += m[0].length; continue; }
       if ((m = /^(?:[IQM]\d+\.[0-7]|A[IQ]W\d+|MW\d+)(?![\w.])/i.exec(rest))) { toks.push({ t: 'addr', v: addrKey(m[0]), raw: m[0], line }); i += m[0].length; continue; }
       if ((m = /^[A-Za-z_]\w*/.exec(rest))) { const u = m[0].toUpperCase(); toks.push(KW.has(u) ? { t: 'kw', v: u, line } : { t: 'id', v: u, raw: m[0], line }); i += m[0].length; continue; }
       const two = src.substr(i, 2);
       if ([':=', '<>', '<=', '>=', '..', '=>', '**'].includes(two)) { toks.push({ t: 'op', v: two, line }); i += 2; continue; }
       if ('+-*/()[],;:=<>.&'.includes(ch)) { toks.push({ t: 'op', v: ch === '&' ? 'AND' : ch, line }); i++; continue; }
-      throw new STError(line, 'Unexpected character "' + ch + '".');
+      throw new STError(line, `${LL.tf('Unexpected character "{0}".', ch)}`);
     }
     toks.push({ t: 'eof', v: '', line });
     return toks;
@@ -83,9 +83,9 @@
     const is = (t, v) => { const k = toks[p]; return k.t === t && (v == null || k.v === v); };
     const isOp = (v) => is('op', v), isKw = (v) => is('kw', v);
     const fail = (msg, tk) => { throw new STError((tk || peek()).line, msg); };
-    const what = (tk) => (tk.t === 'eof' ? 'end of program' : '"' + (tk.raw || tk.v) + '"');
-    const expectOp = (v) => { if (!isOp(v)) fail('Expected "' + v + '" but found ' + what(peek()) + '.' + (v === ';' ? ' Every statement ends with a semicolon.' : '')); return next(); };
-    const expectKw = (v) => { if (!isKw(v)) fail('Expected ' + v + ' but found ' + what(peek()) + '.'); return next(); };
+    const what = (tk) => (tk.t === 'eof' ? LL.t('end of program') : '"' + (tk.raw || tk.v) + '"');
+    const expectOp = (v) => { if (!isOp(v)) fail(`${LL.tf('Expected "{0}" but found {1}.', v, what(peek()))}${v === ';' ? ' ' + LL.t('Every statement ends with a semicolon.') + '' : ''}`); return next(); };
+    const expectKw = (v) => { if (!isKw(v)) fail(`${LL.tf('Expected {0} but found {1}.', v, what(peek()))}`); return next(); };
     const decls = {}, order = [];
 
     function parseType() {
@@ -93,17 +93,17 @@
         next(); expectOp('[');
         const lo = signedInt(); expectOp('..'); const hi = signedInt(); expectOp(']'); expectKw('OF');
         const el = next();
-        if (el.t !== 'id' || !BASIC[el.v]) fail('Arrays may hold BOOL, INT, DINT, REAL or TIME.', el);
-        if (hi < lo || hi - lo > 999) fail('Array bounds must be lo..hi with at most 1000 elements.');
+        if (el.t !== 'id' || !BASIC[el.v]) fail(LL.t('Arrays may hold BOOL, INT, DINT, REAL or TIME.'), el);
+        if (hi < lo || hi - lo > 999) fail(LL.t('Array bounds must be lo..hi with at most 1000 elements.'));
         return { arr: true, lo, hi, el: BASIC[el.v] };
       }
       const t = next();
-      if (t.t !== 'id') fail('Expected a type such as BOOL, INT or TON.', t);
+      if (t.t !== 'id') fail(LL.t('Expected a type such as BOOL, INT or TON.'), t);
       if (BASIC[t.v]) return { base: BASIC[t.v] };
       if (FBS[t.v]) return { fb: t.v };
-      fail('Unknown type ' + t.raw + '. Use BOOL, INT, DINT, REAL, TIME, BYTE, WORD, ARRAY, or TON/TOF/TP/CTU/CTD/R_TRIG/F_TRIG/RS/SR.', t);
+      fail(`${LL.tf('Unknown type {0}. Use BOOL, INT, DINT, REAL, TIME, BYTE, WORD, ARRAY, or TON/TOF/TP/CTU/CTD/R_TRIG/F_TRIG/RS/SR.', t.raw)}`, t);
     }
-    function signedInt() { let s = 1; if (isOp('-')) { next(); s = -1; } const t = next(); if (t.t !== 'num') fail('Expected a number.', t); return s * t.v; }
+    function signedInt() { let s = 1; if (isOp('-')) { next(); s = -1; } const t = next(); if (t.t !== 'num') fail(LL.t('Expected a number.'), t); return s * t.v; }
     function parseVarBlock() {
       next(); // VAR...
       let retain = false;
@@ -111,9 +111,9 @@
       while (!isKw('END_VAR')) {
         if (is('eof')) fail('Missing END_VAR.');
         const names = [];
-        do { const t = next(); if (t.t !== 'id') fail('Expected a variable name but found ' + what(t) + '.', t); names.push(t); } while (isOp(',') && next());
+        do { const t = next(); if (t.t !== 'id') fail(`${LL.tf('Expected a variable name but found {0}.', what(t))}`, t); names.push(t); } while (isOp(',') && next());
         let at = null;
-        if (isKw('AT')) { next(); const a = next(); if (a.t !== 'addr') fail('Expected an address after AT, like %IX0.0.', a); at = a.v; }
+        if (isKw('AT')) { next(); const a = next(); if (a.t !== 'addr') fail(LL.t('Expected an address after AT, like %IX0.0.'), a); at = a.v; }
         expectOp(':');
         const type = parseType();
         let init = null;
@@ -124,10 +124,10 @@
         }
         expectOp(';');
         names.forEach((nm) => {
-          if (decls[nm.v]) fail('Variable ' + nm.raw + ' is declared twice.', nm);
-          if (at && type.fb) fail('A function block cannot be bound to an address.', nm);
-          if (at && type.arr) fail('An array cannot be bound with AT here. Copy inputs into it instead.', nm);
-          if (at && at.kind === 'bit' && type.base !== 'BOOL') fail(nm.raw + ' is on a bit address, so it must be BOOL.', nm);
+          if (decls[nm.v]) fail(`${LL.tf('Variable {0} is declared twice.', nm.raw)}`, nm);
+          if (at && type.fb) fail(LL.t('A function block cannot be bound to an address.'), nm);
+          if (at && type.arr) fail(LL.t('An array cannot be bound with AT here. Copy inputs into it instead.'), nm);
+          if (at && at.kind === 'bit' && type.base !== 'BOOL') fail(`${(nm.raw)} ${LL.t('is on a bit address, so it must be BOOL.')}`, nm);
           decls[nm.v] = { name: nm.raw, U: nm.v, type, at, init, line: nm.line, retain };
           order.push(nm.v);
         });
@@ -180,11 +180,11 @@
         let e = { k: 'var', name: t.v, raw: t.raw, line: t.line };
         for (;;) {
           if (isOp('[')) { next(); const ix = parseExpr(); expectOp(']'); e = { k: 'idx', base: e, ix, line: t.line }; continue; }
-          if (isOp('.')) { next(); const mbr = next(); if (mbr.t !== 'id' && mbr.t !== 'kw') fail('Expected a member name after "."', mbr); e = { k: 'mem', base: e, m: mbr.v, line: t.line }; continue; }
+          if (isOp('.')) { next(); const mbr = next(); if (mbr.t !== 'id' && mbr.t !== 'kw') fail(LL.t('Expected a member name after "."'), mbr); e = { k: 'mem', base: e, m: mbr.v, line: t.line }; continue; }
           return e;
         }
       }
-      fail('Expected a value but found ' + what(t) + '.', t);
+      fail(`${LL.tf('Expected a value but found {0}.', what(t))}`, t);
     }
 
     // statements
@@ -242,7 +242,7 @@
             return { k: 'case', sel, branches, els, line: t.line };
           }
           case 'FOR': {
-            next(); const v = next(); if (v.t !== 'id') fail('Expected a loop variable.', v);
+            next(); const v = next(); if (v.t !== 'id') fail(LL.t('Expected a loop variable.'), v);
             expectOp(':='); const from = parseExpr(); expectKw('TO'); const to = parseExpr();
             let by = null; if (isKw('BY')) { next(); by = parseExpr(); }
             expectKw('DO'); const body = parseStmts(); endWith('END_FOR');
@@ -252,7 +252,7 @@
           case 'REPEAT': { next(); const body = parseStmts(); expectKw('UNTIL'); const c = parseExpr(); endWith('END_REPEAT'); return { k: 'repeat', c, body, line: t.line }; }
           case 'EXIT': next(); expectOp(';'); return { k: 'exit', line: t.line };
           case 'RETURN': next(); expectOp(';'); return { k: 'return', line: t.line };
-          default: fail(t.v + ' cannot start a statement here.');
+          default: fail(`${(t.v)} ${LL.t('cannot start a statement here.')}`);
         }
       }
       // assignment or FB call
@@ -280,7 +280,7 @@
     while (/^VAR/.test(peek().v) && peek().t === 'kw') parseVarBlock();
     const body = parseStmts();
     if (isKw('END_PROGRAM')) { next(); if (isOp(';')) next(); }
-    if (!is('eof')) fail('Unexpected ' + what(peek()) + '. Check that every IF/CASE/FOR/WHILE has its END_….');
+    if (!is('eof')) fail(`${LL.tf('Unexpected {0}. Check that every IF/CASE/FOR/WHILE has its END_….', what(peek()))}`);
     return { decls, order, body };
   }
 
@@ -291,13 +291,13 @@
       switch (e.k) {
         case 'num': return e.ty;
         case 'addr': return e.a.kind === 'bit' ? 'BOOL' : 'INT';
-        case 'var': { const d = D[e.name]; if (!d) throw new STError(e.line, 'Unknown variable ' + e.raw + '. Declare it between VAR and END_VAR.'); return d.type.base || (d.type.fb ? 'FB' : 'ARR'); }
-        case 'idx': { const b = e.base; if (b.k !== 'var' || !D[b.name] || !D[b.name].type.arr) throw new STError(e.line, 'Only arrays can be indexed with [ ].'); typeOf(e.ix); return D[b.name].type.el; }
+        case 'var': { const d = D[e.name]; if (!d) throw new STError(e.line, '' + LL.t('Unknown variable') + ' ' + e.raw + '. Declare it between VAR and END_VAR.'); return d.type.base || (d.type.fb ? 'FB' : 'ARR'); }
+        case 'idx': { const b = e.base; if (b.k !== 'var' || !D[b.name] || !D[b.name].type.arr) throw new STError(e.line, LL.t('Only arrays can be indexed with [ ].')); typeOf(e.ix); return D[b.name].type.el; }
         case 'mem': {
           const b = e.base; const d = b.k === 'var' && D[b.name];
-          if (!d || !d.type.fb) throw new STError(e.line, 'Only function blocks have members (like T1.Q).');
+          if (!d || !d.type.fb) throw new STError(e.line, LL.t('Only function blocks have members (like T1.Q).'));
           const fb = FBS[d.type.fb];
-          if (!fb.in.includes(e.m) && !fb.out.includes(e.m)) throw new STError(e.line, d.type.fb + ' has no member ' + e.m + '. It has ' + fb.in.concat(fb.out).join(', ') + '.');
+          if (!fb.in.includes(e.m) && !fb.out.includes(e.m)) throw new STError(e.line, `${(d.type.fb)} ${LL.tf('has no member {0}. It has {1}.', e.m, fb.in.concat(fb.out).join(', '))}`);
           return ['Q', 'Q1', 'IN', 'CU', 'CD', 'R', 'LD', 'CLK', 'S', 'S1', 'R1'].includes(e.m) ? 'BOOL' : e.m === 'ET' || e.m === 'PT' ? 'TIME' : 'INT';
         }
         case 'un': { const t = typeOf(e.x); return e.op === 'NOT' ? t : t; }
@@ -310,31 +310,31 @@
         case 'call': {
           const nm = e.name;
           e.args.forEach(typeOf);
-          if (D[nm] && D[nm].type.fb) throw new STError(e.line, 'Call a function block as its own statement: ' + e.raw + '(IN := …); then read ' + e.raw + '.Q');
-          if (FBS[nm]) throw new STError(e.line, nm + ' is a function block. Declare an instance (T1 : ' + nm + ';) and call it.');
+          if (D[nm] && D[nm].type.fb) throw new STError(e.line, '' + LL.t('Call a function block as its own statement:') + ' ' + e.raw + '(IN := …); then read ' + e.raw + '.Q');
+          if (FBS[nm]) throw new STError(e.line, `${(nm)} ${LL.tf('is a function block. Declare an instance (T1 : {0};) and call it.', nm)}`);
           if (/_TO_/.test(nm)) { const to = nm.split('_TO_')[1]; return to === 'REAL' || to === 'LREAL' ? 'REAL' : to === 'BOOL' ? 'BOOL' : to === 'TIME' ? 'TIME' : 'INT'; }
-          if (!FUNCS.includes(nm)) throw new STError(e.line, 'Unknown function ' + e.raw + '. Available: ' + FUNCS.join(', ') + ', and conversions like INT_TO_REAL.');
+          if (!FUNCS.includes(nm)) throw new STError(e.line, `${LL.tf('Unknown function {0}. Available: {1}, and conversions like INT_TO_REAL.', e.raw, FUNCS.join(', '))}`);
           return e.args.length ? typeOf(e.args[e.args.length - 1]) : 'INT';
         }
       }
       return 'INT';
     };
     const lval = (e) => {
-      if (e.k === 'addr') { if (e.a.io === 'I') throw new STError(e.line, 'Inputs are read-only: ' + e.raw + ' is written by the field device.'); return; }
-      if (e.k === 'var') { const d = D[e.name]; typeOf(e); if (d.type.fb) throw new STError(e.line, 'You cannot assign to a function block. Call it instead.'); if (d.type.arr) throw new STError(e.line, 'Assign array elements one at a time: ' + e.raw + '[i] := …'); if (d.at && d.at.io === 'I') throw new STError(e.line, d.name + ' is an input (AT ' + d.at.key + '); inputs are read-only.'); return; }
+      if (e.k === 'addr') { if (e.a.io === 'I') throw new STError(e.line, `${LL.tf('Inputs are read-only: {0} is written by the field device.', e.raw)}`); return; }
+      if (e.k === 'var') { const d = D[e.name]; typeOf(e); if (d.type.fb) throw new STError(e.line, LL.t('You cannot assign to a function block. Call it instead.')); if (d.type.arr) throw new STError(e.line, '' + LL.t('Assign array elements one at a time:') + ' ' + e.raw + '[i] := …'); if (d.at && d.at.io === 'I') throw new STError(e.line, `${(d.name)} ${LL.tf('is an input (AT {0}); inputs are read-only.', d.at.key)}`); return; }
       if (e.k === 'idx') { typeOf(e); return; }
-      if (e.k === 'mem') { typeOf(e); const fb = FBS[D[e.base.name].type.fb]; if (!fb.in.includes(e.m)) throw new STError(e.line, e.m + ' is an output of the block; it is read-only.'); return; }
-      throw new STError(e.line, 'Cannot assign to this.');
+      if (e.k === 'mem') { typeOf(e); const fb = FBS[D[e.base.name].type.fb]; if (!fb.in.includes(e.m)) throw new STError(e.line, `${(e.m)} ${LL.t('is an output of the block; it is read-only.')}`); return; }
+      throw new STError(e.line, LL.t('Cannot assign to this.'));
     };
     const stmts = (list) => list.forEach((s) => {
       switch (s.k) {
         case 'assign': lval(s.target); typeOf(s.e); break;
         case 'fbcall': {
           const d = D[s.name];
-          if (!d) throw new STError(s.line, 'Unknown function block instance ' + s.raw + '. Declare it: ' + s.raw + ' : TON;');
-          if (!d.type.fb) throw new STError(s.line, s.raw + ' is not a function block.');
+          if (!d) throw new STError(s.line, `${LL.tf('Unknown function block instance {0}. Declare it: {1} : TON;', s.raw, s.raw)}`);
+          if (!d.type.fb) throw new STError(s.line, `${(s.raw)} ${LL.t('is not a function block.')}`);
           const fb = FBS[d.type.fb];
-          Object.keys(s.args).forEach((k) => { if (!fb.in.includes(k)) throw new STError(s.line, d.type.fb + ' has no input ' + k + '. Its inputs are ' + fb.in.join(', ') + '.'); typeOf(s.args[k]); });
+          Object.keys(s.args).forEach((k) => { if (!fb.in.includes(k)) throw new STError(s.line, `${(d.type.fb)} ${LL.tf('has no input {0}. Its inputs are {1}.', k, fb.in.join(', '))}`); typeOf(s.args[k]); });
           break;
         }
         case 'if': s.conds.forEach(([c, b]) => { typeOf(c); stmts(b); }); if (s.els) stmts(s.els); break;
@@ -381,7 +381,7 @@
       this.bits = {}; this.words = {}; this.inputs = {}; this.vars = {};
       this.scanCount = 0; this.time = 0; this.phase = 0; this.error = null; this.off = false;
       this.timers = {};
-      if (!this.prog.ok) { this.error = 'Line ' + this.prog.error.line + ': ' + this.prog.error.msg; return; }
+      if (!this.prog.ok) { this.error = `${LL.tf('Line {0}:', this.prog.error.line)} ${this.prog.error.msg}`; return; }
       const D = this.prog.ast.decls;
       for (const k of this.prog.ast.order) {
         const d = D[k];
@@ -431,7 +431,7 @@
         case 'var': { const d = this.prog.ast.decls[e.name]; return d.at ? (d.type.base === 'BOOL' ? !!this.readAddr(d.at) : this.readAddr(d.at)) : this.vars[e.name]; }
         case 'idx': {
           const d = this.prog.ast.decls[e.base.name]; const i = Math.trunc(+this.ev(e.ix));
-          if (i < d.type.lo || i > d.type.hi) this.err(e.line, 'Array index ' + i + ' is outside ' + d.name + '[' + d.type.lo + '..' + d.type.hi + ']. A real PLC would fault here.');
+          if (i < d.type.lo || i > d.type.hi) this.err(e.line, `${LL.tf('Array index {0} is outside {1}[{2}..{3}]. A real PLC would fault here.', i, d.name, d.type.lo, d.type.hi)}`);
           return this.vars[e.base.name][i - d.type.lo];
         }
         case 'mem': return this.vars[e.base.name][e.m];
@@ -446,8 +446,8 @@
           const a = this.ev(e.a), b = this.ev(e.b);
           switch (op) {
             case '+': return +a + +b; case '-': return +a - +b; case '*': return +a * +b;
-            case '/': { if (+b === 0) this.err(e.line, 'Division by zero. A real PLC would stop with a fault.'); const r = +a / +b; return Number.isInteger(+a) && Number.isInteger(+b) && !this.isReal(e) ? Math.trunc(r) : r; }
-            case 'MOD': { if (+b === 0) this.err(e.line, 'MOD by zero.'); return +a % +b; }
+            case '/': { if (+b === 0) this.err(e.line, LL.t('Division by zero. A real PLC would stop with a fault.')); const r = +a / +b; return Number.isInteger(+a) && Number.isInteger(+b) && !this.isReal(e) ? Math.trunc(r) : r; }
+            case 'MOD': { if (+b === 0) this.err(e.line, LL.t('MOD by zero.')); return +a % +b; }
             case '=': return a == b; case '<>': return a != b; // eslint-disable-line eqeqeq
             case '<': return +a < +b; case '>': return +a > +b; case '<=': return +a <= +b; case '>=': return +a >= +b;
           }
@@ -480,7 +480,7 @@
       if (t.k === 'var') { const d = D[t.name]; if (d.at) this.writeAddr(d.at, coerce(v, d.type.base)); else this.vars[t.name] = coerce(v, d.type.base); return; }
       if (t.k === 'idx') {
         const d = D[t.base.name]; const i = Math.trunc(+this.ev(t.ix));
-        if (i < d.type.lo || i > d.type.hi) this.err(t.line, 'Array index ' + i + ' is outside ' + d.name + '[' + d.type.lo + '..' + d.type.hi + ']. A real PLC would fault here.');
+        if (i < d.type.lo || i > d.type.hi) this.err(t.line, `${LL.tf('Array index {0} is outside {1}[{2}..{3}]. A real PLC would fault here.', i, d.name, d.type.lo, d.type.hi)}`);
         this.vars[t.base.name][i - d.type.lo] = coerce(v, d.type.el); return;
       }
       if (t.k === 'mem') { const fb = this.vars[t.base.name]; fb[t.m] = ['PT', 'PV'].includes(t.m) ? +v : !!v; }
@@ -523,11 +523,11 @@
           }
           case 'for': {
             const from = +this.ev(s.from), to = +this.ev(s.to), by = s.by ? +this.ev(s.by) : 1;
-            if (by === 0) this.err(s.line, 'FOR … BY 0 would never end.');
+            if (by === 0) this.err(s.line, LL.t('FOR … BY 0 would never end.'));
             let n = 0;
             this.assign(s.v, from);
             while (by > 0 ? this.ev(s.v) <= to : this.ev(s.v) >= to) {
-              if (++n > LOOP_LIMIT) this.err(s.line, 'FOR loop ran more than ' + LOOP_LIMIT + ' times in one scan: watchdog timeout. A real PLC would go to STOP.');
+              if (++n > LOOP_LIMIT) this.err(s.line, `${LL.tf('FOR loop ran more than {0} times in one scan: watchdog timeout. A real PLC would go to STOP.', LOOP_LIMIT)}`);
               try { this.exec(s.body); } catch (x) { if (x instanceof Break && x.kind === 'exit') break; throw x; }
               this.assign(s.v, +this.ev(s.v) + by);
             }
@@ -537,7 +537,7 @@
             let n = 0;
             for (;;) {
               if (s.k === 'while' && !this.ev(s.c)) break;
-              if (++n > LOOP_LIMIT) this.err(s.line, (s.k === 'while' ? 'WHILE' : 'REPEAT') + ' loop ran more than ' + LOOP_LIMIT + ' times in one scan: watchdog timeout. The PLC went to STOP. Inputs never change inside a loop, so never wait for a sensor in WHILE: use IF or CASE across scans instead.');
+              if (++n > LOOP_LIMIT) this.err(s.line, `${(s.k === 'while' ? 'WHILE' : 'REPEAT')} ${LL.tf('loop ran more than {0} times in one scan: watchdog timeout. The PLC went to STOP. Inputs never change inside a loop, so never wait for a sensor in WHILE: use IF or CASE across scans instead.', LOOP_LIMIT)}`);
               try { this.exec(s.body); } catch (x) { if (x instanceof Break && x.kind === 'exit') break; throw x; }
               if (s.k === 'repeat' && this.ev(s.c)) break;
             }
@@ -555,7 +555,7 @@
       try { this.exec(this.prog.ast.body); }
       catch (x) {
         if (x instanceof Break) { /* RETURN or stray EXIT ends the scan */ }
-        else if (x instanceof STError) this.error = 'Line ' + x.line + ': ' + x.message;
+        else if (x instanceof STError) this.error = `${LL.tf('Line {0}:', x.line)} ${x.message}`;
         else throw x;
       }
       this.scanCount++; this.time += dt;
@@ -619,10 +619,10 @@
     const iec = (a) => /^AIW(\d+)/.test(a) ? '%IW' + a.slice(3) : /^AQW(\d+)/.test(a) ? '%QW' + a.slice(3) : '%' + a[0] + 'X' + a.slice(1);
     const lines = ['VAR'];
     plant.inputs.concat(plant.outputs).forEach((d) => {
-      if (d.kind === 'sel3') { lines.push('  ' + ident(d.name + 'Manual') + ' AT ' + iec(d.addr) + ' : BOOL;   (* selector in MAN *)'); lines.push('  ' + ident(d.name + 'Auto') + ' AT ' + iec(d.addr2) + ' : BOOL;   (* selector in AUTO *)'); return; }
+      if (d.kind === 'sel3') { lines.push(`  ${ident(d.name + 'Manual')} ${LL.tf('AT {0} : BOOL;   (* selector in MAN *)', iec(d.addr))}`); lines.push(`  ${ident(d.name + 'Auto')} ${LL.tf('AT {0} : BOOL;   (* selector in AUTO *)', iec(d.addr2))}`); return; }
       const nm = ident((tags && tags[d.addr]) || d.name);
       const ty = /^A[IQ]W/.test(d.addr) ? 'INT' : 'BOOL';
-      lines.push('  ' + nm + ' AT ' + iec(d.addr) + ' : ' + ty + ';' + (d.kind === 'pbnc' ? '   (* wired NC: TRUE when not pressed *)' : ''));
+      lines.push('  ' + nm + ' AT ' + iec(d.addr) + ' : ' + ty + ';' + (d.kind === 'pbnc' ? '   ' + LL.t('(* wired NC: TRUE when not pressed *)') + '' : ''));
     });
     lines.push('END_VAR');
     return lines.join('\n');

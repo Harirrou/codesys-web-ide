@@ -15,52 +15,52 @@
   // forceLed = the LED that warns about forces. faddr = the address the force table writes.
   // night = how the night shift really did it in this tool (the story must be possible in the real tool).
   // trap = what the real tool says when you download over that change (honest: often nothing).
-  const OC_WHY = 'Now you add the OL_OK contact to rung 1, so that an overload also stops the motor.';
+  const OC_WHY = LL.t('Now you add the OL_OK contact to rung 1, so that an overload also stops the motor.');
   const BR = {
     tia: {
-      name: 'TIA Portal', compile: 'Compile', download: 'Download to device', online: 'Go online', offline: 'Go offline',
-      compare: 'Compare (offline/online)', cmp: 'Compare', upload: 'Upload from device', force: 'Force table', unforce: 'Stop forcing',
-      start: 'Start CPU', stop: 'Stop CPU', cpu: 'CPU', cpuThe: 'The CPU', runW: 'RUN', stopW: 'STOP', forceLed: 'MAINT', runLed: 'the RUN/STOP LED is green',
+      name: 'TIA Portal', compile: LL.t('Compile'), download: LL.t('Download to device'), online: LL.t('Go online'), offline: LL.t('Go offline'),
+      compare: LL.t('Compare (offline/online)'), cmp: LL.t('Compare'), upload: LL.t('Upload from device'), force: LL.t('Force table'), unforce: LL.t('Stop forcing'),
+      start: LL.t('Start CPU'), stop: LL.t('Stop CPU'), cpu: 'CPU', cpuThe: LL.t('The CPU'), runW: 'RUN', stopW: 'STOP', forceLed: 'MAINT', runLed: LL.t('the RUN/STOP LED is green'),
       sw: ['run', 'stop'], swL: { run: 'RUN', stop: 'STOP' },
-      main: 'Main', mainSub: 'OB1 · cyclic program', fbSub: 'FB1 · function block', dbSub: 'DB1 · data block (settings)', hw: 'Device configuration',
+      main: LL.t('Main'), mainSub: LL.t('OB1 · cyclic program'), fbSub: LL.t('FB1 · function block'), dbSub: LL.t('DB1 · data block (settings)'), hw: LL.t('Device configuration'),
       addr: { start: '%I0.0', stop: '%I0.1', ol: '%I0.2', motor: '%Q0.0', lamp: '%Q0.1' }, faddr: '%Q0.0:P', T: 'TRUE', F: 'FALSE', inst: '"FB_Motor_DB"',
-      startQ: 'Start the CPU now?', startQ2: 'Start the CPU again?', startYes: 'Start', startNo: 'Leave in STOP',
-      oc: [['add', 'Add an overload contact to rung 1'], ['dl', 'Download changes in RUN']],
-      ocIntro: 'In TIA Portal you change the block in your project, then you download it. If only program blocks changed, the CPU stays in RUN.',
-      words: 'TIA Portal words: <b>Compile</b>, <b>Download to device</b>, <b>Go online</b>, <b>Compare</b>, <b>Upload from device</b>, <b>Force table</b>.',
-      wordsMore: 'The CPU has one RUN/STOP LED (green = RUN, yellow = STOP), an ERROR LED and a MAINT LED (yellow when forces are active).',
-      night: 'A colleague opened an old copy of the project on another laptop, changed FB_Motor and downloaded it. Only the block changed, so the CPU stayed in RUN.',
-      trap: 'Newer TIA Portal versions may warn that the PLC was loaded from another project. Do not click past it. Older versions, and many other cases, give no warning.',
+      startQ: LL.t('Start the CPU now?'), startQ2: LL.t('Start the CPU again?'), startYes: LL.t('Start'), startNo: LL.t('Leave in STOP'),
+      oc: [['add', LL.t('Add an overload contact to rung 1')], ['dl', LL.t('Download changes in RUN')]],
+      ocIntro: LL.t('In TIA Portal you change the block in your project, then you download it. If only program blocks changed, the CPU stays in RUN.'),
+      words: LL.t('TIA Portal words: <b>Compile</b>, <b>Download to device</b>, <b>Go online</b>, <b>Compare</b>, <b>Upload from device</b>, <b>Force table</b>.'),
+      wordsMore: LL.t('The CPU has one RUN/STOP LED (green = RUN, yellow = STOP), an ERROR LED and a MAINT LED (yellow when forces are active).'),
+      night: LL.t('A colleague opened an old copy of the project on another laptop, changed FB_Motor and downloaded it. Only the block changed, so the CPU stayed in RUN.'),
+      trap: LL.t('Newer TIA Portal versions may warn that the PLC was loaded from another project. Do not click past it. Older versions, and many other cases, give no warning.'),
     },
     rock: {
-      name: 'Studio 5000', compile: 'Verify', download: 'Download', online: 'Go Online', offline: 'Go Offline',
-      compare: 'Compare', cmp: 'Compare', upload: 'Upload', force: 'I/O Forces', unforce: 'Remove all I/O forces',
-      start: 'Run Mode', stop: 'Program Mode', cpu: 'controller', cpuThe: 'The controller', runW: 'Run mode', stopW: 'Program mode', forceLed: 'FORCE', runLed: 'the green RUN LED is on',
+      name: 'Studio 5000', compile: LL.t('Verify'), download: LL.t('Download'), online: LL.t('Go Online'), offline: LL.t('Go Offline'),
+      compare: LL.t('Compare'), cmp: LL.t('Compare'), upload: LL.t('Upload'), force: LL.t('I/O Forces'), unforce: LL.t('Remove all I/O forces'),
+      start: LL.t('Run Mode'), stop: LL.t('Program Mode'), cpu: 'controller', cpuThe: LL.t('The controller'), runW: LL.t('Run mode'), stopW: LL.t('Program mode'), forceLed: 'FORCE', runLed: LL.t('the green RUN LED is on'),
       sw: ['run', 'rem', 'stop'], swL: { run: 'RUN', rem: 'REM', stop: 'PROG' },
-      main: 'MainRoutine', mainSub: 'MainProgram · ladder routine', fbSub: 'Add-On Instruction', dbSub: 'controller tags (settings)', hw: 'I/O configuration',
+      main: 'MainRoutine', mainSub: LL.t('MainProgram · ladder routine'), fbSub: 'Add-On Instruction', dbSub: LL.t('controller tags (settings)'), hw: LL.t('I/O configuration'),
       addr: { start: 'Local:2:I.Data.0', stop: 'Local:2:I.Data.1', ol: 'Local:2:I.Data.2', motor: 'Local:3:O.Data.0', lamp: 'Local:3:O.Data.1' }, faddr: 'Local:3:O.Data.0', T: '1', F: '0', inst: 'Motor_1',
-      startQ: 'Change the controller to Remote Run?', startQ2: 'Change the controller back to Remote Run?', startYes: 'Yes, Remote Run', startNo: 'Stay in Program mode',
-      oc: [['start', 'Start pending edits'], ['add', 'Add an overload contact to rung 1'], ['accept', 'Accept pending edits'], ['test', 'Test edits'], ['assemble', 'Assemble edits']],
-      ocIntro: 'In Studio 5000 you edit online, rung by rung. The old rung keeps running until you test the new one.',
-      words: 'Studio 5000 words: <b>Verify</b>, <b>Download</b>, <b>Go Online</b>, <b>Compare</b>, <b>Upload</b>, <b>I/O Forces</b>. Logic changes in Run are online edits: start, accept, test, assemble.',
-      wordsMore: 'The controller front has the LEDs RUN (off in Program mode), FORCE and OK, and a small display that shows the mode. The key switch has RUN, REM (remote) and PROG. The LEDs here are simplified.',
-      night: 'Add-On Instructions cannot be edited online. So the colleague changed FB_Motor offline on their own laptop and downloaded it: the line stopped for 2 minutes.',
-      trap: 'Real Studio 5000 does NOT warn you. Its Download dialog only asks you to confirm. This simulator stops you so that you can see the trap.',
+      startQ: LL.t('Change the controller to Remote Run?'), startQ2: LL.t('Change the controller back to Remote Run?'), startYes: LL.t('Yes, Remote Run'), startNo: LL.t('Stay in Program mode'),
+      oc: [['start', LL.t('Start pending edits')], ['add', LL.t('Add an overload contact to rung 1')], ['accept', LL.t('Accept pending edits')], ['test', LL.t('Test edits')], ['assemble', LL.t('Assemble edits')]],
+      ocIntro: LL.t('In Studio 5000 you edit online, rung by rung. The old rung keeps running until you test the new one.'),
+      words: LL.t('Studio 5000 words: <b>Verify</b>, <b>Download</b>, <b>Go Online</b>, <b>Compare</b>, <b>Upload</b>, <b>I/O Forces</b>. Logic changes in Run are online edits: start, accept, test, assemble.'),
+      wordsMore: LL.t('The controller front has the LEDs RUN (off in Program mode), FORCE and OK, and a small display that shows the mode. The key switch has RUN, REM (remote) and PROG. The LEDs here are simplified.'),
+      night: LL.t('Add-On Instructions cannot be edited online. So the colleague changed FB_Motor offline on their own laptop and downloaded it: the line stopped for 2 minutes.'),
+      trap: LL.t('Real Studio 5000 does NOT warn you. Its Download dialog only asks you to confirm. This simulator stops you so that you can see the trap.'),
     },
     cds: {
-      name: 'CODESYS', compile: 'Build', download: 'Login with download', online: 'Login', offline: 'Logout',
-      compare: 'Compare', cmp: 'Compare', upload: 'Source upload', force: 'Force values', unforce: 'Unforce all values',
-      start: 'Start application', stop: 'Stop application', cpu: 'PLC', cpuThe: 'The PLC', runW: 'RUN', stopW: 'STOP', forceLed: 'FORCE', runLed: 'the green RUN LED is on',
+      name: 'CODESYS', compile: LL.t('Build'), download: LL.t('Login with download'), online: LL.t('Login'), offline: LL.t('Logout'),
+      compare: LL.t('Compare'), cmp: LL.t('Compare'), upload: LL.t('Source upload'), force: LL.t('Force values'), unforce: LL.t('Unforce all values'),
+      start: LL.t('Start application'), stop: LL.t('Stop application'), cpu: 'PLC', cpuThe: LL.t('The PLC'), runW: 'RUN', stopW: 'STOP', forceLed: 'FORCE', runLed: LL.t('the green RUN LED is on'),
       sw: ['run', 'stop'], swL: { run: 'RUN', stop: 'STOP' },
-      main: 'PLC_PRG', mainSub: 'program (POU)', fbSub: 'function block (POU)', dbSub: 'global variables (GVL)', hw: 'Device tree',
+      main: 'PLC_PRG', mainSub: LL.t('program (POU)'), fbSub: LL.t('function block (POU)'), dbSub: LL.t('global variables (GVL)'), hw: LL.t('Device tree'),
       addr: { start: '%IX0.0', stop: '%IX0.1', ol: '%IX0.2', motor: '%QX0.0', lamp: '%QX0.1' }, faddr: '%QX0.0', T: 'TRUE', F: 'FALSE', inst: 'fbMotor',
-      startQ: 'Start the application now?', startQ2: 'Start the application again?', startYes: 'Start', startNo: 'Leave in STOP',
-      oc: [['add', 'Add an overload contact to rung 1'], ['oc', 'Online change']],
-      ocIntro: 'In CODESYS you change the code while you are logged in, then you do an Online change. The application keeps running.',
-      words: 'CODESYS words: <b>Build</b>, <b>Login</b> (with download, or with online change), <b>Source upload</b>, <b>Force values</b>.',
-      wordsMore: 'The PLC state is RUN or STOP. CODESYS runs on many brands of PLC, so the LEDs on the front are different on each device: here they are generic.',
-      night: 'A colleague logged in from another laptop, changed FB_Motor with an online change, and stored the project source on the PLC.',
-      trap: 'Real CODESYS only says that the application in the PLC has changed. It does not say which copy is newer.',
+      startQ: LL.t('Start the application now?'), startQ2: LL.t('Start the application again?'), startYes: LL.t('Start'), startNo: LL.t('Leave in STOP'),
+      oc: [['add', LL.t('Add an overload contact to rung 1')], ['oc', LL.t('Online change')]],
+      ocIntro: LL.t('In CODESYS you change the code while you are logged in, then you do an Online change. The application keeps running.'),
+      words: LL.t('CODESYS words: <b>Build</b>, <b>Login</b> (with download, or with online change), <b>Source upload</b>, <b>Force values</b>.'),
+      wordsMore: LL.t('The PLC state is RUN or STOP. CODESYS runs on many brands of PLC, so the LEDs on the front are different on each device: here they are generic.'),
+      night: LL.t('A colleague logged in from another laptop, changed FB_Motor with an online change, and stored the project source on the PLC.'),
+      trap: LL.t('Real CODESYS only says that the application in the PLC has changed. It does not say which copy is newer.'),
     },
   };
   const BKEYS = [['tia', 'TIA Portal'], ['rock', 'Studio 5000'], ['cds', 'CODESYS']];
@@ -394,7 +394,7 @@
     const br = () => BR[st.brand];
     const has = () => !!st.plc;
     const snap = () => { st.last = st.plc ? { ol: st.plc.ol, fb: st.plc.fb, hw: st.plc.hw } : null; };
-    const dlName = () => (st.brand === 'cds' && online ? 'Download' : br().download); // CODESYS: already logged in → Online → Download
+    const dlName = () => (st.brand === 'cds' && online ? LL.t('Download') : br().download); // CODESYS: already logged in → Online → Download
     const P = () => ({ ol: st.proj.ol, fb: st.proj.fb, hw: st.proj.hw, typo: st.typo });
     const pkey = () => JSON.stringify(P());
     const compiled = () => !st.typo && st.ck === pkey();
@@ -404,7 +404,7 @@
     function save() { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) { /* storage blocked */ } }
 
     function binfo(k, S) {
-      if (k === 'main') return { v: S.ol ? 2 : 1, s: sum('main|' + (S.typo ? 'Rnu' : 'Run') + (S.ol ? '|OL' : '')) };
+      if (k === 'main') return { v: S.ol ? 2 : 1, s: sum('main|' + (S.typo ? 'Rnu' : LL.t('Run')) + (S.ol ? '|OL' : '')) };
       if (k === 'fb') return { v: S.fb, s: sum('fb|' + S.fb), night: S.fb === 2 };
       if (k === 'db') return { v: 1, s: sum('db|1') };
       return { v: S.hw, s: sum('hw|' + S.hw) };
@@ -449,62 +449,62 @@
       rt.motor = (rt.start || rt.motor) && !rt.stopP; // OL_OK is always healthy here
     }
     function modeL() {
-      if (!has()) return st.brand === 'rock' ? 'Program · empty' : 'STOP · empty';
+      if (!has()) return st.brand === 'rock' ? LL.t('Program · empty') : LL.t('STOP · empty');
       if (st.brand !== 'rock') return st.mode === 'run' ? 'RUN' : 'STOP';
-      return (st.sw === 'rem' ? 'Remote ' : '') + (st.mode === 'run' ? 'Run' : 'Program');
+      return (st.sw === 'rem' ? 'Remote ' : '') + (st.mode === 'run' ? LL.t('Run') : LL.t('Program'));
     }
 
     // ───── why is a button not possible right now? (null = possible) ─────
-    const ANS = 'First answer the question in the box.';
+    const ANS = LL.t('First answer the question in the box.');
     function whyDownload() {
-      if (st.typo && st.seen) return 'Download is impossible: the project has 1 error ("Motor_Rnu" is not defined). Fix the typo first.';
-      if (st.brand === 'rock' && st.sw === 'run') return 'The key switch on the controller is in RUN: the laptop cannot download. Turn the key to REM.';
-      if (st.brand === 'rock' && ocMid()) return 'You have online edits in progress. Finish them (steps below) or cancel them first.';
+      if (st.typo && st.seen) return LL.t('Download is impossible: the project has 1 error ("Motor_Rnu" is not defined). Fix the typo first.');
+      if (st.brand === 'rock' && st.sw === 'run') return LL.t('The key switch on the controller is in RUN: the laptop cannot download. Turn the key to REM.');
+      if (st.brand === 'rock' && ocMid()) return LL.t('You have online edits in progress. Finish them (steps below) or cancel them first.');
       return null;
     }
-    function whyCompare() { return online ? null : `${br().cmp} needs a connection to the PLC: click ${br().online} first.`; }
+    function whyCompare() { return online ? null : `${br().cmp} ${LL.tf('needs a connection to the PLC: click {0} first.', br().online)}`; }
     function whyUpload() {
       const B = br();
-      if (!online) return `${B.upload} needs a connection to the PLC: click ${B.online} first.`;
-      if (!has()) return 'The PLC is empty: there is nothing to upload.';
-      if (st.brand === 'rock' && ocMid()) return 'You have online edits in progress. Finish or cancel them first.';
+      if (!online) return `${B.upload} ${LL.tf('needs a connection to the PLC: click {0} first.', B.online)}`;
+      if (!has()) return LL.t('The PLC is empty: there is nothing to upload.');
+      if (st.brand === 'rock' && ocMid()) return LL.t('You have online edits in progress. Finish or cancel them first.');
       return null;
     }
     function whyCpu() {
       const B = br();
       if (!online) return `${B.start} / ${B.stop} works only online. Click ${B.online} first, or use the switch on the ${B.cpu}.`;
-      if (!has()) return `The PLC is empty: there is no program to run. ${B.download} first.`;
-      if (!swSoft()) return st.brand === 'rock' ? `The key is on ${B.swL[st.sw]}: the laptop cannot change the mode. Turn the key to REM.` : `The switch on the ${B.cpu} is on STOP: the laptop cannot start it. Turn the switch to RUN.`;
+      if (!has()) return `${LL.tf('The PLC is empty: there is no program to run. {0} first.', B.download)}`;
+      if (!swSoft()) return st.brand === 'rock' ? `${LL.tf('The key is on {0}: the laptop cannot change the mode. Turn the key to REM.', B.swL[st.sw])}` : `${LL.tf('The switch on the {0} is on STOP: the laptop cannot start it. Turn the switch to RUN.', B.cpu)}`;
       return null;
     }
     function whyForce() {
       const B = br();
-      if (!online) return st.forced ? `To remove forces you must be online: click ${B.online} first.` : `Forcing is an online function: click ${B.online} first.`;
+      if (!online) return st.forced ? `${LL.tf('To remove forces you must be online: click {0} first.', B.online)}` : `${LL.tf('Forcing is an online function: click {0} first.', B.online)}`;
       if (st.forced) return null;
-      if (!has()) return 'The PLC is empty: download a program first.';
-      if (st.mode !== 'run') return `Start the ${B.cpu} first. Then you can see the difference between the program and the forced output.`;
+      if (!has()) return LL.t('The PLC is empty: download a program first.');
+      if (st.mode !== 'run') return `${LL.tf('Start the {0} first. Then you can see the difference between the program and the forced output.', B.cpu)}`;
       return null;
     }
     function whyNight() {
-      if (!has()) return 'The PLC is empty: there is nothing to change yet. Download first.';
-      if (st.night === 3) return "This already happened, and the fix was overwritten. Press Reset to try again.";
-      if (st.night) return 'This already happened. (Reset shows it again.)';
-      if (ocMid()) return 'Finish the online change first.';
+      if (!has()) return LL.t('The PLC is empty: there is nothing to change yet. Download first.');
+      if (st.night === 3) return LL.t('This already happened, and the fix was overwritten. Press Reset to try again.');
+      if (st.night) return LL.t('This already happened. (Reset shows it again.)');
+      if (ocMid()) return LL.t('Finish the online change first.');
       return null;
     }
     function whyHw() {
-      if (!has()) return 'Download a program first: then the machine gets a new card.';
-      if (st.proj.hw === 2) return `The new card is already in your project. ${st.plc.hw === 2 ? 'It is loaded too.' : 'Download it (needs ' + br().stopW + ').'}`;
-      if (ocMid()) return 'Finish the online change first.';
+      if (!has()) return LL.t('Download a program first: then the machine gets a new card.');
+      if (st.proj.hw === 2) return `${LL.t('The new card is already in your project.')} ${st.plc.hw === 2 ? LL.t('It is loaded too.') : `${LL.tf('Download it (needs {0}).', br().stopW)}`}`;
+      if (ocMid()) return LL.t('Finish the online change first.');
       return null;
     }
     function whyOc() {
       const B = br();
-      if (!has()) return 'The PLC is empty: download a program first.';
-      if (!online) return `Online change works only online: click ${B.online} first.`;
-      if (st.brand === 'rock' && st.sw === 'run') return 'The key is on RUN: online edits are blocked. Turn the key to REM (the controller stays in Remote Run).';
-      if (st.mode !== 'run') return `The ${B.cpu} is in ${B.stopW}. An online change is a change while the machine runs: start it first.`;
-      if (st.oc === 0 && diffs().length) return `Your project and the PLC are not equal. Make them equal first (${B.cmp} shows what is different).`;
+      if (!has()) return LL.t('The PLC is empty: download a program first.');
+      if (!online) return `${LL.tf('Online change works only online: click {0} first.', B.online)}`;
+      if (st.brand === 'rock' && st.sw === 'run') return LL.t('The key is on RUN: online edits are blocked. Turn the key to REM (the controller stays in Remote Run).');
+      if (st.mode !== 'run') return `${LL.tf('The {0} is in {1}. An online change is a change while the machine runs: start it first.', B.cpu, B.stopW)}`;
+      if (st.oc === 0 && diffs().length) return `${LL.tf('Your project and the PLC are not equal. Make them equal first ({0} shows what is different).', B.cmp)}`;
       return null;
     }
 
@@ -516,27 +516,27 @@
     }
     function toolsHTML() {
       const B = br();
-      const g1 = btn('compile', B.compile) + (st.typo && st.seen ? btn('fix', 'Fix the typo', null, { cls: 'primary' }) : '');
+      const g1 = btn('compile', B.compile) + (st.typo && st.seen ? btn('fix', LL.t('Fix the typo'), null, { cls: 'primary' }) : '');
       const g2 = btn('download', dlName(), whyDownload()) + btn('online', online ? B.offline : B.online, null, { pressed: online }) + btn('compare', B.compare, whyCompare()) + btn('upload', B.upload, whyUpload());
       const g3 = btn('cpu', st.mode === 'run' && has() ? B.stop : B.start, whyCpu()) + btn('force', st.forced ? B.unforce : `${B.force}: ${B.faddr} = ${B.T}`, whyForce());
-      return `<span class="hwo-gl">Project · laptop</span><div class="hwo-btns">${g1}</div><span class="hwo-gl">Laptop ↔ PLC</span><div class="hwo-btns">${g2}</div><span class="hwo-gl">PLC · online</span><div class="hwo-btns">${g3}</div>`;
+      return `${LL.t('<span class="hwo-gl">Project · laptop</span>')}<div class="hwo-btns">${g1}</div>${LL.t('<span class="hwo-gl">Laptop ↔ PLC</span>')}<div class="hwo-btns">${g2}</div>${LL.t('<span class="hwo-gl">PLC · online</span>')}<div class="hwo-btns">${g3}</div>`;
     }
     function rowsHTML(isPlc) {
       const B = br();
-      if (isPlc && !has()) return `<p class="hwo-empty">Empty: no program and no hardware configuration. The ${B.cpu} stays in ${B.stopW}.</p>`;
+      if (isPlc && !has()) return `<p class="hwo-empty">${LL.tf('Empty: no program and no hardware configuration. The {0} stays in {1}.', B.cpu, B.stopW)}</p>`;
       // offline, the laptop cannot see the PLC: it shows the values from the last connection
       const stale = isPlc && !online;
       const S = isPlc ? (stale ? st.last || st.plc : st.plc) : P(), dif = online && has() ? diffs() : null;
-      const off = stale ? `<p class="hwo-off"><b>Offline:</b> last known values. The PLC may have changed since then.</p>` : '';
+      const off = stale ? `<p class="hwo-off">${LL.t('<b>Offline:</b> last known values. The PLC may have changed since then.')}</p>` : '';
       return off + `<ul class="hwo-blks${stale ? ' stale' : ''}">` + KEYS.map((k) => {
         const I = binfo(k, S), ne = !!dif && dif.indexOf(k) >= 0;
-        const sub = k === 'main' ? B.mainSub : k === 'fb' ? B.fbSub : k === 'db' ? B.dbSub : S.hw === 2 ? B.cpu + ' + 3 cards (new AI card)' : B.cpu + ' + 2 cards';
+        const sub = k === 'main' ? B.mainSub : k === 'fb' ? B.fbSub : k === 'db' ? B.dbSub : S.hw === 2 ? `${(B.cpu)} ${LL.t('+ 3 cards (new AI card)')}` : `${(B.cpu)} ${LL.t('+ 2 cards')}`;
         const mk = dif ? `<span class="hwo-mk ${ne ? 'ne' : 'eq'}${flashCmp ? ' fl' : ''}" role="img" aria-label="${ne ? 'different' : 'equal'}">${ne ? '≠' : '✓'}</span>` : '<span aria-hidden="true"></span>';
         // Compare only says "different". The time stamps tell you who changed it last.
-        const nwT = k === 'fb' && newer('fb') === 'plc' ? 'PLC changed 03:40, your file yesterday 17:10.'
-          : newer(k) === 'plc' ? 'the PLC copy was changed after your file.' : 'you changed your file after the last download.';
-        const nw = ne && !isPlc ? `<span class="hwo-nwr">≠ different · ${nwT}</span>` : '';
-        return `<li class="${k === 'hw' ? 'hwo-hwr ' : ''}${ne ? 'ne' : ''}"><span class="hwo-bn"><b>${nameOf(k)}</b><small>${sub}</small></span><span class="hwo-bv">v${I.v}${I.night ? '<span class="hwo-nt">night shift</span>' : ''}<small>#${I.s}</small></span>${mk}${nw}</li>`;
+        const nwT = k === 'fb' && newer('fb') === 'plc' ? LL.t('PLC changed 03:40, your file yesterday 17:10.')
+          : newer(k) === 'plc' ? LL.t('the PLC copy was changed after your file.') : LL.t('you changed your file after the last download.');
+        const nw = ne && !isPlc ? `${LL.tf('<span class="hwo-nwr">≠ different · {0}</span>', nwT)}` : '';
+        return `<li class="${k === 'hw' ? 'hwo-hwr ' : ''}${ne ? 'ne' : ''}"><span class="hwo-bn"><b>${nameOf(k)}</b><small>${sub}</small></span><span class="hwo-bv">v${I.v}${I.night ? LL.t('<span class="hwo-nt">night shift</span>') : ''}<small>#${I.s}</small></span>${mk}${nw}</li>`;
       }).join('') + '</ul>';
     }
     // the LEDs on the front of each brand's CPU (simplified, but with the real names)
@@ -548,21 +548,21 @@
     }
     const COL = { g: 'green', y: 'yellow', r: 'red' };
     function duoHTML() {
-      const B = br(), c = st.typo && st.seen ? ['bad', '1 error'] : compiled() ? ['ok', 'compiled ✓'] : ['warn', 'not compiled'];
+      const B = br(), c = st.typo && st.seen ? ['bad', LL.t('1 error')] : compiled() ? ['ok', LL.t('compiled ✓')] : ['warn', LL.t('not compiled')];
       const dir = dlg && dlg.dir;
-      const leds = ledDefs().map((L) => `<span class="hwo-led ${L.c}${L.on ? ' on' : ''}${L.on && L.bl ? ' blink' : ''}" role="img" aria-label="${L.n} LED: ${L.on ? COL[L.c] + (L.bl ? ', flashing' : '') : 'off'}"><i></i>${L.n}</span>`).join('');
+      const leds = ledDefs().map((L) => `<span class="hwo-led ${L.c}${L.on ? ' on' : ''}${L.on && L.bl ? ' blink' : ''}" role="img" aria-label="${L.n} LED: ${L.on ? COL[L.c] + (L.bl ? LL.t(', flashing') : '') : 'off'}"><i></i>${L.n}</span>`).join('');
       const sw = B.sw.map((v) => `<button type="button" data-act="sw" data-v="${v}" data-f="sw-${v}" aria-pressed="${st.sw === v}">${B.swL[v]}</button>`).join('');
       const lk = dir === 'dl' ? 'download' : dir === 'ul' ? 'upload' : online ? 'online' : 'offline';
-      return `<section class="hwo-pan hwo-tgt" aria-label="Project on your laptop"><div class="hwo-ph">${icon('laptop')}<span><b>Project on your laptop (offline)</b><small>your copy · you edit it here</small></span><span class="hwo-pill ${c[0]}">${c[1]}</span></div>${rowsHTML(false)}</section>
+      return `<section class="hwo-pan hwo-tgt" aria-label="${LL.t('Project on your laptop')}"><div class="hwo-ph">${icon('laptop')}${LL.tf('<span><b>Project on your laptop (offline)</b><small>your copy · you edit it here</small></span><span class="hwo-pill {0}">{1}</span>', c[0], c[1])}</div>${rowsHTML(false)}</section>
 <div class="hwo-link${online || dir ? ' on' : ''}${dir ? ' ' + dir : ''}"><span class="hwo-lb">${lk}</span>${dir ? `<span class="hwo-arr" aria-hidden="true">${dir === 'dl' ? '<i>▶</i><i>▶</i><i>▶</i>' : '<i>◀</i><i>◀</i><i>◀</i>'}</span>` : ''}</div>
-<section class="hwo-pan hwo-tgt" aria-label="PLC"><div class="hwo-ph">${icon('plc')}<span><b>PLC (online)</b><small>this copy runs the machine</small></span></div>
-<div class="hwo-cpu"><div class="hwo-cpu1"><span class="hwo-cpun">${B.cpu.toUpperCase()} FRONT</span><span class="hwo-mode${runs() ? ' r' : ''}">${modeL()}</span></div><div class="hwo-leds">${leds}</div><div class="hwo-swb"><span>${st.brand === 'rock' ? 'Key switch' : 'Mode switch'}</span><div class="hwo-sw" role="group" aria-label="${st.brand === 'rock' ? 'Key switch' : 'Mode switch'} on the ${B.cpu}">${sw}</div></div></div>
+<section class="hwo-pan hwo-tgt" aria-label="PLC"><div class="hwo-ph">${icon('plc')}${LL.t('<span><b>PLC (online)</b><small>this copy runs the machine</small></span>')}</div>
+<div class="hwo-cpu"><div class="hwo-cpu1"><span class="hwo-cpun">${B.cpu.toUpperCase()} FRONT</span><span class="hwo-mode${runs() ? ' r' : ''}">${modeL()}</span></div><div class="hwo-leds">${leds}</div><div class="hwo-swb"><span>${st.brand === 'rock' ? LL.t('Key switch') : LL.t('Mode switch')}</span><div class="hwo-sw" role="group" aria-label="${st.brand === 'rock' ? LL.t('Key switch') : LL.t('Mode switch')} ${LL.t('on the')} ${B.cpu}">${sw}</div></div></div>
 ${rowsHTML(true)}</section>`;
     }
 
     // ───── the program: 3 rungs in plain HTML. L = live (draw power flow) ─────
     const ct = (tag, L, pl, on, x) => `<span class="hwo-el hwo-no${L && pl ? ' pl' : ''}${L && on ? ' cl' : ''}${L && pl && on ? ' pr' : ''}${x ? ' ' + x : ''}"><span class="hwo-tag">${tag}</span><span class="hwo-sym"><i class="hwo-wl"></i><b></b><i class="hwo-wr"></i></span></span>`;
-    const coil = (tag, L, pl, frc) => `<span class="hwo-el hwo-coil${L && pl ? ' pl' : ''}"><span class="hwo-tag">${tag}</span><span class="hwo-sym"><i class="hwo-wl"></i><b></b><i class="hwo-wr"></i></span>${frc ? '<em class="hwo-f">F forced</em>' : ''}</span>`;
+    const coil = (tag, L, pl, frc) => `<span class="hwo-el hwo-coil${L && pl ? ' pl' : ''}"><span class="hwo-tag">${tag}</span><span class="hwo-sym"><i class="hwo-wl"></i><b></b><i class="hwo-wr"></i></span>${frc ? LL.t('<em class="hwo-f">F forced</em>') : ''}</span>`;
     const fill = (p) => `<span class="hwo-fill${p ? ' p' : ''}"></span>`;
     const stub = (p) => `<i class="hwo-st${p ? ' p' : ''}"></i>`;
     function rung1(ol, L, o) {
@@ -583,60 +583,60 @@ ${rowsHTML(true)}</section>`;
       const B = br(), showPlc = online && has(), L = showPlc && st.mode === 'run';
       const S = showPlc ? st.plc : P(), frc = st.forced && showPlc;
       let head, note = '';
-      if (L) head = `<span class="hwo-st8 live">live from the PLC</span>`;
-      else if (showPlc) head = `<span class="hwo-st8">PLC in ${B.stopW}: no power flow</span>`;
-      else head = `<span class="hwo-st8">offline: your project, no live values</span>`;
-      const legend = L ? '<span class="hwo-lg"><span><i></i>power flows</span><span><i class="c"></i>contact closed</span></span>' : '';
-      const c1 = 'Motor: START, STOP, seal-in' + (S.ol ? ', overload' : '');
-      let h = `<div class="hwo-pt"><b>${B.main}${showPlc ? ' in the PLC' : ' in your project'}</b>${head}${legend}</div>`;
+      if (L) head = `${LL.t('<span class="hwo-st8 live">live from the PLC</span>')}`;
+      else if (showPlc) head = `${LL.tf('<span class="hwo-st8">PLC in {0}: no power flow</span>', B.stopW)}`;
+      else head = `${LL.t('<span class="hwo-st8">offline: your project, no live values</span>')}`;
+      const legend = L ? LL.t('<span class="hwo-lg"><span><i></i>power flows</span><span><i class="c"></i>contact closed</span></span>') : '';
+      const c1 = `${LL.t('Motor: START, STOP, seal-in')}${S.ol ? LL.t(', overload') : ''}`;
+      let h = `<div class="hwo-pt"><b>${B.main}${showPlc ? ' ' + LL.t('in the PLC') + '' : ' ' + LL.t('in your project') + ''}</b>${head}${legend}</div>`;
       const rock = st.brand === 'rock';
       if (showPlc && rock && st.oc === 4) {
-        h += rungHTML(1, c1, rung1(true, L, { frc, newOl: true }), L, { badge: '<span class="hwo-badge">new rung: running (test)</span>' });
-        h += rungHTML(1, 'Motor: START, STOP, seal-in', rung1(false, false), false, { cls: 'old', badge: '<span class="hwo-badge old">old rung: kept until Assemble</span>' });
+        h += rungHTML(1, c1, rung1(true, L, { frc, newOl: true }), L, { badge: LL.t('<span class="hwo-badge">new rung: running (test)</span>') });
+        h += rungHTML(1, LL.t('Motor: START, STOP, seal-in'), rung1(false, false), false, { cls: 'old', badge: LL.t('<span class="hwo-badge old">old rung: kept until Assemble</span>') });
       } else {
         h += rungHTML(1, c1, rung1(S.ol, L, { frc }), L);
-        if (showPlc && rock && st.oc === 1) h += rungHTML(1, 'copy of rung 1, open for editing', rung1(false, false), false, { cls: 'pend', badge: '<span class="hwo-badge">pending edit</span>' });
+        if (showPlc && rock && st.oc === 1) h += rungHTML(1, LL.t('copy of rung 1, open for editing'), rung1(false, false), false, { cls: 'pend', badge: LL.t('<span class="hwo-badge">pending edit</span>') });
         else if (showPlc && st.proj.ol && !st.plc.ol) {
-          const t = !rock ? (st.brand === 'tia' ? 'new rung 1: in your project, not loaded yet' : 'new rung 1: changed, not loaded yet') : st.oc === 2 ? 'pending edit: only on your laptop' : 'accepted: in the controller, not running yet';
-          h += rungHTML(1, 'Motor: START, STOP, seal-in, overload', rung1(true, false, { newOl: true }), false, { cls: 'pend', badge: `<span class="hwo-badge">${t}</span>` });
+          const t = !rock ? (st.brand === 'tia' ? LL.t('new rung 1: in your project, not loaded yet') : LL.t('new rung 1: changed, not loaded yet')) : st.oc === 2 ? LL.t('pending edit: only on your laptop') : LL.t('accepted: in the controller, not running yet');
+          h += rungHTML(1, LL.t('Motor: START, STOP, seal-in, overload'), rung1(true, false, { newOl: true }), false, { cls: 'pend', badge: `<span class="hwo-badge">${t}</span>` });
         }
       }
       const typo = !showPlc && st.typo;
-      h += rungHTML(2, 'Lamp: shows that the motor runs', stub(L) + ct(typo ? 'Motor_Rnu' : 'Motor_Run', L, L, rt.motor, typo && st.seen ? 'err' : '') + fill(L && rt.motor) + coil('Lamp_Run', L, L && rt.motor), L);
-      const fbTxt = S.fb === 2 ? 'v2 · + overload alarm (night shift)' : 'v1 · Run := Motor_Run';
-      h += rungHTML(3, 'Call the motor block FB_Motor', stub(L) + `<span class="hwo-fb${L ? ' pl' : ''}"><span class="hwo-tag" style="text-align:left;padding-left:14px">${B.inst}</span><span class="hwo-fbr"><i></i><span class="hwo-fbx"><em>EN</em><b>FB_Motor</b><small>${fbTxt}</small></span></span></span>` + fill(L), L);
-      if (typo && st.seen) note = `<p class="hwo-note"><b>Error:</b> rung 2 uses <b>"Motor_Rnu"</b>. No tag has this name: it is a typo of Motor_Run.</p>`;
-      else if (!showPlc && has()) note = `<p class="hwo-note">You see your project. The PLC runs the machine anyway. ${B.online} to watch the PLC live.</p>`;
-      else if (online && !has()) note = '<p class="hwo-note">You are online, but the PLC is empty. You see your project.</p>';
-      else if (frc) note = `<p class="hwo-note"><b>F</b> = forced. The coil shows what the program wants (${rt.motor ? B.T : B.F}). The real output ${B.faddr} is forced to ${B.T}.</p>`;
+      h += rungHTML(2, LL.t('Lamp: shows that the motor runs'), stub(L) + ct(typo ? 'Motor_Rnu' : 'Motor_Run', L, L, rt.motor, typo && st.seen ? 'err' : '') + fill(L && rt.motor) + coil('Lamp_Run', L, L && rt.motor), L);
+      const fbTxt = S.fb === 2 ? LL.t('v2 · + overload alarm (night shift)') : 'v1 · Run := Motor_Run';
+      h += rungHTML(3, LL.t('Call the motor block FB_Motor'), stub(L) + `<span class="hwo-fb${L ? ' pl' : ''}"><span class="hwo-tag" style="text-align:left;padding-left:14px">${B.inst}</span><span class="hwo-fbr"><i></i><span class="hwo-fbx"><em>EN</em><b>FB_Motor</b><small>${fbTxt}</small></span></span></span>` + fill(L), L);
+      if (typo && st.seen) note = `<p class="hwo-note">${LL.t('<b>Error:</b> rung 2 uses <b>"Motor_Rnu"</b>. No tag has this name: it is a typo of Motor_Run.')}</p>`;
+      else if (!showPlc && has()) note = `<p class="hwo-note">${LL.tf('You see your project. The PLC runs the machine anyway. {0} to watch the PLC live.', B.online)}</p>`;
+      else if (online && !has()) note = `<p class="hwo-note">${LL.t('You are online, but the PLC is empty. You see your project.')}</p>`;
+      else if (frc) note = `<p class="hwo-note">${LL.tf('<b>F</b> = forced. The coil shows what the program wants ({0}). The real output {1} is forced to {2}.', rt.motor ? B.T : B.F, B.faddr, B.T)}</p>`;
       return h + note + pbsHTML();
     }
     // the two push buttons sit right under the rungs, so you see the contacts change while you press
     function pbsHTML() {
       const B = br(), dis = dlg ? ` aria-disabled="true" data-why="${ANS}"` : '';
-      return `<div class="hwo-pbs"><button type="button" class="hwo-pb${rt.start ? ' down' : ''}${dlg ? ' hwo-dis' : ''}" data-act="press" data-k="start" data-f="p-start"${dis}><span class="hwo-knob"><i></i></span><span>Press START<small>${B.addr.start} · NO button</small></span></button>
-<button type="button" class="hwo-pb red${rt.stopP ? ' down' : ''}${dlg ? ' hwo-dis' : ''}" data-act="press" data-k="stop" data-f="p-stop"${dis}><span class="hwo-knob"><i></i></span><span>Press STOP<small>${B.addr.stop} · NC button</small></span></button><small>Tip: hold a button down to keep it pressed.</small></div>`;
+      return `<div class="hwo-pbs"><button type="button" class="hwo-pb${rt.start ? ' down' : ''}${dlg ? ' hwo-dis' : ''}" data-act="press" data-k="start" data-f="p-start"${dis}>${LL.tf('<span class="hwo-knob"><i></i></span><span>Press START<small>{0} · NO button</small></span>', B.addr.start)}</button>
+<button type="button" class="hwo-pb red${rt.stopP ? ' down' : ''}${dlg ? ' hwo-dis' : ''}" data-act="press" data-k="stop" data-f="p-stop"${dis}>${LL.tf('<span class="hwo-knob"><i></i></span><span>Press STOP<small>{0} · NC button</small></span>', B.addr.stop)}</button>${LL.t('<small>Tip: hold a button down to keep it pressed.</small>')}</div>`;
     }
     function machHTML() {
       const B = br(), r = runs(), qm = r && (rt.motor || st.forced), ql = r && rt.motor, frcOn = r && st.forced && !rt.motor;
       const live = online && has();
-      const v = (x, f) => (live ? `<span class="hwo-v${f ? ' frc' : x ? ' on' : ''}">${x ? B.T : B.F}${f ? ' · forced' : ''}</span>` : '<span class="hwo-v">—</span>');
+      const v = (x, f) => (live ? `<span class="hwo-v${f ? ' frc' : x ? ' on' : ''}">${x ? B.T : B.F}${f ? ' ' + LL.t('· forced') + '' : ''}</span>` : '<span class="hwo-v">—</span>');
       const motor = `<svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="18" fill="none" stroke="currentColor" stroke-width="2.5"/><g class="hwo-bl" fill="currentColor"><ellipse cx="21" cy="12" rx="4" ry="8"/><ellipse cx="21" cy="12" rx="4" ry="8" transform="rotate(120 21 21)"/><ellipse cx="21" cy="12" rx="4" ry="8" transform="rotate(240 21 21)"/></g><circle cx="21" cy="21" r="3.5" fill="var(--surface)" stroke="currentColor" stroke-width="2"/></svg>`;
-      let h = `<div class="hwo-mach"><div class="hwo-dev${qm ? ' on' : ''}${frcOn ? ' frc' : ''}">${motor}<span><b>Motor M1</b><small>${qm ? (frcOn ? 'RUNNING, but only because it is forced!' : 'running') : 'stopped'} · output ${B.addr.motor}</small></span></div>
-<div class="hwo-dev${ql ? ' on' : ''}"><i class="hwo-lamp" aria-hidden="true"></i><span><b>Lamp H1 "motor runs"</b><small>${ql ? 'on' : 'off'} · output ${B.addr.lamp}</small></span></div></div>`;
+      let h = `<div class="hwo-mach"><div class="hwo-dev${qm ? ' on' : ''}${frcOn ? ' frc' : ''}">${motor}${LL.tf('<span><b>Motor M1</b><small>{0} · output {1}</small></span>', qm ? (frcOn ? LL.t('RUNNING, but only because it is forced!') : 'running') : 'stopped', B.addr.motor)}</div>
+<div class="hwo-dev${ql ? ' on' : ''}">${LL.tf('<i class="hwo-lamp" aria-hidden="true"></i><span><b>Lamp H1 "motor runs"</b><small>{0} · output {1}</small></span>', ql ? 'on' : 'off', B.addr.lamp)}</div></div>`;
       const rows = [
-        ['Start_PB', 'START button (NO)', B.addr.start, v(rt.start)],
-        ['Stop_PB', 'STOP button (NC): 1 = not pressed', B.addr.stop, v(!rt.stopP)],
-        ['OL_OK', 'overload relay (NC): 1 = OK', B.addr.ol, v(true)],
-        ['Motor_Run', st.forced && live ? `program says ${rt.motor && r ? B.T : B.F}` : 'motor contactor', B.addr.motor, v(qm, st.forced && r)],
-        ['Lamp_Run', 'green lamp', B.addr.lamp, v(ql)],
+        ['Start_PB', LL.t('START button (NO)'), B.addr.start, v(rt.start)],
+        ['Stop_PB', LL.t('STOP button (NC): 1 = not pressed'), B.addr.stop, v(!rt.stopP)],
+        ['OL_OK', LL.t('overload relay (NC): 1 = OK'), B.addr.ol, v(true)],
+        ['Motor_Run', st.forced && live ? `${LL.t('program says')} ${rt.motor && r ? B.T : B.F}` : LL.t('motor contactor'), B.addr.motor, v(qm, st.forced && r)],
+        ['Lamp_Run', LL.t('green lamp'), B.addr.lamp, v(ql)],
       ];
-      h += `<div class="tbl hwo-live"><table><thead><tr><th>Tag</th><th>Address</th><th>${live ? 'Live value' : 'Value (online only)'}</th></tr></thead><tbody>${rows.map((x) => `<tr><td><b class="hwo-ad">${x[0]}</b><small>${x[1]}</small></td><td><span class="hwo-ad">${x[2].replace(/:/g, ":<wbr>")}</span></td><td>${x[3]}</td></tr>`).join('')}</tbody></table></div>`;
+      h += `<div class="tbl hwo-live"><table><thead><tr><th>Tag</th><th>${LL.t('Address')}</th><th>${live ? LL.t('Live value') : LL.t('Value (online only)')}</th></tr></thead><tbody>${rows.map((x) => `<tr><td><b class="hwo-ad">${x[0]}</b><small>${x[1]}</small></td><td><span class="hwo-ad">${x[2].replace(/:/g, ":<wbr>")}</span></td><td>${x[3]}</td></tr>`).join('')}</tbody></table></div>`;
       return h;
     }
     function evHTML() {
-      return `<div class="hwo-evs"><div class="hwo-evc"><div><b>The night shift</b><small>A colleague changes the PLC from another laptop. Nobody tells you.</small></div>${btn('night', 'Night shift changed the PLC', whyNight())}</div>
-<div class="hwo-evc"><div><b>A new card</b><small>The machine gets a new analog input card. You add it to the hardware configuration.</small></div>${btn('hw', 'Change the hardware (add a card)', whyHw())}</div></div>`;
+      return `<div class="hwo-evs"><div class="hwo-evc"><div>${LL.t('<b>The night shift</b><small>A colleague changes the PLC from another laptop. Nobody tells you.</small>')}</div>${btn('night', LL.t('Night shift changed the PLC'), whyNight())}</div>
+<div class="hwo-evc"><div>${LL.t('<b>A new card</b><small>The machine gets a new analog input card. You add it to the hardware configuration.</small>')}</div>${btn('hw', LL.t('Change the hardware (add a card)'), whyHw())}</div></div>`;
     }
     function ocHTML() {
       const B = br(), S = B.oc, n = S.length, w = whyOc();
@@ -645,36 +645,36 @@ ${rowsHTML(true)}</section>`;
       S.forEach(([k, l], i) => {
         if (miss) {
           const ok = k === 'add', last = i === n - 1;
-          h += `<li class="${ok ? 'done' : last ? 'miss' : ''}"><i aria-hidden="true">${ok ? '✓' : last ? '—' : i + 1}</i><span>${l}${ok ? '<span class="hwo-sr"> (done)</span>' : last ? `: not done. It was loaded in ${B.stopW} instead.` : ''}</span></li>`;
+          h += `<li class="${ok ? 'done' : last ? 'miss' : ''}"><i aria-hidden="true">${ok ? '✓' : last ? '—' : i + 1}</i><span>${l}${ok ? '<span class="hwo-sr"> (done)</span>' : last ? `${LL.tf(': not done. It was loaded in {0} instead.', B.stopW)}` : ''}</span></li>`;
           return;
         }
         const cls = i < st.oc ? 'done' : i === st.oc ? 'cur' : '';
         h += `<li class="${cls}"><i aria-hidden="true">${i < st.oc ? '✓' : i + 1}</i>${i === st.oc ? btn('oc-' + k, l, w, { act: 'oc', k, cls: 'primary' }) : `<span>${l}${i < st.oc ? '<span class="hwo-sr"> (done)</span>' : ''}</span>`}</li>`;
       });
       h += '</ol>';
-      if (ocMid()) h += `<div class="hwo-ocf">${btn('occancel', 'Cancel the online change', null)}</div>`;
-      else if (st.oc >= n && st.done.oc) h += '<p class="hwo-ocf"><span class="chip ok">✓ done in RUN</span> The overload contact is in the PLC. The machine never stopped.</p>';
-      else if (miss) h += `<div class="hwo-ocf"><span class="chip">loaded in ${B.stopW}</span><span>${B.cpuThe} was in ${B.stopW}, so this was not an online change.</span>${btn('ocretry', 'Practise the online change again', null, { cls: 'primary' })}</div>`;
+      if (ocMid()) h += `<div class="hwo-ocf">${btn('occancel', LL.t('Cancel the online change'), null)}</div>`;
+      else if (st.oc >= n && st.done.oc) h += `<p class="hwo-ocf">${LL.t('<span class="chip ok">✓ done in RUN</span> The overload contact is in the PLC. The machine never stopped.')}</p>`;
+      else if (miss) h += `<div class="hwo-ocf">${LL.tf('<span class="chip">loaded in {0}</span><span>{1} was in {2}, so this was not an online change.</span>', B.stopW, B.cpuThe, B.stopW)}${btn('ocretry', LL.t('Practise the online change again'), null, { cls: 'primary' })}</div>`;
       return h;
     }
     function checks() {
       const B = br(), d = st.done;
       return [
-        { ok: d.compile, t: 'Compiled without errors', s: d.compile ? 'The typo is fixed: 0 errors.' : `${B.compile} finds the typo first.` },
-        { ok: d.run, t: 'Downloaded and in RUN', s: `The first download needs ${B.stopW}.` },
-        { ok: d.equal, t: 'Online and all blocks equal', s: `${B.online}, then ${B.cmp}.` },
-        { ok: d.night, lost: st.night === 3, t: 'Night-shift change kept', s: st.night === 3 ? 'Overwritten! Press Reset to try again.' : 'Uploaded, not overwritten.' },
-        { ok: d.force, t: 'Force set and removed', s: `Watch the ${B.forceLed} LED.` },
-        { ok: d.oc, t: 'Online change done in RUN', s: 'Add a contact without stopping.' },
-        { ok: d.hw, t: 'Hardware change loaded', s: `A new card needs ${B.stopW}.` },
+        { ok: d.compile, t: LL.t('Compiled without errors'), s: d.compile ? LL.t('The typo is fixed: 0 errors.') : `${B.compile} ${LL.t('finds the typo first.')}` },
+        { ok: d.run, t: LL.t('Downloaded and in RUN'), s: `${LL.tf('The first download needs {0}.', B.stopW)}` },
+        { ok: d.equal, t: LL.t('Online and all blocks equal'), s: `${B.online}${LL.tf(', then {0}.', B.cmp)}` },
+        { ok: d.night, lost: st.night === 3, t: LL.t('Night-shift change kept'), s: st.night === 3 ? LL.t('Overwritten! Press Reset to try again.') : LL.t('Uploaded, not overwritten.') },
+        { ok: d.force, t: LL.t('Force set and removed'), s: `${LL.tf('Watch the {0} LED.', B.forceLed)}` },
+        { ok: d.oc, t: LL.t('Online change done in RUN'), s: LL.t('Add a contact without stopping.') },
+        { ok: d.hw, t: LL.t('Hardware change loaded'), s: `${LL.tf('A new card needs {0}.', B.stopW)}` },
       ];
     }
     function checkHTML() {
       const C = checks(), okN = C.filter((c) => c.ok).length, all = okN === C.length, nx = next();
-      let h = `<div class="hwo-h"><b>Mission checklist <span class="chip${all ? ' ok' : ''}" style="font-family:var(--f-body);letter-spacing:0;text-transform:none;margin-left:6px">${okN} / ${C.length}</span></b><button type="button" class="btn small" data-act="reset" data-f="reset">Reset (start again)</button></div><ul class="hwo-cl">`;
-      C.forEach((c) => (h += `<li class="${c.ok ? 'ok' : 'no'}${c.lost ? ' lost' : ''}"><i aria-hidden="true">${c.ok ? '✓' : '✗'}</i><span><b>${c.t}</b><span class="hwo-sr">${c.ok ? ' done' : ' not yet'}</span><small>${c.s}</small></span></li>`));
+      let h = `<div class="hwo-h">${LL.tf('<b>Mission checklist <span class="chip{0}" style="font-family:var(--f-body);letter-spacing:0;text-transform:none;margin-left:6px">{1} / {2}</span></b>', all ? ' ok' : '', okN, C.length)}<button type="button" class="btn small" data-act="reset" data-f="reset">${LL.t('Reset (start again)')}</button></div><ul class="hwo-cl">`;
+      C.forEach((c) => (h += `<li class="${c.ok ? 'ok' : 'no'}${c.lost ? ' lost' : ''}"><i aria-hidden="true">${c.ok ? '✓' : '✗'}</i><span><b>${c.t}</b><span class="hwo-sr">${c.ok ? ' done' : ' ' + LL.t('not yet') + ''}</span><small>${c.s}</small></span></li>`));
       h += '</ul>';
-      h += all ? '<p class="hwo-win">Mission complete! Compile, download, go online, compare before you download, upload what others changed, force with care, change logic in RUN, stop for hardware. That is the daily work of a PLC programmer.</p>' : nx ? `<p class="hwo-next"><b>Next:</b> ${nx.t}</p>` : '';
+      h += all ? `<p class="hwo-win">${LL.t('Mission complete! Compile, download, go online, compare before you download, upload what others changed, force with care, change logic in RUN, stop for hardware. That is the daily work of a PLC programmer.')}</p>` : nx ? `<p class="hwo-next">${LL.t('<b>Next:</b>')} ${nx.t}</p>` : '';
       return h;
     }
     function dlgHTML() {
@@ -682,7 +682,7 @@ ${rowsHTML(true)}</section>`;
         const p = dlg.prog, pct = Math.round(((p.i + 1) / p.lines.length) * 100);
         // the arrows also live here: on a phone the arrows between the two panels are often off screen
         const ul = dlg.dir === 'ul', arr = `<span class="hwo-arr" aria-hidden="true">${ul ? '<i>◀</i><i>◀</i><i>◀</i>' : '<i>▶</i><i>▶</i><i>▶</i>'}</span>`;
-        const flow = `<div class="hwo-flow${ul ? ' ul' : ''}" aria-hidden="true"><span>${icon('laptop')}laptop</span>${arr}<span>${icon('plc')}PLC</span></div>`;
+        const flow = `<div class="hwo-flow${ul ? ' ul' : ''}" aria-hidden="true">${LL.tf('<span>{0}laptop</span>{1}<span>{2}PLC</span>', icon('laptop'), arr, icon('plc'))}</div>`;
         return `<div class="hwo-dlg info" role="status"><h5><i aria-hidden="true">${ul ? '◀' : '▶'}</i>${dlg.title}</h5>${flow}<div class="hwo-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div><p class="hwo-pl">${p.lines[p.i]} · ${pct} %</p></div>`;
       }
       const sym = dlg.kind === 'bad' ? '!' : dlg.kind === 'warn' ? '!' : '?';
@@ -692,67 +692,67 @@ ${rowsHTML(true)}</section>`;
     // ───── the next good step (text + the button that gets the yellow ring) ─────
     function next() {
       const B = br(), d = st.done, n = B.oc.length;
-      if (dlg) return { t: dlg.prog ? 'Wait a moment: the transfer is running.' : 'Answer the question in the box above.', f: null };
-      const keyRun = () => (st.brand === 'rock' && st.sw === 'run' ? { t: 'Turn the key on the controller to <b>REM</b>: in RUN the laptop cannot download.', f: 'sw-rem' } : null);
+      if (dlg) return { t: dlg.prog ? LL.t('Wait a moment: the transfer is running.') : LL.t('Answer the question in the box above.'), f: null };
+      const keyRun = () => (st.brand === 'rock' && st.sw === 'run' ? { t: LL.t('Turn the key on the controller to <b>REM</b>: in RUN the laptop cannot download.'), f: 'sw-rem' } : null);
       const needRun = () => {
-        if (st.mode !== 'run' && !swSoft()) return { t: `Turn the ${st.brand === 'rock' ? 'key' : 'switch'} on the ${B.cpu} to <b>${st.brand === 'rock' ? 'REM' : 'RUN'}</b>.`, f: st.brand === 'rock' ? 'sw-rem' : 'sw-run' };
-        if (!online) return { t: `Click <b>${B.online}</b>.`, f: 'online' };
-        if (st.mode !== 'run') return { t: `Click <b>${B.start}</b>.`, f: 'cpu' };
+        if (st.mode !== 'run' && !swSoft()) return { t: `${LL.tf('Turn the {0} on the {1} to <b>{2}</b>.', st.brand === 'rock' ? 'key' : 'switch', B.cpu, st.brand === 'rock' ? 'REM' : 'RUN')}`, f: st.brand === 'rock' ? 'sw-rem' : 'sw-run' };
+        if (!online) return { t: `${LL.tf('Click <b>{0}</b>.', B.online)}`, f: 'online' };
+        if (st.mode !== 'run') return { t: `${LL.tf('Click <b>{0}</b>.', B.start)}`, f: 'cpu' };
         return null;
       };
-      if (!d.compile) return st.typo && st.seen ? { t: `Click <b>Fix the typo</b>, then <b>${B.compile}</b> again.`, f: 'fix' } : { t: `Click <b>${B.compile}</b>. It checks your project before anything can go to the PLC.`, f: 'compile' };
-      const keyEdit = () => (st.brand === 'rock' && st.sw === 'run' ? { t: 'Turn the key to <b>REM</b>: with the key on RUN, online edits are blocked.', f: 'sw-rem' } : null);
+      if (!d.compile) return st.typo && st.seen ? { t: `${LL.tf('Click <b>Fix the typo</b>, then <b>{0}</b> again.', B.compile)}`, f: 'fix' } : { t: `${LL.tf('Click <b>{0}</b>. It checks your project before anything can go to the PLC.', B.compile)}`, f: 'compile' };
+      const keyEdit = () => (st.brand === 'rock' && st.sw === 'run' ? { t: LL.t('Turn the key to <b>REM</b>: with the key on RUN, online edits are blocked.'), f: 'sw-rem' } : null);
       if (!d.run) {
-        if (!has()) return keyRun() || { t: `Click <b>${dlName()}</b> to send the program to the PLC.`, f: 'download' };
+        if (!has()) return keyRun() || { t: `${LL.tf('Click <b>{0}</b> to send the program to the PLC.', dlName())}`, f: 'download' };
         return needRun();
       }
       if (!d.equal) {
-        if (!online) return { t: `Click <b>${B.online}</b> to connect the laptop to the PLC.`, f: 'online' };
-        return { t: `Click <b>${B.cmp}</b>: are both copies the same?`, f: 'compare' };
+        if (!online) return { t: `${LL.tf('Click <b>{0}</b> to connect the laptop to the PLC.', B.online)}`, f: 'online' };
+        return { t: `${LL.tf('Click <b>{0}</b>: are both copies the same?', B.cmp)}`, f: 'compare' };
       }
       if (ocMid()) {
         const r = needRun() || keyEdit();
         if (r) return r;
-        return { t: `Online change, step ${st.oc + 1} of ${n}: click <b>${B.oc[st.oc][1]}</b>.`, f: 'oc-' + B.oc[st.oc][0] };
+        return { t: `${LL.tf('Online change, step {0} of {1}: click <b>{2}</b>.', st.oc + 1, n, B.oc[st.oc][1])}`, f: 'oc-' + B.oc[st.oc][0] };
       }
       if (!d.night && st.night !== 3) {
-        if (st.night === 0) return { t: 'Something happens at night. Click <b>Night shift changed the PLC</b>.', f: 'night' };
-        if (!online) return { t: `Click <b>${B.online}</b>. Is the PLC still the same as your project?`, f: 'online' };
-        return { t: `FB_Motor in the PLC was changed at 03:40, after your file. Do <b>not</b> download. Click <b>${B.upload}</b> to take it into your project.`, f: 'upload' };
+        if (st.night === 0) return { t: LL.t('Something happens at night. Click <b>Night shift changed the PLC</b>.'), f: 'night' };
+        if (!online) return { t: `${LL.tf('Click <b>{0}</b>. Is the PLC still the same as your project?', B.online)}`, f: 'online' };
+        return { t: `${LL.tf('FB_Motor in the PLC was changed at 03:40, after your file. Do <b>not</b> download. Click <b>{0}</b> to take it into your project.', B.upload)}`, f: 'upload' };
       }
       if (!d.force) {
-        if (st.forced) return online ? { t: `Click <b>${B.unforce}</b>. Never leave forces behind.`, f: 'force' } : { t: `Click <b>${B.online}</b>, then <b>${B.unforce}</b>.`, f: 'online' };
-        return needRun() || { t: `Click <b>${B.force}: ${B.faddr} = ${B.T}</b> and watch the ${B.forceLed} LED.`, f: 'force' };
+        if (st.forced) return online ? { t: `${LL.tf('Click <b>{0}</b>. Never leave forces behind.', B.unforce)}`, f: 'force' } : { t: `${LL.tf('Click <b>{0}</b>, then <b>{1}</b>.', B.online, B.unforce)}`, f: 'online' };
+        return needRun() || { t: `${LL.tf('Click <b>{0}: {1} = {2}</b> and watch the {3} LED.', B.force, B.faddr, B.T, B.forceLed)}`, f: 'force' };
       }
       if (!d.oc) {
-        if (st.oc >= n) return { t: `The overload contact was loaded with the ${B.cpu} in ${B.stopW}. Click <b>Practise the online change again</b>.`, f: 'ocretry' };
+        if (st.oc >= n) return { t: `${LL.tf('The overload contact was loaded with the {0} in {1}. Click <b>Practise the online change again</b>.', B.cpu, B.stopW)}`, f: 'ocretry' };
         const r = needRun() || keyEdit();
         if (r) return r;
-        if (st.oc === 0 && diffs().length) return { t: `First make the project and the PLC equal: click <b>${B.cmp}</b> to see what is different.`, f: 'compare' };
-        return { t: `Online change, step ${st.oc + 1} of ${n}: click <b>${B.oc[st.oc][1]}</b>.`, f: 'oc-' + B.oc[st.oc][0] };
+        if (st.oc === 0 && diffs().length) return { t: `${LL.tf('First make the project and the PLC equal: click <b>{0}</b> to see what is different.', B.cmp)}`, f: 'compare' };
+        return { t: `${LL.tf('Online change, step {0} of {1}: click <b>{2}</b>.', st.oc + 1, n, B.oc[st.oc][1])}`, f: 'oc-' + B.oc[st.oc][0] };
       }
       if (!d.hw) {
-        if (st.proj.hw === 1) return { t: 'Click <b>Change the hardware (add a card)</b>.', f: 'hw' };
-        if (!st.plc || st.plc.hw !== 2) return keyRun() || { t: `Click <b>${dlName()}</b>. The hardware changed, so this download needs ${B.stopW}.`, f: 'download' };
+        if (st.proj.hw === 1) return { t: LL.t('Click <b>Change the hardware (add a card)</b>.'), f: 'hw' };
+        if (!st.plc || st.plc.hw !== 2) return keyRun() || { t: `${LL.tf('Click <b>{0}</b>. The hardware changed, so this download needs {1}.', dlName(), B.stopW)}`, f: 'download' };
         return needRun();
       }
-      if (st.night === 3) return { t: "Everything else is done. The night shift's fix was overwritten: press <b>Reset</b> to practise that part again.", f: 'reset' };
+      if (st.night === 3) return { t: LL.t('Everything else is done. The night shift\'s fix was overwritten: press <b>Reset</b> to practise that part again.'), f: 'reset' };
       return null;
     }
 
     // ───── skeleton ─────
     root.innerHTML = `
-<div class="hwo-head"><h4 class="hwo-title">Compile, download, go online — and the traps</h4>
-<div class="hwo-seg" role="group" aria-label="Programming tool">${BKEYS.map(([k, n]) => `<button type="button" data-act="brand" data-b="${k}" data-f="b-${k}">${n}</button>`).join('')}</div></div>
-<p class="hwo-intro">Your project lives on your laptop. The PLC has its own copy, and <b>that</b> copy runs the machine. <b>Offline</b>: you work on your copy. <b>Online</b>: the laptop is connected and shows the PLC copy, live. Work through the checklist. The yellow ring shows a good next step.</p>
-<div class="hwo-sec hwo-tgt" data-t="tools"><div class="hwo-h"><b>Your tools</b><span>Buttons use the words of the tool you chose.</span></div><div class="hwo-tools"></div><div class="hwo-dslot" data-slot="tools"></div></div>
-<div class="hwo-sec hwo-tgt" data-t="duo"><div class="hwo-h"><b>Laptop and PLC</b><span>v = version · # = checksum (a fingerprint of the block)</span></div><div class="hwo-duo"></div></div>
-<div class="hwo-sec hwo-tgt" data-t="prog"><div class="hwo-h"><b>The program</b><span>3 rungs · press the buttons and watch</span></div><div class="hwo-prog"></div></div>
-<div class="hwo-sec hwo-tgt" data-t="mach"><div class="hwo-h"><b>The machine</b><span>The PLC runs it, with or without your laptop.</span></div><div class="hwo-machw"></div></div>
-<div class="hwo-sec"><div class="hwo-h"><b>Things that happen in a real plant</b></div><div class="hwo-ev"></div></div>
-<div class="hwo-sec hwo-tgt" data-t="oc"><div class="hwo-h"><b>Online change: change the logic in RUN</b><span class="hwo-ocn"></span></div><div class="hwo-oc"></div><div class="hwo-dslot" data-slot="oc"></div></div>
+<div class="hwo-head"><h4 class="hwo-title">${LL.t('Compile, download, go online — and the traps')}</h4>
+<div class="hwo-seg" role="group" aria-label="${LL.t('Programming tool')}">${BKEYS.map(([k, n]) => `<button type="button" data-act="brand" data-b="${k}" data-f="b-${k}">${n}</button>`).join('')}</div></div>
+<p class="hwo-intro">${LL.t('Your project lives on your laptop. The PLC has its own copy, and <b>that</b> copy runs the machine. <b>Offline</b>: you work on your copy. <b>Online</b>: the laptop is connected and shows the PLC copy, live. Work through the checklist. The yellow ring shows a good next step.')}</p>
+<div class="hwo-sec hwo-tgt" data-t="tools"><div class="hwo-h">${LL.t('<b>Your tools</b><span>Buttons use the words of the tool you chose.</span>')}</div><div class="hwo-tools"></div><div class="hwo-dslot" data-slot="tools"></div></div>
+<div class="hwo-sec hwo-tgt" data-t="duo"><div class="hwo-h">${LL.t('<b>Laptop and PLC</b><span>v = version · # = checksum (a fingerprint of the block)</span>')}</div><div class="hwo-duo"></div></div>
+<div class="hwo-sec hwo-tgt" data-t="prog"><div class="hwo-h">${LL.t('<b>The program</b><span>3 rungs · press the buttons and watch</span>')}</div><div class="hwo-prog"></div></div>
+<div class="hwo-sec hwo-tgt" data-t="mach"><div class="hwo-h">${LL.t('<b>The machine</b><span>The PLC runs it, with or without your laptop.</span>')}</div><div class="hwo-machw"></div></div>
+<div class="hwo-sec"><div class="hwo-h">${LL.t('<b>Things that happen in a real plant</b>')}</div><div class="hwo-ev"></div></div>
+<div class="hwo-sec hwo-tgt" data-t="oc"><div class="hwo-h">${LL.t('<b>Online change: change the logic in RUN</b><span class="hwo-ocn"></span>')}</div><div class="hwo-oc"></div><div class="hwo-dslot" data-slot="oc"></div></div>
 <div class="hwo-sec hwo-tgt" data-t="check"><div class="hwo-check"></div><div class="hwo-dslot" data-slot="check"></div></div>
-<div class="hwo-cap" role="status" aria-live="polite"><div class="hwo-ch"><span class="hwo-k">What happened</span><button type="button" class="hwo-show" data-act="show" hidden></button></div><p class="hwo-ct"></p><p class="hwo-mt" hidden></p></div>`;
+<div class="hwo-cap" role="status" aria-live="polite"><div class="hwo-ch">${LL.t('<span class="hwo-k">What happened</span>')}<button type="button" class="hwo-show" data-act="show" hidden></button></div><p class="hwo-ct"></p><p class="hwo-mt" hidden></p></div>`;
     const $ = (s) => root.querySelector(s);
     const toolsEl = $('.hwo-tools'), duoEl = $('.hwo-duo'), progEl = $('.hwo-prog'), machEl = $('.hwo-machw'), evEl = $('.hwo-ev'), ocEl = $('.hwo-oc'), chkEl = $('.hwo-check'), capEl = $('.hwo-cap'), ocN = $('.hwo-ocn');
     const capT = $('.hwo-ct'), capM = $('.hwo-mt'), showB = $('.hwo-show');
@@ -768,7 +768,7 @@ ${rowsHTML(true)}</section>`;
       progEl.innerHTML = progHTML();
       machEl.innerHTML = machHTML();
       evEl.innerHTML = evHTML();
-      ocN.textContent = br().name + ': ' + br().oc.length + ' steps';
+      ocN.textContent = `${(br().name)}${LL.tf(': {0} steps', br().oc.length)}`;
       ocEl.innerHTML = ocHTML();
       chkEl.innerHTML = checkHTML();
       slots.forEach((s) => (s.innerHTML = dlg && dlg.slot === s.dataset.slot ? dlgHTML() : ''));
@@ -782,12 +782,12 @@ ${rowsHTML(true)}</section>`;
     // ───── caption ─────
     // text = 1–2 short sentences. o.more = the longer "why" (behind the More button).
     // o.show = the area the caption talks about: the "Show me" button scrolls there.
-    const WIN = ' <b>Mission complete!</b>';
+    const WIN = ' ' + LL.t('<b>Mission complete!</b>') + '';
     function say(text, kind, o) {
       kind = kind || 'info'; o = o || {};
       if (!st.won && checks().every((c) => c.ok)) { st.won = true; text += WIN; kind = 'ok'; save(); }
       capEl.className = 'hwo-cap ' + kind;
-      capT.innerHTML = text + (o.more ? ' <button type="button" class="hwo-mb" data-act="more" aria-expanded="false">More ▾</button>' : '');
+      capT.innerHTML = text + (o.more ? ` <button type="button" class="hwo-mb" data-act="more" aria-expanded="false">${LL.t('More ▾')}</button>` : '');
       capM.innerHTML = o.more || '';
       capM.hidden = true;
       capShow = o.show || null;
@@ -800,7 +800,7 @@ ${rowsHTML(true)}</section>`;
       const open = capM.hidden;
       capM.hidden = !open;
       b.setAttribute('aria-expanded', String(open));
-      b.textContent = open ? 'Less ▴' : 'More ▾';
+      b.textContent = open ? LL.t('Less ▴') : LL.t('More ▾');
     }
     const TGT = {
       tools: () => root.querySelector('[data-t="tools"]'), duo: () => duoEl,
@@ -818,8 +818,8 @@ ${rowsHTML(true)}</section>`;
       if (!el) { showB.hidden = true; return; }
       const r = el.getBoundingClientRect(), s = safeBox();
       const a = r.bottom < s.top + 40 ? ' ↑' : r.top > s.bottom - 40 ? ' ↓' : '';
-      showB.textContent = 'Show me' + a;
-      showB.title = a ? 'Scroll to the part that changed' : 'Highlight the part that changed';
+      showB.textContent = `${LL.t('Show me')}${a}`;
+      showB.title = a ? LL.t('Scroll to the part that changed') : LL.t('Highlight the part that changed');
       showB.hidden = false;
     }
     function showMe() {
@@ -853,7 +853,7 @@ ${rowsHTML(true)}</section>`;
       const a = document.activeElement;
       if (retF && (!a || a === document.body || !root.contains(a))) { const n = root.querySelector('[data-f="' + retF + '"]'); if (n) n.focus({ preventScroll: true }); }
     }
-    const cancelBtn = (txt) => ({ l: 'Cancel', esc: true, fn: () => { closeDlg(); say(txt || 'Cancelled: nothing was loaded. The PLC is unchanged.', 'info'); } });
+    const cancelBtn = (txt) => ({ l: LL.t('Cancel'), esc: true, fn: () => { closeDlg(); say(txt || LL.t('Cancelled: nothing was loaded. The PLC is unchanged.'), 'info'); } });
     function paintProg() {
       const p = dlg && dlg.prog;
       if (!p) return;
@@ -880,49 +880,48 @@ ${rowsHTML(true)}</section>`;
       const B = br();
       if (st.typo) {
         st.seen = true; render();
-        return say(`${B.compile} found <b>1 error</b>: rung 2 uses the tag <b>"Motor_Rnu"</b>, and no tag has this name. The compiler checks every name, so a program with errors never goes to the PLC.`, 'bad',
-          { show: 'prog', more: `It is a typo of Motor_Run (look at rung 2, it is underlined in red). Click <b>Fix the typo</b>, then <b>${B.compile}</b> again.` });
+        return say(`${B.compile} ${LL.t('found <b>1 error</b>: rung 2 uses the tag <b>"Motor_Rnu"</b>, and no tag has this name. The compiler checks every name, so a program with errors never goes to the PLC.')}`, 'bad',
+          { show: 'prog', more: `${LL.tf('It is a typo of Motor_Run (look at rung 2, it is underlined in red). Click <b>Fix the typo</b>, then <b>{0}</b> again.', B.compile)}` });
       }
-      if (compiled()) return say(`Already ${B.compile === 'Build' ? 'built' : B.compile === 'Verify' ? 'verified' : 'compiled'}: nothing changed since last time, so there are still 0 errors.`, 'info');
+      if (compiled()) return say(`${LL.tf('Already {0}: nothing changed since last time, so there are still 0 errors.', B.compile === LL.t('Build') ? LL.t('built') : B.compile === LL.t('Verify') ? LL.t('verified') : LL.t('compiled'))}`, 'info');
       st.ck = pkey(); st.done.compile = true; render();
-      say(`${B.compile}: <b>0 errors</b>. Your ladder is now code that the ${B.cpu} can run.`, 'ok',
-        { show: 'proj', more: `Every block now has a checksum (#…): a fingerprint that changes with every change. Later, ${B.cmp} uses these fingerprints. Next: <b>${dlName()}</b>.` });
+      say(`${B.compile}${LL.tf(': <b>0 errors</b>. Your ladder is now code that the {0} can run.', B.cpu)}`, 'ok',
+        { show: 'proj', more: `${LL.tf('Every block now has a checksum (#…): a fingerprint that changes with every change. Later, {0} uses these fingerprints. Next: <b>{1}</b>.', B.cmp, dlName())}` });
     }
     function fix() {
       st.typo = false; render();
       // the Fix button is gone now: keep the keyboard on the next step
       const c = root.querySelector('[data-f="compile"]');
       if (c) c.focus({ preventScroll: true });
-      say(`Fixed: rung 2 now reads <b>Motor_Run</b>. The project changed, so you must ${br().compile.toLowerCase()} it again.`, 'info',
-        { show: 'prog', more: `Every change makes a new checksum, so the project is "not compiled" again. Click <b>${br().compile}</b>.` });
+      say(`${LL.tf('Fixed: rung 2 now reads <b>Motor_Run</b>. The project changed, so you must {0} it again.', br().compile.toLowerCase())}`, 'info',
+        { show: 'prog', more: `${LL.tf('Every change makes a new checksum, so the project is "not compiled" again. Click <b>{0}</b>.', br().compile)}` });
     }
 
     // ───── download: compile check → night-shift trap → STOP or RUN → progress → start? ─────
     function hwRule() {
       const B = br();
-      return `Logic changes can usually load in ${B.runW}. Hardware configuration changes usually need ${B.stopW}: ` +
-        (st.brand === 'rock' ? 'Studio 5000 can add some modules online, but a new card in the local chassis is usually loaded in Program mode.' : `some systems can add I/O in ${B.runW}, but plan a stop.`);
+      return `${LL.tf('Logic changes can usually load in {0}. Hardware configuration changes usually need {1}:', B.runW, B.stopW)} ${st.brand === 'rock' ? LL.t('Studio 5000 can add some modules online, but a new card in the local chassis is usually loaded in Program mode.') : `${LL.tf('some systems can add I/O in {0}, but plan a stop.', B.runW)}`}`;
     }
     function download(slot) {
       const B = br();
       if (st.typo) {
         st.seen = true; render();
-        return say(`Download is impossible: ${B.compile} found <b>1 error</b> ("Motor_Rnu" is not defined in rung 2). The PLC never gets a program with errors.`, 'bad',
-          { show: 'prog', more: 'Click <b>Fix the typo</b> first.' });
+        return say(`${LL.tf('Download is impossible: {0} found <b>1 error</b> ("Motor_Rnu" is not defined in rung 2). The PLC never gets a program with errors.', B.compile)}`, 'bad',
+          { show: 'prog', more: LL.t('Click <b>Fix the typo</b> first.') });
       }
       let auto = '';
-      if (!compiled()) { st.ck = pkey(); st.done.compile = true; auto = `First, ${dlName()} ran <b>${B.compile}</b> for you: 0 errors.`; }
+      if (!compiled()) { st.ck = pkey(); st.done.compile = true; auto = `${LL.tf('First, {0} ran <b>{1}</b> for you: 0 errors.', dlName(), B.compile)}`; }
       const d = diffs();
-      if (has() && !d.length) { render(); return say('Nothing to download: the project and the PLC are already equal.', 'info', auto ? { more: auto } : null); }
+      if (has() && !d.length) { render(); return say(LL.t('Nothing to download: the project and the PLC are already equal.'), 'info', auto ? { more: auto } : null); }
       if (has() && st.plc.fb > st.proj.fb) {
         // The real tools are often silent here. The simulator stops you, and says so honestly.
-        return openDlg({ slot, kind: 'bad', capK: 'bad', cap: `Stop! This simulator found a different FB_Motor in the PLC. Real tools often load without asking: always ${B.cmp} first.`,
-          capO: { more: (auto ? auto + ' ' : '') + 'Read the box: it also says what the real tool does.' },
-          title: 'Warning: the PLC has a newer block',
-          text: "The PLC has a newer FB_Motor. Downloading will overwrite the night shift's fix.",
-          why: `Your file: FB_Motor v${st.proj.fb}, saved yesterday 17:10. The PLC: FB_Motor v${st.plc.fb}, changed by the night shift at 03:40.<br><b class="hwo-rl">Real life:</b> ${B.trap}`,
-          btns: [{ l: 'Cancel', primary: true, esc: true, fn: () => { closeDlg(); say(`Good choice: never download over a change that you do not know. First take the PLC version into your project with <b>${B.upload}</b>.`, 'ok', { show: 'tools' }); } },
-            { l: 'Overwrite anyway', danger: true, fn: () => dl2(slot, d, true, '') }] });
+        return openDlg({ slot, kind: 'bad', capK: 'bad', cap: `${LL.tf('Stop! This simulator found a different FB_Motor in the PLC. Real tools often load without asking: always {0} first.', B.cmp)}`,
+          capO: { more: `${(auto ? auto + ' ' : '')}${LL.t('Read the box: it also says what the real tool does.')}` },
+          title: LL.t('Warning: the PLC has a newer block'),
+          text: LL.t('The PLC has a newer FB_Motor. Downloading will overwrite the night shift\'s fix.'),
+          why: `${LL.tf('Your file: FB_Motor v{0}, saved yesterday 17:10. The PLC: FB_Motor v{1}, changed by the night shift at 03:40.<br><b class="hwo-rl">Real life:</b>', st.proj.fb, st.plc.fb)} ${B.trap}`,
+          btns: [{ l: LL.t('Cancel'), primary: true, esc: true, fn: () => { closeDlg(); say(`${LL.tf('Good choice: never download over a change that you do not know. First take the PLC version into your project with <b>{0}</b>.', B.upload)}`, 'ok', { show: 'tools' }); } },
+            { l: LL.t('Overwrite anyway'), danger: true, fn: () => dl2(slot, d, true, '') }] });
       }
       dl2(slot, d, false, auto);
     }
@@ -931,79 +930,79 @@ ${rowsHTML(true)}</section>`;
       const capO = auto ? { more: auto } : null;
       if (!first && !hwCh && st.brand === 'tia') {
         if (!running) return loadPlc(slot, d, false, over, auto);
-        return openDlg({ slot, kind: 'info', cap: 'Only logic changed, so the CPU may stay in RUN. Read the load preview in the box.', capO, title: 'Load preview',
-          text: `Only program blocks changed (${list(d)}). The CPU can stay in RUN: the machine keeps running.`,
-          why: 'A logic change can be loaded between two scans: the CPU swaps the blocks and goes on.',
-          btns: [{ l: 'Download in RUN', primary: true, fn: () => loadPlc(slot, d, false, over) }, cancelBtn()] });
+        return openDlg({ slot, kind: 'info', cap: LL.t('Only logic changed, so the CPU may stay in RUN. Read the load preview in the box.'), capO, title: LL.t('Load preview'),
+          text: `${LL.tf('Only program blocks changed ({0}). The CPU can stay in RUN: the machine keeps running.', list(d))}`,
+          why: LL.t('A logic change can be loaded between two scans: the CPU swaps the blocks and goes on.'),
+          btns: [{ l: LL.t('Download in RUN'), primary: true, fn: () => loadPlc(slot, d, false, over) }, cancelBtn()] });
       }
       if (!first && !hwCh && st.brand === 'cds' && running) {
         // already logged in: Online → Online change / Download. Not logged in: the Login dialog asks.
-        const oL = online ? 'Online change' : 'Login with online change', dL = online ? 'Download' : 'Login with download';
-        return openDlg({ slot, kind: 'info', cap: 'Only code changed. CODESYS asks how you want to load it.', capO, title: 'The application in the PLC is different',
-          text: `Only code changed (${list(d)}). How do you want to load it?`,
-          why: `<b>${oL}</b> loads only the change, and the application keeps running. <b>${dL}</b> loads everything and needs STOP.`,
+        const oL = online ? LL.t('Online change') : LL.t('Login with online change'), dL = online ? LL.t('Download') : LL.t('Login with download');
+        return openDlg({ slot, kind: 'info', cap: LL.t('Only code changed. CODESYS asks how you want to load it.'), capO, title: LL.t('The application in the PLC is different'),
+          text: `${LL.tf('Only code changed ({0}). How do you want to load it?', list(d))}`,
+          why: `${LL.tf('<b>{0}</b> loads only the change, and the application keeps running. <b>{1}</b> loads everything and needs STOP.', oL, dL)}`,
           btns: [{ l: oL, primary: true, fn: () => loadPlc(slot, d, false, over) }, { l: dL + ' (STOP)', fn: () => loadPlc(slot, d, true, over) }, cancelBtn()] });
       }
-      const why = first ? `This is the first download. The PLC gets the hardware configuration and all blocks, and it can build its I/O map only in ${B.stopW}.`
-        : hwCh ? (st.brand === 'rock' ? 'The I/O configuration changed (a new card). A download in Studio 5000 always needs Program mode. Studio 5000 can add some modules online, but a new card in the local chassis is usually loaded in Program mode.'
-          : `The hardware configuration changed (a new card). The ${B.cpu} must rebuild its I/O map, and it cannot do that while it controls the machine. Some systems can add I/O in RUN, but plan a stop.`)
-          : st.brand === 'rock' ? 'Studio 5000 downloads only in Program mode. To change logic while the machine runs, use online edits (see Online change below).'
-            : `${dlName()} replaces the whole application, so the application must stop.`;
-      openDlg({ slot, kind: 'warn', capK: 'warn', cap: `This download needs ${B.stopW}. Read why in the box.`, capO, title: `This download needs ${B.stopW}`,
-        text: running ? `${B.cpuThe} must go to ${B.stopW} for this download: the machine will stop.` : `${B.cpuThe} must be in ${B.stopW} for this download. It is already in ${B.stopW}, so nothing stops.`, why,
-        btns: [{ l: running ? 'Stop and download' : 'Download', primary: true, fn: () => loadPlc(slot, d, true, over) }, cancelBtn()] });
+      const why = first ? `${LL.tf('This is the first download. The PLC gets the hardware configuration and all blocks, and it can build its I/O map only in {0}.', B.stopW)}`
+        : hwCh ? (st.brand === 'rock' ? LL.t('The I/O configuration changed (a new card). A download in Studio 5000 always needs Program mode. Studio 5000 can add some modules online, but a new card in the local chassis is usually loaded in Program mode.')
+          : `${LL.tf('The hardware configuration changed (a new card). The {0} must rebuild its I/O map, and it cannot do that while it controls the machine. Some systems can add I/O in RUN, but plan a stop.', B.cpu)}`)
+          : st.brand === 'rock' ? LL.t('Studio 5000 downloads only in Program mode. To change logic while the machine runs, use online edits (see Online change below).')
+            : `${dlName()} ${LL.t('replaces the whole application, so the application must stop.')}`;
+      openDlg({ slot, kind: 'warn', capK: 'warn', cap: `${LL.tf('This download needs {0}. Read why in the box.', B.stopW)}`, capO, title: `${LL.t('This download needs')} ${B.stopW}`,
+        text: running ? `${B.cpuThe} ${LL.tf('must go to {0} for this download: the machine will stop.', B.stopW)}` : `${B.cpuThe} ${LL.tf('must be in {0} for this download. It is already in {1}, so nothing stops.', B.stopW, B.stopW)}`, why,
+        btns: [{ l: running ? LL.t('Stop and download') : LL.t('Download'), primary: true, fn: () => loadPlc(slot, d, true, over) }, cancelBtn()] });
     }
     function loadPlc(slot, d, stop, over, auto) {
       const B = br(), first = !has(), prevOl = first ? false : st.plc.ol, hwCh = d.indexOf('hw') >= 0;
       const wasRun = st.mode === 'run', inRun = wasRun && !stop; // texts follow the real mode, not the button
       const lines = [];
-      if (stop && wasRun) lines.push(`${B.cpu} → ${B.stopW}: outputs off`);
-      ['hw', 'main', 'fb', 'db'].filter((k) => first || d.indexOf(k) >= 0).forEach((k) => lines.push('Loading ' + nameOf(k)));
-      lines.push('Checking: done');
+      if (stop && wasRun) lines.push(`${B.cpu} ${LL.tf('→ {0}: outputs off', B.stopW)}`);
+      ['hw', 'main', 'fb', 'db'].filter((k) => first || d.indexOf(k) >= 0).forEach((k) => lines.push(`${LL.t('Loading')} ${nameOf(k)}`));
+      lines.push(LL.t('Checking: done'));
       if (stop) setMode('stop');
       const capO = auto ? { more: auto } : null;
-      if (inRun) say('Downloading in RUN: only the changed blocks travel to the PLC. The machine keeps running.', 'info', capO);
-      else if (wasRun) say(`Downloading: the ${B.cpu} went to ${B.stopW}, so the machine stopped and all outputs are off.`, 'warn', capO);
-      else if (stop) say(`Downloading: your project travels from the laptop to the PLC. The ${B.cpu} is in ${B.stopW}, so the machine is not running.`, 'info', capO);
-      else say(`Only the changed blocks travel to the PLC. The ${B.cpu} is in ${B.stopW}, so the machine is not running.`, 'info', capO);
-      runProgress(slot, inRun ? 'Downloading in RUN' : `Downloading (${B.cpu} in ${B.stopW})`, lines, 'dl', () => {
+      if (inRun) say(LL.t('Downloading in RUN: only the changed blocks travel to the PLC. The machine keeps running.'), 'info', capO);
+      else if (wasRun) say(`${LL.tf('Downloading: the {0} went to {1}, so the machine stopped and all outputs are off.', B.cpu, B.stopW)}`, 'warn', capO);
+      else if (stop) say(`${LL.tf('Downloading: your project travels from the laptop to the PLC. The {0} is in {1}, so the machine is not running.', B.cpu, B.stopW)}`, 'info', capO);
+      else say(`${LL.tf('Only the changed blocks travel to the PLC. The {0} is in {1}, so the machine is not running.', B.cpu, B.stopW)}`, 'info', capO);
+      runProgress(slot, inRun ? LL.t('Downloading in RUN') : `${LL.tf('Downloading ({0} in {1})', B.cpu, B.stopW)}`, lines, 'dl', () => {
         st.plc = { ol: st.proj.ol, fb: st.proj.fb, hw: st.proj.hw, src: false };
         snap(); // the laptop knows what it just loaded
         if (st.brand !== 'tia') online = true;
         if (over) st.night = 3;
         norm();
         const newOl = !prevOl && st.plc.ol;
-        const lost = over ? "<b>The night shift's fix is gone:</b> FB_Motor in the PLC is the old v1 again, without the overload alarm." : '';
-        const lostMore = over ? `Next time the motor overheats there is no alarm, and nobody knows why. Lesson: always <b>${B.cmp}</b> before you download. (Reset to try this part again.)` : '';
+        const lost = over ? LL.t('<b>The night shift\'s fix is gone:</b> FB_Motor in the PLC is the old v1 again, without the overload alarm.') : '';
+        const lostMore = over ? `${LL.tf('Next time the motor overheats there is no alarm, and nobody knows why. Lesson: always <b>{0}</b> before you download. (Reset to try this part again.)', B.cmp)}` : '';
         if (st.mode === 'run') {
           let t, more = '';
           if (newOl) {
             st.done.oc = true;
-            t = st.brand === 'cds' ? 'Online change done: CODESYS loaded only the changed code, between two PLC cycles. The application kept running.'
-              : `Loaded in RUN: the CPU swapped ${B.main} between two scans, and the machine never stopped. That is an online change.`;
-            more = hwRule() + (st.brand === 'cds' ? ' The online change also kept all variable values.' : '');
-          } else t = 'Loaded in RUN: the machine kept running.';
+            t = st.brand === 'cds' ? LL.t('Online change done: CODESYS loaded only the changed code, between two PLC cycles. The application kept running.')
+              : `${LL.tf('Loaded in RUN: the CPU swapped {0} between two scans, and the machine never stopped. That is an online change.', B.main)}`;
+            more = hwRule() + (st.brand === 'cds' ? ' ' + LL.t('The online change also kept all variable values.') + '' : '');
+          } else t = LL.t('Loaded in RUN: the machine kept running.');
           render();
           return say(lost ? lost + ' ' + t : t, over ? 'bad' : 'ok', { show: newOl ? 'prog' : 'plc', more: [lostMore, more].filter(Boolean).join(' ') });
         }
-        const msg = first ? 'All blocks and the hardware configuration are in the PLC.' : hwCh ? 'The new hardware configuration and the blocks are in the PLC.' : 'The program is in the PLC.';
-        openDlg({ slot, kind: 'info', title: wasRun ? B.startQ2 : B.startQ, text: `${msg} ${B.cpuThe} is in ${B.stopW}: all outputs are off.`, why: 'Before you start: look at the machine. Is everybody clear?',
-          btns: [{ l: B.startYes, primary: true, fn: () => startAfter(first, hwCh, !!lost) }, { l: B.startNo, esc: true, fn: () => { closeDlg(); say(`${B.cpuThe} stays in ${B.stopW}. Start it later with <b>${B.start}</b> (online) or with the switch on the ${B.cpu}.`, 'info', { show: 'plc' }); } }] });
+        const msg = first ? LL.t('All blocks and the hardware configuration are in the PLC.') : hwCh ? LL.t('The new hardware configuration and the blocks are in the PLC.') : LL.t('The program is in the PLC.');
+        openDlg({ slot, kind: 'info', title: wasRun ? B.startQ2 : B.startQ, text: `${msg} ${B.cpuThe} ${LL.tf('is in {0}: all outputs are off.', B.stopW)}`, why: LL.t('Before you start: look at the machine. Is everybody clear?'),
+          btns: [{ l: B.startYes, primary: true, fn: () => startAfter(first, hwCh, !!lost) }, { l: B.startNo, esc: true, fn: () => { closeDlg(); say(`${B.cpuThe} ${LL.tf('stays in {0}. Start it later with <b>{1}</b> (online) or with the switch on the {2}.', B.stopW, B.start, B.cpu)}`, 'info', { show: 'plc' }); } }] });
         if (lost) say(lost, 'bad', { show: 'plc', more: lostMore });
-        else if (newOl) say(`${msg} This was a download in ${B.stopW}, not an online change: ${wasRun ? 'the machine stopped' : 'the machine was not running'}.`, 'warn', { show: 'oc', more: 'To practise the real online change, click <b>Practise the online change again</b> in the Online change section.' });
-        else say(`${msg} Now decide: start the ${B.cpu}?`, 'info');
+        else if (newOl) say(`${msg} ${LL.tf('This was a download in {0}, not an online change: {1}.', B.stopW, wasRun ? LL.t('the machine stopped') : LL.t('the machine was not running'))}`, 'warn', { show: 'oc', more: LL.t('To practise the real online change, click <b>Practise the online change again</b> in the Online change section.') });
+        else say(`${msg} ${LL.tf('Now decide: start the {0}?', B.cpu)}`, 'info');
       });
     }
     function startAfter(first, hwCh, lost) {
       const B = br();
       closeDlg();
-      if (!swSoft()) return say(`${B.cpuThe} cannot start: the ${st.brand === 'rock' ? 'key' : 'switch'} on the ${B.cpu} is on ${B.swL[st.sw]}. Turn it to ${st.brand === 'rock' ? 'REM' : 'RUN'}.`, 'warn', { show: 'plc' });
+      if (!swSoft()) return say(`${B.cpuThe} ${LL.tf('cannot start: the {0} on the {1} is on {2}. Turn it to {3}.', st.brand === 'rock' ? 'key' : 'switch', B.cpu, B.swL[st.sw], st.brand === 'rock' ? 'REM' : 'RUN')}`, 'warn', { show: 'plc' });
       setMode('run'); render();
-      const watch = online ? 'You are online: press <b>START</b> under the rungs and watch.' : `You are still offline: click <b>${B.online}</b> to watch the program.`;
-      if (lost) return say(`${B.runW} again, but without the night shift's fix.`, 'warn', { show: 'plc', more: 'Press Reset to practise the right way: Upload.' });
-      if (hwCh && !first) return say(`${B.runW} again, with the new card. Logic changes can usually load in ${B.runW}, but hardware changes usually need ${B.stopW}.`, 'ok', { show: 'plc', more: hwRule() });
-      say(`${B.runW}: ${B.runLed}. The ${B.cpu} now reads the inputs, runs the program and writes the outputs, again and again.`, 'ok',
-        { show: 'plc', more: (first ? `Why did this download need ${B.stopW}? The ${B.cpu} got a new hardware configuration and all blocks, and it can build them only while it does not control the machine. ` : '') + watch });
+      const watch = online ? LL.t('You are online: press <b>START</b> under the rungs and watch.') : `${LL.tf('You are still offline: click <b>{0}</b> to watch the program.', B.online)}`;
+      if (lost) return say(`${B.runW} ${LL.t('again, but without the night shift\'s fix.')}`, 'warn', { show: 'plc', more: LL.t('Press Reset to practise the right way: Upload.') });
+      if (hwCh && !first) return say(`${B.runW} ${LL.tf('again, with the new card. Logic changes can usually load in {0}, but hardware changes usually need {1}.', B.runW, B.stopW)}`, 'ok', { show: 'plc', more: hwRule() });
+      say(`${B.runW}${LL.tf(': {0}. The {1} now reads the inputs, runs the program and writes the outputs, again and again.', B.runLed, B.cpu)}`, 'ok',
+        { show: 'plc', more: (first ? `${LL.tf('Why did this download need {0}? The {1} got a new hardware configuration and all blocks, and it can build them only while it does not control the machine.', B.stopW, B.cpu)} ` : '') + watch });
     }
 
     // ───── actions: connection ─────
@@ -1012,55 +1011,55 @@ ${rowsHTML(true)}</section>`;
       if (online) {
         let extra = '';
         // Studio 5000 drops unfinished online edits. CODESYS keeps the change in the project for the next Login.
-        if (ocMid() && st.brand === 'rock') { cancelOc(); extra = ' Your unfinished online edits were cancelled.'; }
+        if (ocMid() && st.brand === 'rock') { cancelOc(); extra = ' ' + LL.t('Your unfinished online edits were cancelled.') + ''; }
         online = false; render();
-        const off = st.brand === 'cds' ? 'Logged out' : 'Offline';
-        if (st.forced) return say(`${off}. <b>Careful:</b> the force is still active in the PLC, and the ${B.forceLed} LED keeps warning everybody.${extra}`, 'warn', { show: 'plc', more: 'The PLC keeps running the machine on its own: offline does not mean stopped.' });
-        return say(`${off}. The PLC keeps running the machine on its own: offline does not mean stopped.${extra}`, 'info',
-          { show: 'plc', more: st.brand === 'cds' && ocMid() ? 'Your change to rung 1 stays in the project. At the next Login, you can load it with an online change.' : 'Offline, the PLC panel shows the last values the laptop saw. If somebody changes the PLC now, you see it only when you go online again.' });
+        const off = st.brand === 'cds' ? LL.t('Logged out') : LL.t('Offline');
+        if (st.forced) return say(`${off}${LL.tf('. <b>Careful:</b> the force is still active in the PLC, and the {0} LED keeps warning everybody.', B.forceLed)}${extra}`, 'warn', { show: 'plc', more: LL.t('The PLC keeps running the machine on its own: offline does not mean stopped.') });
+        return say(`${off}${LL.t('. The PLC keeps running the machine on its own: offline does not mean stopped.')}${extra}`, 'info',
+          { show: 'plc', more: st.brand === 'cds' && ocMid() ? LL.t('Your change to rung 1 stays in the project. At the next Login, you can load it with an online change.') : LL.t('Offline, the PLC panel shows the last values the laptop saw. If somebody changes the PLC now, you see it only when you go online again.') });
       }
       online = true; render();
-      if (!has()) return say(`Online, but the PLC is empty: there is nothing to watch yet. <b>${dlName()}</b> first.`, 'info', { show: 'plc' });
+      if (!has()) return say(`${LL.tf('Online, but the PLC is empty: there is nothing to watch yet. <b>{0}</b> first.', dlName())}`, 'info', { show: 'plc' });
       const d = diffs();
-      if (!d.length) return say(`Online: the laptop now shows what the PLC really runs, and all blocks are equal ✓. ${st.mode === 'run' ? 'Green lines show where power flows: press <b>START</b> under the rungs.' : `The ${B.cpu} is in ${B.stopW}, so no power flows.`}`, 'ok', { show: st.mode === 'run' ? 'prog' : 'duo' });
-      say(`Online, but ${d.length} block${d.length > 1 ? 's are' : ' is'} different (orange ≠): the PLC does not run exactly your project. Click <b>${B.cmp}</b> to see what.`, 'warn',
-        { show: 'duo', more: st.brand === 'rock' ? 'Real Studio 5000 asks right away: Upload or Download?' : st.brand === 'cds' ? 'Real CODESYS asks right away: login with online change, with download, or without change?' : '' });
+      if (!d.length) return say(`${LL.t('Online: the laptop now shows what the PLC really runs, and all blocks are equal ✓.')} ${st.mode === 'run' ? LL.t('Green lines show where power flows: press <b>START</b> under the rungs.') : `${LL.tf('The {0} is in {1}, so no power flows.', B.cpu, B.stopW)}`}`, 'ok', { show: st.mode === 'run' ? 'prog' : 'duo' });
+      say(`${LL.tf('Online, but {0} block{1} different (orange ≠): the PLC does not run exactly your project. Click <b>{2}</b> to see what.', d.length, d.length > 1 ? LL.t('s are') : ' is', B.cmp)}`, 'warn',
+        { show: 'duo', more: st.brand === 'rock' ? LL.t('Real Studio 5000 asks right away: Upload or Download?') : st.brand === 'cds' ? LL.t('Real CODESYS asks right away: login with online change, with download, or without change?') : '' });
     }
     function diffTxt(k) {
       const B = br();
-      if (k === 'fb') return newer('fb') === 'plc' ? `<b>FB_Motor</b>: the PLC copy changed at 03:40, your file yesterday 17:10. Do not download: <b>${B.upload}</b> to keep it.` : '<b>FB_Motor</b> is different.';
-      if (k === 'main') return newer('main') === 'plc' ? `<b>${B.main}</b>: the PLC copy has a change that your file does not have.` : `<b>${B.main}</b>: you changed your file (rung 1 has a new overload contact).`;
-      if (k === 'hw') return `<b>${B.hw}</b>: your project has a new card. Download it (needs ${B.stopW}).`;
-      return '<b>DB_Settings</b> is different.';
+      if (k === 'fb') return newer('fb') === 'plc' ? `${LL.tf('<b>FB_Motor</b>: the PLC copy changed at 03:40, your file yesterday 17:10. Do not download: <b>{0}</b> to keep it.', B.upload)}` : LL.t('<b>FB_Motor</b> is different.');
+      if (k === 'main') return newer('main') === 'plc' ? `${LL.tf('<b>{0}</b>: the PLC copy has a change that your file does not have.', B.main)}` : `${LL.tf('<b>{0}</b>: you changed your file (rung 1 has a new overload contact).', B.main)}`;
+      if (k === 'hw') return `${LL.tf('<b>{0}</b>: your project has a new card. Download it (needs {1}).', B.hw, B.stopW)}`;
+      return LL.t('<b>DB_Settings</b> is different.');
     }
     function compare() {
       const B = br();
-      if (!has()) return say(`${B.cmp}: the PLC is empty, so every block exists only in your project. <b>${dlName()}</b> first.`, 'warn', { show: 'duo' });
+      if (!has()) return say(`${B.cmp}${LL.tf(': the PLC is empty, so every block exists only in your project. <b>{0}</b> first.', dlName())}`, 'warn', { show: 'duo' });
       flashCmp = true;
       const d = diffs();
-      if (!d.length) { st.done.equal = true; render(); return say(`${B.cmp}: all 4 are equal ✓ (same checksums). What runs in the PLC is exactly your project, so now it is safe to change it and download.`, 'ok', { show: 'duo' }); }
+      if (!d.length) { st.done.equal = true; render(); return say(`${B.cmp}${LL.t(': all 4 are equal ✓ (same checksums). What runs in the PLC is exactly your project, so now it is safe to change it and download.')}`, 'ok', { show: 'duo' }); }
       render();
-      say(`${B.cmp}: ${d.length} different (orange ≠). ${diffTxt(d[0])}`, 'warn',
-        { show: 'duo', more: d.slice(1).map(diffTxt).join(' ') + (d.indexOf('fb') >= 0 && newer('fb') === 'plc' ? ' Compare only says "different". The time stamps tell you who changed it last.' : '') });
+      say(`${B.cmp}${LL.tf(': {0} different (orange ≠).', d.length)} ${diffTxt(d[0])}`, 'warn',
+        { show: 'duo', more: d.slice(1).map(diffTxt).join(' ') + (d.indexOf('fb') >= 0 && newer('fb') === 'plc' ? ' ' + LL.t('Compare only says "different". The time stamps tell you who changed it last.') + '' : '') });
     }
     function upload() {
       const B = br();
-      if (st.brand === 'cds' && !st.plc.src) return say('<b>Source upload</b> is not possible: nobody stored the project source on this PLC.', 'bad', { more: 'The PLC holds only compiled code, and CODESYS cannot turn it back into a project. (Online → Source download stores the source on the PLC.)' });
+      if (st.brand === 'cds' && !st.plc.src) return say(LL.t('<b>Source upload</b> is not possible: nobody stored the project source on this PLC.'), 'bad', { more: LL.t('The PLC holds only compiled code, and CODESYS cannot turn it back into a project. (Online → Source download stores the source on the PLC.)') });
       const d = diffs();
-      if (!d.length) return say('Nothing to upload: the PLC has exactly the same blocks as your project.', 'info');
+      if (!d.length) return say(LL.t('Nothing to upload: the PLC has exactly the same blocks as your project.'), 'info');
       const mine = d.filter((k) => newer(k) === 'proj');
       if (mine.length) {
-        return openDlg({ slot: 'tools', kind: 'warn', capK: 'warn', cap: 'Careful: your project has changes that are not in the PLC yet.', title: 'Upload replaces your changes',
-          text: `Your project has changes that are not in the PLC: ${list(mine)}. Upload will replace them with the PLC version.`,
-          why: 'Upload copies the PLC into your project. Load your own changes first, or accept that you lose them.',
-          btns: [{ l: 'Cancel', primary: true, esc: true, fn: () => { closeDlg(); say('Cancelled: your project is unchanged.', 'info'); } }, { l: 'Upload anyway', danger: true, fn: () => up2(d) }] });
+        return openDlg({ slot: 'tools', kind: 'warn', capK: 'warn', cap: LL.t('Careful: your project has changes that are not in the PLC yet.'), title: LL.t('Upload replaces your changes'),
+          text: `${LL.tf('Your project has changes that are not in the PLC: {0}. Upload will replace them with the PLC version.', list(mine))}`,
+          why: LL.t('Upload copies the PLC into your project. Load your own changes first, or accept that you lose them.'),
+          btns: [{ l: LL.t('Cancel'), primary: true, esc: true, fn: () => { closeDlg(); say(LL.t('Cancelled: your project is unchanged.'), 'info'); } }, { l: LL.t('Upload anyway'), danger: true, fn: () => up2(d) }] });
       }
       up2(d);
     }
     function up2(d) {
       const B = br();
-      say('Uploading: the blocks travel from the PLC back to your laptop. The PLC keeps running.', 'info');
-      runProgress('tools', 'Uploading from the PLC', d.map((k) => 'Reading ' + nameOf(k)).concat(['Checking: done']), 'ul', () => {
+      say(LL.t('Uploading: the blocks travel from the PLC back to your laptop. The PLC keeps running.'), 'info');
+      runProgress('tools', LL.t('Uploading from the PLC'), d.map((k) => `${LL.t('Reading')} ${nameOf(k)}`).concat([LL.t('Checking: done')]), 'ul', () => {
         const gotNight = st.proj.fb < st.plc.fb;
         st.proj = { ol: st.plc.ol, fb: st.plc.fb, hw: st.plc.hw };
         st.typo = false; st.ck = pkey();
@@ -1068,53 +1067,53 @@ ${rowsHTML(true)}</section>`;
         norm();
         if (gotNight && st.night === 1) { st.night = 2; st.done.night = true; }
         render();
-        say(gotNight ? `${B.upload}: FB_Motor v2 from the night shift is now in your project, and both copies are equal ✓. The fix is safe: save the project and tell the team.` : `${B.upload} done: your project now has the PLC version, and both copies are equal ✓.`, 'ok',
-          { show: 'proj', more: gotNight && st.brand === 'cds' ? 'It worked only because the night shift stored the source on the PLC (Source download).' : '' });
+        say(gotNight ? `${B.upload}${LL.t(': FB_Motor v2 from the night shift is now in your project, and both copies are equal ✓. The fix is safe: save the project and tell the team.')}` : `${B.upload} ${LL.t('done: your project now has the PLC version, and both copies are equal ✓.')}`, 'ok',
+          { show: 'proj', more: gotNight && st.brand === 'cds' ? LL.t('It worked only because the night shift stored the source on the PLC (Source download).') : '' });
       });
     }
 
     // ───── actions: PLC ─────
     function cpuBtn() {
       const B = br();
-      if (st.mode === 'run') { setMode('stop'); render(); return say(`${B.stopW}: the ${B.cpu} stops the scan and switches all outputs off. The machine stops, and your laptop did this through the cable.`, 'warn', { show: 'plc' }); }
+      if (st.mode === 'run') { setMode('stop'); render(); return say(`${B.stopW}${LL.tf(': the {0} stops the scan and switches all outputs off. The machine stops, and your laptop did this through the cable.', B.cpu)}`, 'warn', { show: 'plc' }); }
       setMode('run'); render();
-      say(`${B.runW}: the ${B.cpu} reads the inputs, runs the program and writes the outputs, again and again. Press <b>START</b> under the rungs and watch the green power flow.`, 'ok', { show: 'prog' });
+      say(`${B.runW}${LL.tf(': the {0} reads the inputs, runs the program and writes the outputs, again and again. Press <b>START</b> under the rungs and watch the green power flow.', B.cpu)}`, 'ok', { show: 'prog' });
     }
     function force() {
       const B = br();
       if (st.forced) {
         st.forced = false; if (st.done.forceSet) st.done.force = true; render();
-        return say(`All forces removed: the output follows the program again, and the ${B.forceLed} LED is off. Always check this LED before you leave a machine.`, 'ok', { show: 'plc' });
+        return say(`${LL.tf('All forces removed: the output follows the program again, and the {0} LED is off. Always check this LED before you leave a machine.', B.forceLed)}`, 'ok', { show: 'plc' });
       }
       const already = rt.motor && runs();
-      const tiaP = st.brand === 'tia' ? ' <b>:P</b> = the real output terminal, not the process image.' : '';
-      const rock2 = st.brand === 'rock' ? ' In Studio 5000 this is two steps: set the force value, then <b>Enable All I/O Forces</b>. The FORCE LED flashes while forces are installed but not enabled, and is solid when they are active.' : '';
-      openDlg({ slot: 'tools', kind: 'warn', capK: 'warn', cap: 'The tool asks you to confirm: a force moves a real machine.', title: 'Force a real output?',
-        text: `Forcing sets the output ${B.faddr} to ${B.T}, no matter what the program says.` + (already ? ' The motor already runs: the force keeps it on, even after STOP.' : ' The motor will start.'),
-        why: 'Is everybody clear of the machine? Never force safety signals.' + tiaP + rock2,
-        btns: [{ l: 'Cancel', primary: true, esc: true, fn: () => { closeDlg(); say('Cancelled: nothing was forced.', 'info'); } },
-          { l: st.brand === 'rock' ? 'Install and enable force' : `Force ${B.faddr} = ${B.T}`, danger: true, fn: () => {
+      const tiaP = st.brand === 'tia' ? ' ' + LL.t('<b>:P</b> = the real output terminal, not the process image.') + '' : '';
+      const rock2 = st.brand === 'rock' ? ' ' + LL.t('In Studio 5000 this is two steps: set the force value, then <b>Enable All I/O Forces</b>. The FORCE LED flashes while forces are installed but not enabled, and is solid when they are active.') + '' : '';
+      openDlg({ slot: 'tools', kind: 'warn', capK: 'warn', cap: LL.t('The tool asks you to confirm: a force moves a real machine.'), title: LL.t('Force a real output?'),
+        text: `${LL.tf('Forcing sets the output {0} to {1}, no matter what the program says.', B.faddr, B.T)}${already ? ' ' + LL.t('The motor already runs: the force keeps it on, even after STOP.') + '' : ' ' + LL.t('The motor will start.') + ''}`,
+        why: `${LL.t('Is everybody clear of the machine? Never force safety signals.')}${tiaP}${rock2}`,
+        btns: [{ l: LL.t('Cancel'), primary: true, esc: true, fn: () => { closeDlg(); say(LL.t('Cancelled: nothing was forced.'), 'info'); } },
+          { l: st.brand === 'rock' ? LL.t('Install and enable force') : `${LL.tf('Force {0} =', B.faddr)} ${B.T}`, danger: true, fn: () => {
             const wasOn = rt.motor;
             st.forced = true; st.done.forceSet = true; closeDlg();
-            const safe = 'Forcing can hurt people: never force safety signals, and always remove forces.';
-            say(wasOn ? `Forced, and the ${B.forceLed} LED is on. Now press <b>STOP</b>: the motor keeps running! ${safe}`
-              : `Forced: the motor runs and the ${B.forceLed} LED is on, but the program says OFF. ${safe}`, 'warn',
-              { show: 'prog', more: `Look at rung 1: the Motor_Run coil shows what the program wants, and the F marker shows the force. The ${B.forceLed} LED warns everybody that forces are active.` + (st.brand === 'rock' ? ' In Studio 5000: solid FORCE LED = forces enabled; flashing = forces installed but not enabled.' : '') });
+            const safe = LL.t('Forcing can hurt people: never force safety signals, and always remove forces.');
+            say(wasOn ? `${LL.tf('Forced, and the {0} LED is on. Now press <b>STOP</b>: the motor keeps running!', B.forceLed)} ${safe}`
+              : `${LL.tf('Forced: the motor runs and the {0} LED is on, but the program says OFF.', B.forceLed)} ${safe}`, 'warn',
+              { show: 'prog', more: `${LL.tf('Look at rung 1: the Motor_Run coil shows what the program wants, and the F marker shows the force. The {0} LED warns everybody that forces are active.', B.forceLed)}${st.brand === 'rock' ? ' ' + LL.t('In Studio 5000: solid FORCE LED = forces enabled; flashing = forces installed but not enabled.') + '' : ''}` });
           } }] });
     }
     function setSw(v) {
-      const B = br(), K = st.brand === 'rock' ? 'key' : 'switch', K1 = K === 'key' ? 'Key' : 'Switch';
-      if (v === st.sw) return say(`The ${K} is already on ${B.swL[v]}.`, 'info');
+      const B = br(), K = st.brand === 'rock' ? 'key' : 'switch', K1 = K === 'key' ? LL.t('Key') : LL.t('Switch');
+      if (v === st.sw) return say(`${LL.tf('The {0} is already on {1}.', K, B.swL[v])}`, 'info');
       st.sw = v;
       let t, k = 'info';
       if (v === 'stop') {
-        if (st.mode === 'run') { setMode('stop'); k = 'warn'; t = `Someone turned the ${K} on the ${B.cpu} to ${B.swL.stop}: the ${B.cpu} stops and all outputs go off. The laptop cannot start it again until the ${K} is back on ${st.brand === 'rock' ? 'REM or RUN' : 'RUN'}.`; }
-        else t = `${K1} on ${B.swL.stop}: the ${B.cpu} stays in ${B.stopW}, and the laptop cannot start it.`;
+        if (st.mode === 'run') { setMode('stop'); k = 'warn'; t = `${LL.tf('Someone turned the {0} on the {1} to {2}: the {3} stops and all outputs go off. The laptop cannot start it again until the {4} is back on {5}.', K, B.cpu, B.swL.stop, B.cpu, K, st.brand === 'rock' ? LL.t('REM or RUN') : 'RUN')}`; }
+        else t = `${K1} ${LL.tf('on {0}: the {1} stays in {2}, and the laptop cannot start it.', B.swL.stop, B.cpu, B.stopW)}`;
       } else if (v === 'run') {
-        if (!has()) t = `${K1} on RUN, but the PLC is empty: there is no program, so it stays in ${B.stopW}.`;
-        else if (st.mode === 'run') t = st.brand === 'rock' ? 'Key on RUN: the controller keeps running. In this position the laptop cannot change the mode, download or edit online.' : 'Switch on RUN: the CPU keeps running.';
-        else { setMode('run'); k = 'ok'; t = `${K1} on RUN: the ${B.cpu} starts, and ${B.runLed}.${st.brand === 'rock' ? ' In key position RUN the laptop cannot change the mode, download or edit online.' : ''}`; }
-      } else t = 'Key on REM (remote): the laptop may change the mode, download and edit online. The controller keeps its mode.';
+        if (!has()) t = `${K1} ${LL.tf('on RUN, but the PLC is empty: there is no program, so it stays in {0}.', B.stopW)}`;
+        else if (st.mode === 'run') t = st.brand === 'rock' ? LL.t('Key on RUN: the controller keeps running. In this position the laptop cannot change the mode, download or edit online.') : LL.t('Switch on RUN: the CPU keeps running.');
+        else { setMode('run'); k = 'ok'; t = `${K1} ${LL.tf('on RUN: the {0} starts, and {1}.', B.cpu, B.runLed)}${st.brand === 'rock' ? ' ' + LL.t('In key position RUN the laptop cannot change the mode, download or edit online.') + '' : ''}`; }
+      } else t = LL.t('Key on REM (remote): the laptop may change the mode, download and edit online. The controller keeps its mode.');
       render(); say(t, k, { show: 'plc' });
     }
     // a push button: held = pressed with the mouse or a finger (stays closed until you let go)
@@ -1125,16 +1124,16 @@ ${rowsHTML(true)}</section>`;
       rt[key] = true; render();
       if (held) hold = { key, t0: Date.now() };
       else later(() => release(key), 1500);
-      if (!runs()) return say(`Nothing happens: the ${B.cpu} is ${has() ? 'in ' + B.stopW : 'empty'}, so no program reads the button.`, 'warn', { show: 'plc' });
-      const off = online ? '' : ' (You are offline: the machine reacts, but you cannot see the program.)';
+      if (!runs()) return say(`${LL.tf('Nothing happens: the {0} is {1}, so no program reads the button.', B.cpu, has() ? 'in ' + B.stopW : 'empty')}`, 'warn', { show: 'plc' });
+      const off = online ? '' : ' ' + LL.t('(You are offline: the machine reacts, but you cannot see the program.)') + '';
       if (which === 'start') {
-        if (was) return say(`The motor already runs: START changes nothing, because the seal-in contact holds the coil on.${off}`, 'info', { show: 'prog' });
-        return say(`START pressed: the START contact closes and Motor_Run turns on. When you let go, the seal-in contact (lower branch) keeps the coil on.${off}`, 'ok',
-          { show: 'prog', more: 'Hold the button down: the START contact stays closed. Let go and watch: the power now flows through the seal-in contact.' });
+        if (was) return say(`${LL.t('The motor already runs: START changes nothing, because the seal-in contact holds the coil on.')}${off}`, 'info', { show: 'prog' });
+        return say(`${LL.t('START pressed: the START contact closes and Motor_Run turns on. When you let go, the seal-in contact (lower branch) keeps the coil on.')}${off}`, 'ok',
+          { show: 'prog', more: LL.t('Hold the button down: the START contact stays closed. Let go and watch: the power now flows through the seal-in contact.') });
       }
-      if (st.forced) return say(`STOP pressed: the program switches Motor_Run off, <b>but the motor keeps running</b>, because the output is forced. This is why forcing is dangerous.${off}`, 'bad', { show: 'mach' });
-      if (!was) return say(`STOP pressed: the motor was already off. The input ${B.addr.stop} goes to ${B.F} only while you press.${off}`, 'info', { show: 'prog' });
-      say(`STOP pressed: the NC button opens, so ${B.addr.stop} goes from ${B.T} to ${B.F} and the coil drops. The seal-in is lost, so the motor stays off after you let go.${off}`, 'info', { show: 'prog' });
+      if (st.forced) return say(`${LL.t('STOP pressed: the program switches Motor_Run off, <b>but the motor keeps running</b>, because the output is forced. This is why forcing is dangerous.')}${off}`, 'bad', { show: 'mach' });
+      if (!was) return say(`${LL.tf('STOP pressed: the motor was already off. The input {0} goes to {1} only while you press.', B.addr.stop, B.F)}${off}`, 'info', { show: 'prog' });
+      say(`${LL.tf('STOP pressed: the NC button opens, so {0} goes from {1} to {2} and the coil drops. The seal-in is lost, so the motor stays off after you let go.', B.addr.stop, B.T, B.F)}${off}`, 'info', { show: 'prog' });
     }
     function release(key) { if (!rt[key]) return; rt[key] = false; render(); }
     function pressUp() {
@@ -1148,66 +1147,66 @@ ${rowsHTML(true)}</section>`;
     function nightEv() {
       const B = br();
       st.plc.fb = 2; st.plc.src = true; st.night = 1; render();
-      say(`03:40: the night shift changed <b>FB_Motor</b> in the PLC, and nobody told you. ${online ? 'You are online, so FB_Motor turned orange ≠.' : 'You are offline, so your laptop still shows the old values.'}`, 'warn',
-        { show: online ? 'duo' : 'plc', more: `Why? Last night the overload relay tripped, but the PLC did not see it and showed no alarm. So the night shift added an overload alarm inside FB_Motor. How? ${B.night} Your project still has the old FB_Motor v1.` + (online ? '' : ` Click <b>${B.online}</b> and <b>${B.cmp}</b> to find out.`) });
+      say(`${LL.t('03:40: the night shift changed <b>FB_Motor</b> in the PLC, and nobody told you.')} ${online ? LL.t('You are online, so FB_Motor turned orange ≠.') : LL.t('You are offline, so your laptop still shows the old values.')}`, 'warn',
+        { show: online ? 'duo' : 'plc', more: `${LL.tf('Why? Last night the overload relay tripped, but the PLC did not see it and showed no alarm. So the night shift added an overload alarm inside FB_Motor. How? {0} Your project still has the old FB_Motor v1.', B.night)}${online ? '' : ` ${LL.tf('Click <b>{0}</b> and <b>{1}</b> to find out.', B.online, B.cmp)}`}` });
     }
     function hwEv() {
       const B = br();
       st.proj.hw = 2; render();
-      say(`You added a new analog input card to the ${B.hw} in your project. Your project is now newer than the PLC, and the next download needs ${B.stopW}.`, 'info', { show: 'proj', more: 'The electrician plugs the card in during the next stop.' });
+      say(`${LL.tf('You added a new analog input card to the {0} in your project. Your project is now newer than the PLC, and the next download needs {1}.', B.hw, B.stopW)}`, 'info', { show: 'proj', more: LL.t('The electrician plugs the card in during the next stop.') });
     }
     function ocStep(k) {
       const B = br();
-      if (k === 'start') { st.oc = 1; render(); return say('Start pending edits: Studio 5000 makes a copy of rung 1 that you can edit (dashed). The controller still runs the old rung.', 'info', { show: 'prog' }); }
+      if (k === 'start') { st.oc = 1; render(); return say(LL.t('Start pending edits: Studio 5000 makes a copy of rung 1 that you can edit (dashed). The controller still runs the old rung.'), 'info', { show: 'prog' }); }
       if (k === 'add') {
         st.proj.ol = true;
         if (st.brand === 'rock') st.oc = 2;
         render();
-        const nx = st.brand === 'tia' ? 'Next: <b>Download changes in RUN</b>.' : st.brand === 'rock' ? 'Next: <b>Accept pending edits</b>.' : 'Next: <b>Online change</b>.';
-        return say(st.brand === 'tia' ? 'You added the OL_OK contact in your project (the dashed rung). The PLC still runs the old rung 1 until you download.'
-          : st.brand === 'rock' ? 'The new OL_OK contact is a pending edit: it exists only on your laptop. The controller still runs the old rung.'
-            : `You changed ${B.main} while logged in (the dashed rung). The PLC still runs the old code until the online change.`, 'info', { show: 'prog', more: OC_WHY + ' ' + nx });
+        const nx = st.brand === 'tia' ? LL.t('Next: <b>Download changes in RUN</b>.') : st.brand === 'rock' ? LL.t('Next: <b>Accept pending edits</b>.') : LL.t('Next: <b>Online change</b>.');
+        return say(st.brand === 'tia' ? LL.t('You added the OL_OK contact in your project (the dashed rung). The PLC still runs the old rung 1 until you download.')
+          : st.brand === 'rock' ? LL.t('The new OL_OK contact is a pending edit: it exists only on your laptop. The controller still runs the old rung.')
+            : `${LL.tf('You changed {0} while logged in (the dashed rung). The PLC still runs the old code until the online change.', B.main)}`, 'info', { show: 'prog', more: OC_WHY + ' ' + nx });
       }
       if (k === 'dl') return download('oc');
       if (k === 'oc') {
-        say('Online change: CODESYS builds the project and sends only the changed code. The application keeps running.', 'info');
-        return runProgress('oc', 'Online change', ['Build: 0 errors', 'Loading the changed code: ' + B.main, 'Switching between two cycles', 'Done'], 'dl', () => {
+        say(LL.t('Online change: CODESYS builds the project and sends only the changed code. The application keeps running.'), 'info');
+        return runProgress('oc', LL.t('Online change'), [LL.t('Build: 0 errors'), `${LL.t('Loading the changed code:')} ${B.main}`, LL.t('Switching between two cycles'), LL.t('Done')], 'dl', () => {
           st.plc.ol = true; snap(); st.ck = pkey(); st.done.oc = true; norm(); render();
-          say('Online change done: CODESYS loaded only the changed code, between two PLC cycles. The application kept running and kept its variable values.', 'ok', { show: 'prog', more: hwRule() });
+          say(LL.t('Online change done: CODESYS loaded only the changed code, between two PLC cycles. The application kept running and kept its variable values.'), 'ok', { show: 'prog', more: hwRule() });
         });
       }
       if (k === 'accept') {
-        say('Accept: Studio 5000 verifies the edit and sends it to the controller. The old rung keeps running.', 'info');
-        return runProgress('oc', 'Accept pending edits', ['Verify: 0 errors', 'Sending the edit to the controller', 'Done'], 'dl', () => {
+        say(LL.t('Accept: Studio 5000 verifies the edit and sends it to the controller. The old rung keeps running.'), 'info');
+        return runProgress('oc', LL.t('Accept pending edits'), [LL.t('Verify: 0 errors'), LL.t('Sending the edit to the controller'), LL.t('Done')], 'dl', () => {
           st.oc = 3; st.ck = pkey(); render();
-          say('Accepted: the controller now holds the old AND the new rung 1, but it still runs the old one.', 'info', { show: 'prog', more: 'Next: <b>Test edits</b>.' });
+          say(LL.t('Accepted: the controller now holds the old AND the new rung 1, but it still runs the old one.'), 'info', { show: 'prog', more: LL.t('Next: <b>Test edits</b>.') });
         });
       }
-      if (k === 'test') { st.plc.ol = true; st.oc = 4; render(); return say('Test edits: the controller now runs the NEW rung 1, with OL_OK. If something is wrong, Untest goes back to the old rung at once.', 'info', { show: 'prog', more: 'Next: <b>Assemble edits</b>. It deletes the old rung.' }); }
-      if (k === 'assemble') { st.oc = 5; st.done.oc = true; render(); return say('Assembled: the new rung is permanent, and the machine never stopped. That is an online change.', 'ok', { show: 'prog', more: hwRule() }); }
+      if (k === 'test') { st.plc.ol = true; st.oc = 4; render(); return say(LL.t('Test edits: the controller now runs the NEW rung 1, with OL_OK. If something is wrong, Untest goes back to the old rung at once.'), 'info', { show: 'prog', more: LL.t('Next: <b>Assemble edits</b>. It deletes the old rung.') }); }
+      if (k === 'assemble') { st.oc = 5; st.done.oc = true; render(); return say(LL.t('Assembled: the new rung is permanent, and the machine never stopped. That is an online change.'), 'ok', { show: 'prog', more: hwRule() }); }
     }
     // the contact went in with the CPU stopped: undo it, so the learner can try the real online change
     function ocRetry() {
       st.proj.ol = false; if (st.plc) st.plc.ol = false; if (st.last) st.last.ol = false;
       st.oc = 0; st.ck = pkey(); norm(); render();
-      say(`The overload contact was removed from the project and from the PLC again (as if a colleague undid it). ${runs() ? 'Try again, and this time load it in RUN.' : `Start the ${br().cpu} and try again: this time load it in RUN.`}`, 'info', { show: 'oc' });
+      say(`${LL.t('The overload contact was removed from the project and from the PLC again (as if a colleague undid it).')} ${runs() ? LL.t('Try again, and this time load it in RUN.') : `${LL.tf('Start the {0} and try again: this time load it in RUN.', br().cpu)}`}`, 'info', { show: 'oc' });
     }
     function setBrand(k) {
       if (!BR[k] || k === st.brand) return;
       let extra = '';
-      if (ocMid()) { cancelOc(); extra = ' Your unfinished online change was cancelled: each tool does it its own way.'; }
+      if (ocMid()) { cancelOc(); extra = ' ' + LL.t('Your unfinished online change was cancelled: each tool does it its own way.') + ''; }
       if (k === 'rock' && st.sw === 'run') st.sw = 'rem';
       else if (k !== 'rock' && st.sw === 'rem') st.sw = 'run';
       st.brand = k; st.oc = 0; norm(); render();
       say(br().words + extra, 'info', { show: 'tools', more: br().wordsMore });
     }
     function askReset() {
-      if (dlg && dlg.prog) return say('Wait a moment: the transfer is still running.', 'warn');
+      if (dlg && dlg.prog) return say(LL.t('Wait a moment: the transfer is still running.'), 'warn');
       const n = checks().filter((c) => c.ok).length;
       if (n < 3) return reset();
-      openDlg({ slot: 'check', kind: 'warn', capK: 'warn', cap: `Reset deletes your ${n} ticks. Answer in the box.`, title: 'Start again from the beginning?',
-        text: `Reset deletes all your ticks (${n} done). The project, the PLC and the checklist go back to the start.`,
-        btns: [{ l: 'Cancel', primary: true, esc: true, fn: () => { closeDlg(); say('Reset cancelled: your ticks are kept.', 'info'); } }, { l: 'Yes, reset', danger: true, fn: reset }] });
+      openDlg({ slot: 'check', kind: 'warn', capK: 'warn', cap: `${LL.tf('Reset deletes your {0} ticks. Answer in the box.', n)}`, title: LL.t('Start again from the beginning?'),
+        text: `${LL.tf('Reset deletes all your ticks ({0} done). The project, the PLC and the checklist go back to the start.', n)}`,
+        btns: [{ l: LL.t('Cancel'), primary: true, esc: true, fn: () => { closeDlg(); say(LL.t('Reset cancelled: your ticks are kept.'), 'info'); } }, { l: LL.t('Yes, reset'), danger: true, fn: reset }] });
     }
     function reset() {
       timers.forEach(clearTimeout); timers = [];
@@ -1217,7 +1216,7 @@ ${rowsHTML(true)}</section>`;
       render();
       const a = document.activeElement;
       if (!a || a === document.body || !root.contains(a)) { const r = root.querySelector('[data-f="reset"]'); if (r) r.focus({ preventScroll: true }); }
-      say(`Start state: your project has a typo, the PLC is empty and in ${br().stopW}, and you are offline. Click <b>${br().compile}</b>.`, 'info', { show: 'tools' });
+      say(`${LL.tf('Start state: your project has a typo, the PLC is empty and in {0}, and you are offline. Click <b>{1}</b>.', br().stopW, br().compile)}`, 'info', { show: 'tools' });
     }
 
     // ───── events ─────
@@ -1230,8 +1229,8 @@ ${rowsHTML(true)}</section>`;
       if (act === 'dlg') { const x = dlg && dlg.btns && dlg.btns[+b.dataset.i]; if (x) x.fn(); return; }
       if (act === 'reset') return askReset();
       if (act === 'press' && Date.now() - lastPtr < 800) return; // already handled by pointerdown / pointerup
-      if (dlg) { say(dlg.prog ? 'Wait a moment: the transfer is still running.' : ANS, 'warn'); focusDlg(); return; }
-      if (b.getAttribute('aria-disabled') === 'true') return say(esc(b.dataset.why || 'Not possible right now.'), 'warn');
+      if (dlg) { say(dlg.prog ? LL.t('Wait a moment: the transfer is still running.') : ANS, 'warn'); focusDlg(); return; }
+      if (b.getAttribute('aria-disabled') === 'true') return say(esc(b.dataset.why || LL.t('Not possible right now.')), 'warn');
       if (act === 'brand') setBrand(b.dataset.b);
       else if (act === 'compile') compile();
       else if (act === 'fix') fix();
@@ -1247,7 +1246,7 @@ ${rowsHTML(true)}</section>`;
       else if (act === 'hw') hwEv();
       else if (act === 'oc') ocStep(b.dataset.k);
       else if (act === 'ocretry') ocRetry();
-      else if (act === 'occancel') { cancelOc(); render(); say('Online change cancelled: the PLC runs the old rung 1, and your project is back to the PLC version.', 'info', { show: 'prog' }); }
+      else if (act === 'occancel') { cancelOc(); render(); say(LL.t('Online change cancelled: the PLC runs the old rung 1, and your project is back to the PLC version.'), 'info', { show: 'prog' }); }
     });
     // push buttons: pressed while the mouse button or the finger is down
     root.addEventListener('pointerdown', (e) => {
@@ -1294,10 +1293,10 @@ ${rowsHTML(true)}</section>`;
     render();
     const B0 = br();
     if (restored && (has() || st.done.compile)) {
-      say(has() ? `Welcome back: your progress is restored. You are offline now, and the PLC kept its program (${modeL()}).${st.forced ? ' <b>Careful:</b> a force is still active.' : ''}`
-        : `Welcome back: your progress is restored. You are offline, and the PLC is still empty and in ${B0.stopW}.`, st.forced ? 'warn' : 'info',
-      { more: 'The laptop disconnects when you leave the page. The PLC does not need the laptop to run.' });
-    } else say(`Start here: your project is on the laptop, and the PLC is empty and in ${B0.stopW}. Click <b>${B0.compile}</b>.`, 'info');
+      say(has() ? `${LL.tf('Welcome back: your progress is restored. You are offline now, and the PLC kept its program ({0}).', modeL())}${st.forced ? ' ' + LL.t('<b>Careful:</b> a force is still active.') + '' : ''}`
+        : `${LL.tf('Welcome back: your progress is restored. You are offline, and the PLC is still empty and in {0}.', B0.stopW)}`, st.forced ? 'warn' : 'info',
+      { more: LL.t('The laptop disconnects when you leave the page. The PLC does not need the laptop to run.') });
+    } else say(`${LL.tf('Start here: your project is on the laptop, and the PLC is empty and in {0}. Click <b>{1}</b>.', B0.stopW, B0.compile)}`, 'info');
     capEl.classList.remove('flash');
   };
 })();

@@ -115,8 +115,8 @@
   function leafText(c, tags) {
     const nm = (a) => (tags && tags[a]) || '';
     switch (c.type) {
-      case 'P': return { a: '↑ ' + (nm(c.addr) || c.addr), b: nm(c.addr) ? c.addr : 'rising edge' };
-      case 'N': return { a: '↓ ' + (nm(c.addr) || c.addr), b: nm(c.addr) ? c.addr : 'falling edge' };
+      case 'P': return { a: '↑ ' + (nm(c.addr) || c.addr), b: nm(c.addr) ? c.addr : LL.t('rising edge') };
+      case 'N': return { a: '↓ ' + (nm(c.addr) || c.addr), b: nm(c.addr) ? c.addr : LL.t('falling edge') };
       case 'CMP': return { a: (nm(c.a) || c.a) + ' ' + c.op + ' ' + (nm(c.b) || c.b), b: '' };
       case 'LIM': return { a: (nm(c.a) || c.a) + ' ≤ ' + (nm(c.src) || c.src) + ' ≤ ' + (nm(c.b) || c.b), b: '' };
     }
@@ -137,7 +137,7 @@
   }
   // sizes: rows a subtree needs and its width
   function measure(x, tags) {
-    if (!x || x.t === 'true') { x = x || { t: 'false' }; return { x, kind: 'label', txt: { a: x.t === 'true' ? 'always on' : 'not connected', b: '' }, h: 1, w: 86, neg: false }; }
+    if (!x || x.t === 'true') { x = x || { t: 'false' }; return { x, kind: 'label', txt: { a: x.t === 'true' ? LL.t('always on') : LL.t('not connected'), b: '' }, h: 1, w: 86, neg: false }; }
     if (x.t === 'not') { const m = measure(x.x, tags); m.neg = !m.neg; m.expr = x; return m; }
     if (x.t === 'in') { const txt = leafText(x.cell, tags); return { x, kind: 'leaf', txt, h: 1, w: Math.max(34, Math.max(txt.a.length * 6.9, txt.b.length * 5.6) + 12), neg: !!x.neg }; }
     const kids = x.items.map((i) => measure(i, tags));
@@ -200,12 +200,12 @@
         });
         H = Math.max(top + m.h * ROW, oy) + 6; W = Math.max(W, right);
       });
-      if (!groups.length) { svg += `<text class="fbd-n fbd-dim" x="8" y="22">empty rung</text>`; H = 34; W = 120; }
+      if (!groups.length) { svg += `<text class="fbd-n fbd-dim" x="8" y="22">${LL.t('empty rung')}</text>`; H = 34; W = 120; }
       W = Math.ceil(W + 8); H = Math.ceil(H + 2);
-      html += `<div class="fbd-net" data-net="${ri}"><div class="fbd-h"><b>${String(ri + 1).padStart(2, '0')}</b>${rung.comment ? ' <i>' + esc(rung.comment) + '</i>' : ''}</div><div class="fbd-sc"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Network ${ri + 1} as function block diagram">${svg}</svg></div></div>`;
+      html += `<div class="fbd-net" data-net="${ri}"><div class="fbd-h"><b>${String(ri + 1).padStart(2, '0')}</b>${rung.comment ? ' <i>' + esc(rung.comment) + '</i>' : ''}</div><div class="fbd-sc"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${LL.tf('Network {0} as function block diagram', ri + 1)}">${svg}</svg></div></div>`;
       return reg;
     });
-    host.innerHTML = html || '<p class="muted">No rungs yet.</p>';
+    host.innerHTML = html || `<p class="muted">${LL.t('No rungs yet.')}</p>`;
     [...host.querySelectorAll('.fbd-net')].forEach((el) => { const reg = nets[+el.dataset.net]; [...el.querySelectorAll('[data-l]')].forEach((e) => live.push({ el: e, fn: reg[+e.dataset.l] })); });
     return { update(M) { live.forEach((o) => { let v = 0; if (M) { try { v = o.fn(M) ? 1 : 0; } catch (e) { v = 0; } } if (o.v !== v) { o.v = v; o.el.classList.toggle('on', !!v); } }); } };
   }
@@ -227,7 +227,7 @@
     css();
     if (lab._fbd) { lab._fbd.box.remove(); lab._fbd = null; return false; }
     const box = document.createElement('div'); box.className = 'card fbd-card only-program ld-only';
-    box.innerHTML = '<div class="fbd-top"><b>The same program as FBD (function block diagram)</b><button class="btn small ghost" data-x>Close</button></div><p class="fbd-note">Read it from left to right. <b>&amp;</b> = AND (contacts in series), <b>≥1</b> = OR (parallel branches), a small circle = NOT (an NC contact). Green = signal is 1. You edit in the ladder; this view follows.</p><div class="fbd-host"></div>';
+    box.innerHTML = `<div class="fbd-top">${LL.t('<b>The same program as FBD (function block diagram)</b>')}<button class="btn small ghost" data-x>${LL.t('Close')}</button></div><p class="fbd-note">${LL.t('Read it from left to right. <b>&amp;</b> = AND (contacts in series), <b>≥1</b> = OR (parallel branches), a small circle = NOT (an NC contact). Green = signal is 1. You edit in the ladder; this view follows.')}</p><div class="fbd-host"></div>`;
     const after = lab.el.querySelector('.card.prog-card'); after.parentNode.insertBefore(box, after.nextSibling);
     box.querySelector('[data-x]').onclick = () => toggle(lab);
     lab._fbd = { box, dirty: true, view: null };

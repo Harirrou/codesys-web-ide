@@ -11,31 +11,31 @@
   if (!P || !D) return;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   P.valvebench = {
-    id: 'valvebench', name: 'Valve test bench', blurb: 'Three cylinders on three kinds of valve: A on a 5/2 bistable, B on a 5/3 closed centre, C a vertical lift with a load on a 5/3 closed centre.',
+    id: 'valvebench', name: LL.t('Valve test bench'), blurb: LL.t('Three cylinders on three kinds of valve: A on a 5/2 bistable, B on a 5/3 closed centre, C a vertical lift with a load on a 5/3 closed centre.'),
     inputs: [
       { addr: 'I0.0', name: 'START', kind: 'pb', color: 'green' },
       { addr: 'I0.1', name: 'STOP', kind: 'pbnc', color: 'red' },
-      { addr: 'I0.2', name: 'A0 A back', kind: 'sensor' },
-      { addr: 'I0.3', name: 'A1 A out', kind: 'sensor' },
-      { addr: 'I0.4', name: 'B0 B back', kind: 'sensor' },
-      { addr: 'I0.5', name: 'B1 B out', kind: 'sensor' },
-      { addr: 'I0.6', name: 'C0 lift up', kind: 'sensor' },
-      { addr: 'I0.7', name: 'C1 lift down', kind: 'sensor' },
-      { addr: 'I1.0', name: 'Jog UP', kind: 'pb', color: 'black' },
-      { addr: 'I1.1', name: 'Jog DOWN', kind: 'pb', color: 'black' },
+      { addr: 'I0.2', name: LL.t('A0 A back'), kind: 'sensor' },
+      { addr: 'I0.3', name: LL.t('A1 A out'), kind: 'sensor' },
+      { addr: 'I0.4', name: LL.t('B0 B back'), kind: 'sensor' },
+      { addr: 'I0.5', name: LL.t('B1 B out'), kind: 'sensor' },
+      { addr: 'I0.6', name: LL.t('C0 lift up'), kind: 'sensor' },
+      { addr: 'I0.7', name: LL.t('C1 lift down'), kind: 'sensor' },
+      { addr: 'I1.0', name: LL.t('Jog UP'), kind: 'pb', color: 'black' },
+      { addr: 'I1.1', name: LL.t('Jog DOWN'), kind: 'pb', color: 'black' },
     ],
     outputs: [
-      { addr: 'Q0.0', name: 'Y1 A out (14)', color: 'blue' },
-      { addr: 'Q0.1', name: 'Y2 A back (12)', color: 'blue' },
-      { addr: 'Q0.2', name: 'Y3 B out (14)', color: 'green' },
-      { addr: 'Q0.3', name: 'Y4 B back (12)', color: 'green' },
-      { addr: 'Q0.4', name: 'Y5 lift up', color: 'amber' },
-      { addr: 'Q0.5', name: 'Y6 lift down', color: 'amber' },
-      { addr: 'Q0.6', name: 'Alarm lamp', color: 'red' },
+      { addr: 'Q0.0', name: LL.t('Y1 A out (14)'), color: 'blue' },
+      { addr: 'Q0.1', name: LL.t('Y2 A back (12)'), color: 'blue' },
+      { addr: 'Q0.2', name: LL.t('Y3 B out (14)'), color: 'green' },
+      { addr: 'Q0.3', name: LL.t('Y4 B back (12)'), color: 'green' },
+      { addr: 'Q0.4', name: LL.t('Y5 lift up'), color: 'amber' },
+      { addr: 'Q0.5', name: LL.t('Y6 lift down'), color: 'amber' },
+      { addr: 'Q0.6', name: LL.t('Alarm lamp'), color: 'red' },
     ],
     actions: [
-      { id: 'air', label: 'Shut off the air', toggle: true, run(st) { st.noAir = !st.noAir; } },
-      { id: 'leakC', label: 'Lift valve C leaks (the load creeps down)', toggle: true, run(st) { st.leakC = !st.leakC; } },
+      { id: 'air', label: LL.t('Shut off the air'), toggle: true, run(st) { st.noAir = !st.noAir; } },
+      { id: 'leakC', label: LL.t('Lift valve C leaks (the load creeps down)'), toggle: true, run(st) { st.leakC = !st.leakC; } },
     ],
     init() { return { a: 0, va: 0, b: 0, c: 0, bothA: 0, bothB: 0, bothC: 0, bPct: 0, cPct: 0, t: 0 }; },
     step(st, ctrl, Q, dt) {
@@ -77,11 +77,11 @@
         // the valve: two coil lamps
         D.tag(c, th, x + L + 95, y - 10, y14[1] + ' ' + y14[0], !!Q[y14[0]]);
         D.tag(c, th, x + L + 95, y + 14, y12[1] + ' ' + y12[0], !!Q[y12[0]]);
-        if (both) D.text(c, 'both coils were ON', x + L + 95, y + 36, { size: 10, mono: true, weight: 700, color: th.red });
+        if (both) D.text(c, LL.t('both coils were ON'), x + L + 95, y + 36, { size: 10, mono: true, weight: 700, color: th.red });
       };
-      horiz(70, st.a, 'Cylinder A', '5/2 bistable: remembers', ['Q0.0', 'Y1'], ['Q0.1', 'Y2'], 'I0.2', 'I0.3', st.bothA, th.blue);
-      horiz(190, st.b, 'Cylinder B', '5/3 closed centre: stops', ['Q0.2', 'Y3'], ['Q0.3', 'Y4'], 'I0.4', 'I0.5', st.bothB, th.green);
-      D.text(c, 'B at ' + st.bPct + ' %', 300, 236, { size: 11, mono: true, color: th.muted, align: 'left' });
+      horiz(70, st.a, LL.t('Cylinder A'), LL.t('5/2 bistable: remembers'), ['Q0.0', 'Y1'], ['Q0.1', 'Y2'], 'I0.2', 'I0.3', st.bothA, th.blue);
+      horiz(190, st.b, LL.t('Cylinder B'), LL.t('5/3 closed centre: stops'), ['Q0.2', 'Y3'], ['Q0.3', 'Y4'], 'I0.4', 'I0.5', st.bothB, th.green);
+      D.text(c, `${LL.tf('B at {0} %', st.bPct)}`, 300, 236, { size: 11, mono: true, color: th.muted, align: 'left' });
       // C: the vertical lift with its load
       const x = 530, top = 40, L = 150, pos = st.c;
       c.fillStyle = th.metal; D.rr(c, x - 18, top, 36, L, 5); c.fill();
@@ -91,16 +91,16 @@
       const ly = top + L + 30 + pos * 100;
       c.fillStyle = th.amber; D.rr(c, x - 34, ly, 68, 34, 4); c.fill();
       D.text(c, 'load', x, ly + 21, { size: 11, weight: 700, color: '#161a1d' });
-      D.sensorDot(c, th, x + 34, top + 16, !!I['I0.6'], 'C0 up');
-      D.sensorDot(c, th, x + 34, top + L - 18, !!I['I0.7'], 'C1 down');
-      D.text(c, 'Lift C', x - 40, top + 8, { size: 12, weight: 700, color: th.ink, align: 'right' });
-      D.text(c, '5/3 closed centre', x - 40, top + 24, { size: 11, color: th.muted, align: 'right' });
-      D.tag(c, th, x - 90, top + 50, 'Y5 up Q0.4', !!Q['Q0.4']);
-      D.tag(c, th, x - 90, top + 74, 'Y6 down Q0.5', !!Q['Q0.5']);
-      D.text(c, 'lift at ' + st.cPct + ' %', x - 90, top + 98, { size: 11, mono: true, color: th.muted });
-      if (st.bothC) D.text(c, 'both coils were ON', x - 90, top + 116, { size: 10, mono: true, weight: 700, color: th.red });
+      D.sensorDot(c, th, x + 34, top + 16, !!I['I0.6'], LL.t('C0 up'));
+      D.sensorDot(c, th, x + 34, top + L - 18, !!I['I0.7'], LL.t('C1 down'));
+      D.text(c, LL.t('Lift C'), x - 40, top + 8, { size: 12, weight: 700, color: th.ink, align: 'right' });
+      D.text(c, LL.t('5/3 closed centre'), x - 40, top + 24, { size: 11, color: th.muted, align: 'right' });
+      D.tag(c, th, x - 90, top + 50, LL.t('Y5 up Q0.4'), !!Q['Q0.4']);
+      D.tag(c, th, x - 90, top + 74, LL.t('Y6 down Q0.5'), !!Q['Q0.5']);
+      D.text(c, `${LL.tf('lift at {0} %', st.cPct)}`, x - 90, top + 98, { size: 11, mono: true, color: th.muted });
+      if (st.bothC) D.text(c, LL.t('both coils were ON'), x - 90, top + 116, { size: 10, mono: true, weight: 700, color: th.red });
       D.lamp(c, th, 610, 330, 8, !!Q['Q0.6'], 'red', '', 'alarm');
-      if (st.noAir) D.text(c, 'AIR OFF', 320, 20, { size: 13, mono: true, weight: 700, color: th.red });
+      if (st.noAir) D.text(c, LL.t('AIR OFF'), 320, 20, { size: 13, mono: true, weight: 700, color: th.red });
     },
   };
   LL.PLANT_ORDER.push('valvebench');

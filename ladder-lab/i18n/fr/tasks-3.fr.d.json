@@ -1,0 +1,293 @@
+[
+ {
+  "id": "gate",
+  "level": 6,
+  "plant": "gate",
+  "title": "Portail coulissant à un seul bouton de télécommande",
+  "brief": "Un seul bouton de <b>télécommande</b> fait tout, comme sur les vraies motorisations de portail : fermé → <b>ouvrir</b> ; ouvert → <b>fermer</b> ; en mouvement → <b>arrêt</b> ; arrêté → repartir dans le <b>sens inverse</b> du précédent. Une fois complètement ouvert, <b>refermeture automatique après 10 s</b> (la temporisation repart tant que la cellule est occultée). Pendant la fermeture, une <b>cellule</b> occultée ou la <b>barre palpeuse</b> fait inverser le mouvement : le portail se rouvre. STOP l’arrête. Le feu clignote pendant le mouvement.",
+  "hints": [
+   "États dans MW0 : 0 fermé, 1 en ouverture, 2 ouvert, 3 en fermeture, 4 arrêté. Mémorisez le dernier sens dans un bit (SET pendant l’ouverture, RESET pendant la fermeture).",
+   "Un appui sur le bouton ne doit provoquer qu’un seul changement. Utilisez le schéma de l’état suivant : d’abord MOV(MW0, MW2), puis chaque transition écrit MW2, et à la fin MOV(MW2, MW0). Ainsi, un appui ne peut jamais enchaîner 1 → 4 → 3 en un seul cycle.",
+   "Refermeture automatique : TON dans l’état 2 avec le contact « cellule libre » en série."
+  ],
+  "tests": [
+   "S’ouvre, puis se referme tout seul",
+   "Appui pendant l’ouverture : arrêt ; appui suivant : fermeture",
+   "La cellule inverse la fermeture",
+   "Pas de refermeture tant que la cellule est occultée",
+   "La barre palpeuse inverse le mouvement",
+   "Le feu clignote pendant le mouvement"
+  ],
+  "never": [
+   "Moteur ouverture et moteur fermeture en même temps."
+  ]
+ },
+ {
+  "id": "compressor",
+  "level": 6,
+  "plant": "compressor",
+  "title": "Station de compression d’air",
+  "brief": "START valide la station, STOP la dévalide et acquitte les défauts. Quand la pression est <b>inférieure à 6 bar</b>, démarrez le moteur <b>à vide</b>, puis au bout de <b>2 s</b> ouvrez la vanne de charge. À <b>8 bar</b>, fermez la vanne de charge mais laissez le moteur <b>tourner à vide 15 s</b> (marche à vide) ; si la pression repasse sous 6 bar, il se remet en charge sans redémarrer. Après 15 s à vide, arrêt. Le moteur peut démarrer au plus 3 fois par minute. Un déclenchement du <b>relais thermique</b> ou <b>10 bar</b> arrête tout et mémorise le voyant défaut jusqu’à un appui sur STOP.",
+  "hints": [
+   "Bit de demande : SET sous 6 bar, RESET à 8 bar. C’est encore de l’hystérésis.",
+   "Marche à vide : TON(15 s) alimentée par « moteur en marche ET NON demande ». Moteur = validé ET NON défaut ET (demande OU (moteur ET NON marche à vide terminée)).",
+   "Démarrage à vide : TON(2 s) depuis le moteur ; vanne de charge = demande ET cette tempo écoulée."
+  ],
+  "tests": [
+   "Démarrage à vide, puis compression jusqu’à 8 bar",
+   "Marche à vide, puis arrêt",
+   "Remise en charge sans redémarrage",
+   "Le relais thermique mémorise le défaut"
+  ]
+ },
+ {
+  "id": "capline",
+  "level": 6,
+  "plant": "capline",
+  "title": "Ligne de remplissage et bouchage (postes en parallèle)",
+  "brief": "START/STOP. Le convoyeur avance jusqu’à ce qu’une bouteille <b>arrive</b> à la remplisseuse ; il attend alors pendant que <b>les deux postes travaillent en même temps</b> : remplir la bouteille à la remplisseuse jusqu’à ce qu’elle soit pleine, et boucher la bouteille à la boucheuse (boucheuse en bas jusqu’en butée, <b>vissage 1 s</b>, remontée). Le convoyeur ne repart que lorsque la bouteille est pleine, que le bouchage est fait (ou qu’il n’y avait pas de bouteille à la boucheuse) et que la boucheuse est en haut.",
+  "hints": [
+   "Un bit « arrêt aux postes » M0.1 : SET sur le front montant de « bouteille à la remplisseuse », RESET quand les deux postes ont fini.",
+   "Deux bits « poste terminé » : remplissage fait (SET à « pleine ») et bouchage fait (SET quand la tempo de vissage de 1 s est écoulée). Effacez-les pendant que le convoyeur avance.",
+   "Poste 2 terminé = NON bouteille à la boucheuse OU bouchage fait. Cette branche OU est la clé des postes en parallèle."
+  ],
+  "tests": [
+   "Remplit et bouche chaque bouteille",
+   "Les postes travaillent en parallèle",
+   "STOP"
+  ]
+ },
+ {
+  "id": "palletizer",
+  "level": 6,
+  "plant": "palletizer",
+  "title": "Palettiseur : rangées, couches, palettes",
+  "brief": "START/STOP. Constituez des palettes de <b>3 couches</b> ; chaque couche fait <b>2 rangées</b> de <b>3 cartons</b>. Poussez chaque carton sur la table de rangée (sortie, puis retour) ; après 3 cartons, poussez la rangée sur la palette ; après 2 rangées, <b>descendez l’élévateur d’une couche</b> ; après 3 couches, <b>évacuez la palette</b> (voyant palette complète allumé) et attendez une nouvelle palette. Le convoyeur d’entrée ne tourne que si le pousseur cartons est rentré. Ne faites jamais entrer un pousseur ou l’élévateur en collision avec un autre.",
+  "hints": [
+   "Étapes : 0 attente d’un carton, 1 poussée carton, 2 retour pousseur cartons, 3 poussée rangée, 4 retour pousseur rangées, 5 descente, 6 évacuation palette, 7 attente d’une nouvelle palette.",
+   "Trois compteurs : C0 cartons par rangée (3), C1 rangées par couche (2), C2 couches par palette (3). Chacun compte la condition « dans cette étape ET le mouvement est terminé ».",
+   "Deux transitions quittent l’étape 2 : vers 3 si C0 est terminé, sinon retour à 0. Même principe pour les étapes 4 et 5."
+  ],
+  "tests": [
+   "Constitue une palette complète",
+   "Rangées de trois",
+   "Descend après deux rangées",
+   "STOP arrête l’alimentation"
+  ]
+ },
+ {
+  "id": "fixture-id",
+  "level": 6,
+  "plant": "fixture",
+  "title": "Poste de montage 1/5 : identifier l’outil",
+  "brief": "Échauffement. Quand un outil est en place (Outil présent), activez le <b>déclenchement du lecteur</b> (Q0.7) et attendez la réponse. <b>Lecture OK</b> : code <b>1001</b> → outil A, <b>2002</b> → outil B ; affichez le numéro d’outil dans <b>MW21</b> (1/2) et le message IHM dans <b>MW20</b> (3 = outil A prêt, 4 = outil B prêt). Tout autre code → <b>alarme 2</b> dans MW26 ; <b>pas de lecture</b> → <b>alarme 1</b>. En alarme : voyant rouge, MW20 = 9, RESET relance la lecture. Retirer l’outil efface tout. Messages : 1 insérer l’outil, 2 lecture du code-barres.",
+  "hints": [
+   "Mot d’étape MW22 : 0 pas d’outil, 1 lecture, 10 outil A prêt, 30 outil B prêt, 90 alarme.",
+   "À l’étape 1, comparez le code avec CMP(AIW2==1001) / CMP(AIW2==2002). Placez le réseau « code inconnu » APRÈS eux : à ce moment-là, un code connu a déjà changé l’étape.",
+   "Les messages IHM sont de simples réseaux MOV : CMP(MW22==10) MOV(3,MW20). L’IHM transforme le numéro en texte."
+  ],
+  "tests": [
+   "Lit l’outil A à la mise sous tension",
+   "Lit l’outil B après un changement d’outil",
+   "Étiquette illisible → alarme 1",
+   "Code inconnu → alarme 2",
+   "RESET relit l’étiquette",
+   "Un changement d’outil efface l’alarme"
+  ]
+ },
+ {
+  "id": "fixture",
+  "level": 6,
+  "plant": "fixture",
+  "title": "Poste de montage 2/5 : deux outils, deux séquences",
+  "brief": "La machine complète en Ladder. Identifiez l’outil comme dans la partie 1, puis, avec une pièce chargée et <b>START</b> : l’<b>outil A</b> ferme les brides <b>1 → 2 → 3</b> une par une, usine <b>2 s</b>, desserre <b>3 → 2 → 1</b>. L’<b>outil B</b> ferme les brides par paires <b>1+2 → 3+4 → 5+6</b>, usine <b>3 s</b>, les desserre <b>toutes ensemble</b>. Ensuite « Retirez la pièce » (orange) et comptez les pièces bonnes par outil dans MW24 / MW25. <b>Surveillance des brides</b> : une bride qui ne se ferme pas en 2 s → alarme 3. <b>STOP</b> pendant un cycle → alarme 4. Ne commandez jamais une bride que l’outil n’a pas. Messages IHM : 5 serrage, 6 usinage, 7 desserrage, 8 retirez la pièce.",
+  "hints": [
+   "Donnez à chaque outil son propre bloc d’étapes : outil A 10–18, outil B 30–38. L’étape « prêt » décide quel bloc s’exécute.",
+   "Décodez chaque distributeur de bride à partir de plages d’étapes, par ex. bride 2 = (12…15) OU (31…34). Les brides 4–6 n’apparaissent que dans les étapes de l’outil B.",
+   "Chien de garde : RST de la temporisation dès que MW22 diffère du cycle précédent (CMP(MW22<>MW23)), une TON dans les étapes de serrage, et MOV(MW22,MW23) à la fin."
+  ],
+  "tests": [
+   "Identifie l’outil à la mise sous tension",
+   "Outil A : brides 1→2→3, usinage, desserrage 3→2→1",
+   "Outil B : paires 1+2, 3+4, 5+6, usinage, desserrage de toutes",
+   "Outil inconnu et étiquette abîmée",
+   "Surveillance des brides",
+   "STOP, puis RESET"
+  ]
+ },
+ {
+  "id": "fixture-man",
+  "level": 6,
+  "plant": "fixture",
+  "title": "Poste de montage 3/5 : mode MANUAL sur l’IHM",
+  "brief": "Complétez votre programme Ladder à 2 outils (il est chargé comme point de départ) avec le <b>sélecteur de mode</b>. <b>OFF</b> (I4.0 = I4.1 = 0) : étape 0, tous les distributeurs coupés, message IHM <b>17</b>. <b>AUTO</b> (I4.1) : exactement comme avant. <b>MANUAL</b> (I4.0), une fois l’outil identifié : étape <b>80</b>, message <b>10</b>, voyant orange. Chaque touche de bride de l’IHM C1 … C6 (I3.0 … I3.5) <b>bascule</b> sa bride, mais seulement pour les brides que l’outil possède. La touche <b>SCREW</b> (I3.6) fait tourner la visseuse tant qu’elle est maintenue, <b>uniquement avec toutes les brides de l’outil fermées et une pièce présente</b>. Passage en MANUAL pendant un cycle : <b>alarme 7</b>, voyant rouge, l’usinage s’arrête, mais <b>les brides restent fermées</b>. Retour en AUTO avec une bride encore fermée : étape <b>70</b>, message <b>11</b> (« pas en position initiale »), pas de START ; <b>RESET ouvre les brides</b> et relit l’outil. RESET en MANUAL efface l’alarme.",
+  "hints": [
+   "Donnez aux modes leurs propres numéros d’étape : 80 = MANUAL, 70 = pas en position initiale. Un réseau NO(I4.0) CMP(MW22>=10) CMP(MW22<=38) MOV(80,MW22) fait entrer en MANUAL. Juste avant, NO(I4.0) NO(M3.0) MOV(7,MW26) déclenche l’alarme 7 si un cycle était en cours.",
+   "Bascule = front + bit mémoire par bride. P(I3.0) COIL(M5.0) donne une impulsion par appui. Puis M4.0 = (M5.0 ET NON M4.0) OU (NON M5.0 ET M4.0) à l’étape 80. En dehors de l’étape 80, laissez M4.0 simplement recopier Q0.0 : c’est pour cela qu’en entrant en MANUAL chaque bride reste où elle était.",
+   "N’ajoutez pas un second COIL(Q0.0) ! Ajoutez une branche de plus à chaque réseau de distributeur de bride : NO(M7.0), où M7.0 = étape 70…80 ET M4.0. Pour les brides 4–6, ajoutez CMP(MW21==2) pour que l’outil A ne reçoive jamais d’air sur une bride qu’il n’a pas.",
+   "Sortie du mode MANUAL : un bit « un distributeur actif » (six NO(Q0.x) en parallèle) choisit entre l’étape 70 (garder les brides) et l’étape 0 (relire l’outil). Placez le réseau OFF NC(I4.0) NC(I4.1) MOV(0,MW22) après tous les réseaux d’étapes."
+  ],
+  "tests": [
+   "OFF : rien ne bouge",
+   "MANUAL : les touches basculent les brides",
+   "MANUAL : les touches des brides absentes sont ignorées",
+   "MANUAL : vissage seulement pièce présente et bridée",
+   "Retour en AUTO : position initiale exigée, RESET = retour en position initiale",
+   "MANUAL en plein cycle : les brides restent fermées",
+   "Non-régression AUTO : cycle outil A"
+  ]
+ },
+ {
+  "id": "fixture-c",
+  "level": 6,
+  "plant": "fixture",
+  "title": "Poste de montage 4/5 : ajouter l’outil C",
+  "brief": "La production a acheté un troisième outil. Complétez le programme Ladder à 2 outils (chargé comme point de départ). <b>Outil C</b> : code <b>4004</b>, <b>4 brides</b> : brides <b>1+2</b> ensemble, puis <b>3</b>, puis <b>4</b> ; usinage <b>1.5 s</b> ; desserrage de <b>toutes ensemble</b>. Numéro d’outil <b>3</b> dans MW21, message IHM <b>15</b> quand l’outil C est prêt, comptez ses pièces dans <b>MW27</b>. Les outils A et B doivent continuer à fonctionner exactement comme avant, et un code inconnu doit toujours déclencher l’alarme 2. <i>Remarquez combien de réseaux vous devez modifier : c’est pour cela que les grosses machines utilisent des tables de recettes (voir la version ST).</i>",
+  "hints": [
+   "Donnez à l’outil C son propre bloc d’étapes, comme les autres : 50 prêt, 51 brides 1+2, 52 bride 3, 53 bride 4, 54 usinage (nouvelle temporisation TON(T4,1500ms)), 55 les quatre ouvertes, 58 retirez la pièce.",
+   "Ajoutez le réseau du code CMP(MW22==1) NO(I0.5) CMP(AIW2==4004) MOV(50,MW22) AVANT les réseaux « code inconnu ».",
+   "Reprenez ensuite chaque réseau qui liste les plages d’outils et ajoutez une branche pour l’outil C : numéro d’outil, cycle actif (STOP), chien de garde, distributeurs des brides 1–4, usinage, voyants vert et orange, messages 5–8. En oublier un, c’est le bug classique quand on ajoute un outil."
+  ],
+  "tests": [
+   "Outil C : 1+2, 3, 4, usinage 1.5 s, desserrage ensemble",
+   "Non-régression AUTO : cycle outil A",
+   "L’outil B fonctionne toujours",
+   "Un code inconnu déclenche toujours l’alarme"
+  ]
+ },
+ {
+  "id": "fixture-orders",
+  "level": 6,
+  "plant": "fixture",
+  "title": "Poste de montage 5/5 : ordres de fabrication et changement de série",
+  "brief": "Le poste suit maintenant un <b>plan de production</b> : <b>2 pièces avec l’outil A</b>, puis <b>1 avec l’outil B</b>, puis <b>1 avec l’outil C</b>. Partez de votre programme à 3 outils (chargé comme point de départ). Affichez l’ordre en cours sur l’IHM : outil nécessaire dans <b>MW30</b>, pièces faites dans <b>MW31</b>, quantité dans <b>MW32</b>. Quand un ordre est terminé, la machine demande l’outil suivant : message <b>12 / 13 / 14</b> (montez l’outil A / B / C), voyant orange, pas de voyant vert, START bloqué. Si l’opérateur monte le <b>mauvais outil</b>, refusez-le à la lecture du code-barres avec l’<b>alarme 6</b>. Quand tout le plan est terminé : message <b>16</b>, MW30 = 0 ; la touche <b>C/O</b> de l’IHM (I3.7) recharge alors le plan.",
+  "hints": [
+   "Gardez l’index de l’ordre dans un mot : MW33 = 1, 2, 3 (4 = plan terminé). Initialisez-le avec CMP(MW33==0) MOV(1,MW33). De petits réseaux « table » transforment l’index en données : CMP(MW33==1) MOV(1,MW30) et CMP(MW33==1) MOV(2,MW32), et ainsi de suite.",
+   "Un bit M8.1 = CMP(MW21==MW30) signifie « l’outil monté est celui que demande l’ordre ». Mettez NO(M8.1) en série avec chaque réseau de START et avec le voyant vert. Quand il est à 0 dans une étape « prêt », affichez 11 + MW30 (12/13/14).",
+   "Comptez dans les étapes « retirez la pièce » avec ADD(MW31,1,MW31) (placez ce réseau avant que les étapes ne reviennent à « prêt »). Puis CMP(MW31>=MW32) → ADD(MW33,1,MW33) et MOV(0,MW31).",
+   "Mauvais outil = lecture OK, code connu, mais ce n’est pas l’outil de l’ordre, par ex. CMP(AIW2==1001) CMP(MW30<>1). Testez-le AVANT les réseaux qui sautent aux étapes « prêt »."
+  ],
+  "tests": [
+   "Affiche le premier ordre",
+   "Après 2 pièces, demande l’outil B",
+   "Le mauvais outil est refusé (alarme 6)",
+   "Plan complet : A ×2, B, C",
+   "La touche C/O recharge le plan"
+  ]
+ },
+ {
+  "id": "pp-cycle",
+  "level": 6,
+  "plant": "pickplace",
+  "title": "Prise et dépose 4/8 : un cycle complet",
+  "brief": "Assemblez le tout. Appuyez sur <b>START</b> en position initiale (axe à la prise, Z en haut, éjecteur rentré) : <b>amenez</b> une pièce (sautez cette phase si une pièce attend déjà), <b>Z descend</b>, <b>prise</b>, <b>Z monte</b>, <b>X à droite jusqu’au convoyeur</b>, attendez que la <b>place de dépose soit libre</b> (I1.6), <b>Z descend</b>, <b>lâcher</b>, <b>Z monte</b>, <b>X à gauche jusqu’à la prise</b>. Ne déplacez jamais X si Z n’est pas en haut. Le <b>convoyeur</b> (Q0.6) évacue une pièce déposée tant que la place de dépose est occupée, mais seulement quand le préhenseur est en haut.",
+  "hints": [
+   "Écrivez d’abord le tableau des étapes. 0 repos, 1 éjection, 2 retour éjecteur, 3 Z descend, 4 prise, 5 Z monte, 6 X vers le convoyeur, 7 attente place libre, 8 Z descend, 9 lâcher, 10 Z monte, 11 X vers la prise.",
+   "L’étape 0 a deux sorties : 0 → 1 si la prise est vide, 0 → 3 si une pièce y est déjà.",
+   "« Attendre une place libre » est une étape sans aucune sortie. Le convoyeur est un petit réseau à part : NC(place libre) ET Z en haut → convoyeur en marche.",
+   "Coupez X avec son capteur de destination dans le réseau de sortie (CMP(MW0==6) NC(I1.2)), pas seulement par le changement d’étape."
+  ],
+  "tests": [
+   "Dépose une pièce sur le convoyeur",
+   "Bouge dans le bon ordre",
+   "Attend une place libre sur le convoyeur",
+   "Une pièce qui attend déjà est prise sans alimentation",
+   "Rien à faire sans pièces"
+  ]
+ },
+ {
+  "id": "bug-pp-crash",
+  "level": 6,
+  "plant": "pickplace",
+  "title": "Chasse au bug : le préhenseur percute",
+  "brief": "Un collègue a « optimisé » le cycle de prise et dépose pour gagner du temps. Maintenant le poste percute au poste de prise, et une fois ce problème corrigé, il lâche les pièces au-dessus du convoyeur. Le programme est chargé comme point de départ. Trouvez et corrigez les <b>deux</b> bugs. Le cahier des charges est le même que pour « Prise et dépose 4/8 ».",
+  "hints": [
+   "Faites-le tourner lentement (¼×) et observez le mot d’étape MW0 au moment du choc. Quelles sorties sont actives à cette étape ?",
+   "Déplacer X « pendant que le préhenseur monte », c’est bouger avec le préhenseur encore en bas. Seule l’étape 6 a le droit d’aller à droite.",
+   "Second bug : à quelle étape le vide est-il coupé ? La pièce doit d’abord être posée sur le convoyeur (étape 9)."
+  ],
+  "tests": [
+   "Dépose une pièce sur le convoyeur",
+   "Bouge dans le bon ordre",
+   "Attend une place libre sur le convoyeur",
+   "Une pièce qui attend déjà est prise sans alimentation",
+   "Rien à faire sans pièces"
+  ]
+ },
+ {
+  "id": "pp-sort",
+  "level": 6,
+  "plant": "pickplace",
+  "title": "Prise et dépose 5/8 : à chaque pièce sa place",
+  "brief": "Maintenant les pièces sont mélangées. Les pièces <b>métalliques</b> vont sur le <b>convoyeur</b>, les pièces <b>plastiques</b> dans la <b>goulotte de rebut</b> : l’axe doit s’arrêter <b>au milieu</b>, sur le capteur de goulotte. Le capteur de métal (I0.7) ne voit la pièce que lorsqu’elle est au poste de prise : <b>mémorisez le type</b> avant de la soulever. Comptez les pièces métalliques dans <b>MW10</b> et les rebuts dans <b>MW11</b>. Un cycle par START. Au retour du convoyeur, l’axe passe devant le capteur de goulotte : il ne doit pas s’y arrêter.",
+  "hints": [
+   "Mémorisez le type à l’étape 3 (préhenseur en descente, pièce encore à la prise) : RST(M1.0), puis NO(I0.7) SET(M1.0).",
+   "Aiguillage après Z en haut : étape 5 → 6 (convoyeur) si M1.0, 5 → 20 (goulotte) si NON M1.0. Le bloc goulotte 20–23 se termine en sautant à l’étape commune de retour 11.",
+   "Comptez sur la transition : mettez ADD(MW10,1,MW10) dans un réseau avec la même condition que la transition 9 → 10, placé avant elle."
+  ],
+  "tests": [
+   "Pièce métallique → convoyeur",
+   "Pièce plastique → arrêt à la goulotte",
+   "Pas d’arrêt à la goulotte au retour",
+   "Trie métal, métal, plastique"
+  ]
+ },
+ {
+  "id": "pp-auto",
+  "level": 6,
+  "plant": "pickplace",
+  "title": "Prise et dépose 6/8 : mode automatique et arrêt en fin de cycle",
+  "brief": "Faites tourner le poste tout seul. <b>START</b> (seulement en position initiale) lance le fonctionnement <b>automatique</b> : cycle après cycle, avec le tri de la partie 5/8. <b>Voyant vert</b> pendant la marche. <b>STOP</b> (câblé en NF) est un <b>arrêt en fin de cycle</b> : la pièce en cours est terminée et le poste s’arrête en position initiale. Quand il n’y a plus de pièces (magasin vide et rien au poste de prise), le poste s’arrête en position initiale et le <b>voyant orange</b> s’allume ; START est refusé tant qu’il n’y a pas de pièces. Un convoyeur bloqué fait attendre le préhenseur au-dessus, sans descendre.",
+  "hints": [
+   "Une mémoire de marche M0.2 : (START ET en position initiale) OU M0.2, en série avec STOP et « pas au repos faute de pièces ».",
+   "Remplacez P(START) dans les réseaux 0 → 1 et 0 → 3 par le bit de marche. La séquence elle-même ne change pas : STOP efface seulement le bit de marche, donc le cycle va jusqu’au bout.",
+   "Plus de pièces : M0.3 = NC(magasin non vide) NC(pièce au poste de prise). N’arrêtez sur cette condition qu’à l’étape 0, jamais en milieu de cycle."
+  ],
+  "tests": [
+   "Tourne tout seul et trie",
+   "STOP = arrêt en fin de cycle : termine la pièce, s’arrête en position initiale",
+   "S’arrête quand il n’y a plus de pièces",
+   "START sans effet sans pièces",
+   "Attend une place libre sur le convoyeur"
+  ]
+ },
+ {
+  "id": "pp-home",
+  "level": 6,
+  "plant": "pickplace",
+  "title": "Prise et dépose 7/8 : chien de garde, alarmes et retour en position initiale",
+  "brief": "Les vraies machines se bloquent. Ajoutez un <b>chien de garde</b> : chaque étape qui attend un mouvement doit se terminer en <b>3 s</b>, sinon passage à l’<b>étape d’alarme 90</b> : voyant rouge, mouvements coupés, mode automatique coupé, et l’étape bloquée est stockée dans <b>MW1</b> pour que le technicien de maintenance sache où chercher. Ne lâchez jamais une pièce : si le vide était actif, il le reste en alarme. <b>RESET</b> (en alarme, ou au repos hors position initiale) <b>ramène</b> le poste en position initiale dans un ordre sûr : <b>d’abord Z en haut, puis X à la prise</b>, et si une pièce est encore tenue, reposez-la au poste de prise. START ne fonctionne qu’en position initiale. Testez avec « Bloquer le magasin », « Bloquer l’axe X », « Coupure de courant en plein cycle » et « Arrêté entre deux postes ».",
+  "hints": [
+   "Chien de garde comme au poste de montage : RST(T5) quand MW0 diffère du cycle précédent (MW3), TON(T5,3s) dans les étapes de mouvement (pas 0, pas 7 « attente place libre », pas 90), et MOV(MW0,MW3) à la fin.",
+   "Le retour en position initiale, ce sont simplement d’autres étapes : 30 Z monte → 31 X à gauche → 32 décision : pièce tenue ? → 33 descente → 34 lâcher → 35 montée → 0.",
+   "Maintenez le vide en alarme et pendant le retour avec une branche d’auto-maintien : CMP(MW0==90) NO(Q0.5) en parallèle avec les plages normales du vide."
+  ],
+  "tests": [
+   "Magasin bloqué → alarme avec le numéro d’étape",
+   "Axe X bloqué → alarme 6, la pièce n’est jamais lâchée",
+   "Retour après une coupure de courant : d’abord Z en haut, puis X",
+   "Arrêté entre deux postes : RESET ramène l’axe",
+   "Trie toujours en automatique"
+  ]
+ },
+ {
+  "id": "pp-station",
+  "level": 6,
+  "plant": "pickplace",
+  "title": "Prise et dépose 8/8 : poste complet avec mode pas à pas",
+  "brief": "Le projet final : tout ce qui est en 7/8, plus un <b>mode pas à pas</b> pour la mise en service. Avec le commutateur <b>Mode pas à pas</b> (I1.7) à ON, le poste avance d’<b>exactement une étape par appui sur START</b>, et les sorties de l’étape en cours restent actives jusqu’à l’appui suivant. Les mouvements doivent toujours s’arrêter sur leurs capteurs (l’axe ne doit pas dépasser la goulotte pendant l’attente). Le chien de garde est désactivé en mode pas à pas. Commutateur à OFF, tout fonctionne automatiquement comme avant.",
+  "hints": [
+   "Faites écrire l’étape SUIVANTE par les réseaux de transition dans MW4 au lieu de MW0. Premier réseau : MOV(MW0,MW4). Dernier réseau de transition : M0.6 → MOV(MW4,MW0). Ainsi chaque cycle avance d’une étape au plus, et le mode pas à pas n’a qu’à conditionner ce dernier réseau.",
+   "M0.6 = NC(Mode pas à pas) OU P(START). Ajoutez aussi NO(M0.6) aux réseaux de comptage, sinon une étape en attente compte à chaque cycle.",
+   "Les réseaux de retour en position initiale et d’alarme continuent d’écrire directement MW0 : ils doivent fonctionner dans tous les modes."
+  ],
+  "tests": [
+   "Mode pas à pas : une étape par appui sur START",
+   "Mode pas à pas : pas d’alarme du chien de garde pendant l’attente",
+   "Mode pas à pas : l’axe s’arrête sur le capteur de goulotte",
+   "Le mode normal trie automatiquement",
+   "Axe X bloqué → alarme 6, la pièce n’est jamais lâchée",
+   "Retour après une coupure de courant : d’abord Z en haut, puis X"
+  ]
+ }
+]

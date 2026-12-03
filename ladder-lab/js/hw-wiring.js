@@ -16,76 +16,76 @@
   // ───────────── brands: addresses, terminal names, example modules ─────────────
   const BR = {
     siemens: { n: 'Siemens', i0: 'I0.0', i1: 'I0.1', q0: 'Q0.0', diC: () => '1M', pL: 'L+', pM: 'M', rC: '1L', tC: '1L',
-      ex: { sinking: 'S7-1200 SM 1221 (1M to 0 V)', sourcing: 'S7-1200 SM 1221 (1M to +24 V)', relay: 'S7-1200 SM 1222 relay', pnp: 'S7-1200 SM 1222 24 V DC', npn: '', triac: '' },
-      note: 'Siemens TIA: the address is %I0.0 / %Q0.0. Many S7-1200 inputs are sink or source: it depends on where you wire 1M (to 0 V = sinking, takes PNP). Siemens outputs are mostly sourcing (PNP).' },
+      ex: { sinking: LL.t('S7-1200 SM 1221 (1M to 0 V)'), sourcing: LL.t('S7-1200 SM 1221 (1M to +24 V)'), relay: LL.t('S7-1200 SM 1222 relay'), pnp: 'S7-1200 SM 1222 24 V DC', npn: '', triac: '' },
+      note: LL.t('Siemens TIA: the address is %I0.0 / %Q0.0. Many S7-1200 inputs are sink or source: it depends on where you wire 1M (to 0 V = sinking, takes PNP). Siemens outputs are mostly sourcing (PNP).') },
     schneider: { n: 'Schneider', i0: '%I0.0', i1: '%I0.1', q0: '%Q0.0', diC: () => 'COM0', pL: 'V0+', pM: 'V0−', rC: 'C0', tC: 'C0',
-      ex: {}, note: 'Schneider Machine Expert: the address is %I0.0 / %Q0.0 (M221). Many input cards are sink or source by COM wiring. Transistor output cards come as "source" or "sink" versions: read the name on the card.' },
-    twincat: { n: 'TwinCAT', i0: 'Channel 1', i1: 'Channel 2', q0: 'Channel 1', diC: (k) => (k === 'sinking' ? '0 V' : '+24 V'), pL: '+24 V', pM: '0 V', rC: 'COM', tC: 'COM',
-      ex: { sinking: 'EL1008, positive switching', sourcing: 'EL1088, ground switching', relay: 'EL2622', pnp: 'EL2008, positive switching', npn: 'EL2088, ground switching', triac: 'EL2712' },
-      note: 'Beckhoff TwinCAT: say "positive switching" for PNP and "ground switching" for NPN. The 24 V and 0 V come through the power contacts of the terminal row. You link a variable (bSensor AT %I*) to the channel.' },
+      ex: {}, note: LL.t('Schneider Machine Expert: the address is %I0.0 / %Q0.0 (M221). Many input cards are sink or source by COM wiring. Transistor output cards come as "source" or "sink" versions: read the name on the card.') },
+    twincat: { n: 'TwinCAT', i0: LL.t('Channel 1'), i1: LL.t('Channel 2'), q0: LL.t('Channel 1'), diC: (k) => (k === 'sinking' ? '0 V' : '+24 V'), pL: '+24 V', pM: '0 V', rC: 'COM', tC: 'COM',
+      ex: { sinking: LL.t('EL1008, positive switching'), sourcing: LL.t('EL1088, ground switching'), relay: 'EL2622', pnp: LL.t('EL2008, positive switching'), npn: LL.t('EL2088, ground switching'), triac: 'EL2712' },
+      note: LL.t('Beckhoff TwinCAT: say "positive switching" for PNP and "ground switching" for NPN. The 24 V and 0 V come through the power contacts of the terminal row. You link a variable (bSensor AT %I*) to the channel.') },
     omron: { n: 'Omron', i0: '0.00', i1: '0.01', q0: '100.00', diC: () => 'COM', pL: '+V', pM: '0V', rC: 'COM', tC: 'COM',
-      ex: {}, note: 'Omron: transistor output units are NPN or PNP by type: order the right one. Many inputs (CP1, CJ) take both, by the way COM is wired; NX input units come as NPN or PNP. CP1 addresses: inputs 0.00, outputs 100.00 (Sysmac Studio: variables).' },
+      ex: {}, note: LL.t('Omron: transistor output units are NPN or PNP by type: order the right one. Many inputs (CP1, CJ) take both, by the way COM is wired; NX input units come as NPN or PNP. CP1 addresses: inputs 0.00, outputs 100.00 (Sysmac Studio: variables).') },
     rockwell: { n: 'Studio 5000', i0: 'Local:1:I.Data.0', i1: 'Local:1:I.Data.1', q0: 'Local:2:O.Data.0', diC: (k) => (k === 'sinking' ? 'GND' : 'DC+'), pL: '+DC', pM: 'RTN', rC: 'L1', tC: 'L1',
-      ex: { sinking: '1756-IB16, sink input', sourcing: '1756-IV16, source input', relay: '1756-OW16I', pnp: '1756-OB16E, source output', npn: '1756-OV16E, sink output', triac: '1756-OA16, AC output' },
-      note: 'Rockwell Studio 5000: the catalogue name says it: "sink input" (takes PNP), "source output" (PNP). The address is the slot: Local:1:I.Data.0.' },
+      ex: { sinking: LL.t('1756-IB16, sink input'), sourcing: LL.t('1756-IV16, source input'), relay: '1756-OW16I', pnp: LL.t('1756-OB16E, source output'), npn: LL.t('1756-OV16E, sink output'), triac: LL.t('1756-OA16, AC output') },
+      note: LL.t('Rockwell Studio 5000: the catalogue name says it: "sink input" (takes PNP), "source output" (PNP). The address is the slot: Local:1:I.Data.0.') },
     codesys: { n: 'CODESYS', i0: '%IX0.0', i1: '%IX0.1', q0: '%QX0.0', diC: () => 'COM', pL: '24V', pM: '0V', rC: 'COM', tC: 'COM',
-      ex: {}, note: 'CODESYS runs on hardware from many makers (WAGO, Festo, Eaton, …). The card type comes from the hardware maker, not from CODESYS. The address is %IX0.0 / %QX0.0.' },
+      ex: {}, note: LL.t('CODESYS runs on hardware from many makers (WAGO, Festo, Eaton, …). The card type comes from the hardware maker, not from CODESYS. The address is %IX0.0 / %QX0.0.') },
   };
   const BORDER = ['siemens', 'schneider', 'twincat', 'omron', 'rockwell', 'codesys'];
 
   // ───────────── catalog ─────────────
   const INC = {
-    sinking: { t: 'Sinking input', s: 'takes PNP · common to 0 V' },
-    sourcing: { t: 'Sourcing input', s: 'takes NPN · common to +24 V' },
+    sinking: { t: LL.t('Sinking input'), s: LL.t('takes PNP · common to 0 V') },
+    sourcing: { t: LL.t('Sourcing input'), s: LL.t('takes NPN · common to +24 V') },
   };
   const DEV = {
-    pb: { t: 'Push button', s: 'a plain contact · 2 wires' },
-    pnp: { t: 'PNP sensor', s: '3 wires · switches +24 V' },
-    npn: { t: 'NPN sensor', s: '3 wires · switches 0 V' },
-    w2: { t: '2-wire sensor', s: 'in series with the input' },
-    w4: { t: '4-wire PNP sensor', s: 'NO + NC outputs' },
+    pb: { t: LL.t('Push button'), s: LL.t('a plain contact · 2 wires') },
+    pnp: { t: LL.t('PNP sensor'), s: LL.t('3 wires · switches +24 V') },
+    npn: { t: LL.t('NPN sensor'), s: LL.t('3 wires · switches 0 V') },
+    w2: { t: LL.t('2-wire sensor'), s: LL.t('in series with the input') },
+    w4: { t: LL.t('4-wire PNP sensor'), s: LL.t('NO + NC outputs') },
   };
   const OUTC = {
-    relay: { t: 'Relay', s: 'AC or DC · 2 A · slow, wears', max: 2 },
-    pnp: { t: 'Transistor PNP', s: 'sourcing · 24 V DC · 0.5 A', max: 0.5 },
-    npn: { t: 'Transistor NPN', s: 'sinking · 24 V DC · 0.5 A', max: 0.5 },
-    triac: { t: 'Triac', s: 'AC only · 0.5 A · no wear', max: 0.5 },
+    relay: { t: LL.t('Relay'), s: LL.t('AC or DC · 2 A · slow, wears'), max: 2 },
+    pnp: { t: 'Transistor PNP', s: LL.t('sourcing · 24 V DC · 0.5 A'), max: 0.5 },
+    npn: { t: 'Transistor NPN', s: LL.t('sinking · 24 V DC · 0.5 A'), max: 0.5 },
+    triac: { t: 'Triac', s: LL.t('AC only · 0.5 A · no wear'), max: 0.5 },
   };
   const LOAD = {
-    lamp24: { t: '24 V DC lamp', s: 'LED pilot lamp · 0.04 A', ac: false, a: 0.04 },
-    valve: { t: '24 V DC valve', s: 'solenoid coil · 0.3 A', ac: false, a: 0.3, ind: true },
-    pulse: { t: 'Stepper drive', s: 'pulse input · 5 kHz', ac: false, a: 0.01, fast: true },
-    lamp230: { t: '230 V AC lamp', s: 'LED pilot lamp · 0.02 A', ac: true, a: 0.02 },
-    heater: { t: '230 V AC heater', s: '2.3 kW · 10 A', ac: true, a: 10 },
+    lamp24: { t: LL.t('24 V DC lamp'), s: LL.t('LED pilot lamp · 0.04 A'), ac: false, a: 0.04 },
+    valve: { t: LL.t('24 V DC valve'), s: LL.t('solenoid coil · 0.3 A'), ac: false, a: 0.3, ind: true },
+    pulse: { t: LL.t('Stepper drive'), s: LL.t('pulse input · 5 kHz'), ac: false, a: 0.01, fast: true },
+    lamp230: { t: LL.t('230 V AC lamp'), s: LL.t('LED pilot lamp · 0.02 A'), ac: true, a: 0.02 },
+    heater: { t: LL.t('230 V AC heater'), s: '2.3 kW · 10 A', ac: true, a: 10 },
   };
   const isTr = (k) => k === 'pnp' || k === 'npn';
 
   // ───────────── the mission ─────────────
   const TASKS = [
-    { id: 'pnp', mode: 'in', t: 'A PNP sensor the PLC can see', d: 'Wire a PNP sensor so the input turns on.',
+    { id: 'pnp', mode: 'in', t: LL.t('A PNP sensor the PLC can see'), d: LL.t('Wire a PNP sensor so the input turns on.'),
       set: { dev: 'pnp', inCard: 'sinking' }, ok: (c) => c.mode === 'in' && c.dev === 'pnp',
-      why: 'PNP gives +24 V (it sources current). A sinking card takes the current and sends it to 0 V. One gives, one takes.' },
-    { id: 'npn', mode: 'in', t: 'An NPN sensor the PLC can see', d: 'An NPN sensor on a sinking card gives no signal. Fix it.',
+      why: LL.t('PNP gives +24 V (it sources current). A sinking card takes the current and sends it to 0 V. One gives, one takes.') },
+    { id: 'npn', mode: 'in', t: LL.t('An NPN sensor the PLC can see'), d: LL.t('An NPN sensor on a sinking card gives no signal. Fix it.'),
       set: { dev: 'npn', inCard: 'sinking' }, ok: (c) => c.mode === 'in' && c.dev === 'npn',
-      why: 'NPN switches 0 V. A sinking card has 0 V on its common too: no voltage, no current. A sourcing card (common to +24 V) works.' },
-    { id: 'w2', mode: 'in', t: 'A 2-wire sensor that really turns OFF', d: 'With no target, the input must be 0.',
+      why: LL.t('NPN switches 0 V. A sinking card has 0 V on its common too: no voltage, no current. A sourcing card (common to +24 V) works.') },
+    { id: 'w2', mode: 'in', t: LL.t('A 2-wire sensor that really turns OFF'), d: LL.t('With no target, the input must be 0.'),
       set: { dev: 'w2', inCard: 'sinking', bleed: false }, ok: (c) => c.mode === 'in' && c.dev === 'w2',
-      why: 'A 2-wire sensor leaks about 1.5 mA when off. A bleeder resistor takes this current around the input.' },
-    { id: 'sink', mode: 'out', t: 'A lamp on a sinking (NPN) output', d: 'The LED on the card is on, but the lamp stays dark. Fix the wiring.',
+      why: LL.t('A 2-wire sensor leaks about 1.5 mA when off. A bleeder resistor takes this current around the input.') },
+    { id: 'sink', mode: 'out', t: LL.t('A lamp on a sinking (NPN) output'), d: LL.t('The LED on the card is on, but the lamp stays dark. Fix the wiring.'),
       set: { outCard: 'npn', load: 'lamp24', ret: '0v', diode: false, ipr: false }, ok: (c) => c.mode === 'out' && c.outCard === 'npn' && c.load === 'lamp24',
-      why: 'An NPN output switches 0 V. The other end of the lamp must go to +24 V. Then the current flows through the lamp into the output.' },
-    { id: 'valve', mode: 'out', t: 'A valve coil on a transistor', d: 'Switch a 24 V valve with a transistor output, and keep the card alive.',
+      why: LL.t('An NPN output switches 0 V. The other end of the lamp must go to +24 V. Then the current flows through the lamp into the output.') },
+    { id: 'valve', mode: 'out', t: LL.t('A valve coil on a transistor'), d: LL.t('Switch a 24 V valve with a transistor output, and keep the card alive.'),
       set: { outCard: 'pnp', load: 'valve', ret: '0v', diode: false, ipr: false }, ok: (c) => c.mode === 'out' && isTr(c.outCard) && c.load === 'valve',
-      why: 'A coil makes a high voltage spike when it is switched off. The flyback diode gives the current a safe way round.' },
-    { id: 'ac', mode: 'out', t: 'A 230 V AC lamp', d: 'A transistor output only switches DC. Choose a card for AC.',
+      why: LL.t('A coil makes a high voltage spike when it is switched off. The flyback diode gives the current a safe way round.') },
+    { id: 'ac', mode: 'out', t: LL.t('A 230 V AC lamp'), d: LL.t('A transistor output only switches DC. Choose a card for AC.'),
       set: { outCard: 'pnp', load: 'lamp230', diode: false, ipr: false }, ok: (c) => c.mode === 'out' && c.load === 'lamp230',
-      why: 'Relay and triac outputs switch AC. A transistor output is for 24 V DC only.' },
-    { id: 'heat', mode: 'out', t: 'A 10 A heater', d: 'The card gives 2 A at most. Switch 10 A safely.',
+      why: LL.t('Relay and triac outputs switch AC. A transistor output is for 24 V DC only.') },
+    { id: 'heat', mode: 'out', t: LL.t('A 10 A heater'), d: LL.t('The card gives 2 A at most. Switch 10 A safely.'),
       set: { outCard: 'relay', load: 'heater', diode: false, ipr: false }, ok: (c) => c.mode === 'out' && c.load === 'heater',
-      why: 'The PLC switches only the coil of an interposing contactor (0.1 A). The contactor switches the 10 A.' },
-    { id: 'fast', mode: 'out', t: '5000 pulses per second', d: 'A stepper drive needs fast pulses. Pick the right output.',
+      why: LL.t('The PLC switches only the coil of an interposing contactor (0.1 A). The contactor switches the 10 A.') },
+    { id: 'fast', mode: 'out', t: LL.t('5000 pulses per second'), d: LL.t('A stepper drive needs fast pulses. Pick the right output.'),
       set: { outCard: 'relay', load: 'pulse', ret: '0v', diode: false, ipr: false }, ok: (c) => c.mode === 'out' && c.load === 'pulse',
-      why: 'A relay needs about 10 ms to move. A transistor switches in microseconds and never wears out.' },
+      why: LL.t('A relay needs about 10 ms to move. A transistor switches in microseconds and never wears out.') },
   ];
 
   // ───────────── geometry and current paths (SVG user units) ─────────────
@@ -111,112 +111,112 @@
     const i0 = B.i0, i1 = B.i1, main = sink ? PIN.sink(140) : PIN.src(140);
     const ph = (o) => Object.assign({ flow: null, cls: 'ok', sens: false, led: [0, 0], bit: [0, 0], tags: [], target: false }, o);
     const pnpLike = d === 'pnp' || d === 'w4';
-    const lbl = d === 'pb' ? ['Button pressed', 'Button released'] : ['Target in front', 'No target'];
+    const lbl = d === 'pb' ? [LL.t('Button pressed'), LL.t('Button released')] : [LL.t('Target in front'), LL.t('No target')];
     let r;
     if ((d === 'pnp' || d === 'w4' || d === 'npn') && pnpLike !== sink) {
       const v = d === 'npn' ? '0 V' : '+24 V';
-      r = { kind: 'nosignal', badge: 'No signal',
+      r = { kind: 'nosignal', badge: LL.t('No signal'),
         why: d === 'npn'
-          ? `No signal. The sensor LED is on, but the input LED stays off. The NPN sensor switches 0 V to the input, and the common ${com} of this sinking card is also at 0 V. 0 V on both sides of the input: no voltage, so no current. Fix: a sourcing card (common to +24 V), or a PNP sensor.`
-          : `No signal. The sensor LED is on, but the input LED stays off. The ${d === 'w4' ? '4-wire PNP' : 'PNP'} sensor switches +24 V to the input, and the common ${com} of this sourcing card is also at +24 V. Same voltage on both sides: no current. Fix: a sinking card (common to 0 V), or an NPN sensor.`,
+          ? `${LL.tf('No signal. The sensor LED is on, but the input LED stays off. The NPN sensor switches 0 V to the input, and the common {0} of this sinking card is also at 0 V. 0 V on both sides of the input: no voltage, so no current. Fix: a sourcing card (common to +24 V), or a PNP sensor.', com)}`
+          : `${LL.tf('No signal. The sensor LED is on, but the input LED stays off. The {0} sensor switches +24 V to the input, and the common {1} of this sourcing card is also at +24 V. Same voltage on both sides: no current. Fix: a sinking card (common to 0 V), or an NPN sensor.', d === 'w4' ? LL.t('4-wire PNP') : 'PNP', com)}`,
         on: ph({ sens: true, target: true, tags: [{ x: 352, y: 126, t: v }, { x: 522, y: sink ? 247 : 62, t: v }] }), off: ph({}) };
     } else if (d === 'w4') {
-      r = { kind: 'works', badge: 'Works',
-        why: `Works. The black wire (NO output) goes to ${i0}, the white wire (NC output) to ${i1}. They are always opposite. If both are 0 or both are 1, a wire is broken or the sensor is faulty: the program can check this. That is why some machines use 4-wire sensors.`,
+      r = { kind: 'works', badge: LL.t('Works'),
+        why: `${LL.tf('Works. The black wire (NO output) goes to {0}, the white wire (NC output) to {1}. They are always opposite. If both are 0 or both are 1, a wire is broken or the sensor is faulty: the program can check this. That is why some machines use 4-wire sensors.', i0, i1)}`,
         on: ph({ flow: PIN.sink(140), sens: true, target: true, led: [1, 0], bit: [1, 0] }),
         off: ph({ flow: PIN.sink(175), led: [0, 1], bit: [0, 1] }) };
     } else if (d === 'w2' && !c.bleed) {
-      r = { kind: 'stuck', badge: 'Input stays ON',
-        why: `With no target, the 2-wire sensor still needs a little current for its own electronics: about 1.5 mA. It can only get it through the input, so this "leakage" current flows through ${i0}. This card is only sure it is OFF below 0.5 mA, so the input stays on or flickers. Fix: add a bleeder resistor parallel to the input. Or use a 3-wire sensor, or a card made for 2-wire sensors.`,
+      r = { kind: 'stuck', badge: LL.t('Input stays ON'),
+        why: `${LL.tf('With no target, the 2-wire sensor still needs a little current for its own electronics: about 1.5 mA. It can only get it through the input, so this "leakage" current flows through {0}. This card is only sure it is OFF below 0.5 mA, so the input stays on or flickers. Fix: add a bleeder resistor parallel to the input. Or use a 3-wire sensor, or a card made for 2-wire sensors.', i0)}`,
         on: ph({ flow: main, sens: true, target: true, led: [1, 0], bit: [1, 0] }),
         off: ph({ flow: main, cls: 'leak', led: [1, 0], bit: [1, 0], tags: [{ x: 352, y: 126, t: '1.5 mA' }] }) };
     } else if (d === 'w2') {
-      r = { kind: 'works', badge: 'Works',
-        why: `Works. With no target, the 1.5 mA leakage now flows through the bleeder resistor (for example 4.7 kΩ, 0.5 W), not through the input. The input sees almost no voltage and reads 0. With a target, the sensor passes the full current and ${i0} turns on.`,
+      r = { kind: 'works', badge: LL.t('Works'),
+        why: `${LL.tf('Works. With no target, the 1.5 mA leakage now flows through the bleeder resistor (for example 4.7 kΩ, 0.5 W), not through the input. The input sees almost no voltage and reads 0. With a target, the sensor passes the full current and {0} turns on.', i0)}`,
         on: ph({ flow: main, sens: true, target: true, led: [1, 0], bit: [1, 0] }),
         off: ph({ flow: sink ? PIN.sinkBleed : PIN.srcBleed, cls: 'leak', tags: [{ x: 352, y: 126, t: '1.5 mA' }] }) };
     } else {
       let why;
       if (d === 'pb') why = sink
-        ? `Works. A push button is only a contact: it does not care about the direction of the current. On a sinking card, wire it to +24 V. Pressed: +24 V → button → ${i0} → card → ${com} → 0 V.`
-        : `Works. A push button is only a contact. On a sourcing card the common ${com} is at +24 V, so wire the button to 0 V. Pressed: +24 V → ${com} → card → ${i0} → button → 0 V.`;
-      else if (d === 'pnp') why = `Works. The PNP sensor switches +24 V to ${i0}. The current flows from +24 V through the sensor, into the input, through the card to ${com} and back to 0 V. The sensor gives current (sources), the sinking card takes it (sinks). One gives, one takes: that is the rule.`;
-      else why = `Works. The current flows from +24 V into the common ${com}, through the card, out of ${i0}, into the NPN sensor and down to 0 V. The card gives current (sources), the NPN sensor takes it (sinks).`;
-      r = { kind: 'works', badge: 'Works', why, on: ph({ flow: main, sens: true, target: true, led: [1, 0], bit: [1, 0] }), off: ph({}) };
+        ? `${LL.tf('Works. A push button is only a contact: it does not care about the direction of the current. On a sinking card, wire it to +24 V. Pressed: +24 V → button → {0} → card → {1} → 0 V.', i0, com)}`
+        : `${LL.tf('Works. A push button is only a contact. On a sourcing card the common {0} is at +24 V, so wire the button to 0 V. Pressed: +24 V → {1} → card → {2} → button → 0 V.', com, com, i0)}`;
+      else if (d === 'pnp') why = `${LL.tf('Works. The PNP sensor switches +24 V to {0}. The current flows from +24 V through the sensor, into the input, through the card to {1} and back to 0 V. The sensor gives current (sources), the sinking card takes it (sinks). One gives, one takes: that is the rule.', i0, com)}`;
+      else why = `${LL.tf('Works. The current flows from +24 V into the common {0}, through the card, out of {1}, into the NPN sensor and down to 0 V. The card gives current (sources), the NPN sensor takes it (sinks).', com, i0)}`;
+      r = { kind: 'works', badge: LL.t('Works'), why, on: ph({ flow: main, sens: true, target: true, led: [1, 0], bit: [1, 0] }), off: ph({}) };
     }
     const bits = (p) => (d === 'w4' ? `${i0} = ${p.bit[0]}, ${i1} = ${p.bit[1]}` : `${i0} = ${p.bit[0]}`);
-    const leds = (p) => (d === 'w4' ? (p.led[0] ? '0 on' : '0 off') + ' · ' + (p.led[1] ? '1 on' : '1 off') : p.led[0] ? 'on' : 'off');
+    const leds = (p) => (d === 'w4' ? (p.led[0] ? LL.t('0 on') : LL.t('0 off')) + ' · ' + (p.led[1] ? LL.t('1 on') : LL.t('1 off')) : p.led[0] ? 'on' : 'off');
     const sensTxt = (p) => (d === 'pb' ? (p.target ? 'closed' : 'open') : p.sens ? 'on' : 'off');
     const okRow = (p, want) => (d === 'w4' ? p.bit[0] === want && p.bit[1] === 1 - want : p.bit[0] === want);
-    r.head = [d === 'pb' ? 'Button' : 'Sensor LED', 'Input LED', 'PLC sees'];
+    r.head = [d === 'pb' ? LL.t('Button') : LL.t('Sensor LED'), LL.t('Input LED'), LL.t('PLC sees')];
     r.rows = [[lbl[0], sensTxt(r.on), leds(r.on), bits(r.on), okRow(r.on, 1)], [lbl[1], sensTxt(r.off), leds(r.off), bits(r.off), okRow(r.off, 0)]];
     return r;
   }
 
   function evalOut(c) {
     const B = BR[c.brand], C = OUTC[c.outCard], L = LOAD[c.load], tr = isTr(c.outCard), q0 = B.q0;
-    const T = c.ipr ? { t: 'K1 coil', ac: c.outCard === 'triac', a: 0.1, ind: true, sup: true } : L;
+    const T = c.ipr ? { t: LL.t('K1 coil'), ac: c.outCard === 'triac', a: 0.1, ind: true, sup: true } : L;
     const topCom = c.outCard !== 'npn';
     const wrongRet = tr && (c.outCard === 'pnp' ? c.ret === '24v' : c.ret === '0v');
     const main = topCom ? POUT.top : POUT.bot;
     const com = c.outCard === 'relay' ? B.rC : c.outCard === 'triac' ? B.tC : c.outCard === 'pnp' ? B.pL : B.pM;
     const ph = (o) => Object.assign({ flow: null, cls: 'ok', led: false, load: 'off', spike: false, dmg: null, k1: false, free: null, tags: [] }, o);
-    const what = c.ipr ? 'the contactor coil K1' : 'the ' + L.t.replace(/^\d.*? (lamp|valve|heater)$/, '$1').toLowerCase();
+    const what = c.ipr ? LL.t('the contactor coil K1') : 'the ' + L.t.replace(/^\d.*? (lamp|valve|heater)$/, '$1').toLowerCase();
     let r;
     if (tr && T.ac) {
-      r = { kind: 'damage', badge: 'Damage!',
-        why: `Damage! A transistor output is made for 24 V DC only. 230 V AC is about 10 times more voltage, and AC changes direction 100 times per second. The transistor breaks down at once. Use a relay or a triac output for AC loads.`,
-        on: ph({ flow: main, cls: 'bad', led: true, dmg: { at: 'card', t: 'transistor destroyed' } }), off: ph({ dmg: { at: 'card', t: 'transistor destroyed' } }) };
+      r = { kind: 'damage', badge: LL.t('Damage!'),
+        why: `${LL.t('Damage! A transistor output is made for 24 V DC only. 230 V AC is about 10 times more voltage, and AC changes direction 100 times per second. The transistor breaks down at once. Use a relay or a triac output for AC loads.')}`,
+        on: ph({ flow: main, cls: 'bad', led: true, dmg: { at: 'card', t: LL.t('transistor destroyed') } }), off: ph({ dmg: { at: 'card', t: LL.t('transistor destroyed') } }) };
     } else if (c.diode && T.ac) {
-      r = { kind: 'damage', badge: 'Fuse blown!',
-        why: `Fuse blown! A diode lets current pass one way only. On AC it is a short circuit for every second half-wave: nothing limits the current. Fuse F2 blows at once. Flyback diodes are for DC coils only. On AC coils use an RC snubber or a varistor.`,
-        on: ph({ flow: POUT.short, cls: 'bad', led: true, dmg: { at: 'fuse', t: 'F2 blown' } }), off: ph({ dmg: { at: 'fuse', t: 'F2 blown' } }) };
+      r = { kind: 'damage', badge: LL.t('Fuse blown!'),
+        why: `${LL.t('Fuse blown! A diode lets current pass one way only. On AC it is a short circuit for every second half-wave: nothing limits the current. Fuse F2 blows at once. Flyback diodes are for DC coils only. On AC coils use an RC snubber or a varistor.')}`,
+        on: ph({ flow: POUT.short, cls: 'bad', led: true, dmg: { at: 'fuse', t: LL.t('F2 blown') } }), off: ph({ dmg: { at: 'fuse', t: LL.t('F2 blown') } }) };
     } else if (c.outCard === 'triac' && !T.ac) {
-      r = { kind: 'stuck', badge: 'Load never turns OFF',
-        why: `The load turns on, but it never turns off, even with ${q0} = 0. A triac only stops when its current passes zero. AC passes zero 100 times per second; DC never does. Use a transistor or a relay output for DC loads.`,
+      r = { kind: 'stuck', badge: LL.t('Load never turns OFF'),
+        why: `${LL.tf('The load turns on, but it never turns off, even with {0} = 0. A triac only stops when its current passes zero. AC passes zero 100 times per second; DC never does. Use a transistor or a relay output for DC loads.', q0)}`,
         on: ph({ flow: main, led: true, load: 'on' }), off: ph({ flow: main, load: 'on' }) };
     } else if (T.a > C.max) {
-      const t = c.outCard === 'relay' ? 'contact welded' : 'triac destroyed';
-      r = { kind: 'damage', badge: 'Damage!',
-        why: `Damage! The heater takes 10 A, but this output is made for ${C.max} A. ${c.outCard === 'relay' ? 'The relay contact gets very hot and welds shut: now the heater cannot be switched off!' : 'The triac overheats and fails.'} Use an interposing contactor: the PLC switches only its coil (about 0.1 A), and the contactor switches the 10 A from its own fused supply.`,
+      const t = c.outCard === 'relay' ? LL.t('contact welded') : LL.t('triac destroyed');
+      r = { kind: 'damage', badge: LL.t('Damage!'),
+        why: `${LL.tf('Damage! The heater takes 10 A, but this output is made for {0} A. {1} Use an interposing contactor: the PLC switches only its coil (about 0.1 A), and the contactor switches the 10 A from its own fused supply.', C.max, c.outCard === 'relay' ? LL.t('The relay contact gets very hot and welds shut: now the heater cannot be switched off!') : LL.t('The triac overheats and fails.'))}`,
         on: ph({ flow: main, cls: 'bad', led: true, load: c.outCard === 'relay' ? 'on' : 'off', dmg: { at: 'card', t } }),
         off: ph(c.outCard === 'relay' ? { flow: main, cls: 'bad', load: 'on', dmg: { at: 'card', t } } : { dmg: { at: 'card', t } }) };
     } else if (wrongRet) {
       const v = c.outCard === 'pnp' ? '+24 V' : '0 V';
-      r = { kind: 'led', badge: 'LED on, load does not switch',
-        why: `The LED on the card is on: the program and the card are fine. But ${what} has ${v} on both ends. No voltage across it, so no current. ${c.outCard === 'pnp' ? 'A sourcing (PNP) output gives +24 V: the other end of the load must go to 0 V.' : 'A sinking (NPN) output switches 0 V: the other end of the load must go to +24 V.'}`,
+      r = { kind: 'led', badge: LL.t('LED on, load does not switch'),
+        why: `${LL.tf('The LED on the card is on: the program and the card are fine. But {0} has {1} on both ends. No voltage across it, so no current.', what, v)} ${c.outCard === 'pnp' ? LL.t('A sourcing (PNP) output gives +24 V: the other end of the load must go to 0 V.') : LL.t('A sinking (NPN) output switches 0 V: the other end of the load must go to +24 V.')}`,
         on: ph({ led: true, tags: [{ x: 380, y: 140, t: v }, { x: 560, y: 140, t: v }] }), off: ph({}) };
     } else if (tr && T.ind && !T.sup && !c.diode) {
-      r = { kind: 'damage', badge: 'Damage at switch-off!',
-        why: `Switching on worked. But a coil stores energy in its magnetic field. When the transistor switches off, the coil pushes the current on and makes a voltage spike of hundreds of volts. The transistor breaks (at once, or after many switchings). Many cards have a small internal clamp, but the safe rule is: put a flyback diode across every DC coil.`,
-        on: ph({ flow: main, led: true, load: 'on' }), off: ph({ spike: true, dmg: { at: 'card', t: 'transistor destroyed' } }) };
+      r = { kind: 'damage', badge: LL.t('Damage at switch-off!'),
+        why: `${LL.t('Switching on worked. But a coil stores energy in its magnetic field. When the transistor switches off, the coil pushes the current on and makes a voltage spike of hundreds of volts. The transistor breaks (at once, or after many switchings). Many cards have a small internal clamp, but the safe rule is: put a flyback diode across every DC coil.')}`,
+        on: ph({ flow: main, led: true, load: 'on' }), off: ph({ spike: true, dmg: { at: 'card', t: LL.t('transistor destroyed') } }) };
     } else if (L.fast && (c.ipr || c.outCard === 'relay')) {
-      r = { kind: 'led', badge: 'LED flickers, no pulses',
-        why: `The program sends 5000 pulses per second and the LED flickers. But a ${c.ipr ? 'contactor' : 'relay'} needs about 10 ms to move: it cannot follow, so the drive gets no clean pulses and the motor does not turn. The contacts would also wear out in minutes. Fast signals need a transistor output (often a special high-speed output).`,
+      r = { kind: 'led', badge: LL.t('LED flickers, no pulses'),
+        why: `${LL.tf('The program sends 5000 pulses per second and the LED flickers. But a {0} needs about 10 ms to move: it cannot follow, so the drive gets no clean pulses and the motor does not turn. The contacts would also wear out in minutes. Fast signals need a transistor output (often a special high-speed output).', c.ipr ? 'contactor' : 'relay')}`,
         on: ph({ led: 'blink', load: 'off' }), off: ph({}) };
     } else {
       const free = T.ind && c.diode ? (topCom ? POUT.freeTop : POUT.freeBot) : null;
       const arc = c.outCard === 'relay' && T.ind && !T.sup && !c.diode;
       const glow = c.outCard === 'triac' && !c.ipr && c.load === 'lamp230';
       let why;
-      if (c.ipr) why = `Works. ${q0} switches only the coil of the interposing contactor K1 (about 0.1 A, with a built-in suppressor). The K1 contact switches the ${L.t} from its own supply and its own fuse F3.${L.a > C.max ? ' The 230 V and the 10 A stay out of the PLC card.' : ' Here it is not needed, but it is also used to separate voltages (for example 24 V PLC, 230 V load).'}`;
-      else if (arc) why = `Works, with a note: at every switch-off the coil makes a spike, and a small spark (arc) jumps on the relay contact. The contact wears much faster. Add a flyback diode (DC coil) or an RC snubber (AC coil).`;
-      else if (glow) why = `Works, with a note: a triac has no moving parts, so it lasts very long and is good for frequent AC switching. But it leaks about 1–2 mA when it is off. A small LED lamp can glow a little when it should be off. A bigger load does not notice.`;
-      else if (c.outCard === 'relay') why = `Works. The relay contact is a simple switch: it does not care about AC or DC or the direction of the current. It is good for mixed loads up to 2 A. But it is slow (about 10 ms) and wears out (about 100 000 switchings at full load).`;
-      else if (c.outCard === 'triac') why = `Works. The triac switches AC. It turns off at the next zero crossing of the current.`;
-      else if (c.outCard === 'pnp') why = `Works. The PNP (sourcing) output switches +24 V. The current flows from ${com} through the transistor, out of ${q0}, through the load and back to 0 V.`;
-      else why = `Works. The NPN (sinking) output switches 0 V. The current flows from +24 V through the load, into ${q0}, through the transistor to ${com} (0 V).`;
-      if (!c.ipr && !arc && !glow && free) why += ' The flyback diode catches the switch-off spike: the coil current circles through the diode and dies away. The valve now releases a few milliseconds later. That is normal.';
-      else if (!c.ipr && c.diode && !T.ind) why += ' The diode is not needed for this load, but it does no harm on DC.';
-      if (!c.ipr && L.fast && tr) why += ' A transistor switches in microseconds and never wears out: right for pulses.';
-      r = { kind: arc || glow ? 'warn' : 'works', badge: arc || glow ? 'Works, with a note' : 'Works', why,
+      if (c.ipr) why = `${LL.tf('Works. {0} switches only the coil of the interposing contactor K1 (about 0.1 A, with a built-in suppressor). The K1 contact switches the {1} from its own supply and its own fuse F3.', q0, L.t)}${L.a > C.max ? ' ' + LL.t('The 230 V and the 10 A stay out of the PLC card.') + '' : ' ' + LL.t('Here it is not needed, but it is also used to separate voltages (for example 24 V PLC, 230 V load).') + ''}`;
+      else if (arc) why = `${LL.t('Works, with a note: at every switch-off the coil makes a spike, and a small spark (arc) jumps on the relay contact. The contact wears much faster. Add a flyback diode (DC coil) or an RC snubber (AC coil).')}`;
+      else if (glow) why = `${LL.t('Works, with a note: a triac has no moving parts, so it lasts very long and is good for frequent AC switching. But it leaks about 1–2 mA when it is off. A small LED lamp can glow a little when it should be off. A bigger load does not notice.')}`;
+      else if (c.outCard === 'relay') why = `${LL.t('Works. The relay contact is a simple switch: it does not care about AC or DC or the direction of the current. It is good for mixed loads up to 2 A. But it is slow (about 10 ms) and wears out (about 100 000 switchings at full load).')}`;
+      else if (c.outCard === 'triac') why = `${LL.t('Works. The triac switches AC. It turns off at the next zero crossing of the current.')}`;
+      else if (c.outCard === 'pnp') why = `${LL.tf('Works. The PNP (sourcing) output switches +24 V. The current flows from {0} through the transistor, out of {1}, through the load and back to 0 V.', com, q0)}`;
+      else why = `${LL.tf('Works. The NPN (sinking) output switches 0 V. The current flows from +24 V through the load, into {0}, through the transistor to {1} (0 V).', q0, com)}`;
+      if (!c.ipr && !arc && !glow && free) why += ' ' + LL.t('The flyback diode catches the switch-off spike: the coil current circles through the diode and dies away. The valve now releases a few milliseconds later. That is normal.') + '';
+      else if (!c.ipr && c.diode && !T.ind) why += ' ' + LL.t('The diode is not needed for this load, but it does no harm on DC.') + '';
+      if (!c.ipr && L.fast && tr) why += ' ' + LL.t('A transistor switches in microseconds and never wears out: right for pulses.') + '';
+      r = { kind: arc || glow ? 'warn' : 'works', badge: arc || glow ? LL.t('Works, with a note') : LL.t('Works'), why,
         on: ph({ flow: main, led: true, load: c.ipr ? 'off' : 'on', k1: !!c.ipr }),
         off: ph({ free, load: glow ? 'glow' : 'off', flow: glow ? main : null, cls: 'leak', spike: arc }) };
       if (c.ipr) r.on.load = 'on';
     }
-    const lt = (p) => (p.dmg && p.load !== 'on' ? 'broken' : p.load === 'on' ? (L.fast && !c.ipr ? 'pulses' : 'ON') : p.load === 'glow' ? 'glows' : L.fast ? 'no pulses' : 'off');
+    const lt = (p) => (p.dmg && p.load !== 'on' ? 'broken' : p.load === 'on' ? (L.fast && !c.ipr ? 'pulses' : 'ON') : p.load === 'glow' ? 'glows' : L.fast ? LL.t('no pulses') : 'off');
     const ledT = (p) => (p.led === 'blink' ? 'flickers' : p.led ? 'on' : 'off');
-    r.head = ['Card LED', c.ipr ? L.t : 'Load'];
+    r.head = [LL.t('Card LED'), c.ipr ? L.t : LL.t('Load')];
     r.rows = [[q0 + ' = 1', ledT(r.on), lt(r.on), r.on.load === 'on' && !r.on.dmg], [q0 + ' = 0', ledT(r.off), lt(r.off), r.off.load === 'off' && !r.off.dmg]];
     return r;
   }
@@ -397,7 +397,7 @@
   const resV = (x, y1, y2) => { const m = (y1 + y2) / 2; return P(`M${x} ${y1} V${m - 13} M${x} ${m + 13} V${y2}`, 'w') + `<rect x="${x - 5}" y="${m - 13}" width="10" height="26" class="fz"/>`; };
   function rails(ac, fuse, fuseBlown) {
     const top = ac ? 'L 230 V AC' : '+24 V DC', bot = ac ? 'N' : '0 V';
-    let s = `<rect x="14" y="112" width="72" height="76" rx="6" class="psu"/>${T(50, 145, ac ? 'Mains' : 'PSU', 'tb', 'middle')}${T(50, 162, ac ? '230 V AC' : '24 V DC', 'ts', 'middle')}`;
+    let s = `<rect x="14" y="112" width="72" height="76" rx="6" class="psu"/>${T(50, 145, ac ? LL.t('Mains') : 'PSU', 'tb', 'middle')}${T(50, 162, ac ? '230 V AC' : '24 V DC', 'ts', 'middle')}`;
     s += P(`M50 112 V${YT} H96 M124 ${YT} H610`, 'rail') + P(`M50 188 V${YB} H610`, 'rail');
     s += `<rect x="96" y="${YT - 7}" width="28" height="14" rx="2" class="fz"/>` + P(`M96 ${YT} H124`, 'in');
     s += T(110, YT - 13, fuse, 'ts', 'middle') + T(150, YT - 9, top, 'tm') + T(150, YB + 18, bot, 'tm');
@@ -430,7 +430,7 @@
     } else {
       s += `<rect x="180" y="120" width="9" height="60" rx="2" class="cardh"/>`;
       s += T(234, 146, d === 'w2' ? '2-wire' : d === 'w4' ? 'PNP' : d.toUpperCase(), 'tb', 'middle');
-      s += T(234, 162, d === 'w4' ? 'NO + NC' : d === 'w2' ? 'DC sensor' : 'sensor', 'ts', 'middle');
+      s += T(234, 162, d === 'w4' ? 'NO + NC' : d === 'w2' ? LL.t('DC sensor') : 'sensor', 'ts', 'middle');
       s += `<circle cx="266" cy="124" r="5" class="sled${p && p.sens ? ' on' : ''}"/>`;
     }
     if (p && p.target) s += `<rect x="146" y="128" width="26" height="44" rx="3" class="tgt"/>` + T(159, 186, d === 'pb' ? '' : 'metal', 'ts', 'middle');
@@ -447,7 +447,7 @@
     });
     s += P(`M560 ${rows[0]} V${sink ? 230 : 88}`, 'in') + (d === 'w4' ? DOT(560, 175) : '') + DOT(560, 140) + TERM(560, sink ? 230 : 88);
     const bt = p ? (d === 'w4' ? `${p.bit[0]} / ${p.bit[1]}` : String(p.bit[0])) : '–';
-    s += T(442, 206, 'PLC sees', 'ts') + T(442, 221, (d === 'w4' ? B.i0 + ' / .1' : B.i0) + ' = ' + bt, 'tm');
+    s += T(442, 206, LL.t('PLC sees'), 'ts') + T(442, 221, (d === 'w4' ? B.i0 + ' / .1' : B.i0) + ' = ' + bt, 'tm');
     // flow, tags
     if (p && p.flow) s += P(p.flow, 'flow ' + p.cls);
     if (p) p.tags.forEach((g) => (s += tag(g.x, g.y, g.t)));
@@ -471,14 +471,14 @@
       const cathL = !(npn || retTop); // cathode towards the + end of the load
       s += P('M400 150 V100 H466 M484 100 H550 V150', 'w') + DOT(400, 150) + DOT(550, 150);
       s += cathL ? `<polygon points="484,92 484,108 468,100" class="symf"/>` + P('M467 91 V109', 'sym') : `<polygon points="466,92 466,108 482,100" class="symf"/>` + P('M483 91 V109', 'sym');
-      s += T(475, 86, 'flyback diode', 'ts', 'middle');
+      s += T(475, 86, LL.t('flyback diode'), 'ts', 'middle');
     }
     // card
     s += `<rect x="150" y="90" width="170" height="130" rx="8" class="card"/><rect x="151" y="91" width="168" height="35" rx="7" class="cardh"/>`;
-    s += T(160, 106, 'DQ card', 'tb') + T(160, 120, { relay: 'relay contact', pnp: 'PNP · sourcing', npn: 'NPN · sinking', triac: 'triac · AC only' }[c.outCard], 'ts');
+    s += T(160, 106, LL.t('DQ card'), 'tb') + T(160, 120, { relay: LL.t('relay contact'), pnp: LL.t('PNP · sourcing'), npn: LL.t('NPN · sinking'), triac: LL.t('triac · AC only') }[c.outCard], 'ts');
     const ledCls = p && p.led ? (p.led === 'blink' ? 'led on blink' : 'led on') : 'led';
     s += `<circle cx="172" cy="150" r="7" class="${ledCls}"/>` + T(185, 154, 'LED', 'ts');
-    s += T(160, 192, 'PLC writes', 'ts') + T(160, 208, B.q0 + ' = ' + (p ? (p.led ? 1 : 0) : '–'), 'tm');
+    s += T(160, 192, LL.t('PLC writes'), 'ts') + T(160, 208, B.q0 + ' = ' + (p ? (p.led ? 1 : 0) : '–'), 'tm');
     // switching element
     const sy = 150, closed = p && (p.load === 'on' || p.flow) && !(p.dmg && p.dmg.at === 'fuse');
     s += P(npn ? 'M262 220 V150 H272 M304 150 H320' : 'M262 90 V150 H272 M304 150 H320', 'in') + DOT(262, 150);
@@ -493,27 +493,27 @@
     if (c.ipr) {
       const k = p && p.k1;
       s += `<rect x="445" y="128" width="60" height="44" rx="3" class="box coil${k ? ' on' : ''}"/>` + T(475, 155, 'K1', 'tb', 'middle') + P('M430 150 H445 M505 150 H520', 'w');
-      s += T(475, 196, 'interposing contactor', 'ts', 'middle') + T(475, 209, 'coil ' + (ac ? '230 V AC' : '24 V DC') + ' · 0.1 A', 'ts', 'middle');
+      s += T(475, 196, LL.t('interposing contactor'), 'ts', 'middle') + T(475, 209, `${LL.tf('coil {0} · 0.1 A', ac ? '230 V AC' : '24 V DC')}`, 'ts', 'middle');
     } else if (c.load === 'lamp24' || c.load === 'lamp230') {
       s += P('M430 150 H458 M492 150 H520', 'w') + `<circle cx="475" cy="150" r="17" class="lamp${on ? ' on' : glow ? ' glow' : ''}"/>` + P('M463 138 L487 162 M487 138 L463 162', 'sym');
       s += T(475, 196, L.t, 'ts', 'middle');
     } else if (c.load === 'valve') {
       s += P('M430 150 H452 M498 150 H520', 'w') + `<rect x="452" y="136" width="46" height="28" class="box coil${on ? ' on' : ''}"/>` + P('M452 164 L498 136', 'sym');
-      s += T(475, 196, 'valve coil Y1', 'ts', 'middle');
+      s += T(475, 196, LL.t('valve coil Y1'), 'ts', 'middle');
     } else if (c.load === 'heater') {
       s += P('M430 150 H446 M504 150 H520', 'w') + `<rect x="446" y="136" width="58" height="28" rx="3" class="box heat${on ? ' on' : ''}"/>` + P('M452 150 l5 -8 l7 16 l7 -16 l7 16 l7 -16 l7 16 l5 -8', 'sym');
-      s += T(475, 196, 'heater 10 A', 'ts', 'middle');
+      s += T(475, 196, LL.t('heater 10 A'), 'ts', 'middle');
     } else {
       s += P('M430 150 H444 M506 150 H520', 'w') + `<rect x="444" y="126" width="62" height="48" rx="5" class="box"/>` + T(475, 143, 'PUL', 'tm', 'middle');
       s += P(on ? 'M452 164 h6 v-10 h6 v10 h6 v-10 h6 v10 h6 v-10 h6 v10 h8' : 'M452 164 h46', on ? 'spk arc' : 'sym');
-      s += T(475, 196, 'stepper drive', 'ts', 'middle');
+      s += T(475, 196, LL.t('stepper drive'), 'ts', 'middle');
     }
     // the separate load circuit for the interposing contactor
     let vb = '0 0 640 300';
     if (c.ipr) {
       vb = '0 0 760 300';
       const k = p && p.k1, hon = k && p.load === 'on';
-      s += `<rect x="622" y="44" width="130" height="212" rx="10" class="zone"/>` + T(687, 62, L.ac ? 'Load 230 V AC' : 'Load 24 V DC', 'ts', 'middle');
+      s += `<rect x="622" y="44" width="130" height="212" rx="10" class="zone"/>` + T(687, 62, L.ac ? LL.t('Load 230 V AC') : LL.t('Load 24 V DC'), 'ts', 'middle');
       s += P('M690 84 V96 M690 112 V128 M690 150 V166 M690 210 V236', 'w') + T(700, 82, L.ac ? 'L' : '+', 'tm') + T(700, 248, L.ac ? 'N' : '0 V', 'tm');
       s += `<rect x="683" y="96" width="14" height="16" rx="2" class="fz"/>` + T(704, 108, 'F3', 'ts');
       s += P(`M690 128 L${k ? 692 : 702} 150`, 'sym') + T(704, 143, 'K1', 'ts');
@@ -558,18 +558,18 @@
     function save() { try { localStorage.setItem(STORE, JSON.stringify(c)); } catch (e) { /* storage blocked */ } }
 
     root.innerHTML = `
-<div class="hww-head"><h4 class="hww-title">Wire the I/O</h4>
-<div class="hww-brands" role="group" aria-label="PLC brand">${BORDER.map((k) => `<button type="button" data-act="brand" data-v="${k}" data-f="b-${k}">${BR[k].n}</button>`).join('')}</div></div>
-<p class="hww-intro">Choose a card and a device, then press <b>Power on</b>. The green dashes show where the current flows. On a real machine a wrong wire can burn a card. Here you can try every mistake for free.</p>
-<div class="hww-tabs" role="tablist" aria-label="Circuit">
-<button type="button" role="tab" id="${uid}-tin" data-act="mode" data-v="in" data-f="m-in">Input circuit<small>sensor → PLC</small></button>
-<button type="button" role="tab" id="${uid}-tout" data-act="mode" data-v="out" data-f="m-out">Output circuit<small>PLC → load</small></button></div>
+<div class="hww-head"><h4 class="hww-title">${LL.t('Wire the I/O')}</h4>
+<div class="hww-brands" role="group" aria-label="${LL.t('PLC brand')}">${BORDER.map((k) => `<button type="button" data-act="brand" data-v="${k}" data-f="b-${k}">${BR[k].n}</button>`).join('')}</div></div>
+<p class="hww-intro">${LL.t('Choose a card and a device, then press <b>Power on</b>. The green dashes show where the current flows. On a real machine a wrong wire can burn a card. Here you can try every mistake for free.')}</p>
+<div class="hww-tabs" role="tablist" aria-label="${LL.t('Circuit')}">
+<button type="button" role="tab" id="${uid}-tin" data-act="mode" data-v="in" data-f="m-in">${LL.t('Input circuit<small>sensor → PLC</small>')}</button>
+<button type="button" role="tab" id="${uid}-tout" data-act="mode" data-v="out" data-f="m-out">${LL.t('Output circuit<small>PLC → load</small>')}</button></div>
 <div class="hww-pick" role="tabpanel"></div>
-<div class="hww-stage"><div class="hww-draw"><svg class="hww-svg" role="img" aria-label="Wiring drawing" viewBox="0 0 640 300"></svg></div><p class="hww-swipe">Swipe the drawing sideways to see all of it.</p>
-<div class="hww-run"><button type="button" class="btn go" data-act="power" data-f="power">${LL.SYM.bolt} Power on</button><span class="hww-step" aria-live="polite"></span></div>
+<div class="hww-stage"><div class="hww-draw"><svg class="hww-svg" role="img" aria-label="${LL.t('Wiring drawing')}" viewBox="0 0 640 300"></svg></div><p class="hww-swipe">${LL.t('Swipe the drawing sideways to see all of it.')}</p>
+<div class="hww-run"><button type="button" class="btn go" data-act="power" data-f="power">${LL.SYM.bolt} ${LL.t('Power on')}</button><span class="hww-step" aria-live="polite"></span></div>
 <div class="hww-res" aria-live="polite"></div></div>
 <div class="hww-sec hww-check"></div>
-<div class="hww-cap"><div class="hww-caph"><span class="hww-k" style="margin:0">What happened</span><button type="button" class="hww-more" data-act="more" aria-expanded="false">more ▾</button></div><p role="status" aria-live="polite"></p></div>`;
+<div class="hww-cap"><div class="hww-caph">${LL.t('<span class="hww-k" style="margin:0">What happened</span>')}<button type="button" class="hww-more" data-act="more" aria-expanded="false">${LL.t('more ▾')}</button></div><p role="status" aria-live="polite"></p></div>`;
     const $ = (q) => root.querySelector(q);
     const pickEl = $('.hww-pick'), svgEl = $('.hww-svg'), runEl = $('.hww-run'), stepEl = $('.hww-step'), resEl = $('.hww-res'), chkEl = $('.hww-check'), capEl = $('.hww-cap'), moreEl = $('.hww-more');
 
@@ -582,16 +582,16 @@
       let h = '';
       if (c.mode === 'in') {
         const ex = B.ex[c.inCard];
-        h += `<div class="hww-grp"><span class="hww-k">Input card</span><div class="hww-opts">${Object.keys(INC).map((k) => opt('inCard', k, INC[k], c.inCard === k)).join('')}</div>${ex ? `<p class="hww-ex">${esc(B.n)} example: ${esc(ex)}</p>` : ''}</div>`;
-        h += `<div class="hww-grp"><span class="hww-k">Device</span><div class="hww-opts">${Object.keys(DEV).map((k) => opt('dev', k, DEV[k], c.dev === k)).join('')}</div></div>`;
-        if (c.dev === 'w2') h += `<div class="hww-row">${tg('bleed', c.bleed, 'Bleeder resistor', 'parallel to the input')}</div>`;
+        h += `<div class="hww-grp">${LL.t('<span class="hww-k">Input card</span>')}<div class="hww-opts">${Object.keys(INC).map((k) => opt('inCard', k, INC[k], c.inCard === k)).join('')}</div>${ex ? `<p class="hww-ex">${esc(B.n)} example: ${esc(ex)}</p>` : ''}</div>`;
+        h += `<div class="hww-grp">${LL.t('<span class="hww-k">Device</span>')}<div class="hww-opts">${Object.keys(DEV).map((k) => opt('dev', k, DEV[k], c.dev === k)).join('')}</div></div>`;
+        if (c.dev === 'w2') h += `<div class="hww-row">${tg('bleed', c.bleed, LL.t('Bleeder resistor'), LL.t('parallel to the input'))}</div>`;
       } else {
         const ex = B.ex[c.outCard];
-        h += `<div class="hww-grp"><span class="hww-k">Output card</span><div class="hww-opts">${Object.keys(OUTC).map((k) => opt('outCard', k, OUTC[k], c.outCard === k)).join('')}</div>${ex ? `<p class="hww-ex">${esc(B.n)} example: ${esc(ex)}</p>` : ''}</div>`;
-        h += `<div class="hww-grp"><span class="hww-k">Load</span><div class="hww-opts">${Object.keys(LOAD).map((k) => opt('load', k, LOAD[k], c.load === k)).join('')}</div></div>`;
+        h += `<div class="hww-grp">${LL.t('<span class="hww-k">Output card</span>')}<div class="hww-opts">${Object.keys(OUTC).map((k) => opt('outCard', k, OUTC[k], c.outCard === k)).join('')}</div>${ex ? `<p class="hww-ex">${esc(B.n)} example: ${esc(ex)}</p>` : ''}</div>`;
+        h += `<div class="hww-grp">${LL.t('<span class="hww-k">Load</span>')}<div class="hww-opts">${Object.keys(LOAD).map((k) => opt('load', k, LOAD[k], c.load === k)).join('')}</div></div>`;
         h += '<div class="hww-row">';
-        if (isTr(c.outCard)) h += `<div class="hww-grp"><span class="hww-k">Other end of the ${c.ipr ? 'coil' : 'load'} to</span><div class="hww-seg" role="group" aria-label="Other end of the load">${[['0v', '0 V'], ['24v', '+24 V']].map(([k, t]) => `<button type="button" data-act="ret" data-v="${k}" data-f="ret-${k}" aria-pressed="${c.ret === k}">${t}</button>`).join('')}</div></div>`;
-        h += `<div class="hww-grp"><span class="hww-k">Extras</span><div class="hww-row" style="gap:6px">${tg('diode', c.diode, 'Flyback diode', 'across the coil')}${tg('ipr', c.ipr, 'Interposing contactor', 'K1 switches the load')}</div></div>`;
+        if (isTr(c.outCard)) h += `<div class="hww-grp">${LL.tf('<span class="hww-k">Other end of the {0} to</span>', c.ipr ? 'coil' : 'load')}<div class="hww-seg" role="group" aria-label="${LL.t('Other end of the load')}">${[['0v', '0 V'], ['24v', '+24 V']].map(([k, t]) => `<button type="button" data-act="ret" data-v="${k}" data-f="ret-${k}" aria-pressed="${c.ret === k}">${t}</button>`).join('')}</div></div>`;
+        h += `<div class="hww-grp">${LL.t('<span class="hww-k">Extras</span>')}<div class="hww-row" style="gap:6px">${tg('diode', c.diode, LL.t('Flyback diode'), LL.t('across the coil'))}${tg('ipr', c.ipr, LL.t('Interposing contactor'), LL.t('K1 switches the load'))}</div></div>`;
         h += '</div>';
       }
       pickEl.innerHTML = h;
@@ -617,14 +617,14 @@
     function renderRun() {
       const busy = timers.length > 0;
       const pw = runEl.querySelector('[data-act="power"]');
-      pw.innerHTML = powered ? (busy ? LL.SYM.bolt + ' Testing…' : '■ Power off') : LL.SYM.bolt + ' Power on';
+      pw.innerHTML = powered ? (busy ? `${(LL.SYM.bolt)} ${LL.t('Testing…')}` : LL.t('■ Power off')) : `${(LL.SYM.bolt)} ${LL.t('Power on')}`;
       pw.setAttribute('aria-pressed', String(powered));
       pw.disabled = busy;
       let seg = runEl.querySelector('.hww-seg');
       if (powered && !busy) {
-        const lb = c.mode === 'in' ? (c.dev === 'pb' ? ['Pressed', 'Released'] : ['Target in', 'No target']) : [BR[c.brand].q0 + ' = 1', BR[c.brand].q0 + ' = 0'];
-        const h = `<span class="hww-k" style="margin:0 2px 0 0;display:inline">Show</span>${['on', 'off'].map((k, i) => `<button type="button" data-act="phase" data-v="${k}" data-f="ph-${k}" aria-pressed="${phase === k}">${esc(lb[i])}</button>`).join('')}`;
-        if (!seg) { seg = document.createElement('div'); seg.className = 'hww-seg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Show phase'); runEl.insertBefore(seg, stepEl); }
+        const lb = c.mode === 'in' ? (c.dev === 'pb' ? [LL.t('Pressed'), LL.t('Released')] : [LL.t('Target in'), LL.t('No target')]) : [BR[c.brand].q0 + ' = 1', BR[c.brand].q0 + ' = 0'];
+        const h = `${LL.t('<span class="hww-k" style="margin:0 2px 0 0;display:inline">Show</span>')}${['on', 'off'].map((k, i) => `<button type="button" data-act="phase" data-v="${k}" data-f="ph-${k}" aria-pressed="${phase === k}">${esc(lb[i])}</button>`).join('')}`;
+        if (!seg) { seg = document.createElement('div'); seg.className = 'hww-seg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', LL.t('Show phase')); runEl.insertBefore(seg, stepEl); }
         seg.innerHTML = h;
         seg.style.alignItems = 'center';
       } else if (seg) seg.remove();
@@ -633,14 +633,14 @@
     function renderRes() {
       if (!powered || !res || timers.length) {
         resEl.className = 'hww-res idle';
-        resEl.innerHTML = timers.length ? 'Testing…' : 'Press <b>Power on</b> to test this wiring: first with the signal ON, then OFF.';
+        resEl.innerHTML = timers.length ? LL.t('Testing…') : LL.t('Press <b>Power on</b> to test this wiring: first with the signal ON, then OFF.');
         return;
       }
       resEl.className = 'hww-res';
       let h = `<span class="hww-verd ${res.kind}">${res.kind === 'works' || res.kind === 'warn' ? '✓' : res.kind === 'damage' ? '✗' : '!'} ${esc(res.badge)}</span>`;
       h += `<div class="hww-tbl"><table><tr><th>Test</th>${res.head.map((x) => `<th>${esc(x)}</th>`).join('')}<th><span class="hww-sr">correct?</span></th></tr>`;
       res.rows.forEach((r) => {
-        h += `<tr><td>${esc(r[0])}</td>${r.slice(1, -1).map((x, i) => `<td class="${i === r.length - 3 ? 'm' : ''}">${esc(x)}</td>`).join('')}<td class="${r[r.length - 1] ? 'y' : 'n'}">${r[r.length - 1] ? '✓' : '✗'}<span class="hww-sr">${r[r.length - 1] ? ' as it should be' : ' wrong'}</span></td></tr>`;
+        h += `<tr><td>${esc(r[0])}</td>${r.slice(1, -1).map((x, i) => `<td class="${i === r.length - 3 ? 'm' : ''}">${esc(x)}</td>`).join('')}<td class="${r[r.length - 1] ? 'y' : 'n'}">${r[r.length - 1] ? '✓' : '✗'}<span class="hww-sr">${r[r.length - 1] ? ' ' + LL.t('as it should be') + '' : ' wrong'}</span></td></tr>`;
       });
       h += '</table></div>';
       resEl.innerHTML = h;
@@ -648,21 +648,21 @@
 
     function ruleText() {
       if (c.mode === 'in') return c.inCard === 'sinking'
-        ? '<b>Rule:</b> follow the current from +24 V to 0 V. A sinking input takes current IN and sends it to its common (0 V). So the device must give +24 V: a PNP sensor or a contact wired to +24 V.'
-        : '<b>Rule:</b> a sourcing input gives current OUT: its common is at +24 V. So the device must take the current to 0 V: an NPN sensor or a contact wired to 0 V.';
-      return '<b>Rule:</b> PNP (sourcing) output → load → 0 V. NPN (sinking) output ← load ← +24 V. Relay: any voltage, slow. Triac: AC only. Over 0.5–2 A: use an interposing relay or contactor.';
+        ? LL.t('<b>Rule:</b> follow the current from +24 V to 0 V. A sinking input takes current IN and sends it to its common (0 V). So the device must give +24 V: a PNP sensor or a contact wired to +24 V.')
+        : LL.t('<b>Rule:</b> a sourcing input gives current OUT: its common is at +24 V. So the device must take the current to 0 V: an NPN sensor or a contact wired to 0 V.');
+      return LL.t('<b>Rule:</b> PNP (sourcing) output → load → 0 V. NPN (sinking) output ← load ← +24 V. Relay: any voltage, slow. Triac: AC only. Over 0.5–2 A: use an interposing relay or contactor.');
     }
 
     function renderCheck() {
       const n = TASKS.filter((t) => c.done[t.id]).length, all = n === TASKS.length;
-      let h = `<div class="hww-h"><b>Mission checklist <span class="chip${all ? ' ok' : ''}" style="font-family:var(--f-body);letter-spacing:0;text-transform:none;margin-left:6px">${n} / ${TASKS.length}</span></b><button type="button" class="btn small" data-act="reset" data-f="reset">Reset mission</button></div>`;
+      let h = `<div class="hww-h">${LL.tf('<b>Mission checklist <span class="chip{0}" style="font-family:var(--f-body);letter-spacing:0;text-transform:none;margin-left:6px">{1} / {2}</span></b>', all ? ' ok' : '', n, TASKS.length)}<button type="button" class="btn small" data-act="reset" data-f="reset">${LL.t('Reset mission')}</button></div>`;
       h += `<p class="hww-rule">${ruleText()}</p><ul class="hww-cl" style="margin-top:10px">`;
       TASKS.forEach((t, i) => {
         const ok = !!c.done[t.id];
-        h += `<li class="${ok ? 'ok' : 'no'}${cur === t.id ? ' cur' : ''}"><i aria-hidden="true">${ok ? '✓' : i + 1}</i><span><b>${esc(t.t)}</b><span class="hww-sr">${ok ? ' done' : ' not yet'}</span><small>${esc(ok ? t.why : t.d)}</small></span><button type="button" class="btn small" data-act="task" data-v="${t.id}" data-f="task-${t.id}" aria-label="Set up task ${i + 1}: ${esc(t.t)}">${ok ? 'Again' : 'Set up'}</button></li>`;
+        h += `<li class="${ok ? 'ok' : 'no'}${cur === t.id ? ' cur' : ''}"><i aria-hidden="true">${ok ? '✓' : i + 1}</i><span><b>${esc(t.t)}</b><span class="hww-sr">${ok ? ' done' : ' ' + LL.t('not yet') + ''}</span><small>${esc(ok ? t.why : t.d)}</small></span><button type="button" class="btn small" data-act="task" data-v="${t.id}" data-f="task-${t.id}" aria-label="${LL.tf('Set up task {0}:', i + 1)} ${esc(t.t)}">${ok ? LL.t('Again') : LL.t('Set up')}</button></li>`;
       });
       h += '</ul>';
-      if (all) h += '<p class="hww-win">Mission complete! You can now wire PNP, NPN and 2-wire sensors, and choose relay, transistor or triac outputs. Try the 4-wire sensor too, or switch the brand to see its names.</p>';
+      if (all) h += `<p class="hww-win">${LL.t('Mission complete! You can now wire PNP, NPN and 2-wire sensors, and choose relay, transistor or triac outputs. Try the 4-wire sensor too, or switch the brand to see its names.')}</p>`;
       chkEl.innerHTML = h;
     }
 
@@ -689,7 +689,7 @@
       capEl.classList.toggle('open', capOpen);
       const lh = parseFloat(getComputedStyle(p).lineHeight) || 21;
       capEl.classList.toggle('long', narrow && (capOpen || p.scrollHeight > lh * 3 + 2));
-      moreEl.textContent = capOpen ? 'less ▴' : 'more ▾';
+      moreEl.textContent = capOpen ? LL.t('less ▴') : LL.t('more ▾');
       moreEl.setAttribute('aria-expanded', String(capOpen));
     }
     const kindOf = (k) => (k === 'works' ? 'ok' : k === 'damage' ? 'bad' : 'warn');
@@ -699,11 +699,11 @@
     function unpower() { stop(); powered = false; res = null; phase = 'on'; }
     function stepTxt(ph) {
       const B = BR[c.brand];
-      if (c.mode === 'in') return c.dev === 'pb' ? (ph === 'on' ? 'Step 1 of 2: the button is pressed.' : 'Step 2 of 2: the button is released.') : ph === 'on' ? 'Step 1 of 2: a metal target is in front of the sensor.' : 'Step 2 of 2: the target is gone.';
-      return ph === 'on' ? `Step 1 of 2: the program sets ${B.q0} = 1.` : `Step 2 of 2: the program sets ${B.q0} = 0.`;
+      if (c.mode === 'in') return c.dev === 'pb' ? (ph === 'on' ? LL.t('Step 1 of 2: the button is pressed.') : LL.t('Step 2 of 2: the button is released.')) : ph === 'on' ? LL.t('Step 1 of 2: a metal target is in front of the sensor.') : LL.t('Step 2 of 2: the target is gone.');
+      return ph === 'on' ? `${LL.tf('Step 1 of 2: the program sets {0} = 1.', B.q0)}` : `${LL.tf('Step 2 of 2: the program sets {0} = 0.', B.q0)}`;
     }
     function powerOn() {
-      if (powered) { unpower(); renderAll(); stepEl.textContent = ''; return say('Power off. Change the wiring, then press Power on again.'); }
+      if (powered) { unpower(); renderAll(); stepEl.textContent = ''; return say(LL.t('Power off. Change the wiring, then press Power on again.')); }
       powered = true; res = evalNow(); phase = 'on';
       const ms = reduced() ? 1400 : 1900;
       stepEl.textContent = stepTxt('on');
@@ -720,13 +720,13 @@
         finish();
       }, ms * 2));
       renderAll();
-      say(stepTxt('on') + ' Watch the drawing.', 'info');
+      say(`${(stepTxt('on'))} ${LL.t('Watch the drawing.')}`, 'info');
     }
     function finish() {
       const ok = res.kind === 'works' || res.kind === 'warn';
       let news = '';
-      if (ok) TASKS.forEach((t, i) => { if (!c.done[t.id] && t.ok(c)) { c.done[t.id] = 1; news += ` ✓ Task ${i + 1} done: ${t.t}.`; } });
-      if (news && TASKS.every((t) => c.done[t.id])) news += ' Mission complete!';
+      if (ok) TASKS.forEach((t, i) => { if (!c.done[t.id] && t.ok(c)) { c.done[t.id] = 1; news += ` ${LL.tf('✓ Task {0} done: {1}.', i + 1, t.t)}`; } });
+      if (news && TASKS.every((t) => c.done[t.id])) news += ' ' + LL.t('Mission complete!') + '';
       renderAll();
       say(res.why + news, kindOf(res.kind));
     }
@@ -738,7 +738,7 @@
       fn();
       renderAll();
       stepEl.textContent = '';
-      say((msg || '') + (was ? ' Power is off now. Press Power on to test again.' : ' Press Power on to test it.'), 'info');
+      say((msg || '') + (was ? ' ' + LL.t('Power is off now. Press Power on to test again.') + '' : ' ' + LL.t('Press Power on to test it.') + ''), 'info');
     }
 
     root.addEventListener('click', (e) => {
@@ -751,26 +751,26 @@
         renderAll();
         return say(BR[v].note, 'info');
       }
-      if (act === 'mode') { if (v === c.mode) return; cur = null; return change(() => (c.mode = v), v === 'in' ? 'Input circuit: a field device sends a signal into the PLC.' : 'Output circuit: the PLC switches a load.'); }
-      if (act === 'inCard') return change(() => (c.inCard = v), `${INC[v].t}: ${v === 'sinking' ? 'current flows INTO the input and out of the common to 0 V.' : 'current flows OUT of the input; the common is at +24 V.'}`);
+      if (act === 'mode') { if (v === c.mode) return; cur = null; return change(() => (c.mode = v), v === 'in' ? LL.t('Input circuit: a field device sends a signal into the PLC.') : LL.t('Output circuit: the PLC switches a load.')); }
+      if (act === 'inCard') return change(() => (c.inCard = v), `${INC[v].t}: ${v === 'sinking' ? LL.t('current flows INTO the input and out of the common to 0 V.') : LL.t('current flows OUT of the input; the common is at +24 V.')}`);
       if (act === 'dev') return change(() => (c.dev = v), {
-        pb: 'Push button: a plain contact, it works with both card types if you wire it to the right side.',
-        pnp: 'PNP sensor: brown +24 V, blue 0 V, black = output. When it sees a target, it switches +24 V to the black wire.',
-        npn: 'NPN sensor: brown +24 V, blue 0 V, black = output. When it sees a target, it switches 0 V to the black wire.',
-        w2: '2-wire sensor: it sits in series with the input, like a switch. But it needs a little current even when off.',
-        w4: '4-wire PNP sensor: +24 V, 0 V and two outputs: NO (black) and NC (white). They are always opposite.',
+        pb: LL.t('Push button: a plain contact, it works with both card types if you wire it to the right side.'),
+        pnp: LL.t('PNP sensor: brown +24 V, blue 0 V, black = output. When it sees a target, it switches +24 V to the black wire.'),
+        npn: LL.t('NPN sensor: brown +24 V, blue 0 V, black = output. When it sees a target, it switches 0 V to the black wire.'),
+        w2: LL.t('2-wire sensor: it sits in series with the input, like a switch. But it needs a little current even when off.'),
+        w4: LL.t('4-wire PNP sensor: +24 V, 0 V and two outputs: NO (black) and NC (white). They are always opposite.'),
       }[v]);
-      if (act === 'bleed') return change(() => (c.bleed = !c.bleed), c.bleed ? 'Bleeder resistor removed.' : 'Bleeder resistor added: it sits between the input terminal and the common.');
+      if (act === 'bleed') return change(() => (c.bleed = !c.bleed), c.bleed ? LL.t('Bleeder resistor removed.') : LL.t('Bleeder resistor added: it sits between the input terminal and the common.'));
       if (act === 'outCard') return change(() => (c.outCard = v), {
-        relay: 'Relay output: a small relay inside the card. Its contact switches AC or DC up to 2 A. About 10 ms to switch; contacts wear.',
-        pnp: 'Transistor PNP (sourcing) output: switches +24 V DC to the load, up to 0.5 A. Fast and no wear.',
-        npn: 'Transistor NPN (sinking) output: switches the load to 0 V, up to 0.5 A. The load connects to +24 V.',
-        triac: 'Triac output: an electronic AC switch, up to 0.5 A. No wear, but AC only and a small leakage current.',
+        relay: LL.t('Relay output: a small relay inside the card. Its contact switches AC or DC up to 2 A. About 10 ms to switch; contacts wear.'),
+        pnp: LL.t('Transistor PNP (sourcing) output: switches +24 V DC to the load, up to 0.5 A. Fast and no wear.'),
+        npn: LL.t('Transistor NPN (sinking) output: switches the load to 0 V, up to 0.5 A. The load connects to +24 V.'),
+        triac: LL.t('Triac output: an electronic AC switch, up to 0.5 A. No wear, but AC only and a small leakage current.'),
       }[v]);
-      if (act === 'load') return change(() => (c.load = v), `Load: ${LOAD[v].t} (${LOAD[v].s}).`);
-      if (act === 'ret') return change(() => (c.ret = v), `The other end of the ${c.ipr ? 'coil' : 'load'} now goes to ${v === '0v' ? '0 V' : '+24 V'}.`);
-      if (act === 'diode') return change(() => (c.diode = !c.diode), c.diode ? 'Flyback diode removed.' : 'Flyback diode added across the load, cathode to the + side. It blocks in normal use.');
-      if (act === 'ipr') return change(() => (c.ipr = !c.ipr), c.ipr ? 'Interposing contactor removed: the card switches the load directly.' : 'Interposing contactor K1 added: the card switches only its coil; its contact switches the load.');
+      if (act === 'load') return change(() => (c.load = v), `${LL.tf('Load: {0} ({1}).', LOAD[v].t, LOAD[v].s)}`);
+      if (act === 'ret') return change(() => (c.ret = v), `${LL.tf('The other end of the {0} now goes to {1}.', c.ipr ? 'coil' : 'load', v === '0v' ? '0 V' : '+24 V')}`);
+      if (act === 'diode') return change(() => (c.diode = !c.diode), c.diode ? LL.t('Flyback diode removed.') : LL.t('Flyback diode added across the load, cathode to the + side. It blocks in normal use.'));
+      if (act === 'ipr') return change(() => (c.ipr = !c.ipr), c.ipr ? LL.t('Interposing contactor removed: the card switches the load directly.') : LL.t('Interposing contactor K1 added: the card switches only its coil; its contact switches the load.'));
       if (act === 'power') return powerOn();
       if (act === 'phase') {
         phase = v; renderDraw(); renderRun();
@@ -781,12 +781,12 @@
       if (act === 'task') {
         const t = TASKS.find((x) => x.id === v); if (!t) return;
         cur = t.id;
-        change(() => { c.mode = t.mode; Object.assign(c, t.set); }, `Task ${TASKS.indexOf(t) + 1}: ${t.d}`);
+        change(() => { c.mode = t.mode; Object.assign(c, t.set); }, `${LL.tf('Task {0}:', TASKS.indexOf(t) + 1)} ${t.d}`);
         const top = root.querySelector('.hww-tabs');
         if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
         return;
       }
-      if (act === 'reset') { c.done = {}; cur = null; unpower(); renderAll(); return say('Mission reset. Start with task 1: press Set up.', 'info'); }
+      if (act === 'reset') { c.done = {}; cur = null; unpower(); renderAll(); return say(LL.t('Mission reset. Start with task 1: press Set up.'), 'info'); }
       if (act === 'more') { capOpen = !capOpen; fitCap(); }
     });
     root.addEventListener('keydown', (e) => {
@@ -815,7 +815,7 @@
     fit();
     if (window.ResizeObserver) { ro = new ResizeObserver(() => requestAnimationFrame(fit)); ro.observe(root); } else window.addEventListener('resize', fit);
     renderAll();
-    say(restored ? (TASKS.every((t) => c.done[t.id]) ? 'Welcome back: your mission is complete. Try other cards, the 4-wire sensor, or another brand.' : 'Welcome back: your mission progress is saved. Press Set up on the next task.') : 'Start with task 1 below: press Set up, then Power on. Or choose any card and device yourself.', 'info');
+    say(restored ? (TASKS.every((t) => c.done[t.id]) ? LL.t('Welcome back: your mission is complete. Try other cards, the 4-wire sensor, or another brand.') : LL.t('Welcome back: your mission progress is saved. Press Set up on the next task.')) : LL.t('Start with task 1 below: press Set up, then Power on. Or choose any card and device yourself.'), 'info');
     capEl.classList.remove('flash');
   };
 })();

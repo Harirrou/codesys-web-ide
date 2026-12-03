@@ -1,0 +1,194 @@
+[
+ {
+  "id": "st-greenhouse",
+  "level": 7,
+  "plant": "greenhouse",
+  "title": "ST : régulation climatique d’une serre",
+  "brief": "En AUTO, maintenez la serre entre <b>20 et 26 °C</b>. Mettez <b>AIW0</b> (0–50 °C) à l’échelle en degrés entiers dans <b>TempC</b>. <b>Chauffage</b> en marche sous 20 °C, arrêté à 22 °C. <b>Ouvrant</b> : ouverture complète au-dessus de 26 °C, fermeture complète sous 23 °C (arrêtez chaque moteur sur sa fin de course). <b>Ventilateur</b> dès que le chauffage est en marche ou que l’ouvrant n’est pas fermé. <b>Irrigation</b> : une impulsion de 4 s quand le sol est sec. <b>Alarme</b> sous 10 °C ou au-dessus de 35 °C. AUTO à 0 : chauffage, moteurs d’ouvrant et irrigation à l’arrêt.",
+  "hints": [
+   "TempC := (TempRaw − 6400) / 512;",
+   "Hystérésis en ST : IF TempC < 20 THEN Heater := TRUE; ELSIF TempC >= 22 THEN Heater := FALSE; END_IF",
+   "Irrigate : TP; puis Irrigate(IN := AutoSw AND SoilDry, PT := T#4s);"
+  ],
+  "tests": [
+   "Met la température à l’échelle",
+   "Chauffe par une nuit froide",
+   "Aère par une journée ensoleillée",
+   "Arrose un sol sec",
+   "Manuel : sorties à 0"
+  ]
+ },
+ {
+  "id": "st-elevator",
+  "level": 7,
+  "plant": "elevator",
+  "title": "ST : ascenseur avec tableaux et FOR",
+  "brief": "Réécrivez l’ascenseur 3 niveaux en ST avec des <b>tableaux</b> : Calls : ARRAY[1..3] OF BOOL et AtFloor : ARRAY[1..3] OF BOOL. Utilisez des boucles <b>FOR</b> pour trouver l’étage actuel, savoir si la cabine dessert un appel, et s’il existe un appel <b>au-dessus</b> ou <b>en dessous</b>. Mêmes règles que le projet en Ladder : porte ouverte 3 s, jamais de déplacement porte ouverte.",
+  "hints": [
+   "Premier FOR : IF AtFloor[i] THEN Floor := i; IF Calls[i] THEN Serving := TRUE; END_IF END_IF",
+   "Deuxième FOR : IF Calls[i] AND i > Floor THEN CallAbove := TRUE; END_IF",
+   "Effacez l’appel desservi avec Calls[Floor] := FALSE; quand la temporisation de porte est écoulée."
+  ],
+  "tests": [
+   "Un appel à l’étage actuel ouvre la porte",
+   "Monte au niveau 3 et le dessert",
+   "Redescend au niveau 1",
+   "Mémorise deux appels"
+  ],
+  "never": [
+   "MONTÉE et DESCENTE en même temps."
+  ]
+ },
+ {
+  "id": "st-bottling",
+  "level": 7,
+  "plant": "bottling",
+  "title": "ST : remplissage de bouteilles avec CASE",
+  "brief": "Réécrivez la ligne de remplissage de bouteilles en ST. Un auto-maintien <b>Running</b> (START/STOP), un <b>R_TRIG</b> sur « bouteille en place », et un CASE avec les étapes 0 repos, 10 avance (convoyeur), 20 remplissage (vanne jusqu’à bouteille pleine). Voyant en marche pendant la marche.",
+  "hints": [
+   "Running := (Start OR Running) AND StopOK;",
+   "Arrived(CLK := InPlace); puis à l’étape 10 : IF Arrived.Q THEN Step := 20; END_IF",
+   "Valve := Step = 20 AND NOT Full;"
+  ],
+  "tests": [
+   "S’arrête et remplit la première bouteille",
+   "Remplit une série de bouteilles",
+   "STOP pendant le remplissage"
+  ]
+ },
+ {
+  "id": "st-gate",
+  "level": 7,
+  "plant": "gate",
+  "title": "ST : machine à états du portail coulissant",
+  "brief": "Le même portail à un seul bouton, en ST : un INT <b>State</b> (0 fermé, 1 ouverture, 2 ouvert, 3 fermeture, 4 arrêté), un <b>R_TRIG</b> sur la télécommande, une <b>TON</b> pour la fermeture automatique (10 s, uniquement tant que la cellule est libre), l’inversion par la cellule ou la barre palpeuse pendant la fermeture, STOP. Remarquez que CASE n’exécute qu’<b>une</b> branche par cycle : un appui ne peut donc jamais traverser plusieurs états en cascade.",
+  "hints": [
+   "Dans l’état 3, vérifiez D’ABORD les conditions de sécurité : IF NOT BeamClear OR NOT EdgeOK THEN State := 1; ELSIF IsClosed THEN …",
+   "WasOpening := TRUE dans l’état 1 et FALSE dans l’état 3 ; l’état 4 s’en sert pour choisir le sens.",
+   "Clignotement : Flash(IN := NOT Flash.Q, PT := T#500ms); IF Flash.Q THEN Lamp := NOT Lamp; END_IF, et forcez Lamp à FALSE à l’arrêt."
+  ],
+  "tests": [
+   "S’ouvre, puis se referme automatiquement",
+   "Un appui pendant l’ouverture arrête, l’appui suivant ferme",
+   "La cellule inverse la fermeture",
+   "Pas de fermeture automatique quand le passage est occupé",
+   "Le feu clignote pendant le mouvement"
+  ],
+  "never": [
+   "Moteurs d’ouverture et de fermeture en même temps."
+  ]
+ },
+ {
+  "id": "st-fixture",
+  "level": 7,
+  "plant": "fixture",
+  "title": "Poste de montage en ST 1/4 : piloté par recettes",
+  "brief": "Programmez la même machine comme on programme les lignes flexibles dans l’industrie : <b>une seule séquence générique pilotée par des tables de recettes</b>. Le programme de départ déclare déjà les tables : codes des outils, brides présentes sur chaque outil (masque de bits), groupes de brides par étape (A : 1, 2, 4 ; B : 3, 12, 48) et temps d’usinage. Recherchez le code lu avec une boucle <b>FOR</b>, serrez le groupe k avec <b>(ClosedIn AND Clamps) = Clamps</b>, usinez pendant ProcTime[Tool], desserrez, comptez. Mêmes mots IHM et mêmes alarmes que dans la partie 2 : les mêmes tests s’appliquent.",
+  "hints": [
+   "Écrivez d’un coup les six brides, l’usinage et le lecteur : Outputs AT %QB0 : BYTE; Outputs := (Clamps AND Fitted[Tool]) + SEL(Process, 0, 64) + SEL(Scan, 0, 128);",
+   "Desserrez l’outil A dans l’ordre inverse avec Clamps := Clamps AND NOT GroupA[k]; en faisant décroître k depuis 3.",
+   "Indexez les tables avec MAX(Tool, 1) là où Tool peut encore valoir 0, sinon l’accès au tableau passe en défaut."
+  ],
+  "tests": [
+   "Identifie l’outil à la mise sous tension",
+   "Outil A : bride 1→2→3, usinage, desserrage 3→2→1",
+   "Outil B : paires 1+2, 3+4, 5+6, usinage, desserrage de toutes",
+   "Outil inconnu et étiquette abîmée",
+   "Surveillance des brides",
+   "STOP, puis RESET"
+  ]
+ },
+ {
+  "id": "fixture-modes",
+  "level": 7,
+  "plant": "fixture",
+  "title": "Poste de montage en ST 2/4 : mode MANUEL sur l’IHM",
+  "brief": "Ajoutez des <b>modes de marche</b> au programme à recettes. Sélecteur : <b>OFF</b> (I4.0 = I4.1 = 0) → étape 0, brides ouvertes, message IHM <b>17</b>. <b>AUTO</b> (I4.1) fonctionne comme avant. <b>MANUEL</b> (I4.0), une fois l’outil identifié : message IHM <b>10</b>, voyant orange. Chaque touche de bride de l’IHM (I3.0 … I3.5) <b>inverse</b> l’état de sa bride ; les touches des brides absentes de l’outil sont ignorées. La touche de <b>vissage</b> (I3.6) fait tourner la visseuse tant qu’elle est maintenue, <b>uniquement si toutes les brides présentes sont fermées et qu’une pièce est là</b>. Passer en MANUEL en plein cycle déclenche l’<b>alarme 7</b>, arrête l’usinage mais <b>garde les brides fermées</b> (ne jamais lâcher une pièce). De retour en AUTO, la machine doit être en <b>position initiale</b> (toutes les brides ouvertes) avant START : sinon message <b>11</b>, pas de voyant vert, et <b>RESET ouvre les brides</b>.",
+  "hints": [
+   "Lisez les huit touches comme un seul octet : Keys AT %IB3 : BYTE; puis Pressed := Keys AND NOT PrevKeys; PrevKeys := Keys; donne le front montant de toutes les touches d’un coup.",
+   "Inversion avec un masque : Clamps := (Clamps XOR Pressed) AND Fitted[Tool]; le AND élimine les touches des brides absentes de l’outil.",
+   "Donnez au MANUEL sa propre étape (80). Avant le CASE : MAN et Step ≥ 10 → Step 80 (alarme 7 si le cycle était en cours) ; AUTO et Step 80 → Step 10.",
+   "L’ancienne règle « IF Step < 20 THEN Clamps := 0 » ouvrirait les brides à l’étape 10. Ne les effacez qu’aux étapes 0/1 et 90, et à l’étape 10, ouvrez-les sur RESET quand la machine n’est pas en position initiale."
+  ],
+  "tests": [
+   "OFF : rien ne bouge",
+   "MANUEL : les touches inversent les brides",
+   "MANUEL : les touches des brides absentes sont ignorées",
+   "MANUEL : vissage seulement brides serrées et pièce présente",
+   "Le retour en AUTO exige la position initiale : RESET = retour à l’origine",
+   "MANUEL en plein cycle : les brides restent fermées",
+   "Non-régression AUTO : cycle outil A"
+  ]
+ },
+ {
+  "id": "st-fixture-c",
+  "level": 7,
+  "plant": "fixture",
+  "title": "Poste de montage en ST 3/4 : ajouter l’outil C par les données",
+  "brief": "La production a acheté un troisième outil. <b>Outil C</b> : code <b>4004</b>, <b>4 brides</b>, brides <b>1+2</b> ensemble, puis <b>3</b>, puis <b>4</b> ; usinage <b>1.5 s</b> ; desserrage <b>toutes ensemble</b>. IHM : message <b>15</b> quand l’outil C est prêt, comptez ses pièces dans <b>MW27</b>. Le programme de départ est le programme à recettes pour 2 outils. Tout l’intérêt d’une conception pilotée par recettes : vous devriez avoir à modifier des <b>données</b>, pas à écrire une troisième séquence. Les outils A et B doivent continuer à fonctionner exactement comme avant.",
+  "hints": [
+   "Regroupez GroupA / GroupB dans une seule table avec 3 groupes par outil : Groups : ARRAY[1..9] OF INT := [1,2,4, 3,12,48, 3,4,8]; et lisez le groupe k de l’outil T avec Groups[(T - 1) * 3 + k].",
+   "Masque des brides de l’outil C = brides 1…4 = 1+2+4+8 = 15. L’ordre de desserrage aussi en table : OneByOne : ARRAY[1..3] OF BOOL := [TRUE, FALSE, FALSE];",
+   "Pensez à boucler FOR i := 1 TO 3 lors de la recherche du code, sinon l’outil C est « inconnu »."
+  ],
+  "tests": [
+   "Outil C : 1+2, 3, 4, usinage 1.5 s, desserrage ensemble",
+   "Non-régression AUTO : cycle outil A",
+   "L’outil B fonctionne toujours",
+   "Un code inconnu déclenche toujours l’alarme"
+  ]
+ },
+ {
+  "id": "fixture-changeover",
+  "level": 7,
+  "plant": "fixture",
+  "title": "Poste de montage en ST 4/4 : ordres de fabrication et changement de série",
+  "brief": "Le poste suit maintenant un <b>plan de production</b> : <b>2 pièces avec l’outil A</b>, puis <b>1 avec l’outil B</b>, puis <b>1 avec l’outil C</b>. Affichez l’ordre en cours sur l’IHM : outil dans <b>MW30</b>, pièces faites dans <b>MW31</b>, quantité de l’ordre dans <b>MW32</b>. Quand un ordre est terminé, la machine demande l’outil suivant : message <b>12 / 13 / 14</b> (monter l’outil A / B / C), voyant orange, START bloqué. Si l’opérateur monte le <b>mauvais outil</b>, refusez-le avec l’<b>alarme 6</b>. Quand tout le plan est terminé, affichez le message <b>16</b> ; la touche IHM <b>C/O</b> (I3.7) recharge alors le plan. Partez de votre programme à 3 outils (les trois outils comme dans le projet de l’outil C).",
+  "hints": [
+   "Deux tables de plus : OrderTool : ARRAY[1..3] OF INT := [1, 2, 3]; OrderQty : ARRAY[1..3] OF INT := [2, 1, 1]; et un indice Ord (4 = plan terminé).",
+   "Vérifiez l’outil juste après la recherche du code-barres : IF Tool <> OrderTool[Ord] THEN HmiAlarm := 6; Step := 90; END_IF. Un changement d’outil remet de toute façon tout à zéro : l’opérateur n’a plus qu’à monter le bon.",
+   "Comptez à l’étape 50 : OrdDone := OrdDone + 1; quand il atteint OrderQty[Ord], Ord := Ord + 1 et OrdDone := 0. À l’étape 10, Ready := FALSE si Ord > 3 ou si l’outil monté n’est pas celui que demande l’ordre."
+  ],
+  "tests": [
+   "Affiche le premier ordre",
+   "Après 2 pièces, demande l’outil B",
+   "Le mauvais outil est refusé (alarme 6)",
+   "Plan complet : A ×2, B, C",
+   "La touche C/O recharge le plan"
+  ]
+ },
+ {
+  "id": "st-shift",
+  "level": 7,
+  "plant": "panel",
+  "title": "ST : chenillard aller-retour avec SHL / SHR",
+  "brief": "Écrivez-le en texte structuré avec des décalages de mots. Avec <b>SW1</b> à 1, un voyant allumé court de L1 à L8, puis redescend, un pas toutes les <b>0.2 s</b>. Les voyants forment un octet : <b>Lamps AT %QB0</b>, L1 = bit 0. <b>SHL(x, 1)</b> fait monter le bit allumé (×2), <b>SHR(x, 1)</b> le fait descendre (÷2). SW1 à 0 : tout éteint, et le passage suivant repart de L1.",
+  "hints": [
+   "Gardez le motif dans un INT qui commence à 1 (seul le bit 0 à 1) et écrivez-le dans l’octet de sortie.",
+   "Un indicateur de sens : faites demi-tour quand le motif atteint 128 (L8) ou 1 (L1).",
+   "Une temporisation qui se relance elle-même donne une impulsion d’un cycle : Tick(IN := Run AND NOT Tick.Q, PT := T#200ms)."
+  ],
+  "tests": [
+   "Monte de L1 à L8",
+   "Repart dans l’autre sens depuis L8",
+   "SW1 à 0 : tout éteint"
+  ]
+ },
+ {
+  "id": "st-hb",
+  "level": 7,
+  "plant": "remote",
+  "title": "ST : mot de vie et chien de garde avec un chronomètre REAL",
+  "brief": "Le signe de vie en texte structuré, comme dans un bloc de bibliothèque. Toutes les <b>0.1 s</b> : LifeWord + 1, retour à 0 à 600. Surveillez l’écho : sur un changement, <b>ResponseTime := TimeAcc</b>, TimeAcc := 0.1 et CommError := FALSE ; sans changement : TimeAcc += 0.1 à chaque impulsion (arrêt à 10.0). <b>TimeAcc &gt; 1.0</b> : CommError := TRUE (voyant Q0.0). Comparez avec votre version en Ladder : même logique, en quelques lignes.",
+  "hints": [
+   "IF Pulse.Q THEN LifeWord := LifeWord + 1; IF LifeWord >= 600 THEN LifeWord := 0; END_IF END_IF",
+   "IF LifeWordReply <> LastReply THEN … ELSIF Pulse.Q AND TimeAcc < 10.0 THEN TimeAcc := TimeAcc + 0.1; END_IF",
+   "Ne comparez pas des REAL avec =. TimeAcc > 1.0 convient."
+  ],
+  "tests": [
+   "Liaison OK : pas de CommError",
+   "L’appareil distant se fige : CommError",
+   "L’appareil distant répond de nouveau : de nouveau OK"
+  ]
+ }
+]

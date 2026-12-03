@@ -1,0 +1,321 @@
+[
+ {
+  "id": "hb-stopwatch",
+  "level": 6,
+  "plant": "remote",
+  "title": "Signe de vie 3/4 : chronomètre et temps de réponse",
+  "brief": "La méthode des bibliothèques industrielles : au lieu d’une TON, un <b>chronomètre</b> TimeAcc (MW34, en dixièmes de seconde). Sur un changement : mémorisez <b>ResponseTime</b> := TimeAcc (MW36) et relancez TimeAcc à 1 (0.1 s). Sans changement : ajoutez 1 à chaque impulsion de 0.1 s, mais arrêtez-vous à 100 (10 s). TimeAcc &gt; 10 (1.0 s) : mettez <b>CommError</b> à 1 (M1.1, voyant Q0.0) ; un changement le remet à 0. ResponseTime vous indique maintenant à quelle vitesse le côté distant répond.",
+  "hints": [
+   "L’ordre compte : sur un changement, d’abord MOV(MW34,MW36), puis MOV(1,MW34).",
+   "Ne comptez que sur l’impulsion et seulement sans changement : NO(T9) NC(M1.0) ADD(MW34,1,MW34).",
+   "CMP(MW34>100) MOV(100,MW34) empêche le chronomètre de tourner indéfiniment. CMP(MW34>10) SET(M1.1)."
+  ],
+  "tests": [
+   "Liaison OK : ResponseTime de 0.1 à 0.3 s, pas de CommError",
+   "L’appareil distant se fige : CommError",
+   "Appareil distant lent : ResponseTime affiche 2 s environ",
+   "Le chronomètre s’arrête à 10 s"
+  ],
+  "tags": {
+   "AQW30": "LifeWord",
+   "AIW30": "LifeWordReply",
+   "MW32": "LastReply",
+   "M1.0": "Changement",
+   "MW34": "TimeAcc (0.1 s)",
+   "MW36": "ResponseTime (0.1 s)",
+   "M1.1": "CommError"
+  }
+ },
+ {
+  "id": "hb-two",
+  "level": 6,
+  "plant": "remote",
+  "title": "Signe de vie 4/4 : une deuxième voie",
+  "brief": "Un deuxième appareil (par exemple le pupitre IHM) a besoin de son propre chien de garde. La voie 1 fonctionne déjà. Envoyez aussi le mot de vie sur <b>AQW31</b>, surveillez son écho <b>AIW31</b> de la même façon, et affichez <b>CommError 2</b> sur le voyant <b>Q0.1</b>. Une voie 2 figée ne doit pas déclencher CommError 1, et inversement.",
+  "hints": [
+   "Copiez les réseaux de la voie 1 et changez chaque adresse : AIW31, MW42, M2.0, T2, M2.1, Q0.1.",
+   "Envoyez le même mot de vie sur la voie 2 : NO(SM0.0) MOV(AQW30,AQW31). SM0.0 est toujours à 1."
+  ],
+  "tests": [
+   "Les deux voies OK",
+   "La voie 2 se fige : seulement CommError 2",
+   "La voie 1 se fige : seulement CommError 1"
+  ],
+  "tags": {
+   "AQW31": "LifeWord 2",
+   "AIW31": "Reply 2",
+   "MW42": "LastReply 2",
+   "M2.0": "Changement 2",
+   "T2": "Chien de garde 2",
+   "M2.1": "CommError 2"
+  }
+ },
+ {
+  "id": "hb-tower",
+  "level": 6,
+  "plant": "remote",
+  "title": "Projet : un château d’eau au bout d’une liaison radio",
+  "brief": "Un vrai chantier : votre automate commande une <b>pompe</b> (Q0.2) qui remplit un <b>château d’eau</b> situé à 3 km. Le niveau du château d’eau revient par une <b>liaison radio</b> sur AIW32 (0–1000 = 0–100 %), avec l’écho de votre mot de vie. <ul><li><b>START</b> (I0.1) passe la pompe en auto, <b>STOP</b> (I0.2, NF) l’arrête. En auto : pompe en marche sous <b>40 %</b>, arrêtée à <b>90 %</b>.</li><li>Mot de vie sur AQW30, chien de garde à chronomètre sur l’écho AIW30. Silence de plus de <b>1 s</b> : <b>CommError</b> (voyant Q0.0), <b>pompe arrêtée</b>, auto annulé. Le niveau est désormais une donnée périmée : une liaison figée ou coupée ne doit jamais faire déborder le château d’eau.</li><li>CommError reste jusqu’au <b>RESET</b> (I0.0), et RESET ne fonctionne que si la liaison est vivante. Ensuite, l’opérateur appuie de nouveau sur START : pas de redémarrage tout seul.</li><li>Alerte précoce : quand la réponse met plus de <b>0.5 s</b> (ResponseTime &gt; 5), allumez <b>Liaison lente</b> (Q0.3), avant que la liaison ne tombe.</li></ul>",
+  "hints": [
+   "Partez de votre chien de garde à chronomètre (Signe de vie 3/4). CommError doit être mémorisé : SET sur TimeAcc > 10, RST seulement avec RESET ET TimeAcc <= 10.",
+   "Auto est un auto-maintien marche / arrêt avec une condition de plus en série : NC(M1.1). CommError fait alors retomber l’auto, et seul START le rétablit.",
+   "Régulation de niveau à deux seuils : CMP(AIW32<400) SET(M2.1) et CMP(AIW32>=900) RST(M2.1). Pompe = auto ET pompe demandée.",
+   "Pourquoi le câble coupé est-il dangereux ? Le niveau lu vaut alors 0 : « vide ». Votre régulation de niveau veut mettre la pompe en marche, mais CommError doit l’emporter."
+  ],
+  "tests": [
+   "Journée normale : la pompe maintient le château d’eau entre 40 et 90 %",
+   "La liaison se fige pendant le pompage : pompe arrêtée, pas de débordement",
+   "Câble coupé (niveau lu à 0 = « vide ») : la pompe ne doit pas démarrer pour autant",
+   "Retour de la liaison : pas de redémarrage avant RESET et START",
+   "RESET reste sans effet tant que la liaison est coupée",
+   "Radio médiocre (réponse toutes les 0.7 s) : alerte, pas de CommError"
+  ],
+  "tags": {
+   "AQW30": "LifeWord",
+   "AIW30": "LifeWordReply",
+   "AIW32": "Niveau du château d’eau",
+   "MW34": "TimeAcc (0.1 s)",
+   "MW36": "ResponseTime (0.1 s)",
+   "M1.1": "CommError",
+   "M2.0": "Auto",
+   "M2.1": "Pompe demandée",
+   "Q0.2": "Pompe",
+   "Q0.3": "Liaison lente"
+  }
+ },
+ {
+  "id": "fb-nested",
+  "level": 6,
+  "plant": "panel",
+  "title": "FB 5/5 : un FB dans un FB (multi-instance)",
+  "brief": "Dans les vrais projets, on construit de gros blocs à partir de petits. Créez <b>FB_Line</b> (IN Start, IN Stop, OUT RunA, OUT RunB) : à l’intérieur, il appelle votre <b>FB_StartStop</b> pour le moteur A, et le moteur B suit <b>2 s</b> après A. Utilisez ensuite FB_Line deux fois : ligne 1 (PB1 → L1, L2) et ligne 2 (PB2 → L3, L4). STOP arrête tout. L’instance de FB_StartStop se trouve <b>à l’intérieur</b> de chaque instance de FB_Line.",
+  "hints": [
+   "Dans FB_Line : NO(SM0.0) CALL(FB_StartStop,MotA,Start=#Start,Stop=#Stop,Run=#RunA).",
+   "Puis NO(#RunA) TON(#Dly,2s) et NO(#Dly) COIL(#RunB).",
+   "Programme principal : CALL(FB_Line,Line1,…) et CALL(FB_Line,Line2,…)."
+  ],
+  "tests": [
+   "Ligne 1 : A tout de suite, B après 2 s",
+   "Ligne 2 seule",
+   "STOP arrête les deux lignes"
+  ],
+  "tags": {
+   "I0.0": "PB1 marche ligne 1",
+   "I0.1": "PB2 marche ligne 2",
+   "Q0.0": "Ligne 1 moteur A",
+   "Q0.1": "Ligne 1 moteur B",
+   "Q0.2": "Ligne 2 moteur A",
+   "Q0.3": "Ligne 2 moteur B"
+  }
+ },
+ {
+  "id": "fx-star-delta",
+  "level": 6,
+  "plant": "stardelta",
+  "title": "Le disjoncteur saute au passage en triangle",
+  "brief": "<b>START</b> : contacteur de ligne KM (Q0.0) et étoile KY (Q0.1) pendant <b>4 s</b>, puis triangle KΔ (Q0.2). Étoile et triangle ne doivent <b>jamais</b> être enclenchés ensemble, pas même pendant un cycle, et entre la retombée de l’étoile et l’enclenchement du triangle, il faut une pause d’au moins <b>50 ms</b>. STOP ou un déclenchement du relais thermique (I0.2 = 0) coupe tout.",
+  "hints": [
+   "Lancez à vitesse lente et arrêtez-vous avec Pas à pas vers 4 s. Observez Q0.1 et Q0.2 cycle par cycle.",
+   "Dans le cycle où T0 passe à vrai, le réseau étoile est traité AVANT le réseau triangle. Que voit NC(Q0.2) à ce moment-là ?",
+   "Étoile : NO(M0.0) NC(T0) COIL(Q0.1). Puis une temporisation de pause NO(T0) TON(T1,100ms), et triangle : NO(M0.0) NO(T1) NC(Q0.1) COIL(Q0.2)."
+  ],
+  "tests": [
+   "Démarre en étoile ; STOP en étoile coupe tout",
+   "Passe en triangle après 4 s, avec une pause",
+   "Tourne en triangle ; un déclenchement du relais thermique l’arrête"
+  ],
+  "fix": {
+   "complaint": "Le moteur démarre en étoile. Pile au passage en triangle, le disjoncteur général saute. Pourtant le programme a un verrouillage entre étoile et triangle, je l’ai vérifié deux fois.",
+   "why": "Le réseau étoile regardait la SORTIE triangle, mais il était placé au-dessus du réseau triangle. Dans le cycle où la temporisation s’est terminée, l’étoile était encore calculée à 1, puis le triangle s’est enclenché : les deux contacteurs pendant un cycle. De plus, un contacteur met environ 50 ms à s’ouvrir : il faut donc aussi une pause.",
+   "real": "Un seul cycle suffit pour un court-circuit. Verrouillez sur la cause (la temporisation), pas seulement sur l’autre sortie, et ajoutez toujours un temps mort entre étoile et triangle."
+  },
+  "never": [
+   "Étoile et triangle étaient enclenchés ensemble : court-circuit."
+  ]
+ },
+ {
+  "id": "fx-taped-button",
+  "level": 6,
+  "plant": "panel",
+  "title": "Le bouton scotché",
+  "brief": "Une presse (L1, Q0.0) avec deux boutons, <b>PB1</b> et <b>PB2</b>. Elle ne fonctionne que tant que les deux sont enfoncés <b>et</b> qu’ils ont été enfoncés à moins de <b>0.5 s</b> d’intervalle. Si un bouton a été maintenu seul trop longtemps, il faut relâcher <b>les deux</b> avant un nouvel essai.",
+  "hints": [
+   "Maintenez PB1 pendant deux secondes, puis appuyez sur PB2. La presse doit-elle fonctionner ?",
+   "Il faut mesurer avec une temporisation « UN SEUL bouton est enfoncé », et mémoriser « trop tard ».",
+   "NO(I0.0) NC(I0.1) | TON(T1,500ms) avec NC(I0.0) NO(I0.1) sur la branche parallèle. NO(T1) SET(M0.1). Les deux relâchés : NC(I0.0) NC(I0.1) RST(M0.1). Presse : NO(I0.0) NO(I0.1) NC(M0.1) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Les deux mains ensemble : la presse fonctionne ; une main lâche : elle s’arrête",
+   "Bouton gauche scotché, droit enfoncé plus tard : pas de course",
+   "Après relâchement des deux, un appui correct fonctionne de nouveau"
+  ],
+  "fix": {
+   "complaint": "Un opérateur a scotché le bouton de gauche et fait tourner la presse d’une seule main. Le responsable sécurité a arrêté la ligne. Pourtant le programme vérifie les deux boutons : I0.0 ET I0.1.",
+   "why": "Le ET dit seulement « les deux sont enfoncés maintenant ». Il ne dit pas « les deux mains viennent d’appuyer ». Une commande bimanuelle vérifie aussi le temps entre les deux boutons (0.5 s) et exige que les deux soient relâchés avant la course suivante.",
+   "real": "C’est la logique contenue dans un relais de sécurité bimanuel (ISO 13851). Sur une vraie presse, ce doit être un dispositif de sécurité certifié, pas seulement du code automate."
+  }
+ },
+ {
+  "id": "fx-lazy-pump",
+  "level": 6,
+  "plant": "panel",
+  "title": "Pompe 2 : zéro heure au compteur",
+  "brief": "<b>SW1</b> = demande. Chaque nouvelle demande démarre <b>l’autre pompe</b> : la première demande la pompe 1 (L1), la suivante la pompe 2 (L2), puis de nouveau la pompe 1. Sans demande, les deux sont arrêtées. Jamais les deux ensemble.",
+  "hints": [
+   "Basculez SW1 plusieurs fois et observez M0.5. Puis utilisez Pas à pas dans le cycle où SW1 retombe.",
+   "Dans ce cycle-là : le premier réseau met M0.5 à 1. Que voit le deuxième réseau ?",
+   "Décidez avant de changer : NO(M1.0) NC(M0.5) COIL(M1.1) et NO(M1.0) NO(M0.5) COIL(M1.2), puis NO(M1.1) SET(M0.5) et NO(M1.2) RST(M0.5)."
+  ],
+  "tests": [
+   "Première demande : pompe 1. Pas de demande : les deux arrêtées",
+   "Deuxième demande : pompe 2",
+   "Elles continuent d’alterner"
+  ],
+  "fix": {
+   "complaint": "Les deux pompes devraient se relayer : un démarrage chacune. La pompe 1 fait tout le travail, elle est usée. La pompe 2 a 0 heure de marche. Pourtant la logique de permutation est dans le programme.",
+   "why": "Deux réseaux inversaient le même bit : « s’il est à 0, mets-le à 1 », puis « s’il est à 1, mets-le à 0 ». Les deux s’exécutaient dans le même cycle avec la même impulsion : le bit passait à 1 puis retombait aussitôt. Une bascule doit d’abord décider, puis changer.",
+   "real": "La double inversion : bascules, permutation service / secours, marche / arrêt sur un seul bouton. Inverser l’ordre des deux réseaux n’aide pas non plus : le bit passe alors à 0 puis revient à 1."
+  },
+  "never": [
+   "Les deux pompes ont tourné ensemble."
+  ]
+ },
+ {
+  "id": "fx-pw-step",
+  "level": 6,
+  "plant": "drill",
+  "title": "Il a repris là où il s’était arrêté",
+  "brief": "Le cycle de perçage : serrage, broche + descente, remontée, desserrage, éjection. Le numéro d’étape est dans <b>MW60</b>, les pièces terminées dans <b>MW50</b>. Les deux sont rémanents. Après une coupure de courant : <b>pas de perçage</b>. Le foret remonte, le cycle est annulé, et le poste attend <b>START</b>. Le compteur de pièces doit être conservé.",
+  "hints": [
+   "Lancez un cycle. Quand le foret est à mi-descente, appuyez deux fois sur Coupure (coupure, retour). Observez la bride sur l’image de la machine pendant la coupure.",
+   "Après la remise sous tension, MW60 vaut toujours 2. Que font les réseaux de sortie avec l’étape 2 dès le premier cycle ? La pièce est-elle serrée à ce moment-là ?",
+   "Ajoutez un premier réseau : NO(SM0.1) CMP(MW60>=1) MOV(6,MW60). L’étape 6 existe déjà : elle remonte le foret, puis passe à l’étape 0."
+  ],
+  "tests": [
+   "Perce et éjecte une pièce",
+   "Le compteur de pièces résiste à une coupure de courant",
+   "Une coupure de courant pendant le perçage : pas de perçage ensuite",
+   "Ensuite, START donne une pièce bonne"
+  ],
+  "fix": {
+   "complaint": "Après la coupure de courant, le foret est descendu sur une pièce qui n’était pas serrée. La pièce a été éjectée. Le programmeur a dit : « Le numéro d’étape est rémanent, donc la machine reprend là où elle s’était arrêtée. C’est voulu. »",
+   "why": "L’automate se souvenait de l’étape 2 (perçage). La machine, elle, n’est pas restée à l’étape 2 : sans courant, la bride s’est ouverte. La mémoire rémanente conserve des nombres, pas la machine. Après une coupure de courant, passez d’abord dans un état sûr connu : au premier cycle (SM0.1), envoyez un cycle en cours vers « remontée », puis attendez START.",
+   "real": "Les distributeurs monostables et les brides à ressort bougent quand le courant disparaît. Un numéro d’étape d’avant la coupure décrit une machine qui n’existe plus. La plupart des machines annulent le cycle et demandent un retour en position initiale."
+  },
+  "never": [
+   "Descente et remontée en même temps."
+  ]
+ },
+ {
+  "id": "fx-pw-edge",
+  "level": 6,
+  "plant": "panel",
+  "title": "Il voulait un front, il l’a eu",
+  "brief": "Une meuleuse avec un <b>commutateur</b> SW1 (I0.4) et un contact de protecteur SW2 (I0.5, à 1 = fermé). Commutateur sur ON avec le protecteur fermé : le moteur L1 (Q0.0) tourne. Commutateur sur OFF ou protecteur ouvert : il s’arrête. Après un arrêt par le protecteur, et <b>après une coupure de courant</b>, le moteur ne démarre que si le commutateur a été remis sur <b>OFF puis sur ON</b>.",
+  "hints": [
+   "Fermez le protecteur (SW2), mettez SW1 sur ON, puis appuyez deux fois sur Coupure (coupure, retour). Le commutateur n’a jamais bougé. Pourquoi le moteur tourne-t-il ?",
+   "Un contact P a besoin de la valeur du cycle précédent. Où est cette valeur après une coupure de courant ? Que voit le contact P au premier cycle ?",
+   "Ajoutez NC(SM0.1) dans le réseau de marche : P(I0.4) NC(SM0.1) NO(I0.5) SET(M0.0). Le front du premier cycle est ignoré."
+  ],
+  "tests": [
+   "Commutateur sur ON : tourne. Sur OFF : s’arrête",
+   "Protecteur ouvert : arrêt. Refermer le protecteur ne redémarre pas",
+   "Retour du courant avec le commutateur toujours sur ON : reste arrêté",
+   "Commutateur sur OFF puis de nouveau sur ON : tourne"
+  ],
+  "fix": {
+   "complaint": "La meuleuse a un commutateur, pas un bouton. Après une coupure de courant, elle doit rester arrêtée jusqu’à ce que quelqu’un remette le commutateur sur OFF puis sur ON. Le programmeur a utilisé un front pour ça. Hier, le courant est revenu et la meuleuse a démarré. Il n’y a pourtant aucune mémoire rémanente dans tout le programme.",
+   "why": "Un contact de front compare le signal avec sa valeur du cycle précédent. Cette mémoire est perdue lors d’une coupure de courant. Au premier cycle, l’automate voit « était à 0, est à 1 » : un front qu’aucune main n’a produit. Bloquez la marche au premier cycle avec SM0.1, ou ne démarrez que si l’automate a vu le commutateur sur OFF depuis la mise sous tension.",
+   "real": "Le même front apparaît après un chargement dans l’automate et après un passage de STOP à RUN. Il compte aussi une pièce deux fois quand la pièce se trouve devant le capteur à la mise sous tension."
+  }
+ },
+ {
+  "id": "tc-alt",
+  "level": 6,
+  "plant": "panel",
+  "title": "Chronogramme : chacun son tour",
+  "brief": "Chaque appui sur <b>PB1</b> allume un voyant tant que le bouton est maintenu : <b>L1</b>, puis <b>L2</b>, puis de nouveau L1. Écrivez le programme qui produit ces chronogrammes. Les tests jouent les signaux d’entrée et comparent vos sorties au chronogramme (un front peut arriver 0.15 s plus tôt ou plus tard).",
+  "hints": [
+   "Le voyant ne doit pas changer pendant un appui. Quel est donc le bon moment pour changer « à qui le tour » ?",
+   "Utilisez le front descendant de PB1 (un contact N) pour inverser un bit mémoire M0.5. L1 = PB1 ET NON M0.5, L2 = PB1 ET M0.5.",
+   "Inversez en deux temps pour que les deux réseaux ne s’annulent pas dans le même cycle : d’abord décider (deux bits auxiliaires), ensuite SET ou RST."
+  ],
+  "tests": [
+   "Chronogramme 1 : quatre appuis",
+   "Chronogramme 2 : appuis brefs"
+  ],
+  "charts": [
+   {
+    "title": "quatre appuis",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1",
+     "Q0.1": "L2"
+    }
+   },
+   {
+    "title": "appuis brefs",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1",
+     "Q0.1": "L2"
+    }
+   }
+  ]
+ },
+ {
+  "id": "day-stop",
+  "level": 6,
+  "plant": "drill",
+  "title": "STOP en plein cycle",
+  "brief": "<b>STOP</b> pendant un cycle : broche et descente coupées immédiatement, la bride s’ouvre et le <b>foret remonte</b>. Ensuite, le poste attend START. La même pièce peut être percée de nouveau.",
+  "hints": [
+   "Appuyez sur STOP quand le foret est à mi-descente. Dans quelle étape se trouve ensuite le programme ? Quelles sorties cette étape active-t-elle ?",
+   "Créez une nouvelle étape 6 = « remontée ». STOP écrit 6. À l’étape 6, la remontée est active. Quand « Foret en haut » (I0.4) arrive : étape 0.",
+   "Trois modifications : MOV(6,MW0) dans le réseau STOP. Un nouveau réseau CMP(MW0==6) NO(I0.4) MOV(0,MW0). Et CMP(MW0==6) en branche parallèle sous CMP(MW0==3) dans le réseau de remontée."
+  ],
+  "tests": [
+   "Un comptage par pièce terminée",
+   "STOP pendant le perçage : le foret remonte",
+   "Après STOP, START donne une pièce bonne"
+  ],
+  "fix": {
+   "complaint": "J’ai appuyé sur STOP pendant le perçage. Tout s’est coupé, très bien. Mais le foret reste planté dans la pièce, et maintenant START ne fait plus rien.",
+   "why": "STOP écrivait l’étape 0. L’étape 0 coupe toutes les sorties : le foret est donc resté où il était. Et START a besoin de « foret en haut » : la machine était bloquée. STOP doit mener à une étape de remontée : remontée jusqu’en haut, puis étape 0.",
+   "real": "Chaque arrêt doit répondre à la question « et comment revient-on à l’origine à partir d’ici ? ». Une séquence a besoin d’un chemin de retour depuis chaque étape, pas seulement du chemin normal.",
+   "who": "L’opérateur dit"
+  },
+  "day": {},
+  "never": [
+   "Descente et remontée en même temps."
+  ]
+ },
+ {
+  "id": "day-power",
+  "level": 6,
+  "plant": "drill",
+  "title": "Dernier essai : l’interrupteur général",
+  "brief": "Après une coupure de courant en plein cycle : pas de perçage. Le <b>foret remonte</b> tout seul, puis le poste attend START. Le compteur de pièces dans MW50 doit être conservé. Essayez : bouton <b>Coupure</b> de la barre d’outils.",
+  "hints": [
+   "Lancez un cycle. Avec le foret à mi-descente, appuyez deux fois sur Coupure (coupure, retour). Dans quelle étape est l’automate ? Où est le foret ?",
+   "SM0.1 est à 1 pendant le premier cycle après la mise sous tension. Quelle entrée vous dit, dans ce cycle, que la machine n’est pas en position initiale ?",
+   "Ajoutez un premier réseau : NO(SM0.1) NC(I0.4) MOV(6,MW0). L’étape 6 remonte le foret, puis passe à l’étape 0."
+  ],
+  "tests": [
+   "Un comptage par pièce terminée",
+   "Le compteur de pièces résiste à une coupure de courant",
+   "Coupure de courant pendant le perçage : le foret remonte",
+   "Ensuite, START donne une pièce bonne"
+  ],
+  "fix": {
+   "complaint": "Avant de signer : coupez l’interrupteur général en plein cycle. Et remettez-le. Vous voyez ? Le foret est planté dans la pièce et START ne répond plus. Je ne signe pas ça.",
+   "why": "L’étape est en mémoire normale : après la coupure de courant, elle valait 0. Mais le foret était à mi-descente, et l’étape 0 ne le fait pas bouger. START a besoin de « foret en haut ». Au premier cycle (SM0.1), regardez la machine : foret pas en haut signifie passer à l’étape de remontée.",
+   "real": "Après une coupure de courant, le programme repart de zéro, la machine non. Le premier cycle doit comparer les deux. Le test de coupure de courant fait partie de toute réception.",
+   "who": "Le client dit"
+  },
+  "day": {},
+  "never": [
+   "Descente et remontée en même temps."
+  ]
+ }
+]

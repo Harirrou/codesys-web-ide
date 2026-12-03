@@ -1,0 +1,126 @@
+[
+ {
+  "id": "st-basics",
+  "title": "Bases du texte structuré : VAR, :=, IF",
+  "summary": "La même logique qu’en Ladder, écrite sous forme de texte. Variables, adresses, affectations et IF.",
+  "body": "\n<h3>Pourquoi le ST ?</h3>\n<p>Le texte structuré est le langage textuel de l’IEC 61131-3 (CODESYS, le SCL de TIA Portal, le ST de Studio 5000). Le Ladder est excellent pour les verrouillages et le dépannage rapide. Le ST est meilleur pour les calculs, les boucles, les données et les longues séquences. La plupart des vrais projets combinent les deux.</p>\n<h3>Structure d’un programme</h3>\n<pre class=\"code\">PROGRAM PLC_PRG\nVAR\n  Start  AT %IX0.0 : BOOL;   (* une vraie entrée *)\n  StopOK AT %IX0.3 : BOOL;   (* câblé en NF *)\n  Motor  AT %QX0.0 : BOOL;   (* une vraie sortie *)\n  Speed  : INT := 0;         (* variable interne avec une valeur initiale *)\nEND_VAR\n\nMotor := (Start OR Motor) AND StopOK;   (* le réseau d’auto-maintien ! *)\nEND_PROGRAM</pre>\n<ul>\n<li><code>VAR … END_VAR</code> déclare chaque variable avec un <b>type</b> : BOOL, INT, DINT, REAL, TIME, BYTE, WORD, ARRAY, ou un bloc fonctionnel comme TON.</li>\n<li><code>AT %IX0.0</code> lie une variable à une adresse. <code>%IX</code> = bit d’entrée, <code>%QX</code> = bit de sortie, <code>%MX</code> = bit mémoire, <code>%IW/%QW/%MW</code> = mots, <code>%IB/%QB</code> = octets. (PLC Start accepte aussi I0.0 / Q0.0.)</li>\n<li><code>:=</code> affecte. <code>=</code> ne fait que comparer. Chaque instruction se termine par <code>;</code></li>\n<li>Commentaires : <code>(* … *)</code> ou <code>// …</code></li>\n</ul>\n<h3>Ladder ↔ ST</h3>\n<div class=\"tbl\"><table>\n<tr><th>Ladder</th><th>ST</th></tr>\n<tr><td>Contacts en série</td><td><code>A AND B</code></td></tr>\n<tr><td>Branche en parallèle</td><td><code>A OR B</code></td></tr>\n<tr><td>Contact NF</td><td><code>NOT A</code></td></tr>\n<tr><td>Bobine</td><td><code>Q := …;</code></td></tr>\n<tr><td>Bobine SET / RESET</td><td><code>IF S THEN Q := TRUE; END_IF</code></td></tr>\n</table></div>\n<h3>IF / ELSIF / ELSE</h3>\n[[sim:latch]]\n<div class=\"callout warn\"><b>Bug classique en ST :</b> une affectation dans un IF sans ELSE <b>garde</b> sa valeur quand la condition devient fausse. Elle se comporte comme une bobine SET, pas comme une bobine normale. Ajoutez un ELSE, ou écrivez l’affectation simple <code>Lamp := Motor;</code>.</div>\n<div class=\"callout tip\">Dans le Labo, passez la barre d’outils en <b>ST</b> pour écrire vos propres programmes pour n’importe quelle machine. <b>Fichier → Insérer les déclarations d’E/S</b> écrit le bloc VAR à votre place.</div>",
+  "takeaways": [
+   "VAR … END_VAR avec un type pour chaque variable.",
+   ":= affecte, = compare, ; termine une instruction.",
+   "AND/OR/NOT correspondent aux contacts en série, en parallèle et NF."
+  ],
+  "mistakes": [
+   "Écrire = au lieu de :=.",
+   "Un IF sans ELSE qui mémorise une sortie par accident."
+  ],
+  "sims": {
+   "latch": {
+    "note": "Même comportement que l’auto-maintien en Ladder : appuyez brièvement sur START, puis sur STOP. Observez Speed dans les valeurs.",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "Moteur",
+     "Q0.1": "Voyant"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-fb",
+  "title": "Tempos, compteurs et fronts en ST",
+  "summary": "Les blocs fonctionnels sont des objets : déclarez une instance, appelez-la à chaque cycle, lisez .Q et .ET.",
+  "body": "\n<h3>Instances de blocs fonctionnels</h3>\n<pre class=\"code\">VAR\n  Delay : TON;        (* une instance = une tempo *)\n  Count : CTU;\n  Edge  : R_TRIG;\nEND_VAR\n\nDelay(IN := Switch, PT := T#3s);   (* à appeler à CHAQUE cycle *)\nLamp := Delay.Q;                   (* lire les sorties avec un point *)\n\nEdge(CLK := Button);\nIF Edge.Q THEN Presses := Presses + 1; END_IF   (* une fois par appui *)</pre>\n<ul>\n<li>Chaque instance a sa propre mémoire : il faut donc une nouvelle instance pour chaque tempo.</li>\n<li>Appelez le bloc <b>sans condition, à chaque cycle</b>. Une tempo appelée dans un IF qui devient faux n’est plus mise à jour.</li>\n<li>Littéraux de durée : <code>T#500ms</code>, <code>T#3s</code>, <code>T#1m30s</code>.</li>\n<li>Sorties : TON/TOF/TP ont <code>.Q .ET</code>, CTU/CTD ont <code>.Q .CV</code>, R_TRIG/F_TRIG ont <code>.Q</code>, et RS/SR ont <code>.Q1</code>.</li>\n</ul>\n[[sim:fb]]\n<div class=\"callout tip\"><b>Astuce du générateur d’impulsions :</b> <code>Blink(IN := NOT Blink.Q, PT := T#500ms);</code> se relance tout seul et donne une impulsion d’un cycle toutes les 0.5 s. Inverser un voyant sur cette impulsion le fait clignoter.</div>",
+  "takeaways": [
+   "Déclarez une instance, appelez-la à chaque cycle, lisez .Q / .ET / .CV.",
+   "R_TRIG donne un seul cycle par appui."
+  ],
+  "mistakes": [
+   "Appeler une tempo uniquement dans un IF.",
+   "Partager une même instance de tempo entre deux usages."
+  ],
+  "sims": {
+   "fb": {
+    "inputs": {
+     "I0.0": "Comptage",
+     "I0.4": "Commutateur"
+    },
+    "outputs": {
+     "Q0.0": "Temporisé",
+     "Q0.1": "Clignotant"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-case",
+  "title": "CASE : les machines à états en ST",
+  "summary": "La façon la plus propre d’écrire une séquence : une branche CASE par étape.",
+  "body": "\n<h3>Syntaxe</h3>\n<pre class=\"code\">CASE Step OF\n  0:      (* repos *)\n          IF Start THEN Step := 10; END_IF\n  10:     IF A_out THEN Step := 20; END_IF\n  20, 30: Lamp := TRUE;            (* plusieurs valeurs *)\n  40..49: Alarm := TRUE;           (* une plage *)\nELSE\n  Step := 0;                       (* tout cas imprévu *)\nEND_CASE</pre>\n<p>Seule la branche correspondant à la valeur actuelle s’exécute, une fois par cycle. Le CASE lui-même n’attend jamais : une étape « attend » simplement en ne modifiant pas <code>Step</code> tant que sa condition n’est pas vraie, cycle après cycle.</p>\n<h3>La méthode des pros</h3>\n<ol>\n<li>Une seule variable d’étape INT, numérotée de dix en dix (10, 20, 30…) pour pouvoir insérer des étapes plus tard.</li>\n<li>Dans chaque branche, uniquement des <b>transitions</b> : <code>IF condition THEN Step := next; END_IF</code></li>\n<li>Après le CASE, <b>décodez les sorties</b> à partir de l’étape : <code>Y1 := Step &gt;= 10 AND Step &lt;= 50;</code> Une seule affectation par sortie : aucune sortie ne peut rester bloquée à 1.</li>\n<li>Gestion de l’arrêt et des défauts après le CASE : <code>IF NOT StopOK THEN Step := 0; END_IF</code></li>\n</ol>\n[[sim:traffic]]\n<h3>Le circuit de votre vidéo, en ST</h3>\n<p>Le circuit à 3 vérins de la vidéo (A+ B+ C+, puis tous rentrent, et on recommence), écrit avec CASE. Comparez-le à la version Ladder du niveau 5 : même machine, bien plus facile à faire évoluer.</p>\n<div class=\"open-row\" data-open=\"st-video\"></div>",
+  "takeaways": [
+   "CASE exécute une branche par cycle ; les étapes attendent en ne modifiant pas Step.",
+   "Transitions dans le CASE, sorties décodées après.",
+   "Numérotez les étapes 10, 20, 30…"
+  ],
+  "mistakes": [
+   "Écrire WHILE NOT sensor DO dans une étape (voir la leçon suivante).",
+   "Mettre des sorties à 1 dans les branches et oublier de les remettre à 0."
+  ],
+  "sims": {
+   "traffic": {
+    "note": "Une seule tempo, réutilisée dans chaque état. Mettez RUN à 1 et observez State dans les valeurs.",
+    "inputs": {
+     "I0.4": "RUN"
+    },
+    "outputs": {
+     "Q0.4": "Rouge",
+     "Q0.2": "Orange",
+     "Q0.0": "Vert"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-loops",
+  "title": "FOR, WHILE, REPEAT et tableaux",
+  "summary": "Les boucles s’exécutent entièrement dans un seul cycle. Utilisez-les pour les données, jamais pour attendre.",
+  "body": "\n<h3>Tableaux</h3>\n<pre class=\"code\">VAR\n  Levels : ARRAY[1..10] OF INT;\n  Occ    : ARRAY[0..3] OF BOOL := [FALSE, TRUE, FALSE, FALSE];\nEND_VAR\nLevels[3] := 42;</pre>\n<p>Un indice en dehors des bornes est une <b>erreur d’exécution</b>. Certains automates s’arrêtent (S7-1500, Studio 5000), et PLC Start la montre de cette façon. D’autres (CODESYS, TwinCAT sans contrôle des bornes) continuent de tourner et écrasent d’autres données sans rien dire, ce qui est pire.</p>\n<h3>FOR : un nombre de fois connu</h3>\n<pre class=\"code\">Sum := 0;\nFOR i := 1 TO 10 DO\n  Sum := Sum + Levels[i];\nEND_FOR\nAverage := Sum / 10;\n\nFOR i := 10 TO 1 BY -1 DO … END_FOR   (* en décomptant *)</pre>\n[[sim:for]]\n<h3>WHILE : tant qu’une condition est vraie</h3>\n<pre class=\"code\">i := 0;\nWHILE i &lt; 4 DO\n  IF NOT Occ[i] THEN EXIT; END_IF   (* EXIT quitte la boucle *)\n  i := i + 1;\nEND_WHILE\n(* i = première place libre, ou 4 si toutes sont occupées *)</pre>\n<h3>REPEAT : au moins une fois</h3>\n<pre class=\"code\">REPEAT\n  n := n * 2;\nUNTIL n &gt; 1000\nEND_REPEAT</pre>\n<h3>La règle la plus importante</h3>\n<p>Une boucle s’exécute <b>entièrement dans un seul cycle</b>. Pendant qu’elle tourne, l’automate ne lit pas de nouvelles entrées et n’écrit pas les sorties : <code>WHILE NOT Sensor DO … END_WHILE</code> ne peut donc jamais voir le capteur changer. La boucle tourne jusqu’à ce que le <b>chien de garde</b> arrête la CPU. Essayez :</p>\n[[sim:wd]]\n<div class=\"callout warn\"><b>N’attendez jamais dans une boucle.</b> Pour attendre quelque chose, utilisez une étape de CASE (ou une tempo) qui teste la condition une fois par cycle.</div>\n<div class=\"callout where\"><b>Où les boucles sont utiles :</b> sommer ou moyenner des échantillons, chercher dans une table de recettes, décaler des données de suivi le long d’un convoyeur, copier des blocs de données, vérifier toutes les alarmes d’un tableau.</div>",
+  "takeaways": [
+   "FOR = nombre connu, WHILE = condition d’abord, REPEAT = au moins une fois, EXIT = sortir.",
+   "Les boucles se terminent dans un seul cycle : n’attendez jamais d’entrées dans une boucle.",
+   "Indice de tableau hors plage = défaut automate."
+  ],
+  "mistakes": [
+   "WHILE i < 4 AND Occ[i] … lit Occ[4], car le ST évalue les deux côtés du AND.",
+   "Attendre un capteur dans un WHILE : arrêt par le chien de garde."
+  ],
+  "sims": {
+   "for": {
+    "note": "Mettez deux commutateurs quelconques à 1 : deux voyants s’allument. Le premier FOR compte, le second construit le bargraphe.",
+    "inputs": {
+     "I0.4": "S1",
+     "I0.5": "S2",
+     "I0.6": "S3",
+     "I0.7": "S4"
+    },
+    "outputs": {
+     "Q0.0": "L1",
+     "Q0.1": "L2",
+     "Q0.2": "L3",
+     "Q0.3": "L4"
+    }
+   },
+   "wd": {
+    "note": "Appuyez sur Départ avec Capteur à 0 : le chien de garde arrête l’automate. Appuyez sur Réinitialiser (↺) pour le relancer.",
+    "inputs": {
+     "I0.0": "Départ",
+     "I0.4": "Capteur"
+    },
+    "outputs": {
+     "Q0.0": "Voyant"
+    }
+   }
+  }
+ }
+]

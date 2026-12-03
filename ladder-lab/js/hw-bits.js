@@ -10,18 +10,18 @@
   const signed = (v) => ((v & 0xffff) << 16) >> 16;
   const bcd = (v) => { const d = [12, 8, 4, 0].map((s) => (v >> s) & 15); return d.every((x) => x < 10) ? d.join('') : null; };
   const OPS = {
-    and: { n: 'AND', ins: 'WAND(A,B,R)', f: (a, b) => a & b, why: 'AND: a result bit is 1 only where A and B are both 1. B works as a mask: where B has a 0, the bit is removed. Use it to keep only the bits you want.' },
-    or: { n: 'OR', ins: 'WOR(A,B,R)', f: (a, b) => a | b, why: 'OR: a result bit is 1 where A or B (or both) is 1. Use it to switch bits on without touching the others.' },
-    xor: { n: 'XOR', ins: 'WXOR(A,B,R)', f: (a, b) => a ^ b, why: 'XOR: a result bit is 1 where A and B are different. Use it to flip bits, or to see which bits have changed between an old and a new word.' },
-    not: { n: 'NOT A', ins: 'WNOT(A,R)', f: (a) => ~a & 0xffff, why: 'NOT: every bit is flipped. A mask turned around: "all bits except these".' },
+    and: { n: 'AND', ins: 'WAND(A,B,R)', f: (a, b) => a & b, why: LL.t('AND: a result bit is 1 only where A and B are both 1. B works as a mask: where B has a 0, the bit is removed. Use it to keep only the bits you want.') },
+    or: { n: 'OR', ins: 'WOR(A,B,R)', f: (a, b) => a | b, why: LL.t('OR: a result bit is 1 where A or B (or both) is 1. Use it to switch bits on without touching the others.') },
+    xor: { n: 'XOR', ins: 'WXOR(A,B,R)', f: (a, b) => a ^ b, why: LL.t('XOR: a result bit is 1 where A and B are different. Use it to flip bits, or to see which bits have changed between an old and a new word.') },
+    not: { n: 'NOT A', ins: 'WNOT(A,R)', f: (a) => ~a & 0xffff, why: LL.t('NOT: every bit is flipped. A mask turned around: "all bits except these".') },
   };
   const TASKS = [
-    ['run', 'Make the drive "run" word: A = 16#047F', (s) => s.a === 0x047f],
-    ['mask', 'Keep only the low byte: A = 16#12AB, AND with the right mask so the result is 16#00AB', (s) => s.op === 'and' && s.a === 0x12ab && s.r === 0x00ab],
-    ['set', 'Switch bit 7 on without changing the rest: A = 16#047E, OR, result 16#04FE', (s) => s.op === 'or' && s.a === 0x047e && s.r === 0x04fe],
-    ['chg', 'What changed? A = 16#0231 (old), B = 16#0237 (new), XOR: only the changed bits remain', (s) => s.op === 'xor' && s.a === 0x0231 && s.b === 0x0237],
-    ['bcd', 'Write the number 1234 in BCD in A (one digit in every 4 bits)', (s) => s.a === 0x1234],
-    ['neg', 'Make A = −1 as a signed number. Look at the bits', (s) => s.a === 0xffff],
+    ['run', LL.t('Make the drive "run" word: A = 16#047F'), (s) => s.a === 0x047f],
+    ['mask', LL.t('Keep only the low byte: A = 16#12AB, AND with the right mask so the result is 16#00AB'), (s) => s.op === 'and' && s.a === 0x12ab && s.r === 0x00ab],
+    ['set', LL.t('Switch bit 7 on without changing the rest: A = 16#047E, OR, result 16#04FE'), (s) => s.op === 'or' && s.a === 0x047e && s.r === 0x04fe],
+    ['chg', LL.t('What changed? A = 16#0231 (old), B = 16#0237 (new), XOR: only the changed bits remain'), (s) => s.op === 'xor' && s.a === 0x0231 && s.b === 0x0237],
+    ['bcd', LL.t('Write the number 1234 in BCD in A (one digit in every 4 bits)'), (s) => s.a === 0x1234],
+    ['neg', LL.t('Make A = −1 as a signed number. Look at the bits'), (s) => s.a === 0xffff],
   ];
   const CSS = `
 .hw-bits{border:1px solid var(--line);border-radius:var(--r-panel);background:var(--surface);padding:14px;margin:16px 0}
@@ -50,10 +50,10 @@
     const S = { a: 0x047e, b: 0x0001, op: 'or', r: 0 };
     const box = document.createElement('div'); box.className = 'hw-box hw-bits';
     const row = (k, name) => `<div class="hwb-row"><b>${name}</b><div class="hwb-w"><div class="hwb-bits" data-w="${k}"></div><div class="hwb-val" data-v="${k}"></div></div></div>`;
-    box.innerHTML = `<div class="hwb-h">A word is 16 bits: click them</div>
-      <div class="hwb-pre"><button class="btn small" data-pre="047E,0001,or">Drive: ready → run</button><button class="btn small" data-pre="12AB,00FF,and">Mask the low byte</button><button class="btn small" data-pre="0231,0237,xor">What changed?</button><button class="btn small" data-pre="1234,0000,or">BCD 1234</button><button class="btn small" data-pre="0000,0000,and">Clear</button></div>
+    box.innerHTML = `<div class="hwb-h">${LL.t('A word is 16 bits: click them')}</div>
+      <div class="hwb-pre"><button class="btn small" data-pre="047E,0001,or">${LL.t('Drive: ready → run')}</button><button class="btn small" data-pre="12AB,00FF,and">${LL.t('Mask the low byte')}</button><button class="btn small" data-pre="0231,0237,xor">${LL.t('What changed?')}</button><button class="btn small" data-pre="1234,0000,or">BCD 1234</button><button class="btn small" data-pre="0000,0000,and">${LL.t('Clear')}</button></div>
       ${row('a', 'A')}<div class="hwb-ops">${Object.keys(OPS).map((k) => `<button data-op="${k}">${OPS[k].n}</button>`).join('')}<code></code></div>${row('b', 'B')}${row('r', '= R')}
-      <div class="hwb-cap"></div><div class="hwb-sec"><span>Try these</span><span class="hwb-prog"></span></div><div class="hwb-chk"></div>`;
+      <div class="hwb-cap"></div><div class="hwb-sec">${LL.t('<span>Try these</span><span class="hwb-prog"></span>')}</div><div class="hwb-chk"></div>`;
     ph.replaceWith(box);
     const $ = (q) => box.querySelector(q);
     function render() {
@@ -62,8 +62,7 @@
         const v = S[k], el = $(`[data-w="${k}"]`), dim = k === 'b' && S.op === 'not';
         el.innerHTML = Array.from({ length: 16 }, (_, i) => { const b = 15 - i, on = (v >> b) & 1, cls = (on ? 'on' : '') + (i && i % 4 === 0 ? ' gap' : '') + (dim ? ' dim' : ''); return k === 'r' ? `<span class="${cls}"><i>${b}</i>${on}</span>` : `<button type="button" class="${cls}" data-b="${b}" aria-label="${k.toUpperCase()} bit ${b}" aria-pressed="${!!on}"><i>${b}</i>${on}</button>`; }).join('');
         const d = bcd(v);
-        $(`[data-v="${k}"]`).innerHTML = (k === 'r' ? `<b>${hex(v)}</b>` : `<input data-in="${k}" value="${hex(v)}" aria-label="Value of ${k.toUpperCase()}: type hex like 16#00FF or a decimal number" spellcheck="false">`)
-          + `<span>decimal <b>${signed(v)}</b>${v > 32767 ? ' (unsigned ' + v + ')' : ''}</span><span>BCD <b>${d == null ? 'not valid' : +d}</b></span>` + (k === 'r' ? `<span style="color:var(--muted)">${bin(v)}</span>` : '');
+        $(`[data-v="${k}"]`).innerHTML = `${(k === 'r' ? `<b>${hex(v)}</b>` : `<input data-in="${k}" value="${hex(v)}" aria-label="${LL.tf('Value of {0}: type hex like 16#00FF or a decimal number', k.toUpperCase())}" spellcheck="false">`)}${LL.tf('<span>decimal <b>{0}</b>{1}</span><span>BCD <b>{2}</b></span>', signed(v), v > 32767 ? ` ${LL.tf('(unsigned {0})', v)}` : '', d == null ? LL.t('not valid') : +d)}${k === 'r' ? `<span style="color:var(--muted)">${bin(v)}</span>` : ''}`;
       });
       box.querySelectorAll('[data-op]').forEach((b) => b.classList.toggle('on', b.dataset.op === S.op));
       $('.hwb-ops code').textContent = OPS[S.op].ins;

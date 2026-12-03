@@ -1,0 +1,285 @@
+[
+ {
+  "id": "binary-switches",
+  "level": 4,
+  "plant": "panel",
+  "title": "Des bits à un nombre : commutateurs binaires",
+  "brief": "Voyez comment un nombre se construit à partir de bits. Les commutateurs <b>SW1 … SW4</b> sont les bits 0 … 3 d’un nombre. Placez ce nombre dans le mot <b>MW10</b> (SW1 = 1, SW2 = 2, SW3 = 4, SW4 = 8, additionnés), affichez chaque bit sur <b>L1 … L4</b>, et allumez <b>L8</b> quand le nombre est supérieur à 9.",
+  "hints": [
+   "Chaque bit vaut deux fois le précédent : 1, 2, 4, 8. C’est tout ce que signifie « binaire ».",
+   "Commencez chaque cycle par MOV(0,MW10), puis un réseau par commutateur : NO(SW1) ADD(MW10,1,MW10), NO(SW2) ADD(MW10,2,MW10) …",
+   "Quatre commutateurs donnent 0 … 15 (16 combinaisons). Huit bits, soit un octet, donnent 0 … 255."
+  ],
+  "tests": [
+   "Tous les commutateurs à 0 = 0",
+   "SW1 + SW3 = 1 + 4 = 5",
+   "SW2 + SW4 = 2 + 8 = 10 : pas un chiffre",
+   "Les quatre = 15",
+   "Suit les commutateurs"
+  ]
+ },
+ {
+  "id": "furn-1",
+  "level": 4,
+  "plant": "furnace",
+  "title": "Four 1/4 : lire une PT100 et tenir 200 °C",
+  "brief": "Enfin un capteur de température analogique. Le module PT100 fournit la température en <b>dixièmes de degré</b> : AIW4 = 2003 signifie 200.3 °C. Placez la température en <b>°C entiers</b> dans <b>MW10</b>. START / STOP mettent le four en marche ; en marche, le <b>ventilateur de brassage</b> tourne et un <b>thermostat à hystérésis</b> maintient environ 200 °C : chauffage en marche en dessous de <b>195 °C</b>, arrêté à <b>205 °C</b>. Le <b>voyant prêt</b> indique 190 … 210 °C pendant la marche.",
+  "hints": [
+   "Température en °C : NO(SM0.0) DIV(AIW4,10,MW10).",
+   "Hystérésis = deux seuils de commutation différents : mettez à 1 (SET) le bit de chauffage en dessous de 195, remettez-le à 0 (RST) à 205 (ou à l’arrêt). Entre les deux, il garde son dernier état : le chauffage ne bat pas.",
+   "Observez la température réelle sur le dessin : elle dépasse un peu, car le capteur réagit avec retard. C’est normal en chauffage."
+  ],
+  "tests": [
+   "Affiche la température en °C",
+   "Chauffe et tient environ 200 °C",
+   "Hystérésis : le chauffage commute calmement",
+   "Voyant prêt à température",
+   "STOP : chauffage et ventilateur arrêtés"
+  ]
+ },
+ {
+  "id": "trig-count",
+  "level": 4,
+  "plant": "panel",
+  "title": "Fronts 3 : compter des appuis",
+  "brief": "Une saisie de quantité toute simple : PB1 ajoute <b>1</b> à MW0, PB2 retranche 1 (jamais en dessous de 0), STOP (I0.3) remet à zéro. L1 s’allume à partir de 5. Maintenir un bouton doit compter <b>une fois</b>, pas des centaines de fois.",
+  "hints": [
+   "ADD et SUB s’exécutent à chaque cycle tant que leur réseau est vrai. Placez un contact P devant : P(I0.0) ADD(MW0,1,MW0).",
+   "Pas en dessous de 0 : P(I0.1) CMP(MW0>0) SUB(MW0,1,MW0).",
+   "STOP est câblé en NF : appuyé = 0, donc NC(I0.3) MOV(0,MW0)."
+  ],
+  "tests": [
+   "Trois appuis = 3",
+   "Le maintien compte une fois",
+   "PB2 décompte, jamais en dessous de 0",
+   "L1 à 5, STOP remet à zéro"
+  ],
+  "tags": {
+   "MW0": "Comptage"
+  }
+ },
+ {
+  "id": "trig-motor",
+  "level": 4,
+  "plant": "panel",
+  "title": "Fronts 4 : compter les démarrages du moteur (front sur une sortie)",
+  "brief": "Les fronts fonctionnent sur <b>n’importe quel</b> bit, pas seulement sur des boutons. Le moteur L1 (Q0.0) tourne avec PB1 START / STOP (I0.3) ; SW1 (I0.4) est le relais thermique et l’arrête aussi. La maintenance veut savoir combien de fois le moteur a réellement <b>démarré</b> (MW10) et s’est <b>arrêté</b> (MW12). Appuyer sur START alors que le moteur tourne déjà n’est <b>pas</b> un démarrage.",
+  "hints": [
+   "Comptez le front du MOTEUR, pas celui du bouton : P(Q0.0) ADD(MW10,1,MW10).",
+   "Un arrêt est le front descendant du moteur, quelle qu’en soit la cause : N(Q0.0) ADD(MW12,1,MW12).",
+   "Placez les réseaux de comptage après le réseau du moteur."
+  ],
+  "tests": [
+   "Un démarrage est compté",
+   "START en marche n’est pas un démarrage",
+   "Les arrêts par STOP et par le relais thermique sont comptés"
+  ],
+  "tags": {
+   "Q0.0": "Moteur",
+   "I0.4": "Relais thermique",
+   "MW10": "Démarrages",
+   "MW12": "Arrêts"
+  }
+ },
+ {
+  "id": "bug-trig-batch",
+  "level": 4,
+  "plant": "panel",
+  "title": "Chasse au bug : des milliers de cartons en une minute",
+  "brief": "PB1 est un capteur de pièces : 5 pièces remplissent un carton, puis le voyant L4 (Q0.3) demande à l’opérateur de l’évacuer (PB2). MW6 doit compter les <b>cartons pleins</b>. Mais après le premier carton, MW6 affiche des centaines, et continue de grimper jusqu’à l’appui sur PB2. Trouvez le bug et corrigez-le.",
+  "hints": [
+   "Combien de temps C0 (le bit de fin) reste-t-il à 1 après la 5e pièce ?",
+   "Le réseau ADD s’exécute à chaque cycle tant que le carton est plein.",
+   "Comptez l’instant où le carton DEVIENT plein : P(C0)."
+  ],
+  "tests": [
+   "Un carton plein = 1",
+   "Deuxième carton"
+  ],
+  "tags": {
+   "MW6": "Cartons pleins",
+   "Q0.3": "Carton plein"
+  }
+ },
+ {
+  "id": "iv-clock",
+  "level": 4,
+  "plant": "panel",
+  "title": "Entretien : horloge 24 h à partir d’une impulsion de 1 s",
+  "brief": "<b>Grand classique des entretiens.</b> Construisez une horloge : <b>secondes dans MW10</b> (0 … 59), <b>minutes dans MW11</b> (0 … 59), <b>heures dans MW12</b> (0 … 23), en comptant à partir d’une impulsion d’une seconde (le front montant du bit d’horloge 1 Hz SM0.5). Après 59 s, on repasse à 0 et on ajoute une minute ; après 59 min, à 0 et on ajoute une heure ; après 23 h, à 0. PB1 remet l’horloge à 00:00:00. L1 clignote au rythme des secondes. (Les recruteurs aiment demander : pourquoi une vraie machine utiliserait-elle plutôt l’horloge temps réel de l’automate ? Parce que celle-ci dérive et perd l’heure à la mise hors tension.)",
+  "hints": [
+   "Une seconde : P(SM0.5) ADD(MW10,1,MW10).",
+   "Passage à zéro : CMP(MW10>=60) → MOV(0,MW10) et ADD(MW11,1,MW11) dans le même réseau (deux sorties). Puis la même chose pour les minutes et les heures.",
+   "Placez les réseaux de passage à zéro après le réseau de comptage, les secondes avant les minutes et les minutes avant les heures : la retenue se propage ainsi en un seul cycle."
+  ],
+  "tests": [
+   "Compte les secondes",
+   "59 est la dernière seconde",
+   "59 s → minute suivante",
+   "23:59:58 → minuit",
+   "PB1 remet à zéro"
+  ],
+  "tags": {
+   "MW10": "Secondes",
+   "MW11": "Minutes",
+   "MW12": "Heures"
+  }
+ },
+ {
+  "id": "iv-direction",
+  "level": 4,
+  "plant": "panel",
+  "title": "Entretien : compter les entrées et sorties de personnes (deux capteurs)",
+  "brief": "<b>Grand classique des entretiens.</b> Deux cellules photoélectriques en travers d’une porte, A côté extérieur (PB1) et B côté intérieur (PB2), assez proches pour qu’une personne les coupe toutes les deux un instant. Pour <b>entrer</b>, on coupe A, puis A+B, puis B ; pour <b>sortir</b>, c’est l’inverse. Comptez les personnes présentes à l’intérieur dans <b>MW20</b> (jamais en dessous de 0) ; L1 s’allume tant que quelqu’un est à l’intérieur. Une personne qui passe devant A et <b>fait demi-tour</b> n’est pas comptée.",
+  "hints": [
+   "Mémorisez le sens : le front montant de A alors que B est libre met à 1 un bit « entrée en cours » ; le front montant de B alors que A est libre met à 1 un bit « sortie en cours ».",
+   "L’entrée est terminée quand B se libère (front descendant) alors que A est déjà libre : +1. Sortie : quand A se libère alors que B est libre : −1.",
+   "Demi-tour : le bit de sens est encore à 1 mais les deux cellules sont libres : remettez-le à 0 sans compter (ce réseau après les réseaux de comptage)."
+  ],
+  "tests": [
+   "Une personne entre",
+   "Deux entrent, une sort",
+   "Demi-tour : non compté",
+   "Demi-tour depuis l’intérieur, puis quelqu’un entre",
+   "Jamais en dessous de 0"
+  ],
+  "tags": {
+   "I0.0": "Cellule A (extérieur)",
+   "I0.1": "Cellule B (intérieur)",
+   "MW20": "Personnes à l’intérieur",
+   "Q0.0": "Occupé"
+  }
+ },
+ {
+  "id": "hyd-1",
+  "level": 4,
+  "plant": "hpress",
+  "title": "Hydraulique 1 : la centrale (pompe, huile, refroidisseur)",
+  "brief": "Une machine pneumatique prend son air sur le réseau de l’usine. Une machine <b>hydraulique</b> a sa propre <b>centrale hydraulique</b> (HPU), et c’est l’automate qui la pilote. Programmez-la (la presse elle-même reste immobile dans cette partie) :<ul><li><b>Pompe START</b> (I0.0) / <b>STOP</b> (I0.1, NF) pour le moteur de pompe Q0.0.</li><li>La pompe démarre <b>à vide</b> (Y0 = Q0.1 reste à 0). Elle est utilisable <b>2 s</b> après le démarrage : le <b>voyant pompe prête</b> Q1.0 s’allume alors.</li><li><b>Niveau d’huile bas</b> (I1.0 = 0) ou <b>surcharge moteur</b> (I0.7 = 0) : arrêtez la pompe <b>immédiatement</b> et mémorisez le <b>voyant défaut</b> Q0.6. <b>RESET</b> (I1.2) ne l’efface que si la cause a disparu ; ensuite, START à nouveau.</li><li><b>Refroidisseur d’huile</b> Q0.5 selon la température AIW0 (0.1 °C) : <b>marche à 45.0 °C, arrêt à 40.0 °C</b> (hystérésis).</li><li><b>Filtre colmaté</b> (I1.1) : voyant d’alerte Q0.7 seulement, la pompe continue de tourner.</li></ul>",
+  "hints": [
+   "Mémoire de défaut : NC(I1.0) OU NC(I0.7) → SET(M3.0) ; RESET avec NO(I1.0) NO(I0.7) → RST(M3.0). Placez NC(M3.0) NO(I1.0) NO(I0.7) dans le réseau d’auto-maintien de la pompe.",
+   "Prête : NO(M0.0) TON(T0,2s), NO(T0) → bit prête et voyant.",
+   "Hystérésis = deux comparaisons : CMP(AIW0>=450) SET(Q0.5) et CMP(AIW0<=400) RST(Q0.5). Une seule comparaison ferait démarrer et arrêter le ventilateur toutes les secondes."
+  ],
+  "tests": [
+   "START : la pompe tourne, prête après 2 s ; STOP",
+   "Niveau d’huile bas : la pompe s’arrête immédiatement ; RESET seulement après le remplissage",
+   "Surcharge moteur : arrêt, défaut jusqu’à RESET",
+   "Refroidisseur d’huile : marche à 45.0 °C, arrêt à 40.0 °C",
+   "Filtre colmaté : voyant d’alerte, la pompe continue de tourner"
+  ],
+  "tags": {
+   "M0.0": "Pompe en marche",
+   "M0.1": "Pompe prête (pression utilisable)",
+   "M3.0": "Défaut mémorisé",
+   "M1.0": "Cycle en cours",
+   "M1.1": "Étape descente rapide",
+   "M1.2": "Étape descente lente",
+   "M1.3": "Étape pressage (maintien)",
+   "M1.4": "Étape décompression",
+   "M1.5": "Étape remontée",
+   "M1.6": "Impulsion de départ",
+   "M1.7": "Course de fermeture",
+   "M5.0": "Deux mains appuyées",
+   "M5.1": "Bimanuelle OK"
+  }
+ },
+ {
+  "id": "cio-plaus",
+  "level": 4,
+  "plant": "cylinders",
+  "title": "Mise en service dans le programme : cohérence des capteurs et chiens de garde",
+  "brief": "Les bons programmes détectent eux-mêmes les défauts de câblage et de capteurs, à la mise en service comme des années après. Ajoutez à la séquence A+ B+ C+ C− B− A− :<ul><li><b>Cohérence</b> : un vérin ne peut jamais être rentré et sorti en même temps. Capteur rentré et capteur sorti d’un même vérin tous les deux à 1 pendant 0.3 s → <b>alarme capteur</b>.</li><li><b>Chien de garde</b> par vérin : distributeur à 1 mais capteur sorti non atteint en <b>3 s</b>, ou distributeur à 0 mais capteur rentré non atteint en 3 s → alarme capteur.</li><li>L’alarme est <b>mémorisée</b>, allume Q0.3, termine le cycle en cours (tous les distributeurs à 0) et bloque START. Tournez le sélecteur de mode sur <b>OFF</b> pour acquitter.</li></ul>Essayez « Capteur B1 mal réglé : toujours à 1 » et « Câble du capteur C1 coupé ». Avec « Réduire le débit du vérin C » (course de 2 s), il ne doit y avoir aucune alarme.",
+  "hints": [
+   "Cohérence : (A0 ET A1) OU (B0 ET B1) OU (C0 ET C1) → TON 300 ms. Trois lignes de deux contacts en parallèle.",
+   "Chien de garde A : (Q0.0 ET NON A1) OU (NON Q0.0 ET NON A0) → TON 3 s. Elle compte pendant le mouvement et se réinitialise quand le capteur est atteint.",
+   "Placez NC(alarme) dans le réseau START, et l’alarme en parallèle avec STOP dans le réseau de fin de cycle. Acquittement : NC(I1.0) NC(I1.1) (OFF) → RST."
+  ],
+  "tests": [
+   "Le cycle normal fonctionne toujours, sans alarme (même avec un vérin C lent)",
+   "Capteur B1 toujours à 1 : alarme, pas de démarrage",
+   "Capteur C1 coupé : alarme après 3 s, le cycle se termine, distributeurs à 0",
+   "Mémorisée jusqu’à OFF ; ensuite, tout fonctionne à nouveau"
+  ],
+  "tags": {
+   "M3.0": "Alarme capteur"
+  }
+ },
+ {
+  "id": "tod-2",
+  "level": 4,
+  "plant": "building",
+  "title": "Horloge de l’automate 2 : chauffage, éclairage extérieur et bureaux programmés",
+  "brief": "Le responsable des services généraux veut que le bâtiment fonctionne tout seul. Conservez la sonnerie d’équipe et ajoutez (convertissez l’heure en <b>minutes depuis minuit</b> = heure × 60 + minute : chaque plage horaire se résume alors à deux comparaisons) :<ul><li><b>Chauffage et ventilation</b> Q0.1 : du lundi au vendredi <b>05:30–18:00</b>, le samedi <b>07:00–12:00</b>, jamais le dimanche ni quand le <b>commutateur jour férié</b> I0.1 est enclenché.</li><li><b>Éclairage extérieur</b> Q0.2 : quand il fait nuit (interrupteur crépusculaire I0.2), mais seulement entre <b>05:00 et 23:00</b> (personne n’est là la nuit).</li><li><b>Éclairage bureaux</b> Q0.0 : automatiquement du lundi au vendredi <b>07:00–17:00</b> quand il fait nuit (sauf jour férié), et le <b>bouton éclairage</b> I0.0 donne <b>30 minutes</b> de lumière à tout moment.</li></ul>Pour tester, utilisez « Horloge +1 heure », « Horloge +1 jour » et « Nuages sombres ».",
+  "hints": [
+   "MUL(AIW10,60,MW10) puis ADD(MW10,AIW11,MW10). 05:30 = 330, 18:00 = 1080 : CMP(MW10>=330) CMP(MW10<1080). Utilisez >= pour le début et < pour la fin.",
+   "Un bit par plage (jours ouvrés, samedi), puis un OU entre eux, ET NON jour férié.",
+   "Bouton éclairage : NO(I0.0) TOF(T2,30s), 30 s = 30 minutes d’horloge ici. Éclairage bureaux = T2 OU (heures de bureau ET nuit ET NON jour férié)."
+  ],
+  "tests": [
+   "Chauffage en semaine : marche à 05:30, arrêt à 18:00",
+   "Samedi 07:00–12:00 seulement, dimanche jamais",
+   "Jour férié : pas de chauffage, pas d’éclairage automatique des bureaux",
+   "Éclairage extérieur : la nuit, et seulement 05:00–23:00",
+   "Éclairage bureaux : le bouton donne 30 minutes ; automatique 07:00–17:00 quand il fait nuit",
+   "La sonnerie d’équipe sonne toujours"
+  ],
+  "tags": {
+   "M1.0": "Minute 0 un jour ouvré",
+   "M1.1": "Changement d’équipe maintenant",
+   "MW10": "Minutes depuis minuit",
+   "M2.0": "Heures de bureau et nuit",
+   "M2.1": "Plage chauffage lun–ven",
+   "M2.2": "Plage chauffage samedi"
+  }
+ },
+ {
+  "id": "soft-1",
+  "level": 4,
+  "plant": "softstart",
+  "title": "Démarreur progressif avec contacteur de bypass",
+  "brief": "Un moteur de pompe démarré par un <b>démarreur progressif</b> : il augmente la tension lentement (rampe de 3 s), et à l’arrêt il la diminue lentement pour que la colonne d’eau ne cogne pas (coup de bélier). Programmez le circuit habituel :<ul><li><b>START</b> : contacteur de ligne <b>KM1</b> (Q0.0) et <b>RUN</b> du démarreur progressif (Q0.1).</li><li>En <b>fin de rampe</b> (I0.2) : fermez le <b>bypass KM2</b> (Q0.2). Le démarreur ne doit pas supporter longtemps le plein courant : il surchauffe.</li><li><b>STOP</b> : ouvrez d’abord KM2, gardez RUN <b>0.3 s</b> de plus (le démarreur reprend le courant), puis supprimez RUN : le démarreur fait sa <b>rampe d’arrêt de 3 s</b>. KM1 reste fermé jusqu’à la fin de la rampe (4 s), puis s’ouvre.</li><li><b>Défaut démarreur progressif</b> (I0.3) : KM1, KM2 et RUN coupés immédiatement, voyant défaut mémorisé jusqu’à <b>RESET</b> (I0.4), une fois le défaut disparu. Voyant en marche Q0.3.</li></ul>",
+  "hints": [
+   "KM2 = demande de marche ET fin de rampe. Jamais avant : ce serait un démarrage direct par KM2.",
+   "Retard à la coupure = TOF. NO(Q0.2) TOF(T2,300ms) → RUN = demande de marche OU T2. NO(demande de marche) TOF(T1,4s) → KM1 = T1.",
+   "Placez NC(défaut) dans l’auto-maintien de marche, ainsi que dans KM1, KM2 et RUN."
+  ],
+  "tests": [
+   "START : KM1 + RUN, la rampe, puis le bypass",
+   "STOP : bypass coupé d’abord, RUN un instant plus tard, KM1 après la rampe d’arrêt",
+   "STOP pendant la rampe de démarrage",
+   "Défaut démarreur progressif : tout coupé, voyant défaut jusqu’à RESET"
+  ],
+  "tags": {
+   "M0.0": "Demande de marche",
+   "M3.0": "Défaut mémorisé",
+   "T1": "Durée rampe d’arrêt (KM1 reste fermé)",
+   "T2": "RUN maintenu après ouverture de KM2"
+  }
+ },
+ {
+  "id": "res-2",
+  "level": 4,
+  "plant": "resstart",
+  "title": "Matériel et automate ensemble : surveiller le contacteur de bypass",
+  "brief": "Le même démarreur à résistances (KM1 au START, KM2 après <b>4 s</b>). Désormais, l’automate <b>surveille aussi le matériel</b> grâce au contact auxiliaire de KM2 (I0.3 = 1 quand KM2 est réellement fermé) :<ul><li>KM2 est commandé mais son retour est toujours absent après <b>1 s</b> (bobine coupée) : coupez tout. Sinon, les résistances brûlent.</li><li>Le retour est à 1 pendant <b>0.5 s</b> alors que KM2 n’est <b>pas</b> commandé (contacts soudés) : un démarrage serait un démarrage direct. Interdisez-le.</li><li>Dans les deux cas, mémorisez le <b>voyant défaut</b> (Q0.2). Pas de démarrage tant qu’il est allumé. <b>RESET</b> (I0.4) l’efface.</li></ul>",
+  "hints": [
+   "Retour absent : NO(Q0.1) NC(I0.3) TON(T1,1s). Contacts soudés : NC(Q0.1) NO(I0.3) TON(T2,500ms).",
+   "Chaque tempo met à 1 un bit de défaut : NO(T1) SET(M1.0), NO(T2) SET(M1.0). RESET : NO(I0.4) RST(M1.0).",
+   "Placez NC(M1.0) dans le réseau d’auto-maintien de KM1, après STOP et le contact du relais thermique. Voyant défaut : NO(M1.0) COIL(Q0.2)."
+  ],
+  "tests": [
+   "Démarrage normal : bypass après 4 s, sans défaut",
+   "KM2 ne se ferme pas : tout est coupé après 1 s, résistances sauvées",
+   "Pas de démarrage tant que le défaut est mémorisé ; RESET l’efface",
+   "Contacts de bypass soudés : défaut, et pas de démarrage",
+   "STOP et relais thermique"
+  ],
+  "tags": {
+   "T0": "Temps sur résistances",
+   "T1": "Retour KM2 absent",
+   "T2": "KM2 fermé sans commande",
+   "M1.0": "Défaut démarreur mémorisé"
+  }
+ }
+]

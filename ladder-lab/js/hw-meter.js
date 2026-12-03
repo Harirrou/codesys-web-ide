@@ -17,34 +17,34 @@
   // ───────────── brands: how the PLC input card is named ─────────────
   const BR = {
     tia: { b: 'Siemens', s: 'TIA', n: 'Siemens TIA', card: 'DI 16 × 24 V DC', a: ['%I0.0', '%I0.1', '%I0.2'], ol: 'Siemens 3RU2',
-      on: 'In TIA Portal go online: the contact of "EStop_OK" turns green, or watch %I0.0 in a watch table.' },
-    sch: { b: 'Schneider', s: '', n: 'Schneider Machine Expert', card: 'M241 inputs', a: ['%IX0.0', '%IX0.1', '%IX0.2'], ol: 'Schneider TeSys LRD',
-      on: 'In Machine Expert log in: the I/O mapping of the controller shows %IX0.0 = TRUE. (M221 in Machine Expert Basic: %I0.0.)' },
-    tc: { b: 'TwinCAT', s: '', n: 'Beckhoff TwinCAT', card: 'EL1008 terminal', a: ['In 1', 'In 2', 'In 3'], ol: 'any brand (Beckhoff makes none)',
-      on: 'In TwinCAT the EL1008 has an LED per channel; online, the linked variable bEStopOk (AT %I*) shows TRUE.' },
-    om: { b: 'Omron', s: '', n: 'Omron', card: 'CJ / CP inputs', a: ['0.00', '0.01', '0.02'], ol: 'Omron J7TKN',
-      on: 'In CX-Programmer go online: CIO 0.00 shows 1. In Sysmac Studio (NX/NJ) the I/O Map shows TRUE.' },
+      on: LL.t('In TIA Portal go online: the contact of "EStop_OK" turns green, or watch %I0.0 in a watch table.') },
+    sch: { b: 'Schneider', s: '', n: 'Schneider Machine Expert', card: LL.t('M241 inputs'), a: ['%IX0.0', '%IX0.1', '%IX0.2'], ol: 'Schneider TeSys LRD',
+      on: LL.t('In Machine Expert log in: the I/O mapping of the controller shows %IX0.0 = TRUE. (M221 in Machine Expert Basic: %I0.0.)') },
+    tc: { b: 'TwinCAT', s: '', n: 'Beckhoff TwinCAT', card: LL.t('EL1008 terminal'), a: ['In 1', 'In 2', 'In 3'], ol: LL.t('any brand (Beckhoff makes none)'),
+      on: LL.t('In TwinCAT the EL1008 has an LED per channel; online, the linked variable bEStopOk (AT %I*) shows TRUE.') },
+    om: { b: 'Omron', s: '', n: 'Omron', card: LL.t('CJ / CP inputs'), a: ['0.00', '0.01', '0.02'], ol: 'Omron J7TKN',
+      on: LL.t('In CX-Programmer go online: CIO 0.00 shows 1. In Sysmac Studio (NX/NJ) the I/O Map shows TRUE.') },
     rk: { b: 'Studio 5000', s: '', n: 'Rockwell Studio 5000', card: 'Local:1:I', a: ['Data.0', 'Data.1', 'Data.2'], ol: 'Allen-Bradley 193-T1',
-      on: 'In Studio 5000 go online: Local:1:I.Data.0 = 1 in the tag monitor. US drawings name the relay CR1 and the lamp PL1.' },
-    cds: { b: 'CODESYS', s: '', n: 'CODESYS', card: 'DI card', a: ['%IX0.0', '%IX0.1', '%IX0.2'], ol: 'any brand (e.g. Siemens 3RU2)',
-      on: 'In CODESYS log in: the I/O mapping of the card shows %IX0.0 = TRUE.' },
+      on: LL.t('In Studio 5000 go online: Local:1:I.Data.0 = 1 in the tag monitor. US drawings name the relay CR1 and the lamp PL1.') },
+    cds: { b: 'CODESYS', s: '', n: 'CODESYS', card: LL.t('DI card'), a: ['%IX0.0', '%IX0.1', '%IX0.2'], ol: LL.t('any brand (e.g. Siemens 3RU2)'),
+      on: LL.t('In CODESYS log in: the I/O mapping of the card shows %IX0.0 = TRUE.') },
   };
   const BORDER = ['tia', 'sch', 'tc', 'om', 'rk', 'cds'];
 
   // ───────────── the circuit ─────────────
   // nodes n1…n8 (n8 = M = 0 V, earthed: PE is the same node). L and N are the 230 V mains side of the power supply.
   const PTS = {
-    L: { n: 'L', wx: 76, wy: 190, bx: 76, by: 176, d: 'mains L (input of the power supply)' },
-    N: { n: 'N', wx: 76, wy: 220, bx: 76, by: 206, d: 'mains N (input of the power supply)' },
-    PE: { n: 'n8', wx: 76, wy: 250, bx: 76, by: 236, d: 'PE, the protective earth' },
-    1: { n: 'n1', wx: 220, wy: 110, bx: 241, by: 110, d: '+24 V terminal of the power supply (L+)' },
-    2: { n: 'n2', wx: 330, wy: 60, bx: 330, by: 39, d: 'after the fuse -F1' },
-    3: { n: 'n3', wx: 360, wy: 160, bx: 338, by: 160, d: 'after the E-stop -S1 (also PLC input 1 and -K1 contact 13)' },
-    4: { n: 'n4', wx: 360, wy: 240, bx: 338, by: 240, d: 'START -S2, terminal 14' },
-    5: { n: 'n5', wx: 360, wy: 272, bx: 338, by: 272, d: 'relay coil -K1, terminal A1' },
-    6: { n: 'n6', wx: 360, wy: 352, bx: 338, by: 352, d: 'relay coil -K1, terminal A2' },
-    7: { n: 'n7', wx: 490, wy: 250, bx: 468, by: 250, d: 'after the contact -K1 13–14 (lamp -H1 and PLC input 2)' },
-    8: { n: 'n8', wx: 220, wy: 360, bx: 241, by: 360, d: 'the 0 V rail (M)' },
+    L: { n: 'L', wx: 76, wy: 190, bx: 76, by: 176, d: LL.t('mains L (input of the power supply)') },
+    N: { n: 'N', wx: 76, wy: 220, bx: 76, by: 206, d: LL.t('mains N (input of the power supply)') },
+    PE: { n: 'n8', wx: 76, wy: 250, bx: 76, by: 236, d: LL.t('PE, the protective earth') },
+    1: { n: 'n1', wx: 220, wy: 110, bx: 241, by: 110, d: LL.t('+24 V terminal of the power supply (L+)') },
+    2: { n: 'n2', wx: 330, wy: 60, bx: 330, by: 39, d: LL.t('after the fuse -F1') },
+    3: { n: 'n3', wx: 360, wy: 160, bx: 338, by: 160, d: LL.t('after the E-stop -S1 (also PLC input 1 and -K1 contact 13)') },
+    4: { n: 'n4', wx: 360, wy: 240, bx: 338, by: 240, d: LL.t('START -S2, terminal 14') },
+    5: { n: 'n5', wx: 360, wy: 272, bx: 338, by: 272, d: LL.t('relay coil -K1, terminal A1') },
+    6: { n: 'n6', wx: 360, wy: 352, bx: 338, by: 352, d: LL.t('relay coil -K1, terminal A2') },
+    7: { n: 'n7', wx: 490, wy: 250, bx: 468, by: 250, d: LL.t('after the contact -K1 13–14 (lamp -H1 and PLC input 2)') },
+    8: { n: 'n8', wx: 220, wy: 360, bx: 241, by: 360, d: LL.t('the 0 V rail (M)') },
   };
   const PORDER = ['L', 'N', 'PE', '1', '2', '3', '4', '5', '6', '7', '8'];
   const ZERO = { 8: 1, PE: 1 }; // points that are 0 V (M) — the reference for "point X against 0 V"
@@ -55,14 +55,14 @@
 
   // parts: the element between two test points, with a kind (sw = should be closed or open, load, psu)
   const PARTS = {
-    fuse: { t: '-F1 fuse', a: '1', b: '2', k: 'sw' },
-    estop: { t: '-S1 E-stop', a: '2', b: '3', k: 'sw' },
+    fuse: { t: LL.t('-F1 fuse'), a: '1', b: '2', k: 'sw' },
+    estop: { t: LL.t('-S1 E-stop'), a: '2', b: '3', k: 'sw' },
     start: { t: '-S2 START', a: '3', b: '4', k: 'sw' },
-    wire: { t: 'wire 4–5', a: '4', b: '5', k: 'sw' },
-    coil: { t: '-K1 coil', a: '5', b: '6', k: 'load' },
-    contact: { t: '-K1 contact 13–14', a: '3', b: '7', k: 'sw' },
-    lamp: { t: '-H1 lamp', a: '7', b: '8', k: 'load' },
-    psu: { t: '-G1 power supply', a: '1', b: '8', k: 'psu' },
+    wire: { t: LL.t('wire 4–5'), a: '4', b: '5', k: 'sw' },
+    coil: { t: LL.t('-K1 coil'), a: '5', b: '6', k: 'load' },
+    contact: { t: LL.t('-K1 contact 13–14'), a: '3', b: '7', k: 'sw' },
+    lamp: { t: LL.t('-H1 lamp'), a: '7', b: '8', k: 'load' },
+    psu: { t: LL.t('-G1 power supply'), a: '1', b: '8', k: 'psu' },
   };
   const VERDICT = ['fuse', 'estop', 'start', 'wire', 'coil', 'contact', 'lamp', 'psu'];
   const pkey = (a, b) => [a, b].sort().join('|');
@@ -74,53 +74,53 @@
   PAIR[pkey('6', 'PE')] = 'a2';
 
   const CASES = {
-    ok: { t: 'Working circuit', sym: 'Everything works. Hold START: the relay -K1 pulls in, the lamp -H1 lights and the PLC sees input 2. Use it to learn what GOOD readings look like.' },
-    A: { t: 'Fault A', part: 'fuse', sym: 'The operator says: "Nothing works." The lamp is off and no PLC input LED is on, not even input 1 (E-stop OK). The green DC OK LED of the power supply is on.',
-      hint: 'Start at the power supply. Measure each point against point 8 (0 V): 1, 2, 3 … Where does the 24 V stop?',
-      win: 'Right: the fuse -F1 is blown. 24 V before it, 0 V after it (or OL with Ω). Before you put in a new fuse, ask WHY it blew: look for a short circuit (Ω from point 2 to point 8, power OFF).' },
-    B: { t: 'Fault B', part: 'wire', sym: 'The operator says: "I press START, but the relay does not click." Input 1 (E-stop OK) is on.',
-      hint: 'Ask the colleague to hold START. Then measure points 3, 4, 5 and 6 against point 8. Where does the 24 V stop?',
-      win: 'Right: the wire from START (4) to the coil (5) is broken. Point 4 has 24 V, point 5 has 0 V, so there are 24 V across the wire. A good wire shows 0 V.' },
-    C: { t: 'Fault C', part: 'coil', sym: 'The operator says: "I press START, but the relay does not click." (Yes, the same complaint as fault B. Only measuring tells the difference!)',
-      hint: 'Hold START and find out if 24 V reaches the coil (points 5 and 6). If it gets 24 V and still does not pull in, check the coil with Ω (power OFF).',
-      win: 'Right: the coil of -K1 is burnt (open). It gets 24 V but does not pull in, and Ω shows OL instead of about 600 Ω. Change the relay.' },
-    D: { t: 'Fault D', part: 'contact', sym: 'The operator says: "The relay clicks and its LED is on, but the lamp stays off." The PLC input 2 (K1 on) stays off too.',
-      hint: 'The relay pulls in, so its coil circuit is fine. Hold START and measure across the contact -K1 13–14 (points 3 and 7), or points 3 and 7 against point 8.',
-      win: 'Right: the contact -K1 13–14 does not close. The relay pulls in, but you measure 24 V across the contact: it is open. Change the relay. (The lamp was fine: the PLC input 2 was off too, and both get their 24 V through point 7.)' },
+    ok: { t: LL.t('Working circuit'), sym: LL.t('Everything works. Hold START: the relay -K1 pulls in, the lamp -H1 lights and the PLC sees input 2. Use it to learn what GOOD readings look like.') },
+    A: { t: LL.t('Fault A'), part: 'fuse', sym: LL.t('The operator says: "Nothing works." The lamp is off and no PLC input LED is on, not even input 1 (E-stop OK). The green DC OK LED of the power supply is on.'),
+      hint: LL.t('Start at the power supply. Measure each point against point 8 (0 V): 1, 2, 3 … Where does the 24 V stop?'),
+      win: LL.t('Right: the fuse -F1 is blown. 24 V before it, 0 V after it (or OL with Ω). Before you put in a new fuse, ask WHY it blew: look for a short circuit (Ω from point 2 to point 8, power OFF).') },
+    B: { t: LL.t('Fault B'), part: 'wire', sym: LL.t('The operator says: "I press START, but the relay does not click." Input 1 (E-stop OK) is on.'),
+      hint: LL.t('Ask the colleague to hold START. Then measure points 3, 4, 5 and 6 against point 8. Where does the 24 V stop?'),
+      win: LL.t('Right: the wire from START (4) to the coil (5) is broken. Point 4 has 24 V, point 5 has 0 V, so there are 24 V across the wire. A good wire shows 0 V.') },
+    C: { t: LL.t('Fault C'), part: 'coil', sym: LL.t('The operator says: "I press START, but the relay does not click." (Yes, the same complaint as fault B. Only measuring tells the difference!)'),
+      hint: LL.t('Hold START and find out if 24 V reaches the coil (points 5 and 6). If it gets 24 V and still does not pull in, check the coil with Ω (power OFF).'),
+      win: LL.t('Right: the coil of -K1 is burnt (open). It gets 24 V but does not pull in, and Ω shows OL instead of about 600 Ω. Change the relay.') },
+    D: { t: LL.t('Fault D'), part: 'contact', sym: LL.t('The operator says: "The relay clicks and its LED is on, but the lamp stays off." The PLC input 2 (K1 on) stays off too.'),
+      hint: LL.t('The relay pulls in, so its coil circuit is fine. Hold START and measure across the contact -K1 13–14 (points 3 and 7), or points 3 and 7 against point 8.'),
+      win: LL.t('Right: the contact -K1 13–14 does not close. The relay pulls in, but you measure 24 V across the contact: it is open. Change the relay. (The lamp was fine: the PLC input 2 was off too, and both get their 24 V through point 7.)') },
   };
   const CORDER = ['ok', 'A', 'B', 'C', 'D'];
 
   const MODES = [
-    { k: 'off', t: 'OFF', a: -80, l: 'Off' },
-    { k: 'vac', t: 'V AC', a: -40, l: 'Volts AC' },
-    { k: 'vdc', t: 'V DC', a: 0, l: 'Volts DC' },
+    { k: 'off', t: 'OFF', a: -80, l: LL.t('Off') },
+    { k: 'vac', t: 'V AC', a: -40, l: LL.t('Volts AC') },
+    { k: 'vdc', t: 'V DC', a: 0, l: LL.t('Volts DC') },
     { k: 'ohm', t: 'Ω', a: 40, l: 'Ohms' },
-    { k: 'cont', t: '•)))', a: 80, l: 'Continuity beep' },
+    { k: 'cont', t: '•)))', a: 80, l: LL.t('Continuity beep') },
   ];
   const MBY = {};
   MODES.forEach((m) => (MBY[m.k] = m));
 
   // ───────────── the motors (tab 2) ─────────────
   const MOT = {
-    1: { name: 'Motor 1 · pump', type: '112M-4', v: '230/400 V', vv: 'Δ/Y', a: '13.6/7.9 A', kw: '4.0', cos: '0.83', rpm: 1440, eff: '88.6', ip: 'IP55', uw: 230, In: 7.9,
+    1: { name: LL.t('Motor 1 · pump'), type: '112M-4', v: '230/400 V', vv: 'Δ/Y', a: '13.6/7.9 A', kw: '4.0', cos: '0.83', rpm: 1440, eff: '88.6', ip: 'IP55', uw: 230, In: 7.9,
       lo: 5.5, hi: 8, start: 6.5, right: 'Y', I: 7.5, run: 1446, bad: { Y: null, D: { I: 24.6, rpm: 1490 } } },
-    2: { name: 'Motor 2 · fan', type: '160M-4', v: '400/690 V', vv: 'Δ/Y', a: '20.4/11.8 A', kw: '11', cos: '0.85', rpm: 1465, eff: '91.4', ip: 'IP55', uw: 400, In: 20.4,
+    2: { name: LL.t('Motor 2 · fan'), type: '160M-4', v: '400/690 V', vv: 'Δ/Y', a: '20.4/11.8 A', kw: '11', cos: '0.85', rpm: 1465, eff: '91.4', ip: 'IP55', uw: 400, In: 20.4,
       lo: 17, hi: 22, start: 19, right: 'D', I: 19.4, run: 1468, bad: { Y: { I: 33, rpm: 1250 }, D: null } },
   };
 
   // ───────────── the mission ─────────────
   const CHECKS = [
-    { id: 'm24', g: 'Measure', t: '24 V DC at the power supply', d: 'V DC, red on 1, black on 8.', hint: 'Turn the dial to V DC. Click point 1 (red probe), then point 8 (black probe).' },
-    { id: 'm230', g: 'Measure', t: '230 V AC at the supply input', d: 'V AC between L and N.', hint: 'Turn the dial to V AC and put the probes on L and N (the mains input of the power supply).' },
-    { id: 'mClosed', g: 'Measure', t: 'Closed contact = 0 V', d: 'Working circuit: V DC across the E-stop (2 and 3).', hint: 'Working circuit, power ON, E-stop released: measure V DC between points 2 and 3, across the E-stop.' },
-    { id: 'mOpen', g: 'Measure', t: 'Open contact = 24 V', d: 'Working circuit: V DC across START (3 and 4), not pressed.', hint: 'Working circuit, nobody holds START: measure V DC between points 3 and 4, across the START button.' },
-    { id: 'mCoil', g: 'Measure', t: 'Coil resistance with power OFF', d: 'Working circuit: Ω across the coil (5 and 6).', hint: 'Switch the main switch -Q1 OFF. Turn the dial to Ω and measure between points 5 and 6 (the coil -K1).' },
-    { id: 'fA', g: 'Find the fault', t: 'Fault A solved', d: 'Prove it, then name the part.', hint: 'Choose Fault A above the drawing, measure, then name the faulty part.' },
-    { id: 'fB', g: 'Find the fault', t: 'Fault B solved', d: 'Prove it, then name the part.', hint: 'Choose Fault B above the drawing, measure, then name the faulty part.' },
-    { id: 'fC', g: 'Find the fault', t: 'Fault C solved', d: 'Prove it, then name the part.', hint: 'Choose Fault C. It has the same complaint as B: measure to tell them apart.' },
-    { id: 'fD', g: 'Find the fault', t: 'Fault D solved', d: 'Prove it, then name the part.', hint: 'Choose Fault D, measure, then name the faulty part.' },
-    { id: 'mot1', g: 'Motor nameplate', t: 'Motor 1 runs correctly', d: 'Right connection for 400 V, overload = nameplate current.', hint: 'Open the tab "2 · Motor nameplate": connect Motor 1 for 400 V mains, set its overload relay, press Test run.' },
-    { id: 'mot2', g: 'Motor nameplate', t: 'Motor 2 runs correctly', d: 'Right connection for 400 V, overload = nameplate current.', hint: 'In the tab "2 · Motor nameplate" choose Motor 2: it has a different nameplate voltage. Connect it, set the overload, press Test run.' },
+    { id: 'm24', g: LL.t('Measure'), t: LL.t('24 V DC at the power supply'), d: LL.t('V DC, red on 1, black on 8.'), hint: LL.t('Turn the dial to V DC. Click point 1 (red probe), then point 8 (black probe).') },
+    { id: 'm230', g: LL.t('Measure'), t: LL.t('230 V AC at the supply input'), d: LL.t('V AC between L and N.'), hint: LL.t('Turn the dial to V AC and put the probes on L and N (the mains input of the power supply).') },
+    { id: 'mClosed', g: LL.t('Measure'), t: LL.t('Closed contact = 0 V'), d: LL.t('Working circuit: V DC across the E-stop (2 and 3).'), hint: LL.t('Working circuit, power ON, E-stop released: measure V DC between points 2 and 3, across the E-stop.') },
+    { id: 'mOpen', g: LL.t('Measure'), t: LL.t('Open contact = 24 V'), d: LL.t('Working circuit: V DC across START (3 and 4), not pressed.'), hint: LL.t('Working circuit, nobody holds START: measure V DC between points 3 and 4, across the START button.') },
+    { id: 'mCoil', g: LL.t('Measure'), t: LL.t('Coil resistance with power OFF'), d: LL.t('Working circuit: Ω across the coil (5 and 6).'), hint: LL.t('Switch the main switch -Q1 OFF. Turn the dial to Ω and measure between points 5 and 6 (the coil -K1).') },
+    { id: 'fA', g: LL.t('Find the fault'), t: LL.t('Fault A solved'), d: LL.t('Prove it, then name the part.'), hint: LL.t('Choose Fault A above the drawing, measure, then name the faulty part.') },
+    { id: 'fB', g: LL.t('Find the fault'), t: LL.t('Fault B solved'), d: LL.t('Prove it, then name the part.'), hint: LL.t('Choose Fault B above the drawing, measure, then name the faulty part.') },
+    { id: 'fC', g: LL.t('Find the fault'), t: LL.t('Fault C solved'), d: LL.t('Prove it, then name the part.'), hint: LL.t('Choose Fault C. It has the same complaint as B: measure to tell them apart.') },
+    { id: 'fD', g: LL.t('Find the fault'), t: LL.t('Fault D solved'), d: LL.t('Prove it, then name the part.'), hint: LL.t('Choose Fault D, measure, then name the faulty part.') },
+    { id: 'mot1', g: LL.t('Motor nameplate'), t: LL.t('Motor 1 runs correctly'), d: LL.t('Right connection for 400 V, overload = nameplate current.'), hint: LL.t('Open the tab "2 · Motor nameplate": connect Motor 1 for 400 V mains, set its overload relay, press Test run.') },
+    { id: 'mot2', g: LL.t('Motor nameplate'), t: LL.t('Motor 2 runs correctly'), d: LL.t('Right connection for 400 V, overload = nameplate current.'), hint: LL.t('In the tab "2 · Motor nameplate" choose Motor 2: it has a different nameplate voltage. Connect it, set the overload, press Test run.') },
   ];
 
   // ───────────── CSS (once) ─────────────
@@ -518,43 +518,43 @@
     function save() { try { localStorage.setItem(STORE, JSON.stringify({ brand: P.brand, done: P.done, tab: P.tab, mSel, mot: P.mot })); } catch (e) { /* storage full or blocked */ } }
 
     root.innerHTML = `
-<div class="hwm-head"><h4 class="hwm-title">Measure like an electrician</h4>
-<div class="hwm-seg" role="group" aria-label="PLC brand">${BORDER.map((k) => `<button type="button" data-act="brand" data-b="${k}" data-f="b-${k}">${BR[k].b}</button>`).join('')}</div></div>
-<p class="hwm-intro">A 24 V control circuit with numbered test points, and a multimeter. Turn the dial, then click a point for the <b style="color:var(--hwm-red)">red probe</b> and another point for the <b>black probe</b>. Learn what good readings look like, then find four hidden faults.</p>
-<div class="hwm-rule" role="note"><b>The rule</b><span>${LL.SYM.bolt} Volts: power <b>ON</b>.</span><span>Ω and beep: power <b>OFF</b>.</span></div>
-<div class="hwm-tabs" role="tablist" aria-label="Part of the exercise">
-<button type="button" class="hwm-tab" role="tab" id="${uid}-t1" aria-controls="${uid}-p1" data-act="tab" data-t="circ" data-f="tab-circ">1 · Measure the circuit</button>
-<button type="button" class="hwm-tab" role="tab" id="${uid}-t2" aria-controls="${uid}-p2" data-act="tab" data-t="motor" data-f="tab-motor">2 · Motor nameplate</button></div>
+<div class="hwm-head"><h4 class="hwm-title">${LL.t('Measure like an electrician')}</h4>
+<div class="hwm-seg" role="group" aria-label="${LL.t('PLC brand')}">${BORDER.map((k) => `<button type="button" data-act="brand" data-b="${k}" data-f="b-${k}">${BR[k].b}</button>`).join('')}</div></div>
+<p class="hwm-intro">${LL.t('A 24 V control circuit with numbered test points, and a multimeter. Turn the dial, then click a point for the <b style="color:var(--hwm-red)">red probe</b> and another point for the <b>black probe</b>. Learn what good readings look like, then find four hidden faults.')}</p>
+<div class="hwm-rule" role="note">${LL.tf('<b>The rule</b><span>{0} Volts: power <b>ON</b>.</span><span>Ω and beep: power <b>OFF</b>.</span>', LL.SYM.bolt)}</div>
+<div class="hwm-tabs" role="tablist" aria-label="${LL.t('Part of the exercise')}">
+<button type="button" class="hwm-tab" role="tab" id="${uid}-t1" aria-controls="${uid}-p1" data-act="tab" data-t="circ" data-f="tab-circ">${LL.t('1 · Measure the circuit')}</button>
+<button type="button" class="hwm-tab" role="tab" id="${uid}-t2" aria-controls="${uid}-p2" data-act="tab" data-t="motor" data-f="tab-motor">${LL.t('2 · Motor nameplate')}</button></div>
 <div class="hwm-pane" role="tabpanel" id="${uid}-p1" aria-labelledby="${uid}-t1">
- <div class="hwm-sec"><div class="hwm-h"><b>Circuit</b><span>Choose the working circuit or a fault.</span></div><div class="hwm-cases"></div><div class="hwm-sym" role="note"></div></div>
+ <div class="hwm-sec"><div class="hwm-h">${LL.t('<b>Circuit</b><span>Choose the working circuit or a fault.</span>')}</div><div class="hwm-cases"></div><div class="hwm-sym" role="note"></div></div>
  <div class="hwm-ctl">
   <button type="button" class="hwm-sw pw" data-act="power" data-f="power"></button>
   <button type="button" class="hwm-sw es" data-act="estop" data-f="estop"></button>
   <button type="button" class="hwm-sw st" data-act="start" data-f="start"></button>
  </div>
- <div class="hwm-draw"></div><div class="hwm-swipe">The drawing is wide: swipe it sideways. Or use the point buttons under the meter.</div>
+ <div class="hwm-draw"></div><div class="hwm-swipe">${LL.t('The drawing is wide: swipe it sideways. Or use the point buttons under the meter.')}</div>
  <div class="hwm-mgrid">
-  <div class="hwm-dev" role="group" aria-label="Multimeter">
+  <div class="hwm-dev" role="group" aria-label="${LL.t('Multimeter')}">
    <div class="hwm-lcd" aria-hidden="true"><span class="hwm-flags"><i class="auto">AUTO</i><i class="bp">•)))</i><i class="live">${LL.SYM.bolt} LIVE</i></span><b></b><span class="u"></span></div>
    <div class="hwm-dial"><div class="hwm-knob" aria-hidden="true"><i></i></div>${MODES.map((m) => {
       const x = 106 + 74 * Math.sin((m.a * Math.PI) / 180), y = 88 - 62 * Math.cos((m.a * Math.PI) / 180);
-      return `<button type="button" class="hwm-mode" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px" data-act="mode" data-m="${m.k}" data-f="mode-${m.k}" aria-label="Dial: ${m.l}">${m.t}</button>`;
+      return `<button type="button" class="hwm-mode" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px" data-act="mode" data-m="${m.k}" data-f="mode-${m.k}" aria-label="${LL.t('Dial:')} ${m.l}">${m.t}</button>`;
     }).join('')}</div>
    <div class="hwm-jacks" aria-hidden="true"><span class="hwm-jack"><i></i>COM</span><span class="hwm-jack r"><i></i>VΩ</span></div>
   </div>
   <div class="hwm-side">
    <div class="hwm-probe"></div>
    <div class="hwm-pad"></div>
-   <div class="hwm-pbtns"><button type="button" class="btn small" data-act="swap" data-f="swap">⇄ Swap probes</button><button type="button" class="btn small" data-act="clearp" data-f="clearp">Take probes off</button></div>
-   <div class="hwm-see" aria-label="What you see on the machine"></div>
-   <ol class="hwm-log" aria-label="Your readings"></ol>
+   <div class="hwm-pbtns"><button type="button" class="btn small" data-act="swap" data-f="swap">${LL.t('⇄ Swap probes')}</button><button type="button" class="btn small" data-act="clearp" data-f="clearp">${LL.t('Take probes off')}</button></div>
+   <div class="hwm-see" aria-label="${LL.t('What you see on the machine')}"></div>
+   <ol class="hwm-log" aria-label="${LL.t('Your readings')}"></ol>
   </div>
  </div>
  <div class="hwm-diagw"></div>
 </div>
 <div class="hwm-pane" role="tabpanel" id="${uid}-p2" aria-labelledby="${uid}-t2" hidden></div>
 <div class="hwm-sec hwm-check"></div>
-<div class="hwm-cap"><div class="hwm-caph"><span class="hwm-k">What happened</span><button type="button" class="hwm-more" data-act="more" data-f="more" aria-expanded="false">more ▾</button></div><p role="status" aria-live="polite"></p></div>`;
+<div class="hwm-cap"><div class="hwm-caph">${LL.t('<span class="hwm-k">What happened</span>')}<button type="button" class="hwm-more" data-act="more" data-f="more" aria-expanded="false">${LL.t('more ▾')}</button></div><p role="status" aria-live="polite"></p></div>`;
     const $ = (s) => root.querySelector(s);
     const casesEl = $('.hwm-cases'), symEl = $('.hwm-sym'), drawEl = $('.hwm-draw'), lcdEl = $('.hwm-lcd'), probeEl = $('.hwm-probe'), padEl = $('.hwm-pad');
     const seeEl = $('.hwm-see'), logEl = $('.hwm-log'), diagEl = $('.hwm-diagw'), chkEl = $('.hwm-check'), capEl = $('.hwm-cap'), moreEl = $('.hwm-more');
@@ -567,46 +567,46 @@
       const no = (x, y1, y2) => `<path class="w" d="M${x} ${y2} L${x - 13} ${y1 + 5}"/>`;
       const nc = (x, y1, y2) => `<path class="w" d="M${x} ${y1} H${x + 9} M${x} ${y2} L${x + 13} ${y1 - 3}"/>`;
       const badge = (x, y, t, cls) => { const w = t.length * 6.6 + 12; return `<g class="badge ${cls || ''}"><rect x="${x}" y="${y - 8}" width="${w.toFixed(0)}" height="16" rx="8"/><text x="${(x + w / 2).toFixed(0)}" y="${y + 3.5}" text-anchor="middle">${t}</text></g>`; };
-      const part = (id, label, inner, hl) => `<g class="part" data-act="info" data-part="${id}" data-f="part-${id}" tabindex="0" role="button" aria-label="${label}: what is it?"><rect class="hl" x="${hl[0]}" y="${hl[1]}" width="${hl[2]}" height="${hl[3]}" rx="6"/>${inner}</g>`;
-      let h = `<svg class="hwm-svg" viewBox="0 0 720 412" role="group" aria-label="24 V control circuit with test points">`;
+      const part = (id, label, inner, hl) => `<g class="part" data-act="info" data-part="${id}" data-f="part-${id}" tabindex="0" role="button" aria-label="${label}${LL.t(': what is it?')}"><rect class="hl" x="${hl[0]}" y="${hl[1]}" width="${hl[2]}" height="${hl[3]}" rx="6"/>${inner}</g>`;
+      let h = `<svg class="hwm-svg" viewBox="0 0 720 412" role="group" aria-label="${LL.t('24 V control circuit with test points')}">`;
       // mains + main switch -Q1
       h += `<text x="6" y="160" class="sm">230 V AC</text><text x="6" y="186" class="sm">L</text><text x="6" y="216" class="sm">N</text><text x="6" y="246" class="sm">PE</text>`;
       const q = (y) => `<path class="w" d="M4 ${y} H24 M50 ${y} H100"/><circle cx="24" cy="${y}" r="2.5" class="jd"/><circle cx="50" cy="${y}" r="2.5" class="jd"/>` +
         (S.power ? `<path class="w" d="M24 ${y} L50 ${y - 1}"/>` : `<path class="w" d="M24 ${y} L46 ${y - 12}"/>`);
-      h += part('q1', 'Main switch -Q1', q(190) + q(220) + `<path class="w dash" d="M${S.power ? 37 : 35} ${S.power ? 190 : 184} V${S.power ? 220 : 214}"/><text x="37" y="174" text-anchor="middle" class="lb">-Q1</text>`, [12, 162, 50, 66]);
+      h += part('q1', LL.t('Main switch -Q1'), q(190) + q(220) + `<path class="w dash" d="M${S.power ? 37 : 35} ${S.power ? 190 : 184} V${S.power ? 220 : 214}"/><text x="37" y="174" text-anchor="middle" class="lb">-Q1</text>`, [12, 162, 50, 66]);
       h += badge(S.power ? 21 : 18, 272, S.power ? 'ON' : 'OFF', S.power ? 'g' : '');
       h += `<path class="pe1" d="M4 250 H100"/><path class="pe2" d="M4 250 H100"/>`;
       // power supply -G1
-      h += part('psu', 'Power supply -G1', `<rect class="box" x="100" y="170" width="90" height="100" rx="6"/><text x="145" y="190" text-anchor="middle" class="lb">-G1</text><text x="145" y="210" text-anchor="middle" class="sm">230 V AC</text><text x="145" y="224" text-anchor="middle" class="sm">→ 24 V DC</text>
+      h += part('psu', LL.t('Power supply -G1'), `<rect class="box" x="100" y="170" width="90" height="100" rx="6"/><text x="145" y="190" text-anchor="middle" class="lb">-G1</text><text x="145" y="210" text-anchor="middle" class="sm">230 V AC</text><text x="145" y="224" text-anchor="middle" class="sm">→ 24 V DC</text>
 <text x="106" y="194" class="sm">L</text><text x="106" y="224" class="sm">N</text><text x="106" y="254" class="sm">PE</text><text x="185" y="194" text-anchor="end" class="sm">L+</text><text x="185" y="254" text-anchor="end" class="sm">M</text>
 <circle class="led${S.power ? ' on' : ''}" cx="132" cy="258" r="4.5"/><text x="140" y="261" class="sm">DC OK</text>`, [96, 166, 98, 108]);
       h += `<path class="w" d="M190 190 H220 V60 H250 M300 60 H360 V95"/><path class="w" d="M190 250 H220 V380 H600 V340 H620"/>`;
       // earth link: M is earthed
-      h += part('pe', 'Earth connection of M', `<path class="w" d="M262 380 V394 M250 394 H274 M254 399 H270 M258 404 H266"/><text x="280" y="402" class="sm">PE (M is earthed)</text>`, [244, 384, 120, 26]);
+      h += part('pe', LL.t('Earth connection of M'), `<path class="w" d="M262 380 V394 M250 394 H274 M254 399 H270 M258 404 H266"/><text x="280" y="402" class="sm">${LL.t('PE (M is earthed)')}</text>`, [244, 384, 120, 26]);
       // fuse -F1
-      h += part('fuse', 'Fuse -F1', `<rect class="box" x="250" y="53" width="50" height="14" rx="2"/><path class="w thin" d="M245 60 H305"/><text x="275" y="44" text-anchor="middle" class="lb">-F1</text><text x="298" y="44" class="sm">2 A</text>`, [242, 32, 76, 40]);
+      h += part('fuse', LL.t('Fuse -F1'), `<rect class="box" x="250" y="53" width="50" height="14" rx="2"/><path class="w thin" d="M245 60 H305"/><text x="275" y="44" text-anchor="middle" class="lb">-F1</text><text x="298" y="44" class="sm">2 A</text>`, [242, 32, 76, 40]);
       // E-stop -S1 (NC, mushroom head)
-      h += part('estop', 'E-stop -S1', `${nc(360, 95, 130)}<path class="w dash" d="M366 113 H333"/><path class="w" d="M333 103 a10 10 0 0 0 0 20 z"/><text x="318" y="98" text-anchor="end" class="lb">-S1</text><text x="318" y="111" text-anchor="end" class="sm">E-stop</text>`, [270, 86, 112, 52]);
+      h += part('estop', LL.t('E-stop -S1'), `${nc(360, 95, 130)}<path class="w dash" d="M366 113 H333"/><path class="w" d="M333 103 a10 10 0 0 0 0 20 z"/><text x="318" y="98" text-anchor="end" class="lb">-S1</text><text x="318" y="111" text-anchor="end" class="sm">E-stop</text>`, [270, 86, 112, 52]);
       h += `<path class="w" d="M360 130 V188"/>`;
       if (S.estop) h += badge(380, 113, 'PRESSED', 'r');
       // START -S2 (NO, push button)
-      h += part('start', 'START button -S2', `${no(360, 188, 222)}<path class="w dash" d="M353 205 H333"/><path class="w" d="M333 197 V213 M333 197 h-5 M333 213 h-5"/><text x="318" y="200" text-anchor="end" class="lb">-S2</text><text x="318" y="213" text-anchor="end" class="sm">START</text>`, [270, 182, 106, 46]);
+      h += part('start', LL.t('START button -S2'), `${no(360, 188, 222)}<path class="w dash" d="M353 205 H333"/><path class="w" d="M333 197 V213 M333 197 h-5 M333 213 h-5"/><text x="318" y="200" text-anchor="end" class="lb">-S2</text><text x="318" y="213" text-anchor="end" class="sm">START</text>`, [270, 182, 106, 46]);
       if (S.start) h += badge(376, 205, 'HELD', 'g');
       h += `<path class="w" d="M360 222 V292 M360 328 V380"/>`;
       // coil -K1 + flyback diode -V1
-      h += part('coil', 'Relay coil -K1', `<rect class="coil${C.k1 ? ' on' : ''}" x="346" y="292" width="28" height="36" rx="2"/><text x="300" y="306" text-anchor="end" class="lb">-K1</text><text x="300" y="319" text-anchor="end" class="sm">relay coil</text><text x="380" y="300" class="sm">A1</text><text x="380" y="327" class="sm">A2</text>`, [256, 288, 140, 44]);
-      if (C.k1) h += badge(262, 335, 'pulled in', 'g');
-      h += part('diode', 'Flyback diode -V1', `<path class="w" d="M360 284 H418 V302 M418 322 V340 H360"/><path class="w" d="M409 322 H427 L418 305 Z M408 304 H428"/><text x="434" y="316" class="lb">-V1</text>`, [400, 296, 62, 32]);
+      h += part('coil', LL.t('Relay coil -K1'), `<rect class="coil${C.k1 ? ' on' : ''}" x="346" y="292" width="28" height="36" rx="2"/><text x="300" y="306" text-anchor="end" class="lb">-K1</text><text x="300" y="319" text-anchor="end" class="sm">${LL.t('relay coil')}</text><text x="380" y="300" class="sm">A1</text><text x="380" y="327" class="sm">A2</text>`, [256, 288, 140, 44]);
+      if (C.k1) h += badge(262, 335, LL.t('pulled in'), 'g');
+      h += part('diode', LL.t('Flyback diode -V1'), `<path class="w" d="M360 284 H418 V302 M418 322 V340 H360"/><path class="w" d="M409 322 H427 L418 305 Z M408 304 H428"/><text x="434" y="316" class="lb">-V1</text>`, [400, 296, 62, 32]);
       // contact -K1 13–14 → lamp -H1 and PLC input 2
       h += `<path class="w" d="M360 160 H620 M490 160 V190 M490 222 V294 M490 326 V380 M490 250 H620"/>`;
-      h += part('contact', 'Relay contact -K1 13–14', `${no(490, 190, 222)}<text x="470" y="203" text-anchor="end" class="lb">-K1</text><text x="470" y="216" text-anchor="end" class="sm">13–14</text>`, [430, 184, 72, 44]);
-      h += part('lamp', 'Lamp -H1', `<circle class="lamp${C.lamp ? ' on' : ''}" cx="490" cy="310" r="16"/><path class="w thin" d="M479 299 L501 321 M501 299 L479 321"/><text x="514" y="306" class="lb">-H1</text><text x="514" y="319" class="sm">lamp</text>`, [470, 290, 82, 40]);
+      h += part('contact', LL.t('Relay contact -K1 13–14'), `${no(490, 190, 222)}<text x="470" y="203" text-anchor="end" class="lb">-K1</text><text x="470" y="216" text-anchor="end" class="sm">13–14</text>`, [430, 184, 72, 44]);
+      h += part('lamp', LL.t('Lamp -H1'), `<circle class="lamp${C.lamp ? ' on' : ''}" cx="490" cy="310" r="16"/><path class="w thin" d="M479 299 L501 321 M501 299 L479 321"/><text x="514" y="306" class="lb">-H1</text><text x="514" y="319" class="sm">lamp</text>`, [470, 290, 82, 40]);
       // PLC input card -A1
-      h += part('plc', 'PLC input card -A1', `<rect class="box" x="620" y="112" width="90" height="248" rx="6"/><text x="665" y="130" text-anchor="middle" class="lb">-A1 PLC</text><text x="665" y="144" text-anchor="middle" class="sm">${esc(B.card)}</text>
+      h += part('plc', LL.t('PLC input card -A1'), `<rect class="box" x="620" y="112" width="90" height="248" rx="6"/><text x="665" y="130" text-anchor="middle" class="lb">-A1 PLC</text><text x="665" y="144" text-anchor="middle" class="sm">${esc(B.card)}</text>
 <rect x="616" y="156" width="8" height="8" class="jd"/><rect x="616" y="246" width="8" height="8" class="jd"/><rect x="616" y="336" width="8" height="8" class="jd"/>
 <text x="630" y="164" class="addr">${esc(B.a[0])}</text><text x="630" y="178" class="sm">EStop_OK</text><circle class="led${C.in0 ? ' on' : ''}" cx="698" cy="160" r="5"/>
 <text x="630" y="254" class="addr">${esc(B.a[1])}</text><text x="630" y="268" class="sm">K1_On</text><circle class="led${C.in1 ? ' on' : ''}" cx="698" cy="250" r="5"/>
-<text x="630" y="344" class="addr">M</text><text x="630" y="358" class="sm">0 V common</text>`, [606, 106, 110, 260]);
+<text x="630" y="344" class="addr">M</text><text x="630" y="358" class="sm">${LL.t('0 V common')}</text>`, [606, 106, 110, 260]);
       // junction dots
       [[360, 160], [490, 160], [490, 250], [360, 284], [360, 340], [360, 380], [490, 380], [262, 380]].forEach(([x, y]) => (h += `<circle class="jd" cx="${x}" cy="${y}" r="3.5"/>`));
       // test points (on top)
@@ -614,7 +614,7 @@
         const T = PTS[p], who = red === p ? 'red' : black === p ? 'blk' : '';
         const tag = who === 'red' ? '+' : who === 'blk' ? 'COM' : '';
         const mainsP = p === 'L' || p === 'N' || p === 'PE', tagx = mainsP ? T.bx - 15 : T.bx, tagy = mainsP ? T.by + 4 : T.by - 15;
-        h += `<g class="hwm-tp${who ? ' ' + who : ''}${p === 'PE' ? ' pe' : ''}" data-act="pt" data-pt="${p}" data-f="pt-${p}" tabindex="0" role="button" aria-label="Test point ${esc(p)}: ${esc(T.d)}${who ? (who === 'red' ? ', red probe here' : ', black probe here') : ''}">
+        h += `<g class="hwm-tp${who ? ' ' + who : ''}${p === 'PE' ? ' pe' : ''}" data-act="pt" data-pt="${p}" data-f="pt-${p}" tabindex="0" role="button" aria-label="${LL.tf('Test point {0}:', esc(p))} ${esc(T.d)}${who ? (who === 'red' ? LL.t(', red probe here') : LL.t(', black probe here')) : ''}">
 <circle class="hit" cx="${T.bx}" cy="${T.by}" r="17"/><line class="tpl" x1="${T.wx}" y1="${T.wy}" x2="${T.bx}" y2="${T.by}"/><circle class="tpd" cx="${T.wx}" cy="${T.wy}" r="3"/><circle class="ring" cx="${T.bx}" cy="${T.by}" r="14"/><circle class="tpb" cx="${T.bx}" cy="${T.by}" r="10"/><text x="${T.bx}" y="${T.by}">${esc(p)}</text>${tag ? `<text class="ptag" x="${tagx}" y="${tagy}" style="text-anchor:${mainsP ? 'end' : 'middle'}">${tag}</text>` : ''}</g>`;
       });
       return h + '</svg>';
@@ -622,22 +622,22 @@
 
     // ───── rendering of tab 1 ─────
     function stateTxt(rec) {
-      return (rec.power ? 'ON' : 'OFF') + (rec.estop ? ' · E-stop pressed' : '') + (rec.start ? ' · START held' : '');
+      return (rec.power ? 'ON' : 'OFF') + (rec.estop ? ' ' + LL.t('· E-stop pressed') + '' : '') + (rec.start ? ' ' + LL.t('· START held') + '' : '');
     }
     function renderCircuit() {
       const a = document.activeElement, fk = a && root.contains(a) ? a.getAttribute('data-f') : null;
       const m = measure(S, mode, red, black), C = m.C;
       casesEl.innerHTML = CORDER.map((k) => {
         const done = k !== 'ok' && P.done['f' + k];
-        return `<button type="button" class="hwm-case" data-act="case" data-c="${k}" data-f="case-${k}" aria-pressed="${caseId === k}">${CASES[k].t}${done ? '<i aria-hidden="true">✓</i><span class="hwm-sr"> (solved)</span>' : ''}</button>`;
+        return `<button type="button" class="hwm-case" data-act="case" data-c="${k}" data-f="case-${k}" aria-pressed="${caseId === k}">${CASES[k].t}${done ? LL.t('<i aria-hidden="true">✓</i><span class="hwm-sr"> (solved)</span>') : ''}</button>`;
       }).join('');
       const Cs = CASES[caseId], solved = caseId !== 'ok' && P.done['f' + caseId];
       symEl.className = 'hwm-sym' + (caseId === 'ok' ? '' : solved ? ' solved' : ' f');
-      symEl.innerHTML = `<b>${esc(Cs.t)}${solved ? ' · solved ✓' : ''}:</b> ${nw(esc(Cs.sym))}`;
+      symEl.innerHTML = `<b>${esc(Cs.t)}${solved ? ' ' + LL.t('· solved ✓') + '' : ''}:</b> ${nw(esc(Cs.sym))}`;
       const sw = (el, on, ic, t, sub) => { el.setAttribute('aria-pressed', String(on)); el.innerHTML = `<span class="hwm-knobi" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${sub}</small></span>`; };
-      sw($('[data-act="power"]'), S.power, S.power ? 'I' : 'O', 'Main switch -Q1: ' + (S.power ? 'ON' : 'OFF'), S.power ? 'click: switch OFF' : 'click: switch ON');
-      sw($('[data-act="estop"]'), S.estop, '', 'E-stop -S1: ' + (S.estop ? 'PRESSED' : 'released'), S.estop ? 'click: release it' : 'click: press it');
-      sw($('[data-act="start"]'), S.start, S.start ? LL.SYM.hold : '▶', 'START -S2: ' + (S.start ? 'held' : 'not pressed'), S.start ? 'a colleague holds it · click: let go' : 'click: a colleague holds it');
+      sw($('[data-act="power"]'), S.power, S.power ? 'I' : 'O', `${LL.t('Main switch -Q1:')} ${S.power ? 'ON' : 'OFF'}`, S.power ? LL.t('click: switch OFF') : LL.t('click: switch ON'));
+      sw($('[data-act="estop"]'), S.estop, '', `${LL.t('E-stop -S1:')} ${S.estop ? 'PRESSED' : 'released'}`, S.estop ? LL.t('click: release it') : LL.t('click: press it'));
+      sw($('[data-act="start"]'), S.start, S.start ? LL.SYM.hold : '▶', 'START -S2: ' + (S.start ? 'held' : LL.t('not pressed')), S.start ? LL.t('a colleague holds it · click: let go') : LL.t('click: a colleague holds it'));
       const sl = drawEl.scrollLeft;
       drawEl.innerHTML = svgCircuit(C);
       drawEl.scrollLeft = sl;
@@ -652,10 +652,10 @@
       lcdEl.querySelector('.live').classList.toggle('on', !!m.live);
       $('.hwm-knob').style.transform = 'rotate(' + MBY[mode].a + 'deg)';
       root.querySelectorAll('[data-act="mode"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === mode)));
-      probeEl.innerHTML = `<span class="hwm-pt r"><i aria-hidden="true"></i>Red +: <em>${red ? esc(ptLabel(red)) : '—'}</em></span><span class="hwm-pt b"><i aria-hidden="true"></i>Black COM: <em>${black ? esc(ptLabel(black)) : '—'}</em></span><span style="color:var(--muted);font-size:var(--t-13)">Next click: ${next === 'red' ? 'red' : 'black'} probe</span>`;
-      padEl.innerHTML = [['r', 'red', 'Red +'], ['b', 'black', 'Black'], ].map(([c, k, t]) => `<div class="hwm-padrow ${c}" role="group" aria-label="${k} probe on point"><span>${t}</span>${PORDER.map((p) => `<button type="button" class="hwm-pb" data-act="pad" data-p="${k}" data-pt="${p}" data-f="pad-${k}-${p}" aria-pressed="${(k === 'red' ? red : black) === p}" aria-label="${k} probe on ${esc(ptLabel(p))}">${esc(p)}</button>`).join('')}</div>`).join('');
-      seeEl.innerHTML = `<span><i class="${S.power ? 'on' : ''}"></i>-G1 DC OK</span><span><i class="${C.k1 ? 'on' : ''}"></i>-K1 ${C.k1 ? 'pulled in' : 'off'}</span><span><i class="lamp${C.lamp ? ' on' : ''}"></i>-H1 ${C.lamp ? 'lit' : 'off'}</span><span><i class="${C.in0 ? 'on' : ''}"></i>PLC ${esc(BR[P.brand].a[0])}</span><span><i class="${C.in1 ? 'on' : ''}"></i>PLC ${esc(BR[P.brand].a[1])}</span>`;
-      logEl.innerHTML = log.length ? log.map((x) => `<li><em>${esc(x.m)}</em><span>${esc(x.p)}<small>${esc(x.s)}</small></span><b>${esc(x.v)}</b></li>`).join('') : '<li class="empty">Your readings appear here (newest on top).</li>';
+      probeEl.innerHTML = `${LL.tf('<span class="hwm-pt r"><i aria-hidden="true"></i>Red +: <em>{0}</em></span><span class="hwm-pt b"><i aria-hidden="true"></i>Black COM: <em>{1}</em></span><span style="color:var(--muted);font-size:var(--t-13)">Next click: {2} probe</span>', red ? esc(ptLabel(red)) : '—', black ? esc(ptLabel(black)) : '—', next === 'red' ? 'red' : 'black')}`;
+      padEl.innerHTML = [['r', 'red', LL.t('Red +')], ['b', 'black', LL.t('Black')], ].map(([c, k, t]) => `<div class="hwm-padrow ${c}" role="group" aria-label="${k} ${LL.t('probe on point')}"><span>${t}</span>${PORDER.map((p) => `<button type="button" class="hwm-pb" data-act="pad" data-p="${k}" data-pt="${p}" data-f="pad-${k}-${p}" aria-pressed="${(k === 'red' ? red : black) === p}" aria-label="${k} ${LL.t('probe on')} ${esc(ptLabel(p))}">${esc(p)}</button>`).join('')}</div>`).join('');
+      seeEl.innerHTML = `<span><i class="${S.power ? 'on' : ''}"></i>-G1 DC OK</span><span><i class="${C.k1 ? 'on' : ''}"></i>-K1 ${C.k1 ? LL.t('pulled in') : 'off'}</span><span><i class="lamp${C.lamp ? ' on' : ''}"></i>-H1 ${C.lamp ? 'lit' : 'off'}</span><span><i class="${C.in0 ? 'on' : ''}"></i>PLC ${esc(BR[P.brand].a[0])}</span><span><i class="${C.in1 ? 'on' : ''}"></i>PLC ${esc(BR[P.brand].a[1])}</span>`;
+      logEl.innerHTML = log.length ? log.map((x) => `<li><em>${esc(x.m)}</em><span>${esc(x.p)}<small>${esc(x.s)}</small></span><b>${esc(x.v)}</b></li>`).join('') : `<li class="empty">${LL.t('Your readings appear here (newest on top).')}</li>`;
       renderDiag();
       if (fk) { const n = root.querySelector('[data-f="' + fk + '"]'); if (n) n.focus({ preventScroll: true }); }
       return { m, beep };
@@ -663,7 +663,7 @@
     function renderDiag() {
       if (caseId === 'ok') { diagEl.innerHTML = ''; return; }
       const solved = P.done['f' + caseId];
-      let h = `<div class="hwm-diag"><div class="hwm-h"><b>Your verdict</b><span>${solved ? 'Solved ✓' : 'Measure first, then choose'}</span></div><p>Which part is faulty? Prove it with the meter before you change a part.</p><div class="hwm-vbtns">`;
+      let h = `<div class="hwm-diag"><div class="hwm-h">${LL.tf('<b>Your verdict</b><span>{0}</span>', solved ? LL.t('Solved ✓') : LL.t('Measure first, then choose'))}</div><p>${LL.t('Which part is faulty? Prove it with the meter before you change a part.')}</p><div class="hwm-vbtns">`;
       VERDICT.forEach((k) => {
         const v = solved && k === CASES[caseId].part ? 'yes' : verdict[k];
         h += `<button type="button" class="btn small${v === 'no' ? ' no' : v === 'yes' ? ' yes' : ''}" data-act="verdict" data-part="${k}" data-f="v-${k}">${v === 'no' ? '✗ ' : v === 'yes' ? '✓ ' : ''}${esc(PARTS[k].t)}</button>`;
@@ -676,70 +676,70 @@
       const C = m.C, key = pkey(r, b), part = PAIR[key], hasMains = r === 'L' || r === 'N' || b === 'L' || b === 'N';
       const f = fmt(m, mode), rd = `<span class="rd">${f.v} ${f.u}</span>`;
       const live = (p) => C.V[dcNode(p)] > 18, dead = (p) => C.V[dcNode(p)] < 1;
-      if (m.live) return ['Stop! Ω and the beep need the power OFF. The meter sends its own small test current; the 24 V of the circuit spoils the reading and can damage the meter. Switch -Q1 OFF first.', 'bad'];
+      if (m.live) return [LL.t('Stop! Ω and the beep need the power OFF. The meter sends its own small test current; the 24 V of the circuit spoils the reading and can damage the meter. Switch -Q1 OFF first.'), 'bad'];
       if (mode === 'vac') {
-        if (!S.power && hasMains) return [`${rd}: the main switch -Q1 is OFF. This is how you prove a circuit dead before you touch it: measure L–N, L–PE and N–PE.`, 'info'];
-        if (key === pkey('L', 'N')) return [`${rd} between L and N: the mains input of the power supply. Danger! Only trained electricians measure here, with a meter rated CAT III.`, 'warn'];
-        if (key === pkey('L', 'PE')) return [`${rd} between L and PE (earth). L is the live wire.`, 'warn'];
-        if (key === pkey('N', 'PE')) return [`${rd} between N and PE: N is earthed at the transformer, so it is almost 0 V.`, 'info'];
-        if (r === 'L' || b === 'L') return [`${rd} between L and the 24 V side. M is earthed, so the whole 24 V side sits at earth potential and L is 230 V against it.`, 'warn'];
-        return [`${rd} in V AC: this is a DC circuit, and in V AC the meter ignores DC. Wrong mode = wrong conclusion! Turn the dial to V DC.`, 'warn'];
+        if (!S.power && hasMains) return [`${rd}${LL.t(': the main switch -Q1 is OFF. This is how you prove a circuit dead before you touch it: measure L–N, L–PE and N–PE.')}`, 'info'];
+        if (key === pkey('L', 'N')) return [`${rd} ${LL.t('between L and N: the mains input of the power supply. Danger! Only trained electricians measure here, with a meter rated CAT III.')}`, 'warn'];
+        if (key === pkey('L', 'PE')) return [`${rd} ${LL.t('between L and PE (earth). L is the live wire.')}`, 'warn'];
+        if (key === pkey('N', 'PE')) return [`${rd} ${LL.t('between N and PE: N is earthed at the transformer, so it is almost 0 V.')}`, 'info'];
+        if (r === 'L' || b === 'L') return [`${rd} ${LL.t('between L and the 24 V side. M is earthed, so the whole 24 V side sits at earth potential and L is 230 V against it.')}`, 'warn'];
+        return [`${rd} ${LL.t('in V AC: this is a DC circuit, and in V AC the meter ignores DC. Wrong mode = wrong conclusion! Turn the dial to V DC.')}`, 'warn'];
       }
       if (mode === 'vdc') {
-        if (!S.power) return [`${rd}: the main switch is OFF, so there is no voltage anywhere. Volts need the power ON.`, 'info'];
-        if (hasMains) return [`${rd}: L and N carry AC (alternating) voltage. In V DC the meter averages it to almost nothing. For the mains, turn the dial to V AC.`, 'warn'];
+        if (!S.power) return [`${rd}${LL.t(': the main switch is OFF, so there is no voltage anywhere. Volts need the power ON.')}`, 'info'];
+        if (hasMains) return [`${rd}${LL.t(': L and N carry AC (alternating) voltage. In V DC the meter averages it to almost nothing. For the mains, turn the dial to V AC.')}`, 'warn'];
         const a = Math.abs(m.val), neg = m.val < -0.5;
-        const sign = neg ? ' The minus sign: the probes are the wrong way round (red on the lower voltage). The size of the number is still right.' : '';
+        const sign = neg ? ' ' + LL.t('The minus sign: the probes are the wrong way round (red on the lower voltage). The size of the number is still right.') + '' : '';
         const hi = a >= 20, lo = a < 1;
         const noV = lo && dead(PARTS[part] ? PARTS[part].a : r) && dead(PARTS[part] ? PARTS[part].b : b);
         if (part && PARTS[part] && PARTS[part].k === 'sw') {
-          if (noV) return [`${rd} across ${PARTS[part].t}, but careful: there is no voltage on either side. 0 V across a part means "closed" only when 24 V is present.` + sign, 'warn'];
+          if (noV) return [`${rd} ${LL.tf('across {0}, but careful: there is no voltage on either side. 0 V across a part means "closed" only when 24 V is present.', PARTS[part].t)}${sign}`, 'warn'];
           const T = {
-            fuse: [`${rd} across the fuse -F1: both sides have the same voltage, so the fuse is good (closed).`, `${rd} across the fuse -F1: it is OPEN (blown)! A good fuse shows 0 V.`],
-            estop: [`${rd} across the closed E-stop -S1: the same 24 V is on both sides. Closed contact = 0 V.`, `${rd} across the E-stop: it is open (pressed). One side has 24 V; the other side is pulled to 0 V through the PLC input. Open contact = 24 V.`],
-            start: [`${rd} across START: a colleague holds it, so it is closed. Closed contact = 0 V.`, `${rd} across the open START button. One side has 24 V; the other side is pulled to 0 V through the coil -K1. Open contact = 24 V: this is the key idea!`],
-            wire: [`${rd} across the wire 4–5: the wire is good.`, `${rd} across a wire! A good wire shows 0 V. This wire is broken (open).`],
-            contact: [`${rd} across the contact -K1 13–14: it is closed (K1 is pulled in).`, C.k1 ? `${rd} across -K1 13–14 although K1 is pulled in: the contact does NOT close. It is faulty!` : `${rd} across -K1 13–14: the contact is open because K1 is off. Normal.`],
+            fuse: [`${rd} ${LL.t('across the fuse -F1: both sides have the same voltage, so the fuse is good (closed).')}`, `${rd} ${LL.t('across the fuse -F1: it is OPEN (blown)! A good fuse shows 0 V.')}`],
+            estop: [`${rd} ${LL.t('across the closed E-stop -S1: the same 24 V is on both sides. Closed contact = 0 V.')}`, `${rd} ${LL.t('across the E-stop: it is open (pressed). One side has 24 V; the other side is pulled to 0 V through the PLC input. Open contact = 24 V.')}`],
+            start: [`${rd} ${LL.t('across START: a colleague holds it, so it is closed. Closed contact = 0 V.')}`, `${rd} ${LL.t('across the open START button. One side has 24 V; the other side is pulled to 0 V through the coil -K1. Open contact = 24 V: this is the key idea!')}`],
+            wire: [`${rd} ${LL.t('across the wire 4–5: the wire is good.')}`, `${rd} ${LL.t('across a wire! A good wire shows 0 V. This wire is broken (open).')}`],
+            contact: [`${rd} ${LL.t('across the contact -K1 13–14: it is closed (K1 is pulled in).')}`, C.k1 ? `${rd} ${LL.t('across -K1 13–14 although K1 is pulled in: the contact does NOT close. It is faulty!')}` : `${rd} ${LL.t('across -K1 13–14: the contact is open because K1 is off. Normal.')}`],
           }[part];
           if (lo) return [T[0] + sign, 'ok'];
           if (hi) return [T[1] + sign, (part === 'start' && !S.start) || (part === 'estop' && S.estop) || (part === 'contact' && !C.k1) ? 'ok' : 'bad'];
         }
         if (part === 'coil') {
-          if (hi) return [C.k1 ? `${rd} across the coil, and -K1 is pulled in: normal. A load uses the whole voltage.${sign}` : `${rd} across the coil, but -K1 does NOT pull in! The coil gets its voltage and does not work. Check it with Ω (power OFF).${sign}`, C.k1 ? 'ok' : 'bad'];
-          if (lo) return [`${rd} across the coil: no voltage reaches it. Something before it is open (is START held?).${sign}`, 'info'];
+          if (hi) return [C.k1 ? `${rd} ${LL.t('across the coil, and -K1 is pulled in: normal. A load uses the whole voltage.')}${sign}` : `${rd} ${LL.t('across the coil, but -K1 does NOT pull in! The coil gets its voltage and does not work. Check it with Ω (power OFF).')}${sign}`, C.k1 ? 'ok' : 'bad'];
+          if (lo) return [`${rd} ${LL.t('across the coil: no voltage reaches it. Something before it is open (is START held?).')}${sign}`, 'info'];
         }
         if (part === 'lamp') {
-          if (hi) return [`${rd} across the lamp: it gets its voltage and lights.${sign}`, 'ok'];
-          if (lo) return [`${rd} across the lamp: no voltage reaches it. Look before it: the contact -K1 13–14.${sign}`, 'info'];
+          if (hi) return [`${rd} ${LL.t('across the lamp: it gets its voltage and lights.')}${sign}`, 'ok'];
+          if (lo) return [`${rd} ${LL.t('across the lamp: no voltage reaches it. Look before it: the contact -K1 13–14.')}${sign}`, 'info'];
         }
-        if (part === 'a2') return [`${rd} between A2 and 0 V: the wire from the coil to M is good.${sign}`, 'ok'];
-        if (part === 'psu') return [`${rd} at the power supply: it works. A 24 V supply may show 23–28 V; many are set a little higher to make up for long wires.${sign}`, 'ok'];
+        if (part === 'a2') return [`${rd} ${LL.t('between A2 and 0 V: the wire from the coil to M is good.')}${sign}`, 'ok'];
+        if (part === 'psu') return [`${rd} ${LL.t('at the power supply: it works. A 24 V supply may show 23–28 V; many are set a little higher to make up for long wires.')}${sign}`, 'ok'];
         const z = ZERO[b] ? r : ZERO[r] ? b : null;
         if (z && z !== 'L' && z !== 'N') {
-          if (hi) return [`${ptLabel(z).replace(/^p/, 'P')} has 24 V against 0 V (M): the 24 V arrives here.${sign}`, 'info'];
-          if (lo) return [`${ptLabel(z).replace(/^p/, 'P')} has 0 V against 0 V (M): no 24 V here. If the point before has 24 V, the fault is between them.${sign}`, 'info'];
+          if (hi) return [`${ptLabel(z).replace(/^p/, 'P')} ${LL.t('has 24 V against 0 V (M): the 24 V arrives here.')}${sign}`, 'info'];
+          if (lo) return [`${ptLabel(z).replace(/^p/, 'P')} ${LL.t('has 0 V against 0 V (M): no 24 V here. If the point before has 24 V, the fault is between them.')}${sign}`, 'info'];
         }
-        return [`The meter shows the DIFFERENCE between the two points: ${rd}. Tip: measure each point against point 8 (0 V) to see where the 24 V is.${sign}`, 'info'];
+        return [`${LL.tf('The meter shows the DIFFERENCE between the two points: {0}. Tip: measure each point against point 8 (0 V) to see where the 24 V is.', rd)}${sign}`, 'info'];
       }
       // Ω / continuity
-      if (m.mainsOhm) return [`${rd} between mains points: the input of the power supply has electronics inside, no simple resistance. Use Ω on the 24 V parts.`, 'info'];
+      if (m.mainsOhm) return [`${rd} ${LL.t('between mains points: the input of the power supply has electronics inside, no simple resistance. Use Ω on the 24 V parts.')}`, 'info'];
       const R = m.R, open = R === Infinity, beep = mode === 'cont' && R < 50;
-      const pre = mode === 'cont' ? (beep ? `Beep! (${f.v} ${f.u}) ` : `No beep (${f.v} ${f.u}). `) : rd + ': ';
+      const pre = mode === 'cont' ? (beep ? `${LL.tf('Beep! ({0} {1})', f.v, f.u)} ` : `${LL.tf('No beep ({0} {1}).', f.v, f.u)} `) : rd + ': ';
       if (part === 'coil') {
-        if (open) return [pre + 'OL across the coil: the coil wire is broken (burnt coil). A good coil shows about 600 Ω.', 'bad'];
-        return [pre + (mode === 'cont' ? 'No beep, but the coil is fine! 600 Ω is too high for the beeper. Use Ω for coils.' : 'a good relay coil. Ohm\'s law: I = U / R = 24 V / 600 Ω = 0.04 A = 40 mA.'), mode === 'cont' ? 'warn' : 'ok'];
+        if (open) return [`${(pre)}${LL.t('OL across the coil: the coil wire is broken (burnt coil). A good coil shows about 600 Ω.')}`, 'bad'];
+        return [pre + (mode === 'cont' ? LL.t('No beep, but the coil is fine! 600 Ω is too high for the beeper. Use Ω for coils.') : LL.t('a good relay coil. Ohm\'s law: I = U / R = 24 V / 600 Ω = 0.04 A = 40 mA.')), mode === 'cont' ? 'warn' : 'ok'];
       }
       if (part && PARTS[part] && PARTS[part].k === 'sw') {
-        if (!open && R < 5) return [pre + `${PARTS[part].t} is closed / good. (About 0.2 Ω are the test leads themselves.)`, 'ok'];
-        const T = { fuse: 'OL = open: the fuse -F1 is blown.', estop: 'OL: the E-stop is open (pressed). Released, it shows about 0 Ω.', start: 'OL: START is open, because nobody presses it. A good NO button shows OL at rest and about 0 Ω when pressed.',
-          wire: 'OL across a wire: the wire is broken!', contact: 'OL: the contact is open. With the power OFF the relay is off, so its NO contact 13–14 is open anyway. To test it you need K1 pulled in: power ON, measure volts.' }[part];
+        if (!open && R < 5) return [`${(pre)}${PARTS[part].t} ${LL.t('is closed / good. (About 0.2 Ω are the test leads themselves.)')}`, 'ok'];
+        const T = { fuse: LL.t('OL = open: the fuse -F1 is blown.'), estop: LL.t('OL: the E-stop is open (pressed). Released, it shows about 0 Ω.'), start: LL.t('OL: START is open, because nobody presses it. A good NO button shows OL at rest and about 0 Ω when pressed.'),
+          wire: LL.t('OL across a wire: the wire is broken!'), contact: LL.t('OL: the contact is open. With the power OFF the relay is off, so its NO contact 13–14 is open anyway. To test it you need K1 pulled in: power ON, measure volts.') }[part];
         return [pre + T, part === 'fuse' || part === 'wire' ? 'bad' : 'info'];
       }
-      if (part === 'lamp') return [pre + 'an LED lamp (like a PLC input) has electronics inside: a meter shows no clear resistance. Test lamps with volts, power ON.', 'info'];
-      if (part === 'psu') return [pre + 'with the power OFF, the output of the supply looks open. Fine.', 'info'];
-      if (part === 'a2') return [pre + 'the wire from A2 to 0 V is good.', 'ok'];
-      if (open) return [pre + 'no connection between these points (OL = "over limit", open).', 'info'];
-      return [pre + `there is a path between ${ptLabel(r)} and ${ptLabel(b)} of ${f.v} ${f.u}.`, 'info'];
+      if (part === 'lamp') return [`${(pre)}${LL.t('an LED lamp (like a PLC input) has electronics inside: a meter shows no clear resistance. Test lamps with volts, power ON.')}`, 'info'];
+      if (part === 'psu') return [`${(pre)}${LL.t('with the power OFF, the output of the supply looks open. Fine.')}`, 'info'];
+      if (part === 'a2') return [`${(pre)}${LL.t('the wire from A2 to 0 V is good.')}`, 'ok'];
+      if (open) return [`${(pre)}${LL.t('no connection between these points (OL = "over limit", open).')}`, 'info'];
+      return [`${(pre)}${LL.tf('there is a path between {0} and {1} of {2} {3}.', ptLabel(r), ptLabel(b), f.v, f.u)}`, 'info'];
     }
 
     // ───── record + checks ─────
@@ -777,16 +777,16 @@
     // ───── checklist ─────
     function renderCheck() {
       const okN = CHECKS.filter((c) => P.done[c.id]).length, all = okN === CHECKS.length;
-      let h = `<div class="hwm-h"><b>Mission checklist <span class="chip${all ? ' ok' : ''}" style="font-family:var(--f-body);letter-spacing:0;text-transform:none;margin-left:6px">${okN} / ${CHECKS.length}</span></b><button type="button" class="btn small" data-act="reset" data-f="reset">Reset mission</button></div><ul class="hwm-cl">`;
+      let h = `<div class="hwm-h">${LL.tf('<b>Mission checklist <span class="chip{0}" style="font-family:var(--f-body);letter-spacing:0;text-transform:none;margin-left:6px">{1} / {2}</span></b>', all ? ' ok' : '', okN, CHECKS.length)}<button type="button" class="btn small" data-act="reset" data-f="reset">${LL.t('Reset mission')}</button></div><ul class="hwm-cl">`;
       let g = '';
       CHECKS.forEach((c) => {
         if (c.g !== g) { g = c.g; h += `<li class="hwm-clg" aria-hidden="true">${esc(g)}</li>`; }
         const d = !!P.done[c.id];
-        h += `<li class="${d ? 'ok' : 'no'}"><i aria-hidden="true">${d ? '✓' : '✗'}</i><span><b>${esc(c.t)}</b><span class="hwm-sr">${d ? ' done' : ' not yet'}</span><small>${esc(c.d)}</small></span></li>`;
+        h += `<li class="${d ? 'ok' : 'no'}"><i aria-hidden="true">${d ? '✓' : '✗'}</i><span><b>${esc(c.t)}</b><span class="hwm-sr">${d ? ' done' : ' ' + LL.t('not yet') + ''}</span><small>${esc(c.d)}</small></span></li>`;
       });
       h += '</ul>';
       const nx = CHECKS.find((c) => !P.done[c.id]);
-      h += all ? '<p class="hwm-win">Mission complete! You measure like an electrician: volts with power ON, ohms with power OFF, 0 V across a closed contact, 24 V across an open one, and you prove a fault before you change a part.</p>' : `<p class="hwm-next"><b>Next:</b> ${nw(esc(nx.hint))}</p>`;
+      h += all ? `<p class="hwm-win">${LL.t('Mission complete! You measure like an electrician: volts with power ON, ohms with power OFF, 0 V across a closed contact, 24 V across an open one, and you prove a fault before you change a part.')}</p>` : `<p class="hwm-next">${LL.t('<b>Next:</b>')} ${nw(esc(nx.hint))}</p>`;
       chkEl.innerHTML = h;
       return all;
     }
@@ -805,10 +805,10 @@
       capEl.classList.toggle('hwm-capx', capOpen);
       const lh = parseFloat(getComputedStyle(p).lineHeight) || 21;
       capEl.classList.toggle('hwm-long', narrow && p.scrollHeight > lh * 3 + 2);
-      moreEl.textContent = capOpen ? 'less ▴' : 'more ▾';
+      moreEl.textContent = capOpen ? LL.t('less ▴') : LL.t('more ▾');
       moreEl.setAttribute('aria-expanded', String(capOpen));
     }
-    const WIN = ' Mission complete: every check is green!';
+    const WIN = ' ' + LL.t('Mission complete: every check is green!') + '';
     let wasAll = CHECKS.every((c) => P.done[c.id]);
     // after an action in tab 1: redraw, take the reading, explain it (lead = what the action did)
     function act1(lead, leadKind) {
@@ -818,15 +818,15 @@
       renderCheck();
       save();
       let t = lead || '', k = leadKind || 'info';
-      if (mode === 'off') { t += (t ? ' ' : '') + 'The meter is OFF. Turn the dial to V DC to start.'; }
-      else if (!red || !black) { t += (t ? ' ' : '') + (!red && !black ? 'Click a test point for the red probe.' : !red ? 'Now click a point for the red probe.' : 'Now click a second point for the black probe (COM).'); }
+      if (mode === 'off') { t += `${(t ? ' ' : '')}${LL.t('The meter is OFF. Turn the dial to V DC to start.')}`; }
+      else if (!red || !black) { t += (t ? ' ' : '') + (!red && !black ? LL.t('Click a test point for the red probe.') : !red ? LL.t('Now click a point for the red probe.') : LL.t('Now click a second point for the black probe (COM).')); }
       else if (red && black) {
         const e = explain(m, red, black);
         t += (t ? ' ' : '') + e[0];
         if (!leadKind || leadKind === 'info') k = e[1];
       }
       if (hit.length) {
-        t += ' ✓ Checklist: ' + hit.map((id) => CHECKS.find((c) => c.id === id).t).join(', ') + '.';
+        t += ` ${LL.tf('✓ Checklist: {0}.', hit.map((id) => CHECKS.find((c) => c.id === id).t).join(', '))}`;
         if (k === 'info') k = 'ok';
       }
       const all = CHECKS.every((c) => P.done[c.id]);
@@ -841,7 +841,7 @@
       S.start = false; S.estop = false; S.power = true;
       verdict = {};
       log = [];
-      act1(c === 'ok' ? 'Working circuit: no fault. Learn the good readings here.' : `${CASES[c].t}: listen to the operator (blue box), then measure. The main switch is ON.`, 'info');
+      act1(c === 'ok' ? LL.t('Working circuit: no fault. Learn the good readings here.') : `${CASES[c].t}${LL.t(': listen to the operator (blue box), then measure. The main switch is ON.')}`, 'info');
     }
     function verdictFor(part) {
       const cid = caseId;
@@ -850,11 +850,11 @@
       if (part !== C.part) {
         verdict[part] = 'no';
         renderDiag();
-        return say(`No: ${PARTS[part].t} is not the faulty part. ${C.hint}`, 'warn');
+        return say(`${LL.tf('No: {0} is not the faulty part.', PARTS[part].t)} ${C.hint}`, 'warn');
       }
       if (!proven(cid)) {
         renderDiag();
-        return say(`Maybe, but you have not PROVEN it yet. An electrician never changes a part on a guess. Measure across ${PARTS[part].t} (V DC, power ON: an open part shows 24 V)${cid === 'D' ? ' while K1 is pulled in' : ' or check it with Ω (power OFF: an open part shows OL)'}.`, 'warn');
+        return say(`${LL.tf('Maybe, but you have not PROVEN it yet. An electrician never changes a part on a guess. Measure across {0} (V DC, power ON: an open part shows 24 V){1}.', PARTS[part].t, cid === 'D' ? ' ' + LL.t('while K1 is pulled in') + '' : ' ' + LL.t('or check it with Ω (power OFF: an open part shows OL)') + '')}`, 'warn');
       }
       verdict[part] = 'yes';
       const fresh = !P.done['f' + cid];
@@ -863,7 +863,7 @@
       renderCircuit();
       renderCheck();
       const all = CHECKS.every((c) => P.done[c.id]);
-      const t = C.win + (fresh ? ' ✓ Checklist: ' + C.t + ' solved.' : '') + (all && !wasAll ? WIN : '');
+      const t = C.win + (fresh ? ` ${LL.tf('✓ Checklist: {0} solved.', C.t)}` : '') + (all && !wasAll ? WIN : '');
       wasAll = all;
       say(t, 'ok');
     }
@@ -872,17 +872,17 @@
     function info(id) {
       const B = BR[P.brand];
       const T = {
-        q1: 'Main switch -Q1 switches the 230 V to the power supply. Switch it OFF (and lock it) before you work on the circuit or measure Ω. The incoming side of a main switch stays live!',
-        psu: 'Power supply -G1: it makes 24 V DC from 230 V AC. L+ is +24 V, M is 0 V. Why 24 V? It is safe to touch (no electric shock), it is enough for relays, sensors and PLC inputs, and every brand uses it.',
-        pe: 'M (0 V) is connected to earth (PE). This is common in control cabinets (PELV): if a 24 V wire touches the earthed cabinet, the fuse blows at once instead of the fault staying hidden.',
-        fuse: 'Fuse -F1, 2 A: it protects the WIRES. If too much current flows (a short circuit), it melts and opens the circuit. A miniature circuit breaker (MCB) does the same job, and you can switch it on again. A blown fuse looks the same as a good one: measure it!',
-        estop: 'E-stop -S1: an NC contact (normally closed). Pressed, it opens and removes the 24 V from everything after it. NC is fail-safe: a broken wire acts like a pressed E-stop. The PLC watches it on input ' + B.a[0] + ' (EStop_OK).',
-        start: 'START -S2: an NO contact (normally open). Pressed, it closes and the coil -K1 gets 24 V. Use "a colleague holds it" to keep it pressed while you measure.',
-        coil: 'Relay coil -K1 (A1 +, A2 −), about 600 Ω. With 24 V it takes I = 24 V / 600 Ω = 40 mA and pulls in: its contacts change over. The relay LED shows when the coil has voltage.',
-        diode: 'Flyback diode -V1 across the coil. When the coil switches off, it makes a voltage spike of hundreds of volts. The diode lets this energy circle through the coil and protects the contact or the PLC output. It points "backwards" (cathode at A1+), so in normal operation no current flows through it. Fitted the wrong way it is a short circuit: the fuse blows.',
-        contact: 'Contact -K1 13–14: an NO contact of the relay. It closes when the coil pulls in, and gives 24 V to the lamp -H1 and to PLC input ' + B.a[1] + ' (K1_On). Contacts can burn or wear out: then the relay clicks but the contact stays open.',
-        lamp: 'Lamp -H1: an LED pilot light, 24 V, about 20 mA. It lights when K1 is pulled in.',
-        plc: `PLC input card -A1 (${B.n}: ${B.a[0]} and ${B.a[1]}). An input sees "1" above about 15 V and "0" below 5 V. Each input takes about 5 mA, so it also pulls its wire to 0 V when the contact before it is open. ${B.on}`,
+        q1: LL.t('Main switch -Q1 switches the 230 V to the power supply. Switch it OFF (and lock it) before you work on the circuit or measure Ω. The incoming side of a main switch stays live!'),
+        psu: LL.t('Power supply -G1: it makes 24 V DC from 230 V AC. L+ is +24 V, M is 0 V. Why 24 V? It is safe to touch (no electric shock), it is enough for relays, sensors and PLC inputs, and every brand uses it.'),
+        pe: LL.t('M (0 V) is connected to earth (PE). This is common in control cabinets (PELV): if a 24 V wire touches the earthed cabinet, the fuse blows at once instead of the fault staying hidden.'),
+        fuse: LL.t('Fuse -F1, 2 A: it protects the WIRES. If too much current flows (a short circuit), it melts and opens the circuit. A miniature circuit breaker (MCB) does the same job, and you can switch it on again. A blown fuse looks the same as a good one: measure it!'),
+        estop: `${LL.tf('E-stop -S1: an NC contact (normally closed). Pressed, it opens and removes the 24 V from everything after it. NC is fail-safe: a broken wire acts like a pressed E-stop. The PLC watches it on input {0} (EStop_OK).', B.a[0])}`,
+        start: LL.t('START -S2: an NO contact (normally open). Pressed, it closes and the coil -K1 gets 24 V. Use "a colleague holds it" to keep it pressed while you measure.'),
+        coil: LL.t('Relay coil -K1 (A1 +, A2 −), about 600 Ω. With 24 V it takes I = 24 V / 600 Ω = 40 mA and pulls in: its contacts change over. The relay LED shows when the coil has voltage.'),
+        diode: LL.t('Flyback diode -V1 across the coil. When the coil switches off, it makes a voltage spike of hundreds of volts. The diode lets this energy circle through the coil and protects the contact or the PLC output. It points "backwards" (cathode at A1+), so in normal operation no current flows through it. Fitted the wrong way it is a short circuit: the fuse blows.'),
+        contact: `${LL.tf('Contact -K1 13–14: an NO contact of the relay. It closes when the coil pulls in, and gives 24 V to the lamp -H1 and to PLC input {0} (K1_On). Contacts can burn or wear out: then the relay clicks but the contact stays open.', B.a[1])}`,
+        lamp: LL.t('Lamp -H1: an LED pilot light, 24 V, about 20 mA. It lights when K1 is pulled in.'),
+        plc: `${LL.tf('PLC input card -A1 ({0}: {1} and {2}). An input sees "1" above about 15 V and "0" below 5 V. Each input takes about 5 mA, so it also pulls its wire to 0 V when the contact before it is open.', B.n, B.a[0], B.a[1])} ${B.on}`,
       }[id];
       if (T) say(T, 'info');
     }
@@ -892,19 +892,19 @@
       const a = document.activeElement, fk = a && root.contains(a) ? a.getAttribute('data-f') : null;
       const M = MOT[mSel], st = P.mot[mSel], B = BR[P.brand], rs = runState[mSel] || {};
       const fld = (id, k, v, cls) => `<button type="button" class="hwm-pf${cls ? ' ' + cls : ''}" data-act="field" data-k="${id}" data-f="fld-${id}"><small>${k}</small><b>${v}</b></button>`;
-      let h = `<div class="hwm-sec"><div class="hwm-h"><b>Motor</b><span>Your mains: 3 × 400 V, 50 Hz</span></div><div class="hwm-mots" role="group" aria-label="Motor">${[1, 2].map((k) => `<button type="button" class="hwm-case" data-act="mot" data-m="${k}" data-f="mot-${k}" aria-pressed="${mSel === k}">${esc(MOT[k].name)} ${MOT[k].kw} kW${P.done['mot' + k] ? '<i aria-hidden="true">✓</i><span class="hwm-sr"> (done)</span>' : ''}</button>`).join('')}</div>
-<p class="hwm-mains">Mains in this plant: <b>3 × 400 V</b> between the phases L1, L2, L3. Read the nameplate (click any field), connect the motor in the terminal box, set the overload relay, then press <b>Test run</b>.</p></div>`;
-      h += `<div class="hwm-mgrid2"><div><div class="hwm-plate" role="group" aria-label="Motor nameplate"><div class="hwm-ptop"><span>3~ Mot.</span><span>IEC 60034</span></div><div class="hwm-pgrid">
+      let h = `<div class="hwm-sec"><div class="hwm-h">${LL.t('<b>Motor</b><span>Your mains: 3 × 400 V, 50 Hz</span>')}</div><div class="hwm-mots" role="group" aria-label="${LL.t('Motor')}">${[1, 2].map((k) => `<button type="button" class="hwm-case" data-act="mot" data-m="${k}" data-f="mot-${k}" aria-pressed="${mSel === k}">${esc(MOT[k].name)} ${MOT[k].kw} kW${P.done['mot' + k] ? LL.t('<i aria-hidden="true">✓</i><span class="hwm-sr"> (done)</span>') : ''}</button>`).join('')}</div>
+<p class="hwm-mains">${LL.t('Mains in this plant: <b>3 × 400 V</b> between the phases L1, L2, L3. Read the nameplate (click any field), connect the motor in the terminal box, set the overload relay, then press <b>Test run</b>.')}</p></div>`;
+      h += `<div class="hwm-mgrid2"><div><div class="hwm-plate" role="group" aria-label="${LL.t('Motor nameplate')}"><div class="hwm-ptop"><span>3~ Mot.</span><span>IEC 60034</span></div><div class="hwm-pgrid">
 ${fld('type', 'Type', M.type, '')}${fld('hz', 'Hz', '50', '')}${fld('ip', 'Protection', M.ip, '')}
-${fld('v', 'Voltage', M.v + ' ' + M.vv, 'w2')}${fld('kw', 'Power', M.kw + ' kW', '')}
-${fld('a', 'Current', M.a, 'w2')}${fld('cos', 'cos φ', M.cos, '')}
-${fld('rpm', 'Speed', M.rpm + ' min⁻¹', '')}${fld('eff', 'Efficiency', 'IE3 ' + M.eff + ' %', '')}${fld('ins', 'Ins. class · duty', 'F · S1', '')}
-</div><p class="hwm-pnote">Click a field: what it means.</p></div>
-<div class="hwm-rulebox"><b>The rule:</b> the SMALLER voltage on the plate is the voltage of ONE winding. Your mains = the bigger voltage → <b>star (Y)</b>. Your mains = the smaller voltage → <b>delta (Δ)</b>.</div></div>`;
+${fld('v', LL.t('Voltage'), M.v + ' ' + M.vv, 'w2')}${fld('kw', LL.t('Power'), M.kw + ' kW', '')}
+${fld('a', LL.t('Current'), M.a, 'w2')}${fld('cos', 'cos φ', M.cos, '')}
+${fld('rpm', LL.t('Speed'), M.rpm + ' min⁻¹', '')}${fld('eff', LL.t('Efficiency'), 'IE3 ' + M.eff + ' %', '')}${fld('ins', LL.t('Ins. class · duty'), 'F · S1', '')}
+</div><p class="hwm-pnote">${LL.t('Click a field: what it means.')}</p></div>
+<div class="hwm-rulebox">${LL.t('<b>The rule:</b> the SMALLER voltage on the plate is the voltage of ONE winding. Your mains = the bigger voltage → <b>star (Y)</b>. Your mains = the smaller voltage → <b>delta (Δ)</b>.')}</div></div>`;
       // terminal box + windings
       const c = st.c, uw = c === 'Y' ? 231 : c === 'D' ? 400 : 0, good = c ? Math.abs(uw - M.uw) < 20 : null;
-      let tb = `<svg class="hwm-tbsvg" viewBox="0 0 330 170" role="img" aria-label="Terminal box: ${c === 'Y' ? 'star bridge' : c === 'D' ? 'three delta bridges' : 'no bridges yet'}">`;
-      tb += `<rect class="tb" x="8" y="8" width="174" height="154" rx="10"/><text x="95" y="24" text-anchor="middle" class="sm">terminal box</text>`;
+      let tb = `<svg class="hwm-tbsvg" viewBox="0 0 330 170" role="img" aria-label="${LL.t('Terminal box:')} ${c === 'Y' ? LL.t('star bridge') : c === 'D' ? LL.t('three delta bridges') : LL.t('no bridges yet')}">`;
+      tb += `<rect class="tb" x="8" y="8" width="174" height="154" rx="10"/><text x="95" y="24" text-anchor="middle" class="sm">${LL.t('terminal box')}</text>`;
       const T = [['W2', 40, 56], ['U2', 95, 56], ['V2', 150, 56], ['U1', 40, 114], ['V1', 95, 114], ['W1', 150, 114]];
       if (c === 'Y') tb += `<rect class="br" x="30" y="50" width="130" height="12" rx="4"/>`;
       if (c === 'D') [40, 95, 150].forEach((x) => (tb += `<rect class="br" x="${x - 6}" y="56" width="12" height="58" rx="4"/>`));
@@ -912,23 +912,23 @@ ${fld('rpm', 'Speed', M.rpm + ' min⁻¹', '')}${fld('eff', 'Efficiency', 'IE3 '
       [['L1', 40], ['L2', 95], ['L3', 150]].forEach(([n, x]) => (tb += `<path class="w" d="M${x} 123 V170"/><text x="${x + 8}" y="166" class="sm">${n}</text>`));
       // the windings
       const wc = c ? (good ? 'wd ok' : 'wd bad') : 'wd';
-      if (c === 'Y') tb += `<g transform="translate(255 85)"><path class="w" d="M0 0 V-34 M0 0 L29 17 M0 0 L-29 17"/><rect class="${wc}" x="-6" y="-46" width="12" height="26" rx="3"/><rect class="${wc}" x="-6" y="-46" width="12" height="26" rx="3" transform="rotate(120)"/><rect class="${wc}" x="-6" y="-46" width="12" height="26" rx="3" transform="rotate(240)"/><text y="62" text-anchor="middle" class="${good ? 'vok' : 'vbad'}">231 V</text><text y="76" text-anchor="middle" class="sm">per winding</text></g>`;
-      else if (c === 'D') tb += `<g transform="translate(255 92)"><path class="w" d="M0 -48 L42 24 L-42 24 Z"/><rect class="${wc}" x="-6" y="-13" width="12" height="28" rx="3" transform="translate(21 -12) rotate(-30)"/><rect class="${wc}" x="-6" y="-13" width="12" height="28" rx="3" transform="translate(-21 -12) rotate(30)"/><rect class="${wc}" x="-6" y="-13" width="12" height="28" rx="3" transform="translate(0 24) rotate(90)"/><text y="54" text-anchor="middle" class="${good ? 'vok' : 'vbad'}">400 V</text><text y="68" text-anchor="middle" class="sm">per winding</text></g>`;
-      else tb += `<text x="255" y="80" text-anchor="middle" class="sm">choose</text><text x="255" y="94" text-anchor="middle" class="sm">star or delta</text>`;
+      if (c === 'Y') tb += `<g transform="translate(255 85)"><path class="w" d="M0 0 V-34 M0 0 L29 17 M0 0 L-29 17"/><rect class="${wc}" x="-6" y="-46" width="12" height="26" rx="3"/><rect class="${wc}" x="-6" y="-46" width="12" height="26" rx="3" transform="rotate(120)"/><rect class="${wc}" x="-6" y="-46" width="12" height="26" rx="3" transform="rotate(240)"/><text y="62" text-anchor="middle" class="${good ? 'vok' : 'vbad'}">231 V</text><text y="76" text-anchor="middle" class="sm">${LL.t('per winding')}</text></g>`;
+      else if (c === 'D') tb += `<g transform="translate(255 92)"><path class="w" d="M0 -48 L42 24 L-42 24 Z"/><rect class="${wc}" x="-6" y="-13" width="12" height="28" rx="3" transform="translate(21 -12) rotate(-30)"/><rect class="${wc}" x="-6" y="-13" width="12" height="28" rx="3" transform="translate(-21 -12) rotate(30)"/><rect class="${wc}" x="-6" y="-13" width="12" height="28" rx="3" transform="translate(0 24) rotate(90)"/><text y="54" text-anchor="middle" class="${good ? 'vok' : 'vbad'}">400 V</text><text y="68" text-anchor="middle" class="sm">${LL.t('per winding')}</text></g>`;
+      else tb += `<text x="255" y="80" text-anchor="middle" class="sm">choose</text><text x="255" y="94" text-anchor="middle" class="sm">${LL.t('star or delta')}</text>`;
       tb += '</svg>';
-      h += `<div><div class="hwm-card"><h5>Terminal box: star or delta?</h5><div class="hwm-btns" role="group" aria-label="Connection"><button type="button" class="btn small" data-act="conn" data-c="Y" data-f="conn-Y" aria-pressed="${c === 'Y'}">Star (Y)</button><button type="button" class="btn small" data-act="conn" data-c="D" data-f="conn-D" aria-pressed="${c === 'D'}">Delta (Δ)</button></div>${tb}</div>`;
+      h += `<div><div class="hwm-card"><h5>${LL.t('Terminal box: star or delta?')}</h5><div class="hwm-btns" role="group" aria-label="${LL.t('Connection')}"><button type="button" class="btn small" data-act="conn" data-c="Y" data-f="conn-Y" aria-pressed="${c === 'Y'}">${LL.t('Star (Y)')}</button><button type="button" class="btn small" data-act="conn" data-c="D" data-f="conn-D" aria-pressed="${c === 'D'}">${LL.t('Delta (Δ)')}</button></div>${tb}</div>`;
       // overload relay
       const ang = (v) => Math.PI * (1 - (v - M.lo) / (M.hi - M.lo)), px = (v, r) => (65 + r * Math.cos(ang(v))).toFixed(1), py = (v, r) => (70 - r * Math.sin(ang(v))).toFixed(1);
       let dial = `<svg class="hwm-olsvg" viewBox="0 0 130 80" aria-hidden="true"><path class="sc" d="M15 70 A50 50 0 0 1 115 70"/>`;
       for (let v = M.lo; v <= M.hi + 0.001; v += (M.hi - M.lo) / 5) dial += `<line class="tk" x1="${px(v, 44)}" y1="${py(v, 44)}" x2="${px(v, 56)}" y2="${py(v, 56)}"/>`;
       dial += `<text x="14" y="79">${M.lo}</text><text x="116" y="79">${M.hi}</text><line class="pn" x1="65" y1="70" x2="${px(st.ol, 46)}" y2="${py(st.ol, 46)}"/><circle class="hub" cx="65" cy="70" r="5"/></svg>`;
-      h += `<div class="hwm-card"><h5>Overload relay -F2 <small style="font-weight:400;color:var(--muted)">(${esc(B.ol)})</small></h5><div class="hwm-ol">${dial}<div class="hwm-olset"><span class="hwm-k">Setting · range ${M.lo}–${M.hi} A</span><output>${st.ol.toFixed(1)} A</output>
-<input type="range" min="${M.lo}" max="${M.hi}" step="0.1" value="${st.ol}" data-ol="1" data-f="ol" aria-label="Overload relay setting in ampere"><div class="hwm-btns"><button type="button" class="btn small" data-act="olstep" data-d="-1" data-f="ol-m" aria-label="0.1 A less">− 0.1</button><button type="button" class="btn small" data-act="olstep" data-d="1" data-f="ol-p" aria-label="0.1 A more">+ 0.1</button></div></div></div></div>`;
+      h += `<div class="hwm-card"><h5>${LL.tf('Overload relay -F2 <small style="font-weight:400;color:var(--muted)">({0})</small>', esc(B.ol))}</h5><div class="hwm-ol">${dial}<div class="hwm-olset">${LL.tf('<span class="hwm-k">Setting · range {0}–{1} A</span>', M.lo, M.hi)}<output>${st.ol.toFixed(1)} A</output>
+<input type="range" min="${M.lo}" max="${M.hi}" step="0.1" value="${st.ol}" data-ol="1" data-f="ol" aria-label="${LL.t('Overload relay setting in ampere')}"><div class="hwm-btns"><button type="button" class="btn small" data-act="olstep" data-d="-1" data-f="ol-m" aria-label="${LL.t('0.1 A less')}">− 0.1</button><button type="button" class="btn small" data-act="olstep" data-d="1" data-f="ol-p" aria-label="${LL.t('0.1 A more')}">+ 0.1</button></div></div></div></div>`;
       // test run
       const spin = rs.phase === 'run' ? (rs.slow ? 'slow' : 'spin') : '';
-      h += `<div class="hwm-card"><h5>Test run</h5><div class="hwm-run"><svg class="hwm-motor ${spin}" viewBox="0 0 64 64" aria-hidden="true"><circle class="body" cx="32" cy="32" r="29"/><g class="fan"><path d="M32 32 L30 8 Q32 5 36 8 Z"/><path d="M32 32 L30 8 Q32 5 36 8 Z" transform="rotate(120 32 32)"/><path d="M32 32 L30 8 Q32 5 36 8 Z" transform="rotate(240 32 32)"/><circle cx="32" cy="32" r="5" fill="var(--surface)"/></g></svg>
-<div class="hwm-vals"><span><em>Clamp meter L1</em><b class="${rs.bad ? 'bad' : rs.ok ? 'ok' : ''}">${rs.I != null ? rs.I.toFixed(1) + ' A' : '—'}</b></span><span><em>Speed</em><b>${rs.rpm != null ? rs.rpm + ' rpm' : '—'}</b></span><span><em>Overload</em><b class="${rs.trip ? 'bad' : rs.phase ? 'ok' : ''}">${rs.trip ? 'TRIPPED' : rs.phase ? 'OK' : '—'}</b></span></div></div>
-<div class="hwm-btns" style="margin-top:10px"><button type="button" class="btn small primary" data-act="run" data-f="run">▶ Test run</button>${rs.trip ? '<button type="button" class="btn small" data-act="olreset" data-f="olreset">Reset the overload</button>' : ''}</div></div></div></div>`;
+      h += `<div class="hwm-card"><h5>${LL.t('Test run')}</h5><div class="hwm-run"><svg class="hwm-motor ${spin}" viewBox="0 0 64 64" aria-hidden="true"><circle class="body" cx="32" cy="32" r="29"/><g class="fan"><path d="M32 32 L30 8 Q32 5 36 8 Z"/><path d="M32 32 L30 8 Q32 5 36 8 Z" transform="rotate(120 32 32)"/><path d="M32 32 L30 8 Q32 5 36 8 Z" transform="rotate(240 32 32)"/><circle cx="32" cy="32" r="5" fill="var(--surface)"/></g></svg>
+<div class="hwm-vals">${LL.tf('<span><em>Clamp meter L1</em><b class="{0}">{1}</b></span><span><em>Speed</em><b>{2}</b></span><span><em>Overload</em><b class="{3}">{4}</b></span>', rs.bad ? 'bad' : rs.ok ? 'ok' : '', rs.I != null ? rs.I.toFixed(1) + ' A' : '—', rs.rpm != null ? rs.rpm + ' rpm' : '—', rs.trip ? 'bad' : rs.phase ? 'ok' : '', rs.trip ? 'TRIPPED' : rs.phase ? 'OK' : '—')}</div></div>
+<div class="hwm-btns" style="margin-top:10px"><button type="button" class="btn small primary" data-act="run" data-f="run">${LL.t('▶ Test run')}</button>${rs.trip ? `<button type="button" class="btn small" data-act="olreset" data-f="olreset">${LL.t('Reset the overload')}</button>` : ''}</div></div></div></div>`;
       p2.innerHTML = h;
       if (fk) { const n = root.querySelector('[data-f="' + fk + '"]'); if (n) n.focus({ preventScroll: true }); }
     }
@@ -936,16 +936,16 @@ ${fld('rpm', 'Speed', M.rpm + ' min⁻¹', '')}${fld('eff', 'Efficiency', 'IE3 '
       const M = MOT[mSel], hi = M.v.split('/')[1].replace(' V', ''), lo = M.v.split('/')[0];
       const In = M.In.toFixed(1), Ilo = M.a.split('/')[0];
       const t = {
-        type: `3~ Mot. = three-phase motor. ${M.type}: frame size ${M.type.split('-')[0]}, "-4" = 4 poles. IEC 60034 is the standard for electric motors.`,
-        hz: 'Made for 50 Hz mains. On 60 Hz it turns about 20 % faster.',
-        ip: 'IP55: the first 5 = protected against dust, the second 5 = protected against water jets.',
-        v: `${M.v} ${M.vv}: two voltages for two connections. Delta (Δ) for ${lo} V mains, star (Y) for ${hi} V mains. Each winding is made for ${M.uw} V, the smaller number. Your mains is 400 V: ${M.right === 'Y' ? 'star' : 'delta'} gives each winding ${M.uw === 230 ? '400 / 1.73 = 231 V' : '400 V'}.`,
-        kw: `${M.kw} kW is the MECHANICAL power at the shaft, not what it takes from the mains. Check: √3 × 400 V × ${In} A × ${M.cos} = ${(Math.sqrt(3) * 400 * M.In * +M.cos / 1000).toFixed(1)} kW electrical; × efficiency ${M.eff} % ≈ ${M.kw} kW at the shaft.`,
-        a: `${M.a}: the rated (full-load) current for each connection: ${Ilo} at ${lo} V in delta, ${M.a.split('/')[1]} at ${hi} V in star. On 400 V mains the motor takes ${In} A. Set the overload relay to the current of YOUR connection.`,
-        cos: `cos φ ${M.cos} (power factor): the motor also needs current for its magnetic field. This current does no work. Only ${Math.round(+M.cos * 100)} % of the current does useful work.`,
-        rpm: `${M.rpm} rpm at full load. A 4-pole motor at 50 Hz has a synchronous speed of 1500 rpm; the ${1500 - M.rpm} rpm difference is the slip. Unloaded it turns almost 1500 rpm.`,
-        eff: `IE3 = efficiency class "premium". ${M.eff} % of the electrical power becomes shaft power; the rest becomes heat.`,
-        ins: 'Insulation class F: the windings may get up to 155 °C. S1 = continuous duty: it may run at full power all day.',
+        type: `${LL.tf('3~ Mot. = three-phase motor. {0}: frame size {1}, "-4" = 4 poles. IEC 60034 is the standard for electric motors.', M.type, M.type.split('-')[0])}`,
+        hz: LL.t('Made for 50 Hz mains. On 60 Hz it turns about 20 % faster.'),
+        ip: LL.t('IP55: the first 5 = protected against dust, the second 5 = protected against water jets.'),
+        v: `${M.v} ${M.vv}${LL.tf(': two voltages for two connections. Delta (Δ) for {0} V mains, star (Y) for {1} V mains. Each winding is made for {2} V, the smaller number. Your mains is 400 V: {3} gives each winding {4}.', lo, hi, M.uw, M.right === 'Y' ? 'star' : 'delta', M.uw === 230 ? '400 / 1.73 = 231 V' : '400 V')}`,
+        kw: `${M.kw} ${LL.tf('kW is the MECHANICAL power at the shaft, not what it takes from the mains. Check: √3 × 400 V × {0} A × {1} = {2} kW electrical; × efficiency {3} % ≈ {4} kW at the shaft.', In, M.cos, (Math.sqrt(3) * 400 * M.In * +M.cos / 1000).toFixed(1), M.eff, M.kw)}`,
+        a: `${M.a}${LL.tf(': the rated (full-load) current for each connection: {0} at {1} V in delta, {2} at {3} V in star. On 400 V mains the motor takes {4} A. Set the overload relay to the current of YOUR connection.', Ilo, lo, M.a.split('/')[1], hi, In)}`,
+        cos: `${LL.tf('cos φ {0} (power factor): the motor also needs current for its magnetic field. This current does no work. Only {1} % of the current does useful work.', M.cos, Math.round(+M.cos * 100))}`,
+        rpm: `${M.rpm} ${LL.tf('rpm at full load. A 4-pole motor at 50 Hz has a synchronous speed of 1500 rpm; the {0} rpm difference is the slip. Unloaded it turns almost 1500 rpm.', 1500 - M.rpm)}`,
+        eff: `${LL.tf('IE3 = efficiency class "premium". {0} % of the electrical power becomes shaft power; the rest becomes heat.', M.eff)}`,
+        ins: LL.t('Insulation class F: the windings may get up to 155 °C. S1 = continuous duty: it may run at full power all day.'),
       }[k];
       root.querySelectorAll('[data-act="field"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
       if (t) say(t, 'info');
@@ -959,10 +959,10 @@ ${fld('rpm', 'Speed', M.rpm + ' min⁻¹', '')}${fld('eff', 'Efficiency', 'IE3 '
       renderMotor();
       const right = c === M.right;
       const T = mSel === 1
-        ? { Y: 'Star (Y) on 400 V: each winding gets 400 / √3 = 231 V. This motor\'s windings are made for 230 V (the smaller voltage on the plate). Right!',
-          D: 'Delta (Δ) on 400 V: each winding gets the full 400 V, but it is made for 230 V. Far too much: the current would be about 3 times too high and the motor burns. Delta is right only on 3 × 230 V mains.' }
-        : { D: 'Delta (Δ) on 400 V: each winding gets 400 V, and this motor\'s windings are made for 400 V (the smaller voltage on the plate). Right! A motor like this can also use a star-delta starter.',
-          Y: 'Star (Y) on 400 V: each winding gets only 231 V, but it is made for 400 V. The motor has only 1/3 of its torque: under load it cannot reach speed, the current rises and it overheats. Star is only used for a star-delta START.' };
+        ? { Y: LL.t('Star (Y) on 400 V: each winding gets 400 / √3 = 231 V. This motor\'s windings are made for 230 V (the smaller voltage on the plate). Right!'),
+          D: LL.t('Delta (Δ) on 400 V: each winding gets the full 400 V, but it is made for 230 V. Far too much: the current would be about 3 times too high and the motor burns. Delta is right only on 3 × 230 V mains.') }
+        : { D: LL.t('Delta (Δ) on 400 V: each winding gets 400 V, and this motor\'s windings are made for 400 V (the smaller voltage on the plate). Right! A motor like this can also use a star-delta starter.'),
+          Y: LL.t('Star (Y) on 400 V: each winding gets only 231 V, but it is made for 400 V. The motor has only 1/3 of its torque: under load it cannot reach speed, the current rises and it overheats. Star is only used for a star-delta START.') };
       say(T[c], right ? 'ok' : 'bad');
     }
     function setOL(v, quiet) {
@@ -981,46 +981,46 @@ ${fld('rpm', 'Speed', M.rpm + ' min⁻¹', '')}${fld('eff', 'Efficiency', 'IE3 '
       p2.querySelector('.hwm-motor').setAttribute('class', 'hwm-motor');
       const rb = p2.querySelector('[data-act="olreset"]');
       if (rb) rb.remove();
-      if (!quiet) say(`Overload relay set to ${v.toFixed(1)} A. It must match the motor current for YOUR connection (read it on the plate).`, 'info');
+      if (!quiet) say(`${LL.tf('Overload relay set to {0} A. It must match the motor current for YOUR connection (read it on the plate).', v.toFixed(1))}`, 'info');
     }
     function stopRun() { clearTimeout(runT); runT = 0; }
     function testRun() {
       const M = MOT[mSel], st = P.mot[mSel], B = BR[P.brand], k = mSel;
       stopRun();
-      if (!st.c) { runState[k] = {}; renderMotor(); return say('Choose star or delta in the terminal box first. Without bridges the windings are not connected.', 'warn'); }
+      if (!st.c) { runState[k] = {}; renderMotor(); return say(LL.t('Choose star or delta in the terminal box first. Without bridges the windings are not connected.'), 'warn'); }
       const right = st.c === M.right, bad = M.bad[st.c];
       const Irun = right ? M.I : bad.I, rpm = right ? M.run : bad.rpm;
       // phase 1: start (inrush)
       runState[k] = { phase: 'run', I: Math.round(M.In * 6.5 * 10) / 10, rpm: 300, slow: !right && st.c === 'Y' };
       renderMotor();
-      say(`Starting… For a moment the motor takes about 6–7 × its rated current (${runState[k].I.toFixed(0)} A): the inrush current. That is normal and too short to trip the overload.`, 'info');
+      say(`${LL.tf('Starting… For a moment the motor takes about 6–7 × its rated current ({0} A): the inrush current. That is normal and too short to trip the overload.', runState[k].I.toFixed(0))}`, 'info');
       runT = setTimeout(() => {
         if (!root.isConnected) return;
         const trip = !right || st.ol < Irun - 0.05;
         runState[k] = { phase: 'run', I: Irun, rpm, slow: !right && st.c === 'Y', bad: !right || st.ol < Irun - 0.05 };
         renderMotor();
-        say(`Running: the clamp meter shows ${Irun.toFixed(1)} A, speed ${rpm} rpm.${trip ? ' Watch the overload relay…' : ''}`, trip ? 'warn' : 'info');
+        say(`${LL.tf('Running: the clamp meter shows {0} A, speed {1} rpm.', Irun.toFixed(1), rpm)}${trip ? ' ' + LL.t('Watch the overload relay…') + '' : ''}`, trip ? 'warn' : 'info');
         runT = setTimeout(() => {
           if (!root.isConnected) return;
           const ol = st.ol.toFixed(1), In = M.In.toFixed(1);
           let t, kind = 'bad', pass = false;
-          if (!right && st.c === 'D') t = `The overload TRIPPED after a few seconds. In delta each winding got 400 V instead of 230 V: the motor hummed and took ${Irun.toFixed(1)} A, 3 × too much. The overload saved the motor. Fix the connection: star for this motor on 400 V.`;
-          else if (!right) t = `The overload TRIPPED. In star each winding got only 231 V instead of 400 V: the fan could not reach full speed (${rpm} rpm) and took ${Irun.toFixed(0)} A. Connect it in delta.`;
-          else if (trip) t = `Right connection, but the overload TRIPPED after about a minute of normal running: it is set too low (${ol} A, the motor takes ${Irun.toFixed(1)} A). Set it to the nameplate current: ${In} A.`;
-          else if (st.ol > M.In + 0.05) { t = `It runs (${Irun.toFixed(1)} A, ${rpm} rpm), but the overload is set to ${ol} A, higher than the nameplate current ${In} A. If the ${mSel === 1 ? 'pump' : 'fan'} blocks, it trips too late and the winding gets too hot. Set it exactly to ${In} A.`; kind = 'warn'; }
-          else if (st.ol < M.In - 0.05) { t = `It runs for now (${Irun.toFixed(1)} A), but ${ol} A is below the nameplate current ${In} A: on a hot day or at full load it will trip for no good reason. Set it exactly to ${In} A.`; kind = 'warn'; }
+          if (!right && st.c === 'D') t = `${LL.tf('The overload TRIPPED after a few seconds. In delta each winding got 400 V instead of 230 V: the motor hummed and took {0} A, 3 × too much. The overload saved the motor. Fix the connection: star for this motor on 400 V.', Irun.toFixed(1))}`;
+          else if (!right) t = `${LL.tf('The overload TRIPPED. In star each winding got only 231 V instead of 400 V: the fan could not reach full speed ({0} rpm) and took {1} A. Connect it in delta.', rpm, Irun.toFixed(0))}`;
+          else if (trip) t = `${LL.tf('Right connection, but the overload TRIPPED after about a minute of normal running: it is set too low ({0} A, the motor takes {1} A). Set it to the nameplate current: {2} A.', ol, Irun.toFixed(1), In)}`;
+          else if (st.ol > M.In + 0.05) { t = `${LL.tf('It runs ({0} A, {1} rpm), but the overload is set to {2} A, higher than the nameplate current {3} A. If the {4} blocks, it trips too late and the winding gets too hot. Set it exactly to {5} A.', Irun.toFixed(1), rpm, ol, In, mSel === 1 ? 'pump' : 'fan', In)}`; kind = 'warn'; }
+          else if (st.ol < M.In - 0.05) { t = `${LL.tf('It runs for now ({0} A), but {1} A is below the nameplate current {2} A: on a hot day or at full load it will trip for no good reason. Set it exactly to {3} A.', Irun.toFixed(1), ol, In, In)}`; kind = 'warn'; }
           else {
             pass = true; kind = 'ok';
-            t = `Perfect: ${st.c === 'Y' ? 'star' : 'delta'} on 400 V, overload ${ol} A = nameplate current. The motor runs at ${rpm} rpm and takes ${Irun.toFixed(1)} A, a little below rated, because the ${mSel === 1 ? 'pump' : 'fan'} does not need the full ${M.kw} kW. The overload's NC contact 95–96 stays closed: the PLC input Motor_OL_OK (${B.a[2]}) = 1.`;
+            t = `${LL.tf('Perfect: {0} on 400 V, overload {1} A = nameplate current. The motor runs at {2} rpm and takes {3} A, a little below rated, because the {4} does not need the full {5} kW. The overload\'s NC contact 95–96 stays closed: the PLC input Motor_OL_OK ({6}) = 1.', st.c === 'Y' ? 'star' : 'delta', ol, rpm, Irun.toFixed(1), mSel === 1 ? 'pump' : 'fan', M.kw, B.a[2])}`;
           }
           runState[k] = { phase: trip ? 'stop' : 'run', I: trip ? 0 : Irun, rpm: trip ? 0 : rpm, trip, ok: pass, bad: kind === 'bad', slow: !right && st.c === 'Y' };
-          if (trip) t += ` The trip opens 95–96: the PLC sees Motor_OL_OK (${B.a[2]}) = 0 and must switch the contactor off and show an alarm.`;
+          if (trip) t += ` ${LL.tf('The trip opens 95–96: the PLC sees Motor_OL_OK ({0}) = 0 and must switch the contactor off and show an alarm.', B.a[2])}`;
           let fresh = false;
           if (pass && !P.done['mot' + k]) { P.done['mot' + k] = 1; fresh = true; save(); }
           renderMotor();
           renderCheck();
           const all = CHECKS.every((c) => P.done[c.id]);
-          if (fresh) t += ` ✓ Checklist: Motor ${k} runs correctly.`;
+          if (fresh) t += ` ${LL.tf('✓ Checklist: Motor {0} runs correctly.', k)}`;
           if (all && !wasAll) t += WIN;
           wasAll = all;
           say(t, kind);
@@ -1036,15 +1036,15 @@ ${fld('rpm', 'Speed', M.rpm + ' min⁻¹', '')}${fld('eff', 'Efficiency', 'IE3 '
       root.querySelectorAll('[data-act="tab"]').forEach((b) => { const on = b.dataset.t === P.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
       if (P.tab === 'motor') renderMotor(); else stopRun();
       save();
-      if (!quiet) say(P.tab === 'motor' ? 'Motor nameplate: your mains is 3 × 400 V. Read the plate of Motor 1, choose star or delta, set the overload relay, then press Test run.' : 'Measure the circuit: turn the dial, then click a point for the red probe and one for the black probe.', 'info');
+      if (!quiet) say(P.tab === 'motor' ? LL.t('Motor nameplate: your mains is 3 × 400 V. Read the plate of Motor 1, choose star or delta, set the overload relay, then press Test run.') : LL.t('Measure the circuit: turn the dial, then click a point for the red probe and one for the black probe.'), 'info');
     }
     function setBrand(k) {
       if (!BR[k]) return;
       P.brand = k;
       root.querySelectorAll('[data-act="brand"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.b === k)));
       save();
-      if (P.tab === 'motor') { renderMotor(); say(`${BR[k].n}: the overload relay could be a ${BR[k].ol}. Its NC contact 95–96 goes to the PLC input ${BR[k].a[2]}. Star, delta and the nameplate are the same for every brand.`, 'info'); }
-      else { renderCircuit(); say(`${BR[k].n}: the PLC inputs are ${BR[k].a[0]} (EStop_OK) and ${BR[k].a[1]} (K1_On). The 24 V wiring and the meter readings are the same for every brand. ${BR[k].on}`, 'info'); }
+      if (P.tab === 'motor') { renderMotor(); say(`${BR[k].n}${LL.tf(': the overload relay could be a {0}. Its NC contact 95–96 goes to the PLC input {1}. Star, delta and the nameplate are the same for every brand.', BR[k].ol, BR[k].a[2])}`, 'info'); }
+      else { renderCircuit(); say(`${BR[k].n}${LL.tf(': the PLC inputs are {0} (EStop_OK) and {1} (K1_On). The 24 V wiring and the meter readings are the same for every brand.', BR[k].a[0], BR[k].a[1])} ${BR[k].on}`, 'info'); }
     }
     function reset() {
       stopRun();
@@ -1053,15 +1053,15 @@ ${fld('rpm', 'Speed', M.rpm + ' min⁻¹', '')}${fld('eff', 'Efficiency', 'IE3 '
       caseId = 'ok'; S.fault = null; S.power = true; S.estop = false; S.start = false; red = null; black = null; next = 'red'; mode = 'vdc';
       save();
       renderCircuit(); renderCheck(); if (P.tab === 'motor') renderMotor();
-      say('Mission reset. Start with the working circuit: V DC, red probe on point 1, black probe on point 8.', 'info');
+      say(LL.t('Mission reset. Start with the working circuit: V DC, red probe on point 1, black probe on point 8.'), 'info');
     }
 
     // ───── probes ─────
     function clickPt(p) {
       if (!PTS[p]) return;
       let lead = '';
-      if (red === p) { red = null; next = 'red'; lead = `Red probe taken off ${ptLabel(p)}.`; return act1(lead); }
-      if (black === p) { black = null; next = 'black'; lead = `Black probe taken off ${ptLabel(p)}.`; return act1(lead); }
+      if (red === p) { red = null; next = 'red'; lead = `${LL.tf('Red probe taken off {0}.', ptLabel(p))}`; return act1(lead); }
+      if (black === p) { black = null; next = 'black'; lead = `${LL.tf('Black probe taken off {0}.', ptLabel(p))}`; return act1(lead); }
       const who = !red ? 'red' : !black ? 'black' : next;
       if (who === 'red') red = p; else black = p;
       next = who === 'red' ? 'black' : 'red';
@@ -1083,39 +1083,39 @@ ${fld('rpm', 'Speed', M.rpm + ' min⁻¹', '')}${fld('eff', 'Efficiency', 'IE3 '
       else if (a === 'power') {
         S.power = !S.power;
         if (!S.power) S.start = S.start; // the colleague may keep holding START
-        act1(S.power ? 'Main switch -Q1 ON: the power supply makes 24 V.' : 'Main switch -Q1 OFF: no voltage anywhere now (in a real cabinet: lock it and prove it dead before you touch).', 'info');
+        act1(S.power ? LL.t('Main switch -Q1 ON: the power supply makes 24 V.') : LL.t('Main switch -Q1 OFF: no voltage anywhere now (in a real cabinet: lock it and prove it dead before you touch).'), 'info');
       } else if (a === 'estop') {
         const was = circuit(S).k1;
         S.estop = !S.estop;
         const now = circuit(S).k1;
-        act1(S.estop ? 'E-stop -S1 pressed: its NC contact opens.' + (was && !now ? ' K1 drops out; the diode -V1 catches the voltage spike of the coil.' : '') : 'E-stop -S1 released (turned back): its contact closes again.', 'info');
+        act1(S.estop ? `${LL.t('E-stop -S1 pressed: its NC contact opens.')}${was && !now ? ' ' + LL.t('K1 drops out; the diode -V1 catches the voltage spike of the coil.') + '' : ''}` : LL.t('E-stop -S1 released (turned back): its contact closes again.'), 'info');
       } else if (a === 'start') {
         const was = circuit(S).k1;
         S.start = !S.start;
         const now = circuit(S).k1;
-        let t = S.start ? 'A colleague holds START -S2: its NO contact closes.' : 'The colleague lets go of START: its contact opens.';
-        if (!was && now) t += ' Click! K1 pulls in.';
-        if (was && !now) t += ' K1 drops out; the diode -V1 catches the voltage spike of the coil.';
-        if (S.start && !now && S.power && !S.estop) t += ' But K1 does not pull in…';
+        let t = S.start ? LL.t('A colleague holds START -S2: its NO contact closes.') : LL.t('The colleague lets go of START: its contact opens.');
+        if (!was && now) t += ' ' + LL.t('Click! K1 pulls in.') + '';
+        if (was && !now) t += ' ' + LL.t('K1 drops out; the diode -V1 catches the voltage spike of the coil.') + '';
+        if (S.start && !now && S.power && !S.estop) t += ' ' + LL.t('But K1 does not pull in…') + '';
         act1(t, 'info');
       } else if (a === 'mode') {
         const m = b.dataset.m;
         if (!MBY[m]) return;
         mode = m;
-        act1(m === 'off' ? '' : `Dial on ${MBY[m].l}.`, 'info');
+        act1(m === 'off' ? '' : `${LL.tf('Dial on {0}.', MBY[m].l)}`, 'info');
       } else if (a === 'pt') clickPt(b.dataset.pt);
       else if (a === 'pad') padPt(b.dataset.p, b.dataset.pt);
-      else if (a === 'swap') { const t = red; red = black; black = t; act1('Probes swapped.', 'info'); }
-      else if (a === 'clearp') { red = null; black = null; next = 'red'; act1('Probes taken off.', 'info'); }
+      else if (a === 'swap') { const t = red; red = black; black = t; act1(LL.t('Probes swapped.'), 'info'); }
+      else if (a === 'clearp') { red = null; black = null; next = 'red'; act1(LL.t('Probes taken off.'), 'info'); }
       else if (a === 'verdict') verdictFor(b.dataset.part);
       else if (a === 'info') info(b.dataset.part);
       else if (a === 'more') { capOpen = !capOpen; fitCap(); }
       else if (a === 'reset') reset();
-      else if (a === 'mot') { stopRun(); mSel = +b.dataset.m === 2 ? 2 : 1; save(); renderMotor(); say(`${MOT[mSel].name}, ${MOT[mSel].kw} kW, ${MOT[mSel].v} ${MOT[mSel].vv}. Your mains: 3 × 400 V. Star or delta?`, 'info'); }
+      else if (a === 'mot') { stopRun(); mSel = +b.dataset.m === 2 ? 2 : 1; save(); renderMotor(); say(`${MOT[mSel].name}${LL.tf(', {0} kW, {1} {2}. Your mains: 3 × 400 V. Star or delta?', MOT[mSel].kw, MOT[mSel].v, MOT[mSel].vv)}`, 'info'); }
       else if (a === 'conn') setConn(b.dataset.c);
       else if (a === 'olstep') setOL(P.mot[mSel].ol + 0.1 * +b.dataset.d);
       else if (a === 'run') testRun();
-      else if (a === 'olreset') { runState[mSel] = {}; renderMotor(); say('Overload reset (the blue button). Contact 95–96 is closed again. Fix the cause first, then try again.', 'info'); }
+      else if (a === 'olreset') { runState[mSel] = {}; renderMotor(); say(LL.t('Overload reset (the blue button). Contact 95–96 is closed again. Fix the cause first, then try again.'), 'info'); }
       else if (a === 'field') fieldInfo(b.dataset.k);
     }
     root.addEventListener('click', (e) => {
@@ -1156,7 +1156,7 @@ ${fld('rpm', 'Speed', M.rpm + ' min⁻¹', '')}${fld('eff', 'Efficiency', 'IE3 '
     renderCheck();
     setTab(P.tab, true);
     const any = CHECKS.some((c) => P.done[c.id]);
-    say(any ? 'Welcome back: your mission progress is restored. The meter is on V DC: click a point for the red probe.' : 'Start here: the dial is on V DC. Click point 1 (red probe), then point 8 (black probe): the voltage of the power supply.', 'info');
+    say(any ? LL.t('Welcome back: your mission progress is restored. The meter is on V DC: click a point for the red probe.') : LL.t('Start here: the dial is on V DC. Click point 1 (red probe), then point 8 (black probe): the voltage of the power supply.'), 'info');
     capEl.classList.remove('flash');
   };
 })();

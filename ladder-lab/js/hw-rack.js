@@ -10,49 +10,49 @@
 
   // ───────────── module catalog ─────────────
   const MT = {
-    PS: { label: 'PS 25 W', sub: 'power supply', bg: '#64717c', fg: '#fff', pw: 0, supply: 25, ch: 0,
-      desc: 'System power supply. It feeds 25 W into the backplane bus. The CPU and every card take their power from there.' },
-    CPU: { label: 'CPU', sub: 'runs the program', bg: '#24303a', fg: '#fff', chart: 'var(--hwr-cpu)', pw: 6, ch: 0,
-      desc: 'The CPU runs your program. Every scan it reads the inputs, runs the program and writes the outputs.' },
-    DI: { label: 'DI 16', sub: '16 inputs · 2 bytes', bg: '#12803f', fg: '#fff', pw: 1.0, area: 'I', bytes: 2, ch: 16, g: 'di',
-      desc: '16 digital inputs, 24 V DC. One bit per input: 16 bits = 2 bytes.' },
-    DQ: { label: 'DQ 16', sub: '16 outputs · 2 bytes', bg: '#f0a020', fg: '#2a1a00', pw: 1.5, area: 'Q', bytes: 2, ch: 16, g: 'dq',
-      desc: '16 digital outputs, 24 V DC, 0.5 A each. One bit per output: 16 bits = 2 bytes.' },
-    AI: { label: 'AI 4', sub: '4 × 4–20 mA · 8 bytes', bg: '#2160c4', fg: '#fff', pw: 1.2, area: 'I', bytes: 8, ch: 4, word: true, g: 'ai',
-      desc: '4 analog inputs, 4–20 mA. One word (2 bytes) per channel: 4 words = 8 bytes.' },
-    AQ: { label: 'AQ 2', sub: '2 analog out · 4 bytes', bg: '#7b4fd0', fg: '#fff', pw: 1.8, area: 'Q', bytes: 4, ch: 2, word: true, g: 'aq',
-      desc: '2 analog outputs, 4–20 mA. One word (2 bytes) per channel: 2 words = 4 bytes.' },
-    CM: { label: 'CM RS-485', sub: 'Modbus RTU port', bg: '#0b7f77', fg: '#fff', pw: 1.5, ch: 1, g: 'ser',
-      desc: 'Serial module RS-485 for Modbus RTU. It has no I/O bytes here: the program talks to the devices with Modbus blocks.' },
+    PS: { label: 'PS 25 W', sub: LL.t('power supply'), bg: '#64717c', fg: '#fff', pw: 0, supply: 25, ch: 0,
+      desc: LL.t('System power supply. It feeds 25 W into the backplane bus. The CPU and every card take their power from there.') },
+    CPU: { label: 'CPU', sub: LL.t('runs the program'), bg: '#24303a', fg: '#fff', chart: 'var(--hwr-cpu)', pw: 6, ch: 0,
+      desc: LL.t('The CPU runs your program. Every scan it reads the inputs, runs the program and writes the outputs.') },
+    DI: { label: 'DI 16', sub: LL.t('16 inputs · 2 bytes'), bg: '#12803f', fg: '#fff', pw: 1.0, area: 'I', bytes: 2, ch: 16, g: 'di',
+      desc: LL.t('16 digital inputs, 24 V DC. One bit per input: 16 bits = 2 bytes.') },
+    DQ: { label: 'DQ 16', sub: LL.t('16 outputs · 2 bytes'), bg: '#f0a020', fg: '#2a1a00', pw: 1.5, area: 'Q', bytes: 2, ch: 16, g: 'dq',
+      desc: LL.t('16 digital outputs, 24 V DC, 0.5 A each. One bit per output: 16 bits = 2 bytes.') },
+    AI: { label: 'AI 4', sub: LL.t('4 × 4–20 mA · 8 bytes'), bg: '#2160c4', fg: '#fff', pw: 1.2, area: 'I', bytes: 8, ch: 4, word: true, g: 'ai',
+      desc: LL.t('4 analog inputs, 4–20 mA. One word (2 bytes) per channel: 4 words = 8 bytes.') },
+    AQ: { label: 'AQ 2', sub: LL.t('2 analog out · 4 bytes'), bg: '#7b4fd0', fg: '#fff', pw: 1.8, area: 'Q', bytes: 4, ch: 2, word: true, g: 'aq',
+      desc: LL.t('2 analog outputs, 4–20 mA. One word (2 bytes) per channel: 2 words = 4 bytes.') },
+    CM: { label: 'CM RS-485', sub: LL.t('Modbus RTU port'), bg: '#0b7f77', fg: '#fff', pw: 1.5, ch: 1, g: 'ser',
+      desc: LL.t('Serial module RS-485 for Modbus RTU. It has no I/O bytes here: the program talks to the devices with Modbus blocks.') },
   };
   const ORDER = ['PS', 'CPU', 'DI', 'DQ', 'AI', 'AQ', 'CM'];
 
   // ───────────── the mission machine: a small assembly station ─────────────
   const mk = (rows, extra) => rows.map((r) => Object.assign({ id: r[0], d: r[1], tag: r[2], kind: r[3] }, extra ? extra(r) : {}));
   const DI = mk([
-    ['-S1', 'START button', 'Start_PB', 'pb'], ['-S2', 'STOP button (NC)', 'Stop_PB', 'nc'], ['-S3', 'RESET button', 'Reset_PB', 'pb'],
-    ['-S4', 'MAN / AUTO selector', 'Auto_Mode', 'sel'], ['-B1', 'part present', 'Part_Present', 'sen'], ['-B2', 'cylinder A home', 'CylA_Home', 'sen'],
-    ['-B3', 'cylinder A out', 'CylA_Out', 'sen'], ['-B4', 'cylinder B home', 'CylB_Home', 'sen'], ['-B5', 'cylinder B out', 'CylB_Out', 'sen'],
-    ['-B6', 'gripper closed', 'Grip_Closed', 'sen'], ['-B7', 'guard door closed', 'Door_Closed', 'sen'], ['-B8', 'part at conveyor end', 'Conv_End', 'sen'],
-    ['-B9', 'part is metal', 'Part_Metal', 'sen'], ['-B10', 'tank level low', 'Tank_Low', 'sen'], ['-B11', 'tank level high', 'Tank_High', 'sen'],
-    ['-B12', 'air pressure OK', 'Air_OK', 'sen'], ['-F1', 'motor overload OK', 'Motor_OL_OK', 'ol'], ['-K1', 'contactor feedback', 'Motor_Fbk', 'aux'],
+    ['-S1', LL.t('START button'), 'Start_PB', 'pb'], ['-S2', LL.t('STOP button (NC)'), 'Stop_PB', 'nc'], ['-S3', LL.t('RESET button'), 'Reset_PB', 'pb'],
+    ['-S4', LL.t('MAN / AUTO selector'), 'Auto_Mode', 'sel'], ['-B1', LL.t('part present'), 'Part_Present', 'sen'], ['-B2', LL.t('cylinder A home'), 'CylA_Home', 'sen'],
+    ['-B3', LL.t('cylinder A out'), 'CylA_Out', 'sen'], ['-B4', LL.t('cylinder B home'), 'CylB_Home', 'sen'], ['-B5', LL.t('cylinder B out'), 'CylB_Out', 'sen'],
+    ['-B6', LL.t('gripper closed'), 'Grip_Closed', 'sen'], ['-B7', LL.t('guard door closed'), 'Door_Closed', 'sen'], ['-B8', LL.t('part at conveyor end'), 'Conv_End', 'sen'],
+    ['-B9', LL.t('part is metal'), 'Part_Metal', 'sen'], ['-B10', LL.t('tank level low'), 'Tank_Low', 'sen'], ['-B11', LL.t('tank level high'), 'Tank_High', 'sen'],
+    ['-B12', LL.t('air pressure OK'), 'Air_OK', 'sen'], ['-F1', LL.t('motor overload OK'), 'Motor_OL_OK', 'ol'], ['-K1', LL.t('contactor feedback'), 'Motor_Fbk', 'aux'],
   ]);
   const DQ = mk([
-    ['-K1', 'motor contactor', 'Motor_Run', 'k'], ['-Y1', 'valve cylinder A out', 'CylA_Out_V', 'y'], ['-Y2', 'valve cylinder A back', 'CylA_Back_V', 'y'],
-    ['-Y3', 'valve cylinder B out', 'CylB_Out_V', 'y'], ['-Y4', 'valve cylinder B back', 'CylB_Back_V', 'y'], ['-Y5', 'valve gripper close', 'Grip_V', 'y'],
-    ['-Y6', 'valve blow-off air', 'Blow_V', 'y'], ['-H1', 'green lamp (running)', 'Lamp_Run', 'lamp'], ['-H2', 'red lamp (fault)', 'Lamp_Fault', 'lamp'],
-    ['-H3', 'horn', 'Horn', 'horn'],
+    ['-K1', LL.t('motor contactor'), 'Motor_Run', 'k'], ['-Y1', LL.t('valve cylinder A out'), 'CylA_Out_V', 'y'], ['-Y2', LL.t('valve cylinder A back'), 'CylA_Back_V', 'y'],
+    ['-Y3', LL.t('valve cylinder B out'), 'CylB_Out_V', 'y'], ['-Y4', LL.t('valve cylinder B back'), 'CylB_Back_V', 'y'], ['-Y5', LL.t('valve gripper close'), 'Grip_V', 'y'],
+    ['-Y6', LL.t('valve blow-off air'), 'Blow_V', 'y'], ['-H1', LL.t('green lamp (running)'), 'Lamp_Run', 'lamp'], ['-H2', LL.t('red lamp (fault)'), 'Lamp_Fault', 'lamp'],
+    ['-H3', 'horn', LL.t('Horn'), 'horn'],
   ]);
-  const AI = mk([['-B20', 'tank level', 'Tank_Level', 'tx', 0, 100, '%'], ['-B21', 'pressure', 'Pressure', 'tx', 0, 10, 'bar'], ['-B22', 'temperature', 'Temperature', 'tx', 0, 150, '°C']],
+  const AI = mk([['-B20', LL.t('tank level'), 'Tank_Level', 'tx', 0, 100, '%'], ['-B21', 'pressure', LL.t('Pressure'), 'tx', 0, 10, 'bar'], ['-B22', 'temperature', LL.t('Temperature'), 'tx', 0, 150, '°C']],
     (r) => ({ lo: r[4], hi: r[5], u: r[6] }));
-  const AQ = mk([['-Y20', 'control valve', 'Valve_Pos', 'valve', 0, 100, '%']], (r) => ({ lo: r[4], hi: r[5], u: r[6] }));
-  const SER = mk([['-P1', 'energy meter (Modbus RTU, address 1)', 'Energy_Meter', 'meter']]);
+  const AQ = mk([['-Y20', LL.t('control valve'), 'Valve_Pos', 'valve', 0, 100, '%']], (r) => ({ lo: r[4], hi: r[5], u: r[6] }));
+  const SER = mk([['-P1', LL.t('energy meter (Modbus RTU, address 1)'), 'Energy_Meter', 'meter']]);
   const GR = [
-    { g: 'di', t: 'DI', list: DI, tab: 'DI', name: 'digital inputs', term: '-X2', need: Math.ceil(DI.length * 1.1) },
-    { g: 'dq', t: 'DQ', list: DQ, tab: 'DQ', name: 'digital outputs', term: '-X3', need: Math.ceil(DQ.length * 1.1) },
-    { g: 'ai', t: 'AI', list: AI, tab: 'AI', name: 'analog inputs', term: '-X4', need: AI.length },
-    { g: 'aq', t: 'AQ', list: AQ, tab: 'AQ', name: 'analog outputs', term: '-X5', need: AQ.length },
-    { g: 'ser', t: 'CM', list: SER, tab: 'Serial', name: 'serial device', term: '-X6', need: 1 },
+    { g: 'di', t: 'DI', list: DI, tab: 'DI', name: LL.t('digital inputs'), term: '-X2', need: Math.ceil(DI.length * 1.1) },
+    { g: 'dq', t: 'DQ', list: DQ, tab: 'DQ', name: LL.t('digital outputs'), term: '-X3', need: Math.ceil(DQ.length * 1.1) },
+    { g: 'ai', t: 'AI', list: AI, tab: 'AI', name: LL.t('analog inputs'), term: '-X4', need: AI.length },
+    { g: 'aq', t: 'AQ', list: AQ, tab: 'AQ', name: LL.t('analog outputs'), term: '-X5', need: AQ.length },
+    { g: 'ser', t: 'CM', list: SER, tab: LL.t('Serial'), name: LL.t('serial device'), term: '-X6', need: 1 },
   ];
   const GBY = {};
   GR.forEach((G) => (GBY[G.g] = G));
@@ -63,10 +63,10 @@
   const BNAME = { siemens: 'Siemens TIA', rockwell: 'Studio 5000', codesys: 'CODESYS' };
   // why a signal does not get through: no power supply, no CPU, or the CPU is in STOP (hardware configuration error)
   const deadOf = (C) => (!C.supply ? 'power' : !C.cpu ? 'cpu' : C.stopped ? 'stop' : null);
-  const DEADTXT = { power: 'no power', cpu: 'no CPU', stop: 'CPU in STOP' };
-  const STOPTXT = 'The CPU is in STOP (red ERROR LED): the hardware configuration has an error, so the program does not run and the outputs stay off. Fix the red module first.';
-  const ODDTXT = 'No valid address: in CODESYS a word must start on an even byte (real CODESYS gives word addresses itself, so there you cannot make this mistake; it is shown here to explain the rule), so the program cannot ';
-  const RW_NOTE = 'Simplified: in a real ControlLogix chassis the power supply sits on the side and has no slot number. The controller is usually in slot 0 (path 1,0), so the first card would be Local:1. Here all three brands share one rack.';
+  const DEADTXT = { power: LL.t('no power'), cpu: LL.t('no CPU'), stop: LL.t('CPU in STOP') };
+  const STOPTXT = LL.t('The CPU is in STOP (red ERROR LED): the hardware configuration has an error, so the program does not run and the outputs stay off. Fix the red module first.');
+  const ODDTXT = '' + LL.t('No valid address: in CODESYS a word must start on an even byte (real CODESYS gives word addresses itself, so there you cannot make this mistake; it is shown here to explain the rule), so the program cannot') + ' ';
+  const RW_NOTE = LL.t('Simplified: in a real ControlLogix chassis the power supply sits on the side and has no slot number. The controller is usually in slot 0 (path 1,0), so the first card would be Local:1. Here all three brands share one rack.');
   const aiBad = (v) => v < 3.6 || v > 21;
   const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let uidN = 0;
@@ -428,10 +428,10 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       const addR = (s, t) => (rules[s] = rules[s] || []).push(t);
       mods.forEach((m, s) => {
         if (!m) return;
-        if (m.t === 'PS' && s !== 0 && !(mods[0] && mods[0].t === 'PS')) addR(s, 'The first power supply belongs in slot 0, left of the CPU.');
-        if (m.t === 'CPU' && s !== 1) addR(s, 'The CPU belongs in slot 1, right of the power supply.');
-        if (s === 0 && m.t !== 'PS') addR(s, 'Slot 0 is for the power supply.');
-        if (s === 1 && m.t !== 'CPU') addR(s, 'Slot 1 is for the CPU.');
+        if (m.t === 'PS' && s !== 0 && !(mods[0] && mods[0].t === 'PS')) addR(s, LL.t('The first power supply belongs in slot 0, left of the CPU.'));
+        if (m.t === 'CPU' && s !== 1) addR(s, LL.t('The CPU belongs in slot 1, right of the power supply.'));
+        if (s === 0 && m.t !== 'PS') addR(s, LL.t('Slot 0 is for the power supply.'));
+        if (s === 1 && m.t !== 'CPU') addR(s, LL.t('Slot 1 is for the CPU.'));
       });
       // power
       let supply = 0, use = 0;
@@ -441,41 +441,41 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       const cpu = cards.CPU > 0;
       const confAny = Object.keys(conf).length > 0, rulesAny = Object.keys(rules).length > 0;
       // the address check: say WHAT is wrong (an overlap, or a word on an odd byte in CODESYS)
-      const lab = (s) => MT[mods[s].t].label + ' in slot ' + s;
+      const lab = (s) => `${(MT[mods[s].t].label)} ${LL.t('in slot')} ${s}`;
       const confSlots = Object.keys(conf).map(Number).sort((x, y) => x - y);
       const ovS = confSlots.find((s) => conf[s].some((c) => !c.odd)), oddS = confSlots.find((s) => conf[s].some((c) => c.odd));
-      let addrD = 'Every byte is used by one module only.', addrHint = '';
-      if (b === 'rockwell') addrD = 'Studio 5000: the slot is the address, no overlap possible.';
+      let addrD = LL.t('Every byte is used by one module only.'), addrHint = '';
+      if (b === 'rockwell') addrD = LL.t('Studio 5000: the slot is the address, no overlap possible.');
       else if (ovS != null) {
         const c = conf[ovS].find((x) => !x.odd);
-        addrD = `${lab(ovS)} and ${lab(c.other)} share ${bytesTxt(c.lo, c.hi)} of the ${c.area === 'I' ? 'input' : 'output'} area.`;
-        addrHint = `Select ${lab(c.other)} (red) and change its start byte, or press Auto.`;
+        addrD = `${lab(ovS)} ${LL.tf('and {0} share {1} of the {2} area.', lab(c.other), bytesTxt(c.lo, c.hi), c.area === 'I' ? 'input' : 'output')}`;
+        addrHint = `${LL.tf('Select {0} (red) and change its start byte, or press Auto.', lab(c.other))}`;
       } else if (oddS != null) {
-        addrD = `${lab(oddS)} starts on odd byte ${mods[oddS].s}: CODESYS words need an even start byte.`;
-        addrHint = `Select ${lab(oddS)} and press Auto (or type an even start byte).`;
+        addrD = `${lab(oddS)} ${LL.tf('starts on odd byte {0}: CODESYS words need an even start byte.', mods[oddS].s)}`;
+        addrHint = `${LL.tf('Select {0} and press Auto (or type an even start byte).', lab(oddS))}`;
       }
       // why the CPU would be in STOP (shown in captions)
       let stopWhy = '';
       if (cpu && (confAny || rulesAny)) {
         const rs = Object.keys(rules).map(Number).sort((x, y) => x - y)[0];
-        stopWhy = confAny ? (ovS != null ? 'an address overlap' : 'a word on an odd byte') : 'a module in the wrong slot: ' + lab(rs);
+        stopWhy = confAny ? (ovS != null ? LL.t('an address overlap') : LL.t('a word on an odd byte')) : `${LL.t('a module in the wrong slot:')} ${lab(rs)}`;
       }
       const rw = b === 'rockwell';
       // mission checks
       const need = (g) => GBY[g].need;
-      const spareTxt = (g) => { const G = GBY[g], n = G.list.length, ch = cnt[G.t]; return ch + ' channels for ' + n + ' signals' + (ch >= n ? ' = ' + (ch - n) + ' spare' : '') + ' (need ' + need(g) + ')'; };
+      const spareTxt = (g) => { const G = GBY[g], n = G.list.length, ch = cnt[G.t]; return `${(ch)} ${LL.tf('channels for {0} signals{1} (need {2})', n, ch >= n ? ` ${LL.tf('= {0} spare', ch - n)}` : '', need(g))}`; };
       const checks = [
-        { ok: !!(mods[0] && mods[0].t === 'PS'), t: 'Power supply in slot 0', d: (mods[0] && mods[0].t === 'PS' ? 'It feeds the backplane.' : 'Slot 0: ' + (mods[0] ? MT[mods[0].t].label : 'empty') + '.') + (rw ? ' Real ControlLogix: the PS sits on the side and has no slot number.' : ''),
-          hint: cards.PS ? 'Move the power supply to slot 0: select it in the rack and press ◀ move left.' : mods[0] ? 'Slot 0 is taken. Select that module and move it right (or remove it), then add PS 25 W.' : 'Click PS 25 W in the catalog.' },
-        { ok: !!(mods[1] && mods[1].t === 'CPU'), t: 'CPU in slot 1', d: (mods[1] && mods[1].t === 'CPU' ? 'Right of the power supply.' : 'Slot 1: ' + (mods[1] ? MT[mods[1].t].label : 'empty') + '.') + (rw ? ' Real ControlLogix: the controller is usually in slot 0 (path 1,0).' : ''),
-          hint: cpu ? 'Move the CPU to slot 1: select it and use ◀ move left or move right ▶.' : mods[1] ? 'Slot 1 is taken. Move that module right, then add the CPU.' : 'Click CPU in the catalog.' },
-        { ok: cnt.DI >= need('di'), t: 'Digital inputs + 10 % spare', d: spareTxt('di'), hint: 'Add DI 16 cards: 18 inputs + 10 % spare need at least ' + need('di') + ' channels.' },
-        { ok: cnt.DQ >= need('dq'), t: 'Digital outputs + 10 % spare', d: spareTxt('dq'), hint: 'Add a DQ 16 card: 10 outputs + 10 % spare need ' + need('dq') + ' channels.' },
-        { ok: cnt.AI >= need('ai'), t: 'Enough analog inputs', d: cnt.AI + ' channels for 3 signals', hint: 'Add an AI 4 card for the 3 analog sensors.' },
-        { ok: cnt.AQ >= need('aq'), t: 'Enough analog outputs', d: cnt.AQ + ' channels for 1 signal', hint: 'Add an AQ 2 card for the control valve.' },
-        { ok: cards.CM > 0, t: 'Serial module for the Modbus meter', d: cards.CM ? 'CM RS-485 is in the rack.' : 'No serial port yet.', hint: 'Add a CM RS-485 for the Modbus energy meter.' },
-        { ok: !confAny, t: b === 'codesys' ? 'Valid addresses (no overlap, words on even bytes)' : 'Valid addresses (no overlap)', d: addrD, hint: addrHint },
-        { ok: supply > 0 && use <= supply, t: 'Power budget OK', d: supply ? use.toFixed(1) + ' W of ' + supply + ' W' : 'No power supply: 0 W.', hint: supply ? 'Too many modules for one power supply: add a second PS.' : 'Add a power supply (PS 25 W).' },
+        { ok: !!(mods[0] && mods[0].t === 'PS'), t: LL.t('Power supply in slot 0'), d: (mods[0] && mods[0].t === 'PS' ? LL.t('It feeds the backplane.') : `${LL.tf('Slot 0: {0}.', mods[0] ? MT[mods[0].t].label : 'empty')}`) + (rw ? ' ' + LL.t('Real ControlLogix: the PS sits on the side and has no slot number.') + '' : ''),
+          hint: cards.PS ? LL.t('Move the power supply to slot 0: select it in the rack and press ◀ move left.') : mods[0] ? LL.t('Slot 0 is taken. Select that module and move it right (or remove it), then add PS 25 W.') : LL.t('Click PS 25 W in the catalog.') },
+        { ok: !!(mods[1] && mods[1].t === 'CPU'), t: LL.t('CPU in slot 1'), d: (mods[1] && mods[1].t === 'CPU' ? LL.t('Right of the power supply.') : `${LL.tf('Slot 1: {0}.', mods[1] ? MT[mods[1].t].label : 'empty')}`) + (rw ? ' ' + LL.t('Real ControlLogix: the controller is usually in slot 0 (path 1,0).') + '' : ''),
+          hint: cpu ? LL.t('Move the CPU to slot 1: select it and use ◀ move left or move right ▶.') : mods[1] ? LL.t('Slot 1 is taken. Move that module right, then add the CPU.') : LL.t('Click CPU in the catalog.') },
+        { ok: cnt.DI >= need('di'), t: LL.t('Digital inputs + 10 % spare'), d: spareTxt('di'), hint: `${LL.tf('Add DI 16 cards: 18 inputs + 10 % spare need at least {0} channels.', need('di'))}` },
+        { ok: cnt.DQ >= need('dq'), t: LL.t('Digital outputs + 10 % spare'), d: spareTxt('dq'), hint: `${LL.tf('Add a DQ 16 card: 10 outputs + 10 % spare need {0} channels.', need('dq'))}` },
+        { ok: cnt.AI >= need('ai'), t: LL.t('Enough analog inputs'), d: `${(cnt.AI)} ${LL.t('channels for 3 signals')}`, hint: LL.t('Add an AI 4 card for the 3 analog sensors.') },
+        { ok: cnt.AQ >= need('aq'), t: LL.t('Enough analog outputs'), d: `${(cnt.AQ)} ${LL.t('channels for 1 signal')}`, hint: LL.t('Add an AQ 2 card for the control valve.') },
+        { ok: cards.CM > 0, t: LL.t('Serial module for the Modbus meter'), d: cards.CM ? LL.t('CM RS-485 is in the rack.') : LL.t('No serial port yet.'), hint: LL.t('Add a CM RS-485 for the Modbus energy meter.') },
+        { ok: !confAny, t: b === 'codesys' ? LL.t('Valid addresses (no overlap, words on even bytes)') : LL.t('Valid addresses (no overlap)'), d: addrD, hint: addrHint },
+        { ok: supply > 0 && use <= supply, t: LL.t('Power budget OK'), d: supply ? `${(use.toFixed(1))} ${LL.tf('W of {0} W', supply)}` : LL.t('No power supply: 0 W.'), hint: supply ? LL.t('Too many modules for one power supply: add a second PS.') : LL.t('Add a power supply (PS 25 W).') },
       ];
       const healthy = !confAny && !rulesAny;
       return { asg, chan, cnt, cards, missing, conf, rules, supply, use, parts, cpu, healthy, stopped: cpu && !healthy, stopWhy, checks };
@@ -503,7 +503,7 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       if (T.word) {
         const l = [];
         for (let c = 0; c < T.ch; c++) l.push(chAddr(slot, c, brand));
-        return l.indexOf(null) >= 0 ? 'no valid words (odd start byte)' : l.join(', ');
+        return l.indexOf(null) >= 0 ? LL.t('no valid words (odd start byte)') : l.join(', ');
       }
       if (brand === 'rockwell') return 'Local:' + slot + ':' + (T.area === 'I' ? 'I' : 'O') + '.Data.0 … .15';
       return chAddr(slot, 0, brand) + '–' + chAddr(slot, T.ch - 1, brand);
@@ -515,40 +515,40 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       if (m.t === 'CM') return 'Modbus';
       if (b === 'rockwell') return 'Local:' + slot;
       const a = T.area, s = m.s, e = s + T.bytes - 1;
-      if (b === 'codesys') return T.word ? (s % 2 ? 'odd byte' : '%' + a + 'W' + s / 2 + '–' + (e - 1) / 2) : '%' + a + 'B' + s + '–' + e;
+      if (b === 'codesys') return T.word ? (s % 2 ? LL.t('odd byte') : '%' + a + 'W' + s / 2 + '–' + (e - 1) / 2) : '%' + a + 'B' + s + '–' + e;
       return T.word ? a + 'W' + s + '–' + (e - 1) : a + 'B' + s + '–' + e;
     }
-    const bytesTxt = (lo, hi) => (lo === hi ? 'byte ' + lo : 'bytes ' + lo + '–' + hi);
+    const bytesTxt = (lo, hi) => (lo === hi ? 'byte ' + lo : `${LL.tf('bytes {0}–', lo)}${hi}`);
     const fv = (v) => (st.brand === 'codesys' ? (v ? 'TRUE' : 'FALSE') : v ? '1' : '0');
     // brand-specific module texts
     function descOf(t) {
       const b = st.brand;
-      if (t === 'CPU' && b === 'rockwell') return 'The controller runs tasks. The I/O tags update in the background at the RPI, not at the start of the scan.';
-      if (t === 'CM') return b === 'codesys' ? 'Serial module RS-485 for Modbus RTU. It has no I/O bytes on the backplane here. In CODESYS the Modbus slave in the device tree gets its own %IW addresses in its I/O Mapping tab.'
-        : b === 'rockwell' ? 'Serial module RS-485 for Modbus RTU. It has no Local: I/O data here: an add-on instruction (AOI) talks to the meter and copies the values into tags.'
-          : 'Serial module RS-485 for Modbus RTU. It has no I/O bytes here: the program talks to the meter with the Modbus_Master block.';
+      if (t === 'CPU' && b === 'rockwell') return LL.t('The controller runs tasks. The I/O tags update in the background at the RPI, not at the start of the scan.');
+      if (t === 'CM') return b === 'codesys' ? LL.t('Serial module RS-485 for Modbus RTU. It has no I/O bytes on the backplane here. In CODESYS the Modbus slave in the device tree gets its own %IW addresses in its I/O Mapping tab.')
+        : b === 'rockwell' ? LL.t('Serial module RS-485 for Modbus RTU. It has no Local: I/O data here: an add-on instruction (AOI) talks to the meter and copies the values into tags.')
+          : LL.t('Serial module RS-485 for Modbus RTU. It has no I/O bytes here: the program talks to the meter with the Modbus_Master block.');
       return MT[t].desc;
     }
-    const cmShort = () => (st.brand === 'codesys' ? 'It has no I/O bytes on the backplane: in CODESYS the Modbus slave gets %IW addresses in its I/O Mapping tab.'
-      : st.brand === 'rockwell' ? 'It has no Local: I/O data: an add-on instruction (AOI) reads the meter.' : 'It has no I/O bytes: the program reads the meter with the Modbus_Master block.');
+    const cmShort = () => (st.brand === 'codesys' ? LL.t('It has no I/O bytes on the backplane: in CODESYS the Modbus slave gets %IW addresses in its I/O Mapping tab.')
+      : st.brand === 'rockwell' ? LL.t('It has no Local: I/O data: an add-on instruction (AOI) reads the meter.') : LL.t('It has no I/O bytes: the program reads the meter with the Modbus_Master block.'));
     // signal → address (or slot for the serial device), to show what changes when a card moves
     function addrMap() {
       const C = calc(), o = {};
-      Object.keys(C.asg).forEach((k) => { const a = C.asg[k]; o[k] = grp(k) === 'ser' ? 'slot ' + a.slot : chAddr(a.slot, a.ch) || 'no address'; });
+      Object.keys(C.asg).forEach((k) => { const a = C.asg[k]; o[k] = grp(k) === 'ser' ? 'slot ' + a.slot : chAddr(a.slot, a.ch) || LL.t('no address'); });
       return o;
     }
     // " The CPU is now in STOP…" when an action has just broken the hardware configuration
-    const stopNews = (was, C) => (!was && C.stopped && C.supply ? ` The CPU goes to STOP (red ERROR LED): the program does not run until you fix ${C.stopWhy ? 'it (' + C.stopWhy + ')' : 'it'}.` : '');
+    const stopNews = (was, C) => (!was && C.stopped && C.supply ? ` ${LL.tf('The CPU goes to STOP (red ERROR LED): the program does not run until you fix {0}.', C.stopWhy ? `${LL.tf('it ({0})', C.stopWhy)}` : 'it')}` : '');
     // the value the program sees, for the small badge in the I/O list
     function badge(k, C) {
       const g = grp(k), a = C.asg[k], dead = deadOf(C);
       if (g === 'di' || g === 'dq') {
-        if (!a || dead) return { t: '—', c: '', ti: !a ? 'no channel' : DEADTXT[dead] + ': the program does not see this signal' };
+        if (!a || dead) return { t: '—', c: '', ti: !a ? LL.t('no channel') : `${(DEADTXT[dead])}${LL.t(': the program does not see this signal')}` };
         const pv = stageVal(k, g === 'di' ? 5 : 0);
-        return { t: pv ? '1' : '0', c: pv ? ' on' : '', ti: 'value in the program: ' + (pv ? 1 : 0) };
+        return { t: pv ? '1' : '0', c: pv ? ' on' : '', ti: `${LL.t('value in the program:')} ${pv ? 1 : 0}` };
       }
-      if (g === 'ai') return { t: f1(vals[k]) + ' mA', c: aiBad(vals[k]) ? ' bad' : '', ti: 'current from the sensor' };
-      if (g === 'aq') return !a || dead ? { t: '—', c: '', ti: !a ? 'no channel' : DEADTXT[dead] } : { t: Math.round(vals[k]) + ' %', c: '', ti: 'value from the program' };
+      if (g === 'ai') return { t: f1(vals[k]) + ' mA', c: aiBad(vals[k]) ? ' bad' : '', ti: LL.t('current from the sensor') };
+      if (g === 'aq') return !a || dead ? { t: '—', c: '', ti: !a ? LL.t('no channel') : DEADTXT[dead] } : { t: Math.round(vals[k]) + ' %', c: '', ti: LL.t('value from the program') };
       return null;
     }
     function freeStart(t, skip) {
@@ -565,18 +565,18 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
 
     // ───── skeleton ─────
     root.innerHTML = `
-<div class="hwr-head"><h4 class="hwr-title">Build the rack: modules, slots and I/O addresses</h4>
-<div class="hwr-seg" role="group" aria-label="PLC brand">${BRANDS.map(([k, a, b]) => `<button type="button" data-act="brand" data-b="${k}" data-f="b-${k}">${a}${b ? ' <span class="hwr-wide">' + b + '</span>' : ''}</button>`).join('')}</div></div>
-<p class="hwr-intro">Your machine has 33 signals. Put modules into the rack so that every signal gets a channel and an address. Then press <b>▶ test</b> in the I/O list and follow one signal from the field to the program.</p>
-<div class="hwr-sec"><div class="hwr-h"><b>Catalog</b><span>Click: the module goes into the first free slot.</span></div>
-<div class="hwr-cat">${ORDER.map((t) => `<button type="button" class="hwr-catb" data-act="add" data-t="${t}" data-f="add-${t}" style="--c:${MT[t].chart || MT[t].bg}" aria-label="Add ${MT[t].label}"><b>${MT[t].label}</b><small>${MT[t].sub}</small><span class="hwr-plus" aria-hidden="true">+</span></button>`).join('')}</div></div>
-<div class="hwr-sec"><div class="hwr-h"><b>Rack</b><span>Slots 0–9. Click a module to see its addresses.</span></div>
-<div class="hwr-rackwrap"><div class="hwr-rack"></div></div><div class="hwr-scroll">The rack is wide: swipe it sideways to see all 10 slots.</div><div class="hwr-rnote"></div>
+<div class="hwr-head"><h4 class="hwr-title">${LL.t('Build the rack: modules, slots and I/O addresses')}</h4>
+<div class="hwr-seg" role="group" aria-label="${LL.t('PLC brand')}">${BRANDS.map(([k, a, b]) => `<button type="button" data-act="brand" data-b="${k}" data-f="b-${k}">${a}${b ? ' <span class="hwr-wide">' + b + '</span>' : ''}</button>`).join('')}</div></div>
+<p class="hwr-intro">${LL.t('Your machine has 33 signals. Put modules into the rack so that every signal gets a channel and an address. Then press <b>▶ test</b> in the I/O list and follow one signal from the field to the program.')}</p>
+<div class="hwr-sec"><div class="hwr-h">${LL.t('<b>Catalog</b><span>Click: the module goes into the first free slot.</span>')}</div>
+<div class="hwr-cat">${ORDER.map((t) => `<button type="button" class="hwr-catb" data-act="add" data-t="${t}" data-f="add-${t}" style="--c:${MT[t].chart || MT[t].bg}" aria-label="${LL.t('Add')} ${MT[t].label}"><b>${MT[t].label}</b><small>${MT[t].sub}</small><span class="hwr-plus" aria-hidden="true">+</span></button>`).join('')}</div></div>
+<div class="hwr-sec"><div class="hwr-h">${LL.t('<b>Rack</b><span>Slots 0–9. Click a module to see its addresses.</span>')}</div>
+<div class="hwr-rackwrap"><div class="hwr-rack"></div></div><div class="hwr-scroll">${LL.t('The rack is wide: swipe it sideways to see all 10 slots.')}</div><div class="hwr-rnote"></div>
 <div class="hwr-detail"></div></div>
 <div class="hwr-sec hwr-power"></div>
 <div class="hwr-sec hwr-io"></div>
 <div class="hwr-sec hwr-check"></div>
-<div class="hwr-cap"><div class="hwr-caph"><span class="hwr-k">What happened</span><button type="button" class="hwr-more" data-act="more" data-f="more" aria-expanded="false">more ▾</button></div><p role="status" aria-live="polite"></p></div>`;
+<div class="hwr-cap"><div class="hwr-caph">${LL.t('<span class="hwr-k">What happened</span>')}<button type="button" class="hwr-more" data-act="more" data-f="more" aria-expanded="false">${LL.t('more ▾')}</button></div><p role="status" aria-live="polite"></p></div>`;
     const $ = (s) => root.querySelector(s);
     const rackEl = $('.hwr-rack'), detEl = $('.hwr-detail'), powEl = $('.hwr-power'), ioEl = $('.hwr-io'), chkEl = $('.hwr-check'), capEl = $('.hwr-cap'), moreEl = $('.hwr-more'), rnoteEl = $('.hwr-rnote');
 
@@ -590,21 +590,21 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       } else if (m.t === 'AI' || m.t === 'AQ') {
         body = '<span class="hwr-bars">' + Array.from({ length: T.ch }, (_, c) => `<span class="hwr-barc"><span class="hwr-bar" data-barbox="${s}:${c}"><i data-bar="${s}:${c}"></i></span><em>${c}</em></span>`).join('') + '</span><span class="hwr-tiny">4–20 mA</span>';
       } else if (m.t === 'PS') {
-        body = '<span class="hwr-big">25 W</span><span class="hwr-ll"><i class="hwr-led on"></i>ON</span><span class="hwr-tiny">to the<br>backplane</span>';
+        body = LL.t('<span class="hwr-big">25 W</span><span class="hwr-ll"><i class="hwr-led on"></i>ON</span><span class="hwr-tiny">to the<br>backplane</span>');
       } else if (m.t === 'CPU') {
-        body = '<span class="hwr-ll"><i class="hwr-led" data-cpu="run"></i>RUN</span><span class="hwr-ll"><i class="hwr-led red" data-cpu="err"></i>ERROR</span><span class="hwr-rj" aria-hidden="true"></span><span class="hwr-tiny">program</span>';
+        body = LL.t('<span class="hwr-ll"><i class="hwr-led" data-cpu="run"></i>RUN</span><span class="hwr-ll"><i class="hwr-led red" data-cpu="err"></i>ERROR</span><span class="hwr-rj" aria-hidden="true"></span><span class="hwr-tiny">program</span>');
       } else if (m.t === 'CM') {
         body = '<span class="hwr-port" aria-hidden="true"></span><span class="hwr-ll"><i class="hwr-led amb" data-cm="tx"></i>TX</span><span class="hwr-ll"><i class="hwr-led amb" data-cm="rx"></i>RX</span><span class="hwr-tiny">RS-485</span>';
       }
       const strip = m.t === 'CM' ? 'CM 485' : T.label;
-      return `<button type="button" class="hwr-mod hwr-t-${m.t}${sel === s ? ' hwr-sel' : ''}${probs ? ' hwr-bad' : ''}" data-act="sel" data-slot="${s}" data-f="m${s}" style="--c:${T.bg};--ci:${T.fg}" aria-label="${T.label} in slot ${s}${probs ? ' (problem)' : ''}" aria-pressed="${sel === s}">
+      return `<button type="button" class="hwr-mod hwr-t-${m.t}${sel === s ? ' hwr-sel' : ''}${probs ? ' hwr-bad' : ''}" data-act="sel" data-slot="${s}" data-f="m${s}" style="--c:${T.bg};--ci:${T.fg}" aria-label="${T.label} ${LL.t('in slot')} ${s}${probs ? ' (problem)' : ''}" aria-pressed="${sel === s}">
 <span class="hwr-strip">${strip}</span><span class="hwr-body">${body}</span><span class="hwr-foot">${esc(footTxt(s))}</span>${probs ? '<span class="hwr-badge" aria-hidden="true">!</span>' : ''}</button>`;
     }
     function renderRack(C) {
       let h = '<div class="hwr-rail" aria-hidden="true"></div>';
       for (let s = 0; s < NS; s++) {
         const m = st.mods[s];
-        h += '<div class="hwr-slot">' + (m ? modHTML(s, m, C) : `<button type="button" class="hwr-empty" data-act="empty" data-slot="${s}" data-f="m${s}" aria-label="Slot ${s}: empty">empty</button>`) + `<span class="hwr-sn">${s}</span></div>`;
+        h += '<div class="hwr-slot">' + (m ? modHTML(s, m, C) : `<button type="button" class="hwr-empty" data-act="empty" data-slot="${s}" data-f="m${s}" aria-label="${LL.tf('Slot {0}: empty', s)}">empty</button>`) + `<span class="hwr-sn">${s}</span></div>`;
       }
       rackEl.innerHTML = h;
       rackEl.classList.toggle('hwr-nopow', !C.supply);
@@ -625,27 +625,26 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
     // ───── detail panel of the selected module ─────
     function renderDetail(C) {
       const m = sel == null ? null : st.mods[sel];
-      if (!m) { detEl.className = 'hwr-detail hwr-dnone'; detEl.textContent = 'No module selected. Click a module in the rack to see its slot, its addresses and its channels.'; return; }
+      if (!m) { detEl.className = 'hwr-detail hwr-dnone'; detEl.textContent = LL.t('No module selected. Click a module in the rack to see its slot, its addresses and its channels.'); return; }
       detEl.className = 'hwr-detail';
       const T = MT[m.t], b = st.brand, s = sel;
-      let h = `<div class="hwr-dtop"><span class="hwr-dname"><i class="hwr-sw" style="--c:${T.chart || T.bg}"></i><b>${T.label}</b> in slot ${s}</span>
-<span class="hwr-dbtns"><button type="button" class="btn small" data-act="left" data-f="mv-l"${s === 0 ? ' disabled' : ''}>◀ move left</button><button type="button" class="btn small" data-act="right" data-f="mv-r"${s === NS - 1 ? ' disabled' : ''}>move right ▶</button><button type="button" class="btn small hwr-del" data-act="remove" data-f="mv-x">remove</button></span></div>
-<p class="hwr-ddesc">${esc(descOf(m.t))} Power from the backplane: ${T.supply ? '+' + T.supply + ' W (gives)' : T.pw.toFixed(1) + ' W'}.</p>`;
-      (C.rules[s] || []).forEach((t) => (h += `<p class="hwr-note bad">${t} Most systems: power supply, then CPU, then I/O.${C.stopped && C.supply ? ' Until this is fixed the CPU stays in STOP.' : ''}</p>`));
+      let h = `<div class="hwr-dtop">${LL.tf('<span class="hwr-dname"><i class="hwr-sw" style="--c:{0}"></i><b>{1}</b> in slot {2}</span>\n<span class="hwr-dbtns">', T.chart || T.bg, T.label, s)}<button type="button" class="btn small" data-act="left" data-f="mv-l"${s === 0 ? ' disabled' : ''}>${LL.t('◀ move left')}</button><button type="button" class="btn small" data-act="right" data-f="mv-r"${s === NS - 1 ? ' disabled' : ''}>${LL.t('move right ▶')}</button><button type="button" class="btn small hwr-del" data-act="remove" data-f="mv-x">remove</button></span></div>
+<p class="hwr-ddesc">${esc(descOf(m.t))} ${LL.tf('Power from the backplane: {0}.', T.supply ? `${LL.tf('+{0} W (gives)', T.supply)}` : T.pw.toFixed(1) + ' W')}</p>`;
+      (C.rules[s] || []).forEach((t) => (h += `<p class="hwr-note bad">${t} ${LL.t('Most systems: power supply, then CPU, then I/O.')}${C.stopped && C.supply ? ' ' + LL.t('Until this is fixed the CPU stays in STOP.') + '' : ''}</p>`));
       if (b === 'rockwell' && (m.t === 'PS' || m.t === 'CPU')) h += `<p class="hwr-note">${esc(RW_NOTE)}</p>`;
       if (T.bytes) {
-        h += `<div class="hwr-row"><span class="hwr-k">Addresses in ${BNAME[b]}</span><span class="hwr-mono">${abrk(rangeTxt(s))}</span></div>`;
+        h += `<div class="hwr-row">${LL.tf('<span class="hwr-k">Addresses in {0}</span><span class="hwr-mono">{1}</span>', BNAME[b], abrk(rangeTxt(s)))}</div>`;
         if (b === 'rockwell') {
           const k0 = C.chan[s] && C.chan[s][0], ex = k0 ? sigOf(k0).tag + ' → ' + chAddr(s, 0) : 'Start_PB → Local:2:I.Data.0';
-          h += `<div class="hwr-start"><label>Start byte <input type="number" disabled value="" placeholder="—" aria-label="Start byte (not used in Studio 5000)"></label></div><p class="hwr-note">In Studio 5000 the slot is the address; you make alias tags like ${esc(ex)}.</p>`;
+          h += `<div class="hwr-start"><label>${LL.t('Start byte')} <input type="number" disabled value="" placeholder="—" aria-label="${LL.t('Start byte (not used in Studio 5000)')}"></label></div><p class="hwr-note">${LL.tf('In Studio 5000 the slot is the address; you make alias tags like {0}.', esc(ex))}</p>`;
         } else {
-          h += `<div class="hwr-start"><label>Start byte <input type="number" inputmode="numeric" min="0" max="999" step="${T.word && b === 'codesys' ? 2 : 1}" value="${m.s}" data-start data-f="start"></label><button type="button" class="btn small" data-act="setstart" data-f="setstart">Set</button><button type="button" class="btn small" data-act="autostart" data-f="autostart" title="Take the next free byte">Auto</button><span class="hwr-tiny" style="font-size:var(--t-13)">uses ${bytesTxt(m.s, m.s + T.bytes - 1)}</span></div>`;
+          h += `<div class="hwr-start"><label>${LL.t('Start byte')} <input type="number" inputmode="numeric" min="0" max="999" step="${T.word && b === 'codesys' ? 2 : 1}" value="${m.s}" data-start data-f="start"></label><button type="button" class="btn small" data-act="setstart" data-f="setstart">${LL.t('Set')}</button><button type="button" class="btn small" data-act="autostart" data-f="autostart" title="${LL.t('Take the next free byte')}">Auto</button><span class="hwr-tiny" style="font-size:var(--t-13)">uses ${bytesTxt(m.s, m.s + T.bytes - 1)}</span></div>`;
           (C.conf[s] || []).forEach((c) => {
-            if (c.odd) h += `<p class="hwr-note bad">Start byte ${m.s} is odd. In CODESYS a word module must start on an even byte (%${T.area}W n = bytes 2n and 2n+1). Use ${m.s - 1} or ${m.s + 1}.</p>`;
-            else h += `<p class="hwr-note bad">Overlap: ${bytesTxt(c.lo, c.hi)} of the ${c.area === 'I' ? 'input' : 'output'} area ${c.lo === c.hi ? 'is' : 'are'} also used by ${MT[st.mods[c.other].t].label} in slot ${c.other}. One address would mean two different wires. Change the start byte.${b === 'siemens' ? ' TIA Portal refuses to compile an address overlap, so you could not even download it.' : ''}</p>`;
+            if (c.odd) h += `<p class="hwr-note bad">${LL.tf('Start byte {0} is odd. In CODESYS a word module must start on an even byte (%{1}W n = bytes 2n and 2n+1). Use {2} or {3}.', m.s, T.area, m.s - 1, m.s + 1)}</p>`;
+            else h += `<p class="hwr-note bad">${LL.tf('Overlap: {0} of the {1} area {2} also used by {3} in slot {4}. One address would mean two different wires. Change the start byte.', bytesTxt(c.lo, c.hi), c.area === 'I' ? 'input' : 'output', c.lo === c.hi ? 'is' : 'are', MT[st.mods[c.other].t].label, c.other)}${b === 'siemens' ? ' ' + LL.t('TIA Portal refuses to compile an address overlap, so you could not even download it.') + '' : ''}</p>`;
           });
-          if (T.word && b === 'codesys') h += `<p class="hwr-note">CODESYS counts words: %${T.area}W${m.s % 2 ? 'n' : m.s / 2} = bytes ${m.s % 2 ? '2n and 2n+1' : m.s + ' and ' + (m.s + 1)}. In Siemens, ${T.area}W${m.s} means "the word that starts at byte ${m.s}". Same bytes, different number!</p>`;
-          else if (T.word) h += `<p class="hwr-note">${T.area}W${m.s} = bytes ${m.s} and ${m.s + 1}. Each channel is one word (2 bytes), so the next channel is ${T.area}W${m.s + 2}.</p>`;
+          if (T.word && b === 'codesys') h += `<p class="hwr-note">${LL.tf('CODESYS counts words: %{0}W{1} = bytes {2}. In Siemens, {3}W{4} means "the word that starts at byte {5}". Same bytes, different number!', T.area, m.s % 2 ? 'n' : m.s / 2, m.s % 2 ? LL.t('2n and 2n+1') : m.s + ' and ' + (m.s + 1), T.area, m.s, m.s)}</p>`;
+          else if (T.word) h += `<p class="hwr-note">${T.area}${LL.tf('W{0} = bytes {1} and {2}. Each channel is one word (2 bytes), so the next channel is {3}W{4}.', m.s, m.s, m.s + 1, T.area, m.s + 2)}</p>`;
         }
       }
       if (T.ch && C.chan[s]) {
@@ -669,20 +668,20 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
     function renderPower(C) {
       const D = demoOf(C), sup = D ? D.sup : C.supply, use = D ? D.use : C.use;
       const over = sup > 0 && use > sup, scale = Math.max(sup, use, 1);
-      let h = `<div class="hwr-h"><b>Power budget${D ? '<span class="hwr-demochip">what if</span>' : ''}</b><span>Each power supply gives 25 W to the backplane.</span></div>
-<div class="hwr-pwt"><span>${D ? 'Bigger machine needs' : 'Used'}: <b>${use.toFixed(1)} W</b> of <b>${sup} W</b></span><span class="${over || (!sup && use) ? 'hwr-no' : 'hwr-ok'}">${!sup && !use ? '' : !sup ? 'no power supply' : over ? 'over budget by ' + (use - sup).toFixed(1) + ' W' : (sup - use).toFixed(1) + ' W left'}</span></div>
-<div class="hwr-pbar${over ? ' over' : ''}" role="img" aria-label="${use.toFixed(1)} watt needed, ${sup} watt available">`;
+      let h = `<div class="hwr-h">${LL.tf('<b>Power budget{0}</b><span>Each power supply gives 25 W to the backplane.</span>', D ? LL.t('<span class="hwr-demochip">what if</span>') : '')}</div>
+<div class="hwr-pwt">${LL.tf('<span>{0}: <b>{1} W</b> of <b>{2} W</b></span><span class="{3}">{4}</span>', D ? LL.t('Bigger machine needs') : LL.t('Used'), use.toFixed(1), sup, over || (!sup && use) ? 'hwr-no' : 'hwr-ok', !sup && !use ? '' : !sup ? LL.t('no power supply') : over ? `${LL.tf('over budget by {0} W', (use - sup).toFixed(1))}` : `${((sup - use).toFixed(1))} ${LL.t('W left')}`)}</div>
+<div class="hwr-pbar${over ? ' over' : ''}" role="img" aria-label="${use.toFixed(1)} ${LL.tf('watt needed, {0} watt available', sup)}">`;
       C.parts.forEach((p) => (h += `<span style="width:${(p.w / scale) * 100}%;--c:${MT[p.t].chart || MT[p.t].bg}" title="${MT[p.t].label} (slot ${p.s}): ${p.w.toFixed(1)} W"></span>`));
       if (D) h += `<span class="hwr-demo" style="width:${((D.n * MT.AQ.pw) / scale) * 100}%;--c:${MT.AQ.bg}" title="what if: ${D.n} more AQ 2 cards = ${(D.n * MT.AQ.pw).toFixed(1)} W"></span>`;
-      if (over) h += `<i class="hwr-pover" style="left:${(sup / scale) * 100}%" title="no power for these modules"></i><i class="hwr-pmark" style="left:${(sup / scale) * 100}%"></i>`;
+      if (over) h += `<i class="hwr-pover" style="left:${(sup / scale) * 100}%" title="${LL.t('no power for these modules')}"></i><i class="hwr-pmark" style="left:${(sup / scale) * 100}%"></i>`;
       h += '</div>';
-      if (over) h += `<div class="hwr-plim" aria-hidden="true"><span style="left:${Math.min(92, Math.max(8, (sup / scale) * 100))}%">▲ ${sup} W limit</span></div>`;
+      if (over) h += `<div class="hwr-plim" aria-hidden="true">${LL.tf('<span style="left:{0}%">▲ {1} W limit</span>', Math.min(92, Math.max(8, (sup / scale) * 100)), sup)}</div>`;
       h += '<div class="hwr-plg">' + ['CPU', 'DI', 'DQ', 'AI', 'AQ', 'CM'].map((t) => `<span><i class="hwr-sw" style="--c:${MT[t].chart || MT[t].bg}"></i>${MT[t].label.replace(' RS-485', '')} ${MT[t].pw.toFixed(1)} W</span>`).join('') + '</div>';
-      h += '<p class="hwr-simp">Simplified: a real S7-1500 CPU also feeds a few watts into the backplane, and a second PS powers only the cards to its right.</p>';
-      if (D) h += `<p class="hwr-note bad">What if: your rack + ${D.n} more AQ 2 cards = ${use.toFixed(1)} W, but ${C.supply > 25 ? 'your power supplies give' : 'one PS gives'} only ${sup} W. The cards on the right get no power. Add a second PS (it feeds the cards to its right) or a bigger one.</p>`;
-      else if (!C.supply && C.use) h += '<p class="hwr-note bad">No power supply: the backplane has 0 W. The CPU and the cards are dead (LEDs off). Add a PS 25 W in slot 0.</p>';
-      else if (over) h += `<p class="hwr-note bad">Over budget: the modules need ${C.use.toFixed(1)} W, but the power supply gives only ${C.supply} W. Add a second power supply or a bigger one.</p>`;
-      h += `<div class="hwr-pfoot"><p>With 10 slots you stay under 25 W. Real racks can hold 30+ modules, and then the budget matters.</p><button type="button" class="btn small" data-act="whatif" data-f="whatif" aria-pressed="${!!D}">${D ? '◀ back to my rack' : 'What if the machine grows?'}</button></div>`;
+      h += `<p class="hwr-simp">${LL.t('Simplified: a real S7-1500 CPU also feeds a few watts into the backplane, and a second PS powers only the cards to its right.')}</p>`;
+      if (D) h += `<p class="hwr-note bad">${LL.tf('What if: your rack + {0} more AQ 2 cards = {1} W, but {2} only {3} W. The cards on the right get no power. Add a second PS (it feeds the cards to its right) or a bigger one.', D.n, use.toFixed(1), C.supply > 25 ? LL.t('your power supplies give') : LL.t('one PS gives'), sup)}</p>`;
+      else if (!C.supply && C.use) h += `<p class="hwr-note bad">${LL.t('No power supply: the backplane has 0 W. The CPU and the cards are dead (LEDs off). Add a PS 25 W in slot 0.')}</p>`;
+      else if (over) h += `<p class="hwr-note bad">${LL.tf('Over budget: the modules need {0} W, but the power supply gives only {1} W. Add a second power supply or a bigger one.', C.use.toFixed(1), C.supply)}</p>`;
+      h += `<div class="hwr-pfoot"><p>${LL.t('With 10 slots you stay under 25 W. Real racks can hold 30+ modules, and then the budget matters.')}</p><button type="button" class="btn small" data-act="whatif" data-f="whatif" aria-pressed="${!!D}">${D ? LL.t('◀ back to my rack') : LL.t('What if the machine grows?')}</button></div>`;
       powEl.innerHTML = h;
     }
 
@@ -690,32 +689,32 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
     function renderIO(C) {
       if (anim && grp(anim.key) !== tab) stopAnim(); // the animated path is no longer visible: stop narrating it
       const G = GBY[tab], b = st.brand;
-      let h = `<div class="hwr-h"><b>I/O list of the machine</b><span>Signals fill the cards in list order, card after card in slot order.</span></div><div class="hwr-tabs" role="tablist" aria-label="Signal groups">`;
-      GR.forEach((g) => (h += `<button type="button" role="tab" id="${uid}-tab-${g.g}" aria-controls="${uid}-panel" class="hwr-tab" data-act="tab" data-g="${g.g}" data-f="tab-${g.g}" aria-selected="${g.g === tab}" tabindex="${g.g === tab ? 0 : -1}">${g.tab} ${g.list.length}${C.missing[g.g] ? '<i class="hwr-tbad" title="signals without a channel"></i><span class="hwr-sr"> (signals without a channel)</span>' : ''}</button>`));
+      let h = `<div class="hwr-h">${LL.t('<b>I/O list of the machine</b><span>Signals fill the cards in list order, card after card in slot order.</span>')}</div><div class="hwr-tabs" role="tablist" aria-label="${LL.t('Signal groups')}">`;
+      GR.forEach((g) => (h += `<button type="button" role="tab" id="${uid}-tab-${g.g}" aria-controls="${uid}-panel" class="hwr-tab" data-act="tab" data-g="${g.g}" data-f="tab-${g.g}" aria-selected="${g.g === tab}" tabindex="${g.g === tab ? 0 : -1}">${g.tab} ${g.list.length}${C.missing[g.g] ? LL.t('<i class="hwr-tbad" title="signals without a channel"></i><span class="hwr-sr"> (signals without a channel)</span>') : ''}</button>`));
       h += `</div><div role="tabpanel" id="${uid}-panel" aria-labelledby="${uid}-tab-${tab}">`;
       const n = G.list.length, ch = C.cnt[G.t], cards = C.cards[G.t];
       if (G.g === 'ser') {
-        h += `<p class="hwr-gsum"><span>1 device on RS-485.</span>${cards ? '<span class="hwr-ok">✓ serial module in the rack</span>' : '<span class="hwr-no">✗ no serial module</span>'}</p>`;
+        h += `<p class="hwr-gsum">${LL.t('<span>1 device on RS-485.</span>')}${cards ? LL.t('<span class="hwr-ok">✓ serial module in the rack</span>') : LL.t('<span class="hwr-no">✗ no serial module</span>')}</p>`;
       } else {
         const ok = ch >= G.need;
-        h += `<p class="hwr-gsum"><span>${n} ${G.name} · ${ch} channels on ${cards} card${cards === 1 ? '' : 's'}</span><span class="${ok ? 'hwr-ok' : 'hwr-no'}">${ch >= n ? (ok ? '✓ ' : '✗ ') + (ch - n) + ' spare' + (n ? ' (' + Math.round(((ch - n) / n) * 100) + ' %)' : '') + (ok ? '' : ': need ' + G.need) : '✗ ' + (n - ch) + ' without a channel'}</span></p>`;
+        h += `<p class="hwr-gsum">${LL.tf('<span>{0} {1} · {2} channels on {3} card{4}</span><span class="{5}">{6}</span>', n, G.name, ch, cards, cards === 1 ? '' : 's', ok ? 'hwr-ok' : 'hwr-no', ch >= n ? (ok ? '✓ ' : '✗ ') + (ch - n) + ' spare' + (n ? ' (' + Math.round(((ch - n) / n) * 100) + ' %)' : '') + (ok ? '' : `${LL.t(': need')} ${G.need}`) : `${LL.tf('✗ {0} without a channel', n - ch)}`)}</p>`;
       }
       if ((G.g === 'ai' || G.g === 'aq') && b === 'codesys') {
         // the example uses the first card of this type, so it matches the rows below
         const ar = G.g === 'ai' ? 'I' : 'Q', fs = st.mods.findIndex((m) => m && m.t === G.t), s0 = fs >= 0 && st.mods[fs].s % 2 === 0 ? st.mods[fs].s : 4;
-        h += `<p class="hwr-note" style="margin:0 0 8px">CODESYS counts words: %${ar}W${s0 / 2} = bytes ${s0} and ${s0 + 1}. In Siemens the same word is ${ar}W${s0} ("the word that starts at byte ${s0}").${fs >= 0 && st.mods[fs].s % 2 ? ` The ${G.t} card in slot ${fs} starts on odd byte ${st.mods[fs].s}: it has no valid word address.` : ''}</p>`;
+        h += `<p class="hwr-note" style="margin:0 0 8px">${LL.tf('CODESYS counts words: %{0}W{1} = bytes {2} and {3}. In Siemens the same word is {4}W{5} ("the word that starts at byte {6}").', ar, s0 / 2, s0, s0 + 1, ar, s0, s0)}${fs >= 0 && st.mods[fs].s % 2 ? ` ${LL.tf('The {0} card in slot {1} starts on odd byte {2}: it has no valid word address.', G.t, fs, st.mods[fs].s)}` : ''}</p>`;
       }
-      h += `<div class="tbl"><table><thead><tr><th>Signal</th><th class="hwr-ctag">Tag</th><th class="hwr-ccard">Slot.ch</th><th>Address<span class="hwr-wide"> · ${BNAME[b]}</span></th><th class="hwr-tc">Test</th></tr></thead><tbody>`;
+      h += `<div class="tbl"><table><thead><tr><th>Signal</th><th class="hwr-ctag">Tag</th><th class="hwr-ccard">Slot.ch</th><th>${LL.tf('Address<span class="hwr-wide"> · {0}</span>', BNAME[b])}</th><th class="hwr-tc">Test</th></tr></thead><tbody>`;
       G.list.forEach((S, i) => {
         const k = G.g + ':' + i, a = C.asg[k];
         let addr = '—';
-        if (a) addr = G.g === 'ser' ? (b === 'siemens' ? 'no I/O address: Modbus_Master writes a DB' : b === 'rockwell' ? 'no I/O address: module AOI' : '%IW… in the Modbus slave I/O mapping') : chAddr(a.slot, a.ch) || 'odd start byte!';
+        if (a) addr = G.g === 'ser' ? (b === 'siemens' ? LL.t('no I/O address: Modbus_Master writes a DB') : b === 'rockwell' ? LL.t('no I/O address: module AOI') : LL.t('%IW… in the Modbus slave I/O mapping')) : chAddr(a.slot, a.ch) || LL.t('odd start byte!');
         const bd = badge(k, C), vtag = bd ? `<span class="hwr-v${bd.c}" title="${esc(bd.ti)}">${bd.t}</span>` : '';
         const cardTxt = a ? (G.g === 'ser' ? a.slot + '&nbsp;·&nbsp;port&nbsp;1' : a.slot + '.' + a.ch) : '—';
-        h += `<tr class="${a ? '' : 'hwr-none'}${open === k ? ' hwr-open' : ''}"><td><span class="hwr-id">${esc(S.id)}</span>${esc(S.d)}<div class="hwr-sub">${esc(S.tag)}${a ? ' · <span class="hwr-nw">' + (G.g === 'ser' ? 'slot ' + a.slot + ' · port 1' : 'slot ' + a.slot + ' ch ' + a.ch) + '</span>' : ''}</div></td>
+        h += `<tr class="${a ? '' : 'hwr-none'}${open === k ? ' hwr-open' : ''}"><td><span class="hwr-id">${esc(S.id)}</span>${esc(S.d)}<div class="hwr-sub">${esc(S.tag)}${a ? ' · <span class="hwr-nw">' + (G.g === 'ser' ? `${LL.tf('slot {0} · port 1', a.slot)}` : `${LL.tf('slot {0} ch', a.slot)} ${a.ch}`) + '</span>' : ''}</div></td>
 <td class="hwr-ctag hwr-mono" style="font-size:var(--t-13);white-space:nowrap">${esc(S.tag)}</td><td class="hwr-ccard hwr-mono">${cardTxt}</td>
-<td>${a ? `<span class="hwr-addr">${abrk(addr)}</span>` : '<span class="hwr-addr">—</span><span class="hwr-nc">no channel</span>'}</td>
-<td class="hwr-tc"><button type="button" class="btn small" data-act="test" data-k="${k}" data-f="t-${k}"${a ? '' : ' disabled'} aria-label="Test ${esc(S.id)} ${esc(S.d)}">▶ test</button>${vtag}</td></tr>`;
+<td>${a ? `<span class="hwr-addr">${abrk(addr)}</span>` : LL.t('<span class="hwr-addr">—</span><span class="hwr-nc">no channel</span>')}</td>
+<td class="hwr-tc"><button type="button" class="btn small" data-act="test" data-k="${k}" data-f="t-${k}"${a ? '' : ' disabled'} aria-label="Test ${esc(S.id)} ${esc(S.d)}">${LL.t('▶ test')}</button>${vtag}</td></tr>`;
         if (open === k && a) h += `<tr class="hwr-pathrow"><td colspan="5"><div class="hwr-path" data-k="${k}"></div></td></tr>`;
       });
       h += '</tbody></table></div></div>';
@@ -727,157 +726,157 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
     function model(k, C) {
       const g = grp(k), S = sigOf(k), a = C.asg[k], b = st.brand, A = chAddr(a.slot, a.ch), m = st.mods[a.slot], tm = termOf(k);
       const dead = deadOf(C), deadTxt = DEADTXT[dead] || '';
-      const PI = b === 'rockwell' ? (g === 'di' || g === 'ai' ? 'Input tag' : 'Output tag') : 'Process image';
+      const PI = b === 'rockwell' ? (g === 'di' || g === 'ai' ? LL.t('Input tag') : LL.t('Output tag')) : LL.t('Process image');
       const hops = [];
       const H = (key, ic, val, state, txt) => hops.push({ key, ic, val, state, txt });
       // the program element: the tag and the address behind it, as TIA Portal, Studio 5000 and CODESYS show it
       const progV = (coil, note) => {
         const t = tagH(S.tag), n = note ? ' · ' + note : '';
         if (b === 'siemens') return `"${t}"<small>%${esc(A)}${n}</small>`;
-        if (b === 'rockwell') return `${coil ? 'OTE' : 'XIC'} ${t}<small>alias of ${abrk(A)}${n}</small>`;
+        if (b === 'rockwell') return `${coil ? 'OTE' : 'XIC'} ${t}${LL.tf('<small>alias of {0}{1}</small>', abrk(A), n)}`;
         return `${t}<small>AT ${esc(A)}${n}</small>`;
       };
       if (g === 'di') {
         const v = vals[k], on = !!v, sv = (i) => stageVal(k, i), stop = dead === 'power' ? 3 : dead ? 4 : 6;
         const st0 = (i) => (i >= stop ? 'bad' : sv(i) ? 'lit' : '');
-        H('Field device', S.kind, `${esc(S.id)}<small>${devState(S, sv(0))}</small>`, st0(0), devSentence(S, on));
-        H('Wire', 'wire', sv(1) ? '24 V' : '0 V', st0(1) + (sv(1) ? ' flow' : ''), on ? '24 V travels along the wire to the control cabinet.' : 'The wire falls to 0 V.');
-        H('Terminal', 'term', `${tm}<small>${sv(2) ? '24 V' : '0 V'}</small>`, st0(2), `The wire is screwed to terminal ${tm}. A short wire goes on to the card.`);
-        H('Input card', 'card', `ch ${a.ch}<small>slot ${a.slot} · ${stop <= 3 ? deadTxt : 'LED ' + (sv(3) ? 'on' : 'off')}</small>`, st0(3),
-          stop <= 3 ? 'There is no power supply: the card is dead and cannot see the signal.' : `The input card in slot ${a.slot} sees ${on ? '24 V' : '0 V'} on channel ${a.ch}: LED ${on ? 'on, the card makes a 1' : 'off, the card makes a 0'}.`);
+        H(LL.t('Field device'), S.kind, `${esc(S.id)}<small>${devState(S, sv(0))}</small>`, st0(0), devSentence(S, on));
+        H(LL.t('Wire'), 'wire', sv(1) ? '24 V' : '0 V', st0(1) + (sv(1) ? ' flow' : ''), on ? LL.t('24 V travels along the wire to the control cabinet.') : LL.t('The wire falls to 0 V.'));
+        H(LL.t('Terminal'), 'term', `${tm}<small>${sv(2) ? '24 V' : '0 V'}</small>`, st0(2), `${LL.tf('The wire is screwed to terminal {0}. A short wire goes on to the card.', tm)}`);
+        H(LL.t('Input card'), 'card', `${LL.tf('ch {0}<small>slot {1} · {2}</small>', a.ch, a.slot, stop <= 3 ? deadTxt : 'LED ' + (sv(3) ? 'on' : 'off'))}`, st0(3),
+          stop <= 3 ? LL.t('There is no power supply: the card is dead and cannot see the signal.') : `${LL.tf('The input card in slot {0} sees {1} on channel {2}: LED {3}.', a.slot, on ? '24 V' : '0 V', a.ch, on ? LL.t('on, the card makes a 1') : LL.t('off, the card makes a 0'))}`);
         H(PI, 'pi', `${abrk(A)}<small>${stop <= 4 ? deadTxt : '= ' + fv(sv(4))}</small>`, st0(4),
-          stop <= 4 ? (dead === 'stop' ? STOPTXT : dead === 'cpu' ? 'There is no CPU: nobody reads the card.' : 'No power, so no CPU runs and nobody reads the card.')
-            : b === 'siemens' ? `At the start of the next scan the CPU copies all inputs into the process image: ${A} = ${fv(on)}.`
-              : b === 'rockwell' ? `Every RPI (for example 10 ms) the card sends its data to the controller: ${A} = ${fv(on)}. Logix has no process image: tags update in the background.`
-                : `At the start of the next task cycle CODESYS copies the inputs: ${A} = ${fv(on)}.`);
-        H('Program', 'no', progV(false, stop <= 5 ? deadTxt : b === 'rockwell' ? (sv(5) ? 'true' : 'false') : sv(5) ? 'closed' : 'open'), st0(5),
-          stop <= 5 ? (dead === 'stop' ? 'The program does not run in STOP, so nothing reacts.' : 'No program runs, so nothing reacts.')
-            : b === 'siemens' ? `The program reads ${A} ("${S.tag}", shown as %${A} in TIA Portal): the NO contact ${on ? 'closes and passes power (green)' : 'opens'}.`
-              : b === 'rockwell' ? `XIC ${S.tag} (an alias of ${A}) is ${on ? 'true: the rung passes power (green)' : 'false'}.`
-                : `The NO contact ${S.tag} (AT ${A}) ${on ? 'closes and passes power (green)' : 'opens'}.`);
+          stop <= 4 ? (dead === 'stop' ? STOPTXT : dead === 'cpu' ? LL.t('There is no CPU: nobody reads the card.') : LL.t('No power, so no CPU runs and nobody reads the card.'))
+            : b === 'siemens' ? `${LL.tf('At the start of the next scan the CPU copies all inputs into the process image: {0} = {1}.', A, fv(on))}`
+              : b === 'rockwell' ? `${LL.tf('Every RPI (for example 10 ms) the card sends its data to the controller: {0} = {1}. Logix has no process image: tags update in the background.', A, fv(on))}`
+                : `${LL.tf('At the start of the next task cycle CODESYS copies the inputs: {0} = {1}.', A, fv(on))}`);
+        H(LL.t('Program'), 'no', progV(false, stop <= 5 ? deadTxt : b === 'rockwell' ? (sv(5) ? 'true' : 'false') : sv(5) ? 'closed' : 'open'), st0(5),
+          stop <= 5 ? (dead === 'stop' ? LL.t('The program does not run in STOP, so nothing reacts.') : LL.t('No program runs, so nothing reacts.'))
+            : b === 'siemens' ? `${LL.tf('The program reads {0} ("{1}", shown as %{2} in TIA Portal): the NO contact {3}.', A, S.tag, A, on ? LL.t('closes and passes power (green)') : 'opens')}`
+              : b === 'rockwell' ? `${LL.tf('XIC {0} (an alias of {1}) is {2}.', S.tag, A, on ? LL.t('true: the rung passes power (green)') : 'false')}`
+                : `${LL.tf('The NO contact {0} (AT {1}) {2}.', S.tag, A, on ? LL.t('closes and passes power (green)') : 'opens')}`);
       } else if (g === 'dq') {
         const v = vals[k], on = !!v, sv = (i) => stageVal(k, i);
         const st0 = (i) => (dead ? 'bad' : sv(i) ? 'lit' : '');
-        H('Program', 'coil', progV(true, dead ? deadTxt : b === 'rockwell' ? (sv(0) ? 'true' : 'false') : 'coil ' + (sv(0) ? 'on' : 'off')), st0(0),
-          dead ? (dead === 'stop' ? STOPTXT : dead === 'cpu' ? 'There is no CPU, so no program runs: nothing can switch an output.' : 'There is no power supply: the CPU is dead, no program runs.')
-            : b === 'siemens' ? `The program sets the coil "${S.tag}" (${A}) to ${fv(on)}.` : b === 'rockwell' ? `OTE ${S.tag} (an alias of ${A}) becomes ${on ? 'true' : 'false'}.` : `The coil ${S.tag} (AT ${A}) becomes ${fv(on)}.`);
+        H(LL.t('Program'), 'coil', progV(true, dead ? deadTxt : b === 'rockwell' ? (sv(0) ? 'true' : 'false') : 'coil ' + (sv(0) ? 'on' : 'off')), st0(0),
+          dead ? (dead === 'stop' ? STOPTXT : dead === 'cpu' ? LL.t('There is no CPU, so no program runs: nothing can switch an output.') : LL.t('There is no power supply: the CPU is dead, no program runs.'))
+            : b === 'siemens' ? `${LL.tf('The program sets the coil "{0}" ({1}) to {2}.', S.tag, A, fv(on))}` : b === 'rockwell' ? `${LL.tf('OTE {0} (an alias of {1}) becomes {2}.', S.tag, A, on ? 'true' : 'false')}` : `${LL.tf('The coil {0} (AT {1}) becomes {2}.', S.tag, A, fv(on))}`);
         H(PI, 'pi', `${abrk(A)}<small>= ${dead ? '—' : fv(sv(1))}</small>`, st0(1),
-          dead ? `Nothing is written: ${A} gets no new value.`
-            : b === 'rockwell' ? `The output tag ${A} = ${fv(on)}. Logix sends output tags to the card every RPI.` : `The coil only writes the process image: ${A} = ${fv(on)}. The card has not changed yet.`);
-        H('Output card', 'card', `ch ${a.ch}<small>slot ${a.slot} · LED ${!dead && sv(2) ? 'on' : 'off'}</small>`, st0(2),
-          dead === 'power' ? `The card in slot ${a.slot} has no power: LED off.` : dead ? `The card in slot ${a.slot} gets no new data: its outputs stay off (LED off).`
-            : b === 'rockwell' ? `The card in slot ${a.slot} receives the data: channel ${a.ch} LED ${on ? 'on' : 'off'}.` : `At the end of the scan the CPU sends the output image to the card: slot ${a.slot}, channel ${a.ch}, LED ${on ? 'on' : 'off'}.`);
-        H('Terminal', 'term', `${tm}<small>${!dead && sv(3) ? '24 V' : '0 V'}</small>`, st0(3), dead ? `Terminal ${tm} stays at 0 V.` : on ? `The card switches 24 V onto terminal ${tm}.` : `The card switches terminal ${tm} off (0 V).`);
-        H('Wire', 'wire', !dead && sv(4) ? '24 V' : '0 V', st0(4) + (!dead && sv(4) ? ' flow' : ''), dead ? 'No voltage on the wire: 0 V.' : on ? '24 V travels along the wire to the field.' : 'The wire falls to 0 V.');
-        H('Field device', S.kind, `${esc(S.id)}<small>${devState(S, !dead && sv(5))}</small>`, st0(5), dead ? `${S.id} stays ${devState(S, false)}.` : devSentence(S, on));
+          dead ? `${LL.tf('Nothing is written: {0} gets no new value.', A)}`
+            : b === 'rockwell' ? `${LL.tf('The output tag {0} = {1}. Logix sends output tags to the card every RPI.', A, fv(on))}` : `${LL.tf('The coil only writes the process image: {0} = {1}. The card has not changed yet.', A, fv(on))}`);
+        H(LL.t('Output card'), 'card', `${LL.tf('ch {0}<small>slot {1} · LED {2}</small>', a.ch, a.slot, !dead && sv(2) ? 'on' : 'off')}`, st0(2),
+          dead === 'power' ? `${LL.tf('The card in slot {0} has no power: LED off.', a.slot)}` : dead ? `${LL.tf('The card in slot {0} gets no new data: its outputs stay off (LED off).', a.slot)}`
+            : b === 'rockwell' ? `${LL.tf('The card in slot {0} receives the data: channel {1} LED {2}.', a.slot, a.ch, on ? 'on' : 'off')}` : `${LL.tf('At the end of the scan the CPU sends the output image to the card: slot {0}, channel {1}, LED {2}.', a.slot, a.ch, on ? 'on' : 'off')}`);
+        H(LL.t('Terminal'), 'term', `${tm}<small>${!dead && sv(3) ? '24 V' : '0 V'}</small>`, st0(3), dead ? `${LL.tf('Terminal {0} stays at 0 V.', tm)}` : on ? `${LL.tf('The card switches 24 V onto terminal {0}.', tm)}` : `${LL.tf('The card switches terminal {0} off (0 V).', tm)}`);
+        H(LL.t('Wire'), 'wire', !dead && sv(4) ? '24 V' : '0 V', st0(4) + (!dead && sv(4) ? ' flow' : ''), dead ? LL.t('No voltage on the wire: 0 V.') : on ? LL.t('24 V travels along the wire to the field.') : LL.t('The wire falls to 0 V.'));
+        H(LL.t('Field device'), S.kind, `${esc(S.id)}<small>${devState(S, !dead && sv(5))}</small>`, st0(5), dead ? `${S.id} ${LL.tf('stays {0}.', devState(S, false))}` : devSentence(S, on));
       } else if (g === 'ai') {
         const mA = vals[k], an = anState(mA), eng = S.lo + ((mA - 4) / 16) * (S.hi - S.lo), raw = Math.round(((mA - 4) / 16) * 27648), noA = !A;
         const engT = an.wb ? 'invalid' : f1(eng) + ' ' + S.u;
-        const rawT = an.wb ? (b === 'siemens' ? (an.hi ? raw + ' (overrange)' : '32767 (error)') : raw + ' (invalid)') : String(raw);
+        const rawT = an.wb ? (b === 'siemens' ? (an.hi ? raw + ' (overrange)' : LL.t('32767 (error)')) : raw + ' (invalid)') : String(raw);
         const deadFrom = dead === 'power' ? 3 : dead ? 4 : 9;
         const stt = (i) => (i >= deadFrom || (noA && i >= 4) ? 'bad' : an.wb && i >= 1 ? 'bad' : an.cls !== 'ok' && i >= 1 ? 'warn' : 'lit');
         const fault = 'Ch' + a.ch + 'Fault = 1';
-        H('Transmitter', 'tx', `${esc(S.id)}<small>${an.wb ? '? → ' : f1(eng) + ' ' + S.u + ' → '}${f1(mA)} mA</small>`, an.hi ? 'bad' : 'lit',
-          `The transmitter ${S.id} measures the ${S.d} and sends a current: 4 mA = ${S.lo} ${S.u}, 20 mA = ${S.hi} ${S.u}.${an.hi ? ' Now it sends too much current: it is faulty, or the wires touch (short circuit).' : ''}`);
-        H('Wire', 'wire', `${f1(mA)} mA`, stt(1) + (mA > 0.2 ? ' flow' : ''),
-          an.wb && !an.hi ? 'Almost no current flows: the wire is broken (or the transmitter has no supply).' : 'The current flows in a loop through the wire. Long wires and noise do not change a current, so 4–20 mA is robust.');
-        H('Terminal', 'term', tm, stt(2), `The wire is screwed to terminal ${tm}.`);
-        H('Input card', 'card', `ch ${a.ch}<small>slot ${a.slot} · ${dead === 'power' ? deadTxt : b === 'rockwell' ? (an.wb ? fault : 'scaled ' + engT) : 'raw ' + rawT}</small>`, stt(3),
-          dead === 'power' ? 'There is no power supply: the card is dead and cannot measure the current.'
-            : b === 'rockwell' ? `The card in slot ${a.slot} converts AND scales the current: in the module properties you set 4 mA = ${S.lo}, 20 mA = ${S.hi}.`
-              : b === 'codesys' ? `The card in slot ${a.slot}, channel ${a.ch}, turns the current into a number. This card turns 4–20 mA into 0–27648 (other cards use 0–32767: always check the card manual).`
-                : `The card in slot ${a.slot}, channel ${a.ch}, turns the current into a number: 4 mA = 0, 20 mA = 27648.`);
-        H(PI, 'pi', noA ? `no address<small>odd start byte ${m.s}</small>` : `${abrk(A)}<small>= ${dead ? deadTxt : b === 'rockwell' ? (an.wb ? fault : f1(eng)) : rawT}</small>`, stt(4),
-          noA && dead !== 'power' && dead !== 'cpu' ? ODDTXT + 'read this channel.' + (dead ? ' This error also puts the CPU in STOP.' : '')
-            : dead ? (dead === 'stop' ? STOPTXT : dead === 'cpu' ? 'There is no CPU: nobody reads the card.' : 'No power, so no CPU runs and nobody reads the card.')
-              : b === 'siemens' ? `The CPU copies it into the process image: ${A} (one word = 2 bytes: bytes ${m.s + 2 * a.ch} and ${m.s + 2 * a.ch + 1}). TIA Portal shows it as %${A}.`
-                : b === 'rockwell' ? `The controller tag ${A} holds the value as a REAL (a number with decimals).`
-                  : `It appears as ${A}. CODESYS counts words: this word is bytes ${m.s + 2 * a.ch} and ${m.s + 2 * a.ch + 1}.`);
-        H('Program', 'fb', `${tagH(S.tag)}<small>= ${dead ? deadTxt : noA ? 'no value' : engT}</small>`, stt(5),
-          dead ? (dead === 'stop' ? 'The program does not run in STOP, so nothing uses the value.' : 'No program runs, so nothing uses the value.')
-            : noA ? 'The program cannot read it. Select the card and press Auto: it gets an even start byte.'
-              : (b === 'siemens' ? `The program scales it: NORM_X (0…27648 → 0.0…1.0), then SCALE_X (→ ${S.lo}…${S.hi} ${S.u}).`
-                : b === 'rockwell' ? `The program uses ${S.tag} directly: the module already did the scaling.`
+        H(LL.t('Transmitter'), 'tx', `${esc(S.id)}<small>${an.wb ? '? → ' : f1(eng) + ' ' + S.u + ' → '}${f1(mA)} mA</small>`, an.hi ? 'bad' : 'lit',
+          `${LL.tf('The transmitter {0} measures the {1} and sends a current: 4 mA = {2} {3}, 20 mA = {4} {5}.', S.id, S.d, S.lo, S.u, S.hi, S.u)}${an.hi ? ' ' + LL.t('Now it sends too much current: it is faulty, or the wires touch (short circuit).') + '' : ''}`);
+        H(LL.t('Wire'), 'wire', `${f1(mA)} mA`, stt(1) + (mA > 0.2 ? ' flow' : ''),
+          an.wb && !an.hi ? LL.t('Almost no current flows: the wire is broken (or the transmitter has no supply).') : LL.t('The current flows in a loop through the wire. Long wires and noise do not change a current, so 4–20 mA is robust.'));
+        H(LL.t('Terminal'), 'term', tm, stt(2), `${LL.tf('The wire is screwed to terminal {0}.', tm)}`);
+        H(LL.t('Input card'), 'card', `${LL.tf('ch {0}<small>slot {1} · {2}</small>', a.ch, a.slot, dead === 'power' ? deadTxt : b === 'rockwell' ? (an.wb ? fault : 'scaled ' + engT) : 'raw ' + rawT)}`, stt(3),
+          dead === 'power' ? LL.t('There is no power supply: the card is dead and cannot measure the current.')
+            : b === 'rockwell' ? `${LL.tf('The card in slot {0} converts AND scales the current: in the module properties you set 4 mA = {1}, 20 mA = {2}.', a.slot, S.lo, S.hi)}`
+              : b === 'codesys' ? `${LL.tf('The card in slot {0}, channel {1}, turns the current into a number. This card turns 4–20 mA into 0–27648 (other cards use 0–32767: always check the card manual).', a.slot, a.ch)}`
+                : `${LL.tf('The card in slot {0}, channel {1}, turns the current into a number: 4 mA = 0, 20 mA = 27648.', a.slot, a.ch)}`);
+        H(PI, 'pi', noA ? `${LL.tf('no address<small>odd start byte {0}</small>', m.s)}` : `${abrk(A)}<small>= ${dead ? deadTxt : b === 'rockwell' ? (an.wb ? fault : f1(eng)) : rawT}</small>`, stt(4),
+          noA && dead !== 'power' && dead !== 'cpu' ? `${(ODDTXT)}${LL.t('read this channel.')}${dead ? ' ' + LL.t('This error also puts the CPU in STOP.') + '' : ''}`
+            : dead ? (dead === 'stop' ? STOPTXT : dead === 'cpu' ? LL.t('There is no CPU: nobody reads the card.') : LL.t('No power, so no CPU runs and nobody reads the card.'))
+              : b === 'siemens' ? `${LL.tf('The CPU copies it into the process image: {0} (one word = 2 bytes: bytes {1} and {2}). TIA Portal shows it as %{3}.', A, m.s + 2 * a.ch, m.s + 2 * a.ch + 1, A)}`
+                : b === 'rockwell' ? `${LL.tf('The controller tag {0} holds the value as a REAL (a number with decimals).', A)}`
+                  : `${LL.tf('It appears as {0}. CODESYS counts words: this word is bytes {1} and {2}.', A, m.s + 2 * a.ch, m.s + 2 * a.ch + 1)}`);
+        H(LL.t('Program'), 'fb', `${tagH(S.tag)}<small>= ${dead ? deadTxt : noA ? LL.t('no value') : engT}</small>`, stt(5),
+          dead ? (dead === 'stop' ? LL.t('The program does not run in STOP, so nothing uses the value.') : LL.t('No program runs, so nothing uses the value.'))
+            : noA ? LL.t('The program cannot read it. Select the card and press Auto: it gets an even start byte.')
+              : (b === 'siemens' ? `${LL.tf('The program scales it: NORM_X (0…27648 → 0.0…1.0), then SCALE_X (→ {0}…{1} {2}).', S.lo, S.hi, S.u)}`
+                : b === 'rockwell' ? `${LL.tf('The program uses {0} directly: the module already did the scaling.', S.tag)}`
                   : `Your code scales it with REAL maths: ${S.tag} := INT_TO_REAL(raw) / 27648.0 * ${S.hi - S.lo}.0${S.lo ? ' + ' + S.lo + '.0' : ''}; (with INT maths, raw / 27648 gives 0 for every raw below 27648).`)
-                + (an.wb ? ' But now the value is not valid: raise an alarm and do not use it.' : ''));
+                + (an.wb ? ' ' + LL.t('But now the value is not valid: raise an alarm and do not use it.') + '' : ''));
         return { hops, an, mA, eng, raw, rawT, engT, noA };
       } else if (g === 'aq') {
         const pct = vals[k], raw = Math.round((pct / 100) * 27648), mA = 4 + pct * 0.16, noA = !A, off = !!dead || noA;
         const stt = (i) => (dead || (noA && i >= 1) ? 'bad' : 'lit');
-        H('Program', 'fb', `${tagH(S.tag)}<small>= ${dead ? deadTxt : Math.round(pct) + ' %'}</small>`, stt(0),
-          dead ? (dead === 'stop' ? STOPTXT : dead === 'cpu' ? 'There is no CPU: no program runs, the output stays off.' : 'There is no power supply: no program runs.')
-            : b === 'siemens' ? `The program decides the valve position (${Math.round(pct)} %) and scales it to 0…27648 with NORM_X + SCALE_X.`
-              : b === 'rockwell' ? 'The program writes the position in % straight into the output tag: the module does the scaling.'
+        H(LL.t('Program'), 'fb', `${tagH(S.tag)}<small>= ${dead ? deadTxt : Math.round(pct) + ' %'}</small>`, stt(0),
+          dead ? (dead === 'stop' ? STOPTXT : dead === 'cpu' ? LL.t('There is no CPU: no program runs, the output stays off.') : LL.t('There is no power supply: no program runs.'))
+            : b === 'siemens' ? `${LL.tf('The program decides the valve position ({0} %) and scales it to 0…27648 with NORM_X + SCALE_X.', Math.round(pct))}`
+              : b === 'rockwell' ? LL.t('The program writes the position in % straight into the output tag: the module does the scaling.')
                 : `Your code scales the position with REAL maths: raw := REAL_TO_INT(${S.tag} / 100.0 * 27648.0);`);
-        H(PI, 'pi', noA ? `no address<small>odd start byte ${m.s}</small>` : `${abrk(A)}<small>= ${dead ? '—' : b === 'rockwell' ? f1(pct) : raw}</small>`, stt(1),
-          noA ? ODDTXT + 'write this channel.' + (dead === 'stop' ? ' This error also puts the CPU in STOP.' : '') : dead ? `Nothing is written: ${A} gets no new value.` : `The value goes into the output ${b === 'rockwell' ? 'tag' : 'image'}: ${A}.`);
-        H('Output card', 'card', `ch ${a.ch}<small>slot ${a.slot} · ${off ? '0 mA' : f1(mA) + ' mA'}</small>`, stt(2),
-          dead === 'power' ? `The card in slot ${a.slot} has no power.` : off ? `The card in slot ${a.slot} gets no value: its output stays off.`
-            : b === 'rockwell' ? `The card in slot ${a.slot} turns 0.0…100.0 into 4…20 mA.` : 'At the end of the scan the card gets the number and makes a current: 0 = 4 mA, 27648 = 20 mA.');
-        H('Terminal', 'term', tm, stt(3), off ? `No current leaves terminal ${tm}.` : `The current leaves the card on terminal ${tm}.`);
-        H('Wire', 'wire', off ? '0 mA' : f1(mA) + ' mA', stt(4) + (off ? '' : ' flow'), off ? 'No current flows in the wire.' : 'It flows through the wire to the valve positioner.');
-        H('Control valve', 'valve', `${esc(S.id)}<small>${off ? 'safe position' : 'open ' + Math.round(pct) + ' %'}</small>`, stt(5),
-          off ? `The control valve ${S.id} gets no signal and goes to its safe position (here: closed).` : `The control valve ${S.id} opens to ${Math.round(pct)} %.`);
+        H(PI, 'pi', noA ? `${LL.tf('no address<small>odd start byte {0}</small>', m.s)}` : `${abrk(A)}<small>= ${dead ? '—' : b === 'rockwell' ? f1(pct) : raw}</small>`, stt(1),
+          noA ? `${(ODDTXT)}${LL.t('write this channel.')}${dead === 'stop' ? ' ' + LL.t('This error also puts the CPU in STOP.') + '' : ''}` : dead ? `${LL.tf('Nothing is written: {0} gets no new value.', A)}` : `${LL.tf('The value goes into the output {0}: {1}.', b === 'rockwell' ? 'tag' : 'image', A)}`);
+        H(LL.t('Output card'), 'card', `${LL.tf('ch {0}<small>slot {1} · {2}</small>', a.ch, a.slot, off ? '0 mA' : f1(mA) + ' mA')}`, stt(2),
+          dead === 'power' ? `${LL.tf('The card in slot {0} has no power.', a.slot)}` : off ? `${LL.tf('The card in slot {0} gets no value: its output stays off.', a.slot)}`
+            : b === 'rockwell' ? `${LL.tf('The card in slot {0} turns 0.0…100.0 into 4…20 mA.', a.slot)}` : LL.t('At the end of the scan the card gets the number and makes a current: 0 = 4 mA, 27648 = 20 mA.'));
+        H(LL.t('Terminal'), 'term', tm, stt(3), off ? `${LL.tf('No current leaves terminal {0}.', tm)}` : `${LL.tf('The current leaves the card on terminal {0}.', tm)}`);
+        H(LL.t('Wire'), 'wire', off ? '0 mA' : f1(mA) + ' mA', stt(4) + (off ? '' : ' flow'), off ? LL.t('No current flows in the wire.') : LL.t('It flows through the wire to the valve positioner.'));
+        H(LL.t('Control valve'), 'valve', `${esc(S.id)}<small>${off ? LL.t('safe position') : `${LL.tf('open {0} %', Math.round(pct))}`}</small>`, stt(5),
+          off ? `${LL.tf('The control valve {0} gets no signal and goes to its safe position (here: closed).', S.id)}` : `${LL.tf('The control valve {0} opens to {1} %.', S.id, Math.round(pct))}`);
         return { hops, pct, raw, mA, noA };
       } else {
         const hop = anim && anim.key === k ? anim.hop : vals[k] == null ? -1 : 6, kw = vals[k];
         const stt = (i) => (dead ? 'bad' : i <= hop ? 'lit' : '') + (anim && anim.key === k && (i === 2 || i === 4) && i === hop ? ' flow' : '');
         const data = b === 'siemens' ? '"Meter".Power' : 'Meter_Power';
-        H(b === 'codesys' ? 'Modbus master' : 'Program', 'fb', b === 'siemens' ? 'Modbus_<wbr>Master<small>read 2 registers</small>' : b === 'rockwell' ? 'AOI<small>read 2 registers</small>' : 'device tree<small>read 2 registers</small>', stt(0),
-          dead ? (dead === 'stop' ? 'The CPU is in STOP (red ERROR LED): the hardware configuration has an error, so nobody asks the meter. Fix the red module first.' : `No CPU runs (${deadTxt}): nobody asks the meter.`)
-            : b === 'siemens' ? 'The program calls Modbus_Master: "slave 1, read 2 registers". (Modbus_Comm_Load must run once before, to set up the port.)'
-              : b === 'rockwell' ? 'The program triggers the serial module with its add-on instruction: "slave 1, read 2 registers".'
-                : 'The Modbus master in the device tree sends its next request: "slave 1, read 2 registers". You need no function block for this.');
-        H('CM card', 'card', `slot ${a.slot}<small>${hop >= 1 && hop <= 2 ? 'TX' : hop === 4 ? 'RX' : 'port 1'}</small>`, stt(1), `The CM in slot ${a.slot} turns the request into bytes on RS-485 (TX LED blinks).`);
-        H('RS-485', 'pair', 'request →', stt(2), 'The bytes travel on the 2-wire RS-485 line to the meter.');
-        H('Meter', 'meter', `${esc(S.id)}<small>address 1</small>`, stt(3), 'The energy meter (address 1) hears its address and answers with the register values.');
-        H('RS-485', 'pair', '← answer', stt(4), 'The answer comes back. The RX LED blinks and the CRC check says the bytes are good.');
-        H('Data', 'pi', `${tagH(data)}<small>${b === 'codesys' ? 'at %IW100: ' : '= '}${hop >= 5 && kw != null ? f1(kw) + ' kW' : '…'}</small>`, stt(5),
-          b === 'siemens' ? `The value lands in ${data}, a data block. Serial data does not go through the process image.`
-            : b === 'rockwell' ? `The AOI copies the value into the tag ${data}. Serial data does not use Local: I/O tags.`
-              : "The value lands in the Modbus slave's I/O mapping (for example %IW100), mapped to Meter_Power. The bytes are not on this card: the bus cycle updates them, much slower than the scan.");
+        H(b === 'codesys' ? LL.t('Modbus master') : LL.t('Program'), 'fb', b === 'siemens' ? LL.t('Modbus_<wbr>Master<small>read 2 registers</small>') : b === 'rockwell' ? LL.t('AOI<small>read 2 registers</small>') : LL.t('device tree<small>read 2 registers</small>'), stt(0),
+          dead ? (dead === 'stop' ? LL.t('The CPU is in STOP (red ERROR LED): the hardware configuration has an error, so nobody asks the meter. Fix the red module first.') : `${LL.tf('No CPU runs ({0}): nobody asks the meter.', deadTxt)}`)
+            : b === 'siemens' ? LL.t('The program calls Modbus_Master: "slave 1, read 2 registers". (Modbus_Comm_Load must run once before, to set up the port.)')
+              : b === 'rockwell' ? LL.t('The program triggers the serial module with its add-on instruction: "slave 1, read 2 registers".')
+                : LL.t('The Modbus master in the device tree sends its next request: "slave 1, read 2 registers". You need no function block for this.'));
+        H(LL.t('CM card'), 'card', `slot ${a.slot}<small>${hop >= 1 && hop <= 2 ? 'TX' : hop === 4 ? 'RX' : 'port 1'}</small>`, stt(1), `${LL.tf('The CM in slot {0} turns the request into bytes on RS-485 (TX LED blinks).', a.slot)}`);
+        H('RS-485', 'pair', LL.t('request →'), stt(2), LL.t('The bytes travel on the 2-wire RS-485 line to the meter.'));
+        H(LL.t('Meter'), 'meter', `${esc(S.id)}${LL.t('<small>address 1</small>')}`, stt(3), LL.t('The energy meter (address 1) hears its address and answers with the register values.'));
+        H('RS-485', 'pair', LL.t('← answer'), stt(4), LL.t('The answer comes back. The RX LED blinks and the CRC check says the bytes are good.'));
+        H('Data', 'pi', `${tagH(data)}<small>${b === 'codesys' ? '' + LL.t('at %IW100:') + ' ' : '= '}${hop >= 5 && kw != null ? f1(kw) + ' kW' : '…'}</small>`, stt(5),
+          b === 'siemens' ? `${LL.tf('The value lands in {0}, a data block. Serial data does not go through the process image.', data)}`
+            : b === 'rockwell' ? `${LL.tf('The AOI copies the value into the tag {0}. Serial data does not use Local: I/O tags.', data)}`
+              : LL.t('The value lands in the Modbus slave\'s I/O mapping (for example %IW100), mapped to Meter_Power. The bytes are not on this card: the bus cycle updates them, much slower than the scan.'));
       }
       return { hops };
     }
     function devState(S, v) {
-      return ({ pb: v ? 'pressed' : 'released', nc: v ? 'released (NC)' : 'pressed', sel: v ? 'AUTO' : 'MAN', sen: v ? 'detects' : 'nothing', ol: v ? 'OK' : 'tripped', aux: v ? 'closed' : 'open',
-        k: v ? 'pulled in' : 'off', y: v ? 'energised' : 'off', lamp: v ? 'lit' : 'off', horn: v ? 'sounding' : 'quiet' })[S.kind] || (v ? 'on' : 'off');
+      return ({ pb: v ? 'pressed' : 'released', nc: v ? LL.t('released (NC)') : 'pressed', sel: v ? 'AUTO' : 'MAN', sen: v ? 'detects' : 'nothing', ol: v ? 'OK' : 'tripped', aux: v ? 'closed' : 'open',
+        k: v ? LL.t('pulled in') : 'off', y: v ? 'energised' : 'off', lamp: v ? 'lit' : 'off', horn: v ? 'sounding' : 'quiet' })[S.kind] || (v ? 'on' : 'off');
     }
     function devSentence(S, on) {
       const id = S.id;
       switch (S.kind) {
-        case 'pb': return on ? `${id} is pressed: its contact closes and lets 24 V through.` : `${id} is released: its contact opens.`;
-        case 'nc': return on ? `${id} is released: its NC contact is closed and gives 24 V.` : `${id} is pressed: its NC contact opens, 0 V.`;
-        case 'sel': return on ? `${id} is turned to AUTO: its contact closes, 24 V.` : `${id} is turned to MAN: its contact opens.`;
-        case 'sen': return on ? `Sensor ${id} detects (${S.d}): it switches 24 V on.` : `Sensor ${id} detects nothing: it switches the 24 V off.`;
-        case 'ol': return on ? `Overload relay ${id} is OK: its NC contact is closed, 24 V.` : `Overload relay ${id} has tripped (motor too hot): its contact opens.`;
-        case 'aux': return on ? 'Contactor -K1 has pulled in: its auxiliary contact closes, 24 V.' : 'Contactor -K1 has dropped out: its auxiliary contact opens.';
-        case 'k': return on ? 'Contactor -K1 pulls in: the motor runs.' : 'Contactor -K1 drops out: the motor stops.';
-        case 'y': return on ? `Valve coil ${id} gets 24 V: the valve switches and air moves.` : `Valve coil ${id} has no voltage: a spring pushes the valve back.`;
-        case 'lamp': return on ? `Lamp ${id} lights.` : `Lamp ${id} goes out.`;
-        case 'horn': return on ? `Horn ${id} sounds.` : `Horn ${id} stops.`;
+        case 'pb': return on ? `${id} ${LL.t('is pressed: its contact closes and lets 24 V through.')}` : `${id} ${LL.t('is released: its contact opens.')}`;
+        case 'nc': return on ? `${id} ${LL.t('is released: its NC contact is closed and gives 24 V.')}` : `${id} ${LL.t('is pressed: its NC contact opens, 0 V.')}`;
+        case 'sel': return on ? `${id} ${LL.t('is turned to AUTO: its contact closes, 24 V.')}` : `${id} ${LL.t('is turned to MAN: its contact opens.')}`;
+        case 'sen': return on ? `${LL.tf('Sensor {0} detects ({1}): it switches 24 V on.', id, S.d)}` : `${LL.tf('Sensor {0} detects nothing: it switches the 24 V off.', id)}`;
+        case 'ol': return on ? `${LL.tf('Overload relay {0} is OK: its NC contact is closed, 24 V.', id)}` : `${LL.tf('Overload relay {0} has tripped (motor too hot): its contact opens.', id)}`;
+        case 'aux': return on ? LL.t('Contactor -K1 has pulled in: its auxiliary contact closes, 24 V.') : LL.t('Contactor -K1 has dropped out: its auxiliary contact opens.');
+        case 'k': return on ? LL.t('Contactor -K1 pulls in: the motor runs.') : LL.t('Contactor -K1 drops out: the motor stops.');
+        case 'y': return on ? `${LL.tf('Valve coil {0} gets 24 V: the valve switches and air moves.', id)}` : `${LL.tf('Valve coil {0} has no voltage: a spring pushes the valve back.', id)}`;
+        case 'lamp': return on ? `${LL.tf('Lamp {0} lights.', id)}` : `${LL.tf('Lamp {0} goes out.', id)}`;
+        case 'horn': return on ? `${LL.tf('Horn {0} sounds.', id)}` : `${LL.tf('Horn {0} stops.', id)}`;
       }
       return '';
     }
     function anState(mA) {
-      if (mA < 3.6) return { cls: 'bad', wb: true, t: 'Below 3.6 mA = wire break. The value is not valid: the program must raise an alarm and not use it.' };
-      if (mA < 4) return { cls: 'warn', t: 'Under range (3.6–4 mA): a little below zero. Small drift is normal, but check the sensor. Below 3.6 mA the card reports a wire break.' };
-      if (mA <= 20) return { cls: 'ok', t: 'Normal range: 4–20 mA.' };
-      if (mA <= 21) return { cls: 'warn', t: 'Over range (20–21 mA): above the top of the scale. Above 21 mA the value counts as a fault.' };
-      return { cls: 'bad', wb: true, hi: true, t: 'Above 21 mA = sensor fault or short circuit. The value is not valid: the program must raise an alarm and not use it.' };
+      if (mA < 3.6) return { cls: 'bad', wb: true, t: LL.t('Below 3.6 mA = wire break. The value is not valid: the program must raise an alarm and not use it.') };
+      if (mA < 4) return { cls: 'warn', t: LL.t('Under range (3.6–4 mA): a little below zero. Small drift is normal, but check the sensor. Below 3.6 mA the card reports a wire break.') };
+      if (mA <= 20) return { cls: 'ok', t: LL.t('Normal range: 4–20 mA.') };
+      if (mA <= 21) return { cls: 'warn', t: LL.t('Over range (20–21 mA): above the top of the scale. Above 21 mA the value counts as a fault.') };
+      return { cls: 'bad', wb: true, hi: true, t: LL.t('Above 21 mA = sensor fault or short circuit. The value is not valid: the program must raise an alarm and not use it.') };
     }
 
     function buildPath(C) {
       const box = ioEl.querySelector('.hwr-path');
       if (!box) return;
       const k = box.dataset.k, g = grp(k), S = sigOf(k);
-      let h = `<div class="hwr-ph"><b>Signal path: ${esc(S.id)} ${esc(S.d)}</b><span class="hwr-ctl">`;
-      if (g === 'di' || g === 'dq' || g === 'ser') h += `<button type="button" class="btn small" data-act="test" data-k="${k}" data-f="again">${g === 'ser' ? '▶ ask again' : '▶ test again'}</button><button type="button" class="btn small" data-act="slow" data-f="slow" aria-pressed="${slow}">Slow motion</button>`;
-      h += `<button type="button" class="btn small ghost" data-act="close" data-f="close" aria-label="Close the signal path">✕ close</button></span></div>`;
+      let h = `<div class="hwr-ph">${LL.tf('<b>Signal path: {0} {1}</b><span class="hwr-ctl">', esc(S.id), esc(S.d))}`;
+      if (g === 'di' || g === 'dq' || g === 'ser') h += `<button type="button" class="btn small" data-act="test" data-k="${k}" data-f="again">${g === 'ser' ? LL.t('▶ ask again') : LL.t('▶ test again')}</button><button type="button" class="btn small" data-act="slow" data-f="slow" aria-pressed="${slow}">${LL.t('Slow motion')}</button>`;
+      h += `<button type="button" class="btn small ghost" data-act="close" data-f="close" aria-label="${LL.t('Close the signal path')}">${LL.t('✕ close')}</button></span></div>`;
       if (g === 'ai') {
-        h += `<div class="hwr-an"><label>Current <input type="range" min="0" max="22" step="0.1" value="${vals[k]}" data-slide="${k}" aria-label="Current in mA"><output>${f1(vals[k])} mA</output></label><span class="hwr-pre">${[0, 4, 12, 20, 22].map((x) => `<button type="button" class="btn small" data-act="preset" data-v="${x}" data-f="pre-${x}">${x} mA</button>`).join('')}</span></div>`;
+        h += `<div class="hwr-an"><label>${LL.t('Current')} <input type="range" min="0" max="22" step="0.1" value="${vals[k]}" data-slide="${k}" aria-label="${LL.t('Current in mA')}"><output>${f1(vals[k])} mA</output></label><span class="hwr-pre">${[0, 4, 12, 20, 22].map((x) => `<button type="button" class="btn small" data-act="preset" data-v="${x}" data-f="pre-${x}">${x} mA</button>`).join('')}</span></div>`;
       } else if (g === 'aq') {
-        h += `<div class="hwr-an"><label>Program value <input type="range" min="0" max="100" step="1" value="${vals[k]}" data-slide="${k}" aria-label="Valve position in percent"><output>${Math.round(vals[k])} %</output></label><span class="hwr-pre">${[0, 50, 100].map((x) => `<button type="button" class="btn small" data-act="preset" data-v="${x}" data-f="pre-${x}">${x} %</button>`).join('')}</span></div>`;
+        h += `<div class="hwr-an"><label>${LL.t('Program value')} <input type="range" min="0" max="100" step="1" value="${vals[k]}" data-slide="${k}" aria-label="${LL.t('Valve position in percent')}"><output>${Math.round(vals[k])} %</output></label><span class="hwr-pre">${[0, 50, 100].map((x) => `<button type="button" class="btn small" data-act="preset" data-v="${x}" data-f="pre-${x}">${x} %</button>`).join('')}</span></div>`;
       }
       h += '<div class="hwr-live"></div>';
       box.innerHTML = h;
@@ -894,14 +893,14 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       if (g === 'di' || g === 'dq') h += piStrip(k, C);
       if (g === 'ai') {
         const ch = C.asg[k].ch;
-        const ex = !M.an.wb ? '' : b === 'siemens' ? (M.an.hi ? ' The raw value is above 27648 (overrange). Above about 22.8 mA the card sends 32767 (16#7FFF).' : ' The card sends the error value 32767 (16#7FFF).')
-          : b === 'rockwell' ? ` The module sets Ch${ch}Fault = 1.` : ' The card sets its error (diagnostic) bit.';
+        const ex = !M.an.wb ? '' : b === 'siemens' ? (M.an.hi ? ' ' + LL.t('The raw value is above 27648 (overrange). Above about 22.8 mA the card sends 32767 (16#7FFF).') + '' : ' ' + LL.t('The card sends the error value 32767 (16#7FFF).') + '')
+          : b === 'rockwell' ? ` ${LL.tf('The module sets Ch{0}Fault = 1.', ch)}` : ' ' + LL.t('The card sets its error (diagnostic) bit.') + '';
         h += `<div class="hwr-stat ${M.an.cls}">${M.an.t}${ex}</div>`;
       }
       if (g === 'ai' || g === 'aq') {
         const a = C.asg[k], m = st.mods[a.slot], A = chAddr(a.slot, a.ch);
-        if (b !== 'rockwell' && A) h += `<p class="hwr-wd">One analog value = one word = 2 bytes: <b class="hwr-mono">${A}</b> uses bytes ${m.s + 2 * a.ch} and ${m.s + 2 * a.ch + 1}${b === 'codesys' ? ' (Siemens would call it ' + MT[m.t].area + 'W' + (m.s + 2 * a.ch) + ')' : ''}.</p>`;
-        else if (!A) h += `<p class="hwr-note bad">${ODDTXT}${g === 'ai' ? 'read' : 'write'} this channel. The card starts on byte ${m.s}: select it in the rack and press Auto.</p>`;
+        if (b !== 'rockwell' && A) h += `<p class="hwr-wd">${LL.tf('One analog value = one word = 2 bytes: <b class="hwr-mono">{0}</b> uses bytes {1} and {2}{3}.', A, m.s + 2 * a.ch, m.s + 2 * a.ch + 1, b === 'codesys' ? ` ${LL.tf('(Siemens would call it {0}W{1})', MT[m.t].area, m.s + 2 * a.ch)}` : '')}</p>`;
+        else if (!A) h += `<p class="hwr-note bad">${ODDTXT}${g === 'ai' ? 'read' : 'write'} ${LL.tf('this channel. The card starts on byte {0}: select it in the rack and press Auto.', m.s)}</p>`;
       }
       h += '<ol class="hwr-steps">' + M.hops.map((x, i) => `<li class="${i < hop ? 'done' : i === hop ? 'cur' : hop === 99 ? 'done' : ''}">${nw(x.txt)}</li>`).join('') + '</ol>';
       box.querySelector('.hwr-live').innerHTML = h;
@@ -911,7 +910,7 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
     // the 2 bytes of the card in the process image: bit numbers on top, the VALUE (0/1) in each cell, green = 1
     function piStrip(k, C) {
       const a = C.asg[k], m = st.mods[a.slot], T = MT[m.t], b = st.brand, stage = T.area === 'I' ? 4 : 1, dead = deadOf(C);
-      const lab = b === 'rockwell' ? `${T.area === 'I' ? 'Input tag' : 'Output tag'} <span class="hwr-tagn">Local:${a.slot}:${T.area === 'I' ? 'I' : 'O'}.Data</span>` : 'Process image, ' + (T.area === 'I' ? 'inputs' : 'outputs');
+      const lab = b === 'rockwell' ? `${T.area === 'I' ? LL.t('Input tag') : LL.t('Output tag')} <span class="hwr-tagn">Local:${a.slot}:${T.area === 'I' ? 'I' : 'O'}.Data</span>` : `${LL.t('Process image,')} ${T.area === 'I' ? 'inputs' : 'outputs'}`;
       let h = `<div class="hwr-pi${dead ? ' dim' : ''}"><span class="hwr-k">${lab}</span>`;
       for (let by = 0; by < 2; by++) {
         const bl = b === 'rockwell' ? 'bits ' + (by * 8 + 7) + '…' + by * 8 : (b === 'codesys' ? '%' : '') + T.area + 'B' + (m.s + by);
@@ -923,7 +922,7 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
         }
         h += `<span class="hwr-byte"><b>${bl}</b><span class="hwr-bitbox"><span class="hwr-bitno" aria-hidden="true">${no}</span><span class="hwr-bits">${cells}</span></span></span>`;
       }
-      h += dead ? `<span class="hwr-pinote">not updated: ${DEADTXT[dead]}</span>` : '<span class="hwr-pleg"><i aria-hidden="true"></i>green = 1 (24 V)</span>';
+      h += dead ? `${LL.tf('<span class="hwr-pinote">not updated: {0}</span>', DEADTXT[dead])}` : LL.t('<span class="hwr-pleg"><i aria-hidden="true"></i>green = 1 (24 V)</span>');
       return h + '</div>';
     }
 
@@ -958,11 +957,11 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
     // ───── checklist ─────
     function renderCheck(C) {
       const okN = C.checks.filter((c) => c.ok).length, all = okN === C.checks.length;
-      let h = `<div class="hwr-h"><b>Mission checklist <span class="chip${all ? ' ok' : ''}" style="font-family:var(--f-body);letter-spacing:0;text-transform:none;margin-left:6px">${okN} / ${C.checks.length}</span></b><button type="button" class="btn small" data-act="reset" data-f="reset">Reset (empty rack)</button></div><ul class="hwr-cl">`;
-      C.checks.forEach((c) => (h += `<li class="${c.ok ? 'ok' : 'no'}"><i aria-hidden="true">${c.ok ? '✓' : '✗'}</i><span><b>${c.t}</b><span class="hwr-sr">${c.ok ? ' done' : ' not yet'}</span><small>${esc(c.d)}</small></span></li>`));
+      let h = `<div class="hwr-h">${LL.tf('<b>Mission checklist <span class="chip{0}" style="font-family:var(--f-body);letter-spacing:0;text-transform:none;margin-left:6px">{1} / {2}</span></b>', all ? ' ok' : '', okN, C.checks.length)}<button type="button" class="btn small" data-act="reset" data-f="reset">${LL.t('Reset (empty rack)')}</button></div><ul class="hwr-cl">`;
+      C.checks.forEach((c) => (h += `<li class="${c.ok ? 'ok' : 'no'}"><i aria-hidden="true">${c.ok ? '✓' : '✗'}</i><span><b>${c.t}</b><span class="hwr-sr">${c.ok ? ' done' : ' ' + LL.t('not yet') + ''}</span><small>${esc(c.d)}</small></span></li>`));
       h += '</ul>';
       const next = C.checks.find((c) => !c.ok);
-      h += all ? '<p class="hwr-win">Mission complete! Every signal has a card, a channel and an address, with spare channels for later changes. Now press ▶ test in the I/O list, or switch the brand: same rack, different addresses.</p>' : `<p class="hwr-next"><b>Next:</b> ${esc(next.hint)}</p>`;
+      h += all ? `<p class="hwr-win">${LL.t('Mission complete! Every signal has a card, a channel and an address, with spare channels for later changes. Now press ▶ test in the I/O list, or switch the brand: same rack, different addresses.')}</p>` : `<p class="hwr-next">${LL.t('<b>Next:</b>')} ${esc(next.hint)}</p>`;
       chkEl.innerHTML = h;
       return all;
     }
@@ -982,7 +981,7 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       capEl.classList.toggle('hwr-capx', capOpen);
       const lh = parseFloat(getComputedStyle(p).lineHeight) || 21;
       capEl.classList.toggle('hwr-long', narrow && p.scrollHeight > lh * 3 + 2);
-      moreEl.textContent = capOpen ? 'less ▴' : 'more ▾';
+      moreEl.textContent = capOpen ? LL.t('less ▴') : LL.t('more ▾');
       moreEl.setAttribute('aria-expanded', String(capOpen));
     }
 
@@ -1007,7 +1006,7 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       wasDone = done;
       return { C, fresh };
     }
-    const WIN = ' Mission complete: every check is green!';
+    const WIN = ' ' + LL.t('Mission complete: every check is green!') + '';
 
     // ───── animation of one signal, hop by hop ─────
     function stopAnim() { clearTimeout(timer); anim = null; pfx = ''; }
@@ -1050,7 +1049,7 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
         paintPath(C); paintLive(C); refreshRow(anim.key, C);
         revealHop();
         const x = model(anim.key, C).hops[anim.hop];
-        say(p0 + 'Step ' + (anim.hop + 1) + ' of 6: ' + x.txt, /bad/.test(x.state) ? 'bad' : 'info');
+        say(`${(p0)}${LL.tf('Step {0} of 6:', anim.hop + 1)} ${x.txt}`, /bad/.test(x.state) ? 'bad' : 'info');
         tick();
       }, slow ? 1300 : 250);
     }
@@ -1064,53 +1063,53 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
     function summary(k, C) {
       const g = grp(k), S = sigOf(k), a = C.asg[k], A = chAddr(a.slot, a.ch), m = st.mods[a.slot], b = st.brand, on = !!vals[k], tm = termOf(k), dead = deadOf(C);
       const bad = (t) => ({ t, kind: 'bad' });
-      const stopT = `the CPU is in STOP (red ERROR LED) because of ${C.stopWhy || 'a hardware configuration error'}, so the program does not run. Fix the red module first.`;
+      const stopT = `${LL.tf('the CPU is in STOP (red ERROR LED) because of {0}, so the program does not run. Fix the red module first.', C.stopWhy || LL.t('a hardware configuration error'))}`;
       if (g === 'di') {
-        if (dead === 'power') return bad('The signal stopped at the card: the rack has no power supply. Add a PS 25 W in slot 0.');
-        if (dead === 'cpu') return bad(`${S.id} reached the card (LED ${on ? 'on' : 'off'}), but there is no CPU to read it. Add a CPU in slot 1.`);
-        if (dead === 'stop') return bad(`${S.id} reached the card (LED ${on ? 'on' : 'off'}), but ${stopT}`);
-        const ph = ({ pb: on ? 'is pressed' : 'is released', nc: on ? 'is not pressed' : 'is pressed', sel: on ? 'is in AUTO' : 'is in MAN', sen: on ? 'switches on' : 'switches off', ol: on ? 'is OK' : 'has tripped', aux: on ? 'is closed' : 'is open' })[S.kind];
-        let t = `${S.id} ${ph}, so ${A} = ${fv(on)}. `;
-        t += b === 'rockwell' ? `Why ${A}? The card is in slot ${a.slot} and the wire is on channel ${a.ch}: move the card and the address changes.` : `Why ${A}? The card in slot ${a.slot} starts at byte ${m.s}: channel ${a.ch} is byte ${m.s + (a.ch >> 3)}, bit ${a.ch & 7}.`;
-        if (S.kind === 'nc') t += ' STOP is wired NC: 1 = not pressed, so a broken wire also stops the machine (fail-safe).';
-        if (S.kind === 'ol') t += ' -F1 is wired NC too: a broken wire looks like a trip, which is safe.';
-        if (C.conf[a.slot]) t += ' Warning: this address is also used by another module!';
+        if (dead === 'power') return bad(LL.t('The signal stopped at the card: the rack has no power supply. Add a PS 25 W in slot 0.'));
+        if (dead === 'cpu') return bad(`${S.id} ${LL.tf('reached the card (LED {0}), but there is no CPU to read it. Add a CPU in slot 1.', on ? 'on' : 'off')}`);
+        if (dead === 'stop') return bad(`${S.id} ${LL.tf('reached the card (LED {0}), but', on ? 'on' : 'off')} ${stopT}`);
+        const ph = ({ pb: on ? LL.t('is pressed') : LL.t('is released'), nc: on ? LL.t('is not pressed') : LL.t('is pressed'), sel: on ? LL.t('is in AUTO') : LL.t('is in MAN'), sen: on ? LL.t('switches on') : LL.t('switches off'), ol: on ? LL.t('is OK') : LL.t('has tripped'), aux: on ? LL.t('is closed') : LL.t('is open') })[S.kind];
+        let t = `${S.id} ${ph}${LL.tf(', so {0} = {1}.', A, fv(on))} `;
+        t += b === 'rockwell' ? `${LL.tf('Why {0}? The card is in slot {1} and the wire is on channel {2}: move the card and the address changes.', A, a.slot, a.ch)}` : `${LL.tf('Why {0}? The card in slot {1} starts at byte {2}: channel {3} is byte {4}, bit {5}.', A, a.slot, m.s, a.ch, m.s + (a.ch >> 3), a.ch & 7)}`;
+        if (S.kind === 'nc') t += ' ' + LL.t('STOP is wired NC: 1 = not pressed, so a broken wire also stops the machine (fail-safe).') + '';
+        if (S.kind === 'ol') t += ' ' + LL.t('-F1 is wired NC too: a broken wire looks like a trip, which is safe.') + '';
+        if (C.conf[a.slot]) t += ' ' + LL.t('Warning: this address is also used by another module!') + '';
         return { t, kind: C.conf[a.slot] ? 'warn' : 'ok' };
       }
       if (g === 'dq') {
-        if (dead) return bad(dead === 'power' ? 'Nothing happens: there is no power supply, so no CPU runs and no output can switch.' : dead === 'cpu' ? 'Nothing happens: there is no CPU, so no program runs and no output can switch.' : 'Nothing happens: ' + stopT);
-        let t = `${S.tag} = ${fv(on)} → ${A} → slot ${a.slot} ch ${a.ch} → ${tm} → ${S.id} ${devState(S, on)}. `;
-        t += b === 'rockwell' ? 'Logix sends output tags to the card every RPI.' : 'Outputs change only when the CPU writes the output image, at the end of the scan.';
-        if (C.conf[a.slot]) t += ' Warning: this address is also used by another module!';
+        if (dead) return bad(dead === 'power' ? LL.t('Nothing happens: there is no power supply, so no CPU runs and no output can switch.') : dead === 'cpu' ? LL.t('Nothing happens: there is no CPU, so no program runs and no output can switch.') : `${LL.t('Nothing happens:')} ${stopT}`);
+        let t = `${S.tag} ${LL.tf('= {0} → {1} → slot {2} ch {3} → {4} → {5} {6}.', fv(on), A, a.slot, a.ch, tm, S.id, devState(S, on))} `;
+        t += b === 'rockwell' ? LL.t('Logix sends output tags to the card every RPI.') : LL.t('Outputs change only when the CPU writes the output image, at the end of the scan.');
+        if (C.conf[a.slot]) t += ' ' + LL.t('Warning: this address is also used by another module!') + '';
         return { t, kind: C.conf[a.slot] ? 'warn' : 'ok' };
       }
       if (g === 'ser') {
-        if (dead) return bad(dead === 'stop' ? 'Nothing happens: ' + stopT : 'Nothing happens: without ' + (dead === 'power' ? 'power' : 'a CPU') + ' nobody asks the meter.');
-        const head = `The meter answered: ${f1(vals[k])} kW. `;
-        return { kind: 'ok', t: head + (b === 'siemens' ? `Serial data has no I/O address: it comes through the CM in slot ${a.slot}, and Modbus_Master writes it into the data block "Meter", a few times per second, not every scan.`
-          : b === 'rockwell' ? `Serial data has no Local: address: it comes through the CM in slot ${a.slot}, and the AOI copies it into the tag Meter_Power, a few times per second, not every scan.`
-            : `It comes through the CM in slot ${a.slot}. CODESYS maps the Modbus registers to %IW addresses in the I/O Mapping tab of the slave; the bus cycle updates them, slower than the scan.`) };
+        if (dead) return bad(dead === 'stop' ? `${LL.t('Nothing happens:')} ${stopT}` : `${LL.tf('Nothing happens: without {0} nobody asks the meter.', dead === 'power' ? 'power' : LL.t('a CPU'))}`);
+        const head = `${LL.tf('The meter answered: {0} kW.', f1(vals[k]))} `;
+        return { kind: 'ok', t: head + (b === 'siemens' ? `${LL.tf('Serial data has no I/O address: it comes through the CM in slot {0}, and Modbus_Master writes it into the data block "Meter", a few times per second, not every scan.', a.slot)}`
+          : b === 'rockwell' ? `${LL.tf('Serial data has no Local: address: it comes through the CM in slot {0}, and the AOI copies it into the tag Meter_Power, a few times per second, not every scan.', a.slot)}`
+            : `${LL.tf('It comes through the CM in slot {0}. CODESYS maps the Modbus registers to %IW addresses in the I/O Mapping tab of the slave; the bus cycle updates them, slower than the scan.', a.slot)}`) };
       }
       return { t: '', kind: 'info' };
     }
     // caption for an analog path (on open, and while the slider moves)
     function anCaption(k, C, intro) {
       const g = grp(k), S = sigOf(k), a = C.asg[k], M = model(k, C), dead = deadOf(C), rw = st.brand === 'rockwell', ai = g === 'ai';
-      const where = `${S.id} is on ${ai ? 'AI' : 'AQ'} card slot ${a.slot}, channel ${a.ch}`;
-      const lead = intro ? where : ai ? `${f1(M.mA)} mA at the card` : `${S.tag} = ${Math.round(M.pct)} %`;
+      const where = `${S.id} ${LL.tf('is on {0} card slot {1}, channel', ai ? 'AI' : 'AQ', a.slot)} ${a.ch}`;
+      const lead = intro ? where : ai ? `${f1(M.mA)} ${LL.t('mA at the card')}` : `${S.tag} = ${Math.round(M.pct)} %`;
       // the most precise reason first: no power, no CPU, then this card's own odd start byte, then any other STOP reason
-      if (M.noA && dead !== 'power' && dead !== 'cpu') return { kind: 'bad', t: `${lead}, but the card starts on odd byte ${st.mods[a.slot].s}. ${ODDTXT}${ai ? 'read' : 'write'} this channel. Select the card and press Auto.${dead ? ' Until then the CPU stays in STOP (red ERROR LED).' : ''}` };
+      if (M.noA && dead !== 'power' && dead !== 'cpu') return { kind: 'bad', t: `${lead}${LL.tf(', but the card starts on odd byte {0}. {1}{2} this channel. Select the card and press Auto.', st.mods[a.slot].s, ODDTXT, ai ? 'read' : 'write')}${dead ? ' ' + LL.t('Until then the CPU stays in STOP (red ERROR LED).') + '' : ''}` };
       if (dead) {
-        return { kind: 'bad', t: `${lead}, but ` + (dead === 'power' ? 'the rack has no power supply: the cards are dead and no program runs. Add a PS 25 W in slot 0.'
-          : dead === 'cpu' ? `there is no CPU to ${ai ? 'read' : 'write'} it. Add a CPU in slot 1.`
-            : `the CPU is in STOP (red ERROR LED) because of ${C.stopWhy || 'a hardware configuration error'}: the program does not run. Fix the red module first.`) };
+        return { kind: 'bad', t: `${lead}${LL.t(', but')} ${dead === 'power' ? LL.t('the rack has no power supply: the cards are dead and no program runs. Add a PS 25 W in slot 0.')
+          : dead === 'cpu' ? `${LL.tf('there is no CPU to {0} it. Add a CPU in slot 1.', ai ? 'read' : 'write')}`
+            : `${LL.tf('the CPU is in STOP (red ERROR LED) because of {0}: the program does not run. Fix the red module first.', C.stopWhy || LL.t('a hardware configuration error'))}`}` };
       }
       if (ai) {
-        const chain = `${f1(M.mA)} mA → ${rw ? 'the module scales it' : 'raw ' + M.rawT} → ${S.tag} = ${M.engT}.`;
-        return { kind: M.an.cls === 'ok' ? 'info' : M.an.cls, t: (intro ? where + ': ' : '') + chain + (intro && M.an.cls === 'ok' ? ' Move the slider to change the current.' : ' ' + M.an.t) };
+        const chain = `${f1(M.mA)} mA → ${rw ? LL.t('the module scales it') : 'raw ' + M.rawT} → ${S.tag} = ${M.engT}.`;
+        return { kind: M.an.cls === 'ok' ? 'info' : M.an.cls, t: (intro ? where + ': ' : '') + chain + (intro && M.an.cls === 'ok' ? ' ' + LL.t('Move the slider to change the current.') + '' : ' ' + M.an.t) };
       }
-      const chain = `${S.tag} = ${Math.round(M.pct)} % → ${rw ? chAddr(a.slot, a.ch) + ' = ' + f1(M.pct) : 'raw ' + M.raw} → ${M.mA.toFixed(1)} mA → the valve opens ${Math.round(M.pct)} %.`;
-      return { kind: 'info', t: (intro ? where + ': ' : '') + chain + (intro ? ' Move the slider: it is the value your program writes.' : '') };
+      const chain = `${S.tag} ${LL.tf('= {0} % → {1} → {2} mA → the valve opens {3} %.', Math.round(M.pct), rw ? chAddr(a.slot, a.ch) + ' = ' + f1(M.pct) : 'raw ' + M.raw, M.mA.toFixed(1), Math.round(M.pct))}`;
+      return { kind: 'info', t: (intro ? where + ': ' : '') + chain + (intro ? ' ' + LL.t('Move the slider: it is the value your program writes.') + '' : '') };
     }
     function run(k) {
       const C = calc(), g = grp(k);
@@ -1118,7 +1117,7 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       if (anim) { const old = anim.key; stopAnim(); refreshRow(old, C); }
       const S = sigOf(k), dead = deadOf(C);
       if (g === 'ai' || g === 'aq') {
-        if (open === k) { open = null; renderIO(C); paintLive(C); say(`Closed the path of ${S.id}.`); return; }
+        if (open === k) { open = null; renderIO(C); paintLive(C); say(`${LL.tf('Closed the path of {0}.', S.id)}`); return; }
         open = k; renderIO(C); paintLive(C);
         const r = anCaption(k, C, true);
         say(r.t, r.kind);
@@ -1136,35 +1135,35 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       }
       renderIO(C); paintLive(C);
       const x = model(k, C).hops[0];
-      say(pfx + 'Step 1 of 6: ' + x.txt, /bad/.test(x.state) ? 'bad' : 'info');
+      say(`${(pfx)}${LL.t('Step 1 of 6:')} ${x.txt}`, /bad/.test(x.state) ? 'bad' : 'info');
       pfx = '';
       tick();
     }
 
     // ───── actions ─────
     function addrSentence(s) {
-      const m = st.mods[s], T = MT[m.t], what = T.area === 'I' ? 'its inputs are' : 'its outputs are';
-      if (st.brand === 'rockwell') return `the slot is the address: ${what} ${rangeTxt(s)}.`;
-      return `it got start byte ${m.s}, so ${what} ${rangeTxt(s)}.`;
+      const m = st.mods[s], T = MT[m.t], what = T.area === 'I' ? LL.t('its inputs are') : LL.t('its outputs are');
+      if (st.brand === 'rockwell') return `${LL.tf('the slot is the address: {0} {1}.', what, rangeTxt(s))}`;
+      return `${LL.tf('it got start byte {0}, so {1} {2}.', m.s, what, rangeTxt(s))}`;
     }
     function add(t) {
       const T = MT[t];
-      if (t === 'CPU' && st.mods.some((m) => m && m.t === 'CPU')) return say('A rack has only one CPU. One CPU runs one program and owns all the cards in the rack.', 'warn');
+      if (t === 'CPU' && st.mods.some((m) => m && m.t === 'CPU')) return say(LL.t('A rack has only one CPU. One CPU runs one program and owns all the cards in the rack.'), 'warn');
       const s = st.mods.indexOf(null);
-      if (s < 0) return say('The rack is full: all 10 slots are used. Remove a module first.', 'warn');
+      if (s < 0) return say(LL.t('The rack is full: all 10 slots are used. Remove a module first.'), 'warn');
       const was = calc().stopped;
       st.mods[s] = { t, s: T.bytes ? freeStart(t, -1) : null };
       sel = s; whatIf = false; wantReveal = true;
       if (T.g) tab = T.g;
       const r = renderAll();
       let txt;
-      if (t === 'PS') txt = s === 0 ? 'Power supply in slot 0. It must be left of the CPU: it feeds the backplane that powers the CPU and all cards.' : st.mods[0] && st.mods[0].t === 'PS' ? `Second power supply in slot ${s}: it adds 25 W for more modules.` : `Power supply in slot ${s}. It belongs in slot 0, left of the CPU: move it there.`;
-      else if (t === 'CPU') txt = s === 1 ? 'CPU in slot 1, right of the power supply. The I/O cards go on its right.' : `CPU in slot ${s}. It should be in slot 1: power supply, then CPU, then I/O.`;
-      else if (t === 'CM') txt = `CM RS-485 in slot ${s}: a serial port for the Modbus energy meter. ${cmShort()}`;
-      else txt = `${T.label} in slot ${s}: ${addrSentence(s)}`;
+      if (t === 'PS') txt = s === 0 ? LL.t('Power supply in slot 0. It must be left of the CPU: it feeds the backplane that powers the CPU and all cards.') : st.mods[0] && st.mods[0].t === 'PS' ? `${LL.tf('Second power supply in slot {0}: it adds 25 W for more modules.', s)}` : `${LL.tf('Power supply in slot {0}. It belongs in slot 0, left of the CPU: move it there.', s)}`;
+      else if (t === 'CPU') txt = s === 1 ? LL.t('CPU in slot 1, right of the power supply. The I/O cards go on its right.') : `${LL.tf('CPU in slot {0}. It should be in slot 1: power supply, then CPU, then I/O.', s)}`;
+      else if (t === 'CM') txt = `${LL.tf('CM RS-485 in slot {0}: a serial port for the Modbus energy meter.', s)} ${cmShort()}`;
+      else txt = `${T.label} ${LL.tf('in slot {0}:', s)} ${addrSentence(s)}`;
       const misplaced = s < 2 && !((s === 0 && t === 'PS') || (s === 1 && t === 'CPU'));
-      if (misplaced) txt += ` Careful: slot ${s} is for the ${s ? 'CPU' : 'power supply'}. Use ◀ ▶ to move modules.`;
-      if (st.brand === 'rockwell' && (t === 'PS' || t === 'CPU')) txt += t === 'PS' ? ' (Real ControlLogix: the PS sits on the side, with no slot number.)' : ' (Real ControlLogix: the controller is usually in slot 0.)';
+      if (misplaced) txt += ` ${LL.tf('Careful: slot {0} is for the {1}. Use ◀ ▶ to move modules.', s, s ? 'CPU' : LL.t('power supply'))}`;
+      if (st.brand === 'rockwell' && (t === 'PS' || t === 'CPU')) txt += t === 'PS' ? ' ' + LL.t('(Real ControlLogix: the PS sits on the side, with no slot number.)') + '' : ' ' + LL.t('(Real ControlLogix: the controller is usually in slot 0.)') + '';
       const sn = stopNews(was, r.C);
       say(txt + sn + (r.fresh ? WIN : ''), r.fresh ? 'ok' : misplaced || sn ? 'warn' : 'info');
     }
@@ -1174,18 +1173,18 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       const m = st.mods[s], other = st.mods[d], T = MT[m.t], b = st.brand, before = addrMap(), was = calc().stopped;
       st.mods[d] = m; st.mods[s] = other; sel = d; wantReveal = true;
       const r = renderAll(), after = addrMap(), same = !!other && other.t === m.t;
-      let txt = `You moved ${T.label} from slot ${s} to slot ${d}${other ? ' (it swapped places with ' + MT[other.t].label + ')' : ''}.`;
+      let txt = `${LL.tf('You moved {0} from slot {1} to slot {2}{3}.', T.label, s, d, other ? ` ${LL.tf('(it swapped places with {0})', MT[other.t].label)}` : '')}`;
       if (T.bytes) {
-        if (b === 'rockwell') txt += same ? ' Two identical cards swapped: the signals still fill the cards in slot order, so every signal keeps its Local: address.' : ` In Studio 5000 the slot is the address: Local:${s} became Local:${d}.`;
-        else txt += same ? ` The card keeps its addresses ${rangeTxt(d)} (in ${BNAME[b]} the start byte belongs to the module), but the signals fill the cards in slot order, so they moved to the other card.`
-          : ` Its addresses stay ${rangeTxt(d)}: in ${BNAME[b]} the start byte belongs to the module, not to the slot.`;
+        if (b === 'rockwell') txt += same ? ' ' + LL.t('Two identical cards swapped: the signals still fill the cards in slot order, so every signal keeps its Local: address.') + '' : ` ${LL.tf('In Studio 5000 the slot is the address: Local:{0} became Local:{1}.', s, d)}`;
+        else txt += same ? ` ${LL.tf('The card keeps its addresses {0} (in {1} the start byte belongs to the module), but the signals fill the cards in slot order, so they moved to the other card.', rangeTxt(d), BNAME[b])}`
+          : ` ${LL.tf('Its addresses stay {0}: in {1} the start byte belongs to the module, not to the slot.', rangeTxt(d), BNAME[b])}`;
       }
       // which signals got a new address? (the program still uses the old one)
       const ch = Object.keys(before).filter((k) => grp(k) !== 'ser' && after[k] && after[k] !== before[k]);
       if (ch.length) {
         const k0 = ch[0], S0 = sigOf(k0), old = before[k0], now = Object.keys(after).find((k) => after[k] === old);
-        txt += ` So ${S0.id} ${S0.d} moved from ${old} to ${after[k0]}${ch.length > 1 ? ' (and ' + (ch.length - 1) + ' more)' : ''}.`;
-        txt += b === 'rockwell' ? ' The alias tags must point to the new slot!' : now ? ` The program's ${old} now reads ${sigOf(now).id}: update the tags!` : ' The program must use the new addresses!';
+        txt += ` ${LL.tf('So {0} {1} moved from {2} to {3}{4}.', S0.id, S0.d, old, after[k0], ch.length > 1 ? ` ${LL.tf('(and {0} more)', ch.length - 1)}` : '')}`;
+        txt += b === 'rockwell' ? ' ' + LL.t('The alias tags must point to the new slot!') + '' : now ? ` ${LL.tf('The program\'s {0} now reads {1}: update the tags!', old, sigOf(now).id)}` : ' ' + LL.t('The program must use the new addresses!') + '';
       }
       const bad = r.C.rules[d];
       if (bad) txt += ' ' + bad[0];
@@ -1197,10 +1196,10 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       const s = sel, m = st.mods[s], T = MT[m.t], before = calc();
       st.mods[s] = null; sel = null; whatIf = false;
       const r = renderAll();
-      let txt = `You removed ${T.label} from slot ${s}.`;
-      if (m.t === 'PS' && !r.C.supply) txt += ' No power supply now: the backplane has no power, the CPU and the cards go dark.';
-      else if (m.t === 'CPU') txt += ' No CPU now: no program runs and nobody reads or writes the cards.';
-      else if (T.g) { const lost = r.C.missing[T.g] - before.missing[T.g]; if (lost > 0) txt += ` ${lost} signal${lost > 1 ? 's have' : ' has'} no channel now (red in the I/O list).`; }
+      let txt = `${LL.tf('You removed {0} from slot {1}.', T.label, s)}`;
+      if (m.t === 'PS' && !r.C.supply) txt += ' ' + LL.t('No power supply now: the backplane has no power, the CPU and the cards go dark.') + '';
+      else if (m.t === 'CPU') txt += ' ' + LL.t('No CPU now: no program runs and nobody reads or writes the cards.') + '';
+      else if (T.g) { const lost = r.C.missing[T.g] - before.missing[T.g]; if (lost > 0) txt += ` ${lost} ${LL.tf('signal{0} no channel now (red in the I/O list).', lost > 1 ? LL.t('s have') : ' has')}`; }
       say(txt + stopNews(before.stopped, r.C), 'warn');
     }
     function setStart(val, auto) {
@@ -1208,31 +1207,31 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       if (!m || !MT[m.t].bytes || st.brand === 'rockwell') return;
       const T = MT[m.t], typed = String(val).trim();
       const back = () => { const i = root.querySelector('[data-start]'); if (i) i.value = m.s; }; // a rejected value must not stay in the field
-      if (!auto && (!/^\d+$/.test(typed) || +typed > 999)) { back(); return say(`Type a whole number from 0 to 999 for the start byte. ${T.label} keeps byte ${m.s}.`, 'warn'); }
+      if (!auto && (!/^\d+$/.test(typed) || +typed > 999)) { back(); return say(`${LL.tf('Type a whole number from 0 to 999 for the start byte. {0} keeps byte {1}.', T.label, m.s)}`, 'warn'); }
       const v = auto ? freeStart(m.t, s) : +typed;
-      if (T.word && v % 2 && st.brand === 'codesys') { back(); return say(`In CODESYS a word module must start on an even byte: %${T.area}W n = bytes 2n and 2n+1. Byte ${v} is in the middle of a word. Try ${v - 1} or ${v + 1}. ${T.label} keeps byte ${m.s}.`, 'bad'); }
+      if (T.word && v % 2 && st.brand === 'codesys') { back(); return say(`${LL.tf('In CODESYS a word module must start on an even byte: %{0}W n = bytes 2n and 2n+1. Byte {1} is in the middle of a word. Try {2} or {3}. {4} keeps byte {5}.', T.area, v, v - 1, v + 1, T.label, m.s)}`, 'bad'); }
       const old = m.s, was = calc().stopped;
       m.s = v;
       const r = renderAll(), c = (r.C.conf[s] || []).find((x) => !x.odd);
-      if (c) return say(`Overlap! ${T.label} in slot ${s} and ${MT[st.mods[c.other].t].label} in slot ${c.other} both use ${bytesTxt(c.lo, c.hi)}. One address would mean two different wires: choose a free start byte, or press Auto.${st.brand === 'siemens' ? ' TIA Portal would refuse to compile this.' : ''}${stopNews(was, r.C)}`, 'bad');
-      if (v === old) return say(`${T.label} already starts at byte ${v}: ${rangeTxt(s)}.`);
-      let txt = `You moved ${T.label} to start at byte ${v}: its ${T.area === 'I' ? 'inputs' : 'outputs'} are now ${rangeTxt(s)} — the program must use the new addresses!`;
-      if (T.word && v % 2) txt += ' Siemens accepts an odd start byte, but CODESYS would not (words must start on an even byte).';
-      if (was && !r.C.stopped) txt += ' The address problem is gone: the CPU can run again (RUN LED on).';
+      if (c) return say(`${LL.tf('Overlap! {0} in slot {1} and {2} in slot {3} both use {4}. One address would mean two different wires: choose a free start byte, or press Auto.', T.label, s, MT[st.mods[c.other].t].label, c.other, bytesTxt(c.lo, c.hi))}${st.brand === 'siemens' ? ' ' + LL.t('TIA Portal would refuse to compile this.') + '' : ''}${stopNews(was, r.C)}`, 'bad');
+      if (v === old) return say(`${T.label} ${LL.tf('already starts at byte {0}: {1}.', v, rangeTxt(s))}`);
+      let txt = `${LL.tf('You moved {0} to start at byte {1}: its {2} are now {3} — the program must use the new addresses!', T.label, v, T.area === 'I' ? 'inputs' : 'outputs', rangeTxt(s))}`;
+      if (T.word && v % 2) txt += ' ' + LL.t('Siemens accepts an odd start byte, but CODESYS would not (words must start on an even byte).') + '';
+      if (was && !r.C.stopped) txt += ' ' + LL.t('The address problem is gone: the CPU can run again (RUN LED on).') + '';
       say(txt + (r.fresh ? WIN : ''), r.fresh ? 'ok' : 'warn');
     }
     const BRAND_TXT = {
-      siemens: 'Siemens TIA: every I/O module gets a start byte. Bits are I byte.bit (I0.3); words are IW + start byte (IW4). You can change the start byte. TIA Portal shows them with a % sign: %I0.3, %IW4.',
-      rockwell: 'Rockwell Studio 5000: no byte numbers. The slot is the address: Local:2:I.Data.3 = slot 2, channel 3. You give it a good name with an alias tag. ' + RW_NOTE,
-      codesys: 'CODESYS: bits are %IX byte.bit (%IX0.3). Words are counted BY WORD: %IW2 = bytes 4 and 5 (Siemens calls the same word IW4).',
+      siemens: LL.t('Siemens TIA: every I/O module gets a start byte. Bits are I byte.bit (I0.3); words are IW + start byte (IW4). You can change the start byte. TIA Portal shows them with a % sign: %I0.3, %IW4.'),
+      rockwell: `${LL.t('Rockwell Studio 5000: no byte numbers. The slot is the address: Local:2:I.Data.3 = slot 2, channel 3. You give it a good name with an alias tag.')} ${RW_NOTE}`,
+      codesys: LL.t('CODESYS: bits are %IX byte.bit (%IX0.3). Words are counted BY WORD: %IW2 = bytes 4 and 5 (Siemens calls the same word IW4).'),
     };
     function setBrand(bk) {
       if (!BNAME[bk]) return;
-      if (bk === st.brand) return say(`You are already in ${BNAME[bk]}. ${BRAND_TXT[bk]}`, 'info');
+      if (bk === st.brand) return say(`${LL.tf('You are already in {0}.', BNAME[bk])} ${BRAND_TXT[bk]}`, 'info');
       st.brand = bk;
       const r = renderAll();
       const cs = Object.keys(r.C.conf).map(Number).sort((x, y) => x - y)[0];
-      const w = cs != null ? ` Warning: ${MT[st.mods[cs].t].label} in slot ${cs} now has an address problem (red). Select it and press Auto.` : '';
+      const w = cs != null ? ` ${LL.tf('Warning: {0} in slot {1} now has an address problem (red). Select it and press Auto.', MT[st.mods[cs].t].label, cs)}` : '';
       say(BRAND_TXT[bk] + w + (r.fresh ? WIN : ''), r.fresh ? 'ok' : w ? 'warn' : 'info');
     }
     function reset() {
@@ -1242,7 +1241,7 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       initVals();
       renderAll(); // saves the empty rack and keeps the brand
       rackEl.parentNode.scrollLeft = 0;
-      say('Empty rack. Start with the power supply: click PS 25 W in the catalog.', 'info');
+      say(LL.t('Empty rack. Start with the power supply: click PS 25 W in the catalog.'), 'info');
     }
     function slide(k, v) {
       vals[k] = +v;
@@ -1257,7 +1256,7 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       const n = root.querySelector('[data-f="tab-' + tab + '"]');
       if (n) n.focus({ preventScroll: true });
       const G = GBY[tab];
-      say(`I/O list: ${G.list.length} ${G.name}. Press ▶ test on a row to follow ${G.g === 'ser' ? 'the Modbus request' : 'the signal'}.`);
+      say(`${LL.tf('I/O list: {0} {1}. Press ▶ test on a row to follow {2}.', G.list.length, G.name, G.g === 'ser' ? LL.t('the Modbus request') : LL.t('the signal'))}`);
     }
     // after a re-render, put the control the learner used back where it was on the screen (no page jump)
     function keepAt(fk, y0) {
@@ -1269,9 +1268,9 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
     }
     function whatIfCaption(C) {
       const D = demoOf(C);
-      if (!D) return [`Back to your real rack: ${C.use.toFixed(1)} W of ${C.supply} W.${!C.supply ? ' There is no power supply yet.' : C.use <= C.supply ? ' It fits.' : ''}`, 'info'];
-      const who = C.supply > 25 ? 'your power supplies give' : C.supply ? 'one PS gives' : 'one PS 25 W would give';
-      return [`What if the machine grows? ${C.use.toFixed(1)} W + ${D.n} × ${MT.AQ.pw.toFixed(1)} W = ${D.use.toFixed(1)} W, but ${who} only ${D.sup} W: the cards on the right get no power. Add a second PS (it feeds the cards to its right) or a bigger one.`, 'bad'];
+      if (!D) return [`${LL.tf('Back to your real rack: {0} W of {1} W.', C.use.toFixed(1), C.supply)}${!C.supply ? ' ' + LL.t('There is no power supply yet.') + '' : C.use <= C.supply ? ' ' + LL.t('It fits.') + '' : ''}`, 'info'];
+      const who = C.supply > 25 ? LL.t('your power supplies give') : C.supply ? LL.t('one PS gives') : LL.t('one PS 25 W would give');
+      return [`${LL.tf('What if the machine grows? {0} W + {1} × {2} W = {3} W, but {4} only {5} W: the cards on the right get no power. Add a second PS (it feeds the cards to its right) or a bigger one.', C.use.toFixed(1), D.n, MT.AQ.pw.toFixed(1), D.use.toFixed(1), who, D.sup)}`, 'bad'];
     }
 
     root.addEventListener('click', (e) => {
@@ -1288,20 +1287,20 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
         if (MT[m.t].g) tab = MT[m.t].g;
         const r = renderAll();
         const T = MT[m.t], rw = st.brand === 'rockwell';
-        let txt = `${T.label} in slot ${s}. `;
-        if (T.bytes) txt += rw ? 'The slot is the address: ' + rangeTxt(s) + '.' : 'Start byte ' + m.s + ': ' + rangeTxt(s) + '.';
-        else if (m.t === 'CPU' && rw) txt += 'The controller runs tasks; the I/O tags update in the background at the RPI. Simplified: in a real ControlLogix chassis the controller is usually in slot 0 (path 1,0).';
-        else if (m.t === 'PS' && rw) txt += 'It feeds the backplane. Simplified: in a real ControlLogix chassis the power supply sits on the side and has no slot number.';
+        let txt = `${T.label} ${LL.tf('in slot {0}.', s)} `;
+        if (T.bytes) txt += rw ? `${LL.tf('The slot is the address: {0}.', rangeTxt(s))}` : `${LL.tf('Start byte {0}: {1}.', m.s, rangeTxt(s))}`;
+        else if (m.t === 'CPU' && rw) txt += LL.t('The controller runs tasks; the I/O tags update in the background at the RPI. Simplified: in a real ControlLogix chassis the controller is usually in slot 0 (path 1,0).');
+        else if (m.t === 'PS' && rw) txt += LL.t('It feeds the backplane. Simplified: in a real ControlLogix chassis the power supply sits on the side and has no slot number.');
         else txt += descOf(m.t).split('. ')[0] + '.';
         const cf = r.C.conf[s] || [], pr = (r.C.rules[s] || [])[0];
-        if (cf.some((c) => !c.odd)) { const c = cf.find((x) => !x.odd); txt += ` Its bytes overlap with ${MT[st.mods[c.other].t].label} in slot ${c.other}: change the start byte or press Auto.`; }
-        else if (cf.length) txt += ' Its start byte is odd: CODESYS needs an even byte for words. Press Auto.';
+        if (cf.some((c) => !c.odd)) { const c = cf.find((x) => !x.odd); txt += ` ${LL.tf('Its bytes overlap with {0} in slot {1}: change the start byte or press Auto.', MT[st.mods[c.other].t].label, c.other)}`; }
+        else if (cf.length) txt += ' ' + LL.t('Its start byte is odd: CODESYS needs an even byte for words. Press Auto.') + '';
         if (pr) txt += ' ' + pr;
         say(txt, pr || cf.length ? 'warn' : 'info');
       } else if (act === 'empty') {
         const s = +b.dataset.slot, free = st.mods.indexOf(null);
         sel = null; renderAll(true);
-        say(`Slot ${s} is empty. The catalog puts a new module into the first free slot (now slot ${free}).`);
+        say(`${LL.tf('Slot {0} is empty. The catalog puts a new module into the first free slot (now slot {1}).', s, free)}`);
       } else if (act === 'left') move(-1);
       else if (act === 'right') move(1);
       else if (act === 'remove') remove();
@@ -1318,12 +1317,12 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
         const k = open, rb = ioEl.querySelector('[data-f="t-' + k + '"]'), y0 = rb ? rb.getBoundingClientRect().top : 0;
         stopAnim(); open = null; renderIO(calc()); paintLive();
         if (rb) keepAt('t-' + k, y0);
-        say('Signal path closed. Press ▶ test on any row to open it again.');
+        say(LL.t('Signal path closed. Press ▶ test on any row to open it again.'));
       } else if (act === 'slow') {
         slow = !slow;
         b.setAttribute('aria-pressed', String(slow));
-        if (anim) { pfx = slow ? 'Slow motion on. ' : 'Slow motion off. '; tick(); } // the next step caption says it: no caption that vanishes in 0.25 s
-        else say(slow ? 'Slow motion on: each hop now takes more than a second, so you can read every step.' : 'Slow motion off: 0.25 s per hop, only so your eyes can follow. A real PLC does all 6 hops in a few milliseconds.');
+        if (anim) { pfx = slow ? '' + LL.t('Slow motion on.') + ' ' : '' + LL.t('Slow motion off.') + ' '; tick(); } // the next step caption says it: no caption that vanishes in 0.25 s
+        else say(slow ? LL.t('Slow motion on: each hop now takes more than a second, so you can read every step.') : LL.t('Slow motion off: 0.25 s per hop, only so your eyes can follow. A real PLC does all 6 hops in a few milliseconds.'));
       } else if (act === 'preset') { const k = open, inp = root.querySelector('[data-slide]'); if (inp) inp.value = b.dataset.v; slide(k, b.dataset.v); }
       else if (act === 'whatif') {
         whatIf = !whatIf;
@@ -1367,7 +1366,7 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
     if (window.ResizeObserver) { ro = new ResizeObserver(() => requestAnimationFrame(fit)); ro.observe(root); } else window.addEventListener('resize', fit);
     const first = renderAll();
     wasDone = first.C.checks.every((c) => c.ok);
-    say(restored ? 'Welcome back: your rack is restored. Click a module to see its addresses, or press ▶ test in the I/O list.' : 'Start here: click PS 25 W. The catalog always puts a new module into the first free slot.', 'info');
+    say(restored ? LL.t('Welcome back: your rack is restored. Click a module to see its addresses, or press ▶ test in the I/O list.') : LL.t('Start here: click PS 25 W. The catalog always puts a new module into the first free slot.'), 'info');
     capEl.classList.remove('flash');
   };
 })();

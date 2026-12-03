@@ -25,25 +25,25 @@
   // ───────────── the standards ─────────────
   const STD = {
     parts: [
-      ['1', 'General information', 'What a PLC is, the words and the features. The dictionary.', 2, 'IEC 61131-1 defines what a PLC is and the words we use.'],
-      ['2', 'Equipment and tests', 'The hardware: 24 V inputs and outputs, noise, temperature, the tests a PLC must pass.', 2, 'Part 2 is why a 24 V input reads a sensor the same on every brand.'],
-      ['3', 'Programming languages', 'LD, FBD, ST, SFC (and the old IL), data types, timers, counters, and the program units: PROGRAM, FUNCTION, FUNCTION_BLOCK.', 3, 'IEC 61131-3 is the reason an FB, a TON or ST look almost the same in TIA Portal, CODESYS and Studio 5000.'],
-      ['4', 'User guidelines', 'Advice for users: choosing, installing and maintaining a PLC system.', 1, 'Part 4 is guidance for the whole life of a PLC system.'],
-      ['5', 'Communications', 'How a PLC exchanges data with other devices (send, receive, status).', 1, 'Part 5 is the communication functions; in practice you meet the fieldbus standards.'],
-      ['6', 'Functional safety', 'Safety PLCs: what makes a PLC fit for safety functions.', 2, 'Part 6 is about safety PLCs; machine safety itself is ISO 13849 and IEC 62061.'],
-      ['7', 'Fuzzy control', 'Fuzzy logic programming. Rare.', 1, 'Part 7 exists, you will almost never use it.'],
-      ['8', 'Guidelines for the languages', 'How to apply part 3 well: good practice for programs.', 2, 'Part 8 is the "how to write good 61131-3 code" guide.'],
-      ['9', 'IO-Link (SDCI)', 'Single-drop digital communication for sensors and actuators: IO-Link.', 2, 'IO-Link is IEC 61131-9: smart sensors on a normal 3-wire cable.'],
-      ['10', 'PLCopen XML exchange', 'A file format to move programs between brands and tools.', 1, 'Part 10 is the XML format to exchange programs between tools.'],
+      ['1', LL.t('General information'), LL.t('What a PLC is, the words and the features. The dictionary.'), 2, LL.t('IEC 61131-1 defines what a PLC is and the words we use.')],
+      ['2', LL.t('Equipment and tests'), LL.t('The hardware: 24 V inputs and outputs, noise, temperature, the tests a PLC must pass.'), 2, LL.t('Part 2 is why a 24 V input reads a sensor the same on every brand.')],
+      ['3', LL.t('Programming languages'), LL.t('LD, FBD, ST, SFC (and the old IL), data types, timers, counters, and the program units: PROGRAM, FUNCTION, FUNCTION_BLOCK.'), 3, LL.t('IEC 61131-3 is the reason an FB, a TON or ST look almost the same in TIA Portal, CODESYS and Studio 5000.')],
+      ['4', LL.t('User guidelines'), LL.t('Advice for users: choosing, installing and maintaining a PLC system.'), 1, LL.t('Part 4 is guidance for the whole life of a PLC system.')],
+      ['5', 'Communications', LL.t('How a PLC exchanges data with other devices (send, receive, status).'), 1, LL.t('Part 5 is the communication functions; in practice you meet the fieldbus standards.')],
+      ['6', LL.t('Functional safety'), LL.t('Safety PLCs: what makes a PLC fit for safety functions.'), 2, LL.t('Part 6 is about safety PLCs; machine safety itself is ISO 13849 and IEC 62061.')],
+      ['7', LL.t('Fuzzy control'), LL.t('Fuzzy logic programming. Rare.'), 1, LL.t('Part 7 exists, you will almost never use it.')],
+      ['8', LL.t('Guidelines for the languages'), LL.t('How to apply part 3 well: good practice for programs.'), 2, LL.t('Part 8 is the "how to write good 61131-3 code" guide.')],
+      ['9', 'IO-Link (SDCI)', LL.t('Single-drop digital communication for sensors and actuators: IO-Link.'), 2, LL.t('IO-Link is IEC 61131-9: smart sensors on a normal 3-wire cable.')],
+      ['10', LL.t('PLCopen XML exchange'), LL.t('A file format to move programs between brands and tools.'), 1, LL.t('Part 10 is the XML format to exchange programs between tools.')],
     ],
     layers: [
-      ['Business and production', [['ISA-95 / IEC 62264', 'How the plant floor talks to the office: orders, recipes, production reports (MES / ERP).', 'ISA-95 defines the levels from the sensor (0) to the business system (4).']]],
-      ['Batches and packaging', [['ISA-88 / IEC 61512', 'Batch control: recipes, units, phases, procedures. Food, pharma, chemicals.', 'ISA-88 separates the recipe from the equipment that runs it.'], ['PackML (ISA-TR88.00.02)', 'One state machine for packaging machines: Idle, Execute, Held, Aborted… The same buttons on every machine.', 'PackML gives every machine the same states and modes.']]],
-      ['Control programs', [['IEC 61131-3', 'The PLC languages and blocks: LD, FBD, ST, SFC, FC, FB, data types.', 'All big PLC brands follow IEC 61131-3.'], ['IEC 61499', 'Distributed blocks driven by events, spread over many devices.', 'IEC 61499 is for event-driven, distributed control; 61131-3 is cyclic.']]],
-      ['Networks and data', [['IEC 61158 / IEC 61784', 'The fieldbus family: PROFIBUS, PROFINET, EtherCAT, EtherNet/IP, Modbus TCP profiles.', 'The fieldbuses are standardised in IEC 61158 and 61784.'], ['IEC 62541 (OPC UA)', 'OPC UA: secure, brand-free data exchange from machines to IT.', 'OPC UA is IEC 62541: the common language from machine to MES.'], ['IEC 61131-9 (IO-Link)', 'The last metre to the sensor.', 'IO-Link brings parameters and diagnostics from each sensor.']]],
-      ['Machine safety', [['IEC 60204-1', 'Electrical equipment of machines: E-stop, colours, wiring, protective earth, control voltages.', 'IEC 60204-1 is the rule book for the electrics of a machine.'], ['ISO 13849-1', 'Safety of control systems: Performance Level PL a to e, categories B, 1–4.', 'ISO 13849 rates a safety function from PL a to PL e.'], ['IEC 62061', 'The same goal as ISO 13849, with SIL 1 to 3.', 'IEC 62061 rates safety functions in SIL.'], ['IEC 61508 / IEC 61511', 'The base standard of functional safety, and its version for the process industry.', 'IEC 61508 is the mother standard; 61511 is for process plants.'], ['ISO 12100', 'Risk assessment: find the hazards first, then reduce them.', 'Every safety design starts with an ISO 12100 risk assessment.']]],
-      ['Drawings and colours', [['IEC 60617', 'The graphical symbols on electrical drawings.', 'Contacts, coils and motors are drawn with IEC 60617 symbols.'], ['IEC 81346', 'Reference designations: =plant +location -device, like -K1, -Q1, -S0.', 'IEC 81346 gives every device its name and place on the drawing.'], ['ISO 1219', 'Pneumatic and hydraulic symbols and names (1A1, 1V1).', 'ISO 1219 is the fluid power drawing.'], ['IEC 60073', 'Colours of lamps and buttons: red stop / danger, green start / safe, yellow warning, blue must act.', 'Lamp and button colours follow IEC 60073 and IEC 60204-1.']]],
-      ['Security', [['IEC 62443', 'Cyber security for automation: zones, conduits, users, patches.', 'IEC 62443 protects machines and plants against attacks.']]],
+      [LL.t('Business and production'), [['ISA-95 / IEC 62264', LL.t('How the plant floor talks to the office: orders, recipes, production reports (MES / ERP).'), LL.t('ISA-95 defines the levels from the sensor (0) to the business system (4).')]]],
+      [LL.t('Batches and packaging'), [['ISA-88 / IEC 61512', LL.t('Batch control: recipes, units, phases, procedures. Food, pharma, chemicals.'), LL.t('ISA-88 separates the recipe from the equipment that runs it.')], ['PackML (ISA-TR88.00.02)', LL.t('One state machine for packaging machines: Idle, Execute, Held, Aborted… The same buttons on every machine.'), LL.t('PackML gives every machine the same states and modes.')]]],
+      [LL.t('Control programs'), [['IEC 61131-3', LL.t('The PLC languages and blocks: LD, FBD, ST, SFC, FC, FB, data types.'), LL.t('All big PLC brands follow IEC 61131-3.')], ['IEC 61499', LL.t('Distributed blocks driven by events, spread over many devices.'), LL.t('IEC 61499 is for event-driven, distributed control; 61131-3 is cyclic.')]]],
+      [LL.t('Networks and data'), [['IEC 61158 / IEC 61784', LL.t('The fieldbus family: PROFIBUS, PROFINET, EtherCAT, EtherNet/IP, Modbus TCP profiles.'), LL.t('The fieldbuses are standardised in IEC 61158 and 61784.')], ['IEC 62541 (OPC UA)', LL.t('OPC UA: secure, brand-free data exchange from machines to IT.'), LL.t('OPC UA is IEC 62541: the common language from machine to MES.')], ['IEC 61131-9 (IO-Link)', LL.t('The last metre to the sensor.'), LL.t('IO-Link brings parameters and diagnostics from each sensor.')]]],
+      [LL.t('Machine safety'), [['IEC 60204-1', LL.t('Electrical equipment of machines: E-stop, colours, wiring, protective earth, control voltages.'), LL.t('IEC 60204-1 is the rule book for the electrics of a machine.')], ['ISO 13849-1', LL.t('Safety of control systems: Performance Level PL a to e, categories B, 1–4.'), LL.t('ISO 13849 rates a safety function from PL a to PL e.')], ['IEC 62061', LL.t('The same goal as ISO 13849, with SIL 1 to 3.'), LL.t('IEC 62061 rates safety functions in SIL.')], ['IEC 61508 / IEC 61511', LL.t('The base standard of functional safety, and its version for the process industry.'), LL.t('IEC 61508 is the mother standard; 61511 is for process plants.')], ['ISO 12100', LL.t('Risk assessment: find the hazards first, then reduce them.'), LL.t('Every safety design starts with an ISO 12100 risk assessment.')]]],
+      [LL.t('Drawings and colours'), [['IEC 60617', LL.t('The graphical symbols on electrical drawings.'), LL.t('Contacts, coils and motors are drawn with IEC 60617 symbols.')], ['IEC 81346', LL.t('Reference designations: =plant +location -device, like -K1, -Q1, -S0.'), LL.t('IEC 81346 gives every device its name and place on the drawing.')], ['ISO 1219', LL.t('Pneumatic and hydraulic symbols and names (1A1, 1V1).'), LL.t('ISO 1219 is the fluid power drawing.')], ['IEC 60073', LL.t('Colours of lamps and buttons: red stop / danger, green start / safe, yellow warning, blue must act.'), LL.t('Lamp and button colours follow IEC 60073 and IEC 60204-1.')]]],
+      [LL.t('Security'), [['IEC 62443', LL.t('Cyber security for automation: zones, conduits, users, patches.'), LL.t('IEC 62443 protects machines and plants against attacks.')]]],
     ],
   };
   LL.STD = STD;
@@ -120,10 +120,10 @@
     const st = BlockSim.init();
     let cur = 0, slow = true;
     const box = document.createElement('div'); box.className = 'hw-box hw-bf';
-    box.innerHTML = `<div class="bf-top"><div class="bf-seg" role="radiogroup" aria-label="Kind of block"><button type="button" data-k="FB">FB: with memory</button><button type="button" data-k="FC">FC: no memory</button></div>
-        <label class="bf-bug"><input type="checkbox" data-bug> Put the classic bug in: a global M10.0 inside the FB</label></div>
+    box.innerHTML = `<div class="bf-top"><div class="bf-seg" role="radiogroup" aria-label="${LL.t('Kind of block')}"><button type="button" data-k="FB">${LL.t('FB: with memory')}</button><button type="button" data-k="FC">${LL.t('FC: no memory')}</button></div>
+        <label class="bf-bug"><input type="checkbox" data-bug> ${LL.t('Put the classic bug in: a global M10.0 inside the FB')}</label></div>
       <div class="bf-grid"><div class="bf-tpl"></div><div class="bf-calls">${[0, 1, 2].map((i) => `<div class="bf-call" data-i="${i}"><span class="bf-n">CALL ${i + 1}</span><code></code><div class="bf-drawer"></div><button type="button" class="bf-pb" data-pb="${i}">START ${i + 1}</button><div class="bf-belt" data-l="Conveyor ${i + 1}"></div></div>`).join('')}</div></div>
-      <div class="bf-foot"><button type="button" class="btn" data-stop>STOP (all)</button><label class="bf-bug"><input type="checkbox" data-slow checked> Show the scan going through the calls</label></div>
+      <div class="bf-foot"><button type="button" class="btn" data-stop>${LL.t('STOP (all)')}</button><label class="bf-bug"><input type="checkbox" data-slow checked> ${LL.t('Show the scan going through the calls')}</label></div>
       <div class="bf-say" aria-live="polite"></div>`;
     ph.replaceWith(box);
     const $ = (q) => box.querySelector(q), $$ = (q) => box.querySelectorAll(q);
@@ -142,20 +142,20 @@
       $$('[data-k]').forEach((b) => b.classList.toggle('on', b.dataset.k === st.kind));
       $('[data-bug]').disabled = fc;
       const name = (fc ? 'FC' : 'FB') + '_StartStop';
-      $('.bf-tpl').innerHTML = `<h4>${name}</h4><table><tr><td>IN</td><td>Start</td></tr><tr><td>IN</td><td>Stop</td></tr><tr><td>OUT</td><td>Run</td></tr><tr><td>${fc ? 'TEMP' : bug ? 'GLOBAL!' : 'STATIC'}</td><td>${bug ? 'M10.0' : '#Mem'}</td></tr></table><div class="bf-code">${esc(`${bug ? 'M10.0' : 'Mem'} := Start OR\n  (${bug ? 'M10.0' : 'Mem'} AND Stop);\nRun := ${bug ? 'M10.0' : 'Mem'};`)}</div>`;
+      $('.bf-tpl').innerHTML = `<h4>${name}</h4><table><tr><td>IN</td><td>${LL.t('Start')}</td></tr><tr><td>IN</td><td>Stop</td></tr><tr><td>OUT</td><td>${LL.t('Run')}</td></tr><tr><td>${fc ? 'TEMP' : bug ? 'GLOBAL!' : 'STATIC'}</td><td>${bug ? 'M10.0' : '#Mem'}</td></tr></table><div class="bf-code">${esc(`${bug ? 'M10.0' : 'Mem'} := Start OR\n  (${bug ? 'M10.0' : 'Mem'} AND Stop);\nRun := ${bug ? 'M10.0' : 'Mem'};`)}</div>`;
       $$('.bf-call').forEach((row, i) => {
         row.classList.toggle('cur', slow && i === cur);
         row.querySelector('code').textContent = `CALL ${name}${fc ? '' : ', Conv' + (i + 1)}  Start=PB${i + 1}  Run=Q0.${i}`;
         const d = row.querySelector('.bf-drawer'), m = bug ? st.glob : st.mem[i];
         d.className = 'bf-drawer' + (fc ? '' : ' has') + (bug ? ' bug' : '') + (!fc && m ? ' on' : '');
-        d.textContent = fc ? 'no instance: #Mem is thrown away' : bug ? 'Conv' + (i + 1) + ': uses M10.0 = ' + m : 'Conv' + (i + 1) + '.Mem = ' + m;
+        d.textContent = fc ? LL.t('no instance: #Mem is thrown away') : bug ? `${LL.tf('Conv{0}: uses M10.0 =', i + 1)} ${m}` : 'Conv' + (i + 1) + '.Mem = ' + m;
         row.querySelector('.bf-belt').classList.toggle('run', !!st.run[i]);
       });
       const say = $('.bf-say'), n = st.run.filter(Boolean).length;
       say.classList.toggle('bad', bug && n > 0 && st.start.filter(Boolean).length < n);
-      say.textContent = fc ? 'FC: the block forgets #Mem after every call. A conveyor runs only while you hold its START. Same inputs, same result: good for maths, bad for memory.'
-        : bug ? 'Bug: all three instances read and write the same global bit M10.0. Start one conveyor and the next ones in the scan start too. Inside an FB, keep memory in #static variables.'
-        : 'FB: every CALL has its own instance (Conv1, Conv2, Conv3) with its own #Mem. Start them one by one: each one remembers on its own. STOP clears all three.';
+      say.textContent = fc ? LL.t('FC: the block forgets #Mem after every call. A conveyor runs only while you hold its START. Same inputs, same result: good for maths, bad for memory.')
+        : bug ? LL.t('Bug: all three instances read and write the same global bit M10.0. Start one conveyor and the next ones in the scan start too. Inside an FB, keep memory in #static variables.')
+        : LL.t('FB: every CALL has its own instance (Conv1, Conv2, Conv3) with its own #Mem. Start them one by one: each one remembers on its own. STOP clears all three.');
     }
     let raf = 0, last = 0, acc = 0;
     function tick(t) {
@@ -173,24 +173,24 @@
     css();
     let tab = 'rack', sel = '3';
     const box = document.createElement('div'); box.className = 'hw-box hw-bf';
-    box.innerHTML = `<div class="sm-tabs" role="tablist"><button type="button" data-t="rack">IEC 61131: the PLC standard</button><button type="button" data-t="map">All the other numbers</button></div><div class="sm-body"></div><div class="sm-card" aria-live="polite"></div>`;
+    box.innerHTML = `<div class="sm-tabs" role="tablist"><button type="button" data-t="rack">${LL.t('IEC 61131: the PLC standard')}</button><button type="button" data-t="map">${LL.t('All the other numbers')}</button></div><div class="sm-body"></div><div class="sm-card" aria-live="polite"></div>`;
     ph.replaceWith(box);
     const $ = (q) => box.querySelector(q);
     box.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.t; sel = tab === 'rack' ? '3' : 'IEC 60204-1'; draw(); }));
-    const need = (k) => ['', 'Good to know the name', 'Know what it is for', 'Know it well'][k];
+    const need = (k) => ['', LL.t('Good to know the name'), LL.t('Know what it is for'), LL.t('Know it well')][k];
     function draw() {
       box.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
       if (tab === 'rack') {
-        $('.sm-body').innerHTML = `<div class="sm-rack" role="radiogroup" aria-label="Parts of IEC 61131">${STD.parts.map((p) => `<button type="button" role="radio" class="sm-mod k${p[3]}${p[0] === sel ? ' on' : ''}" data-p="${p[0]}" aria-checked="${p[0] === sel}"><b>${p[0]}</b><span>${esc(p[1])}</span><i></i></button>`).join('')}</div>`;
+        $('.sm-body').innerHTML = `<div class="sm-rack" role="radiogroup" aria-label="${LL.t('Parts of IEC 61131')}">${STD.parts.map((p) => `<button type="button" role="radio" class="sm-mod k${p[3]}${p[0] === sel ? ' on' : ''}" data-p="${p[0]}" aria-checked="${p[0] === sel}"><b>${p[0]}</b><span>${esc(p[1])}</span><i></i></button>`).join('')}</div>`;
         box.querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => { sel = b.dataset.p; draw(); }));
         const p = STD.parts.find((x) => x[0] === sel);
-        $('.sm-card').innerHTML = `<h4>IEC 61131-${esc(p[0])}: ${esc(p[1])}</h4><p>${esc(p[2])}</p><p class="sm-say"><b>Say it in an interview:</b> ${esc(p[4])}</p><span class="sm-need">Lamp: ${need(p[3])} (green = know it well, amber = know what it is for, grey = the name is enough)</span>`;
+        $('.sm-card').innerHTML = `<h4>IEC 61131-${esc(p[0])}: ${esc(p[1])}</h4><p>${esc(p[2])}</p><p class="sm-say">${LL.t('<b>Say it in an interview:</b>')} ${esc(p[4])}</p>${LL.tf('<span class="sm-need">Lamp: {0} (green = know it well, amber = know what it is for, grey = the name is enough)</span>', need(p[3]))}`;
       } else {
         $('.sm-body').innerHTML = `<div class="sm-layers">${STD.layers.map(([lay, list]) => `<div class="sm-layer"><b>${esc(lay)}</b><div class="sm-chips">${list.map((c) => `<button type="button" class="sm-chip${c[0] === sel ? ' on' : ''}" data-c="${esc(c[0])}">${esc(c[0])}</button>`).join('')}</div></div>`).join('')}</div>`;
         box.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => { sel = b.dataset.c; draw(); const c = $('.sm-card'); if (c.getBoundingClientRect().bottom > innerHeight) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }));
         let c = null, lay = '';
         STD.layers.forEach(([l, list]) => list.forEach((x) => { if (x[0] === sel) { c = x; lay = l; } }));
-        if (c) $('.sm-card').innerHTML = `<h4>${esc(c[0])}</h4><p>${esc(c[1])}</p><p class="sm-say"><b>Say it in an interview:</b> ${esc(c[2])}</p><span class="sm-need">Level: ${esc(lay)}</span>`;
+        if (c) $('.sm-card').innerHTML = `<h4>${esc(c[0])}</h4><p>${esc(c[1])}</p><p class="sm-say">${LL.t('<b>Say it in an interview:</b>')} ${esc(c[2])}</p>${LL.tf('<span class="sm-need">Level: {0}</span>', esc(lay))}`;
       }
     }
     draw();

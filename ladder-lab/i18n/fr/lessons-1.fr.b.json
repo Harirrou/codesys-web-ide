@@ -1,0 +1,198 @@
+[
+ {
+  "id": "seal-in",
+  "title": "Mémorisation : le circuit d’auto-maintien",
+  "summary": "Un contact de la sortie, en parallèle avec START, la maintient active une fois le bouton relâché.",
+  "body": "\n<h3>Le problème</h3>\n<p>Les boutons-poussoirs sont à impulsion : ils ne font contact que tant qu’on appuie dessus. Or un moteur doit continuer à tourner une fois que l’opérateur a relâché START.</p>\n<h3>La solution : l’auto-maintien (contact de maintien)</h3>\n<p>Placez un contact de la <b>sortie elle-même</b> en parallèle avec START. Dès que la bobine est active, son propre contact maintient le réseau alimenté : elle « s’auto-maintient ». STOP est en série et coupe le circuit.</p>\n<p><code>Motor := (Start OR Motor) AND Stop_ok AND OL_ok</code></p>\n[[sim:latch]]\n<p>C’est exactement le premier réseau de votre vidéo : <i>Stop · (Start ∥ M0.1) → M0.1</i>. M0.1 devient le bit mémoire « système en marche », que le reste du programme utilise.</p>\n<h3>Pourquoi c’est le réseau le plus important de l’industrie</h3>\n<ul>\n<li><b>Arrêt prioritaire :</b> si START et STOP sont appuyés en même temps, STOP l’emporte, car il est en série avec tout le reste.</li>\n<li><b>Pas de redémarrage automatique après une coupure de courant :</b> au retour de l’alimentation, la bobine est désactivée, l’auto-maintien est ouvert et la machine attend un nouvel appui sur START. Les normes de sécurité l’exigent.</li>\n<li><b>Facile à dépanner :</b> toute la condition est visible sur un seul réseau.</li>\n</ul>\n<div class=\"callout where\"><b>Où :</b> chaque démarreur de moteur, pompe, ventilateur, convoyeur, bit « cycle en cours », mémorisation d’alarme.</div>",
+  "takeaways": [
+   "Auto-maintien = contact de la sortie en parallèle avec START.",
+   "STOP en série → arrêt prioritaire.",
+   "Pas de redémarrage après une coupure de courant."
+  ],
+  "mistakes": [
+   "Placer STOP dans la branche, où il ne coupe qu’un seul chemin.",
+   "Faire l’auto-maintien avec le bouton START au lieu de la sortie."
+  ],
+  "sims": {
+   "latch": {
+    "note": "Appuyez brièvement sur START puis relâchez : le contact Q0.0 sur la branche maintient le réseau alimenté.",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "Moteur"
+    }
+   }
+  }
+ },
+ {
+  "id": "set-reset",
+  "title": "Bobines SET / RESET",
+  "summary": "(S) met un bit à 1 et l’y laisse. (R) le remet à 0. Le réseau le plus bas l’emporte.",
+  "body": "\n<h3>Ce que c’est</h3>\n<p>Une bobine normale écrit 1 <i>ou</i> 0 à chaque cycle. Une bobine <b>SET</b> <code>-(S)-</code> n’écrit que 1 (quand elle est alimentée) et, sinon, ne touche pas au bit. Une bobine <b>RESET</b> <code>-(R)-</code> n’écrit que 0. Ensemble, elles forment une mémorisation sur deux réseaux.</p>\n[[sim:sr]]\n<h3>Qui l’emporte ?</h3>\n<p>Si les conditions de SET et de RESET sont vraies dans le même cycle, c’est le réseau exécuté en <b>dernier</b> qui décide. Placez RESET sous SET pour obtenir un <b>RESET prioritaire</b> (le choix sûr pour les machines), ou SET sous RESET pour un SET prioritaire.</p>\n<h3>Auto-maintien ou SET/RESET ?</h3>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Bobine avec auto-maintien</th><th>SET / RESET</th></tr>\n<tr><td>Lisibilité</td><td>Toutes les conditions sur un seul réseau</td><td>Réparties sur plusieurs réseaux</td></tr>\n<tr><td>Coupure de courant</td><td>Rockwell : désactivée après le redémarrage. Autres marques : dépend de la zone mémoire</td><td>Rockwell : reste active. Autres marques : reste active seulement si le bit est rémanent</td></tr>\n<tr><td>Idéal pour</td><td>Moteurs, tout ce qui a un STOP</td><td>Bits d’étape, alarmes, modes, « se souvenir que… »</td></tr>\n</table></div>\n<div class=\"callout warn\"><b>Attention :</b> un bit mis à 1 (SET) à cinq endroits et remis à 0 (RESET) à sept endroits est un cauchemar à dépanner. Regroupez les SET et les RESET d’un même bit.</div>",
+  "takeaways": [
+   "SET n’écrit que 1, RESET n’écrit que 0.",
+   "Les deux vrais dans le même cycle → le réseau le plus bas l’emporte."
+  ],
+  "mistakes": [
+   "Utiliser une bobine normale et une bobine SET sur le même bit.",
+   "Oublier que des bits mis à 1 par SET peuvent survivre à une coupure d’alimentation."
+  ],
+  "sims": {
+   "sr": {
+    "note": "Maintenez les deux boutons : le voyant est éteint, car le réseau RESET est exécuté plus tard dans le cycle.",
+    "inputs": {
+     "I0.0": "ON",
+     "I0.1": "OFF"
+    },
+    "outputs": {
+     "Q0.0": "Voyant"
+    }
+   }
+  }
+ },
+ {
+  "id": "memory-map",
+  "title": "Le mur de mémoire : où se trouve chaque adresse",
+  "summary": "Ce que signifie une adresse chez Siemens, CODESYS, Schneider, Omron et Rockwell, quelle mémoire elle occupe, pourquoi deux adresses peuvent désigner la même mémoire, et comment ne jamais tomber dans ce bug. Avec un mur de voyants pour essayer.",
+  "body": "\n<p>La mémoire de tout automate est la même chose : une longue rangée de <b>bits</b>. 8 bits forment un <b>octet</b>, 16 bits un <b>mot</b>, 32 bits un <b>double mot</b>. Une adresse ne dit que deux choses : <b>où l’on commence</b> et <b>combien l’on prend</b>. Les marques l’écrivent de façons différentes, mais la mémoire en dessous reste la même.</p>\n<div class=\"tbl\"><table>\n<tr><th>Vous prenez</th><th>Siemens</th><th>CODESYS</th><th>Schneider</th><th>Omron</th><th>Rockwell</th></tr>\n<tr><td>1 bit</td><td><code>M1.4</code></td><td><code>%MX1.4</code></td><td><code>%M5</code>, <code>%MW0.12</code></td><td><code>W0.12</code></td><td>un tag BOOL</td></tr>\n<tr><td>1 mot (16 bits)</td><td><code>MW4</code></td><td><code>%MW2</code></td><td><code>%MW2</code></td><td><code>W2</code>, <code>D2</code></td><td>un tag INT</td></tr>\n<tr><td>1 double mot (32 bits)</td><td><code>MD4</code></td><td><code>%MD1</code></td><td><code>%MD2</code></td><td><code>W2</code> + <code>W3</code></td><td>un tag DINT</td></tr>\n<tr><td>Le numéro compte</td><td>des octets</td><td>la taille du type</td><td>des mots</td><td>des mots</td><td>rien : des noms</td></tr>\n</table></div>\n<p>Les cinq cases d’une même ligne désignent le <b>même emplacement</b> en mémoire. C’est pourquoi le numéro diffère : Siemens compte en octets (mot à l’octet 4), Schneider et Omron comptent en mots (mot numéro 2), CODESYS compte en taille du type (double mot numéro 1).</p>\n<h3>1. Le mur</h3>\n<p>Choisissez votre marque. Touchez des voyants, tapez des adresses, écrivez des nombres. Sous chaque tag, vous voyez le même emplacement chez les autres marques. Faites ensuite les missions : ce sont les questions d’un vrai projet.</p>\n[[hw:memwall]]\n<p>Le même outil, plus complet, a sa propre page : <a href=\"#memory\">Mémoire et adresses</a> (déclaration de variables, carte d’E/S, tables de variables).</p>\n<h3>2. Trois règles valables chez toutes les marques</h3>\n<ol>\n<li><b>Une grande valeur occupe plus d’un emplacement.</b> Un double mot, c’est deux mots, ou quatre octets. L’adresse n’indique que le début. L’adresse libre suivante n’est donc pas « +1 ».</li>\n<li><b>Deux adresses peuvent désigner la même mémoire.</b> Siemens : MW4 et MW5. Schneider : %MD2 et %MD3. Omron : une valeur 32 bits en W2, et W3. CODESYS : %MD1 et %MW3. Écrire dans l’une modifie l’autre.</li>\n<li><b>Un bit peut se trouver à l’intérieur d’un nombre.</b> Siemens : M4.0 dans MW4 ; Omron : W4.08 dans W4 ; CODESYS : %MX8.0 dans %MW4. Un indicateur placé là modifie le nombre. Seuls les bits %M de Schneider et les tags ont leur propre mémoire.</li>\n</ol>\n<div class=\"tbl\"><table>\n<tr><th>Marque</th><th>Le piège</th><th>Pas d’adressage sûr</th></tr>\n<tr><td>Siemens</td><td>MW10 et MW11 partagent l’octet 11. MD20 recouvre MW22. M10.0 est un bit de MW10. Octet de poids fort en premier : MW4 = 1 met M5.0 à 1</td><td>MW par pas de 2, MD par pas de 4</td></tr>\n<tr><td>CODESYS, TwinCAT, Schneider M241</td><td>%MD1, c’est %MW2 et %MW3 : les numéros semblent éloignés. %MX4.0 est un bit de %MW2</td><td>Ne mélangez pas les zones %MD et %MW. Mieux : des variables sans adresse</td></tr>\n<tr><td>Schneider M221, M340, M580</td><td>%MD2, c’est %MW2 et %MW3 : %MD2 et %MD3 se chevauchent</td><td>%MD par pas de 2. Les bits %M sont sûrs</td></tr>\n<tr><td>Omron CP / CJ</td><td>Une valeur 32 bits en D100 occupe aussi D101, et rien dans l’adresse ne l’indique. W10.05 est un bit de W10</td><td>Tenez une liste des mots 32 bits. Indicateurs et nombres dans des mots différents</td></tr>\n<tr><td>Rockwell, Omron NJ / NX</td><td>Pas de chevauchement. Le risque est ailleurs : un mauvais type ou un nom ambigu</td><td>Un nom clair et le bon type pour chaque tag</td></tr>\n</table></div>\n<h3>3. Pourquoi ce bug est si difficile à voir</h3>\n<p>Chaque réseau est juste. Chaque réseau fonctionne quand vous le testez seul. Le programme ne signale aucune erreur ni aucun avertissement. Seule l’association des deux pose problème, et les valeurs semblent aléatoires : 256, 257, un compteur qui compte double, un moteur qui s’arrête quand on acquitte une alarme. Quand des nombres changent sans qu’aucun réseau ne les écrive, pensez d’abord au <b>chevauchement</b>.</p>\n<h3>4. Comment les professionnels l’évitent</h3>\n<ul>\n<li><b>N’utilisez pas d’adresses du tout.</b> Donnez à chaque valeur un nom et un type : un bloc de données chez Siemens, un tag chez Rockwell, une variable dans CODESYS ou Sysmac Studio. Le logiciel choisit l’emplacement. C’est aujourd’hui la méthode normale, chez toutes les marques.</li>\n<li>Si vous devez utiliser des adresses : tenez <b>une seule liste</b>, organisée par blocs. Les indicateurs dans une zone, les mots dans une autre, les valeurs 32 bits dans une troisième, chacune avec son propre pas.</li>\n<li>Utilisez l’outil qui montre la mémoire : la liste d’affectation dans TIA Portal, la vue mémoire ou l’utilisation des adresses dans CX-Programmer, les références croisées de votre logiciel. Dans le Labo de PLC Start : <b>Réf. croisées</b> et <b>Mémoire en direct</b>.</li>\n</ul>\n<div class=\"callout where\"><b>Dans le Labo de PLC Start</b>, les bits et les mots sont normalement séparés : un débutant ne peut pas casser un compteur avec un indicateur. Pour retrouver le comportement réel, ouvrez la liste des E/S et passez la mémoire M en <b>S7 réel</b>. Trois cas de <b>Dépannage</b> fonctionnent sur une mémoire S7 réelle. <b>Mémoire en direct</b>, dans la liste des E/S, affiche les voyants pendant l’exécution de votre programme.</div>\n<details class=\"callout tip\"><summary>Exercice (Siemens) : cette liste est-elle sans chevauchement ? M10.0, MW10, MW12, MD14, MW16</summary><p>Non, à deux endroits. <b>M10.0</b> est dans l’octet 10, et MW10 utilise les octets 10 et 11. Et <b>MD14</b> utilise les octets 14, 15, 16, 17 : <b>MW16</b> se trouve donc à l’intérieur. Une liste propre : M0.0, MW10, MW12, MD14, MW18.</p></details>\n<details class=\"callout tip\"><summary>Exercice (Schneider) : cette liste est-elle sans chevauchement ? %MW10, %MD11, %MD12, %M11</summary><p>Non, à un endroit. <b>%MD11</b>, c’est %MW11 et %MW12. <b>%MD12</b>, c’est %MW12 et %MW13. Ils partagent %MW12. %MW10 n’est touché par aucun des deux, et %M11 est un bit qui a sa propre mémoire. Une liste propre : %MW10, %MD11, %MD13, %M11.</p></details>\n<details class=\"callout tip\"><summary>Exercice (Omron) : D100 contient un total sur 32 bits. Où placer le prochain compteur 16 bits ?</summary><p><b>En D102.</b> Le total utilise D100 (la partie basse) et D101. D101 semble libre dans le programme, mais c’est la moitié haute du total.</p></details>",
+  "takeaways": [
+   "Une adresse = où elle commence + combien elle occupe. Seule l’écriture change d’une marque à l’autre.",
+   "Une valeur 32 bits occupe deux mots ou quatre octets : l’emplacement libre suivant n’est pas +1.",
+   "Siemens compte en octets, Schneider et Omron en mots, CODESYS en taille du type.",
+   "Un bit peut se trouver dans un nombre (sauf les bits %M de Schneider et les tags).",
+   "Le mieux, chez toutes les marques : des noms et des types, placés par le logiciel."
+  ],
+  "mistakes": [
+   "Siemens : MW10 et MW11 comme deux compteurs, ou MW22 juste après MD20.",
+   "Schneider : %MD2 et %MD3 comme deux totaux.",
+   "Omron : utiliser D101 alors que D100 contient une valeur 32 bits. Un bit d’indicateur dans un mot de compteur.",
+   "CODESYS : mélanger %MD et %MW dans la même zone.",
+   "Effacer 8 indicateurs en écrivant 0 dans un mot : ce sont 16 bits qui sont effacés."
+  ]
+ },
+ {
+  "id": "memory-bits",
+  "title": "Bits mémoire internes (M)",
+  "summary": "Des relais qui n’existent que dans l’automate, gratuits, et le moyen de structurer la logique.",
+  "body": "\n<h3>Ce que c’est</h3>\n<p>Les <b>bits M</b> (relais internes, mémentos, indicateurs, variables BOOL) sont des bits sans borne associée. Utilisez-les comme bobines et comme contacts, n’importe où.</p>\n<h3>Pourquoi les utiliser</h3>\n<ul>\n<li><b>Nommer un état :</b> M0.1 « système en marche » est plus facile à suivre que la logique marche/arrêt complète répétée partout (votre vidéo fait exactement cela).</li>\n<li><b>Réutiliser un résultat :</b> calculez une seule fois « tous les protecteurs fermés ET air OK ET aucun défaut », et utilisez-le dans vingt réseaux.</li>\n<li><b>Séparer les décisions des sorties :</b> décidez dans des bits M, puis pilotez les sorties à partir de ces décisions. Le programme sera plus facile à modifier ensuite.</li>\n<li><b>Étapes et modes :</b> bits d’étape, mode auto/manuel, indicateurs d’alarme.</li>\n</ul>\n[[sim:mem]]\n<div class=\"callout tip\"><b>La méthode des pros :</b> entrées → <i>conditions</i> (bits M) → <i>séquence/étapes</i> (bits M) → <i>sorties</i> (Q). Chaque couche ne regarde que la couche précédente.</div>",
+  "takeaways": [
+   "Les bits M sont des relais internes gratuits.",
+   "Calculez une condition une fois, utilisez-la souvent."
+  ],
+  "mistakes": [
+   "Piloter le même bit M par deux bobines (bobine en double)."
+  ],
+  "sims": {
+   "mem": {
+    "inputs": {
+     "I0.4": "Protecteur 1",
+     "I0.5": "Protecteur 2",
+     "I0.6": "Air OK",
+     "I0.0": "À-coups"
+    },
+    "outputs": {
+     "Q0.0": "Prêt",
+     "Q0.1": "Moteur"
+    }
+   }
+  }
+ },
+ {
+  "id": "interlock",
+  "title": "Verrouillage",
+  "summary": "Empêcher deux actions qui ne doivent jamais se produire ensemble, comme la marche avant et la marche arrière.",
+  "body": "\n<h3>Ce que c’est</h3>\n<p>Un <b>verrouillage</b> bloque une action tant qu’une autre action incompatible est active. L’exemple classique : un moteur à deux sens de marche possède deux contacteurs, K1 avant et K2 arrière. Si les deux se ferment, deux phases sont en court-circuit. Bang.</p>\n<p>Placez un <b>contact NF de K2 dans le réseau de K1</b>, et un <b>contact NF de K1 dans le réseau de K2</b>.</p>\n[[sim:il]]\n<h3>Niveaux de protection</h3>\n<ol>\n<li><b>Verrouillage logiciel</b> (cette leçon) : des contacts NF dans le programme.</li>\n<li><b>Verrouillage électrique :</b> des contacts auxiliaires NF de K1/K2 câblés en série avec la bobine de l’autre contacteur, pour que l’automate ne puisse pas fermer les deux, même si son programme est faux.</li>\n<li><b>Verrouillage mécanique :</b> un levier entre les deux contacteurs.</li>\n</ol>\n<p>Les vraies machines utilisent les trois. Ne comptez jamais sur le seul logiciel pour tout ce qui peut détruire un équipement ou blesser quelqu’un.</p>\n<div class=\"callout where\"><b>Où :</b> avant/arrière, étoile/triangle, palans montée/descente, vannes ouverture/fermeture, deux vérins qui entreraient en collision, une porte qui doit être fermée avant que la presse ne fonctionne.</div>",
+  "takeaways": [
+   "Verrouillage = contact NF de la sortie incompatible.",
+   "Logiciel + électrique + mécanique pour tout ce qui est dangereux."
+  ],
+  "mistakes": [
+   "Ne verrouiller qu’un seul sens.",
+   "Compter uniquement sur le programme pour la sécurité."
+  ],
+  "sims": {
+   "il": {
+    "note": "Démarrez en avant, puis appuyez sur REV : rien ne se passe tant que vous n’avez pas appuyé sur STOP.",
+    "inputs": {
+     "I0.0": "FWD",
+     "I0.1": "REV",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "K1 avant",
+     "Q0.1": "K2 arrière"
+    }
+   }
+  }
+ },
+ {
+  "id": "edges",
+  "title": "Fronts et impulsions d’un cycle (triggers)",
+  "summary": "Faire quelque chose une seule fois, au moment où un signal change, et non tant qu’il reste actif. Fronts montants et descendants, leur fonctionnement interne, fronts sur les sorties et les temporisations, et les pièges classiques.",
+  "body": "\n<h3>Niveau ou front ?</h3>\n<p>Un contact normal est sensible au <b>niveau</b> : il est vrai à chaque cycle où le bit vaut 1. Un contact de <b>front</b> (une <b>détection de front</b>, une <b>impulsion d’un cycle</b>) est vrai pendant exactement <b>un cycle</b> :</p>\n<ul>\n<li><code>-|P|-</code> <b>front montant</b> : le cycle où le bit passe de 0 → 1 (l’instant où vous appuyez).</li>\n<li><code>-|N|-</code> <b>front descendant</b> : le cycle où le bit passe de 1 → 0 (l’instant où vous relâchez).</li>\n</ul>\n<div class=\"sfc-wrap\"><svg class=\"sfc\" viewBox=\"0 0 560 250\" width=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"Chronogramme des contacts NO, P et N\"><g font-family=\"IBM Plex Mono, monospace\" font-size=\"11\" fill=\"currentColor\"><line x1=\"120.0\" y1=\"14\" x2=\"120.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"146.2\" y1=\"14\" x2=\"146.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"172.5\" y1=\"14\" x2=\"172.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"198.8\" y1=\"14\" x2=\"198.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"225.0\" y1=\"14\" x2=\"225.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"251.2\" y1=\"14\" x2=\"251.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"277.5\" y1=\"14\" x2=\"277.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"303.8\" y1=\"14\" x2=\"303.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"330.0\" y1=\"14\" x2=\"330.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"356.2\" y1=\"14\" x2=\"356.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"382.5\" y1=\"14\" x2=\"382.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"408.8\" y1=\"14\" x2=\"408.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"435.0\" y1=\"14\" x2=\"435.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"461.2\" y1=\"14\" x2=\"461.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"487.5\" y1=\"14\" x2=\"487.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"513.8\" y1=\"14\" x2=\"513.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"540.0\" y1=\"14\" x2=\"540.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><text x=\"120\" y=\"236\" font-size=\"10\" fill-opacity=\".7\">chaque colonne = un cycle (10 ms)</text><text x=\"8\" y=\"48\" font-weight=\"700\">Bouton I0.0</text><path d=\"M120.0 56.0 L146.2 56.0 L146.2 56.0 L172.5 56.0 L172.5 56.0 L198.8 56.0 L198.8 56.0 L198.8 30.0 L225.0 30.0 L225.0 30.0 L251.2 30.0 L251.2 30.0 L277.5 30.0 L277.5 30.0 L303.8 30.0 L303.8 30.0 L330.0 30.0 L330.0 30.0 L356.2 30.0 L356.2 30.0 L382.5 30.0 L382.5 30.0 L408.8 30.0 L408.8 30.0 L408.8 56.0 L435.0 56.0 L435.0 56.0 L461.2 56.0 L461.2 56.0 L487.5 56.0 L487.5 56.0 L513.8 56.0 L513.8 56.0 L540.0 56.0\" fill=\"none\" stroke=\"#1a9b4b\" stroke-width=\"2.5\"/><text x=\"8\" y=\"98\" font-weight=\"700\">NO(I0.0)</text><path d=\"M120.0 106.0 L146.2 106.0 L146.2 106.0 L172.5 106.0 L172.5 106.0 L198.8 106.0 L198.8 106.0 L198.8 80.0 L225.0 80.0 L225.0 80.0 L251.2 80.0 L251.2 80.0 L277.5 80.0 L277.5 80.0 L303.8 80.0 L303.8 80.0 L330.0 80.0 L330.0 80.0 L356.2 80.0 L356.2 80.0 L382.5 80.0 L382.5 80.0 L408.8 80.0 L408.8 80.0 L408.8 106.0 L435.0 106.0 L435.0 106.0 L461.2 106.0 L461.2 106.0 L487.5 106.0 L487.5 106.0 L513.8 106.0 L513.8 106.0 L540.0 106.0\" fill=\"none\" stroke=\"#1a9b4b\" stroke-width=\"2.5\"/><text x=\"8\" y=\"148\" font-weight=\"700\">P(I0.0)</text><path d=\"M120.0 156.0 L146.2 156.0 L146.2 156.0 L172.5 156.0 L172.5 156.0 L198.8 156.0 L198.8 156.0 L198.8 130.0 L225.0 130.0 L225.0 130.0 L225.0 156.0 L251.2 156.0 L251.2 156.0 L277.5 156.0 L277.5 156.0 L303.8 156.0 L303.8 156.0 L330.0 156.0 L330.0 156.0 L356.2 156.0 L356.2 156.0 L382.5 156.0 L382.5 156.0 L408.8 156.0 L408.8 156.0 L435.0 156.0 L435.0 156.0 L461.2 156.0 L461.2 156.0 L487.5 156.0 L487.5 156.0 L513.8 156.0 L513.8 156.0 L540.0 156.0\" fill=\"none\" stroke=\"#e9a100\" stroke-width=\"2.5\"/><text x=\"8\" y=\"198\" font-weight=\"700\">N(I0.0)</text><path d=\"M120.0 206.0 L146.2 206.0 L146.2 206.0 L172.5 206.0 L172.5 206.0 L198.8 206.0 L198.8 206.0 L225.0 206.0 L225.0 206.0 L251.2 206.0 L251.2 206.0 L277.5 206.0 L277.5 206.0 L303.8 206.0 L303.8 206.0 L330.0 206.0 L330.0 206.0 L356.2 206.0 L356.2 206.0 L382.5 206.0 L382.5 206.0 L408.8 206.0 L408.8 206.0 L408.8 180.0 L435.0 180.0 L435.0 180.0 L435.0 206.0 L461.2 206.0 L461.2 206.0 L487.5 206.0 L487.5 206.0 L513.8 206.0 L513.8 206.0 L540.0 206.0\" fill=\"none\" stroke=\"#2c6cc4\" stroke-width=\"2.5\"/><text x=\"229.0\" y=\"142\" font-size=\"10\">un cycle à 0 → 1</text><text x=\"439.0\" y=\"192\" font-size=\"10\">un cycle à 1 → 0</text></g></svg></div>\n<h3>Pourquoi c’est important</h3>\n<p>Un appui sur un bouton dure environ 200 ms, soit 20 cycles. Tout ce qui <i>additionne</i>, <i>bascule</i>, <i>décale</i> ou <i>passe à l’étape suivante</i> se produirait 20 fois. Avec un front, cela n’arrive qu’une fois.</p>\n[[sim:edge]]\n<h3>Quand utiliser le front descendant</h3>\n<ul>\n<li><b>Démarrer au relâchement</b> : un bouton START coincé ou bloqué par du ruban adhésif ne peut jamais démarrer la machine.</li>\n<li><b>Une pièce a quitté le capteur</b> : compter un carton quand il est entièrement passé, ou ne libérer le suivant que lorsque le précédent est parti.</li>\n<li><b>Quelque chose s’est arrêté</b> : un N sur la sortie moteur compte les arrêts, quelle qu’en soit la cause.</li>\n</ul>\n<h3>Comment fonctionne un contact P</h3>\n<p>L’automate conserve la valeur du signal au <b>cycle précédent</b> dans un bit mémoire. Front montant = « 1 maintenant ET 0 au cycle précédent ». Vous pouvez le construire vous-même avec deux réseaux, et vous devez savoir le lire : les anciens programmes en sont remplis.</p>\n[[sim:own]]\n<p>L’ordre compte : le réseau du front doit se trouver <b>avant</b> le réseau qui mémorise le signal, sinon il compare le signal avec lui-même et ne se déclenche jamais. Pour un front descendant : NC(signal) NO(cycle précédent).</p>\n<h3>Les fronts fonctionnent sur n’importe quel bit</h3>\n<p>Pas seulement sur les boutons : sur une sortie (P sur le moteur = « le moteur vient de démarrer »), sur le bit terminé d’une temporisation (« le temps vient de s’écouler »), sur le bit terminé d’un compteur (« le carton vient d’être plein »), sur un bit d’étape (« on vient d’entrer dans l’étape 3 »). Le front du bit terminé d’une temporisation ou d’un compteur est un moyen très courant de faire quelque chose <b>une seule fois</b>, à la fin.</p>\n<h3>L’astuce du télérupteur (un seul bouton ON/OFF)</h3>\n<p>Le réseau 1 crée une impulsion d’un cycle. Le réseau 2 inverse l’état du voyant sur cette impulsion : <code>Lamp := Pulse XOR Lamp</code>.</p>\n[[sim:toggle]]\n<h3>La même chose chez toutes les marques</h3>\n<div class=\"tbl\"><table>\n<tr><th>PLC Start</th><th>TIA Portal</th><th>Studio 5000</th><th>CODESYS</th></tr>\n<tr><td>P(I0.0)</td><td>-|P|- avec son propre bit mémoire de front (écrit sous le contact), ou R_TRIG</td><td>XIC(I0.0)ONS(bit de stockage), ou OSR</td><td>-|P|- ou une instance de R_TRIG</td></tr>\n<tr><td>N(I0.0)</td><td>-|N|- avec son propre bit mémoire de front, ou F_TRIG</td><td>XIO(I0.0)ONS(bit de stockage), ou OSF</td><td>-|N|- ou une instance de F_TRIG</td></tr>\n</table></div>\n<h3>Pièges</h3>\n<ul>\n<li><b>Pas de front</b> : un ADD, un MOV, un SHRB ou un télérupteur sur un contact de niveau s’exécute à chaque cycle tant que le bouton est maintenu.</li>\n<li><b>Mémoire de front partagée</b> : dans TIA Portal et Studio 5000, chaque front a son propre bit mémoire (bit de stockage). Si vous utilisez le même pour deux fronts, l’un des deux ne se déclenche jamais. PLC Start attribue automatiquement sa propre mémoire à chaque front.</li>\n<li><b>Une impulsion d’un cycle sur un voyant</b> : allumé 10 ms, personne ne le voit. Utilisez l’impulsion pour un SET, un télérupteur, un comptage ou le lancement d’une temporisation.</li>\n<li><b>Contacts qui rebondissent et signaux parasités</b> : plusieurs fronts pour un seul appui. Filtrez d’abord, puis prenez le front (voir « Les fronts en pratique »).</li>\n</ul>\n<div class=\"callout where\"><b>Où :</b> comptage de pièces, cumul de totaux, changement de mode avec un seul bouton, acquittement d’alarmes, passage à l’étape suivante d’une séquence exactement une fois, journalisation d’événements, démarrage au relâchement.</div>",
+  "takeaways": [
+   "P = un cycle sur 0→1, N = un cycle sur 1→0.",
+   "Utilisez les fronts pour compter, additionner, basculer, décaler et changer d’étape.",
+   "En interne, un front compare le signal à sa valeur au cycle précédent.",
+   "Les fronts fonctionnent sur tout bit : sorties, temporisations, compteurs, étapes.",
+   "Chaque front a besoin de sa propre mémoire."
+  ],
+  "mistakes": [
+   "ADD ou MOV avec un contact de niveau : exécuté à chaque cycle.",
+   "Utiliser la même mémoire de front à deux endroits.",
+   "Front fait main avec le réseau de mémorisation au-dessus du réseau du front.",
+   "Mettre une impulsion d’un cycle sur un voyant."
+  ],
+  "sims": {
+   "edge": {
+    "note": "Appuyez une fois et maintenez. MW0 s’emballe (+1 à chaque cycle), MW2 ajoute exactement 1 à l’appui, MW4 ajoute 1 au relâchement.",
+    "inputs": {
+     "I0.0": "Bouton"
+    },
+    "outputs": {}
+   },
+   "own": {
+    "note": "Utilisez Pas à pas pour avancer d’un cycle à la fois en maintenant le bouton : M0.0 ne vaut 1 qu’au premier cycle, car ensuite M1.0 retient que le bouton était déjà appuyé.",
+    "inputs": {
+     "I0.0": "Bouton"
+    },
+    "outputs": {}
+   },
+   "toggle": {
+    "inputs": {
+     "I0.0": "ON/OFF"
+    },
+    "outputs": {
+     "Q0.0": "Voyant"
+    }
+   }
+  }
+ },
+ {
+  "id": "scan-traps",
+  "title": "Les pièges du cycle : ordre des réseaux et bobines en double",
+  "summary": "Pourquoi une sortie ne doit avoir qu’une bobine, et pourquoi l’ordre des réseaux change le comportement.",
+  "body": "\n<h3>Le syndrome de la bobine en double</h3>\n<p>Deux bobines normales de même adresse dans deux réseaux : le réseau 1 met Q0.0 = 1, le réseau 2 la remet aussitôt à 0, et seule la réponse du <b>dernier</b> réseau arrive à la borne. Appuyer sur PB1 semble ne rien faire.</p>\n[[sim:dbl]]\n<p>La solution : <b>une seule bobine par sortie</b>. Regroupez toutes les conditions dans un seul réseau avec des branches, ou calculez des parties dans des bits M et combinez-les en OU.</p>\n<p>Le vérificateur de PLC Start signale ce cas comme <b>« Bobine en double »</b>. Beaucoup d’outils réels n’avertissent pas (TIA Portal et Studio 5000 l’acceptent normalement sans rien dire) : utilisez les références croisées.</p>\n<h3>Ordre des réseaux</h3>\n<p>Comme les réseaux sont exécutés de haut en bas, un bit écrit au réseau 5 est vu par le réseau 6 dans le <i>même</i> cycle, mais par le réseau 4 seulement au cycle <i>suivant</i>. C’est généralement sans conséquence, mais cela compte pour :</p>\n<ul>\n<li>La priorité SET/RESET (le plus bas l’emporte).</li>\n<li>Les impulsions d’un cycle : une impulsion créée <i>sous</i> le réseau qui l’utilise n’est jamais vue.</li>\n<li>Les séquences qui ne doivent avancer que d’une étape par cycle.</li>\n</ul>\n<div class=\"callout tip\"><b>Astuce :</b> utilisez <b>Pas à pas</b> dans le simulateur pour avancer réseau par réseau, et regardez le bit changer en cours de cycle.</div>",
+  "takeaways": [
+   "Une sortie, une bobine.",
+   "Les derniers réseaux l’emportent ; les premiers ne voient les changements qu’au cycle suivant."
+  ],
+  "mistakes": [
+   "Ajouter « juste un réseau de plus » pour la même sortie en corrigeant un bug."
+  ],
+  "sims": {
+   "dbl": {
+    "note": "PB2 fonctionne, PB1 ne fait rien : le réseau 2 l’écrase à chaque cycle.",
+    "inputs": {
+     "I0.0": "PB1",
+     "I0.1": "PB2"
+    },
+    "outputs": {
+     "Q0.0": "Voyant"
+    }
+   }
+  }
+ }
+]

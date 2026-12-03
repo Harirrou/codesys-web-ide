@@ -9,23 +9,23 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   // id: [name, x, y, acting?, what the program does, stack light]
   const ST = {
-    STOPPED: ['Stopped', 70, 292, 0, 'Everything has stopped, but the machine is still powered. It waits for Reset.', 'off'],
-    RESETTING: ['Resetting', 70, 212, 1, 'Go to the home position, clear counters, check that everything is ready.', 'blue'],
-    IDLE: ['Idle', 70, 130, 0, 'Ready. Nothing moves. The machine waits for Start.', 'blue'],
-    STARTING: ['Starting', 200, 130, 1, 'Start conveyors and pumps in the right order, wait until they are up to speed.', 'green'],
-    EXECUTE: ['Execute', 330, 130, 0, 'Production. The normal sequence runs and makes products.', 'green'],
-    COMPLETING: ['Completing', 460, 130, 1, 'The order is done: run the last products out, stop the drives in order.', 'green'],
-    COMPLETE: ['Complete', 585, 130, 0, 'The order is finished. The machine waits for Reset for the next one.', 'blue'],
-    HOLDING: ['Holding', 460, 48, 1, 'Stop in a controlled way because of a problem inside this machine.', 'amber'],
-    HELD: ['Held', 330, 48, 0, 'Stopped by an own problem (out of caps, operator pause). Waits for Unhold.', 'amber'],
-    UNHOLDING: ['Unholding', 200, 48, 1, 'Get going again after the own problem is fixed.', 'amber'],
-    SUSPENDING: ['Suspending', 460, 212, 1, 'Slow down in a controlled way because of a problem outside this machine.', 'amber'],
-    SUSPENDED: ['Suspended', 330, 212, 0, 'Waiting for the line: no bottles from upstream, or downstream is full.', 'amber'],
-    UNSUSPENDING: ['Unsuspending', 200, 212, 1, 'The line is free again: speed up and go on.', 'amber'],
-    STOPPING: ['Stopping', 200, 292, 1, 'A normal stop from any state: finish the motion, switch everything off.', 'off'],
-    CLEARING: ['Clearing', 330, 292, 1, 'After an abort: the fault is fixed and acknowledged, clear it.', 'red'],
-    ABORTED: ['Aborted', 460, 292, 0, 'Stopped at once by a fault or E-stop. Nothing may move. Waits for Clear.', 'red'],
-    ABORTING: ['Aborting', 585, 292, 1, 'Emergency reaction: stop everything as fast as is safe.', 'red'],
+    STOPPED: ['Stopped', 70, 292, 0, LL.t('Everything has stopped, but the machine is still powered. It waits for Reset.'), 'off'],
+    RESETTING: ['Resetting', 70, 212, 1, LL.t('Go to the home position, clear counters, check that everything is ready.'), 'blue'],
+    IDLE: ['Idle', 70, 130, 0, LL.t('Ready. Nothing moves. The machine waits for Start.'), 'blue'],
+    STARTING: ['Starting', 200, 130, 1, LL.t('Start conveyors and pumps in the right order, wait until they are up to speed.'), 'green'],
+    EXECUTE: ['Execute', 330, 130, 0, LL.t('Production. The normal sequence runs and makes products.'), 'green'],
+    COMPLETING: ['Completing', 460, 130, 1, LL.t('The order is done: run the last products out, stop the drives in order.'), 'green'],
+    COMPLETE: ['Complete', 585, 130, 0, LL.t('The order is finished. The machine waits for Reset for the next one.'), 'blue'],
+    HOLDING: ['Holding', 460, 48, 1, LL.t('Stop in a controlled way because of a problem inside this machine.'), 'amber'],
+    HELD: ['Held', 330, 48, 0, LL.t('Stopped by an own problem (out of caps, operator pause). Waits for Unhold.'), 'amber'],
+    UNHOLDING: ['Unholding', 200, 48, 1, LL.t('Get going again after the own problem is fixed.'), 'amber'],
+    SUSPENDING: ['Suspending', 460, 212, 1, LL.t('Slow down in a controlled way because of a problem outside this machine.'), 'amber'],
+    SUSPENDED: ['Suspended', 330, 212, 0, LL.t('Waiting for the line: no bottles from upstream, or downstream is full.'), 'amber'],
+    UNSUSPENDING: ['Unsuspending', 200, 212, 1, LL.t('The line is free again: speed up and go on.'), 'amber'],
+    STOPPING: ['Stopping', 200, 292, 1, LL.t('A normal stop from any state: finish the motion, switch everything off.'), 'off'],
+    CLEARING: ['Clearing', 330, 292, 1, LL.t('After an abort: the fault is fixed and acknowledged, clear it.'), 'red'],
+    ABORTED: ['Aborted', 460, 292, 0, LL.t('Stopped at once by a fault or E-stop. Nothing may move. Waits for Clear.'), 'red'],
+    ABORTING: ['Aborting', 585, 292, 1, LL.t('Emergency reaction: stop everything as fast as is safe.'), 'red'],
   };
   const NEXT = { RESETTING: 'IDLE', STARTING: 'EXECUTE', COMPLETING: 'COMPLETE', HOLDING: 'HELD', UNHOLDING: 'EXECUTE', SUSPENDING: 'SUSPENDED', UNSUSPENDING: 'EXECUTE', STOPPING: 'STOPPED', CLEARING: 'STOPPED', ABORTING: 'ABORTED' };
   const CMD = { Reset: { STOPPED: 'RESETTING', COMPLETE: 'RESETTING' }, Start: { IDLE: 'STARTING' }, Hold: { EXECUTE: 'HOLDING' }, Unhold: { HELD: 'UNHOLDING' }, Suspend: { EXECUTE: 'SUSPENDING' }, Unsuspend: { SUSPENDED: 'UNSUSPENDING' }, Clear: { ABORTED: 'CLEARING' } };
@@ -33,11 +33,11 @@
   const ARROWS = [['STOPPED', 'RESETTING', 'Reset'], ['RESETTING', 'IDLE', ''], ['IDLE', 'STARTING', 'Start'], ['STARTING', 'EXECUTE', ''], ['EXECUTE', 'COMPLETING', 'done'], ['COMPLETING', 'COMPLETE', ''], ['EXECUTE', 'HOLDING', 'Hold'], ['HOLDING', 'HELD', ''], ['HELD', 'UNHOLDING', 'Unhold'], ['UNHOLDING', 'EXECUTE', ''], ['EXECUTE', 'SUSPENDING', 'Suspend'], ['SUSPENDING', 'SUSPENDED', ''], ['SUSPENDED', 'UNSUSPENDING', 'Unsuspend'], ['UNSUSPENDING', 'EXECUTE', ''], ['STOPPING', 'STOPPED', ''], ['ABORTING', 'ABORTED', ''], ['ABORTED', 'CLEARING', 'Clear'], ['CLEARING', 'STOPPED', '']];
   const LIGHT = { off: '#9aa3ae', blue: '#2c6cc4', green: '#1a9b4b', amber: '#e9a100', red: '#cf3a2e' };
   const CHECKS = [
-    ['cycle', 'A whole order: Reset, Start, let it fill 12 bottles, Complete, Reset again'],
-    ['hold', 'Out of caps: the machine holds itself. Fix it and Unhold'],
-    ['susp', 'No bottles from upstream: the machine suspends. Bottles come back: it goes on'],
-    ['abort', 'Open the guard door in production: Aborted. Then Clear, Reset, and back to Idle'],
-    ['stop', 'Press Stop while it produces, and bring it back to Idle'],
+    ['cycle', LL.t('A whole order: Reset, Start, let it fill 12 bottles, Complete, Reset again')],
+    ['hold', LL.t('Out of caps: the machine holds itself. Fix it and Unhold')],
+    ['susp', LL.t('No bottles from upstream: the machine suspends. Bottles come back: it goes on')],
+    ['abort', LL.t('Open the guard door in production: Aborted. Then Clear, Reset, and back to Idle')],
+    ['stop', LL.t('Press Stop while it produces, and bring it back to Idle')],
   ];
   const CSS = `
 .hw-packml{border:1px solid var(--line);border-radius:var(--r-panel);background:var(--surface);padding:14px;margin:16px 0}
@@ -55,13 +55,13 @@
   LL.HW.packml = function (ph) {
     if (!document.getElementById('hw-packml-css')) { const st = document.createElement('style'); st.id = 'hw-packml-css'; st.textContent = CSS; document.head.appendChild(st); }
     let done = {}; try { done = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { done = {}; }
-    const S = { st: 'STOPPED', acc: 0, n: 0, fillAcc: 0, caps: true, up: true, door: false, trail: [], msg: 'The machine is Stopped. Press Reset to get it ready.' };
+    const S = { st: 'STOPPED', acc: 0, n: 0, fillAcc: 0, caps: true, up: true, door: false, trail: [], msg: LL.t('The machine is Stopped. Press Reset to get it ready.') };
     const box = document.createElement('div'); box.className = 'hw-box hw-packml';
-    box.innerHTML = `<div class="hwk-h">One state model for every machine (PackML)</div><div class="hwk-map"></div>
+    box.innerHTML = `<div class="hwk-h">${LL.t('One state model for every machine (PackML)')}</div><div class="hwk-map"></div>
       <div class="hwk-now"><i></i><div><b></b><p></p></div></div>
-      <div class="hwk-sec"><span>Commands (green = allowed now)</span></div><div class="hwk-cmd"></div>
-      <div class="hwk-sec"><span>Things that happen on a real line</span></div><div class="hwk-ev"><button data-e="caps">Out of caps (own problem)</button><button data-e="up">No bottles from upstream</button><button data-e="door">Guard door opened</button></div>
-      <div class="hwk-fill"></div><div class="hwk-sec"><span>Try these</span><span class="hwk-prog"></span></div><div class="hwk-chk"></div>`;
+      <div class="hwk-sec">${LL.t('<span>Commands (green = allowed now)</span>')}</div><div class="hwk-cmd"></div>
+      <div class="hwk-sec">${LL.t('<span>Things that happen on a real line</span>')}</div><div class="hwk-ev"><button data-e="caps">${LL.t('Out of caps (own problem)')}</button><button data-e="up">${LL.t('No bottles from upstream')}</button><button data-e="door">${LL.t('Guard door opened')}</button></div>
+      <div class="hwk-fill"></div><div class="hwk-sec">${LL.t('<span>Try these</span><span class="hwk-prog"></span>')}</div><div class="hwk-chk"></div>`;
     ph.replaceWith(box);
     const $ = (q) => box.querySelector(q);
     const mark = (k) => { if (!done[k]) { done[k] = 1; try { localStorage.setItem(STORE, JSON.stringify(done)); } catch (e) { /* private mode */ } checks(); } };
@@ -89,16 +89,16 @@
         g += `<rect x="${x - W / 2}" y="${y - H / 2}" width="${W}" height="${H}" rx="${act ? 17 : 6}" fill="${on ? LIGHT[li] : 'var(--surface)'}" stroke="${on ? LIGHT[li] : 'currentColor'}" stroke-width="${on ? 2.5 : 1.2}"${act ? ' stroke-dasharray="' + (on ? 'none' : '4 3') + '"' : ''}/><text x="${x}" y="${y + 4}" font-size="11" font-weight="${on ? 700 : 600}" text-anchor="middle" fill="${on ? '#fff' : 'currentColor'}" stroke="none">${n}</text>`;
         if (on && act) g += `<rect x="${x - W / 2 + 8}" y="${y + H / 2 - 6}" width="${(W - 16) * Math.min(1, S.acc / 1.4)}" height="3" rx="1.5" fill="#fff" stroke="none"/>`;
       });
-      g += `<text x="328" y="344" font-size="9.5" text-anchor="middle" fill="var(--muted)" stroke="none">Stop works from almost every state → Stopping.   Abort works from every state → Aborting.   Round = the machine is doing something, square = it waits.</text>`;
-      $('.hwk-map').innerHTML = `<svg viewBox="0 0 656 352" fill="none" stroke="currentColor" font-family="IBM Plex Sans, sans-serif" role="img" aria-label="PackML state model">${g}</svg>`;
+      g += `<text x="328" y="344" font-size="9.5" text-anchor="middle" fill="var(--muted)" stroke="none">${LL.t('Stop works from almost every state → Stopping.   Abort works from every state → Aborting.   Round = the machine is doing something, square = it waits.')}</text>`;
+      $('.hwk-map').innerHTML = `<svg viewBox="0 0 656 352" fill="none" stroke="currentColor" font-family="IBM Plex Sans, sans-serif" role="img" aria-label="${LL.t('PackML state model')}">${g}</svg>`;
     }
     function render() {
       map(); const s = ST[S.st];
       $('.hwk-now i').style.background = LIGHT[s[5]]; $('.hwk-now i').style.borderColor = LIGHT[s[5]];
-      $('.hwk-now b').textContent = s[0] + (S.st === 'EXECUTE' ? ' (producing)' : s[3] ? ' (the machine is working on it)' : ' (waiting)'); $('.hwk-now p').textContent = S.msg + ' ' + s[4];
+      $('.hwk-now b').textContent = s[0] + (S.st === 'EXECUTE' ? ' (producing)' : s[3] ? ' ' + LL.t('(the machine is working on it)') + '' : ' (waiting)'); $('.hwk-now p').textContent = S.msg + ' ' + s[4];
       $('.hwk-cmd').innerHTML = ['Reset', 'Start', 'Hold', 'Unhold', 'Suspend', 'Unsuspend', 'Stop', 'Clear', 'Abort'].map((c) => `<button data-c="${c}" class="${can(c) ? 'can' : ''}${c === 'Abort' || c === 'Stop' ? ' red' : ''}" ${can(c) ? '' : 'disabled'}>${c}</button>`).join('');
-      box.querySelectorAll('[data-e]').forEach((b) => { const k = b.dataset.e, on = k === 'door' ? S.door : !S[k]; b.classList.toggle('on', on); b.textContent = k === 'caps' ? (S.caps ? 'Out of caps (own problem)' : 'Caps refilled') : k === 'up' ? (S.up ? 'No bottles from upstream' : 'Bottles are back') : S.door ? 'Close the guard door' : 'Guard door opened'; });
-      $('.hwk-fill').innerHTML = 'Order: ' + Array.from({ length: 12 }, (_, i) => `<span class="${i < S.n ? 'f' : ''}"></span>`).join('') + ' ' + S.n + ' / 12 bottles';
+      box.querySelectorAll('[data-e]').forEach((b) => { const k = b.dataset.e, on = k === 'door' ? S.door : !S[k]; b.classList.toggle('on', on); b.textContent = k === 'caps' ? (S.caps ? LL.t('Out of caps (own problem)') : LL.t('Caps refilled')) : k === 'up' ? (S.up ? LL.t('No bottles from upstream') : LL.t('Bottles are back')) : S.door ? LL.t('Close the guard door') : LL.t('Guard door opened'); });
+      $('.hwk-fill').innerHTML = `${LL.tf('Order: {0} {1} / 12 bottles', Array.from({ length: 12 }, (_, i) => `<span class="${i < S.n ? 'f' : ''}"></span>`).join(''), S.n)}`;
     }
     let last = 0;
     const loop = (now) => {
@@ -116,15 +116,15 @@
       const t = e.target.closest('button'); if (!t) return;
       if (t.dataset.c) {
         const c = t.dataset.c; if (!can(c)) return;
-        if (c === 'Unhold' && !S.caps) { S.msg = 'Unhold refused: the capper is still empty. Refill the caps first.'; return render(); }
-        if ((c === 'Clear' || c === 'Reset') && S.door) { S.msg = c + ' refused: the guard door is still open.'; return render(); }
+        if (c === 'Unhold' && !S.caps) { S.msg = LL.t('Unhold refused: the capper is still empty. Refill the caps first.'); return render(); }
+        if ((c === 'Clear' || c === 'Reset') && S.door) { S.msg = `${(c)} ${LL.t('refused: the guard door is still open.')}`; return render(); }
         if (c === 'Stop') { S.stopped = S.st === 'EXECUTE' ? 1 : S.stopped; return go('STOPPING', 'Stop command from the operator.'); }
         if (c === 'Abort') return go('ABORTING', 'Abort command.');
         go(CMD[c][S.st], c + ' command.');
       } else if (t.dataset.e) {
         const k = t.dataset.e;
-        if (k === 'door') { S.door = !S.door; if (S.door && !NOABORT.includes(S.st)) return go('ABORTING', 'The guard door was opened: the safety system stops the machine and the program goes to Aborting.'); S.msg = S.door ? 'The door is open.' : 'The door is closed again. Now Clear, then Reset.'; }
-        else { S[k] = !S[k]; S.msg = k === 'caps' ? (S.caps ? 'Caps refilled. If the machine is Held, press Unhold: an own problem needs a person to confirm.' : 'The cap hopper runs empty.') : S.up ? 'Upstream delivers bottles again.' : 'The machine before this one has stopped: no bottles arrive.'; }
+        if (k === 'door') { S.door = !S.door; if (S.door && !NOABORT.includes(S.st)) return go('ABORTING', 'The guard door was opened: the safety system stops the machine and the program goes to Aborting.'); S.msg = S.door ? LL.t('The door is open.') : LL.t('The door is closed again. Now Clear, then Reset.'); }
+        else { S[k] = !S[k]; S.msg = k === 'caps' ? (S.caps ? LL.t('Caps refilled. If the machine is Held, press Unhold: an own problem needs a person to confirm.') : LL.t('The cap hopper runs empty.')) : S.up ? LL.t('Upstream delivers bottles again.') : LL.t('The machine before this one has stopped: no bottles arrive.'); }
         render();
       }
     });

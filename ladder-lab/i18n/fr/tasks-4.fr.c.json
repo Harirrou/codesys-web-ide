@@ -1,0 +1,282 @@
+[
+ {
+  "id": "hyd-4",
+  "level": 6,
+  "plant": "hpress",
+  "title": "Hydraulique 4 : la presse complète (surveillance, huile chaude, lot)",
+  "brief": "Transformez la presse de la partie 2 en machine capable de tenir un poste toute seule. Ajoutez :<ul><li><b>Surveillance du pressage</b> : si le pressostat n’est pas atteint <b>6 s</b> après le point de ralentissement (pièce absente, pompe usée, fuite), déclenchez une <b>alarme de pressage</b> : voyant défaut Q0.6 <b>clignotant</b>, le cycle décompresse et remonte, aucun nouveau départ avant <b>RESET</b> (I1.2). Les défauts de la centrale restent fixes sur le même voyant.</li><li><b>Verrouillage sur la température d’huile</b> : au-dessus de <b>60.0 °C</b> (AIW0 = 600), aucun nouveau cycle ne peut démarrer, celui en cours se termine ; de nouveau autorisé sous <b>55.0 °C</b>.</li><li><b>Compteur de lot</b> : taille du lot dans <b>MW30</b> (5 à la mise sous tension, saisie sur l’IHM), pièces bonnes comptées dans <b>MW32</b> à la fin du maintien. Quand le lot est terminé : <b>voyant lot Q1.1</b>, plus aucun départ. RESET (pas pendant un cycle) lance un nouveau lot.</li></ul>Tout ce qui a été fait dans les parties 1 et 2 reste valable. Essayez « Pompe usée : n’atteint que 120 bar » et « Refroidisseur d’huile obstrué ».",
+  "hints": [
+   "Surveillance : NO(M1.2) TON(T3,6s) ; NO(T3) → SET(alarme M3.1), RST(M1.2), SET(M1.4) : les étapes de décompression et de remontée existent déjà.",
+   "Deux comparaisons avec SET / RST pour la température, comme pour le refroidisseur. Un réseau ne fait que 6 contacts de large : créez un bit « départ autorisé » = prête ET NON alarme ET NON trop chaude ET NON lot terminé, et utilisez-le dans le réseau START.",
+   "Comptez sur le réseau « maintien terminé » : ajoutez ADD(MW32,1,MW32) comme troisième sortie. CMP(MW32>=MW30) → Q1.1. RESET avec NC(cycle en cours) : RST(M3.1), MOV(0,MW32). Voyant défaut : M3.0 OU (M3.1 ET SM0.5)."
+  ],
+  "tests": [
+   "Lot de 3 : trois pièces, le voyant lot, puis aucun départ avant RESET",
+   "Pompe usée : pas de pression en 6 s → alarme clignotante, remontée ; RESET",
+   "Refroidisseur d’huile obstrué : pas de nouveau cycle au-dessus de 60 °C, de nouveau autorisé sous 55 °C",
+   "Défaut de la centrale : voyant défaut fixe",
+   "Cycles normaux : pompe en décharge au repos, le compteur compte"
+  ],
+  "tags": {
+   "M0.0": "Marche pompe",
+   "M0.1": "Pompe prête (pression utilisable)",
+   "M3.0": "Défaut mémorisé",
+   "M1.0": "Cycle en cours",
+   "M1.1": "Étape descente rapide",
+   "M1.2": "Étape descente lente",
+   "M1.3": "Étape pressage (maintien)",
+   "M1.4": "Étape décompression",
+   "M1.5": "Étape remontée",
+   "M1.6": "Impulsion de départ",
+   "M1.7": "Course de fermeture",
+   "M5.0": "Deux mains appuyées",
+   "M5.1": "Bimanuelle OK",
+   "M3.1": "Alarme de pressage",
+   "M4.0": "Huile trop chaude",
+   "M4.1": "Départ autorisé",
+   "MW30": "Taille du lot",
+   "MW32": "Pièces du lot"
+  }
+ },
+ {
+  "id": "prod-3",
+  "level": 6,
+  "plant": "prodcell",
+  "title": "Données de production 3 : TRS (disponibilité × performance × qualité)",
+  "brief": "Le <b>TRS</b> (taux de rendement synthétique, OEE en anglais) est le chiffre que réclame tout directeur d’usine. Calculez-le dans l’automate, en pourcentage entier :<ul><li><b>Disponibilité</b> MW30 = temps de marche × 100 / temps planifié, avec le temps planifié MW28 = marche + défaut + manque matière.</li><li><b>Performance</b> MW32 = temps de cycle idéal (2 s) × pièces × 100 / temps de marche, 100 au maximum.</li><li><b>Qualité</b> MW34 = pièces bonnes × 100 / total des pièces.</li><li><b>TRS</b> MW36 = D × P × Q / 10 000.</li></ul>Deux pièges : la <b>division par zéro</b> en début de poste (ne divisez pas tant que le diviseur vaut 0), et le <b>débordement</b> : 200 pièces × 200 = 40 000 ne tient pas dans un mot de 16 bits (32 767 maxi). Multipliez dans un <b>MD</b> de 32 bits, puis divisez pour revenir dans un MW.",
+  "hints": [
+   "ADD(MW20,MW22,MW28) puis ADD(MW28,MW24,MW28).",
+   "CMP(MW28>0) → MUL(MW20,100,MD40) et DIV(MD40,MW28,MW30) comme deux sorties d’un même réseau.",
+   "TRS : MUL(MW30,MW32,MD52), DIV(MD52,100,MW38), MUL(MW38,MW34,MD56), DIV(MD56,100,MW36)."
+  ],
+  "tests": [
+   "Avant la première pièce : pas de division par zéro, l’automate continue de tourner",
+   "Bourrage et rebuts : D ≈ 80 %, P ≈ 100 %, Q = 80 %, TRS ≈ 64 %",
+   "Machine lente : performance ≈ 67 %",
+   "Un long poste : pas de débordement (200 pièces, 400 s de marche, 100 s de défaut, 190 bonnes)",
+   "Performance jamais au-dessus de 100 % (secondes arrondies)"
+  ],
+  "tags": {
+   "MW10": "Total pièces",
+   "MW12": "Pièces bonnes",
+   "MW14": "Rebuts",
+   "M2.0": "Impulsion cycle terminé",
+   "MW20": "Temps de marche (s)",
+   "MW22": "Temps de défaut (s)",
+   "MW24": "Temps manque matière (s)",
+   "MW26": "Dernier temps de cycle (ms)",
+   "MW28": "Temps planifié (s)",
+   "MW30": "Disponibilité %",
+   "MW32": "Performance %",
+   "MW34": "Qualité %",
+   "MW36": "TRS %",
+   "MW38": "D × P / 100"
+  }
+ },
+ {
+  "id": "prop-2",
+  "level": 6,
+  "plant": "propaxis",
+  "title": "Distributeur proportionnel 2 : aller à une position (régulation P)",
+  "brief": "L’axe va maintenant tout seul à une <b>position cible</b>, comme la butée arrière d’une presse plieuse ou une table élévatrice. Gardez la marche par à-coups et la rampe de la partie 1, et ajoutez :<ul><li>Cible <b>MW20</b> en 0.1 mm, saisie sur l’IHM (3000 = 300.0 mm à la mise sous tension), limitée aux limites logicielles 50.0 … 450.0 mm.</li><li><b>GO</b> (I0.2) lance le positionnement ; <b>STOP</b> ou un bouton d’à-coups l’annule.</li><li>Consigne de vitesse = <b>écart × 20</b> (écart = cible − position, limité à ±690 pour tenir dans le mot et donner 50 % au maximum) : pleine vitesse quand on est loin, de plus en plus lent près de la cible, sans dépassement. C’est un <b>régulateur P</b>.</li><li><b>En position</b> : écart dans ±2.0 mm pendant 0.3 s → fin du positionnement, voyant en position Q0.1.</li></ul>",
+  "hints": [
+   "SUB(MW20,AIW0,MW16), puis deux réseaux CMP qui limitent MW16 à −690 … 690. NO(positioning) MUL(MW16,20,MW10) après les réseaux d’à-coups.",
+   "P(I0.2) avec STOP non enfoncé → SET(positionnement), RST(en position). NC(I0.3), NO(I0.0), NO(I0.1) → RST des deux.",
+   "NO(positioning) CMP(MW16>=-20) CMP(MW16<=20) TON(T2,300ms) ; NO(T2) → RST(positionnement), SET(en position)."
+  ],
+  "tests": [
+   "GO : jusqu’à 300.0 mm, s’y arrête (±2 mm) sans dépassement",
+   "Nouvelle cible depuis l’IHM, en arrière : 150.0 mm",
+   "Une cible au-delà de la limite logicielle est ramenée à 450.0 mm",
+   "STOP pendant le mouvement : arrêt en rampe, pas de pic de pression",
+   "Les à-coups fonctionnent toujours et annulent le positionnement"
+  ],
+  "tags": {
+   "MW10": "Consigne de vitesse",
+   "MW12": "Sortie distributeur (avec rampe)",
+   "MW14": "Consigne − sortie",
+   "MW16": "Écart de position (limité)",
+   "MW20": "Position cible (0.1 mm)",
+   "M1.0": "Positionnement",
+   "M1.1": "En position"
+  }
+ },
+ {
+  "id": "mb-2",
+  "level": 6,
+  "plant": "modbus",
+  "title": "Modbus 2 : deux appareils, une écriture de consigne et un esclave muet",
+  "brief": "La liaison compte maintenant deux esclaves, et l’automate les interroge à tour de rôle avec une <b>étape d’interrogation</b> MW40 (une requête au plus toutes les 200 ms) :<ol><li><b>Étape 1</b> : esclave 1, lecture du registre 0 → température <b>MW10</b>.</li><li><b>Étape 2</b> : esclave 2 (compteur d’énergie), lecture de 3 registres à partir de 0 : puissance en 0.1 kW → <b>MW20</b>, et le compteur d’énergie, valeur sur <b>32 bits</b> répartie sur deux registres. Le compteur envoie le <b>mot de poids faible en premier</b> (registre 1 = poids faible, registre 2 = poids fort) : énergie = poids fort × 65536 + poids faible → <b>MD22</b>.</li><li><b>Étape 3</b> : seulement si la consigne IHM <b>MW30</b> (600 = 60.0 °C à la mise sous tension) diffère de la dernière valeur écrite MW32 : écrivez-la dans le registre 1 de l’esclave 1 avec la <b>fonction 6</b>. Sinon, retour direct à l’étape 1.</li></ol>Pour chaque esclave, comptez les erreurs consécutives (MW14, MW24) ; à trois → alarme de communication (Q0.1, Q0.2) ; une bonne réponse l’efface. <b>Un esclave muet ne doit pas bloquer l’autre</b> : en cas d’erreur, passez à l’étape suivante.",
+  "hints": [
+   "Placez les réseaux de requête AVANT les réseaux DONE / ERROR, et faites retomber REQ dans les réseaux DONE / ERROR : le module a besoin de REQ = 0 entre deux requêtes.",
+   "Chaque étape a un réseau de requête, un réseau DONE et un réseau ERROR, tous avec CMP(MW40==n). DONE et ERROR font tous les deux passer MW40 à l’étape suivante.",
+   "Énergie : MUL(AIW3,65536,MD22) puis ADD(MD22,AIW2,MD22). Écriture : MOV(MW30,AQW3) et MOV(MW30,MW34) ; sur DONE, MOV(MW34,MW32)."
+  ],
+  "tests": [
+   "Les deux appareils sont lus à tour de rôle",
+   "Énergie : 32 bits, mot de poids faible en premier",
+   "Consigne écrite au démarrage, puis de nouveau quand elle change",
+   "Aucune écriture tant que la consigne ne change pas",
+   "Compteur d’énergie débranché : seule son alarme, la température est toujours lue"
+  ],
+  "tags": {
+   "MW10": "Mesure température (0.1 °C)",
+   "MW12": "Erreurs consécutives (esclave 1)",
+   "MW14": "Erreurs consécutives (esclave 1)",
+   "MW20": "Puissance (0.1 kW)",
+   "MD22": "Énergie (kWh, 32 bits)",
+   "MW24": "Erreurs consécutives (esclave 2)",
+   "MW30": "Consigne depuis l’IHM (0.1 °C)",
+   "MW32": "Dernière consigne écrite",
+   "MW34": "Consigne en cours d’écriture",
+   "MW40": "Étape d’interrogation"
+  }
+ },
+ {
+  "id": "stw-2",
+  "level": 6,
+  "plant": "busdrive",
+  "title": "Variateur en réseau 2 : défaut, acquittement et vitesse mise à l’échelle",
+  "brief": "Le même variateur (16#047E = prêt, 16#047F = marche), cette fois au complet :<ul><li><b>Voyant défaut</b> (Q0.1) = bit 3 du mot d’état. Un défaut variateur fait retomber la demande de marche : pas de redémarrage tout seul.</li><li><b>RESET</b> (I0.2), hors marche : envoyez <b>16#04FE</b> tant qu’il est enfoncé (bit 7 = acquittement). Ensuite, de nouveau 16#047E.</li><li><b>Voyant prêt</b> (Q0.2) = bit 0 du mot d’état et pas de défaut. <b>Voyant en marche</b> (Q0.0) = bit 2 du mot d’état.</li><li>Vitesse donnée par le potentiomètre : AIW0 0 … 27648 devient la consigne AQW31 <b>0 … 16384</b>.</li><li>Affichez la vitesse réelle en <b>tr/min</b> dans MW20 : AIW31 0 … 16384 correspond à 0 … 1500 tr/min.</li></ul>",
+  "hints": [
+   "Mettez NC(MW100.3) dans le réseau de demande de marche. Trois réseaux pour le mot de commande : prêt (hors marche, RESET non enfoncé), marche, et 16#04FE (hors marche, RESET enfoncé).",
+   "Mise à l’échelle en deux temps : NORM_X(0,AIW0,27648,MR0), puis SCALE_X(0,MR0,16384,AQW31).",
+   "tr/min : NORM_X(0,AIW31,16384,MR1), SCALE_X(0.0,MR1,1500.0,MR2), ROUND(MR2,MW20). Un REAL a besoin de ROUND pour entrer dans un mot."
+  ],
+  "tests": [
+   "Marche et arrêt par le mot de commande",
+   "Le potentiomètre règle la vitesse : 50 % et 100 %",
+   "Défaut variateur : voyant allumé, demande de marche retombée",
+   "RESET envoie 16#04FE ; pas de redémarrage sans START",
+   "L’acquittement reste sans effet tant que la cause est présente"
+  ],
+  "tags": {
+   "M0.0": "Demande de marche",
+   "MW100": "Copie du mot d’état",
+   "MR0": "Potentiomètre 0.0 … 1.0",
+   "MR1": "Vitesse réelle 0.0 … 1.0",
+   "MR2": "Vitesse réelle en tr/min",
+   "MW20": "tr/min pour l’IHM"
+  }
+ },
+ {
+  "id": "robot-2",
+  "level": 6,
+  "plant": "robotcell",
+  "title": "Dialogue robot 2 : charger, usiner, décharger, et on recommence",
+  "brief": "Toute la cellule en automatique. <b>START</b> mémorise la marche, <b>STOP</b> laisse le cycle en cours se terminer. Un cycle :<ol><li>Pièce à l’entrée, robot READY et en HOME : ouvrez la porte.</li><li>Job robot <b>LOAD</b> (Q1.1 = 0) avec l’échange de signaux : START, attendre DONE, START à 0, attendre DONE à 0 et CLEAR.</li><li>Fermez la porte. Une fois fermée : <b>départ cycle machine</b> (Q0.1).</li><li>Quand la pièce est terminée (I0.5) : ouvrez la porte.</li><li>Job robot <b>UNLOAD</b> (Q1.1 = 1) avec le même échange.</li><li>Fermez la porte. Cycle suivant.</li></ol>Voyant en marche Q0.2, voyant défaut Q0.3 = défaut robot (I1.5). La machine ne doit jamais démarrer avec la porte ouverte ou le robot à l’intérieur.",
+  "hints": [
+   "Dix étapes : 10 ouvrir, 20 LOAD, 30 fin de l’échange, 40 fermer, 50 usinage, 60 ouvrir, 70 UNLOAD, 80 fin de l’échange, 90 fermer.",
+   "La porte est ouverte aux étapes 10 à 30 et 60 à 80 : deux contacts LIM en parallèle.",
+   "Activez le bit de job Q1.1 aux étapes 70 et 80, pour qu’il ne change pas pendant que START est à 1."
+  ],
+  "tests": [
+   "Un cycle complet : une pièce terminée arrive à la sortie",
+   "Ça continue : 3 pièces terminées en 45 s, sans collision",
+   "La porte est ouverte quand le robot travaille, fermée quand la machine travaille",
+   "STOP : le cycle se termine, puis plus rien ne démarre",
+   "Le voyant défaut signale un défaut robot"
+  ],
+  "tags": {
+   "M0.0": "Marche mémorisée",
+   "MW0": "Numéro d’étape"
+  }
+ },
+ {
+  "id": "bug-robot",
+  "level": 6,
+  "plant": "robotcell",
+  "title": "Chasse au bug : la cellule robot a percuté pendant l’équipe de nuit",
+  "brief": "Un collègue a écrit le programme de la cellule robot, puis il est rentré chez lui. La première nuit, la cellule a percuté deux fois, de deux façons différentes. La séquence d’étapes est juste. Les erreurs sont dans les <b>réseaux de sortie</b>. Lancez le programme, lisez ce que dit la machine, et corrigez les deux.",
+  "hints": [
+   "Première collision : regardez la porte quand le robot démarre son job. À quelles étapes la porte doit-elle être ouverte ?",
+   "La porte doit rester ouverte depuis l’étape qui l’ouvre jusqu’à la fin de l’échange de signaux : étapes 10 à 30, et 60 à 80.",
+   "Deuxième collision : à quelle étape la machine reçoit-elle son départ ? La porte n’est fermée qu’à la fin de l’étape 40."
+  ],
+  "tests": [
+   "Un cycle complet : une pièce terminée arrive à la sortie",
+   "Ça continue : 3 pièces terminées en 45 s, sans collision",
+   "La porte est ouverte quand le robot travaille, fermée quand la machine travaille",
+   "STOP : le cycle se termine, puis plus rien ne démarre",
+   "Le voyant défaut signale un défaut robot"
+  ],
+  "tags": {
+   "M0.0": "Marche mémorisée",
+   "MW0": "Numéro d’étape"
+  }
+ },
+ {
+  "id": "fifo-1",
+  "level": 6,
+  "plant": "panel",
+  "title": "FIFO : servir les appels dans le bon ordre",
+  "brief": "Deux postes appellent un chariot élévateur : le poste A (PB1) et le poste B (PB2). Le cariste appuie sur <b>NEXT</b> (PB3) et doit être envoyé au poste qui a appelé <b>en premier</b>. C’est le travail d’une file FIFO.<ul><li>CALL A met <b>1</b> dans la file, CALL B met <b>2</b>. Une entrée par appui.</li><li>La file est la table <b>MW100</b>, de taille <b>4</b> : MW100 contient le nombre d’appels en attente.</li><li>NEXT sort l’appel le plus ancien dans <b>MW12</b> (À servir).</li><li>Voyant L1 : quelqu’un attend (nombre supérieur à 0). Voyant L2 : la file est pleine (nombre = 4).</li></ul>",
+  "hints": [
+   "Trois réseaux : PB1 avec FIFO en entrée (valeur 1, table MW100, taille 4), PB2 de même avec la valeur 2, PB3 avec FIFO en sortie (table MW100, taille 4, vers MW12).",
+   "Les voyants sont deux contacts de comparaison sur le nombre : MW100 > 0 et MW100 >= 4.",
+   "Les instructions FIFO réagissent d’elles-mêmes au front montant : pas besoin de contact P."
+  ],
+  "tests": [
+   "Les appels sont comptés, le voyant indique que quelqu’un attend",
+   "NEXT sert dans l’ordre des appels : B, A, B",
+   "NEXT sur une file vide ne change rien",
+   "Un bouton maintenu compte pour un seul appel",
+   "Pleine à 4 : le voyant est allumé et un cinquième appel est refusé"
+  ],
+  "tags": {
+   "I0.0": "CALL A",
+   "I0.1": "CALL B",
+   "I0.2": "NEXT",
+   "Q0.0": "Quelqu’un attend",
+   "Q0.1": "File pleine",
+   "MW12": "À servir",
+   "MW100": "Appels en attente"
+  }
+ },
+ {
+  "id": "hb-life",
+  "level": 6,
+  "plant": "remote",
+  "title": "Signe de vie 1/4 : le mot de vie",
+  "brief": "Prouvez que votre automate est vivant : envoyez un <b>mot de vie</b> à l’appareil distant. Ajoutez 1 à <b>LifeWord</b> (AQW30) toutes les <b>0.1 s</b>, et repartez à <b>0</b> après 599 (600 × 0.1 s = 1 minute, puis on recommence). L’appareil le renvoie sur AIW30 : regardez l’écho suivre dans la liste des E/S.",
+  "hints": [
+   "Une impulsion toutes les 0.1 s : une temporisation qui se relance elle-même. NC(T9) TON(T9,100ms) : son bit T9 passe à 1 pendant exactement un cycle toutes les 0.1 s.",
+   "NO(T9) ADD(AQW30,1,AQW30) ajoute 1 à chaque impulsion. Puis CMP(AQW30>=600) MOV(0,AQW30)."
+  ],
+  "tests": [
+   "Environ 10 par seconde",
+   "Retour à 0 après 599, jamais 600"
+  ],
+  "tags": {
+   "AQW30": "LifeWord",
+   "T9": "Impulsion 0.1 s"
+  }
+ },
+ {
+  "id": "hb-watch",
+  "level": 6,
+  "plant": "remote",
+  "title": "Signe de vie 2/4 : chien de garde sur l’écho",
+  "brief": "Le mot de vie tourne (réseaux 1 à 3). Surveillez maintenant l’<b>écho</b> AIW30. Ne vérifiez <b>pas</b> que l’écho = LifeWord (l’écho est toujours un peu en retard) : vérifiez que l’écho continue de <b>changer</b>. S’il ne change pas pendant plus de <b>1 s</b>, mettez <b>CommError</b> à 1 (M1.1, voyant Q0.0). Dès qu’il change de nouveau, remettez CommError à 0. Essayez les défauts : figé, lent, câble coupé.",
+  "hints": [
+   "Changement détecté : CMP(AIW30<>MW32) COIL(M1.0). Puis NO(M1.0) MOV(AIW30,MW32) mémorise la nouvelle valeur dans LastReply.",
+   "NC(M1.0) TON(T1,1s) : la temporisation ne tourne que tant que rien ne change ; un seul changement la relance.",
+   "NO(T1) SET(M1.1), NO(M1.0) RST(M1.1), et le voyant NO(M1.1) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Liaison OK : pas de CommError",
+   "L’appareil distant se fige : CommError après 1 s environ",
+   "L’appareil distant répond de nouveau : de nouveau OK",
+   "Câble coupé (écho = 0) : CommError",
+   "Appareil distant lent (toutes les 2 s) : CommError clignote"
+  ],
+  "tags": {
+   "AQW30": "LifeWord",
+   "AIW30": "LifeWordReply",
+   "MW32": "LastReply",
+   "M1.0": "Changement",
+   "T1": "WatchdogTimer",
+   "M1.1": "CommError"
+  }
+ }
+]

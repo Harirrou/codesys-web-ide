@@ -2033,7 +2033,7 @@
   LL.isFix = (c) => !!c && (!!c.fix || /^(bug-|fix-|st-bug)/.test(c.id) || c.kind === 'diagnose');
   LL.fixInfo = (c) => {
     const f = c.fix || {}, old = c.title.replace(/^(ST )?(bug hunt|fault finding|commissioning):\s*/i, '');
-    return { rank: f.rank || (c.level <= 3 ? 1 : c.level <= 5 ? 2 : 3), kind: c.kind === 'diagnose' ? 'field' : 'prog', who: f.who || (c.day && c.day.who) || 'The operator says',
+    return { rank: f.rank || (c.level <= 3 ? 1 : c.level <= 5 ? 2 : 3), kind: c.kind === 'diagnose' ? 'field' : 'prog', who: f.who || (c.day && c.day.who) || LL.t('The operator says'),
       complaint: f.complaint || (c.day && c.day.say) || old.charAt(0).toUpperCase() + old.slice(1) + '.', why: f.why || '', real: f.real || '' };
   };
   // Commissioning day: the jobs of one day on one machine, in order. The program of a solved job is the start of the next one.

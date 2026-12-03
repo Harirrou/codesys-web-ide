@@ -17,37 +17,37 @@
   /* ───────── the machine: tags ───────── */
   const TAG_ORDER = ['start', 'stop', 'pump', 'level', 'sp', 'lim', 'alarm'];
   const TAG = {
-    start: { n: 'Start_PB', bit: true, a: 'M20.0', d: 'start bit: the HMI writes it', src: 'hmi' },
-    stop: { n: 'Stop_PB', bit: true, a: 'M20.1', d: 'stop bit: the HMI writes it', src: 'hmi' },
-    pump: { n: 'Pump', bit: true, a: 'Q0.0', d: 'pump contactor: a PLC output', src: 'out' },
-    level: { n: 'Level', bit: false, a: 'IW64', d: 'level sensor: a PLC input, 0–100 %', src: 'in' },
-    sp: { n: 'Setpoint', bit: false, a: 'MW30', d: 'fill to this level, in %', src: 'hmi' },
-    lim: { n: 'Alarm_Limit', bit: false, a: 'MW32', d: 'high alarm limit, in %', src: 'hmi' },
-    alarm: { n: 'Alarm_High', bit: true, a: 'M40.0', d: 'high level alarm: the PLC sets it', src: 'plc' },
+    start: { n: 'Start_PB', bit: true, a: 'M20.0', d: LL.t('start bit: the HMI writes it'), src: 'hmi' },
+    stop: { n: 'Stop_PB', bit: true, a: 'M20.1', d: LL.t('stop bit: the HMI writes it'), src: 'hmi' },
+    pump: { n: 'Pump', bit: true, a: 'Q0.0', d: LL.t('pump contactor: a PLC output'), src: 'out' },
+    level: { n: LL.t('Level'), bit: false, a: 'IW64', d: LL.t('level sensor: a PLC input, 0–100 %'), src: 'in' },
+    sp: { n: 'Setpoint', bit: false, a: 'MW30', d: LL.t('fill to this level, in %'), src: 'hmi' },
+    lim: { n: 'Alarm_Limit', bit: false, a: 'MW32', d: LL.t('high alarm limit, in %'), src: 'hmi' },
+    alarm: { n: 'Alarm_High', bit: true, a: 'M40.0', d: LL.t('high level alarm: the PLC sets it'), src: 'plc' },
   };
 
   /* ───────── brands ───────── */
   const BRANDS = ['siemens', 'rockwell', 'schneider', 'codesys', 'omron'];
   const BR = {
-    siemens: { label: 'Siemens', sub: 'WinCC', tool: 'WinCC (TIA Portal)', users: 'User administration: users, roles and rights. Put the right on the button that opens the screen.', type: ['Bool', 'Int'] },
-    rockwell: { label: 'Rockwell', sub: 'FactoryTalk View', tool: 'FactoryTalk View ME (PanelView Plus)', users: 'Security codes (A–P): give the display a code, give the code to the users who may open it.', type: ['BOOL', 'INT'] },
-    schneider: { label: 'Schneider', sub: 'Vijeo Designer', tool: 'Vijeo Designer (Harmony HMI)', users: 'Security: users, groups and a security level on the panel.', type: ['BOOL', 'INT'] },
-    codesys: { label: 'CODESYS', sub: 'TwinCAT · Visu', tool: 'CODESYS Visualization / TwinCAT PLC HMI', users: 'User management: groups and access rights on the visualization.', type: ['BOOL', 'INT'] },
-    omron: { label: 'Omron', sub: 'Sysmac NA', tool: 'Sysmac Studio (NA HMI)', users: 'Security: user levels; set the level on the page.', type: ['BOOL', 'INT'] },
+    siemens: { label: 'Siemens', sub: 'WinCC', tool: 'WinCC (TIA Portal)', users: LL.t('User administration: users, roles and rights. Put the right on the button that opens the screen.'), type: ['Bool', 'Int'] },
+    rockwell: { label: 'Rockwell', sub: 'FactoryTalk View', tool: 'FactoryTalk View ME (PanelView Plus)', users: LL.t('Security codes (A–P): give the display a code, give the code to the users who may open it.'), type: ['BOOL', 'INT'] },
+    schneider: { label: 'Schneider', sub: 'Vijeo Designer', tool: 'Vijeo Designer (Harmony HMI)', users: LL.t('Security: users, groups and a security level on the panel.'), type: ['BOOL', 'INT'] },
+    codesys: { label: 'CODESYS', sub: 'TwinCAT · Visu', tool: 'CODESYS Visualization / TwinCAT PLC HMI', users: LL.t('User management: groups and access rights on the visualization.'), type: ['BOOL', 'INT'] },
+    omron: { label: 'Omron', sub: 'Sysmac NA', tool: 'Sysmac Studio (NA HMI)', users: LL.t('Security: user levels; set the level on the page.'), type: ['BOOL', 'INT'] },
   };
   // What each element is called in each tool.
   const BN = {
-    pb: { siemens: 'Button, event "SetBitWhileKeyPressed"', rockwell: 'Momentary push button', schneider: 'Bit switch, operation "Momentary"', codesys: 'Button, input "Tap" (TRUE while pressed)', omron: 'Button, type "Momentary"' },
-    pbset: { siemens: 'Button, event "SetBit"', rockwell: 'Latched push button', schneider: 'Bit switch, operation "Set"', codesys: 'Button, input "Execute ST code" (x := TRUE)', omron: 'Button, action "SetVariable"' },
-    pbtog: { siemens: 'Button, event "InvertBit"', rockwell: 'Maintained push button', schneider: 'Bit switch, operation "Alternate"', codesys: 'Button, input "Toggle"', omron: 'Button, type "Toggle"' },
-    sw: { siemens: 'Switch', rockwell: 'Maintained push button', schneider: 'Bit switch, operation "Alternate"', codesys: 'Button, input "Toggle"', omron: 'Button, type "Toggle"' },
-    lamp: { siemens: 'Circle with an "Appearance" animation', rockwell: 'Multistate indicator', schneider: 'Lamp', codesys: 'Lamp', omron: 'Lamp' },
-    num: { siemens: 'I/O field, mode "Output"', rockwell: 'Numeric display', schneider: 'Numeric display', codesys: 'Text field with %d', omron: 'Data display' },
-    inp: { siemens: 'I/O field, mode "Input" (limits on the HMI tag)', rockwell: 'Numeric input enable (min / max on the object)', schneider: 'Numeric display with input (min / max)', codesys: 'Text field, input "Write variable" (min / max)', omron: 'Data edit (min / max)' },
-    bar: { siemens: 'Bar', rockwell: 'Bar graph', schneider: 'Bar graph', codesys: 'Bar display', omron: 'Bar' },
-    alarm: { siemens: 'Alarm window / alarm indicator', rockwell: 'Alarm banner', schneider: 'Alarm banner', codesys: 'Alarm banner / alarm table', omron: 'Alarm viewer (banner)' },
-    scr: { siemens: 'Button, event "ActivateScreen"', rockwell: 'Goto display button', schneider: 'Panel switch', codesys: 'Button, input "Change shown visualization"', omron: 'Button, action "ShowPage"' },
-    estop: { siemens: 'none: a real E-stop is wired', rockwell: 'none: a real E-stop is wired', schneider: 'none: a real E-stop is wired', codesys: 'none: a real E-stop is wired', omron: 'none: a real E-stop is wired' },
+    pb: { siemens: LL.t('Button, event "SetBitWhileKeyPressed"'), rockwell: LL.t('Momentary push button'), schneider: LL.t('Bit switch, operation "Momentary"'), codesys: LL.t('Button, input "Tap" (TRUE while pressed)'), omron: LL.t('Button, type "Momentary"') },
+    pbset: { siemens: LL.t('Button, event "SetBit"'), rockwell: LL.t('Latched push button'), schneider: LL.t('Bit switch, operation "Set"'), codesys: 'Button, input "Execute ST code" (x := TRUE)', omron: LL.t('Button, action "SetVariable"') },
+    pbtog: { siemens: LL.t('Button, event "InvertBit"'), rockwell: LL.t('Maintained push button'), schneider: LL.t('Bit switch, operation "Alternate"'), codesys: LL.t('Button, input "Toggle"'), omron: LL.t('Button, type "Toggle"') },
+    sw: { siemens: LL.t('Switch'), rockwell: LL.t('Maintained push button'), schneider: LL.t('Bit switch, operation "Alternate"'), codesys: LL.t('Button, input "Toggle"'), omron: LL.t('Button, type "Toggle"') },
+    lamp: { siemens: LL.t('Circle with an "Appearance" animation'), rockwell: LL.t('Multistate indicator'), schneider: LL.t('Lamp'), codesys: LL.t('Lamp'), omron: LL.t('Lamp') },
+    num: { siemens: LL.t('I/O field, mode "Output"'), rockwell: LL.t('Numeric display'), schneider: LL.t('Numeric display'), codesys: LL.t('Text field with %d'), omron: LL.t('Data display') },
+    inp: { siemens: LL.t('I/O field, mode "Input" (limits on the HMI tag)'), rockwell: LL.t('Numeric input enable (min / max on the object)'), schneider: LL.t('Numeric display with input (min / max)'), codesys: LL.t('Text field, input "Write variable" (min / max)'), omron: LL.t('Data edit (min / max)') },
+    bar: { siemens: LL.t('Bar'), rockwell: LL.t('Bar graph'), schneider: LL.t('Bar graph'), codesys: LL.t('Bar display'), omron: LL.t('Bar') },
+    alarm: { siemens: LL.t('Alarm window / alarm indicator'), rockwell: LL.t('Alarm banner'), schneider: LL.t('Alarm banner'), codesys: LL.t('Alarm banner / alarm table'), omron: LL.t('Alarm viewer (banner)') },
+    scr: { siemens: LL.t('Button, event "ActivateScreen"'), rockwell: LL.t('Goto display button'), schneider: LL.t('Panel switch'), codesys: LL.t('Button, input "Change shown visualization"'), omron: LL.t('Button, action "ShowPage"') },
+    estop: { siemens: LL.t('none: a real E-stop is wired'), rockwell: LL.t('none: a real E-stop is wired'), schneider: LL.t('none: a real E-stop is wired'), codesys: LL.t('none: a real E-stop is wired'), omron: LL.t('none: a real E-stop is wired') },
   };
   function addr(k, b) {
     const t = TAG[k];
@@ -59,15 +59,15 @@
 
   /* ───────── element types ───────── */
   const TYPES = {
-    pb: { name: 'Push button', w: 2, h: 1, kind: 'bit', label: 'BUTTON' },
-    sw: { name: 'Switch', w: 2, h: 1, kind: 'bit', label: 'Switch' },
-    lamp: { name: 'Lamp', w: 2, h: 1, kind: 'bit', label: 'Lamp' },
-    num: { name: 'Number display', w: 2, h: 1, kind: 'word', label: 'Value' },
-    inp: { name: 'Number input', w: 2, h: 1, kind: 'word', label: 'Input' },
-    bar: { name: 'Bar graph', w: 1, h: 3, kind: 'word', label: 'Bar' },
-    alarm: { name: 'Alarm banner', w: 6, h: 1, kind: 'bit', label: 'High level in the tank' },
-    scr: { name: 'Screen button', w: 2, h: 1, kind: 'screen', label: '' },
-    estop: { name: 'E-stop button', w: 2, h: 1, kind: 'bit', label: 'E-STOP' },
+    pb: { name: LL.t('Push button'), w: 2, h: 1, kind: 'bit', label: 'BUTTON' },
+    sw: { name: LL.t('Switch'), w: 2, h: 1, kind: 'bit', label: LL.t('Switch') },
+    lamp: { name: LL.t('Lamp'), w: 2, h: 1, kind: 'bit', label: LL.t('Lamp') },
+    num: { name: LL.t('Number display'), w: 2, h: 1, kind: 'word', label: 'Value' },
+    inp: { name: LL.t('Number input'), w: 2, h: 1, kind: 'word', label: 'Input' },
+    bar: { name: LL.t('Bar graph'), w: 1, h: 3, kind: 'word', label: LL.t('Bar') },
+    alarm: { name: LL.t('Alarm banner'), w: 6, h: 1, kind: 'bit', label: LL.t('High level in the tank') },
+    scr: { name: LL.t('Screen button'), w: 2, h: 1, kind: 'screen', label: '' },
+    estop: { name: LL.t('E-stop button'), w: 2, h: 1, kind: 'bit', label: 'E-STOP' },
   };
   const TOOL_ORDER = ['pb', 'sw', 'lamp', 'num', 'inp', 'bar', 'alarm', 'scr', 'estop'];
   const TICON = {
@@ -84,13 +84,13 @@
   const ico = (k) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + TICON[k] + '</svg>';
   const LOCK = '<svg class="hwh-lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
-  const BG = { grey: 'Grey (ISA-101)', blue: 'Dark blue', black: 'Black', white: 'White' };
-  const LAMPC = { white: 'White', green: 'Green', blue: 'Blue', amber: 'Amber', red: 'Red' };
+  const BG = { grey: LL.t('Grey (ISA-101)'), blue: LL.t('Dark blue'), black: LL.t('Black'), white: LL.t('White') };
+  const LAMPC = { white: LL.t('White'), green: LL.t('Green'), blue: LL.t('Blue'), amber: LL.t('Amber'), red: LL.t('Red') };
   const LAMPHEX = { white: '#f6f8fa', green: '#22b14c', blue: '#2f7ee6', amber: '#f2a51a', red: '#e0302a' };
-  const LV = ['Everyone', 'Operator (level 1)', 'Technician (level 2)', 'Admin (level 3)'];
-  const LVS = ['Everyone', 'Operator', 'Technician', 'Admin'];
-  const SCRN = { main: 'Main', set: 'Settings' };
-  const ACT = { mom: 'Momentary: 1 only while pressed', set: 'Set bit: becomes 1 and stays 1', tog: 'Toggle: each touch flips the bit' };
+  const LV = [LL.t('Everyone'), LL.t('Operator (level 1)'), LL.t('Technician (level 2)'), LL.t('Admin (level 3)')];
+  const LVS = [LL.t('Everyone'), LL.t('Operator'), LL.t('Technician'), 'Admin'];
+  const SCRN = { main: LL.t('Main'), set: LL.t('Settings') };
+  const ACT = { mom: LL.t('Momentary: 1 only while pressed'), set: LL.t('Set bit: becomes 1 and stays 1'), tog: LL.t('Toggle: each touch flips the bit') };
 
   let cleanup = null;
 
@@ -140,7 +140,7 @@
   }
   function mkEl(t, id, scr) {
     const e = { id, t, x: 0, y: 0, label: TYPES[t].label, tag: '', act: 'mom', on: 'green', unit: '', min: '', max: '', smin: '0', smax: '100', color: 'red', target: scr === 'set' ? 'main' : 'set' };
-    if (t === 'scr') e.label = scr === 'set' ? '← Main' : 'Settings →';
+    if (t === 'scr') e.label = scr === 'set' ? LL.t('← Main') : LL.t('Settings →');
     return e;
   }
   function fits(els, e, x, y, ignore) {
@@ -152,11 +152,11 @@
   function limOk(e) { const a = num(e.min), b = num(e.max); return a != null && b != null && a < b && a >= 0 && b <= 100; }
   function limWhy(e) {
     const a = num(e.min), b = num(e.max);
-    if (a == null && b == null) return 'no Min and no Max';
-    if (a == null) return 'no Min';
-    if (b == null) return 'no Max';
-    if (a >= b) return 'Min (' + a + ') is not smaller than Max (' + b + ')';
-    if (a < 0 || b > 100) return 'the range ' + a + ' … ' + b + ' goes outside 0 … 100 %';
+    if (a == null && b == null) return LL.t('no Min and no Max');
+    if (a == null) return LL.t('no Min');
+    if (b == null) return LL.t('no Max');
+    if (a >= b) return `${LL.tf('Min ({0}) is not smaller than Max ({1})', a, b)}`;
+    if (a < 0 || b > 100) return `${LL.tf('the range {0} … {1} goes outside 0 … 100 %', a, b)}`;
     return '';
   }
   const ESTOP_RX = /e[\s.-]?stop|emergency|not[\s-]?(halt|aus)/i;
@@ -383,28 +383,28 @@
     root.className = 'hw-box hw-hmi';
     root.innerHTML = `
 <div class="hwh-head">
-  <div><div class="hwh-eb">HMI screen editor</div><div class="hwh-ttl">Build the operator screen for a pump, then run it</div></div>
-  <div class="hwh-hr"><button class="btn small ghost" data-a="reset" title="Delete both screens and start again">↺ Reset</button><span class="hwh-prog"></span></div>
+  <div><div class="hwh-eb">${LL.t('HMI screen editor')}</div><div class="hwh-ttl">${LL.t('Build the operator screen for a pump, then run it')}</div></div>
+  <div class="hwh-hr"><button class="btn small ghost" data-a="reset" title="${LL.t('Delete both screens and start again')}">${LL.t('↺ Reset')}</button><span class="hwh-prog"></span></div>
 </div>
-<div class="hwh-seg" role="group" aria-label="HMI software">${BRANDS.map((b) => `<button type="button" data-brand="${b}">${BR[b].label}<small>${BR[b].sub}</small></button>`).join('')}</div>
-<p class="hwh-intro">An HMI is the touch screen of the machine. It does not control anything by itself: it only <b>reads and writes PLC tags</b>. Your mission: build the screen for this pump, follow the 5 design rules, then press <b>▶ Run</b> and use it.</p>
+<div class="hwh-seg" role="group" aria-label="${LL.t('HMI software')}">${BRANDS.map((b) => `<button type="button" data-brand="${b}">${BR[b].label}<small>${BR[b].sub}</small></button>`).join('')}</div>
+<p class="hwh-intro">${LL.t('An HMI is the touch screen of the machine. It does not control anything by itself: it only <b>reads and writes PLC tags</b>. Your mission: build the screen for this pump, follow the 5 design rules, then press <b>▶ Run</b> and use it.')}</p>
 <div class="hwh-bar">
-  <div class="hwh-mode" role="group" aria-label="Mode"><button type="button" data-mode="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Edit</button><button type="button" class="run" data-mode="run"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Run</button></div>
-  <div class="hwh-tabs" role="group" aria-label="Screens"><span>Screen:</span><button type="button" data-scr="main">Main</button><button type="button" data-scr="set">Settings</button></div>
+  <div class="hwh-mode" role="group" aria-label="Mode"><button type="button" data-mode="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>${LL.t('Edit')}</button><button type="button" class="run" data-mode="run"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>${LL.t('Run')}</button></div>
+  <div class="hwh-tabs" role="group" aria-label="${LL.t('Screens')}">${LL.t('<span>Screen:</span>')}<button type="button" data-scr="main">${LL.t('Main')}</button><button type="button" data-scr="set">${LL.t('Settings')}</button></div>
 </div>
 <div class="hwh-work">
   <div class="hwh-tools"></div>
   <div class="hwh-stage">
-    <div class="hwh-hmi"><div class="hwh-sbar"></div><div class="hwh-scr" aria-label="HMI screen"></div><div class="hwh-pop" role="dialog" aria-modal="false" hidden></div></div>
+    <div class="hwh-hmi"><div class="hwh-sbar"></div><div class="hwh-scr" aria-label="${LL.t('HMI screen')}"></div><div class="hwh-pop" role="dialog" aria-modal="false" hidden></div></div>
     <div class="hwh-under"></div>
   </div>
   <div class="hwh-side"></div>
 </div>
 <div class="hwh-two">
   <div class="hwh-sec"><div class="hwh-sh">Mission <small class="hwh-p1"></small></div><ul class="hwh-list hwh-mis"></ul><div class="hwh-next"></div></div>
-  <div class="hwh-sec"><div class="hwh-sh">Design rules <small class="hwh-p2"></small></div><ul class="hwh-list hwh-rules"></ul></div>
+  <div class="hwh-sec"><div class="hwh-sh">${LL.t('Design rules <small class="hwh-p2"></small>')}</div><ul class="hwh-list hwh-rules"></ul></div>
 </div>
-<div class="hwh-cap" role="status" aria-live="polite"><div class="hwh-ct"><span>What happened</span><button type="button" class="hwh-more" data-a="more" hidden>more</button></div><p></p></div>`;
+<div class="hwh-cap" role="status" aria-live="polite"><div class="hwh-ct">${LL.t('<span>What happened</span>')}<button type="button" class="hwh-more" data-a="more" hidden>more</button></div><p></p></div>`;
     ph.replaceWith(root);
 
     const $ = (s) => root.querySelector(s);
@@ -419,7 +419,7 @@
     const els = (s) => st.screens[s || st.scr].els;
     const allEls = () => els('main').map((e) => ({ e, s: 'main' })).concat(els('set').map((e) => ({ e, s: 'set' })));
     const find = (id) => { for (const s of ['main', 'set']) { const e = els(s).find((x) => x.id === id); if (e) return e; } return null; };
-    const lbl = (e) => (e.t === 'alarm' ? 'the alarm banner' : '"' + (String(e.label).trim() || TYPES[e.t].name) + '"');
+    const lbl = (e) => (e.t === 'alarm' ? LL.t('the alarm banner') : '"' + (String(e.label).trim() || TYPES[e.t].name) + '"');
     const bnName = (e) => BN[e.t === 'pb' && e.act !== 'mom' ? (e.act === 'set' ? 'pbset' : 'pbtog') : e.t][B()];
 
     /* ── captions ── */
@@ -442,32 +442,32 @@
       const M = els('main'), S = els('set'), A = allEls().map((x) => x.e);
       const isMom = (e, k) => e.t === 'pb' && e.tag === k && e.act === 'mom';
       const mis = [
-        { id: 'start', ok: M.some((e) => isMom(e, 'start')), txt: 'START: a push button on Main that writes ' + tagTxt('start'), hint: 'Tap "Push button" in the toolbox. Type START as its text and pick the tag Start_PB.' },
-        { id: 'stop', ok: M.some((e) => isMom(e, 'stop')), txt: 'STOP: a push button on Main that writes ' + tagTxt('stop'), hint: 'Add a second push button: text STOP, tag Stop_PB.' },
-        { id: 'lamp', ok: M.some((e) => e.t === 'lamp' && e.tag === 'pump'), txt: 'A "running" lamp that shows ' + tagTxt('pump'), hint: 'Add a Lamp and link it to Pump (the output). It must show what the pump really does, not what the button asks.' },
-        { id: 'bar', ok: M.some((e) => e.t === 'bar' && e.tag === 'level'), txt: 'A bar graph that shows ' + tagTxt('level'), hint: 'Add a Bar graph and link it to Level.' },
-        { id: 'sp', ok: M.some((e) => e.t === 'inp' && e.tag === 'sp' && limOk(e)), txt: 'A number input for ' + tagTxt('sp') + ', with Min and Max', hint: 'Add a Number input, tag Setpoint. Fill Min and Max: which values make sense for a level in %?' },
-        { id: 'alarm', ok: M.some((e) => e.t === 'alarm' && e.tag === 'alarm'), txt: 'An alarm banner for ' + tagTxt('alarm'), hint: 'Add an Alarm banner and link it to Alarm_High.' },
-        { id: 'nav', ok: M.some((e) => e.t === 'scr' && e.target === 'set') && S.some((e) => e.t === 'scr' && e.target === 'main') && S.some((e) => e.t === 'inp' && e.tag === 'lim' && limOk(e)), txt: 'Screen "Settings": an input for ' + tagTxt('lim') + ' (with limits), and screen buttons Main → Settings → Main', hint: 'Add a Screen button on Main (target Settings). Then open the Settings tab: add a Number input for Alarm_Limit with Min / Max, and a Screen button back to Main.' },
-        { id: 'lock', ok: st.screens.set.lvl >= 2 && st.screens.main.lvl <= 1, txt: 'Settings is locked: only Technician or higher may open it', hint: 'Open the Settings tab, tap an empty spot of the screen, and set "Who may open it" to Technician.' },
-        { id: 'run', ok: st.ranOk, txt: 'Test it: ▶ Run, start the pump with your START, stop it with your STOP', hint: 'Press ▶ Run. Press your START button: the pump runs. Then press STOP.' },
+        { id: 'start', ok: M.some((e) => isMom(e, 'start')), txt: `${LL.t('START: a push button on Main that writes')} ${tagTxt('start')}`, hint: LL.t('Tap "Push button" in the toolbox. Type START as its text and pick the tag Start_PB.') },
+        { id: 'stop', ok: M.some((e) => isMom(e, 'stop')), txt: `${LL.t('STOP: a push button on Main that writes')} ${tagTxt('stop')}`, hint: LL.t('Add a second push button: text STOP, tag Stop_PB.') },
+        { id: 'lamp', ok: M.some((e) => e.t === 'lamp' && e.tag === 'pump'), txt: `${LL.t('A "running" lamp that shows')} ${tagTxt('pump')}`, hint: LL.t('Add a Lamp and link it to Pump (the output). It must show what the pump really does, not what the button asks.') },
+        { id: 'bar', ok: M.some((e) => e.t === 'bar' && e.tag === 'level'), txt: `${LL.t('A bar graph that shows')} ${tagTxt('level')}`, hint: LL.t('Add a Bar graph and link it to Level.') },
+        { id: 'sp', ok: M.some((e) => e.t === 'inp' && e.tag === 'sp' && limOk(e)), txt: `${LL.tf('A number input for {0}, with Min and Max', tagTxt('sp'))}`, hint: LL.t('Add a Number input, tag Setpoint. Fill Min and Max: which values make sense for a level in %?') },
+        { id: 'alarm', ok: M.some((e) => e.t === 'alarm' && e.tag === 'alarm'), txt: `${LL.t('An alarm banner for')} ${tagTxt('alarm')}`, hint: LL.t('Add an Alarm banner and link it to Alarm_High.') },
+        { id: 'nav', ok: M.some((e) => e.t === 'scr' && e.target === 'set') && S.some((e) => e.t === 'scr' && e.target === 'main') && S.some((e) => e.t === 'inp' && e.tag === 'lim' && limOk(e)), txt: `${LL.tf('Screen "Settings": an input for {0} (with limits), and screen buttons Main → Settings → Main', tagTxt('lim'))}`, hint: LL.t('Add a Screen button on Main (target Settings). Then open the Settings tab: add a Number input for Alarm_Limit with Min / Max, and a Screen button back to Main.') },
+        { id: 'lock', ok: st.screens.set.lvl >= 2 && st.screens.main.lvl <= 1, txt: LL.t('Settings is locked: only Technician or higher may open it'), hint: LL.t('Open the Settings tab, tap an empty spot of the screen, and set "Who may open it" to Technician.') },
+        { id: 'run', ok: st.ranOk, txt: LL.t('Test it: ▶ Run, start the pump with your START, stop it with your STOP'), hint: LL.t('Press ▶ Run. Press your START button: the pump runs. Then press STOP.') },
       ];
       // design rules
       const rules = [];
       const ss = A.filter((e) => (e.tag === 'start' || e.tag === 'stop') && (e.t === 'pb' || e.t === 'sw' || e.t === 'estop'));
       const badS = ss.filter((e) => !(e.t === 'pb' && e.act === 'mom'));
-      rules.push({ id: 'mom', name: 'Momentary buttons for START and STOP', st: !ss.length ? 'idle' : badS.length ? 'bad' : 'ok',
-        why: badS.length ? cap1(lbl(badS[0])) + (badS[0].t === 'sw' ? ' is a switch' : badS[0].t === 'estop' ? ' is an E-stop' : ' uses "' + (badS[0].act === 'set' ? 'Set bit' : 'Toggle') + '"') + ': ' + TAG[badS[0].tag].n + ' stays 1 after you let go.' : 'A bit that stays 1 can restart the machine by itself.' });
+      rules.push({ id: 'mom', name: LL.t('Momentary buttons for START and STOP'), st: !ss.length ? 'idle' : badS.length ? 'bad' : 'ok',
+        why: badS.length ? `${(cap1(lbl(badS[0])) + (badS[0].t === 'sw' ? ' ' + LL.t('is a switch') + '' : badS[0].t === 'estop' ? ' ' + LL.t('is an E-stop') + '' : ` ${LL.tf('uses "{0}"', badS[0].act === 'set' ? LL.t('Set bit') : LL.t('Toggle'))}`))}${LL.tf(': {0} stays 1 after you let go.', TAG[badS[0].tag].n)}` : LL.t('A bit that stays 1 can restart the machine by itself.') });
       const es = A.filter((e) => e.t === 'estop' || ESTOP_RX.test(e.label));
-      rules.push({ id: 'estop', name: 'No E-stop on the HMI', st: es.length ? 'bad' : 'ok', why: es.length ? 'Delete ' + lbl(es[0]) + '. An E-stop is a red mushroom button, wired to the safety circuit.' : 'A screen can freeze. A real E-stop is hard-wired.' });
+      rules.push({ id: 'estop', name: LL.t('No E-stop on the HMI'), st: es.length ? 'bad' : 'ok', why: es.length ? `${LL.tf('Delete {0}. An E-stop is a red mushroom button, wired to the safety circuit.', lbl(es[0]))}` : LL.t('A screen can freeze. A real E-stop is hard-wired.') });
       const bgBad = ['main', 'set'].filter((s) => (st.screens[s].bg !== 'grey' && (s === 'main' || els(s).length)));
       const lampBad = A.filter((e) => e.t === 'lamp' && e.tag !== 'alarm' && (e.on === 'red' || e.on === 'amber'));
-      rules.push({ id: 'grey', name: 'Grey background, colour only for abnormal states', st: bgBad.length || lampBad.length ? 'bad' : 'ok',
-        why: bgBad.length ? 'Screen "' + SCRN[bgBad[0]] + '" has a ' + BG[st.screens[bgBad[0]].bg].toLowerCase() + ' background.' : lampBad.length ? cap1(lbl(lampBad[0])) + ' turns ' + lampBad[0].on + ', but red and amber mean "alarm".' : 'ISA-101: normal = grey, so the alarm colour jumps out.' });
+      rules.push({ id: 'grey', name: LL.t('Grey background, colour only for abnormal states'), st: bgBad.length || lampBad.length ? 'bad' : 'ok',
+        why: bgBad.length ? `${LL.tf('Screen "{0}" has a {1} background.', SCRN[bgBad[0]], BG[st.screens[bgBad[0]].bg].toLowerCase())}` : lampBad.length ? `${(cap1(lbl(lampBad[0])))} ${LL.tf('turns {0}, but red and amber mean "alarm".', lampBad[0].on)}` : LL.t('ISA-101: normal = grey, so the alarm colour jumps out.') });
       const nm = A.filter((e) => e.t === 'num' || e.t === 'inp' || e.t === 'bar'), noU = nm.filter((e) => !String(e.unit).trim());
-      rules.push({ id: 'unit', name: 'Units on every number', st: !nm.length ? 'idle' : noU.length ? 'bad' : 'ok', why: noU.length ? cap1(lbl(noU[0])) + ' has no unit. 60 what? %, litres, bar?' : 'The operator must know if 60 means %, litres or bar.' });
+      rules.push({ id: 'unit', name: LL.t('Units on every number'), st: !nm.length ? 'idle' : noU.length ? 'bad' : 'ok', why: noU.length ? `${(cap1(lbl(noU[0])))} ${LL.t('has no unit. 60 what? %, litres, bar?')}` : LL.t('The operator must know if 60 means %, litres or bar.') });
       const inps = A.filter((e) => e.t === 'inp'), noL = inps.filter((e) => !limOk(e));
-      rules.push({ id: 'lim', name: 'Limits (Min / Max) on every input', st: !inps.length ? 'idle' : noL.length ? 'bad' : 'ok', why: noL.length ? cap1(lbl(noL[0])) + ': ' + limWhy(noL[0]) + '.' : 'The HMI refuses a value out of range before the PLC gets it.' });
+      rules.push({ id: 'lim', name: LL.t('Limits (Min / Max) on every input'), st: !inps.length ? 'idle' : noL.length ? 'bad' : 'ok', why: noL.length ? cap1(lbl(noL[0])) + ': ' + limWhy(noL[0]) + '.' : LL.t('The HMI refuses a value out of range before the PLC gets it.') });
       const nMis = mis.filter((m) => m.ok).length, nRul = rules.filter((r) => r.st === 'ok').length;
       return { mis, rules, nMis, nRul, done: nMis === mis.length && nRul === rules.length };
     }
@@ -480,16 +480,16 @@
       rulesEl.innerHTML = ev.rules.map((r) => li(r.st, r.name, r.why, r.st === 'bad' ? 'bad' : '')).join('');
       $('.hwh-p1').textContent = ev.nMis + ' / ' + ev.mis.length;
       $('.hwh-p2').textContent = ev.nRul + ' / ' + ev.rules.length;
-      $('.hwh-prog').textContent = 'Mission ' + ev.nMis + '/' + ev.mis.length + ' · Rules ' + ev.nRul + '/' + ev.rules.length;
+      $('.hwh-prog').textContent = `${LL.tf('Mission {0}/{1} · Rules {2}/', ev.nMis, ev.mis.length, ev.nRul)}${ev.rules.length}`;
       if (ev.done) {
         nextEl.className = 'hwh-win';
-        nextEl.innerHTML = '<b>Mission complete!</b> Your screen works and follows the rules. Try this in Edit: make START a <b>Switch</b>, run again, press STOP and let go. Watch what the pump does, and read why.';
+        nextEl.innerHTML = LL.t('<b>Mission complete!</b> Your screen works and follows the rules. Try this in Edit: make START a <b>Switch</b>, run again, press STOP and let go. Watch what the pump does, and read why.');
       } else {
         const m = ev.mis.find((x) => !x.ok), r = ev.rules.find((x) => x.st === 'bad');
         nextEl.className = 'hwh-next';
-        nextEl.innerHTML = '<b>Next:</b> ' + esc(m ? m.hint : r ? r.why : '');
+        nextEl.innerHTML = `${LL.t('<b>Next:</b>')} ${esc(m ? m.hint : r ? r.why : '')}`;
       }
-      if (was && !was.done && ev.done) say('Mission complete! Both screens are built, Settings is locked, and every design rule is green. This is how real operator screens are checked before a machine is shipped.', 'ok');
+      if (was && !was.done && ev.done) say(LL.t('Mission complete! Both screens are built, Settings is locked, and every design rule is green. This is how real operator screens are checked before a machine is shipped.'), 'ok');
       return ev;
     }
 
@@ -523,7 +523,7 @@
         }
         case 'alarm': {
           const on = !!v, un = live && on && rt.unack;
-          return `<span class="hwh-face hwh-al${on ? ' on' : ''}${e.color === 'amber' ? ' amber' : ''}${un ? ' blink' : ''}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TICON.alarm}</svg><span class="tx">${on ? L || 'Alarm' : 'No active alarms'}</span>${un ? '<button type="button" class="hwh-ack" data-ack="1">ACK</button>' : ''}</span>`;
+          return `<span class="hwh-face hwh-al${on ? ' on' : ''}${e.color === 'amber' ? ' amber' : ''}${un ? ' blink' : ''}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TICON.alarm}</svg><span class="tx">${on ? L || LL.t('Alarm') : LL.t('No active alarms')}</span>${un ? '<button type="button" class="hwh-ack" data-ack="1">ACK</button>' : ''}</span>`;
         }
         case 'scr': return `<span class="hwh-face hwh-pb scr">${st.screens[e.target].lvl >= 2 ? LOCK : ''}${L || '&nbsp;'}</span>`;
         case 'estop': return `<span class="hwh-face hwh-es"><i></i><span>${L}</span></span>`;
@@ -532,7 +532,7 @@
     }
     function chipHtml(e) {
       if (e.t === 'scr') return `<span class="hwh-chip">→ ${SCRN[e.target]}</span>`;
-      return e.tag ? `<span class="hwh-chip">${esc(addr(e.tag, B()))}</span>` : '<span class="hwh-chip bad">no tag</span>';
+      return e.tag ? `<span class="hwh-chip">${esc(addr(e.tag, B()))}</span>` : LL.t('<span class="hwh-chip bad">no tag</span>');
     }
     const place = (n, e) => { n.style.gridColumn = (e.x + 1) + ' / span ' + TYPES[e.t].w; n.style.gridRow = (e.y + 1) + ' / span ' + TYPES[e.t].h; };
 
@@ -540,26 +540,26 @@
     function renderTools() {
       if (st.mode !== 'edit') { toolsEl.hidden = true; return; }
       toolsEl.hidden = false;
-      toolsEl.innerHTML = '<div class="hwh-th">Toolbox · tap to add</div>' + TOOL_ORDER.map((t) => `<button type="button" class="hwh-tool" data-tool="${t}" title="Add a ${TYPES[t].name.toLowerCase()}">${ico(t)}<span>${TYPES[t].name}</span></button>`).join('');
+      toolsEl.innerHTML = `<div class="hwh-th">${LL.t('Toolbox · tap to add')}</div>${TOOL_ORDER.map((t) => `<button type="button" class="hwh-tool" data-tool="${t}" title="${LL.t('Add a')} ${TYPES[t].name.toLowerCase()}">${ico(t)}<span>${TYPES[t].name}</span></button>`).join('')}`;
     }
     function renderSbar() {
       const S = st.screens[st.scr];
       if (st.mode === 'edit') sbar.innerHTML = `<b>${S.lvl >= 2 ? LOCK : ''}${SCRN[st.scr]}</b><small>${esc(BR[B()].tool)}</small>`;
       else {
         const s = rt.scr;
-        sbar.innerHTML = `<b>${st.screens[s].lvl >= 2 ? LOCK : ''}${SCRN[s]}</b><select data-user aria-label="Logged-in user">${[1, 2, 3].map((l) => `<option value="${l}"${rt.user === l ? ' selected' : ''}>${LVS[l]}</option>`).join('')}</select>`;
+        sbar.innerHTML = `<b>${st.screens[s].lvl >= 2 ? LOCK : ''}${SCRN[s]}</b><select data-user aria-label="${LL.t('Logged-in user')}">${[1, 2, 3].map((l) => `<option value="${l}"${rt.user === l ? ' selected' : ''}>${LVS[l]}</option>`).join('')}</select>`;
       }
     }
     function renderScreen(flashId) {
       const live = st.mode === 'run', sid = live ? rt.scr : st.scr, S = st.screens[sid];
       scrEl.className = 'hwh-scr bg-' + S.bg + (live ? ' live' : ' edit');
       const list = S.els;
-      scrEl.innerHTML = list.length ? '' : `<div class="hwh-empty">${live ? 'This screen is empty.' : 'Empty screen. Tap a tool to add an element.'}</div>`;
+      scrEl.innerHTML = list.length ? '' : `<div class="hwh-empty">${live ? LL.t('This screen is empty.') : LL.t('Empty screen. Tap a tool to add an element.')}</div>`;
       list.forEach((e) => {
         const n = document.createElement('div');
         n.className = 'hwh-el' + (!live && st.sel === e.id ? ' sel' : '') + (flashId === e.id ? ' flash' : '');
         n.dataset.id = e.id; n.dataset.t = e.t;
-        if (!live) { n.tabIndex = 0; n.setAttribute('role', 'button'); n.setAttribute('aria-label', TYPES[e.t].name + ' ' + (e.label || '') + (e.tag ? ', tag ' + TAG[e.tag].n : '')); }
+        if (!live) { n.tabIndex = 0; n.setAttribute('role', 'button'); n.setAttribute('aria-label', TYPES[e.t].name + ' ' + (e.label || '') + (e.tag ? `${LL.t(', tag')} ${TAG[e.tag].n}` : '')); }
         else if (e.t !== 'num' && e.t !== 'bar' && e.t !== 'lamp' && e.t !== 'alarm') { n.tabIndex = 0; n.setAttribute('role', 'button'); n.setAttribute('aria-label', e.label || TYPES[e.t].name); }
         place(n, e);
         const h = elInner(e, live);
@@ -568,7 +568,7 @@
         scrEl.appendChild(n);
       });
       renderSbar();
-      underEl.textContent = live ? 'Runtime: touch the screen like an operator. Values come from the PLC every 100 ms.' : 'Drag an element to move it, or use the arrows on the right. Tap an empty spot for screen settings.';
+      underEl.textContent = live ? LL.t('Runtime: touch the screen like an operator. Values come from the PLC every 100 ms.') : LL.t('Drag an element to move it, or use the arrows on the right. Tap an empty spot for screen settings.');
     }
     function updLive() {
       scrEl.querySelectorAll('.hwh-el').forEach((n) => {
@@ -581,7 +581,7 @@
     function tagOpts(e) {
       const kind = TYPES[e.t].kind;
       const ks = TAG_ORDER.filter((k) => (kind === 'bit' ? TAG[k].bit : !TAG[k].bit));
-      return `<option value="">— pick a tag —</option>` + ks.map((k) => `<option value="${k}"${e.tag === k ? ' selected' : ''}>${esc(TAG[k].n)} · ${esc(addr(k, B()))}</option>`).join('');
+      return `<option value="">${LL.t('— pick a tag —')}</option>${ks.map((k) => `<option value="${k}"${e.tag === k ? ' selected' : ''}>${esc(TAG[k].n)} · ${esc(addr(k, B()))}</option>`).join('')}`;
     }
     const sel = (p, opts, cur, cls) => `<select class="hwh-sel${cls ? ' ' + cls : ''}" data-p="${p}">${Object.keys(opts).map((k) => `<option value="${k}"${String(cur) === k ? ' selected' : ''}>${esc(opts[k])}</option>`).join('')}</select>`;
     function renderProps() {
@@ -590,73 +590,73 @@
       if (!e) { st.sel = 0; renderScreenProps(); return; }
       const T = TYPES[e.t], b = B();
       let h = `<div class="hwh-sec"><div class="hwh-sh">${esc(T.name)} <small>on ${SCRN[st.scr]}</small></div>
-        <p class="hwh-bn"><b>In ${esc(BR[b].tool)}:</b> ${esc(bnName(e))}</p>`;
-      if (e.t !== 'alarm') h += `<label class="hwh-f"><span>${e.t === 'pb' || e.t === 'scr' || e.t === 'estop' ? 'Text on the button' : 'Label'}</span><input class="hwh-in" data-p="label" maxlength="16" value="${esc(e.label)}" autocomplete="off"></label>`;
+        <p class="hwh-bn">${LL.tf('<b>In {0}:</b>', esc(BR[b].tool))} ${esc(bnName(e))}</p>`;
+      if (e.t !== 'alarm') h += `<label class="hwh-f"><span>${e.t === 'pb' || e.t === 'scr' || e.t === 'estop' ? LL.t('Text on the button') : LL.t('Label')}</span><input class="hwh-in" data-p="label" maxlength="16" value="${esc(e.label)}" autocomplete="off"></label>`;
       if (e.t === 'scr') {
-        h += `<label class="hwh-f"><span>Opens the screen</span>${sel('target', SCRN, e.target)}</label>`;
+        h += `<label class="hwh-f">${LL.t('<span>Opens the screen</span>')}${sel('target', SCRN, e.target)}</label>`;
       } else {
-        const tagLbl = { pb: 'Tag it writes', sw: 'Tag it writes', estop: 'Tag it writes', lamp: 'Tag it shows', num: 'Tag it shows', bar: 'Tag it shows', inp: 'Tag it writes', alarm: 'Alarm bit' }[e.t];
+        const tagLbl = { pb: LL.t('Tag it writes'), sw: LL.t('Tag it writes'), estop: LL.t('Tag it writes'), lamp: LL.t('Tag it shows'), num: LL.t('Tag it shows'), bar: LL.t('Tag it shows'), inp: LL.t('Tag it writes'), alarm: LL.t('Alarm bit') }[e.t];
         h += `<label class="hwh-f"><span>${tagLbl}</span><select class="hwh-sel${e.tag ? '' : ' bad'}" data-p="tag">${tagOpts(e)}</select></label>`;
         if (e.tag) {
           const warn = tagWarn(e);
           h += `<p class="hwh-note${warn ? ' bad' : ''}">${esc(warn || TAG[e.tag].n + ': ' + TAG[e.tag].d + '.')}</p>`;
         }
       }
-      if (e.t === 'pb') h += `<label class="hwh-f"><span>When touched</span>${sel('act', ACT, e.act)}</label>`;
-      if (e.t === 'lamp') h += `<label class="hwh-f"><span>Colour when the bit is 1 (0 = grey)</span>${sel('on', LAMPC, e.on)}</label>`;
+      if (e.t === 'pb') h += `<label class="hwh-f">${LL.t('<span>When touched</span>')}${sel('act', ACT, e.act)}</label>`;
+      if (e.t === 'lamp') h += `<label class="hwh-f">${LL.t('<span>Colour when the bit is 1 (0 = grey)</span>')}${sel('on', LAMPC, e.on)}</label>`;
       if (e.t === 'alarm') {
-        h += `<label class="hwh-f"><span>Alarm text</span><input class="hwh-in" data-p="label" maxlength="28" value="${esc(e.label)}" autocomplete="off"></label>`;
-        h += `<label class="hwh-f"><span>Colour</span>${sel('color', { red: 'Red (high priority)', amber: 'Amber (warning)' }, e.color)}</label>`;
+        h += `<label class="hwh-f">${LL.t('<span>Alarm text</span>')}<input class="hwh-in" data-p="label" maxlength="28" value="${esc(e.label)}" autocomplete="off"></label>`;
+        h += `<label class="hwh-f">${LL.t('<span>Colour</span>')}${sel('color', { red: LL.t('Red (high priority)'), amber: LL.t('Amber (warning)') }, e.color)}</label>`;
       }
-      if (e.t === 'num' || e.t === 'inp' || e.t === 'bar') h += `<label class="hwh-f"><span>Unit</span><input class="hwh-in${String(e.unit).trim() ? '' : ' bad'}" data-p="unit" maxlength="6" value="${esc(e.unit)}" placeholder="e.g. %" autocomplete="off"></label>`;
+      if (e.t === 'num' || e.t === 'inp' || e.t === 'bar') h += `<label class="hwh-f">${LL.t('<span>Unit</span>')}<input class="hwh-in${String(e.unit).trim() ? '' : ' bad'}" data-p="unit" maxlength="6" value="${esc(e.unit)}" placeholder="e.g. %" autocomplete="off"></label>`;
       if (e.t === 'inp') {
         const w = limWhy(e);
         h += `<div class="hwh-f2"><label class="hwh-f"><span>Min</span><input class="hwh-in${w && num(e.min) == null ? ' bad' : ''}" data-p="min" inputmode="numeric" maxlength="6" value="${esc(e.min)}" placeholder="none" autocomplete="off"></label><label class="hwh-f"><span>Max</span><input class="hwh-in${w && num(e.max) == null ? ' bad' : ''}" data-p="max" inputmode="numeric" maxlength="6" value="${esc(e.max)}" placeholder="none" autocomplete="off"></label></div>`;
-        h += `<p class="hwh-note${w ? ' bad' : ''}" data-limnote>${esc(w ? 'Limits: ' + w + '. The operator could type any number.' : 'The HMI refuses values outside ' + num(e.min) + ' … ' + num(e.max) + '.')}</p>`;
+        h += `<p class="hwh-note${w ? ' bad' : ''}" data-limnote>${esc(w ? `${LL.tf('Limits: {0}. The operator could type any number.', w)}` : `${LL.tf('The HMI refuses values outside {0} … {1}.', num(e.min), num(e.max))}`)}</p>`;
       }
-      if (e.t === 'bar') h += `<div class="hwh-f2"><label class="hwh-f"><span>Scale from</span><input class="hwh-in" data-p="smin" inputmode="numeric" maxlength="6" value="${esc(e.smin)}" autocomplete="off"></label><label class="hwh-f"><span>Scale to</span><input class="hwh-in" data-p="smax" inputmode="numeric" maxlength="6" value="${esc(e.smax)}" autocomplete="off"></label></div>`;
-      h += `<div class="hwh-pos"><span>Move</span><button type="button" class="btn small" data-a="mv" data-d="l" aria-label="Move left">◀</button><button type="button" class="btn small" data-a="mv" data-d="u" aria-label="Move up">▲</button><button type="button" class="btn small" data-a="mv" data-d="d" aria-label="Move down">▼</button><button type="button" class="btn small" data-a="mv" data-d="r" aria-label="Move right">▶</button><button type="button" class="btn small del" data-a="del">Delete</button></div>`;
-      h += `<button type="button" class="btn small ghost" data-a="desel">Done: screen settings</button></div>`;
+      if (e.t === 'bar') h += `<div class="hwh-f2"><label class="hwh-f">${LL.t('<span>Scale from</span>')}<input class="hwh-in" data-p="smin" inputmode="numeric" maxlength="6" value="${esc(e.smin)}" autocomplete="off"></label><label class="hwh-f">${LL.t('<span>Scale to</span>')}<input class="hwh-in" data-p="smax" inputmode="numeric" maxlength="6" value="${esc(e.smax)}" autocomplete="off"></label></div>`;
+      h += `<div class="hwh-pos">${LL.t('<span>Move</span>')}<button type="button" class="btn small" data-a="mv" data-d="l" aria-label="${LL.t('Move left')}">◀</button><button type="button" class="btn small" data-a="mv" data-d="u" aria-label="${LL.t('Move up')}">▲</button><button type="button" class="btn small" data-a="mv" data-d="d" aria-label="${LL.t('Move down')}">▼</button><button type="button" class="btn small" data-a="mv" data-d="r" aria-label="${LL.t('Move right')}">▶</button><button type="button" class="btn small del" data-a="del">${LL.t('Delete')}</button></div>`;
+      h += `<button type="button" class="btn small ghost" data-a="desel">${LL.t('Done: screen settings')}</button></div>`;
       sideEl.innerHTML = h;
     }
     function tagWarn(e) {
       const t = TAG[e.tag], w = e.t === 'pb' || e.t === 'sw' || e.t === 'inp' || e.t === 'estop';
       if (!w) return '';
-      if (t.src === 'out') return 'Careful: ' + t.n + ' is a PLC output. The program writes it every scan, so a value from the HMI is lost at once.';
-      if (t.src === 'in') return 'Careful: ' + t.n + ' is a real input from the sensor. The PLC reads it every scan, so a typed value is lost at once.';
-      if (t.src === 'plc') return 'Careful: the PLC program writes ' + t.n + '. The HMI should only show it.';
+      if (t.src === 'out') return `${LL.tf('Careful: {0} is a PLC output. The program writes it every scan, so a value from the HMI is lost at once.', t.n)}`;
+      if (t.src === 'in') return `${LL.tf('Careful: {0} is a real input from the sensor. The PLC reads it every scan, so a typed value is lost at once.', t.n)}`;
+      if (t.src === 'plc') return `${LL.tf('Careful: the PLC program writes {0}. The HMI should only show it.', t.n)}`;
       return '';
     }
     function renderScreenProps() {
       const S = st.screens[st.scr], b = B();
-      sideEl.innerHTML = `<div class="hwh-sec"><div class="hwh-sh">Screen "${SCRN[st.scr]}" <small>${S.els.length} element${S.els.length === 1 ? '' : 's'}</small></div>
-        <p class="hwh-note">Tap an element to change it. Tap a tool to add one.</p>
-        <label class="hwh-f"><span>Background</span><select class="hwh-sel" data-s="bg">${Object.keys(BG).map((k) => `<option value="${k}"${S.bg === k ? ' selected' : ''}>${BG[k]}</option>`).join('')}</select></label>
-        <label class="hwh-f"><span>Who may open it</span><select class="hwh-sel" data-s="lvl">${LV.map((t, i) => `<option value="${i}"${S.lvl === i ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-        <p class="hwh-bn"><b>In ${esc(BR[b].tool)}:</b> ${esc(BR[b].users)}</p>
-        <div class="hwh-sh2">Tags of the pump PLC</div>
+      sideEl.innerHTML = `<div class="hwh-sec"><div class="hwh-sh">${LL.tf('Screen "{0}" <small>{1} element{2}</small>', SCRN[st.scr], S.els.length, S.els.length === 1 ? '' : 's')}</div>
+        <p class="hwh-note">${LL.t('Tap an element to change it. Tap a tool to add one.')}</p>
+        <label class="hwh-f">${LL.t('<span>Background</span>')}<select class="hwh-sel" data-s="bg">${Object.keys(BG).map((k) => `<option value="${k}"${S.bg === k ? ' selected' : ''}>${BG[k]}</option>`).join('')}</select></label>
+        <label class="hwh-f">${LL.t('<span>Who may open it</span>')}<select class="hwh-sel" data-s="lvl">${LV.map((t, i) => `<option value="${i}"${S.lvl === i ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+        <p class="hwh-bn">${LL.tf('<b>In {0}:</b>', esc(BR[b].tool))} ${esc(BR[b].users)}</p>
+        <div class="hwh-sh2">${LL.t('Tags of the pump PLC')}</div>
         <table class="hwh-tt"><tbody>${TAG_ORDER.map((k) => `<tr><td>${esc(TAG[k].n)}</td><td class="a">${esc(addr(k, b))}</td><td class="d">${esc(TAG[k].d)}</td></tr>`).join('')}</tbody></table>
-        ${b === 'rockwell' || b === 'omron' ? `<p class="hwh-note">${b === 'rockwell' ? 'Studio 5000 has no M addresses: the HMI links to the tag name.' : 'Sysmac uses named variables: the HMI links to the variable name.'}</p>` : ''}</div>`;
+        ${b === 'rockwell' || b === 'omron' ? `<p class="hwh-note">${b === 'rockwell' ? LL.t('Studio 5000 has no M addresses: the HMI links to the tag name.') : LL.t('Sysmac uses named variables: the HMI links to the variable name.')}</p>` : ''}</div>`;
     }
 
     function addEl(t) {
       const e = mkEl(t, st.next++, st.scr), T = TYPES[t];
       let ok = false;
       for (let y = 0; y <= ROWS - T.h && !ok; y++) for (let x = 0; x <= COLS - T.w && !ok; x++) if (fits(els(), e, x, y, 0)) { e.x = x; e.y = y; ok = true; }
-      if (!ok) { st.next--; return say('No free space for a ' + T.name.toLowerCase() + ' (' + T.w + ' × ' + T.h + ' cells). Move or delete something first.', 'bad'); }
+      if (!ok) { st.next--; return say(`${LL.tf('No free space for a {0} ({1} × {2} cells). Move or delete something first.', T.name.toLowerCase(), T.w, T.h)}`, 'bad'); }
       els().push(e); st.sel = e.id;
       renderScreen(e.id); renderProps(); paintChecks(); save();
       const b = B();
-      if (t === 'estop') return say('Stop! An E-stop must never be on a touch screen. The screen can freeze, the cable can break, the software can crash, and then the button does nothing. A real E-stop is a red mushroom button, wired to the safety relay. Delete this element.', 'bad');
+      if (t === 'estop') return say(LL.t('Stop! An E-stop must never be on a touch screen. The screen can freeze, the cable can break, the software can crash, and then the button does nothing. A real E-stop is a red mushroom button, wired to the safety relay. Delete this element.'), 'bad');
       const msg = {
-        pb: 'Push button added. Now give it a text and a tag: which bit should it write? (In ' + BR[b].tool + ': ' + BN.pb[b] + '.)',
-        sw: 'Switch added. A switch keeps its state: one touch = 1, next touch = 0. Good for "Auto ON / OFF", not for START or STOP.',
-        lamp: 'Lamp added. A lamp only reads a bit. Link it to the bit you want to see.',
-        num: 'Number display added. It only reads a word. Link it to a word tag and give it a unit.',
-        inp: 'Number input added. The operator types a value; the HMI writes it into a word in the PLC. Give it Min and Max.',
-        bar: 'Bar graph added. A bar shows "how full" at one look, faster than reading a number.',
-        alarm: 'Alarm banner added. It shows the active alarm text, in colour, and has an ACK button. Link it to the alarm bit.',
-        scr: 'Screen button added. It writes no tag: it changes the screen on the HMI. Choose which screen it opens.',
+        pb: `${LL.tf('Push button added. Now give it a text and a tag: which bit should it write? (In {0}: {1}.)', BR[b].tool, BN.pb[b])}`,
+        sw: LL.t('Switch added. A switch keeps its state: one touch = 1, next touch = 0. Good for "Auto ON / OFF", not for START or STOP.'),
+        lamp: LL.t('Lamp added. A lamp only reads a bit. Link it to the bit you want to see.'),
+        num: LL.t('Number display added. It only reads a word. Link it to a word tag and give it a unit.'),
+        inp: LL.t('Number input added. The operator types a value; the HMI writes it into a word in the PLC. Give it Min and Max.'),
+        bar: LL.t('Bar graph added. A bar shows "how full" at one look, faster than reading a number.'),
+        alarm: LL.t('Alarm banner added. It shows the active alarm text, in colour, and has an ACK button. Link it to the alarm bit.'),
+        scr: LL.t('Screen button added. It writes no tag: it changes the screen on the HMI. Choose which screen it opens.'),
       }[t];
       say(msg, '');
     }
@@ -665,7 +665,7 @@
       if (i < 0) return;
       const e = L[i]; L.splice(i, 1); st.sel = 0;
       renderScreen(); renderProps(); paintChecks(); save();
-      say((e.t === 'estop' ? 'The screen E-stop is gone. Good: the real E-stop stays a hard-wired mushroom button.' : TYPES[e.t].name + ' ' + lbl(e) + ' deleted.'), e.t === 'estop' ? 'ok' : '');
+      say((e.t === 'estop' ? LL.t('The screen E-stop is gone. Good: the real E-stop stays a hard-wired mushroom button.') : TYPES[e.t].name + ' ' + lbl(e) + ' deleted.'), e.t === 'estop' ? 'ok' : '');
     }
     function moveSel(d) {
       const e = els().find((x) => x.id === st.sel);
@@ -673,7 +673,7 @@
       const dx = d === 'l' ? -1 : d === 'r' ? 1 : 0, dy = d === 'u' ? -1 : d === 'd' ? 1 : 0;
       let nx = e.x + dx, ny = e.y + dy;
       while (nx >= 0 && ny >= 0 && nx + TYPES[e.t].w <= COLS && ny + TYPES[e.t].h <= ROWS && !fits(els(), e, nx, ny, 0)) { nx += dx; ny += dy; }
-      if (!fits(els(), e, nx, ny, 0)) return say(nx < 0 || ny < 0 || nx + TYPES[e.t].w > COLS || ny + TYPES[e.t].h > ROWS ? 'It is already at the edge of the screen.' : 'Something is in the way.', '');
+      if (!fits(els(), e, nx, ny, 0)) return say(nx < 0 || ny < 0 || nx + TYPES[e.t].w > COLS || ny + TYPES[e.t].h > ROWS ? LL.t('It is already at the edge of the screen.') : LL.t('Something is in the way.'), '');
       e.x = nx; e.y = ny;
       const n = scrEl.querySelector('[data-id="' + e.id + '"]'); if (n) place(n, e);
       save();
@@ -683,35 +683,35 @@
     function propCap(e, p) {
       const T = TYPES[e.t];
       if (p === 'tag') {
-        if (!e.tag) return ['The element has no tag now: it shows or writes nothing.', 'bad'];
+        if (!e.tag) return [LL.t('The element has no tag now: it shows or writes nothing.'), 'bad'];
         const t = TAG[e.tag], A = tagTxt(e.tag), warn = tagWarn(e);
-        if (warn) return [warn + (t.src === 'out' ? ' An HMI writes M bits; the program decides the outputs.' : ''), 'bad'];
-        if (e.t === 'pb') return [lbl(e).replace(/^./, (c) => c.toUpperCase()) + ' now writes ' + A + (e.act === 'mom' ? ': 1 while the finger is on the button, 0 when you let go. The PLC program reads this bit like a contact.' : e.act === 'set' ? ': it becomes 1 and STAYS 1. Something must reset it.' : ': each touch flips it.'), ''];
-        if (e.t === 'sw') return ['The switch now writes ' + A + '. It stays 1 until the next touch.' + (e.tag === 'start' || e.tag === 'stop' ? ' For START or STOP that is a problem: see the rules.' : ''), e.tag === 'start' || e.tag === 'stop' ? 'bad' : ''];
-        if (e.t === 'lamp') return ['The lamp now shows ' + A + '.' + (e.tag === 'pump' ? ' Good: it shows the real output, so it is off when the PLC stops the pump, even if START is pressed.' : e.tag === 'start' ? ' It is on only while START is pressed: that says nothing about the pump.' : ''), ''];
-        if (e.t === 'inp') return ['The input now writes ' + A + '. Every value the operator types goes straight into the PLC: set Min and Max.', ''];
-        if (e.t === 'alarm') return ['The banner now shows ' + A + '. When the PLC sets this bit, the text appears in colour and the operator can acknowledge it.' + (e.tag !== 'alarm' ? ' But is this bit an alarm?' : ''), e.tag === 'alarm' ? '' : 'bad'];
-        return [T.name + ' now shows ' + A + '.', ''];
+        if (warn) return [warn + (t.src === 'out' ? ' ' + LL.t('An HMI writes M bits; the program decides the outputs.') + '' : ''), 'bad'];
+        if (e.t === 'pb') return [`${(lbl(e).replace(/^./, (c) => c.toUpperCase()))} ${LL.t('now writes')} ${A}${e.act === 'mom' ? LL.t(': 1 while the finger is on the button, 0 when you let go. The PLC program reads this bit like a contact.') : e.act === 'set' ? LL.t(': it becomes 1 and STAYS 1. Something must reset it.') : LL.t(': each touch flips it.')}`, ''];
+        if (e.t === 'sw') return [`${LL.tf('The switch now writes {0}. It stays 1 until the next touch.', A)}${e.tag === 'start' || e.tag === 'stop' ? ' ' + LL.t('For START or STOP that is a problem: see the rules.') + '' : ''}`, e.tag === 'start' || e.tag === 'stop' ? 'bad' : ''];
+        if (e.t === 'lamp') return [`${LL.tf('The lamp now shows {0}.', A)}${e.tag === 'pump' ? ' ' + LL.t('Good: it shows the real output, so it is off when the PLC stops the pump, even if START is pressed.') + '' : e.tag === 'start' ? ' ' + LL.t('It is on only while START is pressed: that says nothing about the pump.') + '' : ''}`, ''];
+        if (e.t === 'inp') return [`${LL.tf('The input now writes {0}. Every value the operator types goes straight into the PLC: set Min and Max.', A)}`, ''];
+        if (e.t === 'alarm') return [`${LL.tf('The banner now shows {0}. When the PLC sets this bit, the text appears in colour and the operator can acknowledge it.', A)}${e.tag !== 'alarm' ? ' ' + LL.t('But is this bit an alarm?') + '' : ''}`, e.tag === 'alarm' ? '' : 'bad'];
+        return [`${(T.name)} ${LL.tf('now shows {0}.', A)}`, ''];
       }
-      if (p === 'act') return { mom: ['Momentary: the bit is 1 only while the finger is on the button. Like a real push button with a spring. This is right for START and STOP.', 'ok'], set: ['Set bit: one touch writes 1, and it stays 1. A START bit that stays 1 can restart the pump by itself after a stop.', 'bad'], tog: ['Toggle: each touch flips the bit. A forgotten 1 stays in the PLC: not good for START or STOP.', 'bad'] }[e.act];
-      if (p === 'on') return e.on === 'red' || e.on === 'amber' ? ['Red and amber mean "alarm" on a good screen. A running pump is normal, not an alarm. In some industries red even means "running", in others "stopped": colour for normal states is confusing.', 'bad'] : ['Lamp colour: ' + LAMPC[e.on].toLowerCase() + ' when the bit is 1, grey when 0.', ''];
-      if (p === 'unit') return String(e.unit).trim() ? ['Unit "' + String(e.unit).trim() + '": now the operator reads "' + (e.tag ? val(e.tag, false) : 60) + ' ' + String(e.unit).trim() + '", not just a number.', 'ok'] : ['No unit: "60" could be %, litres or bar.', 'bad'];
-      if (p === 'min' || p === 'max') { const w = limWhy(e); return w ? ['Limits: ' + w + '.', 'bad'] : ['Limits ' + num(e.min) + ' … ' + num(e.max) + ': the HMI now refuses other values before they reach the PLC.', 'ok']; }
-      if (p === 'target') return ['This button now opens "' + SCRN[e.target] + '".' + (e.target === st.scr ? ' But you are already on that screen!' : ''), e.target === st.scr ? 'bad' : ''];
+      if (p === 'act') return { mom: [LL.t('Momentary: the bit is 1 only while the finger is on the button. Like a real push button with a spring. This is right for START and STOP.'), 'ok'], set: [LL.t('Set bit: one touch writes 1, and it stays 1. A START bit that stays 1 can restart the pump by itself after a stop.'), 'bad'], tog: [LL.t('Toggle: each touch flips the bit. A forgotten 1 stays in the PLC: not good for START or STOP.'), 'bad'] }[e.act];
+      if (p === 'on') return e.on === 'red' || e.on === 'amber' ? [LL.t('Red and amber mean "alarm" on a good screen. A running pump is normal, not an alarm. In some industries red even means "running", in others "stopped": colour for normal states is confusing.'), 'bad'] : [`${LL.tf('Lamp colour: {0} when the bit is 1, grey when 0.', LAMPC[e.on].toLowerCase())}`, ''];
+      if (p === 'unit') return String(e.unit).trim() ? [`${LL.tf('Unit "{0}": now the operator reads "{1} {2}", not just a number.', String(e.unit).trim(), e.tag ? val(e.tag, false) : 60, String(e.unit).trim())}`, 'ok'] : [LL.t('No unit: "60" could be %, litres or bar.'), 'bad'];
+      if (p === 'min' || p === 'max') { const w = limWhy(e); return w ? [`${LL.tf('Limits: {0}.', w)}`, 'bad'] : [`${LL.tf('Limits {0} … {1}: the HMI now refuses other values before they reach the PLC.', num(e.min), num(e.max))}`, 'ok']; }
+      if (p === 'target') return [`${LL.tf('This button now opens "{0}".', SCRN[e.target])}${e.target === st.scr ? ' ' + LL.t('But you are already on that screen!') + '' : ''}`, e.target === st.scr ? 'bad' : ''];
       if (p === 'label') {
-        if (ESTOP_RX.test(e.label)) return ['A button called "' + e.label + '" on a touch screen is an E-stop that is not safe. The real E-stop must be hard-wired.', 'bad'];
+        if (ESTOP_RX.test(e.label)) return [`${LL.tf('A button called "{0}" on a touch screen is an E-stop that is not safe. The real E-stop must be hard-wired.', e.label)}`, 'bad'];
         return null;
       }
-      if (p === 'color') return [e.color === 'red' ? 'Red: high priority, act now.' : 'Amber: a warning, act soon.', ''];
+      if (p === 'color') return [e.color === 'red' ? LL.t('Red: high priority, act now.') : LL.t('Amber: a warning, act soon.'), ''];
       return null;
     }
     function screenCap(p) {
       const S = st.screens[st.scr];
-      if (p === 'bg') return S.bg === 'grey' ? ['Grey background: now the alarm is the only strong colour on the screen. The eye finds it in one second. This is the ISA-101 idea ("high performance HMI").', 'ok'] : ['A ' + BG[S.bg].toLowerCase() + ' background looks nice, but it competes with the colours that matter. ISA-101: grey screens, colour only for abnormal states.', 'bad'];
+      if (p === 'bg') return S.bg === 'grey' ? [LL.t('Grey background: now the alarm is the only strong colour on the screen. The eye finds it in one second. This is the ISA-101 idea ("high performance HMI").'), 'ok'] : [`${LL.tf('A {0} background looks nice, but it competes with the colours that matter. ISA-101: grey screens, colour only for abnormal states.', BG[S.bg].toLowerCase())}`, 'bad'];
       if (p === 'lvl') {
-        if (st.scr === 'main' && S.lvl >= 2) return ['Main now needs ' + LVS[S.lvl] + '. The operator cannot see or start the pump any more! The main screen must stay open for operators.', 'bad'];
-        if (S.lvl >= 2) return [SCRN[st.scr] + ' now needs ' + LVS[S.lvl] + ' (level ' + S.lvl + ') or higher. An operator can run the pump, but cannot change the alarm limit.', 'ok'];
-        return [SCRN[st.scr] + ': ' + LVS[S.lvl] + ' may open it.' + (st.scr === 'set' ? ' Then any operator can change the alarm limit.' : ''), st.scr === 'set' ? 'bad' : ''];
+        if (st.scr === 'main' && S.lvl >= 2) return [`${LL.tf('Main now needs {0}. The operator cannot see or start the pump any more! The main screen must stay open for operators.', LVS[S.lvl])}`, 'bad'];
+        if (S.lvl >= 2) return [`${(SCRN[st.scr])} ${LL.tf('now needs {0} (level {1}) or higher. An operator can run the pump, but cannot change the alarm limit.', LVS[S.lvl], S.lvl)}`, 'ok'];
+        return [`${(SCRN[st.scr])}${LL.tf(': {0} may open it.', LVS[S.lvl])}${st.scr === 'set' ? ' ' + LL.t('Then any operator can change the alarm limit.') + '' : ''}`, st.scr === 'set' ? 'bad' : ''];
       }
       return null;
     }
@@ -727,14 +727,14 @@
       paintMode(); renderTools(); widthCls(); renderScreen(); renderMachine();
       clearInterval(timer); timer = setInterval(tick, 100);
       const M = els('main');
-      say(M.length ? 'Runtime. The PLC runs the pump program; your screen reads and writes its tags. Level 35 %, setpoint 60 %. You are logged in as Operator. Press your START button.' : 'Runtime, but your Main screen is empty: the operator has nothing to touch. Go back to Edit and add elements.', M.length ? '' : 'bad');
+      say(M.length ? LL.t('Runtime. The PLC runs the pump program; your screen reads and writes its tags. Level 35 %, setpoint 60 %. You are logged in as Operator. Press your START button.') : LL.t('Runtime, but your Main screen is empty: the operator has nothing to touch. Go back to Edit and add elements.'), M.length ? '' : 'bad');
     }
     function leaveRun() {
       if (st.mode !== 'run') return;
       clearInterval(timer); timer = 0;
       st.mode = 'edit'; rt = null; closePop();
       paintMode(); renderTools(); widthCls(); renderScreen(); renderProps();
-      say('Back in Edit. The PLC keeps its program; only the screen changes.', '');
+      say(LL.t('Back in Edit. The PLC keeps its program; only the screen changes.'), '');
     }
     function tick() {
       if (!visible || dead || !rt) return;
@@ -752,20 +752,20 @@
       // the tank
       const before = rt.lvl;
       rt.lvl = clamp(rt.lvl + ((T.pump ? 6 : 0) + (rt.extra ? 5 : 0) - 2) * dt, 0, 100);
-      if (rt.lvl >= 100 && before >= 100 && !rt.over) { rt.over = true; say('The tank overflows! The alarm limit is ' + T.lim + ' %, so the high alarm never came. A limit above 100 % is impossible: this is why inputs need Min and Max.', 'bad'); }
+      if (rt.lvl >= 100 && before >= 100 && !rt.over) { rt.over = true; say(`${LL.tf('The tank overflows! The alarm limit is {0} %, so the high alarm never came. A limit above 100 % is impossible: this is why inputs need Min and Max.', T.lim)}`, 'bad'); }
       if (rt.lvl < 97) rt.over = false;
       rt.ht += 100; if (rt.ht >= 500) { rt.ht = 0; rt.hist.push([rt.lvl, T.sp, T.lim]); if (rt.hist.length > 120) rt.hist.shift(); }
       // events for the caption
-      if (startedNow && T.start && Date.now() - rt.lastPress > 500) say('The pump started again by itself! ' + tagTxt('start') + ' is still 1, because your START does not let go of the bit (switch, Set or Toggle). As soon as STOP was released, the PLC saw START = 1 again. On a real machine this is dangerous: a stop must stay a stop. Use a momentary button.', 'bad');
+      if (startedNow && T.start && Date.now() - rt.lastPress > 500) say(`${LL.tf('The pump started again by itself! {0} is still 1, because your START does not let go of the bit (switch, Set or Toggle). As soon as STOP was released, the PLC saw START = 1 again. On a real machine this is dangerous: a stop must stay a stop. Use a momentary button.', tagTxt('start'))}`, 'bad');
       if (T.alarm && !wasAlarm) {
         const has = els(rt.scr).some((e) => e.t === 'alarm' && e.tag === 'alarm');
-        say('High level: ' + T.level + ' % ≥ alarm limit ' + T.lim + ' %. The PLC set ' + tagTxt('alarm') + ' and stopped the pump. ' + (has ? 'Your banner shows it, blinking until someone presses ACK.' : 'But this screen has no alarm banner for it: the operator sees the pump stop and does not know why!'), 'bad');
+        say(`${LL.tf('High level: {0} % ≥ alarm limit {1} %. The PLC set {2} and stopped the pump.', T.level, T.lim, tagTxt('alarm'))} ${has ? LL.t('Your banner shows it, blinking until someone presses ACK.') : LL.t('But this screen has no alarm banner for it: the operator sees the pump stop and does not know why!')}`, 'bad');
       }
-      if (!T.alarm && wasAlarm) say('The alarm is gone: acknowledged, and the level is back under ' + (T.lim - 5) + ' %. The pump does not restart by itself: the operator must press START. That is on purpose.', 'ok');
+      if (!T.alarm && wasAlarm) say(`${LL.tf('The alarm is gone: acknowledged, and the level is back under {0} %. The pump does not restart by itself: the operator must press START. That is on purpose.', T.lim - 5)}`, 'ok');
       if (rt.pendStart && T.pump) { rt.pendStart = false; rt.sawStart = true; }
       if (wasStarted && !rt.started && T.stop && rt.stopMom && rt.sawStart && !st.ranOk) {
         st.ranOk = true; save();
-        say('Test passed: your START started the pump and your STOP stopped it. Each button wrote its M bit only while you pressed it; the PLC did the rest.', 'ok');
+        say(LL.t('Test passed: your START started the pump and your STOP stopped it. Each button wrote its M bit only while you pressed it; the PLC did the rest.'), 'ok');
         paintChecks();
       }
       if (wasPump !== T.pump || wasStarted !== rt.started) { /* lamp + table refresh below */ }
@@ -778,7 +778,7 @@
     }
     // Momentary / set / toggle buttons and switches in runtime.
     function pressEl(e) {
-      if (!e.tag) return say(lbl(e).replace(/^./, (c) => c.toUpperCase()) + ' has no tag: touching it does nothing. Link it in Edit.', 'bad');
+      if (!e.tag) return say(`${(lbl(e).replace(/^./, (c) => c.toUpperCase()))} ${LL.t('has no tag: touching it does nothing. Link it in Edit.')}`, 'bad');
       rt.lastPress = Date.now();
       const k = e.tag, t = TAG[k], A = tagTxt(k);
       const mom = e.t === 'pb' && e.act === 'mom' || e.t === 'estop';
@@ -791,8 +791,8 @@
       if (e.t === 'estop') return;
       if (!mom) {
         const v = rt.T[k];
-        if (t.src !== 'hmi') return say('The HMI wrote ' + A + ' = ' + v + ', but the PLC writes this tag itself every scan: it is back to ' + rt.T[k] + ' at once.', 'bad');
-        say((e.t === 'sw' ? 'The switch' : lbl(e)) + ' wrote ' + A + ' = ' + v + ', and the bit STAYS ' + v + '.' + (k === 'start' && v ? ' The pump is latched on. Now press STOP and let go, and watch.' : k === 'stop' && v ? ' While Stop_PB = 1, START cannot work. Touch it again to make it 0.' : ''), k === 'start' || k === 'stop' ? 'bad' : '');
+        if (t.src !== 'hmi') return say(`${LL.tf('The HMI wrote {0} = {1}, but the PLC writes this tag itself every scan: it is back to {2} at once.', A, v, rt.T[k])}`, 'bad');
+        say(`${(e.t === 'sw' ? LL.t('The switch') : lbl(e))} ${LL.tf('wrote {0} = {1}, and the bit STAYS {2}.', A, v, v)}${k === 'start' && v ? ' ' + LL.t('The pump is latched on. Now press STOP and let go, and watch.') + '' : k === 'stop' && v ? ' ' + LL.t('While Stop_PB = 1, START cannot work. Touch it again to make it 0.') + '' : ''}`, k === 'start' || k === 'stop' ? 'bad' : '');
       }
     }
     function releaseEl(e) {
@@ -802,16 +802,16 @@
       writeTag(k, 0);
       tick();
       const T = rt.T;
-      if (e.t === 'estop') return say('That screen E-stop wrote ' + A + ' = 1 and the PLC stopped the pump. It worked this time, because the HMI and the network were OK. A real E-stop must also work when the screen is frozen or the cable is cut: it is a hard-wired mushroom button, never a picture on a screen.', 'bad');
-      if (TAG[k].src !== 'hmi') return say('While you pressed, the HMI wrote ' + A + ' = 1, but the PLC program writes this tag itself every scan, so the 1 was lost at once. An HMI writes M bits; the program decides the outputs.', 'bad');
-      let s = 'While you pressed ' + lbl(e) + ', the HMI wrote ' + A + ' = 1; now it is 0 again. ';
+      if (e.t === 'estop') return say(`${LL.tf('That screen E-stop wrote {0} = 1 and the PLC stopped the pump. It worked this time, because the HMI and the network were OK. A real E-stop must also work when the screen is frozen or the cable is cut: it is a hard-wired mushroom button, never a picture on a screen.', A)}`, 'bad');
+      if (TAG[k].src !== 'hmi') return say(`${LL.tf('While you pressed, the HMI wrote {0} = 1, but the PLC program writes this tag itself every scan, so the 1 was lost at once. An HMI writes M bits; the program decides the outputs.', A)}`, 'bad');
+      let s = `${LL.tf('While you pressed {0}, the HMI wrote {1} = 1; now it is 0 again.', lbl(e), A)} `;
       if (k === 'start') {
-        if (T.stop) s += 'Nothing happened: ' + tagTxt('stop') + ' is still 1, so STOP wins. A STOP that does not let go blocks the machine.';
-        else if (T.alarm) s += 'Nothing happened: the high alarm blocks a start. Acknowledge it and wait until the level is lower.';
-        else if (rt.started && !T.pump) s += 'The PLC latched the start, but the level is already at the setpoint (' + T.sp + ' %): the pump waits until the level drops to ' + (T.sp - 10) + ' %.';
-        else if (rt.started) s += 'The PLC saw the 1 and latched the pump on: ' + tagTxt('pump') + ' = 1. A seal-in keeps it on after you let go.';
-      } else if (k === 'stop') s += 'The PLC saw the 1 and stopped the pump: ' + tagTxt('pump') + ' = 0.';
-      else s += 'The PLC program does what it wants with this bit.';
+        if (T.stop) s += `${LL.tf('Nothing happened: {0} is still 1, so STOP wins. A STOP that does not let go blocks the machine.', tagTxt('stop'))}`;
+        else if (T.alarm) s += LL.t('Nothing happened: the high alarm blocks a start. Acknowledge it and wait until the level is lower.');
+        else if (rt.started && !T.pump) s += `${LL.tf('The PLC latched the start, but the level is already at the setpoint ({0} %): the pump waits until the level drops to {1} %.', T.sp, T.sp - 10)}`;
+        else if (rt.started) s += `${LL.tf('The PLC saw the 1 and latched the pump on: {0} = 1. A seal-in keeps it on after you let go.', tagTxt('pump'))}`;
+      } else if (k === 'stop') s += `${LL.tf('The PLC saw the 1 and stopped the pump: {0} = 0.', tagTxt('pump'))}`;
+      else s += LL.t('The PLC program does what it wants with this bit.');
       say(s, k === 'start' && (T.stop || T.alarm) ? 'bad' : '');
     }
 
@@ -819,14 +819,14 @@
     let popFor = null;
     function closePop() { popEl.hidden = true; popEl.innerHTML = ''; popFor = null; }
     function openInput(e) {
-      if (!e.tag) return say('This input has no tag: there is nothing to write. Link it in Edit.', 'bad');
+      if (!e.tag) return say(LL.t('This input has no tag: there is nothing to write. Link it in Edit.'), 'bad');
       popFor = e;
       const a = num(e.min), b = num(e.max), has = a != null && b != null && a < b;
       popEl.innerHTML = `<h4>${esc(e.label || 'Input')} <small style="font-weight:500;color:#5b6670">${esc(tagTxt(e.tag))}</small></h4>
-        <p>${has ? 'Allowed: ' + a + ' … ' + b + ' ' + esc(String(e.unit).trim()) : '<b>No limits set.</b> The HMI will accept any number.'}</p>
-        <input type="text" inputmode="numeric" autocomplete="off" value="${rt.T[e.tag]}" aria-label="New value">
+        <p>${has ? `${LL.tf('Allowed: {0} …', a)} ${b} ${esc(String(e.unit).trim())}` : LL.t('<b>No limits set.</b> The HMI will accept any number.')}</p>
+        <input type="text" inputmode="numeric" autocomplete="off" value="${rt.T[e.tag]}" aria-label="${LL.t('New value')}">
         <p class="err" hidden></p>
-        <div class="row"><button type="button" data-pop="cancel">Cancel</button><button type="button" class="pri" data-pop="ok">OK</button></div>`;
+        <div class="row"><button type="button" data-pop="cancel">${LL.t('Cancel')}</button><button type="button" class="pri" data-pop="ok">OK</button></div>`;
       popEl.hidden = false;
       const inp = popEl.querySelector('input');
       inp.focus(); inp.select();
@@ -835,55 +835,55 @@
     function commitInput() {
       const e = popFor; if (!e) return;
       const raw = popEl.querySelector('input').value.trim(), v = num(raw);
-      if (v == null) return popErr('Type a whole number, like 60.');
-      if (v < -32768 || v > 32767) return popErr('An INT word holds −32768 … 32767.');
+      if (v == null) return popErr(LL.t('Type a whole number, like 60.'));
+      if (v < -32768 || v > 32767) return popErr(LL.t('An INT word holds −32768 … 32767.'));
       const a = num(e.min), b = num(e.max);
-      if (a != null && b != null && a < b && (v < a || v > b)) { say('The HMI refused ' + v + ': it is outside ' + a + ' … ' + b + '. The wrong value never reached the PLC. That is what limits are for.', 'ok'); return popErr('Out of range: ' + a + ' … ' + b + '.'); }
+      if (a != null && b != null && a < b && (v < a || v > b)) { say(`${LL.tf('The HMI refused {0}: it is outside {1} … {2}. The wrong value never reached the PLC. That is what limits are for.', v, a, b)}`, 'ok'); return popErr(`${LL.tf('Out of range: {0} … {1}.', a, b)}`); }
       closePop();
       const k = e.tag, T = rt.T, A = tagTxt(k), u = String(e.unit).trim() ? ' ' + String(e.unit).trim() : '';
       writeTag(k, v); tick();
-      if (TAG[k].src === 'in') return say('You typed ' + v + ' into ' + A + ', but it is a real input: the PLC reads the sensor every scan and wrote ' + T.level + ' back at once. You cannot type a measurement.', 'bad');
-      if (TAG[k].src !== 'hmi') return say('The HMI wrote ' + v + ' into ' + A + ', but the PLC program writes this tag itself.', 'bad');
+      if (TAG[k].src === 'in') return say(`${LL.tf('You typed {0} into {1}, but it is a real input: the PLC reads the sensor every scan and wrote {2} back at once. You cannot type a measurement.', v, A, T.level)}`, 'bad');
+      if (TAG[k].src !== 'hmi') return say(`${LL.tf('The HMI wrote {0} into {1}, but the PLC program writes this tag itself.', v, A)}`, 'bad');
       if (k === 'sp') {
-        if (v > 100) return say('Setpoint = ' + v + u + '. The tank can never reach it, so the pump never stops at the setpoint: only the high alarm at ' + T.lim + ' % stops it. Min / Max on the input would have refused this.', 'bad');
-        if (v <= 10) return say('Setpoint = ' + v + u + '. The pump will (almost) never run: the level is always above it. Does the operator know that?', 'bad');
-        if (v >= T.lim) return say('Setpoint = ' + v + u + ', but the alarm limit is ' + T.lim + ' %: the tank reaches the alarm before the setpoint. The setpoint Max should be below the alarm limit.', 'bad');
-        return say('The HMI wrote ' + v + ' into ' + A + '. The PLC now fills the tank to ' + v + ' %, waits until ' + (v - 10) + ' %, and fills again. Watch the blue line in the trend.', 'ok');
+        if (v > 100) return say(`${LL.tf('Setpoint = {0}{1}. The tank can never reach it, so the pump never stops at the setpoint: only the high alarm at {2} % stops it. Min / Max on the input would have refused this.', v, u, T.lim)}`, 'bad');
+        if (v <= 10) return say(`${LL.tf('Setpoint = {0}{1}. The pump will (almost) never run: the level is always above it. Does the operator know that?', v, u)}`, 'bad');
+        if (v >= T.lim) return say(`${LL.tf('Setpoint = {0}{1}, but the alarm limit is {2} %: the tank reaches the alarm before the setpoint. The setpoint Max should be below the alarm limit.', v, u, T.lim)}`, 'bad');
+        return say(`${LL.tf('The HMI wrote {0} into {1}. The PLC now fills the tank to {2} %, waits until {3} %, and fills again. Watch the blue line in the trend.', v, A, v, v - 10)}`, 'ok');
       }
       if (k === 'lim') {
-        if (v > 100) return say('Alarm limit = ' + v + u + '. The level can never reach it: the tank would overflow with no alarm! Limits on the input stop this.', 'bad');
-        return say('The HMI wrote ' + v + ' into ' + A + '. The high alarm now comes at ' + v + ' %. Only a Technician should change this: that is why Settings is locked.', T.sp >= v ? 'bad' : 'ok');
+        if (v > 100) return say(`${LL.tf('Alarm limit = {0}{1}. The level can never reach it: the tank would overflow with no alarm! Limits on the input stop this.', v, u)}`, 'bad');
+        return say(`${LL.tf('The HMI wrote {0} into {1}. The high alarm now comes at {2} %. Only a Technician should change this: that is why Settings is locked.', v, A, v)}`, T.sp >= v ? 'bad' : 'ok');
       }
-      say('The HMI wrote ' + v + ' into ' + A + '.', '');
+      say(`${LL.tf('The HMI wrote {0} into {1}.', v, A)}`, '');
     }
     function goScreen(e) {
       const tgt = e.target;
-      if (tgt === rt.scr) return say('This button opens "' + SCRN[tgt] + '", but you are already there. It does nothing.', 'bad');
+      if (tgt === rt.scr) return say(`${LL.tf('This button opens "{0}", but you are already there. It does nothing.', SCRN[tgt])}`, 'bad');
       const need = st.screens[tgt].lvl;
       if (need > rt.user) {
         popFor = null;
-        popEl.innerHTML = `<h4>${LOCK} Access denied</h4><p>"${SCRN[tgt]}" needs <b>${LVS[need]}</b>. You are logged in as ${LVS[rt.user]}.</p><p>A real HMI now asks for a user name and a password.</p><div class="row"><button type="button" data-pop="cancel">Cancel</button><button type="button" class="pri" data-pop="login" data-l="${need}">Log in as ${LVS[need]}</button></div>`;
+        popEl.innerHTML = `<h4>${LOCK} ${LL.t('Access denied')}</h4><p>${LL.tf('"{0}" needs <b>{1}</b>. You are logged in as {2}.', SCRN[tgt], LVS[need], LVS[rt.user])}</p><p>${LL.t('A real HMI now asks for a user name and a password.')}</p><div class="row"><button type="button" data-pop="cancel">${LL.t('Cancel')}</button><button type="button" class="pri" data-pop="login" data-l="${need}">${LL.t('Log in as')} ${LVS[need]}</button></div>`;
         popEl.hidden = false;
         popEl.querySelector('.pri').focus();
-        return say('Access denied: "' + SCRN[tgt] + '" is locked to ' + LVS[need] + ' and higher. The lock works: an operator cannot change the alarm limit.', 'ok');
+        return say(`${LL.tf('Access denied: "{0}" is locked to {1} and higher. The lock works: an operator cannot change the alarm limit.', SCRN[tgt], LVS[need])}`, 'ok');
       }
       rt.scr = tgt; closePop(); renderScreen();
       const back = els(tgt).some((x) => x.t === 'scr' && x.target !== tgt);
-      say('The HMI shows "' + SCRN[tgt] + '" now. The PLC did not notice: changing screens is done inside the HMI.' + (back ? '' : ' But there is no button back! The operator is stuck on this screen.'), back ? '' : 'bad');
+      say(`${LL.tf('The HMI shows "{0}" now. The PLC did not notice: changing screens is done inside the HMI.', SCRN[tgt])}${back ? '' : ' ' + LL.t('But there is no button back! The operator is stuck on this screen.') + ''}`, back ? '' : 'bad');
     }
     function setUser(l) {
       rt.user = l;
-      let s = 'Logged in as ' + LVS[l] + ' (level ' + l + ').';
-      if (st.screens[rt.scr].lvl > l) { rt.scr = 'main'; s += ' This screen needs a higher level, so the HMI went back to Main.'; }
+      let s = `${LL.tf('Logged in as {0} (level {1}).', LVS[l], l)}`;
+      if (st.screens[rt.scr].lvl > l) { rt.scr = 'main'; s += ' ' + LL.t('This screen needs a higher level, so the HMI went back to Main.') + ''; }
       renderScreen();
-      say(s + ' Real HMIs log you out automatically after some minutes, so a technician cannot forget to log out.', '');
+      say(`${(s)} ${LL.t('Real HMIs log you out automatically after some minutes, so a technician cannot forget to log out.')}`, '');
     }
 
     /* ── machine panel (run mode) ── */
     function renderMachine() {
       const b = B();
-      sideEl.innerHTML = `<div class="hwh-sec hwh-mach"><div class="hwh-sh">The machine <small>pump + tank</small></div>
-        <svg viewBox="0 0 300 168" role="img" aria-label="Tank with a fill pump">
+      sideEl.innerHTML = `<div class="hwh-sec hwh-mach"><div class="hwh-sh">${LL.t('The machine <small>pump + tank</small>')}</div>
+        <svg viewBox="0 0 300 168" role="img" aria-label="${LL.t('Tank with a fill pump')}">
           <path class="pipe" data-m="pin" d="M14 146 H58"/><path class="pipe" data-m="pout" d="M86 146 H120 V22 H190 V34"/>
           <path class="pipe" data-m="xin" d="M262 6 V34"/><path class="pipe" d="M236 152 V164 H296"/>
           <circle class="pump" data-m="pump" cx="72" cy="146" r="14"/><path class="imp" data-m="imp" d="M72 136v20M62 146h20"/>
@@ -893,24 +893,21 @@
           <line class="spl" data-m="spl" x1="160" x2="288" y1="80" y2="80"/><line class="lim" data-m="liml" x1="160" x2="288" y1="40" y2="40"/>
           <text class="big" data-m="lvt" x="224" y="98" text-anchor="middle">35 %</text>
           <text class="b" data-m="spt" x="160" y="76" text-anchor="end">SP</text><text class="r" data-m="limt" x="160" y="36" text-anchor="end">alarm</text>
-          <text x="294" y="20" text-anchor="end" data-m="xt">extra inflow</text>
+          <text x="294" y="20" text-anchor="end" data-m="xt">${LL.t('extra inflow')}</text>
         </svg>
-        <div class="hwh-mrow"><button type="button" class="btn small" data-a="extra" aria-pressed="false">Extra inflow: off</button></div>
-        <p class="hwh-note">Extra inflow pushes the level up even with the pump off. Use it to test your alarm.</p>
-        <div class="hwh-sh2">Tags: what the HMI and the PLC share</div>
+        <div class="hwh-mrow"><button type="button" class="btn small" data-a="extra" aria-pressed="false">${LL.t('Extra inflow: off')}</button></div>
+        <p class="hwh-note">${LL.t('Extra inflow pushes the level up even with the pump off. Use it to test your alarm.')}</p>
+        <div class="hwh-sh2">${LL.t('Tags: what the HMI and the PLC share')}</div>
         <table class="hwh-tt"><tbody>${TAG_ORDER.map((k) => `<tr data-k="${k}"><td>${esc(TAG[k].n)}</td><td class="a">${esc(addr(k, b))}</td><td class="v"></td></tr>`).join('')}</tbody></table>
-        <div class="hwh-sh2">Trend: the last 60 s</div>
-        <div class="hwh-trend"><svg viewBox="0 0 260 74" aria-label="Trend of level, setpoint and alarm limit"><line class="ax" x1="22" x2="258" y1="6" y2="6"/><line class="ax" x1="22" x2="258" y1="66" y2="66"/><text x="18" y="9" text-anchor="end">100</text><text x="18" y="69" text-anchor="end">0</text><polyline class="li" data-m="tli" points=""/><polyline class="sp" data-m="tsp" points=""/><polyline class="lv" data-m="tlv" points=""/></svg>
-        <div class="hwh-leg"><span><i style="border-color:var(--p-water)"></i>Level</span><span><i style="border-color:var(--info);border-top-style:dashed"></i>Setpoint</span><span><i style="border-color:var(--danger);border-top-style:dotted"></i>Alarm limit</span></div></div>
-        <details><summary>The PLC program behind it</summary><pre class="hwh-prg">${esc(prgText())}</pre></details></div>`;
+        <div class="hwh-sh2">${LL.t('Trend: the last 60 s')}</div>
+        <div class="hwh-trend"><svg viewBox="0 0 260 74" aria-label="${LL.t('Trend of level, setpoint and alarm limit')}"><line class="ax" x1="22" x2="258" y1="6" y2="6"/><line class="ax" x1="22" x2="258" y1="66" y2="66"/><text x="18" y="9" text-anchor="end">100</text><text x="18" y="69" text-anchor="end">0</text><polyline class="li" data-m="tli" points=""/><polyline class="sp" data-m="tsp" points=""/><polyline class="lv" data-m="tlv" points=""/></svg>
+        <div class="hwh-leg">${LL.t('<span><i style="border-color:var(--p-water)"></i>Level</span><span><i style="border-color:var(--info);border-top-style:dashed"></i>Setpoint</span><span><i style="border-color:var(--danger);border-top-style:dotted"></i>Alarm limit</span>')}</div></div>
+        <details><summary>${LL.t('The PLC program behind it')}</summary><pre class="hwh-prg">${esc(prgText())}</pre></details></div>`;
       updMachine();
     }
     function prgText() {
       const a = (k) => addr(k, B());
-      return 'Rung 1  Start / stop with seal-in:\n  (' + a('start') + ' OR Run) AND NOT ' + a('stop') + ' AND NOT ' + a('alarm') + '  →  Run\n'
-        + 'Rung 2  Fill control:\n  Level < Setpoint − 10  →  SET Fill\n  Level ≥ Setpoint       →  RESET Fill\n'
-        + 'Rung 3  Run AND Fill  →  ' + a('pump') + '\n'
-        + 'Rung 4  Level ≥ ' + a('lim') + '  →  SET ' + a('alarm') + '\n  (reset after ACK and Level < limit − 5)';
+      return `${LL.tf('Rung 1  Start / stop with seal-in:\n  ({0} OR Run) AND NOT {1} AND NOT {2}  →  Run\nRung 2  Fill control:\n  Level < Setpoint − 10  →  SET Fill\n  Level ≥ Setpoint       →  RESET Fill\nRung 3  Run AND Fill  →  {3}\nRung 4  Level ≥ {4}  →  SET {5}\n  (reset after ACK and Level < limit − 5)', a('start'), a('stop'), a('alarm'), a('pump'), a('lim'), a('alarm'))}`;
     }
     function updMachine() {
       if (!rt || st.mode !== 'run') return;
@@ -931,7 +928,7 @@
       q('pout').setAttribute('class', 'pipe' + (T.pump ? ' on' : ''));
       q('xin').setAttribute('class', 'pipe' + (rt.extra ? ' on' : ''));
       const xb = sideEl.querySelector('[data-a="extra"]');
-      if (xb) { xb.setAttribute('aria-pressed', String(rt.extra)); xb.textContent = 'Extra inflow: ' + (rt.extra ? 'ON' : 'off'); }
+      if (xb) { xb.setAttribute('aria-pressed', String(rt.extra)); xb.textContent = `${LL.t('Extra inflow:')} ${rt.extra ? 'ON' : 'off'}`; }
       sideEl.querySelectorAll('tr[data-k]').forEach((tr) => {
         const k = tr.dataset.k, v = T[k], td = tr.querySelector('.v');
         const txt = TAG[k].bit ? (B() === 'codesys' || B() === 'schneider' ? (v ? 'TRUE' : 'FALSE') : String(v)) : String(v);
@@ -972,7 +969,7 @@
         if (st.mode === 'edit') renderProps(); else renderMachine();
         paintChecks();
         const b = B();
-        return say(BR[b].label + ': the HMI software is ' + BR[b].tool + '. ' + (b === 'rockwell' ? 'Studio 5000 has no M bits: the HMI links to tag names like Start_PB (BOOL).' : b === 'omron' ? 'Sysmac uses named variables: the HMI links to Start_PB by name.' : b === 'siemens' ? 'The HMI links to PLC tags like Start_PB (M20.0).' : 'Located variables look like ' + addr('start', b) + ' (bit) and ' + addr('sp', b) + ' (word); most projects link the HMI by name.') + ' The ideas are the same in every brand.', '');
+        return say(`${(BR[b].label)}${LL.tf(': the HMI software is {0}. {1} The ideas are the same in every brand.', BR[b].tool, b === 'rockwell' ? LL.t('Studio 5000 has no M bits: the HMI links to tag names like Start_PB (BOOL).') : b === 'omron' ? LL.t('Sysmac uses named variables: the HMI links to Start_PB by name.') : b === 'siemens' ? LL.t('The HMI links to PLC tags like Start_PB (M20.0).') : `${LL.tf('Located variables look like {0} (bit) and {1} (word); most projects link the HMI by name.', addr('start', b), addr('sp', b))}`)}`, '');
       }
       const mb = t.closest('[data-mode]');
       if (mb) { if (mb.dataset.mode === 'run') enterRun(); else leaveRun(); return; }
@@ -985,7 +982,7 @@
         const a = pb.dataset.pop;
         if (a === 'cancel') { closePop(); return; }
         if (a === 'ok') return commitInput();
-        if (a === 'login') { const l = +pb.dataset.l; closePop(); rt.user = l; const tgt = rt.scr === 'main' ? 'set' : 'main'; rt.scr = st.screens.set.lvl === l ? 'set' : tgt; renderScreen(); return say('Logged in as ' + LVS[l] + '. Now "' + SCRN[rt.scr] + '" opens. In real life the technician logs out when the job is done, or the HMI does it after a few minutes.', 'ok'); }
+        if (a === 'login') { const l = +pb.dataset.l; closePop(); rt.user = l; const tgt = rt.scr === 'main' ? 'set' : 'main'; rt.scr = st.screens.set.lvl === l ? 'set' : tgt; renderScreen(); return say(`${LL.tf('Logged in as {0}. Now "{1}" opens. In real life the technician logs out when the job is done, or the HMI does it after a few minutes.', LVS[l], SCRN[rt.scr])}`, 'ok'); }
       }
       const ab = t.closest('[data-a]');
       if (ab) {
@@ -996,17 +993,17 @@
           const b = st.brand; st = start(); st.brand = b;
           try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ }
           paintMode(); renderTools(); renderScreen(); renderProps(); paintChecks();
-          return say('Both screens are empty again. Start with the toolbox: a push button for START.', '');
+          return say(LL.t('Both screens are empty again. Start with the toolbox: a push button for START.'), '');
         }
         if (a === 'del') return delSel();
         if (a === 'mv') return moveSel(ab.dataset.d);
         if (a === 'desel') { st.sel = 0; renderScreen(); renderProps(); return; }
-        if (a === 'extra' && rt) { rt.extra = !rt.extra; updMachine(); return say(rt.extra ? 'Extra inflow ON: water comes in from a second line. The level rises even when the pump is off. Watch your alarm banner.' : 'Extra inflow off.', ''); }
+        if (a === 'extra' && rt) { rt.extra = !rt.extra; updMachine(); return say(rt.extra ? LL.t('Extra inflow ON: water comes in from a second line. The level rises even when the pump is off. Watch your alarm banner.') : LL.t('Extra inflow off.'), ''); }
       }
       if (st.mode === 'run' && rt) {
         if (t.closest('[data-ack]')) {
           rt.unack = false; updLive();
-          return say('Acknowledged: the operator has seen the alarm. The banner stops blinking but stays red while the level is still high. It clears below ' + (rt.T.lim - 5) + ' %.', 'ok');
+          return say(`${LL.tf('Acknowledged: the operator has seen the alarm. The banner stops blinking but stays red while the level is still high. It clears below {0} %.', rt.T.lim - 5)}`, 'ok');
         }
         const n = t.closest('.hwh-el');
         if (n && scrEl.contains(n)) {
@@ -1048,7 +1045,7 @@
       if (t.dataset.p === 'unit') t.classList.toggle('bad', !String(e.unit).trim());
       if (t.dataset.p === 'min' || t.dataset.p === 'max') {
         const w = limWhy(e), nt = sideEl.querySelector('[data-limnote]');
-        if (nt) { nt.textContent = w ? 'Limits: ' + w + '. The operator could type any number.' : 'The HMI refuses values outside ' + num(e.min) + ' … ' + num(e.max) + '.'; nt.classList.toggle('bad', !!w); }
+        if (nt) { nt.textContent = w ? `${LL.tf('Limits: {0}. The operator could type any number.', w)}` : `${LL.tf('The HMI refuses values outside {0} … {1}.', num(e.min), num(e.max))}`; nt.classList.toggle('bad', !!w); }
         sideEl.querySelectorAll('[data-p="min"],[data-p="max"]').forEach((x) => x.classList.toggle('bad', !!w && num(e[x.dataset.p]) == null));
       }
       paintChecks();
@@ -1152,7 +1149,7 @@
     obs.push({ disconnect: () => clearInterval(gone) });
 
     paintMode(); renderTools(); widthCls(); renderScreen(); renderProps(); paintChecks();
-    capP.textContent = st.cap || 'Two empty screens: Main and Settings. The pump has a start and a stop bit, a level sensor and a setpoint. Start with the toolbox: add a push button for START.';
+    capP.textContent = st.cap || LL.t('Two empty screens: Main and Settings. The pump has a start and a stop bit, a level sensor and a setpoint. Start with the toolbox: add a push button for START.');
     capBox.className = 'hwh-cap' + (st.cap && st.capKind ? ' ' + st.capKind : '');
     fitMore();
   };

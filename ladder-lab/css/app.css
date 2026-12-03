@@ -1452,3 +1452,9 @@ a.dy-card:hover { border-color: #b45309; box-shadow: 0 4px 14px rgba(0, 0, 0, .1
 .lt-ml i.on { background: #22c55e; border-color: #15803d; }
 .lt-mr.clash b, .lt-mr.clash small { color: #b91c1c; } .lt-mr.clash .lt-ml i { border-color: #dc2626; }
 @media (max-width: 560px) { .lt-mr { grid-template-columns: 56px minmax(0, 1fr); } .lt-mr small { grid-column: 1 / -1; } }
+
+/* ── Language ── */
+.lang-btn { font: 700 var(--t-13) var(--f-mono); letter-spacing: .04em; color: var(--ink); }
+.lang-pick { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+.lang-pick .btn { min-width: 140px; min-height: 48px; justify-content: center; font-size: var(--t-16); }
+.gl-en { display: block; font: 500 var(--t-12) var(--f-mono); color: var(--muted); margin-top: 2px; }

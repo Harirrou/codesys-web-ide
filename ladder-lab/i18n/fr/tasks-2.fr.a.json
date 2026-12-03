@@ -1,0 +1,226 @@
+[
+ {
+  "id": "tank",
+  "level": 5,
+  "plant": "tank",
+  "title": "Régulation de niveau d’une cuve (hystérésis)",
+  "brief": "START active le mode automatique, STOP le désactive. En automatique, la pompe (Q0.0) <b>démarre quand le niveau descend sous le détecteur de niveau bas</b> et <b>s’arrête au niveau haut</b>, puis attend que le niveau soit de nouveau bas. La pompe ne doit jamais tourner quand le mode automatique est désactivé.",
+  "hints": [
+   "Pompe = « SET » par le niveau bas, « RESET » par le niveau haut. C’est une hystérésis : elle évite que la pompe démarre et s’arrête sans cesse.",
+   "Mémorisez un bit mémoire Auto (M0.0) avec START/STOP."
+  ],
+  "tests": [
+   "Remplit jusqu’au niveau haut",
+   "Attend, puis remplit à nouveau (hystérésis)",
+   "STOP désactive"
+  ]
+ },
+ {
+  "id": "cylinders-abc",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Séquence de vérins A+ B+ C+ C− B− A−",
+  "brief": "Quand tous les vérins sont rentrés et qu’on appuie sur <b>START</b>, exécutez un cycle : A sort, puis B sort, puis C sort, puis C rentre, B rentre, A rentre. Chaque mouvement ne démarre qu’après la confirmation du mouvement précédent par son capteur. <b>STOP</b> interrompt le cycle : tous les distributeurs à 0. La machine ne redémarre pas toute seule.",
+  "hints": [
+   "Utilisez des bits mémoire : M0.0 = cycle en cours, M0.1 = phase de retour (mise à 1 quand C arrive en fin de course).",
+   "Y1 = M0.0 ET NON(retour ET B rentré). Raisonnez à rebours pour Y2 et Y3."
+  ],
+  "tests": [
+   "Séquence correcte",
+   "Un seul cycle",
+   "STOP interrompt"
+  ]
+ },
+ {
+  "id": "step-machine",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Machine à états avec numéro d’étape",
+  "brief": "Réalisez <b>A+ B+ A− B−</b> sous forme de machine à états, avec le numéro d’étape dans <b>MW0</b> : 0 = repos, 1 = A sort, 2 = B sort, 3 = A rentre, 4 = B rentre, puis 0. START (avec A et B rentrés) fait passer de 0 à 1. STOP force l’étape 0. Les sorties sont décodées à partir du numéro d’étape.",
+  "hints": [
+   "Un réseau par transition : CMP(MW0==n) ET condition → MOV(n+1,MW0).",
+   "Puis un réseau par sortie : Y1 à 1 aux étapes 1 et 2, Y2 à 1 aux étapes 2 et 3."
+  ],
+  "tests": [
+   "Utilise le registre d’étape",
+   "Séquence A+ B+ A− B−",
+   "STOP réinitialise"
+  ]
+ },
+ {
+  "id": "garage",
+  "level": 5,
+  "plant": "garage",
+  "title": "Projet : porte de garage",
+  "brief": "OPEN fait tourner le moteur en MONTÉE jusqu’au fin de course haut. CLOSE le fait tourner en DESCENTE jusqu’au fin de course bas. STOP l’arrête. Le voyant d’avertissement clignote pendant le mouvement de la porte. Si le <b>faisceau de sécurité</b> est coupé pendant la fermeture, la porte doit s’arrêter et <b>repartir jusqu’à l’ouverture complète</b>. MONTÉE et DESCENTE ne doivent jamais être actives en même temps.",
+  "hints": [
+   "Deux réseaux à auto-maintien avec fins de course et verrouillage mutuel, comme pour le moteur à deux sens de marche.",
+   "Mémorisez la demande d’inversion dans un bit mémoire, car la bobine DESCENTE est déjà retombée au cycle suivant.",
+   "Clignotement : SM0.5 ET (MONTÉE OU DESCENTE)."
+  ],
+  "tests": [
+   "S’ouvre jusqu’au fin de course",
+   "Se ferme jusqu’au fin de course",
+   "STOP arrête",
+   "Le faisceau de sécurité inverse le mouvement",
+   "Le voyant d’avertissement clignote",
+   "Le voyant clignote aussi pendant la fermeture"
+  ],
+  "never": [
+   "MONTÉE et DESCENTE étaient actives en même temps."
+  ]
+ },
+ {
+  "id": "cyl-cycle-stop",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Vérins : cycle continu avec arrêt en fin de cycle",
+  "brief": "START lance un cycle <b>continu</b> <b>A+ B+ A− B−</b>. Un appui sur <b>STOP</b> (câblé en NF) est un <b>arrêt en fin de cycle</b> : la machine termine le cycle en cours et s’arrête avec les deux vérins rentrés. Elle ne doit pas s’arrêter au milieu d’une course.",
+  "hints": [
+   "Mémorisez un bit « demande de marche » avec START/STOP. STOP efface seulement la demande.",
+   "Utilisez un numéro d’étape MW0. Le passage de l’étape 0 à 1 exige la demande de marche ET les deux vérins rentrés. La dernière étape revient toujours à 0 : un nouveau cycle ne démarre que si la demande est toujours présente."
+  ],
+  "tests": [
+   "Cycle en continu",
+   "STOP termine le cycle"
+  ]
+ },
+ {
+  "id": "cyl-dwell",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Vérins : bridage, marquage et temps de maintien",
+  "brief": "Un poste de presse : <b>A+</b> bride la pièce, <b>B+</b> la marque et <b>reste en position 2 s</b> (temps de maintien), puis <b>B−</b>, puis <b>A−</b> libère la pièce. Un cycle par appui sur START, uniquement depuis la position initiale. STOP interrompt le cycle (les deux distributeurs à 0).",
+  "hints": [
+   "Six étapes : 0 repos, 1 bridage, 2 marquage, 3 maintien (TON 2 s), 4 retour du marquage, 5 débridage.",
+   "Y1 reste à 1 aux étapes 1 à 4 : CMP(MW0>=1) CMP(MW0<=4) en série. Y2 aux étapes 2 et 3."
+  ],
+  "tests": [
+   "Séquence A+ B+ B− A−",
+   "Maintient le marquage 2 s",
+   "STOP interrompt"
+  ]
+ },
+ {
+  "id": "cyl-parallel",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Vérins : mouvements simultanés",
+  "brief": "<b>A et C sortent ensemble</b>. C’est seulement quand <b>les deux</b> sont sortis que <b>B</b> sort. Quand B est sorti, <b>les trois rentrent ensemble</b>. Le cycle se termine quand tous sont rentrés. Un cycle par START ; STOP interrompt.",
+  "hints": [
+   "Une étape peut attendre deux capteurs à la fois : NO(A1) NO(C1) en série.",
+   "Revenez au repos seulement quand A0, B0 et C0 sont tous à 1."
+  ],
+  "tests": [
+   "A et C ensemble, puis B",
+   "Les trois rentrent ensemble"
+  ]
+ },
+ {
+  "id": "drill-station",
+  "level": 5,
+  "plant": "drill",
+  "title": "Séquence d’un poste de perçage",
+  "brief": "START (pièce présente, foret en haut, serrage ouvert) : ① <b>serrage</b> jusqu’à pièce serrée ② <b>broche en marche + descente avance</b> jusqu’au fin de course bas ③ <b>remontée avance</b> (broche toujours en marche) jusqu’au fin de course haut ④ <b>desserrage</b>, attente de 0.6 s ⑤ <b>éjection</b> pendant 1 s, terminé. Voyant cycle allumé pendant le cycle. <b>STOP</b> pendant un cycle : broche et descente avance à 0, le foret remonte, desserrage. Le cycle suivant exige une nouvelle pièce.",
+  "hints": [
+   "Numéro d’étape MW0 de 0 à 5, plus l’étape 6 = « remontée après STOP ».",
+   "Serrage aux étapes 1 à 3, broche aux étapes 2 et 3, descente avance à l’étape 2, remontée avance aux étapes 3 et 6, éjecteur à l’étape 5.",
+   "Verrouillez mutuellement la descente et la remontée avance par des contacts NF de l’une dans l’autre."
+  ],
+  "tests": [
+   "Perce et éjecte une pièce",
+   "Exige une nouvelle pièce",
+   "STOP fait remonter le foret"
+  ],
+  "never": [
+   "Descente et remontée avance en même temps."
+  ]
+ },
+ {
+  "id": "oven",
+  "level": 5,
+  "plant": "oven",
+  "title": "Cycle de cuisson d’un four industriel",
+  "brief": "START (porte fermée) : ① <b>préchauffage</b> jusqu’à 180 °C ② <b>cuisson de 10 s</b> en restant entre 170 et 180 °C (chauffage en marche sous 170, arrêté à 180) ③ chauffage arrêté, <b>avertisseur sonore</b> jusqu’à l’ouverture de la porte. Le <b>ventilateur</b> tourne pendant toute la chauffe et <b>5 s après</b>. L’ouverture de la porte ou STOP pendant la chauffe interrompt le cycle (chauffage coupé immédiatement). Voyant cuisson allumé pendant ① et ②.",
+  "hints": [
+   "Étapes : 0 repos, 1 préchauffage, 2 cuisson (TON 10 s), 3 terminé.",
+   "Bit d’hystérésis : SET sous 170 °C, RESET à 180 °C. Chauffage = ce bit ET porte fermée (verrouillage dans le réseau du chauffage).",
+   "Ventilateur : une TOF de 5 s commandée par « étape 1 ou 2 »."
+  ],
+  "tests": [
+   "Cuit correctement une plaque",
+   "Le ventilateur tourne encore 5 s",
+   "Verrouillage par la porte",
+   "Pas de démarrage porte ouverte"
+  ]
+ },
+ {
+  "id": "cyl-abba-c",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Vérins : A+ B+ B− A− C+ C−",
+  "brief": "Un cycle par START (depuis la position initiale) : <b>A sort, B sort, B rentre, A rentre, C sort, C rentre</b>. Chaque mouvement attend son capteur. STOP interrompt.",
+  "hints": [
+   "Six étapes de mouvement dans MW0. Y1 est à 1 aux étapes 1 à 3, Y2 à l’étape 2, Y3 à l’étape 5."
+  ],
+  "tests": [
+   "Séquence",
+   "STOP"
+  ]
+ },
+ {
+  "id": "cyl-modes",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Vérins : modes OFF / MANUAL / AUTO",
+  "brief": "Les vraies machines ont un <b>sélecteur de mode</b>. Ici, c’est un sélecteur 3 positions : <b>OFF</b> (I1.0 = 0, I1.1 = 0), <b>MANUAL</b> (I1.0 = 1) et <b>AUTO</b> (I1.1 = 1). <b>OFF</b> : rien ne bouge. <b>MANUAL</b> : les boutons à-coups A, B, C (I1.2 … I1.4) commandent chacun un vérin tant qu’ils sont maintenus (commande maintenue). Le verrouillage reste actif : <b>B ne peut sortir que si A est sorti</b>. START n’a aucun effet. <b>AUTO</b> : les boutons à-coups n’ont aucun effet ; START depuis la position initiale lance un cycle <b>A+ B+ C+ C− B− A−</b>. Quitter AUTO en plein cycle <b>interrompt</b> le cycle (retour à l’étape 0), et le cycle suivant exige un nouvel appui sur START depuis la position initiale. STOP interrompt aussi.",
+  "hints": [
+   "Écrivez la séquence AUTO avec un numéro d’étape dans MW0, comme d’habitude. Seule la transition 0 → 1 a besoin du bit AUTO (I1.1) ; un réseau supplémentaire NC(I1.1) MOV(0,MW0) interrompt le cycle quand le sélecteur quitte AUTO.",
+   "N’écrivez pas chaque distributeur deux fois ! Faites positionner par les étapes des bits « AUTO demande A » (M1.0 … M1.2), puis un réseau par distributeur : (AUTO ET bit d’étape) OU (MANUAL ET bouton à-coups).",
+   "Placez le contact de verrouillage (A sorti, I0.3) dans la branche MANUAL du distributeur B. La séquence AUTO le garantit déjà."
+  ],
+  "tests": [
+   "OFF : rien ne bouge",
+   "MANUAL : à-coups A en commande maintenue",
+   "MANUAL : B seulement si A est sorti",
+   "MANUAL : START est ignoré",
+   "AUTO : boutons à-coups ignorés",
+   "AUTO : un cycle A+ B+ C+ C− B− A−",
+   "Quitter AUTO interrompt, pas de redémarrage seul"
+  ]
+ },
+ {
+  "id": "cyl-once",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Vérins : un aller-retour sur capteurs",
+  "brief": "Votre première séquence pilotée par capteurs. Appuyez sur <b>START</b> avec A rentré (A0) : le vérin <b>A sort jusqu’à A1</b>, puis <b>rentre tout seul</b>. Un aller-retour par appui : maintenir START ne doit pas répéter le mouvement. <b>STOP</b> fait rentrer A immédiatement. Pas de temporisation : les détecteurs ILS vous indiquent où se trouve le vérin.",
+  "hints": [
+   "Mémorisez « sortir » dans un bit mémoire : SET sur START en position rentrée, RST quand A1 est atteint. Le distributeur suit le bit.",
+   "Utilisez un contact de front P(I0.0) pour START, sinon un bouton maintenu remet le bit à 1 dès que A est rentré."
+  ],
+  "tests": [
+   "Un aller-retour : sortie jusqu’à A1, retour seul",
+   "START maintenu ne donne qu’un aller-retour",
+   "Chaque nouvel appui donne un nouvel aller-retour",
+   "STOP fait rentrer A"
+  ]
+ },
+ {
+  "id": "cyl-repeat",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Vérins : 3 frappes, puis éjection",
+  "brief": "Une tête de rivetage (vérin A) doit frapper <b>3 fois</b>, puis le vérin <b>B éjecte</b> la pièce (B+ B−). Un START = une pièce. Comptez les frappes avec un compteur <b>C0</b> ; après la troisième frappe, la séquence bascule vers l’étape d’éjection au lieu de frapper encore. Le START suivant doit de nouveau donner 3 frappes. STOP interrompt.",
+  "hints": [
+   "Étapes : 0 repos, 1 A sort, 2 A rentre, 3 B sort, 4 B rentre. L’étape 2 a DEUX sorties : retour à 1 (moins de 3) ou passage à 3 (terminé).",
+   "CTU(C0,3) sur le réseau « étape 2 ET A rentré » compte une fois par frappe, car l’étape change dans le même cycle.",
+   "Remettez le compteur à zéro à l’étape 0, sinon la deuxième pièce n’a droit qu’à une frappe."
+  ],
+  "tests": [
+   "3 frappes de A, puis B éjecte",
+   "Le START suivant redonne 3 frappes",
+   "STOP interrompt"
+  ]
+ }
+]

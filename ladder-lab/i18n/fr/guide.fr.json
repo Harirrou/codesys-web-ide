@@ -1,0 +1,304 @@
+{
+ "remote": {"how": [
+  "Votre automate envoie un mot de vie sur AQW30 ; l’appareil distant le renvoie sur AIW30 environ 60 ms plus tard. La voie 2 fait de même sur AQW31 / AIW31.",
+  "Les défauts : l’appareil distant se fige (l’écho ne change plus), ne répond que toutes les 2 s, ou le câble est coupé (l’écho vaut 0). La voie 2 peut se figer seule.",
+  "Un bon chien de garde vérifie que l’écho continue de CHANGER, et non qu’il est égal au mot de vie : l’écho a toujours un peu de retard."
+ ]},
+ "valvebench": {"how": [
+  "Le vérin A est piloté par un distributeur 5/2 bistable : Y1 sortie, Y2 rentrée. Le distributeur garde sa position en mémoire : une impulsion suffit.",
+  "Le vérin B est piloté par un distributeur 5/3 à centre fermé : Y3 sortie, Y4 rentrée, les deux à 0 = arrêt et maintien dans n’importe quelle position.",
+  "Le levage C porte une charge, via un distributeur 5/3 à centre fermé : Y5 montée, Y6 descente, les deux à 0 = la charge est maintenue. Essayez le défaut « Fuite du distributeur de levage C » : la charge descend lentement.",
+  "Commander en même temps les deux bobines d’un même distributeur est toujours une erreur de programme : le schéma l’indique en rouge."
+ ]},
+ "panel": {"how": [
+  "Un banc d’essai pour de petites logiques : boutons-poussoirs PB1–PB3 (câblés NO), un bouton STOP câblé NF (lu à 1 tant qu’il n’est pas actionné), commutateurs à accrochage SW1–SW4 et voyants L1–L8.",
+  "Rien ne peut casser ici : utilisez-le pour essayer n’importe quel réseau des leçons."
+ ]},
+ "motor": {"how": [
+  "Deux contacteurs alimentent le moteur : K1 marche avant, K2 marche arrière (K2 inverse deux phases). Les deux fermés en même temps, c’est un court-circuit : un défaut.",
+  "Le contact du relais thermique (I0.3) est à 1 tant que tout va bien. « Déclencher le relais thermique » l’ouvre, comme pour un moteur en surchauffe.",
+  "Programme type : deux réseaux d’auto-maintien avec STOP et le relais thermique en série, chacun avec un contact NF de verrouillage de l’autre contacteur."
+ ]},
+ "conveyor": {"how": [
+  "Le tapis avance tant que Q0.0 est à 1 et met 4 s d’un bout à l’autre. Les cartons tombent dans le bac en bout de tapis.",
+  "La cellule photoélectrique I0.2 est à 1 tant qu’un carton coupe le faisceau. Q0.2 commande un alimentateur qui dépose un carton toutes les 1.5 s ; vous pouvez aussi appuyer sur « Déposer un carton ».",
+  "Programme type : mémorisation marche / arrêt et un CTU qui compte les passages devant la cellule."
+ ]},
+ "tank": {"how": [
+  "La pompe de remplissage fait monter le niveau de 10 %/s. La vanne de vidange et le « Soutirage consommateur » le font baisser.",
+  "Détecteurs de niveau : I0.2 = au-dessus de 20 %, I0.3 = au-dessus de 80 %. Faire tourner la pompe à 100 % provoque un débordement : c’est un défaut.",
+  "Programme type : une mémorisation du mode auto, SET de la pompe sous le niveau bas et RESET au niveau haut (hystérésis)."
+ ]},
+ "traffic": {"how": [
+  "Feux voitures : Q0.0 rouge, Q0.1 orange, Q0.2 vert. Piétons : Q0.3 bonhomme vert, Q0.4 bonhomme rouge. Les voitures s’arrêtent à la ligne, sauf au vert.",
+  "Le bonhomme vert en même temps que le feu vert ou orange est un défaut.",
+  "Programme type : trois temporisations TON en cascade, ou un CASE avec une seule temporisation en ST."
+ ]},
+ "cylinders": {"how": [
+  "Trois vérins pneumatiques à rappel par ressort. Distributeur à 1 = sortie (1 s), distributeur à 0 = rentrée.",
+  "Détecteurs ILS aux deux extrémités : A0 = A rentré, A1 = A sorti, et de même pour B et C.",
+  "Programme type : une séquence d’étapes où chaque mouvement attend son capteur de fin de course. Le circuit de votre vidéo est chargé comme exemple.",
+  "Sélecteur de mode OFF / MAN / AUTO sur I1.0 (MAN) et I1.1 (AUTO), plus les boutons d’à-coups A, B, C (I1.2 … I1.4) pour les mouvements manuels. Les programmes qui ne les lisent pas fonctionnent quelle que soit leur position. Voir le projet « Modes de marche »."
+ ]},
+ "garage": {"how": [
+  "Les sorties Moteur MONTÉE / DESCENTE déplacent la porte en 4 s. Les fins de course I0.3 (ouvert) et I0.4 (fermé) indiquent sa position. Continuer à entraîner la porte en butée est un défaut (moteur calé).",
+  "Le faisceau de sécurité I0.5 est à 1 quand il est libre et à 0 quand quelque chose se trouve sous la porte. Fermer sur l’obstacle est un défaut.",
+  "Programme type : auto-maintiens d’un moteur deux sens + fins de course + « inverser si le faisceau est coupé pendant la fermeture »."
+ ]},
+ "parking": {"how": [
+  "« Une voiture entre » / « Une voiture sort » activent le capteur d’entrée / de sortie pendant 0.3 s et font entrer ou sortir une voiture.",
+  "Panneaux : Q0.0 FULL, Q0.1 SPACES.",
+  "Programme type : CTU sur l’entrée et CTD sur la sortie, avec le même numéro de compteur."
+ ]},
+ "stardelta": {"how": [
+  "KM ligne + KY étoile démarrent le moteur avec environ un tiers du courant ; après quelques secondes, KY retombe et KΔ s’enclenche pour la pleine puissance.",
+  "KY et KΔ ensemble, c’est un court-circuit. Un démarrage directement en triangle fait déclencher le disjoncteur. L’ampèremètre affiche le courant.",
+  "Programme type : mémorisation de marche, TON pour le temps d’étoile, réseaux étoile et triangle verrouillés mutuellement."
+ ]},
+ "bottling": {"how": [
+  "Les bouteilles avancent sur le convoyeur. I0.2 = bouteille en place sous la remplisseuse, I0.3 = cette bouteille est pleine.",
+  "Ouvrir la vanne sans bouteille, c’est renverser ; avancer pendant le remplissage, c’est éclabousser ; trop remplir, c’est déborder.",
+  "Programme type : démarrer le remplissage sur le FRONT MONTANT de « en place ». La bouteille est toujours là après le remplissage."
+ ]},
+ "mixer": {"how": [
+  "Les vannes A et B remplissent la cuve, l’agitateur mélange, le chauffage ajoute 10 °C/s (seulement avec du liquide dedans !), la vanne de vidange la vide.",
+  "Capteurs : niveau 40 %, niveau 80 %, non vide, température ≥ 60 °C.",
+  "Chaque lot vidangé est noté : recette 50/50, mélangé au moins 4 s, chauffé à 60 °C."
+ ]},
+ "elevator": {"how": [
+  "La cabine se déplace d’un demi-étage par seconde. Les capteurs d’étage I0.3–I0.5 sont à 1 à chaque étage. La porte s’ouvre en 1 s ; I0.6 = porte fermée.",
+  "Se déplacer porte ouverte, ou dépasser l’étage 1 ou 3, est un défaut.",
+  "Programme type : appels mémorisés, dernier étage dans un mot, « appel au-dessus / au-dessous » décide du sens."
+ ]},
+ "lift": {"how": [
+  "Cinq niveaux : G, 1, 2, 3, 4. Les capteurs de zone de porte I2.0 … I2.4 ne sont à 1 que lorsque la cabine est de niveau avec un étage. Écrans de ralentissement : I3.0 sur les derniers 0.35 étage sous chaque étage, I3.1 au-dessus de chaque étage.",
+  "Treuil : MONTÉE Q0.0 / DESCENTE Q0.1, en petite vitesse (0.25 étage/s) ou avec GRANDE vitesse Q0.2 (1 étage/s, avec accélération et décélération). Couper le treuil en grande vitesse provoque un arrêt brutal (compté). Dépasser G ou 4 fait attaquer le fin de course ultime.",
+  "Opérateur de porte : OUVERTURE Q0.3 / FERMETURE Q0.4, avec les fins de course I3.4 ouvert et I3.5 fermé. Ouvrir entre deux étages, rouler porte ouverte et fermer sur un passager (cellule I3.3) sont des défauts.",
+  "Boutons : boîte à boutons cabine I0.0 … I0.4 (G … 4), ouverture porte I0.5, fermeture porte I0.6 ; palier MONTÉE I1.0 … I1.3 (G … 3), palier DESCENTE I1.4 … I1.7 (1 … 4). Vous pouvez aussi cliquer dessus sur le schéma. Voyants d’appel Q2.x (cabine) et Q3.x (palier), flèches Q1.0/Q1.1, affichage MW20.",
+  "Interrupteur stop cabine I0.7 (NF), surcharge I3.2, clé service pompiers I3.6, inspection I3.7 avec commande à action maintenue I4.0 / I4.1."
+ ]},
+ "tracking": {"how": [
+  "Logements espacés d’un pas ; le convoyeur avance d’un pas toutes les 0.6 s. La came de pas I0.2 est à 1 tant qu’un logement est aligné avec les postes : un front montant par logement.",
+  "Caméra au poste d’inspection : Pièce présente I0.3 et Pièce bonne I0.4, valables tant que la came est à 1. Certains logements sont vides.",
+  "L’imprimante d’étiquettes Q0.1 à inspection + 3 et la soufflette d’éjection Q0.2 à inspection + 6 agissent sur le logement aligné devant elles tant que la came est à 1.",
+  "Notation en bout de tapis : une pièce mauvaise étiquetée, une étiquette dans un logement vide, une pièce bonne éjectée ou une pièce mauvaise qui passe comptent comme une erreur. Les pièces bonnes sans étiquette sont comptées à part.",
+  "Programme type : un registre à décalage (SHRB) cadencé par la came de pas transporte le résultat de l’inspection jusqu’aux postes en aval."
+ ]},
+ "furnace": {"how": [
+  "Four électrique. Le contacteur de chauffage Q0.0 chauffe d’environ 12 °C/s ; la chaleur se perd dans l’atelier, plus vite porte ouverte. La sonde PT100 a environ 1 s de retard sur la température réelle.",
+  "AIW4 = température en 0.1 °C (2003 = 200.3 °C). Une rupture de fil donne 32767, un court-circuit −32768.",
+  "Potentiomètre de consigne AIW6 : 0–10 V = 0 … 27648 (= 0 … 300 °C dans les projets).",
+  "Le déclenchement sécurité Q0.4 à ON coupe l’alimentation du chauffage indépendamment de Q0.0 (essayez l’action « Contacteur de chauffage soudé »). Vitesse de la soufflante de refroidissement par AQW4 (0 … 27648 = 0 … 100 %). Au-delà de 400 °C, les pièces sont perdues."
+ ]},
+ "weigher": {"how": [
+  "Cellule de charge sous le sac : AIW8 = poids brut en unités de 10 g (2500 = 25.00 kg), sac vide compris (0.70 … 1.00 kg).",
+  "La trappe grand débit Q0.0 délivre 3 kg/s, la trappe petit débit Q0.1 0.4 kg/s. La matière met 0.3 s à tomber : ce qui quitte la trappe arrive 0.3 s plus tard (la jetée).",
+  "Le flux grand débit fait trembler la mesure ; en petit débit seul, elle est stable.",
+  "La sortie Libérer le sac Q0.2 (0.3 s) évacue le sac et le note : 25.00 ± 0.05 kg net, c’est bon. Un nouveau sac vide arrive 1.5 s plus tard."
+ ]},
+ "vfdline": {"how": [
+  "Trois convoyeurs à la suite, chacun sur un variateur de vitesse. Flux des cartons : convoyeur 1 → 2 → 3.",
+  "Pour chaque variateur k : I k.0 prêt, I k.1 en marche (il a reçu l’ordre de marche), I k.2 défaut ; Q k.0 marche, Q k.1 acquittement défaut (front montant) ; consigne de vitesse AQW 2k (0 … 27648 = 0 … 50 Hz). Le moteur suit une rampe à l’accélération et à la décélération (2 s de 0 à la pleine vitesse).",
+  "Un convoyeur bloqué met son variateur en surcharge : il déclenche au bout de 0.8 s et doit être acquitté une fois le bourrage dégagé. Un fil de marche coupé : le variateur ne répond jamais.",
+  "Un convoyeur qui tourne alors que le suivant, en aval, est arrêté accumule les cartons au transfert (défaut au bout de 1.5 s)."
+ ]},
+ "alarms": {"how": [
+  "Trois signaux de protection venant du terrain : pression d’huile basse (I0.0), surcharge moteur (I0.1), palier chaud (I0.2). 1 = défaut. Utilisez les actions pour créer des défauts ; « Chute de pression d’huile » est une brève chute de 0.3 s qui ne doit PAS donner d’alarme.",
+  "« Panne de la pompe à huile » déclenche une cascade : d’abord la pression d’huile, puis le palier chauffe (0.6 s plus tard), puis le moteur passe en surcharge (1.2 s plus tard). « Réparer la pompe à huile » y met fin.",
+  "La pompe doit s’arrêter sur une alarme : 2.5 s de marche sans huile grippent les paliers. La ligne IHM affiche MW20 comme alarme de premier défaut."
+ ]},
+ "feeder": {"how": [
+  "Q0.0 avance vite (400 mm/s), Q0.1 en petite vitesse d’approche (40 mm/s). Le rouleau a besoin d’environ 18 mm pour s’arrêter depuis la pleine vitesse, et de presque rien depuis la petite vitesse.",
+  "HC0 = compteur rapide : 10 impulsions par mm depuis la dernière remise à zéro (Q0.3). I0.0 montre la voie brute du codeur : bien trop rapide pour une entrée normale à pleine vitesse.",
+  "Couteau : Q0.2 descente, I0.1 en haut, I0.2 en bas. La longueur coupée est la bande passée sous le couteau depuis la dernière coupe ; bonne = à ±1.5 mm de MW10 (500 mm si MW10 vaut 0). N’avancez jamais avec le couteau en bas."
+ ]},
+ "handover": {"how": [
+  "La machine A (un autre automate) produit une pièce toutes les 2.5 s. Ses signaux arrivent par le réseau : I8.0 mot de vie, I8.1 pièce prête, AIW20 type de pièce. Vos Q8.0 mot de vie, Q8.1 prêt à recevoir, Q8.2 pièce reçue et AQW20 partent vers A.",
+  "A ne pousse qu’après « prêt à recevoir », attend « pièce reçue » jusqu’à 5 s, retire « pièce prête », puis attend que « pièce reçue » retombe. A cesse de proposer des pièces si votre mot de vie s’arrête pendant 2 s.",
+  "« Débrancher le câble réseau » : tous les signaux venant de A sont lus à 0 et A ne voit plus rien de vous. Le convoyeur B amène une pièce en sortie ; le robot la prend après 1 s d’arrêt."
+ ]},
+ "oldpanel": {"how": [
+  "La même disposition que le pupitre de formation, mais usée : PB1 … PB3 rebondissent pendant environ 60 ms à l’appui et au relâchement (1, 0, 1, 0). La courbe montre PB2 tel que l’automate le voit, cycle après cycle.",
+  "AIW0 est un potentiomètre de vitesse (0 … 27648) avec un peu de bruit sur le câble : la valeur bouge en permanence de quelques points.",
+  "« Monter des boutons neufs » et « Câble blindé pour le potentiomètre » suppriment ces problèmes : vous pouvez comparer."
+ ]},
+ "gantry": {"how": [
+  "Deux axes servo pilotés par des instructions de mouvement : AX0 = X (0 … 600 mm, gauche / droite), AX1 = Z (0 = en haut … 200 mm vers le bas). Le schéma montre où l’automate croit que se trouve chaque axe et où il est réellement : les deux ne concordent qu’après la prise d’origine.",
+  "Poste de prise à X = 100 (dessus de la pièce à Z = 170), bac A à X = 350, bac B à X = 550 (dépose à Z ≥ 100). X ne doit jamais bouger avec Z plus bas que 40 mm, et Z ne doit jamais descendre au-delà de 185 mm.",
+  "Actions : « Courroie X bloquée » fait déclencher le variateur X dès qu’il bouge (AX0.ERR) ; « Coupure de courant : Z resté en bas » place le préhenseur à 80 mm avant la prise d’origine ; « Fuite de vide » fait tomber les pièces."
+ ]},
+ "servohmi": {"how": [
+  "Un axe servo : un chariot de 0 à 500 mm avec un capteur d’origine à l’extrémité gauche (I0.0). Le poste LOAD est à 120 mm, le poste WORK à 380 mm (positions réelles sur le bâti).",
+  "L’écran tactile à droite écrit des bits M (boutons : M30.0 … M31.5, à 1 tant que vous les touchez) et des mots (touchez un champ numérique : MW20 vitesse de jog, MW22 vitesse de déplacement, MW24 / MW28 positions, MW26 valeur d’origine). Il affiche M40.0 (AUTO), M40.1 (validé), M40.2 (cycle en cours), l’état de l’axe et le dernier message d’erreur.",
+  "« Chariot bloqué » fait déclencher le variateur en surcharge dès que le chariot bouge."
+ ]},
+ "safecell": {"how": [
+  "AU à deux voies (I0.0, I0.1) et protecteur mobile (I0.2, I0.3), 1 = sûr. Ils sont câblés sur le relais de sécurité, qui commute l’alimentation de K1 et K2 en câblé et exige son RESET (I0.7) après chaque déclenchement. L’automate lit l’état du relais sur I0.4.",
+  "La lame ne tourne que si K1 ET K2 sont fermés. Les contacts de retour I0.5 / I0.6 sont à 1 quand un contacteur est ouvert.",
+  "La machine arrête le test avec « DANGER » si la lame est alimentée pendant que l’AU est actionné ou que la porte est ouverte, ou si elle redémarre sans RESET puis START."
+ ]},
+ "safeplc": {"how": [
+  "La même machine, mais sans relais de sécurité : K1 (Q0.0) et K2 (Q0.1) sont commutés par les sorties de l’automate de sécurité, donc la logique de sécurité est dans votre programme. Sur une vraie machine, cette logique se trouve dans des blocs certifiés du programme de sécurité, pas dans du Ladder standard.",
+  "Actions : actionner l’AU, ouvrir la porte, couper un fil de la voie A, souder la voie A en position fermée, souder K1. Un bon programme de sécurité arrête la machine dans tous les cas et refuse de redémarrer tant que le défaut n’est pas réparé et que RESET n’a pas été actionné.",
+  "La lame ne tourne que si K1 ET K2 sont fermés ; avec un contacteur soudé, l’autre coupe encore l’alimentation."
+ ]},
+ "labeler": {"how": [
+  "Un carton arrive toutes les 3 s. Le lecteur (BCR) à gauche lit le code produit quand vous le déclenchez (Q0.1) : après 150 ms, I0.3 (OK, texte dans ISTR0) ou I0.4 (pas de lecture). Le lecteur de contrôle fonctionne de la même façon avec Q0.6, I1.1 / I1.3 et ISTR1.",
+  "L’imprimante prend le texte de QSTR0 sur le front montant de Q0.2, imprime et pose l’étiquette en 0.6 s (le carton doit être à l’arrêt), puis I0.7 = étiquette posée. I0.6 = imprimante prête.",
+  "La ligne IHM affiche le texte correspondant au numéro dans MW50, d’après sa liste de textes : 1 arrêté, 2 en marche, 3 attente imprimante, 4 pas de lecture, 5 contrôle d’étiquette échoué, 6 imprimante pas prête. Un numéro sans texte s’affiche en rouge."
+ ]},
+ "curtain": {"how": [
+  "Un palettiseur (Q0.0) produit une palette complète toutes les quelques secondes ; le convoyeur de sortie (Q0.1) l’évacue par l’ouverture. La barrière immatérielle donne OSSD1 / OSSD2 (I0.0, I0.1) = 1 tant que son champ est libre.",
+  "Les capteurs de muting A (I0.2) et B (I0.3) sont placés devant la barrière : une palette couvre A, puis A + B, puis la barrière. Une personne dans l’ouverture coupe la barrière et n’est vue que par le capteur B.",
+  "La machine arrête le test avec DANGER si le palettiseur ou le convoyeur continue de tourner pendant qu’une personne est dans la barrière."
+ ]},
+ "hpress": {"how": [
+  "La centrale : moteur de pompe Q0.0, valve de mise en décharge Y0 (Q0.1) : à 0 = le débit de la pompe retourne au réservoir à ~5 bar ; à 1 = pression pour la presse. Avec Y0 à 1 et rien en mouvement, l’huile passe par le limiteur de pression à 200 bar et chauffe.",
+  "Le distributeur 4/3 est à centre fermé : Y1 (Q0.2) descente, Y2 (Q0.3) montée, les deux à 0 = le coulisseau s’arrête et reste en position. Y3 (Q0.4) = approche rapide. B1 (I0.4) en haut, B2 (I0.5) point de ralentissement, pressostat (I0.6) à 150 bar, capteur de pression AIW2.",
+  "La machine passe en défaut sur : un démarrage de pompe en charge, Y1 + Y2 ensemble, la grande vitesse jusque dans la pièce, Y2 ouvert à haute pression (sans décompression), la pompe qui tourne sans huile, une huile au-dessus de 70 °C. Une pièce est bonne après 1 s à ≥ 150 bar."
+ ]},
+ "accu": {"how": [
+  "Moteur de pompe Q0.0 avec la valve de mise en décharge Y0 (Q0.1) : à 1 = la pompe charge l’accumulateur (30 bar/s, en accéléré), à 0 = elle tourne à vide. L’accumulateur perd environ 1 bar/s par fuite.",
+  "Chaque course de bridage (Y1 à 1 ou à 0) consomme environ 20 bar d’huile. Les brides ne bougent qu’avec au moins 60 bar. Y9 (Q0.5) = valve de décharge : à 0 = l’accumulateur se vide au réservoir.",
+  "Défauts de la machine : charger pendant les 0.8 premières secondes du démarrage moteur, charger 3 s à la pression du limiteur (200 bar), la pompe qui tourne sans huile."
+ ]},
+ "prodcell": {"how": [
+  "Tant que « Production validée » (Q0.0) est à 1, que la machine a de la matière et n’est pas en défaut, elle produit une pièce toutes les 2 s (3 s avec « Machine lente »).",
+  "À la fin de chaque cycle : « Cycle terminé » I0.2 pendant 200 ms, avec « Pièce bonne » I0.3 (0 pour un rebut ; « Outil usé » donne un rebut toutes les 4 pièces).",
+  "Bourrage → I0.4 = 1 et la machine s’arrête ; alimentateur vide → I0.5 = 0. La machine compte elle-même ses secondes de marche, de défaut et d’attente matière en bas de l’écran : vous pouvez comparer."
+ ]},
+ "propaxis": {"how": [
+  "AQW0 = −27648 … +27648 règle le distributeur de −100 à +100 % de débit ; 100 % = 200 mm/s. Q0.0 valide l’amplificateur du distributeur (sans lui, le distributeur reste fermé).",
+  "AIW0 = position en 0.1 mm (0 … 5000). Le vérin démarre à 100 mm.",
+  "Défauts : une commande du distributeur qui varie de plus de 25 % en 0.1 s (pic de pression), une arrivée en bout de vérin à plus de 30 mm/s."
+ ]},
+ "building": {"how": [
+  "L’horloge de l’automate est lue dans AIW10 (heure), AIW11 (minute), AIW12 (jour de la semaine, 1 = lundi). Elle tourne 60 × plus vite : une minute d’horloge par seconde, en partant du lundi 05:00.",
+  "L’interrupteur crépusculaire I0.2 indique la nuit avant 06:30 et à partir de 18:00, ou avec « Nuages sombres ».",
+  "La machine compte les sonneries d’équipe et les heures de chauffage ; elle passe en défaut si la sonnerie dure plus de 10 s."
+ ]},
+ "softstart": {"how": [
+  "KM1 (Q0.0) alimente le démarreur progressif ; RUN (Q0.1) lance sa rampe de 3 s ; quand le moteur est à pleine vitesse, le démarreur ferme son relais « fin de rampe » (I0.2). KM2 (Q0.2) court-circuite le démarreur.",
+  "Retirer RUN avec KM1 fermé donne la rampe d’arrêt de 3 s. Les contacts de KM2 s’ouvrent environ 60 ms après sa bobine.",
+  "Défauts : KM2 avant la fin de rampe, RUN retiré pendant que KM2 est fermé, KM1 ouvert alors que le moteur tourne encore (sans rampe d’arrêt), le démarreur qui porte le courant plus de 8 s."
+ ]},
+ "modbus": {"how": [
+  "L’automate écrit la requête dans AQW0–AQW3 (esclave, fonction, registre, nombre ou valeur) et met REQ (Q0.0) à 1. Le module l’envoie à 19200 bauds, attend la réponse et met à 1 DONE (données dans AIW1–AIW3) ou ERROR (cause dans AIW0). Les deux restent à 1 jusqu’à ce que REQ repasse à 0 ; une nouvelle requête demande un nouveau front montant de REQ.",
+  "Esclave 1 (régulateur de température) : registre 0 = température, 1 = consigne (modifiable avec la fonction 6), 2 = sortie en %, 3 = chauffe. Esclave 2 (compteur d’énergie) : registre 0 = puissance en 0.1 kW, 1 = mot de poids faible de l’énergie, 2 = mot de poids fort. Les autres registres renvoient l’exception 2 (adresse illégale).",
+  "Actions : débrancher un esclave (timeout après 300 ms), parasites (une réponse sur 3 a un CRC faux). En haut du schéma, les dernières trames s’affichent en hexadécimal : le CRC est en orange."
+ ]},
+ "resstart": {"how": [
+  "KM1 (Q0.0) alimente le moteur du ventilateur à travers trois résistances : il démarre sous tension réduite, avec environ 4 fois le courant nominal. Après quelques secondes, KM2 (Q0.1) court-circuite les résistances. I0.3 est le contact auxiliaire de KM2 : 1 = réellement fermé.",
+  "Les résistances sont prévues pour un démarrage court. Si KM2 ne se ferme pas, elles brûlent au bout de quelques secondes. Fermer KM2 alors que le moteur est encore lent équivaut à un démarrage direct : le disjoncteur déclenche.",
+  "Programme type : auto-maintien pour KM1, une TON pour le temps sur les résistances, KM2 = KM1 ET la tempo. Mieux : comparer la commande de KM2 avec son retour et s’arrêter sur une alarme en cas d’écart."
+ ]},
+ "autotrafo": {"how": [
+  "KM3 (Q0.2) ferme le point étoile de l’autotransformateur et KM2 (Q0.1) le relie au réseau : le moteur reçoit 65 % de la tension par la prise, et le réseau ne voit que 42 % du courant de démarrage direct.",
+  "Commutation : KM3 s’ouvre, le contacteur de marche KM1 (Q0.0) se ferme, puis KM2 s’ouvre. Le moteur n’est jamais hors tension (transition fermée). KM1 et KM3 ensemble court-circuitent une partie de l’enroulement. Le transformateur chauffe si KM2 reste fermé.",
+  "Programme type : mémorisation de marche, une TON pour le temps de démarrage, point étoile et contacteur de marche verrouillés par des contacts NF, une courte TON après KM1 pour faire retomber KM2."
+ ]},
+ "rotorres": {"how": [
+  "Un moteur à bagues a son enroulement rotorique relié à trois bagues. Des résistances dans ce circuit donnent un couple élevé avec un courant faible : le concasseur démarre à pleine charge avec moins de 2 fois le courant nominal.",
+  "KM1 (Q0.0) démarre le moteur avec toutes les résistances en circuit. K11, K12 et K13 (Q0.1 à Q0.3) court-circuitent ensuite les résistances, cran après cran. Un cran qui se ferme trop tôt provoque une pointe de courant au-dessus de la limite du disjoncteur (ligne rouge).",
+  "Programme type : auto-maintien pour KM1 et une chaîne de temporisations, chaque cran lançant la tempo du suivant. Des résistances laissées en circuit chauffent, et le moteur reste lent."
+ ]},
+ "busdrive": {"how": [
+  "L’automate envoie deux mots au variateur : le mot de commande AQW30 et la consigne de vitesse AQW31 (16384 = 100 % = 1500 tr/min). Le variateur renvoie le mot d’état AIW30 et la vitesse réelle AIW31. Le schéma montre les deux mots bit par bit.",
+  "Le variateur suit un ordre fixe : 16#047E le rend prêt (bit d’état 0), 16#047F le met en marche (bit d’état 2). Après un défaut (bit d’état 3), il faut un front montant sur le bit 7, par exemple 16#04FE, et la cause doit avoir disparu. Sans le bit 10, il ignore l’automate.",
+  "Programme type : copier le mot d’état dans un mot mémoire et utiliser ses bits ; un réseau MOV par mot de commande ; mettre la consigne à l’échelle avec NORM_X et SCALE_X."
+ ]},
+ "robotcell": {"how": [
+  "Le robot a sa propre baie de commande et deux jobs : LOAD (de l’entrée vers la machine) et UNLOAD (de la machine vers la sortie). L’automate choisit le job avec Q1.1 et donne START (Q1.0). Le robot répond BUSY, puis DONE. L’automate retire START, le robot retire DONE : c’est l’échange de signaux (handshake).",
+  "L’automate gère la porte de la machine (Q0.0) et le cycle machine (Q0.1). CLEAR (I1.4) lui indique que le bras est hors de la machine. Une porte pas complètement ouverte quand le bras entre, ou un départ cycle machine avec la porte ouverte ou le robot à l’intérieur, c’est une collision.",
+  "Programme type : un seul mot d’étape. Des étapes pour ouvrir, job robot, fin de l’échange, fermer, cycle machine, puis la même chose pour le déchargement. Les sorties ne lisent que le numéro d’étape."
+ ]},
+ "booster": {"how": [
+  "Pompe sur variateur de vitesse (Q0.0 marche, AQW0 vitesse 0 … 27648). Plus de vitesse = plus de pression et de débit.",
+  "AIW0 = pression en 0.01 bar (capteur IO-Link, 400 = 4.00 bar). La courbe du schéma montre les 24 dernières secondes ; la ligne pointillée est à 4 bar.",
+  "Des robinets s’ouvrent et se ferment (actions) et une petite fuite consomme toujours un peu d’eau. Une rupture de canalisation fait chuter la pression. Au-dessus de 6.5 bar, la soupape de sécurité s’ouvre."
+ ]},
+ "sorter": {"how": [
+  "Les cartons arrivent en alternance haut / bas. Le poste de contrôle a une cellule basse (tous les cartons) et une cellule haute (cartons hauts seulement).",
+  "Les cartons hauts doivent être éjectés au pousseur (course de 0.5 s). Le convoyeur doit être à l’arrêt pendant la poussée.",
+  "Programme type : mémoriser « haut » au poste de contrôle (suivi de pièces), pousser quand ce carton atteint le pousseur."
+ ]},
+ "carwash": {"how": [
+  "Faites entrer et sortir la voiture avec les boutons d’action. Le portique met 4 s dans chaque sens, avec savon, brosses ou rinçage ; puis vient le séchoir.",
+  "De l’eau sans voiture, ou une voiture qui sort pendant le lavage, est un défaut.",
+  "Chaque voiture qui sort est notée sur le savon, les brosses, le rinçage (zones couvertes) et le temps de séchage."
+ ]},
+ "pumps": {"how": [
+  "Les eaux usées arrivent à 6 %/s (orage : 16 %/s). Chaque pompe évacue 10 %/s.",
+  "Détecteurs de niveau 20 / 70 / 85 %. Les entrées « Pompe OK » passent à 0 quand une pompe disjoncte. Un débordement ou une pompe qui tourne à sec est un défaut.",
+  "Programme type : demande mémorisée 70 → 20 %, permutation service / secours à la fin de chaque cycle, la pompe de secours aide au-dessus de 85 %."
+ ]},
+ "atank": {"how": [
+  "Un transmetteur de niveau 4–20 mA est lu sur AIW0 (6400 = 0 %, 32000 = 100 %). Une vanne de régulation s’ouvre de 0 à 100 % selon AQW0 (0–32000).",
+  "De l’eau est soutirée en permanence. La courbe montre le niveau par rapport à la consigne de 50 %.",
+  "Programme type : mise à l’échelle en %, alarmes par comparaisons, puis un régulateur P (écart × gain, borné)."
+ ]},
+ "drill": {"how": [
+  "Bridage, broche, chariot d’avance (descente 4 s, remontée 2 s) avec fins de course haut / bas, et un éjecteur.",
+  "Percer exige la broche en rotation ET la pièce serrée. Éjecter exige la bride ouverte et le foret en haut.",
+  "Programme type : une séquence d’étapes ; STOP remonte le foret en position sûre."
+ ]},
+ "oven": {"how": [
+  "Le chauffage ajoute environ 25 °C/s ; le four refroidit lentement, beaucoup plus vite porte ouverte. Les thermostats basculent à 170 et 180 °C.",
+  "Chauffer porte ouverte, ou sans le ventilateur, est un défaut.",
+  "Chaque plaque est notée à l’ouverture de la porte : environ 10 s à température de cuisson, jamais au-dessus de 205 °C."
+ ]},
+ "washer": {"how": [
+  "Verrouillage de porte, électrovanne d’eau (12 %/s), chauffage (il faut de l’eau), tambour gauche / droite, pompe de vidange (20 %/s) et essorage rapide.",
+  "De l’eau ou le tambour avec la porte non verrouillée, essorer avec de l’eau, ou déverrouiller cuve pleine sont des défauts.",
+  "Chaque charge est notée à l’ouverture de la porte : lavée ≥ 8 s à chaud avec inversion du tambour, essorée ≥ 3 s."
+ ]},
+ "crane": {"how": [
+  "Le pont se déplace entre les postes A, B et C (capteurs sur le chemin de roulement). Le levage descend et remonte le crochet ; un électroaimant saisit la charge.",
+  "Se déplacer crochet en bas, relâcher l’électroaimant en l’air ou heurter les butées de fin de course sont des défauts.",
+  "Programme type : séquence de neuf étapes ; STOP met les mouvements en pause, mais l’électroaimant continue de tenir la charge."
+ ]},
+ "indexer": {"how": [
+  "Un plateau tournant à 3 logements : CHARGEMENT → PRESSE → ÉJECTION. « Plateau en position » est à 1 quand les logements sont alignés avec les postes.",
+  "Tourner avec la presse en bas ou l’éjecteur sorti provoque une collision. Éjecter une pièce qui n’a pas été pressée compte comme une pièce mauvaise.",
+  "Programme type : faire travailler les postes en position, puis indexer d’un pas (front montant de « en position »)."
+ ]},
+ "greenhouse": {"how": [
+  "Température sur AIW0 (0–50 °C, 512 points par °C). Chauffage, moteur d’ouvrant de toit avec fins de course ouvert / fermé, ventilateur, irrigation goutte-à-goutte.",
+  "« Journée ensoleillée » réchauffe la serre, « Nuit froide » la refroidit. Le sol sèche avec le temps ; trop arroser inonde les planches de culture.",
+  "Programme type (ST) : mise à l’échelle, hystérésis du chauffage 20/22 °C et de l’ouvrant 26/23 °C, impulsions d’irrigation, alarme."
+ ]},
+ "gate": {"how": [
+  "Le portail s’ouvre complètement en 5 s. Fins de course : I0.2 ouvert, I0.3 fermé. Cellule I0.4 = 0 quand le passage est occupé ; barre palpeuse I0.5 = 0 quand le portail touche quelque chose.",
+  "Fermer sur la voiture est un défaut.",
+  "Programme type : un seul bouton de télécommande qui enchaîne ouverture → arrêt → fermeture → inversion, refermeture automatique, inversion de sécurité."
+ ]},
+ "compressor": {"how": [
+  "La valve de charge fait monter la pression du compresseur (+0.6 bar/s) ; à vide, il tourne simplement au ralenti. L’air est consommé en permanence.",
+  "Démarrer en charge cale le moteur ; plus de 3 démarrages par minute le font chauffer ; à 10.6 bar, la soupape de sécurité s’ouvre.",
+  "Programme type : hystérésis 6/8 bar, démarrage à vide, marche à vide prolongée de 15 s, mémorisation du défaut."
+ ]},
+ "capline": {"how": [
+  "Les bouteilles avancent d’un pas à la fois. Quand une bouteille est à la remplisseuse, celle de devant est à la boucheuse.",
+  "Avancer pendant le remplissage ou avec la boucheuse en bas, et boucher une bouteille vide, sont des défauts. Chaque bouteille qui sort doit être pleine ET bouchée.",
+  "Programme type : temporisation à l’arrivée, les deux postes travaillent en parallèle, on avance quand les deux ont fini."
+ ]},
+ "pickplace": {"how": [
+  "L’éjecteur A (rappel par ressort, Q0.0) pousse la pièce du bas du magasin jusqu’au poste de prise. A0/A1 indiquent sa position. Pousser vers un poste de prise occupé provoque un bourrage.",
+  "Axe X : vérin sans tige sur un distributeur 5/3 à centre fermé. Q0.1 droite, Q0.2 gauche, les deux à 0 = il s’arrête là où il est. Capteurs de poste : I1.0 prise, I1.1 goulotte de rebut, I1.2 convoyeur. Déplacer X avec le préhenseur en bas provoque une collision.",
+  "Axe Z : distributeur 5/2 bistable, Q0.3 bobine DESCENTE, Q0.4 bobine MONTÉE. Le distributeur garde la dernière bobine en mémoire. Z en haut I1.3, Z en bas I1.4. Les deux bobines ensemble sont un défaut.",
+  "Préhenseur à vide Q0.5, vacuostat I1.5 = pièce tenue. Couper le vide en l’air fait tomber la pièce. Le capteur de métal I0.7 ne voit la pièce qu’au poste de prise.",
+  "Le convoyeur Q0.6 évacue les pièces déposées ; I1.6 = place de dépose libre. Les pièces métalliques vont sur le convoyeur, les pièces plastiques dans la goulotte (compteurs bonnes / erronées)."
+ ]},
+ "fixture": {"how": [
+  "Un poste, trois outils. Chaque outil porte un code-barres : 1001 = outil A (3 brides), 2002 = outil B (6 brides), 4004 = outil C (4 brides : 1+2, 3, 4, 1.5 s, desserrage simultané). « Outil inconnu » a le code 3003 ; « étiquette abîmée » ne peut pas être lue.",
+  "Lecteur : mettez Q0.7 à 1 ; après 0.3 s, il répond « lecture OK » (I0.5) avec le code dans AIW2 (%IW2), ou « pas de lecture » (I0.6).",
+  "Chaque bride a un capteur fermé (I1.x) et un capteur ouvert (I2.x). Commander une bride que l’outil n’a pas, retirer l’outil avec des brides fermées ou usiner avec une bride ouverte sont des défauts.",
+  "L’IHM affiche ce que votre programme écrit : MW20 message, MW21 outil, MW22 étape, MW24/MW25 compteurs de pièces, MW26 alarme. Chaque pièce est notée sur l’ordre de bridage, le temps d’usinage et l’ordre de débridage.",
+  "Sélecteur de mode OFF / MAN / AUTO sur I4.0 (MAN) et I4.1 (AUTO). Touches IHM : bride 1 … 6 (I3.0 … I3.5), vissage (I3.6, maintenir), C/O (I3.7). Les touches de bride apparaissent sur l’écran IHM en MANUAL. Ordres de fabrication : MW30 outil demandé, MW31 réalisés, MW32 quantité ; MW27 compte l’outil C. L’exemple Ladder chargé est la version à 2 outils avec OFF / MAN / AUTO ; les projets Poste de montage 1/5 … 5/5 la construisent pas à pas."
+ ]},
+ "palletizer": {"how": [
+  "Le convoyeur d’entrée amène les cartons ; le pousseur cartons forme des rangées de 3 sur la table ; le pousseur rangées pousse une rangée sur la palette ; l’élévateur descend d’une couche toutes les 2 rangées.",
+  "Des rangées ou des couches trop remplies et des pousseurs qui se heurtent sont des défauts. Les palettes complètes (3 × 2 × 3) partent sur le convoyeur à palettes.",
+  "Programme type : séquence d’étapes + trois compteurs imbriqués."
+ ]}
+}

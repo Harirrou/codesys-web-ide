@@ -33,7 +33,7 @@
   function css() { if (!document.getElementById('lt-css')) { const s = document.createElement('style'); s.id = 'lt-css'; s.textContent = CSS; document.head.appendChild(s); } }
   const isAddr = (v) => typeof v === 'string' && /^(SM|AIW|AQW|MW|MD|MR|HC|STR|ISTR|QSTR|AX|MC|DB|[IQMTC])\d/.test(v) && !/^\d/.test(v);
   const base = (a) => a.replace(/\.(Q|DN|TT|EN|ET|PT|CV|PV|DONE|BUSY|ERR|ABORT|POS|VEL|ON|HOMED|MOVING)$/, '').replace(/^(MW\d+)\.\d+$/, '$1');
-  const READS = { NO: 'contact', NC: 'NC contact', P: 'rising edge', N: 'falling edge' }, WRITES = { COIL: 'coil', NCOIL: 'negated coil', SET: 'set', RST: 'reset', TON: 'timer', TOF: 'timer', TP: 'timer', RTO: 'timer', CTU: 'counter', CTD: 'counter' };
+  const READS = { NO: 'contact', NC: LL.t('NC contact'), P: LL.t('rising edge'), N: LL.t('falling edge') }, WRITES = { COIL: 'coil', NCOIL: LL.t('negated coil'), SET: 'set', RST: 'reset', TON: 'timer', TOF: 'timer', TP: 'timer', RTO: 'timer', CTU: 'counter', CTD: 'counter' };
 
   // every address of a program: { key: { w: [{rung, how, blk}], r: [...] } }
   function collect(prog) {
@@ -59,26 +59,26 @@
     const rows = LL.s7Assign(keys);
     if (!rows.length) return '';
     const bad = rows.filter((r) => r.clash).length;
-    return `<h3 style="margin:0 0 4px;font-size:var(--t-16)">Assignment list (real S7 memory)</h3><p class="muted" style="font-size:var(--t-13);margin:0 0 8px">Every byte of the M area that this program uses. A word is 2 bytes, a double word is 4. ${bad ? '<b style="color:var(--danger)">' + bad + ' ' + (bad === 1 ? 'byte is' : 'bytes are') + ' used twice.</b>' : 'No byte is used twice.'}</p>
-      <div class="lt-wrap" style="margin-bottom:16px"><table class="lt-x"><tr><th>Byte</th><th>Used by</th><th></th></tr>${rows.map((r) => `<tr><td>MB${r.n}</td><td>${r.use.map((x) => esc(x.k)).join(', ')}</td><td>${r.clash ? '<span class="lt-warn bad">overlap: these share this byte</span>' : ''}</td></tr>`).join('')}</table></div>`;
+    return `<h3 style="margin:0 0 4px;font-size:var(--t-16)">${LL.t('Assignment list (real S7 memory)')}</h3><p class="muted" style="font-size:var(--t-13);margin:0 0 8px">${LL.t('Every byte of the M area that this program uses. A word is 2 bytes, a double word is 4.')} ${bad ? `${LL.tf('<b style="color:var(--danger)">{0} {1} used twice.</b>', bad, bad === 1 ? LL.t('byte is') : LL.t('bytes are'))}` : LL.t('No byte is used twice.')}</p>
+      <div class="lt-wrap" style="margin-bottom:16px"><table class="lt-x"><tr><th>${LL.t('Byte')}</th><th>${LL.t('Used by')}</th><th></th></tr>${rows.map((r) => `<tr><td>MB${r.n}</td><td>${r.use.map((x) => esc(x.k)).join(', ')}</td><td>${r.clash ? LL.t('<span class="lt-warn bad">overlap: these share this byte</span>') : ''}</td></tr>`).join('')}</table></div>`;
   }
   function xref(lab, modal) {
     css();
     const use = collect(lab.prog), tags = lab.tags(), keys = Object.keys(use).sort((a, b) => rank(a) - rank(b));
     const notes = (k, u) => {
-      const out = [], coils = u.w.filter((x) => (x.how === 'coil' || x.how === 'negated coil') && !x.blk);
-      if (coils.length > 1) out.push('<span class="lt-warn bad">two coils: the last rung wins</span>');
-      if (/^(M|MW|MD|MR)\d/.test(k)) { if (u.w.length && !u.r.length) out.push('<span class="lt-warn">written, never read</span>'); if (u.r.length && !u.w.length) out.push('<span class="lt-warn">read, never written</span>'); }
-      if (/^[TC]\d/.test(k) && u.r.length && !u.w.length) out.push('<span class="lt-warn bad">no timer or counter with this name</span>');
-      if (/^Q\d/.test(k) && u.r.length && !u.w.length) out.push('<span class="lt-warn">read, never written</span>');
+      const out = [], coils = u.w.filter((x) => (x.how === 'coil' || x.how === LL.t('negated coil')) && !x.blk);
+      if (coils.length > 1) out.push(LL.t('<span class="lt-warn bad">two coils: the last rung wins</span>'));
+      if (/^(M|MW|MD|MR)\d/.test(k)) { if (u.w.length && !u.r.length) out.push(LL.t('<span class="lt-warn">written, never read</span>')); if (u.r.length && !u.w.length) out.push(LL.t('<span class="lt-warn">read, never written</span>')); }
+      if (/^[TC]\d/.test(k) && u.r.length && !u.w.length) out.push(LL.t('<span class="lt-warn bad">no timer or counter with this name</span>'));
+      if (/^Q\d/.test(k) && u.r.length && !u.w.length) out.push(LL.t('<span class="lt-warn">read, never written</span>'));
       return out.join(' ');
     };
     const refs = (list) => list.map((x) => (x.blk ? `<small>${esc(x.blk)}:${x.rung + 1} ${esc(x.how)}</small> ` : `<button class="lt-go" data-go="${x.rung}">${x.rung + 1}<i>${esc(x.how)}</i></button>`)).join('') || '<small>—</small>';
     const warn = keys.filter((k) => notes(k, use[k])).length;
-    const body = keys.length ? `<div class="lt-sum"><span class="chip">${keys.length} addresses</span><span class="chip">${lab.prog.rungs.length} rungs</span>${warn ? `<span class="chip" style="background:#f5a52433">${warn} to check</span>` : '<span class="chip ok">nothing to check</span>'}</div>
-      <div class="lt-wrap"><table class="lt-x"><tr><th>Address</th><th>Name</th><th>Written in rung</th><th>Read in rung</th><th></th></tr>${keys.map((k) => `<tr><td>${esc(k)}</td><td>${esc(tags[k] || '')}</td><td>${refs(use[k].w)}</td><td>${refs(use[k].r)}</td><td>${notes(k, use[k])}</td></tr>`).join('')}</table></div>
-      <p class="muted" style="font-size:var(--t-13);margin:10px 0 0">Tap a rung number to jump to it. Real software has the same list: "Cross-references" in TIA Portal, "Cross Reference" in Studio 5000 and CODESYS.</p>` : '<p>The program is empty. Add a rung first.</p>';
-    const m = modal('Cross-reference: where is each address used?', (lab.m && lab.m.s7 ? assignHtml(keys) : '') + body, [{ label: 'Close' }]);
+    const body = keys.length ? `<div class="lt-sum">${LL.tf('<span class="chip">{0} addresses</span><span class="chip">{1} rungs</span>', keys.length, lab.prog.rungs.length)}${warn ? `${LL.tf('<span class="chip" style="background:#f5a52433">{0} to check</span>', warn)}` : LL.t('<span class="chip ok">nothing to check</span>')}</div>
+      <div class="lt-wrap"><table class="lt-x"><tr><th>${LL.t('Address')}</th><th>${LL.t('Name')}</th><th>${LL.t('Written in rung')}</th><th>${LL.t('Read in rung')}</th><th></th></tr>${keys.map((k) => `<tr><td>${esc(k)}</td><td>${esc(tags[k] || '')}</td><td>${refs(use[k].w)}</td><td>${refs(use[k].r)}</td><td>${notes(k, use[k])}</td></tr>`).join('')}</table></div>
+      <p class="muted" style="font-size:var(--t-13);margin:10px 0 0">${LL.t('Tap a rung number to jump to it. Real software has the same list: "Cross-references" in TIA Portal, "Cross Reference" in Studio 5000 and CODESYS.')}</p>` : `<p>${LL.t('The program is empty. Add a rung first.')}</p>`;
+    const m = modal(LL.t('Cross-reference: where is each address used?'), (lab.m && lab.m.s7 ? assignHtml(keys) : '') + body, [{ label: LL.t('Close') }]);
     m.addEventListener('click', (e) => {
       const b = e.target.closest('[data-go]'); if (!b) return;
       const x = m.querySelector('[data-x]'); if (x) x.click();
@@ -101,20 +101,20 @@
     Object.keys(bytes).map(Number).sort((a, b) => a - b).forEach((n) => rows.push({ name: 'M' + n + '.x', who: bytes[n].join(', '), bits: [7, 6, 5, 4, 3, 2, 1, 0].map((b) => m.bit('M' + n + '.' + b)) }));
     [...new Set(keys.map((k) => ((x = /^(M[WD]\d+)/.exec(k)) ? x[1] : null)).filter(Boolean))].sort((a, b) => +a.slice(2) - +b.slice(2)).forEach((k) => {
       const n = k[1] === 'W' ? 16 : 32, v = m.word(k) | 0;
-      rows.push({ name: k, who: 'value ' + v + ' · its own memory', bits: Array.from({ length: n }, (_, i) => (v >>> (n - 1 - i)) & 1) });
+      rows.push({ name: k, who: `${LL.tf('value {0} · its own memory', v)}`, bits: Array.from({ length: n }, (_, i) => (v >>> (n - 1 - i)) & 1) });
     });
     return rows;
   }
   function memHtml(lab) {
     const rows = memRows(lab);
-    if (!rows.length) return '<p class="muted" style="margin:0;font-size:var(--t-13)">This program uses no M memory yet. Add a memory bit (M0.0) or a word (MW10).</p>';
-    return rows.map((r) => `<div class="lt-mr${r.clash ? ' clash' : ''}"><b>${esc(r.name)}</b><span class="lt-ml" style="grid-template-columns:repeat(${Math.min(16, r.bits.length)},minmax(0,1fr))">${r.bits.map((b) => `<i class="${b ? 'on' : ''}"></i>`).join('')}</span><small>${esc(r.who)}${r.clash ? ' · overlap' : ''}</small></div>`).join('');
+    if (!rows.length) return `<p class="muted" style="margin:0;font-size:var(--t-13)">${LL.t('This program uses no M memory yet. Add a memory bit (M0.0) or a word (MW10).')}</p>`;
+    return rows.map((r) => `<div class="lt-mr${r.clash ? ' clash' : ''}"><b>${esc(r.name)}</b><span class="lt-ml" style="grid-template-columns:repeat(${Math.min(16, r.bits.length)},minmax(0,1fr))">${r.bits.map((b) => `<i class="${b ? 'on' : ''}"></i>`).join('')}</span><small>${esc(r.who)}${r.clash ? ' ' + LL.t('· overlap') + '' : ''}</small></div>`).join('');
   }
   function toggleMem(lab) {
     css();
     if (lab._mem) { lab._mem.box.remove(); lab._mem = null; return false; }
     const box = document.createElement('div'); box.className = 'card lt-mem only-machine';
-    box.innerHTML = `<div class="lt-th"><b>Live memory · ${lab.m && lab.m.s7 ? 'real S7: bytes are shared' : 'simple: bits and words kept apart'}</b><span><a class="btn small ghost" href="#memory">Memory wall</a> <button class="btn small ghost" data-t="close">Close</button></span></div><div class="lt-mb"></div>`;
+    box.innerHTML = `<div class="lt-th">${LL.tf('<b>Live memory · {0}</b><span><a class="btn small ghost" href="#memory">Memory wall</a>', lab.m && lab.m.s7 ? LL.t('real S7: bytes are shared') : LL.t('simple: bits and words kept apart'))} <button class="btn small ghost" data-t="close">${LL.t('Close')}</button></span></div><div class="lt-mb"></div>`;
     const mach = lab.el.querySelector('.card.machine'); mach.parentNode.insertBefore(box, mach.nextSibling);
     lab._mem = { box, h: '' };
     box.addEventListener('click', (e) => { const b = e.target.closest('[data-t="close"]'); if (b) toggleMem(lab); });
@@ -125,7 +125,7 @@
   function memTick(lab) {
     const M = lab._mem; if (!M) return;
     if (!document.body.contains(M.box)) { lab._mem = null; return; }
-    const h = memHtml(lab), t = 'Live memory · ' + (lab.m && lab.m.s7 ? 'real S7: bytes are shared' : 'simple: bits and words kept apart');
+    const h = memHtml(lab), t = `${LL.t('Live memory ·')} ${lab.m && lab.m.s7 ? LL.t('real S7: bytes are shared') : LL.t('simple: bits and words kept apart')}`;
     if (h !== M.h) { M.box.querySelector('.lt-mb').innerHTML = h; M.h = h; }
     const b = M.box.querySelector('.lt-th b'); if (b.textContent !== t) b.textContent = t;
   }
@@ -143,7 +143,7 @@
     const all = [...new Set([...lab.plant.outputs.map((o) => o.addr), ...lab.plant.inputs.map((i) => i.addr), ...Object.keys(use).filter((k) => /^(M|MW|MD|MR|T|C)\d/.test(k))])].filter((a) => !/STR/.test(a)).map((a) => (/^C\d+$/.test(a) ? a + '.CV' : a));
     const sel = new Set(all.filter((a) => /^Q/.test(a)).slice(0, 4).concat(all.filter((a) => /^I\d/.test(a)).slice(0, 2)));
     const box = document.createElement('div'); box.className = 'card lt-trend only-machine';
-    box.innerHTML = `<div class="lt-th"><b>Trend · last 20 s</b><span><button class="btn small ghost" data-t="clear">Clear</button> <button class="btn small ghost" data-t="close">Close</button></span></div><div class="lt-chips"></div><canvas width="640" height="200" role="img" aria-label="Trend of the selected signals"></canvas>`;
+    box.innerHTML = `<div class="lt-th">${LL.t('<b>Trend · last 20 s</b><span>')}<button class="btn small ghost" data-t="clear">${LL.t('Clear')}</button> <button class="btn small ghost" data-t="close">${LL.t('Close')}</button></span></div><div class="lt-chips"></div><canvas width="640" height="200" role="img" aria-label="${LL.t('Trend of the selected signals')}"></canvas>`;
     const mach = lab.el.querySelector('.card.machine'); mach.parentNode.insertBefore(box, mach.nextSibling);
     const T = (lab._trend = { box, sel, all, buf: {}, cv: box.querySelector('canvas'), t0: lab.m.time });
     const chips = () => { box.querySelector('.lt-chips').innerHTML = all.map((a) => `<button data-s="${esc(a)}" class="${sel.has(a) ? 'on' : ''}" title="${esc(tags[base(a)] || '')}">${esc(a)}${tags[base(a)] ? ' ' + esc(String(tags[base(a)]).slice(0, 14)) : ''}</button>`).join(''); };
@@ -194,7 +194,7 @@
     const env = { plant: lab.plant, idx: 0, get m() { return lab.m; }, get ctrl() { return lab.ctrl; }, get st() { return lab.pst; }, get I() { return lab.I || {}; } };
     const opts = { tags, never: ch.never, charts: ch.charts, sol: ch.solution };
     const bar = document.createElement('div'); bar.className = 'lt-rp'; bar.setAttribute('role', 'status');
-    bar.innerHTML = `<div class="lt-rp-h"><b>▶ Watching: ${esc(t.name)}<small data-t></small></b><span><button class="btn small" data-r="speed" title="Play faster">1×</button><button class="btn small" data-r="again" hidden>Watch again</button><button class="btn small" data-r="prog" hidden>Show the program</button><button class="btn small ghost" data-r="stop">Stop</button></span></div><ol class="lt-rp-dots">${t.steps.map((x, i) => `<li title="${esc(LL.describeStep(x, tags))}">${i + 1}</li>`).join('')}</ol><p class="lt-rp-now"></p><p class="lt-rp-msg" hidden></p>`;
+    bar.innerHTML = `<div class="lt-rp-h">${LL.tf('<b>▶ Watching: {0}<small data-t></small></b><span>', esc(t.name))}<button class="btn small" data-r="speed" title="${LL.t('Play faster')}">1×</button><button class="btn small" data-r="again" hidden>${LL.t('Watch again')}</button><button class="btn small" data-r="prog" hidden>${LL.t('Show the program')}</button><button class="btn small ghost" data-r="stop">Stop</button></span></div><ol class="lt-rp-dots">${t.steps.map((x, i) => `<li title="${esc(LL.describeStep(x, tags))}">${i + 1}</li>`).join('')}</ol><p class="lt-rp-now"></p><p class="lt-rp-msg" hidden></p>`;
     const mach = lab.el.querySelector('.card.machine'); mach.insertBefore(bar, mach.querySelector('canvas'));
     const R = (lab._replay = { k, test: t, env, opts, tags, bar, gen: LL.testSteps(env, t.steps, opts), started: false, over: false, speed: 1, t: 0, scan0: 0, shown: -2 });
     bar.addEventListener('click', (e) => {
@@ -215,16 +215,16 @@
     const R = lab._replay; R.over = true; R.ok = ok; R.msg = msg || '';
     const bar = R.bar, q = (x) => bar.querySelector(x);
     bar.classList.add(ok ? 'good' : 'bad');
-    q('[data-r="speed"]').hidden = true; q('[data-r="again"]').hidden = false; q('[data-r="stop"]').textContent = 'Close';
-    q('.lt-rp-h b').firstChild.textContent = (ok ? '✓ Passed: ' : '✕ Failed: ') + R.test.name;
+    q('[data-r="speed"]').hidden = true; q('[data-r="again"]').hidden = false; q('[data-r="stop"]').textContent = LL.t('Close');
+    q('.lt-rp-h b').firstChild.textContent = (ok ? '' + LL.t('✓ Passed:') + ' ' : '' + LL.t('✕ Failed:') + ' ') + R.test.name;
     const m = q('.lt-rp-msg'); m.hidden = false;
-    if (ok) m.textContent = 'Every step was right. The machine keeps running, so you can go on by hand.';
+    if (ok) m.textContent = LL.t('Every step was right. The machine keeps running, so you can go on by hand.');
     else {
       lab.running = false; lab.updateRunBtn();                                   // freeze this moment
       q('[data-r="prog"]').hidden = false;
-      const pre = 'Step ' + (R.env.idx + 1) + ' (' + LL.describeStep(R.test.steps[R.env.idx] || '', R.tags) + '): ';   // the step is already shown above
+      const pre = `${LL.tf('Step {0} ({1}):', R.env.idx + 1, LL.describeStep(R.test.steps[R.env.idx] || '', R.tags))} `;   // the step is already shown above
       let short = msg.startsWith(pre) ? msg.slice(pre.length) : msg; short = short.charAt(0).toUpperCase() + short.slice(1);
-      m.innerHTML = '<b>' + esc(short) + '</b><br>The PLC is paused at this moment. Look at the ladder: follow the green power and find the contact that stops it (or the one that should have stopped it).';
+      m.innerHTML = `${LL.tf('<b>{0}</b><br>The PLC is paused at this moment. Look at the ladder: follow the green power and find the contact that stops it (or the one that should have stopped it).', esc(short))}`;
     }
     replayDraw(lab);
     show(bar);
@@ -254,7 +254,7 @@
     if (key === R.shown) return; R.shown = key;
     [...R.bar.querySelectorAll('.lt-rp-dots li')].forEach((li, i) => { li.className = i < idx ? 'done' : i === idx ? (R.over && !R.ok ? 'bad' : 'now') : ''; });
     const now = R.bar.querySelector('.lt-rp-now'), n = R.test.steps.length;
-    now.innerHTML = idx < 0 ? '<i>Starting the PLC…</i>' : idx >= n ? '<i>All ' + n + ' steps done.</i>' : '<i>Step ' + (idx + 1) + ' of ' + n + ':</i> ' + esc(LL.describeStep(R.test.steps[idx], R.tags));
+    now.innerHTML = idx < 0 ? LL.t('<i>Starting the PLC…</i>') : idx >= n ? `${LL.tf('<i>All {0} steps done.</i>', n)}` : `${LL.tf('<i>Step {0} of {1}:</i>', idx + 1, n)} ${esc(LL.describeStep(R.test.steps[idx], R.tags))}`;
   }
   LL.LabTools = { xref, toggleTrend, sample, replay, replayScan, replayDraw, stopReplay, toggleMem, memTick };
 })();

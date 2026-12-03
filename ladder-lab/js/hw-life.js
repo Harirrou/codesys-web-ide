@@ -98,11 +98,11 @@
   LL.HW.lifeword = function (ph) {
     if (!document.getElementById('hw-life-css')) { const s = document.createElement('style'); s.id = 'hw-life-css'; s.textContent = CSS; document.head.appendChild(s); }
     let st = LifeSim.init(false), speed = 1, paused = false, seen = {};
-    const MODES = [['ok', 'Remote OK', '#088339'], ['freeze', 'Remote freezes', '#c21f1f'], ['slow', 'Remote slow (every 2 s)', '#e9a100'], ['cut', 'Cable cut (reply = 0)', '#c21f1f']];
+    const MODES = [['ok', LL.t('Remote OK'), '#088339'], ['freeze', LL.t('Remote freezes'), '#c21f1f'], ['slow', LL.t('Remote slow (every 2 s)'), '#e9a100'], ['cut', LL.t('Cable cut (reply = 0)'), '#c21f1f']];
     const box = document.createElement('div'); box.className = 'hw-box hw-life';
-    box.innerHTML = `<div class="lf-top"><div class="lf-seg" role="radiogroup" aria-label="Version"><button type="button" data-ver="0">Simple: TON</button><button type="button" data-ver="1">Advanced: stopwatch</button></div>
-        <div class="lf-ctl"><div class="lf-seg"><button type="button" data-sp="1">1×</button><button type="button" data-sp="0.2">Slow motion</button><button type="button" data-sp="0">Pause</button></div></div></div>
-      <div class="lf-modes" role="radiogroup" aria-label="Remote device">${MODES.map(([k, t, c]) => `<button type="button" role="radio" data-mode="${k}" style="--tc:${c}"><i></i>${esc(t)}</button>`).join('')}</div>
+    box.innerHTML = `<div class="lf-top"><div class="lf-seg" role="radiogroup" aria-label="Version"><button type="button" data-ver="0">${LL.t('Simple: TON')}</button><button type="button" data-ver="1">${LL.t('Advanced: stopwatch')}</button></div>
+        <div class="lf-ctl"><div class="lf-seg"><button type="button" data-sp="1">1×</button><button type="button" data-sp="0.2">${LL.t('Slow motion')}</button><button type="button" data-sp="0">Pause</button></div></div></div>
+      <div class="lf-modes" role="radiogroup" aria-label="${LL.t('Remote device')}">${MODES.map(([k, t, c]) => `<button type="button" role="radio" data-mode="${k}" style="--tc:${c}"><i></i>${esc(t)}</button>`).join('')}</div>
       <div class="lf-svg lf-net"></div>
       <div class="lf-grid"><div class="lf-svg lf-rungs"></div><div class="lf-svg lf-graf"></div></div>
       <div class="lf-say" aria-live="polite"></div>`;
@@ -126,7 +126,7 @@
       g += row(58, 'LifeWord', st.life) + row(80, 'LifeWordReply', st.reply) + row(102, 'LastReply', st.last);
       g += st.adv ? row(124, 'TimeAcc', st.acc.toFixed(1) + ' s', st.acc > 1 ? 'var(--danger)' : '') + row(146, 'ResponseTime', st.resp.toFixed(1) + ' s') : row(124, 'WatchdogTimer.ET', (st.et / 1000).toFixed(2) + ' s', st.et >= 1000 ? 'var(--danger)' : '') + row(146, 'PT', '1.00 s');
       g += `<circle cx="38" cy="166" r="9" fill="${err ? 'var(--lamp-red)' : 'var(--lamp-green)'}" stroke="currentColor"/>` + T(54, 170, err ? 'CommError = 1' : 'CommError = 0 (OK)', { z: 11, b: 1, f: err ? 'var(--danger)' : 'var(--power)' });
-      g += `<rect x="430" y="10" width="200" height="170" rx="8" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.6"/>` + T(530, 32, 'Remote device', { a: 'middle', z: 14, b: 1 }) + T(530, 52, st.mode === 'ok' ? 'copies the value back' : st.mode === 'freeze' ? 'FROZEN: the echo stops' : st.mode === 'slow' ? 'answers every 2 s' : 'unreachable', { a: 'middle', z: 11, f: st.mode === 'ok' ? 'var(--muted)' : 'var(--danger)' });
+      g += `<rect x="430" y="10" width="200" height="170" rx="8" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.6"/>` + T(530, 32, LL.t('Remote device'), { a: 'middle', z: 14, b: 1 }) + T(530, 52, st.mode === 'ok' ? LL.t('copies the value back') : st.mode === 'freeze' ? LL.t('FROZEN: the echo stops') : st.mode === 'slow' ? LL.t('answers every 2 s') : 'unreachable', { a: 'middle', z: 11, f: st.mode === 'ok' ? 'var(--muted)' : 'var(--danger)' });
       g += T(530, 96, 'echo', { a: 'middle', z: 11, f: 'var(--muted)' }) + T(530, 124, cut ? '—' : String(st.echo), { a: 'middle', z: 24, m: 1, b: 1 });
       g += `<path d="M212 70 H428" stroke="var(--info)" stroke-width="3"/><path d="M428 70 l-10 -6 v12 z" fill="var(--info)"/>` + T(320, 60, 'LifeWord →', { a: 'middle', z: 11, m: 1 });
       if (!paused) g += `<g transform="translate(${(220 + k1 * 190).toFixed(1)} 70)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="var(--info)"/>${T(0, 4, st.life, { a: 'middle', z: 10, m: 1, b: 1, f: 'var(--on-info)' })}</g>`;
@@ -135,15 +135,15 @@
       else if (!paused && st.mode !== 'freeze') g += `<g transform="translate(${(420 - k2 * 190).toFixed(1)} 130)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="var(--info)"/>${T(0, 4, st.echo, { a: 'middle', z: 10, m: 1, b: 1, f: 'var(--on-info)' })}</g>`;
       // trend of CommError and of the changes, the last 10 s
       const H = st.hist, x0 = 10, w = 620, y0 = 200;
-      g += `<rect x="${x0}" y="${y0}" width="${w}" height="44" fill="var(--surface-2)" stroke="var(--line)"/>` + T(x0 + 6, y0 + 14, 'CommError, last 10 s', { z: 10, f: 'var(--muted)' });
+      g += `<rect x="${x0}" y="${y0}" width="${w}" height="44" fill="var(--surface-2)" stroke="var(--line)"/>` + T(x0 + 6, y0 + 14, LL.t('CommError, last 10 s'), { z: 10, f: 'var(--muted)' });
       if (H.length > 1) { let d = ''; H.forEach((h, i) => { const x = x0 + w - (H.length - 1 - i) * (w / 200); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + (h ? y0 + 20 : y0 + 38); }); g += `<path d="${d}" fill="none" stroke="var(--danger)" stroke-width="2"/>`; }
-      $('.lf-net').innerHTML = `<svg viewBox="0 0 640 252" role="img" aria-label="PLC and remote device exchanging the life word" style="color:var(--ink)">${g}</svg>`;
+      $('.lf-net').innerHTML = `<svg viewBox="0 0 640 252" role="img" aria-label="${LL.t('PLC and remote device exchanging the life word')}" style="color:var(--ink)">${g}</svg>`;
       // ── the two rungs with live power flow (they scroll sideways on a phone, like a real ladder)
       FS = 1;
-      let R = `<path d="M18 10 V${st.adv ? 352 : 308} M602 10 V${st.adv ? 352 : 308}" stroke="currentColor" stroke-width="3"/>` + T(26, 22, 'Rung 1: heartbeat', { z: 11, b: 1 });
-      R += rungLine(56, [{ t: 'Clock 0.1 s', on: r.pulse, p: 1 }, { box: 1, t: 'INC LifeWord', w: 150 }]);
+      let R = `<path d="M18 10 V${st.adv ? 352 : 308} M602 10 V${st.adv ? 352 : 308}" stroke="currentColor" stroke-width="3"/>` + T(26, 22, LL.t('Rung 1: heartbeat'), { z: 11, b: 1 });
+      R += rungLine(56, [{ t: LL.t('Clock 0.1 s'), on: r.pulse, p: 1 }, { box: 1, t: 'INC LifeWord', w: 150 }]);
       R += rungLine(100, [{ t: 'LifeWord>=600', on: r.wrap, w: 110 }, { box: 1, t: 'MOVE 0 → LifeWord', w: 170 }]);
-      R += T(26, 136, 'Rung 2: watchdog' + (st.adv ? ' with a stopwatch' : ''), { z: 11, b: 1 });
+      R += T(26, 136, `${LL.t('Rung 2: watchdog')}${st.adv ? ' ' + LL.t('with a stopwatch') + '' : ''}`, { z: 11, b: 1 });
       if (!st.adv) {
         R += rungLine(170, [{ t: 'Reply<>Last', on: r.chg }, { box: 1, t: 'MOVE Reply → Last', w: 170 }]);
         R += rungLine(212, [{ t: 'Changed', on: r.nchg, nc: 1 }, { box: 1, t: 'TON 1 s (ET ' + (st.et / 1000).toFixed(1) + ')', w: 190 }]);
@@ -152,27 +152,27 @@
       } else {
         R += rungLine(170, [{ t: 'Reply<>Last', on: r.chg }, { box: 1, t: 'Resp := TimeAcc; Last := Reply', w: 240 }]);
         R += rungLine(212, [{ t: 'Changed', on: r.chg }, { box: 1, t: 'TimeAcc := 0.1', w: 150 }]);
-        R += rungLine(254, [{ t: 'Changed', on: r.nchg, nc: 1 }, { t: 'Clock 0.1 s', on: r.pulse, p: 1 }, { box: 1, t: 'TimeAcc += 0.1', w: 150 }]);
+        R += rungLine(254, [{ t: 'Changed', on: r.nchg, nc: 1 }, { t: LL.t('Clock 0.1 s'), on: r.pulse, p: 1 }, { box: 1, t: 'TimeAcc += 0.1', w: 150 }]);
         R += rungLine(296, [{ t: 'TimeAcc>1.0', on: r.over }, { coil: 1, t: 'CommError', k: 'S' }]);
         R += rungLine(336, [{ t: 'Changed', on: r.chg }, { coil: 1, t: 'CommError', k: 'R' }]);
       }
-      $('.lf-rungs').innerHTML = `<svg viewBox="0 0 620 ${st.adv ? 360 : 316}" role="img" aria-label="The two rungs, with the power flow of this scan" style="color:var(--ink)">${R}</svg>`;
+      $('.lf-rungs').innerHTML = `<svg viewBox="0 0 620 ${st.adv ? 360 : 316}" role="img" aria-label="${LL.t('The two rungs, with the power flow of this scan')}" style="color:var(--ink)">${R}</svg>`;
       // ── GRAFCET: two steps
       FS = 1;
       const sOK = !err, gx = 70;
-      let Gf = T(10, 18, 'As a GRAFCET', { z: 11, b: 1 });
+      let Gf = T(10, 18, LL.t('As a GRAFCET'), { z: 11, b: 1 });
       const step = (y, name, on, col) => `<rect x="${gx - 50}" y="${y}" width="100" height="40" fill="${on ? col : 'var(--surface)'}" stroke="currentColor" stroke-width="${on ? 2.4 : 1.4}"/>` + T(gx, y + 25, name, { a: 'middle', z: 11, b: 1, f: on ? '#fff' : 'currentColor' });
       Gf += step(34, 'OK', sOK, 'var(--power)') + step(150, 'COMM ERROR', !sOK, 'var(--danger)');
-      Gf += `<path d="M${gx} 74 V150" stroke="currentColor" stroke-width="1.6"/><path d="M${gx - 12} 112 H${gx + 12}" stroke="currentColor" stroke-width="2.4"/>` + T(gx + 18, 106, st.adv ? 'TimeAcc > 1.0 s' : 'reply frozen', { z: 10 }) + T(gx + 18, 120, st.adv ? '' : 'for > 1 s', { z: 10 });
-      Gf += `<path d="M${gx - 50} 170 H${gx - 62} V54 H${gx - 50}" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M${gx - 70} 112 H${gx - 54}" stroke="currentColor" stroke-width="2.4"/>` + T(gx - 66, 218, 'back to OK when', { z: 10 }) + T(gx - 66, 232, 'the reply changes', { z: 10 });
-      Gf += T(10, 258, 'errors so far: ' + st.errs, { z: 10, m: 1, f: 'var(--muted)' }) + T(10, 274, 'longest silence: ' + (st.maxGap / 1000).toFixed(1) + ' s', { z: 10, m: 1, f: 'var(--muted)' });
-      $('.lf-graf').innerHTML = `<svg viewBox="0 0 220 284" role="img" aria-label="GRAFCET: step OK and step COMM ERROR" style="color:var(--ink)">${Gf}</svg>`;
+      Gf += `<path d="M${gx} 74 V150" stroke="currentColor" stroke-width="1.6"/><path d="M${gx - 12} 112 H${gx + 12}" stroke="currentColor" stroke-width="2.4"/>` + T(gx + 18, 106, st.adv ? 'TimeAcc > 1.0 s' : LL.t('reply frozen'), { z: 10 }) + T(gx + 18, 120, st.adv ? '' : LL.t('for > 1 s'), { z: 10 });
+      Gf += `<path d="M${gx - 50} 170 H${gx - 62} V54 H${gx - 50}" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M${gx - 70} 112 H${gx - 54}" stroke="currentColor" stroke-width="2.4"/>` + T(gx - 66, 218, LL.t('back to OK when'), { z: 10 }) + T(gx - 66, 232, LL.t('the reply changes'), { z: 10 });
+      Gf += T(10, 258, `${LL.t('errors so far:')} ${st.errs}`, { z: 10, m: 1, f: 'var(--muted)' }) + T(10, 274, `${LL.tf('longest silence: {0} s', (st.maxGap / 1000).toFixed(1))}`, { z: 10, m: 1, f: 'var(--muted)' });
+      $('.lf-graf').innerHTML = `<svg viewBox="0 0 220 284" role="img" aria-label="${LL.t('GRAFCET: step OK and step COMM ERROR')}" style="color:var(--ink)">${Gf}</svg>`;
       const say = $('.lf-say');
       say.classList.toggle('bad', err);
-      say.textContent = st.mode === 'ok' ? 'The echo changes about every 0.1 s, a little after LifeWord (transport delay). The watchdog restarts at every change: no error.'
-        : st.mode === 'freeze' ? (err ? 'The echo stopped changing for more than 1 s: CommError. Click "Remote OK" and watch it reset at the first change.' : 'The echo is frozen. The ' + (st.adv ? 'stopwatch' : 'timer') + ' runs…')
-        : st.mode === 'slow' ? 'The remote answers every 2 s: after 1 s silence CommError comes on, at the next answer it goes off. It blinks.' + (st.adv ? ' ResponseTime shows how slow: about 2 s.' : '')
-        : 'Cable cut: the reply reads 0. It changes once (to 0), then never again: CommError after 1 s.';
+      say.textContent = st.mode === 'ok' ? LL.t('The echo changes about every 0.1 s, a little after LifeWord (transport delay). The watchdog restarts at every change: no error.')
+        : st.mode === 'freeze' ? (err ? LL.t('The echo stopped changing for more than 1 s: CommError. Click "Remote OK" and watch it reset at the first change.') : `${LL.tf('The echo is frozen. The {0} runs…', st.adv ? 'stopwatch' : 'timer')}`)
+        : st.mode === 'slow' ? `${LL.t('The remote answers every 2 s: after 1 s silence CommError comes on, at the next answer it goes off. It blinks.')}${st.adv ? ' ' + LL.t('ResponseTime shows how slow: about 2 s.') + '' : ''}`
+        : LL.t('Cable cut: the reply reads 0. It changes once (to 0), then never again: CommError after 1 s.');
     }
     let last = 0, raf = 0, acc = 0, lastDraw = 0;
     function tick(t) {

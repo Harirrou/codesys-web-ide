@@ -80,7 +80,7 @@
   const count = (it) => (it.of ? `<span class="pk-ct">${it.done}/${it.of}</span>` : '');
 
   function breakers(host, items, o) {
-    return pick('bk-panel', o && o.label || 'Choose', host, items, o, (it) => `<button type="button" class="bk${it.main ? ' bk-main' : ''}"${it.color ? ` style="--tc:${it.color}"` : ''} title="${esc(it.name)}">
+    return pick('bk-panel', o && o.label || LL.t('Choose'), host, items, o, (it) => `<button type="button" class="bk${it.main ? ' bk-main' : ''}"${it.color ? ` style="--tc:${it.color}"` : ''} title="${esc(it.name)}">
       <span class="bk-lamp" aria-hidden="true"></span>
       <span class="bk-body" aria-hidden="true"><span class="bk-lever"><span class="bk-on">ON</span><span class="bk-off">OFF</span></span></span>
       <span class="bk-lbl">${it.main ? '<b>ALL</b>' : `<b>${esc(it.n)}</b> ${esc(it.short || it.name)}`}</span>${count(it)}
@@ -88,7 +88,7 @@
   }
 
   function fuses(host, items, o) {
-    const p = pick('fz-panel', o && o.label || 'Choose', host, items, o, (it) => `<button type="button" class="fz${it.main ? ' fz-main' : ''}"${it.color ? ` style="--tc:${it.color}"` : ''} title="${esc(it.name)}">
+    const p = pick('fz-panel', o && o.label || LL.t('Choose'), host, items, o, (it) => `<button type="button" class="fz${it.main ? ' fz-main' : ''}"${it.color ? ` style="--tc:${it.color}"` : ''} title="${esc(it.name)}">
       <span class="fz-lamp" aria-hidden="true"></span>
       <span class="fz-hold" aria-hidden="true"><span class="fz-cap"></span><span class="fz-glass"><i></i></span><span class="fz-cap"></span></span>
       <span class="fz-lbl"><b>${it.main ? 'ALL' : 'F' + esc(it.n)}</b> ${it.main ? '' : esc(it.short || it.name)}</span>${count(it)}
@@ -107,7 +107,7 @@
     const wrap = h(`<div class="sw">
       <div class="sw-dial">
         <svg class="sw-face" viewBox="0 0 200 200" aria-hidden="true"><circle class="sw-plate" cx="100" cy="100" r="99"/><path class="sw-ticks" d="${ticks}"/>${marks}<circle class="sw-ring" cx="100" cy="100" r="60"/></svg>
-        <button type="button" class="sw-knob" aria-label="Turn the selector to the next mode"><span class="sw-grip"><i></i></span></button>
+        <button type="button" class="sw-knob" aria-label="${LL.t('Turn the selector to the next mode')}"><span class="sw-grip"><i></i></span></button>
         <div class="sw-legend" role="radiogroup" aria-label="${esc(o.label || 'Mode')}"></div>
       </div>
     </div>`);

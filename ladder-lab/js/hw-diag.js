@@ -24,29 +24,29 @@
     tia: {
       name: 'TIA Portal', seg: ['Siemens', 'TIA'], cpu: 'CPU 1516-3 PN', ps: 'PM 70W', di: 'DI 16', dq: 'DQ 16', ai: 'AI 4xI',
       leds: ['RUN/STOP', 'ERROR', 'MAINT'], sw: { stop: 'STOP', run: 'RUN' },
-      buf: 'Diagnostic buffer', where: 'TIA Portal: Online & diagnostics → Diagnostics → Diagnostic buffer. Newest entry at the top (No. 1).',
-      help: 'Help on event', net: 'PROFINET', rem: 'ET 200SP', im: 'IM 155-6', lang: 'SCL',
-      ai2: '%IW68', q3: '%Q0.3', bad: 'Level_QI', badTxt: 'the value status bit (QI) of channel 2',
-      restart: 'Mode switch to STOP, then back to RUN (or Online → Start CPU in TIA Portal).',
-      errOB: 'error OB', wd: 150,
+      buf: LL.t('Diagnostic buffer'), where: LL.t('TIA Portal: Online & diagnostics → Diagnostics → Diagnostic buffer. Newest entry at the top (No. 1).'),
+      help: LL.t('Help on event'), net: 'PROFINET', rem: 'ET 200SP', im: 'IM 155-6', lang: 'SCL',
+      ai2: '%IW68', q3: '%Q0.3', bad: 'Level_QI', badTxt: LL.t('the value status bit (QI) of channel 2'),
+      restart: LL.t('Mode switch to STOP, then back to RUN (or Online → Start CPU in TIA Portal).'),
+      errOB: LL.t('error OB'), wd: 150,
     },
     rockwell: {
       name: 'Studio 5000', seg: ['Rockwell', 'Studio 5000'], cpu: '1756-L63', ps: 'PA72', di: 'IB16', dq: 'OB16E', ai: 'IF8',
       leds: ['RUN', 'I/O', 'OK', 'FORCE'], sw: { stop: 'PROG', run: 'RUN' },
-      buf: 'Controller faults & log', where: 'Studio 5000: Controller Properties → Major Faults / Minor Faults (and the Controller Log). A module fault: Module Properties → Connection. Newest at the top here.',
-      help: 'Fault help', net: 'EtherNet/IP', rem: 'Point I/O', im: '1734-AENTR', lang: 'ST routine',
-      ai2: 'Local:3:I.Ch2Data', q3: 'Local:2:O.Data.3', bad: 'Local:3:I.Ch2Fault', badTxt: 'the fault bit Local:3:I.Ch2Fault',
-      restart: 'Key switch to PROG, then back to RUN: this clears the major fault (or Clear Majors in Controller Properties).',
-      errOB: 'fault routine', wd: 500,
+      buf: LL.t('Controller faults & log'), where: LL.t('Studio 5000: Controller Properties → Major Faults / Minor Faults (and the Controller Log). A module fault: Module Properties → Connection. Newest at the top here.'),
+      help: LL.t('Fault help'), net: 'EtherNet/IP', rem: 'Point I/O', im: '1734-AENTR', lang: LL.t('ST routine'),
+      ai2: 'Local:3:I.Ch2Data', q3: 'Local:2:O.Data.3', bad: 'Local:3:I.Ch2Fault', badTxt: LL.t('the fault bit Local:3:I.Ch2Fault'),
+      restart: LL.t('Key switch to PROG, then back to RUN: this clears the major fault (or Clear Majors in Controller Properties).'),
+      errOB: LL.t('fault routine'), wd: 500,
     },
     codesys: {
       name: 'CODESYS', seg: ['CODESYS', ''], cpu: 'CODESYS PLC', ps: 'PSU 24V', di: 'DI 16', dq: 'DQ 16', ai: 'AI 4',
       leds: ['RUN', 'ERR', 'FORCE'], sw: { stop: 'STOP', run: 'RUN' },
-      buf: 'PLC log', where: 'CODESYS: double-click the device → Log tab. Newest at the top here.',
-      help: 'Log details', net: 'EtherCAT', rem: 'EtherCAT I/O', im: 'Coupler', lang: 'ST',
-      ai2: '%IW34', q3: '%QX0.3', bad: 'AI_Ch2_Error', badTxt: 'the channel error bit AI_Ch2_Error',
-      restart: 'Switch to STOP, then back to RUN (in the IDE after an exception: Reset warm, then Start).',
-      errOB: 'exception handler', wd: 100,
+      buf: LL.t('PLC log'), where: LL.t('CODESYS: double-click the device → Log tab. Newest at the top here.'),
+      help: LL.t('Log details'), net: 'EtherCAT', rem: LL.t('EtherCAT I/O'), im: LL.t('Coupler'), lang: 'ST',
+      ai2: '%IW34', q3: '%QX0.3', bad: 'AI_Ch2_Error', badTxt: LL.t('the channel error bit AI_Ch2_Error'),
+      restart: LL.t('Switch to STOP, then back to RUN (in the IDE after an exception: Reset warm, then Start).'),
+      errOB: LL.t('exception handler'), wd: 100,
     },
   };
   const BKEYS = ['tia', 'rockwell', 'codesys'];
@@ -55,169 +55,169 @@
   // ───────────── diagnostic entries (text per tool) ─────────────
   // lv: err (red) / warn (yellow) / info / ok (outgoing = gone). key: an entry that names the problem.
   const EV = {
-    pon: (b) => ({ lv: 'info', t: P(b, 'Power on: CPU startup (warm restart)', 'Controller Log: power up in Remote Run mode', 'Boot application loaded'),
-      h: 'A normal entry. The PLC was switched on and started its program. Nothing to fix here.' }),
-    toRun: (b) => ({ lv: 'info', t: P(b, 'Mode transition: STARTUP → RUN', 'Controller Log: mode change to Run', 'Application started: state RUN'),
-      h: 'A normal entry: the program runs. The interesting entries are the red and yellow ones, at the top.' }),
-    swStop: (b) => ({ lv: 'info', t: P(b, 'Mode transition: → STOP (mode switch)', 'Controller Log: mode change to Program (key switch PROG)', 'Application stopped (STOP switch)'),
-      h: 'You moved the mode switch to STOP. In STOP the program does not run and the outputs are off.' }),
-    swRun: (b, x) => ({ lv: 'info', t: P(b, 'Mode transition: STOP → STARTUP → RUN', 'Controller Log: mode change to Run' + (x ? ', major faults cleared' : ''), x ? 'Reset warm, application started: state RUN' : 'Application started: state RUN'),
-      h: 'You moved the mode switch back to RUN. The CPU starts the program again. ' + P(b, 'TIA Portal can do the same with Online → Start CPU.', 'Going from PROG to RUN with the key also clears the major faults. Studio 5000 can do it with Clear Majors.', 'After an exception, the IDE needs Reset warm and then Start.') }),
+    pon: (b) => ({ lv: 'info', t: P(b, LL.t('Power on: CPU startup (warm restart)'), LL.t('Controller Log: power up in Remote Run mode'), LL.t('Boot application loaded')),
+      h: LL.t('A normal entry. The PLC was switched on and started its program. Nothing to fix here.') }),
+    toRun: (b) => ({ lv: 'info', t: P(b, LL.t('Mode transition: STARTUP → RUN'), LL.t('Controller Log: mode change to Run'), LL.t('Application started: state RUN')),
+      h: LL.t('A normal entry: the program runs. The interesting entries are the red and yellow ones, at the top.') }),
+    swStop: (b) => ({ lv: 'info', t: P(b, LL.t('Mode transition: → STOP (mode switch)'), LL.t('Controller Log: mode change to Program (key switch PROG)'), LL.t('Application stopped (STOP switch)')),
+      h: LL.t('You moved the mode switch to STOP. In STOP the program does not run and the outputs are off.') }),
+    swRun: (b, x) => ({ lv: 'info', t: P(b, LL.t('Mode transition: STOP → STARTUP → RUN'), `${LL.t('Controller Log: mode change to Run')}${x ? LL.t(', major faults cleared') : ''}`, x ? LL.t('Reset warm, application started: state RUN') : LL.t('Application started: state RUN')),
+      h: `${LL.t('You moved the mode switch back to RUN. The CPU starts the program again.')} ${P(b, LL.t('TIA Portal can do the same with Online → Start CPU.'), LL.t('Going from PROG to RUN with the key also clears the major faults. Studio 5000 can do it with Clear Majors.'), LL.t('After an exception, the IDE needs Reset warm and then Start.'))}` }),
     // 1 · wire break on the analog input
     wb: (b) => P(b,
-      { lv: 'err', key: 1, t: 'Diagnostic interrupt: AI 4xI (slot 4), channel 2: wire break. Incoming event',
-        h: 'The card measures 0 mA on channel 2. A 4–20 mA signal is never below 4 mA when the wire is OK (4 mA is a "live zero"). So the card knows: the wire is broken. It sets the value to 32767 (7FFF hex), sets the value status bit QI to 0 (bad) and calls OB82 (diagnostic interrupt) if it exists. An S7-1500 stays in RUN, so YOUR program must check the value status. Check terminal -X4:5, the cable and the sensor -B20.' },
-      { lv: 'warn', key: 1, code: 'I/O module', t: 'Module Local:3 (1756-IF8): channel 2 under range (0 mA). Local:3:I.Ch2Fault = 1',
-        h: 'This is not a controller fault: the controller stays in Run. The module marks the channel: Ch2Fault = 1 and Ch2Underrange = 1, and the module gets a yellow triangle in the I/O tree. A 4–20 mA signal is never below 4 mA when the wire is OK (4 mA is a "live zero"), so 0 mA means a broken wire. YOUR program must read Ch2Fault. Check terminal -X4:5, the cable and the sensor -B20.' },
-      { lv: 'warn', key: 1, t: 'I/O diagnosis: AI 4 (slot 4), channel 2: wire break. AI_Ch2_Error = TRUE',
-        h: 'The application keeps running. The card reports the broken wire in its status: a red triangle in the device tree and an error bit in the I/O mapping. A 4–20 mA signal is never below 4 mA when the wire is OK (4 mA is a "live zero"), so 0 mA means a broken wire. YOUR program must read the error bit. Check terminal -X4:5, the cable and the sensor -B20.' }),
-    wbOut: (b) => ({ lv: 'ok', t: P(b, 'Diagnostic interrupt: AI 4xI (slot 4), channel 2: wire break. Outgoing event', 'Module Local:3: channel 2 fault cleared. Ch2Fault = 0', 'I/O diagnosis: AI 4 (slot 4), channel 2: OK again'),
-      h: 'Outgoing means: the fault is gone. The current is back in the 4–20 mA range, so the value is valid again.' }),
+      { lv: 'err', key: 1, t: LL.t('Diagnostic interrupt: AI 4xI (slot 4), channel 2: wire break. Incoming event'),
+        h: LL.t('The card measures 0 mA on channel 2. A 4–20 mA signal is never below 4 mA when the wire is OK (4 mA is a "live zero"). So the card knows: the wire is broken. It sets the value to 32767 (7FFF hex), sets the value status bit QI to 0 (bad) and calls OB82 (diagnostic interrupt) if it exists. An S7-1500 stays in RUN, so YOUR program must check the value status. Check terminal -X4:5, the cable and the sensor -B20.') },
+      { lv: 'warn', key: 1, code: LL.t('I/O module'), t: LL.t('Module Local:3 (1756-IF8): channel 2 under range (0 mA). Local:3:I.Ch2Fault = 1'),
+        h: LL.t('This is not a controller fault: the controller stays in Run. The module marks the channel: Ch2Fault = 1 and Ch2Underrange = 1, and the module gets a yellow triangle in the I/O tree. A 4–20 mA signal is never below 4 mA when the wire is OK (4 mA is a "live zero"), so 0 mA means a broken wire. YOUR program must read Ch2Fault. Check terminal -X4:5, the cable and the sensor -B20.') },
+      { lv: 'warn', key: 1, t: LL.t('I/O diagnosis: AI 4 (slot 4), channel 2: wire break. AI_Ch2_Error = TRUE'),
+        h: LL.t('The application keeps running. The card reports the broken wire in its status: a red triangle in the device tree and an error bit in the I/O mapping. A 4–20 mA signal is never below 4 mA when the wire is OK (4 mA is a "live zero"), so 0 mA means a broken wire. YOUR program must read the error bit. Check terminal -X4:5, the cable and the sensor -B20.') }),
+    wbOut: (b) => ({ lv: 'ok', t: P(b, LL.t('Diagnostic interrupt: AI 4xI (slot 4), channel 2: wire break. Outgoing event'), LL.t('Module Local:3: channel 2 fault cleared. Ch2Fault = 0'), LL.t('I/O diagnosis: AI 4 (slot 4), channel 2: OK again')),
+      h: LL.t('Outgoing means: the fault is gone. The current is back in the 4–20 mA range, so the value is valid again.') }),
     // 2 · array index out of range
     idx: (b) => P(b,
-      { lv: 'err', key: 1, t: 'Programming error: array index out of range. "Recipes"[Recipe_No], Recipe_No = 12, array 0 … 9. FB "Recipe_Load", network 3. OB121 not loaded',
-        h: 'The operator typed recipe 12 on the HMI. The array has only 10 elements (0 … 9), so element 12 does not exist: a programming error. TIA would now call OB121 (programming error). OB121 is not in the project, so the CPU goes to STOP. The button "Open in editor" jumps right to network 3.' },
-      { lv: 'err', key: 1, code: 'Major · Type 04 Code 20', t: 'Major fault Type 04 Code 20: array subscript too large. Task MainTask, program MainProgram, routine Recipe_Load, rung 3',
-        h: 'Type 4 = program fault. Code 20 = an array index is outside the array (or a CONTROL .POS / .LEN is wrong). The program asked for Recipes[12], but the array has 10 elements (0 … 9). No fault routine cleared it, so the controller faulted: the program stops and the outputs go to their fault state (normally off).' },
-      { lv: 'err', key: 1, t: 'Exception: access violation in task MainTask. POU Recipe_Load, line 3: Recipes[Recipe_No], Recipe_No = 12, array [0..9]',
-        h: 'The index pointed outside the array, into memory that does not belong to it. The runtime stopped the application (state: Exception). A smaller overrun is even worse: no exception, just wrong data. Tip: add the POU CheckBounds (Add Object → POU for implicit checks) and you find these bugs while you test.' }),
-    idxStop: (b) => ({ lv: 'err', key: 1, code: P(b, '', 'Mode', ''), t: P(b, 'STOP caused by programming error (OB121 not loaded)', 'Controller mode: Faulted (major fault). Program stopped', 'Application stopped: state Exception'),
-      h: 'The CPU stopped by itself: the program does not run and the outputs are off. The REASON is in the entry just below this one (it is older). Always read the entries under a STOP.' }),
+      { lv: 'err', key: 1, t: LL.t('Programming error: array index out of range. "Recipes"[Recipe_No], Recipe_No = 12, array 0 … 9. FB "Recipe_Load", network 3. OB121 not loaded'),
+        h: LL.t('The operator typed recipe 12 on the HMI. The array has only 10 elements (0 … 9), so element 12 does not exist: a programming error. TIA would now call OB121 (programming error). OB121 is not in the project, so the CPU goes to STOP. The button "Open in editor" jumps right to network 3.') },
+      { lv: 'err', key: 1, code: LL.t('Major · Type 04 Code 20'), t: LL.t('Major fault Type 04 Code 20: array subscript too large. Task MainTask, program MainProgram, routine Recipe_Load, rung 3'),
+        h: LL.t('Type 4 = program fault. Code 20 = an array index is outside the array (or a CONTROL .POS / .LEN is wrong). The program asked for Recipes[12], but the array has 10 elements (0 … 9). No fault routine cleared it, so the controller faulted: the program stops and the outputs go to their fault state (normally off).') },
+      { lv: 'err', key: 1, t: LL.t('Exception: access violation in task MainTask. POU Recipe_Load, line 3: Recipes[Recipe_No], Recipe_No = 12, array [0..9]'),
+        h: LL.t('The index pointed outside the array, into memory that does not belong to it. The runtime stopped the application (state: Exception). A smaller overrun is even worse: no exception, just wrong data. Tip: add the POU CheckBounds (Add Object → POU for implicit checks) and you find these bugs while you test.') }),
+    idxStop: (b) => ({ lv: 'err', key: 1, code: P(b, '', 'Mode', ''), t: P(b, LL.t('STOP caused by programming error (OB121 not loaded)'), LL.t('Controller mode: Faulted (major fault). Program stopped'), LL.t('Application stopped: state Exception')),
+      h: LL.t('The CPU stopped by itself: the program does not run and the outputs are off. The REASON is in the entry just below this one (it is older). Always read the entries under a STOP.') }),
     // 3 · endless loop → cycle time / watchdog
     wd: (b) => P(b,
-      { lv: 'err', key: 1, t: 'Time error: maximum cycle time exceeded (150 ms). FB "Part_Search", network 2. OB80 not loaded',
-        h: 'One scan took longer than the maximum cycle time (150 ms, set in the CPU properties → Cycle). A WHILE loop waits for the input Part_Found. But the inputs are copied only BETWEEN two scans, so inside the loop the input can never change: an endless loop. OB80 (time error) is not in the project, so the CPU goes to STOP. Even with OB80: a scan that takes twice the maximum time always means STOP.' },
-      { lv: 'err', key: 1, code: 'Major · Type 06 Code 01', t: 'Major fault Type 06 Code 01: task watchdog expired. Task MainTask did not finish in 500 ms',
-        h: 'Type 6 = task watchdog. The task did not finish within its watchdog time (task properties: 500 ms). A WHILE loop in routine Part_Search waits for Part_Found, and the part does not come. While the loop runs, no other rung runs and no output changes. The controller faults: the program stops.' },
-      { lv: 'err', key: 1, t: 'Exception: watchdog in task MainTask (watchdog 100 ms). POU Part_Search, line 2',
-        h: 'The task did not finish within its watchdog time (task configuration: watchdog 100 ms, sensitivity 1). A WHILE loop waits for the input Part_Found. But the inputs are copied only at the start of the task cycle, so inside the loop the input can never change: an endless loop. The runtime stops the application (state: Exception).' }),
-    wdStop: (b) => ({ lv: 'err', key: 1, code: P(b, '', 'Mode', ''), t: P(b, 'STOP caused by time error (OB80 not loaded)', 'Controller mode: Faulted (major fault). Program stopped', 'Application stopped: state Exception'),
-      h: 'The CPU stopped by itself: the program does not run and the outputs are off. The REASON is in the entry just below this one (it is older). Always read the entries under a STOP.' }),
+      { lv: 'err', key: 1, t: LL.t('Time error: maximum cycle time exceeded (150 ms). FB "Part_Search", network 2. OB80 not loaded'),
+        h: LL.t('One scan took longer than the maximum cycle time (150 ms, set in the CPU properties → Cycle). A WHILE loop waits for the input Part_Found. But the inputs are copied only BETWEEN two scans, so inside the loop the input can never change: an endless loop. OB80 (time error) is not in the project, so the CPU goes to STOP. Even with OB80: a scan that takes twice the maximum time always means STOP.') },
+      { lv: 'err', key: 1, code: LL.t('Major · Type 06 Code 01'), t: LL.t('Major fault Type 06 Code 01: task watchdog expired. Task MainTask did not finish in 500 ms'),
+        h: LL.t('Type 6 = task watchdog. The task did not finish within its watchdog time (task properties: 500 ms). A WHILE loop in routine Part_Search waits for Part_Found, and the part does not come. While the loop runs, no other rung runs and no output changes. The controller faults: the program stops.') },
+      { lv: 'err', key: 1, t: LL.t('Exception: watchdog in task MainTask (watchdog 100 ms). POU Part_Search, line 2'),
+        h: LL.t('The task did not finish within its watchdog time (task configuration: watchdog 100 ms, sensitivity 1). A WHILE loop waits for the input Part_Found. But the inputs are copied only at the start of the task cycle, so inside the loop the input can never change: an endless loop. The runtime stops the application (state: Exception).') }),
+    wdStop: (b) => ({ lv: 'err', key: 1, code: P(b, '', 'Mode', ''), t: P(b, LL.t('STOP caused by time error (OB80 not loaded)'), LL.t('Controller mode: Faulted (major fault). Program stopped'), LL.t('Application stopped: state Exception')),
+      h: LL.t('The CPU stopped by itself: the program does not run and the outputs are off. The REASON is in the entry just below this one (it is older). Always read the entries under a STOP.') }),
     // 4 · remote I/O station lost
     st: (b) => P(b,
-      { lv: 'err', key: 1, t: 'Rack/station failure: IO device "ET200SP-3" (PROFINET device number 3) is not reachable. Incoming event',
-        h: 'The CPU lost the PROFINET connection to the remote station. Its inputs read 0 and its outputs go off. An S7-1500 stays in RUN and calls OB86 (rack/station failure) if it exists. An old S7-300/400 WITHOUT OB86 would go to STOP. On the station the BF LED (bus fault) is red. Check the cable, the switch port and the 24 V of the station.' },
-      { lv: 'warn', key: 1, code: 'I/O fault · 16#0203', t: 'Module Remote_Station (1734-AENTR): code 16#0203, connection timed out',
-        h: 'The controller lost its EtherNet/IP connection to the Point I/O adapter. The I/O LED on the controller flashes (newer 5580 controllers have no I/O LED: there you see it on the display and in the I/O tree), the module gets a yellow triangle, and its outputs go off. The controller stays in Run. Only if "Major fault on controller if connection fails while in Run mode" is ticked (Module Properties → Connection) would it fault with Type 03 Code 16. Check the cable, the switch port and the 24 V of the station.' },
-      { lv: 'err', key: 1, t: 'EtherCAT: slave 1001 "Coupler_3" lost (state INIT, not OP). Its I/O is not updated',
-        h: 'The EtherCAT master lost the remote coupler: a red triangle in the device tree. The application keeps running, but the I/O of that station is not updated and its outputs go off. The program can read the slave state (8 = OP = running). Check the cable, the connector and the 24 V of the coupler.' }),
-    stOut: (b) => ({ lv: 'ok', t: P(b, 'Rack/station return: IO device "ET200SP-3". Outgoing event', 'Module Remote_Station: connection running again', 'EtherCAT: slave 1001 "Coupler_3" back in state OP'),
-      h: 'Outgoing / running again: the station answers again. Its inputs and outputs work again.' }),
+      { lv: 'err', key: 1, t: LL.t('Rack/station failure: IO device "ET200SP-3" (PROFINET device number 3) is not reachable. Incoming event'),
+        h: LL.t('The CPU lost the PROFINET connection to the remote station. Its inputs read 0 and its outputs go off. An S7-1500 stays in RUN and calls OB86 (rack/station failure) if it exists. An old S7-300/400 WITHOUT OB86 would go to STOP. On the station the BF LED (bus fault) is red. Check the cable, the switch port and the 24 V of the station.') },
+      { lv: 'warn', key: 1, code: LL.t('I/O fault · 16#0203'), t: LL.t('Module Remote_Station (1734-AENTR): code 16#0203, connection timed out'),
+        h: LL.t('The controller lost its EtherNet/IP connection to the Point I/O adapter. The I/O LED on the controller flashes (newer 5580 controllers have no I/O LED: there you see it on the display and in the I/O tree), the module gets a yellow triangle, and its outputs go off. The controller stays in Run. Only if "Major fault on controller if connection fails while in Run mode" is ticked (Module Properties → Connection) would it fault with Type 03 Code 16. Check the cable, the switch port and the 24 V of the station.') },
+      { lv: 'err', key: 1, t: LL.t('EtherCAT: slave 1001 "Coupler_3" lost (state INIT, not OP). Its I/O is not updated'),
+        h: LL.t('The EtherCAT master lost the remote coupler: a red triangle in the device tree. The application keeps running, but the I/O of that station is not updated and its outputs go off. The program can read the slave state (8 = OP = running). Check the cable, the connector and the 24 V of the coupler.') }),
+    stOut: (b) => ({ lv: 'ok', t: P(b, LL.t('Rack/station return: IO device "ET200SP-3". Outgoing event'), LL.t('Module Remote_Station: connection running again'), LL.t('EtherCAT: slave 1001 "Coupler_3" back in state OP')),
+      h: LL.t('Outgoing / running again: the station answers again. Its inputs and outputs work again.') }),
     // 5 · a forgotten force
     frc: (b) => P(b,
-      { lv: 'warn', key: 1, t: 'Force job started: %Q0.3 "Conveyor_Motor" = TRUE',
-        h: 'A force wins over the program: the CPU writes TRUE to %Q0.3, whatever the program says. The MAINT LED is yellow while any force is active. Somebody forced the conveyor during a repair and forgot it. Forces stay active after STOP → RUN. Where: the force table → "Stop forcing".' },
-      { lv: 'warn', key: 1, code: 'Forces', t: 'I/O forces enabled: Local:2:O.Data.3 (Conveyor_Motor) forced ON',
-        h: 'Forces override the program. The FORCE LED is solid amber: forces are installed AND enabled (flashing amber = installed, not enabled). Somebody forced the conveyor during a repair and forgot it. Forces stay after PROG → RUN. Where: the online toolbar → I/O Forces → Remove All. (A low battery would be a minor fault, Type 10 Code 10.)' },
+      { lv: 'warn', key: 1, t: LL.t('Force job started: %Q0.3 "Conveyor_Motor" = TRUE'),
+        h: LL.t('A force wins over the program: the CPU writes TRUE to %Q0.3, whatever the program says. The MAINT LED is yellow while any force is active. Somebody forced the conveyor during a repair and forgot it. Forces stay active after STOP → RUN. Where: the force table → "Stop forcing".') },
+      { lv: 'warn', key: 1, code: LL.t('Forces'), t: LL.t('I/O forces enabled: Local:2:O.Data.3 (Conveyor_Motor) forced ON'),
+        h: LL.t('Forces override the program. The FORCE LED is solid amber: forces are installed AND enabled (flashing amber = installed, not enabled). Somebody forced the conveyor during a repair and forgot it. Forces stay after PROG → RUN. Where: the online toolbar → I/O Forces → Remove All. (A low battery would be a minor fault, Type 10 Code 10.)') },
       { lv: 'warn', key: 1, t: 'Forced values active: PLC_PRG.Conveyor_Motor := TRUE (forced)',
-        h: 'A forced variable gets the forced value in every cycle, whatever the program writes. The online view marks it with an F. Somebody forced the conveyor during a repair and forgot it. Forces stay after STOP → RUN. Where: Debug → Unforce values.' }),
-    frcOff: (b) => ({ lv: 'ok', t: P(b, 'Force job ended: all forces removed', 'I/O forces removed', 'All forced values removed'),
-      h: 'No force is active now. The program controls every output again.' }),
+        h: LL.t('A forced variable gets the forced value in every cycle, whatever the program writes. The online view marks it with an F. Somebody forced the conveyor during a repair and forgot it. Forces stay after STOP → RUN. Where: Debug → Unforce values.') }),
+    frcOff: (b) => ({ lv: 'ok', t: P(b, LL.t('Force job ended: all forces removed'), LL.t('I/O forces removed'), LL.t('All forced values removed')),
+      h: LL.t('No force is active now. The program controls every output again.') }),
   };
 
   // ───────────── the five faults ─────────────
   // causes / fixes are listed in a fixed mixed order (the right one is not always first)
   const SC = [
     {
-      id: 'wire', chip: 'Level alarm', stops: false,
-      story: '"The tank level on the HMI shows a crazy value and the pump stopped with a level alarm. But I can see the tank: it is half full!"',
+      id: 'wire', chip: LL.t('Level alarm'), stops: false,
+      story: LL.t('"The tank level on the HMI shows a crazy value and the pump stopped with a level alarm. But I can see the tank: it is half full!"'),
       events: ['wb'],
       causes: [
-        { id: 'full', t: 'The tank is really full (20 mA)', no: 'No: a full tank gives 20 mA, a valid value, and no diagnostic entry. The operator sees a half-full tank, and the entry says wire break.' },
-        { id: 'wire', ok: 1, t: 'Wire break on AI channel 2 (0 mA)', yes: 'Right: 0 mA on a 4–20 mA input means the wire is broken. The card found it and reported it.' },
-        { id: 'scale', t: 'The scaling in the program is wrong', no: 'No: the scaling worked for years. The raw value itself is wrong, and the entry tells you why: wire break.' },
-        { id: 'pow', t: 'The analog card has no 24 V power', no: 'No: then all 4 channels would be in fault, and the card LEDs would be off. Only channel 2 is in fault.' },
+        { id: 'full', t: LL.t('The tank is really full (20 mA)'), no: LL.t('No: a full tank gives 20 mA, a valid value, and no diagnostic entry. The operator sees a half-full tank, and the entry says wire break.') },
+        { id: 'wire', ok: 1, t: LL.t('Wire break on AI channel 2 (0 mA)'), yes: LL.t('Right: 0 mA on a 4–20 mA input means the wire is broken. The card found it and reported it.') },
+        { id: 'scale', t: LL.t('The scaling in the program is wrong'), no: LL.t('No: the scaling worked for years. The raw value itself is wrong, and the entry tells you why: wire break.') },
+        { id: 'pow', t: LL.t('The analog card has no 24 V power'), no: LL.t('No: then all 4 channels would be in fault, and the card LEDs would be off. Only channel 2 is in fault.') },
       ],
       fixes: [
-        { id: 'scale', t: 'Change the scaling to 0 … 32767', no: (b) => 'No: ' + (b === 'tia' ? '32767 is not a level. It is the card saying "invalid value".' : 'the value is not a level any more: it is invalid.') + ' A new scaling only hides the fault.' },
-        { id: 'wire', need: 1, t: 'Reconnect the wire at terminal -X4:5', short: 'reconnect the wire',
-          yes: 'You found a loose wire at terminal -X4:5 and tightened it. The current is back: 11.4 mA. The card reports "fault gone" (a green entry at the top), and the red LEDs go off.' },
-        { id: 'card', t: 'Replace the analog card', no: 'Not needed: the card is fine. It found the broken wire and told you so. A new card would show the same fault.' },
-        { id: 'prog', need: 1, t: 'Program: use the fault bit (alarm + safe state)', short: 'the program reads the fault bit',
-          yes: (b) => 'Now the program checks ' + BR[b].badTxt + ' first. A bad value is not used: the HMI says "Level sensor -B20: wire break" and the pump stays off safely. The next wire break gives a TRUE alarm, not a false one.' },
+        { id: 'scale', t: LL.t('Change the scaling to 0 … 32767'), no: (b) => `${LL.tf('No: {0} A new scaling only hides the fault.', b === 'tia' ? LL.t('32767 is not a level. It is the card saying "invalid value".') : LL.t('the value is not a level any more: it is invalid.'))}` },
+        { id: 'wire', need: 1, t: LL.t('Reconnect the wire at terminal -X4:5'), short: LL.t('reconnect the wire'),
+          yes: LL.t('You found a loose wire at terminal -X4:5 and tightened it. The current is back: 11.4 mA. The card reports "fault gone" (a green entry at the top), and the red LEDs go off.') },
+        { id: 'card', t: LL.t('Replace the analog card'), no: LL.t('Not needed: the card is fine. It found the broken wire and told you so. A new card would show the same fault.') },
+        { id: 'prog', need: 1, t: LL.t('Program: use the fault bit (alarm + safe state)'), short: LL.t('the program reads the fault bit'),
+          yes: (b) => `${LL.tf('Now the program checks {0} first. A bad value is not used: the HMI says "Level sensor -B20: wire break" and the pump stays off safely. The next wire break gives a TRUE alarm, not a false one.', BR[b].badTxt)}` },
       ],
       again: '',
     },
     {
-      id: 'index', chip: 'Recipe 12', stops: true,
-      story: '"I typed recipe 12 for the new product, and the whole machine stopped. All outputs are off, and there is a red light on the PLC."',
+      id: 'index', chip: LL.t('Recipe 12'), stops: true,
+      story: LL.t('"I typed recipe 12 for the new product, and the whole machine stopped. All outputs are off, and there is a red light on the PLC."'),
       events: ['idx', 'idxStop'],
       causes: [
-        { id: 'dl', t: 'The recipe data was never downloaded', no: 'No: then the entry would say so. Read it again: it names the index (12) and the size of the array (0 … 9).' },
-        { id: 'wd', t: 'The scan took too long (watchdog)', no: 'No: that is a different entry (time error / task watchdog). This entry is about an array index.' },
-        { id: 'idx', ok: 1, t: 'Recipe_No = 12 is outside the array (0 … 9)', yes: 'Right: element 12 does not exist. The program used a number from the HMI without checking it.' },
-        { id: 'hmi', t: 'The cable to the HMI is broken', no: 'No: the value 12 came from the HMI without a problem. The value itself is the problem.' },
+        { id: 'dl', t: LL.t('The recipe data was never downloaded'), no: LL.t('No: then the entry would say so. Read it again: it names the index (12) and the size of the array (0 … 9).') },
+        { id: 'wd', t: LL.t('The scan took too long (watchdog)'), no: LL.t('No: that is a different entry (time error / task watchdog). This entry is about an array index.') },
+        { id: 'idx', ok: 1, t: LL.t('Recipe_No = 12 is outside the array (0 … 9)'), yes: LL.t('Right: element 12 does not exist. The program used a number from the HMI without checking it.') },
+        { id: 'hmi', t: LL.t('The cable to the HMI is broken'), no: LL.t('No: the value 12 came from the HMI without a problem. The value itself is the problem.') },
       ],
       fixes: [
-        { id: 'big', t: 'Make the array bigger: 0 … 99', no: 'Not enough: next time the operator types 120. Check EVERY index that comes from outside (HMI, network, calculation).' },
-        { id: 'ob', t: (b) => P(b, 'Add an empty OB121 to stay in RUN', 'Add a fault routine that clears it', 'Add CheckBounds that limits the index'),
-          no: (b) => P(b, 'The CPU would stay in RUN, but the bad instruction is simply skipped and nobody knows. An error OB is a place to REACT (alarm, safe state), not a fix for the bug.',
-            'The controller would stay in Run, but the bad rung is silently ignored and nobody knows. A fault routine is a place to REACT (alarm, safe state), not a fix for the bug.',
-            'CheckBounds would quietly change 12 into 9: the machine runs recipe 9 and nobody knows. Use CheckBounds in the test to FIND bugs, not to hide them.') },
-        { id: 'check', need: 1, t: 'Check the index first (0 … 9), else alarm', short: 'check the index before use',
-          yes: 'Good: the program now uses the array only when 0 ≤ Recipe_No ≤ 9. Recipe 12 gives the alarm "Recipe does not exist" and keeps the old recipe. Even better: also limit the HMI input to 0 … 9.' },
-        { id: 'dl', t: 'Download the same program again', no: 'The program is the same, so the bug is the same: Recipe_No is still 12, and the CPU stops again.' },
+        { id: 'big', t: LL.t('Make the array bigger: 0 … 99'), no: LL.t('Not enough: next time the operator types 120. Check EVERY index that comes from outside (HMI, network, calculation).') },
+        { id: 'ob', t: (b) => P(b, LL.t('Add an empty OB121 to stay in RUN'), LL.t('Add a fault routine that clears it'), LL.t('Add CheckBounds that limits the index')),
+          no: (b) => P(b, LL.t('The CPU would stay in RUN, but the bad instruction is simply skipped and nobody knows. An error OB is a place to REACT (alarm, safe state), not a fix for the bug.'),
+            LL.t('The controller would stay in Run, but the bad rung is silently ignored and nobody knows. A fault routine is a place to REACT (alarm, safe state), not a fix for the bug.'),
+            LL.t('CheckBounds would quietly change 12 into 9: the machine runs recipe 9 and nobody knows. Use CheckBounds in the test to FIND bugs, not to hide them.')) },
+        { id: 'check', need: 1, t: LL.t('Check the index first (0 … 9), else alarm'), short: LL.t('check the index before use'),
+          yes: LL.t('Good: the program now uses the array only when 0 ≤ Recipe_No ≤ 9. Recipe 12 gives the alarm "Recipe does not exist" and keeps the old recipe. Even better: also limit the HMI input to 0 … 9.') },
+        { id: 'dl', t: LL.t('Download the same program again'), no: LL.t('The program is the same, so the bug is the same: Recipe_No is still 12, and the CPU stops again.') },
       ],
-      again: 'Recipe_No is still 12, and the program still uses it without a check.',
+      again: LL.t('Recipe_No is still 12, and the program still uses it without a check.'),
     },
     {
-      id: 'loop', chip: 'Frozen', stops: true,
-      story: '"The machine froze in the middle of the cycle: nothing moved, not even the lamps. Then everything went off. The PLC has a red light."',
+      id: 'loop', chip: LL.t('Frozen'), stops: true,
+      story: LL.t('"The machine froze in the middle of the cycle: nothing moved, not even the lamps. Then everything went off. The PLC has a red light."'),
       events: ['wd', 'wdStop'],
       causes: [
-        { id: 'slow', t: 'The CPU is too slow for this program', no: (b) => 'No: the scan was 8 ms for months. Suddenly one scan took more than ' + BR[b].wd + ' ms: something waits inside the scan.' },
-        { id: 'loop', ok: 1, t: 'A WHILE loop waits for an input', yes: 'Right: the loop waits for Part_Found inside one scan. Nothing else runs, and the loop never ends.' },
-        { id: 'net', t: 'The network has too much traffic', no: 'No: network traffic does not stop the program. The entry names a program block: Part_Search.' },
-        { id: 'idx', t: 'An array index is out of range', no: 'No: that would be a different entry (programming error / Type 04 Code 20). This one is about time.' },
+        { id: 'slow', t: LL.t('The CPU is too slow for this program'), no: (b) => `${LL.tf('No: the scan was 8 ms for months. Suddenly one scan took more than {0} ms: something waits inside the scan.', BR[b].wd)}` },
+        { id: 'loop', ok: 1, t: LL.t('A WHILE loop waits for an input'), yes: LL.t('Right: the loop waits for Part_Found inside one scan. Nothing else runs, and the loop never ends.') },
+        { id: 'net', t: LL.t('The network has too much traffic'), no: LL.t('No: network traffic does not stop the program. The entry names a program block: Part_Search.') },
+        { id: 'idx', t: LL.t('An array index is out of range'), no: LL.t('No: that would be a different entry (programming error / Type 04 Code 20). This one is about time.') },
       ],
       fixes: [
-        { id: 'time', t: 'Raise the max cycle time to 6 seconds', no: 'The loop is endless: it reaches 6 s too. And for 6 s no rung runs and no output changes: the machine is frozen and blind.' },
-        { id: 'ob', t: (b) => P(b, 'Add an empty OB80 to stay in RUN', 'Add a fault routine that clears it', 'Raise the watchdog sensitivity to 100'),
-          no: (b) => P(b, 'OB80 helps only after a short overrun. An endless loop reaches twice the maximum cycle time, and then the CPU goes to STOP anyway.',
-            'Clearing the fault does not end the loop: the task is still stuck, and the watchdog fires again.',
-            'Then the watchdog waits longer, but the loop never ends. The application still stops, just later.') },
-        { id: 'cpu', t: 'Buy a faster CPU for this machine', no: 'An endless loop is endless on every CPU.' },
-        { id: 'loop', need: 1, t: 'Remove the loop: check the input once per scan', short: 'no waiting loop (IF, not WHILE)',
-          yes: 'Now step 10 waits with IF, not WHILE: every scan checks Part_Found once and goes on. The scan time is back to 8 ms. A PLC program never waits INSIDE a scan: it waits ACROSS many scans.' },
+        { id: 'time', t: LL.t('Raise the max cycle time to 6 seconds'), no: LL.t('The loop is endless: it reaches 6 s too. And for 6 s no rung runs and no output changes: the machine is frozen and blind.') },
+        { id: 'ob', t: (b) => P(b, LL.t('Add an empty OB80 to stay in RUN'), LL.t('Add a fault routine that clears it'), LL.t('Raise the watchdog sensitivity to 100')),
+          no: (b) => P(b, LL.t('OB80 helps only after a short overrun. An endless loop reaches twice the maximum cycle time, and then the CPU goes to STOP anyway.'),
+            LL.t('Clearing the fault does not end the loop: the task is still stuck, and the watchdog fires again.'),
+            LL.t('Then the watchdog waits longer, but the loop never ends. The application still stops, just later.')) },
+        { id: 'cpu', t: LL.t('Buy a faster CPU for this machine'), no: LL.t('An endless loop is endless on every CPU.') },
+        { id: 'loop', need: 1, t: LL.t('Remove the loop: check the input once per scan'), short: LL.t('no waiting loop (IF, not WHILE)'),
+          yes: LL.t('Now step 10 waits with IF, not WHILE: every scan checks Part_Found once and goes on. The scan time is back to 8 ms. A PLC program never waits INSIDE a scan: it waits ACROSS many scans.') },
       ],
-      again: 'The WHILE loop is still there, and the part still does not come.',
+      again: LL.t('The WHILE loop is still there, and the part still does not come.'),
     },
     {
-      id: 'station', chip: 'Infeed dead', stops: false,
-      story: '"The infeed conveyor stopped. The HMI still says AUTO, running. There is no alarm!"',
+      id: 'station', chip: LL.t('Infeed dead'), stops: false,
+      story: LL.t('"The infeed conveyor stopped. The HMI still says AUTO, running. There is no alarm!"'),
       events: ['st'],
       causes: [
-        { id: 'prog', t: 'The remote station lost its program', no: 'No: a remote I/O station has no program. It only reads inputs and switches outputs for the CPU.' },
-        { id: 'cpu', t: 'The CPU went into STOP mode', no: 'No: look at the CPU: RUN is green. The program runs; it just cannot reach the station.' },
-        { id: 'ol', t: 'The conveyor motor is overloaded', no: 'No: then the motor protection would trip, and the CPU would still see the station. The entry says: station not reachable.' },
-        { id: 'cable', ok: 1, t: 'The network cable to the station is broken', yes: 'Right: the CPU cannot reach the station, so the station switched its outputs off. The bus fault LED on the station is red.' },
+        { id: 'prog', t: LL.t('The remote station lost its program'), no: LL.t('No: a remote I/O station has no program. It only reads inputs and switches outputs for the CPU.') },
+        { id: 'cpu', t: LL.t('The CPU went into STOP mode'), no: LL.t('No: look at the CPU: RUN is green. The program runs; it just cannot reach the station.') },
+        { id: 'ol', t: LL.t('The conveyor motor is overloaded'), no: LL.t('No: then the motor protection would trip, and the CPU would still see the station. The entry says: station not reachable.') },
+        { id: 'cable', ok: 1, t: LL.t('The network cable to the station is broken'), yes: LL.t('Right: the CPU cannot reach the station, so the station switched its outputs off. The bus fault LED on the station is red.') },
       ],
       fixes: [
-        { id: 'prog', need: 1, t: 'Program: read the station status, stop + alarm', short: 'the program reads the station status',
-          yes: 'Now the program reads the station status. If the station is lost, it stops the line in order and shows "Remote station 3 lost". The operator calls the right person at once.' },
-        { id: 'dl', t: 'Download the whole program again', no: 'The program did not change. A download does not fix a cable.' },
-        { id: 'cable', need: 1, t: 'Plug the cable back in at the switch', short: 'reconnect the network cable',
-          yes: 'A forklift had pulled the cable out of switch port 3 (it was not in a cable tray). Plugged in: the station is back (a green entry at the top), the bus fault LED goes off and the conveyor runs again.' },
-        { id: 'cpu', t: 'Replace the CPU with a new one', no: 'The CPU found the problem and reported it. The CPU is fine.' },
+        { id: 'prog', need: 1, t: LL.t('Program: read the station status, stop + alarm'), short: LL.t('the program reads the station status'),
+          yes: LL.t('Now the program reads the station status. If the station is lost, it stops the line in order and shows "Remote station 3 lost". The operator calls the right person at once.') },
+        { id: 'dl', t: LL.t('Download the whole program again'), no: LL.t('The program did not change. A download does not fix a cable.') },
+        { id: 'cable', need: 1, t: LL.t('Plug the cable back in at the switch'), short: LL.t('reconnect the network cable'),
+          yes: LL.t('A forklift had pulled the cable out of switch port 3 (it was not in a cable tray). Plugged in: the station is back (a green entry at the top), the bus fault LED goes off and the conveyor runs again.') },
+        { id: 'cpu', t: LL.t('Replace the CPU with a new one'), no: LL.t('The CPU found the problem and reported it. The CPU is fine.') },
       ],
       again: '',
     },
     {
-      id: 'force', chip: 'Yellow LED', stops: false,
-      story: '"There is a yellow light on the PLC. And the conveyor runs all the time, even when there are no parts."',
+      id: 'force', chip: LL.t('Yellow LED'), stops: false,
+      story: LL.t('"There is a yellow light on the PLC. And the conveyor runs all the time, even when there are no parts."'),
       events: ['frc'],
       causes: [
-        { id: 'bat', t: 'The backup battery is low', no: 'A good idea: a yellow LED can mean a battery or a memory card. But read the entry: it says force.' },
-        { id: 'card', t: 'The output card is defective', no: 'No: the card does exactly what it is told. The force tells it TRUE.' },
-        { id: 'force', ok: 1, t: 'A force on the conveyor output is active', yes: 'Right: a force wins over the program. The program says FALSE, the force says TRUE, so the motor runs.' },
-        { id: 'loop', t: 'The program is stuck in a loop', no: 'No: the CPU is in RUN and the scan time is short. A stuck program would stop the CPU.' },
+        { id: 'bat', t: LL.t('The backup battery is low'), no: LL.t('A good idea: a yellow LED can mean a battery or a memory card. But read the entry: it says force.') },
+        { id: 'card', t: LL.t('The output card is defective'), no: LL.t('No: the card does exactly what it is told. The force tells it TRUE.') },
+        { id: 'force', ok: 1, t: LL.t('A force on the conveyor output is active'), yes: LL.t('Right: a force wins over the program. The program says FALSE, the force says TRUE, so the motor runs.') },
+        { id: 'loop', t: LL.t('The program is stuck in a loop'), no: LL.t('No: the CPU is in RUN and the scan time is short. A stuck program would stop the CPU.') },
       ],
       fixes: [
-        { id: 'prog', t: 'Change the program to stop the motor', no: 'The program already says FALSE. A force wins over the program, so no program change helps.' },
-        { id: 'pow', t: 'Switch the PLC off and on again', no: 'Forces stay active after STOP → RUN, and on many PLCs even after power off. Remove them in the tool.' },
-        { id: 'card', t: 'Replace the output card', no: 'The card is fine: it switches what it is told to switch.' },
-        { id: 'unforce', need: 1, t: (b) => P(b, 'Force table: Stop forcing', 'Remove all I/O forces', 'Debug: Unforce all values'), short: 'remove all forces',
-          yes: (b) => 'All forces removed. The program controls ' + BR[b].q3 + ' again: the conveyor stops until a part is ready, and the ' + P(b, 'MAINT', 'FORCE', 'FORCE') + ' LED goes off. Rule: remove every force after a test, and write it in the logbook.' },
+        { id: 'prog', t: LL.t('Change the program to stop the motor'), no: LL.t('The program already says FALSE. A force wins over the program, so no program change helps.') },
+        { id: 'pow', t: LL.t('Switch the PLC off and on again'), no: LL.t('Forces stay active after STOP → RUN, and on many PLCs even after power off. Remove them in the tool.') },
+        { id: 'card', t: LL.t('Replace the output card'), no: LL.t('The card is fine: it switches what it is told to switch.') },
+        { id: 'unforce', need: 1, t: (b) => P(b, LL.t('Force table: Stop forcing'), LL.t('Remove all I/O forces'), LL.t('Debug: Unforce all values')), short: LL.t('remove all forces'),
+          yes: (b) => `${LL.tf('All forces removed. The program controls {0} again: the conveyor stops until a part is ready, and the {1} LED goes off. Rule: remove every force after a test, and write it in the logbook.', BR[b].q3, P(b, 'MAINT', 'FORCE', 'FORCE'))}` },
       ],
       again: '',
     },
@@ -494,29 +494,29 @@
       const D = sc(), H = hwState(), b = brand;
       const normal = S.cpu === 'run' && S.sw === 'run' && !H.aiBad && !H.remLost && !H.forced;
       const list = [
-        { ok: S.read, t: 'Read the diagnostics', d: S.read ? 'You opened the entry that names the problem.' : 'Click the newest red or yellow entry in the ' + BR[b].buf.toLowerCase() + '.', hint: 'Read the diagnostics first: click the newest red or yellow entry in the ' + BR[b].buf.toLowerCase() + ' (newest at the top).' },
-        { ok: !!S.cause, t: 'Name the cause', d: S.cause ? D.causes.find((c) => c.ok).t : 'Step 2: pick one cause.', hint: 'Pick the cause in step 2. The entry you opened tells you.' },
+        { ok: S.read, t: LL.t('Read the diagnostics'), d: S.read ? LL.t('You opened the entry that names the problem.') : `${LL.tf('Click the newest red or yellow entry in the {0}.', BR[b].buf.toLowerCase())}`, hint: `${LL.tf('Read the diagnostics first: click the newest red or yellow entry in the {0} (newest at the top).', BR[b].buf.toLowerCase())}` },
+        { ok: !!S.cause, t: LL.t('Name the cause'), d: S.cause ? D.causes.find((c) => c.ok).t : LL.t('Step 2: pick one cause.'), hint: LL.t('Pick the cause in step 2. The entry you opened tells you.') },
       ];
-      D.fixes.filter((f) => f.need).forEach((f) => list.push({ ok: fixedId(f.id), t: 'Fix: ' + f.short, d: fixedId(f.id) ? 'Done.' : 'Step 3: apply the right fix.', hint: !S.cause ? 'Name the cause first.' : D.fixes.some((x) => x.need && S.fixed[x.id]) ? 'One more fix in step 3: ' + f.short + '.' : 'Step 3: choose a fix. ' + (D.fixes.filter((x) => x.need).length > 1 ? 'This fault needs two fixes: the hardware AND the program.' : 'Fix the cause, not the symptom.') }));
+      D.fixes.filter((f) => f.need).forEach((f) => list.push({ ok: fixedId(f.id), t: `${LL.t('Fix:')} ${f.short}`, d: fixedId(f.id) ? LL.t('Done.') : LL.t('Step 3: apply the right fix.'), hint: !S.cause ? LL.t('Name the cause first.') : D.fixes.some((x) => x.need && S.fixed[x.id]) ? `${LL.tf('One more fix in step 3: {0}.', f.short)}` : `${LL.t('Step 3: choose a fix.')} ${D.fixes.filter((x) => x.need).length > 1 ? LL.t('This fault needs two fixes: the hardware AND the program.') : LL.t('Fix the cause, not the symptom.')}` }));
       list.push(D.stops
-        ? { ok: normal, t: 'Restart: STOP → RUN, RUN LED green', d: normal ? 'The program runs again.' : S.cpu === 'run' ? 'Running.' : 'The CPU is in STOP.', hint: allFixed() ? 'Restart now: ' + BR[b].restart : 'Fix the cause first: a restart alone gives the same STOP again.' }
-        : { ok: normal, t: 'All LEDs normal again', d: normal ? 'RUN green, no red, no yellow.' : 'Look at the LEDs on the CPU and the modules.', hint: S.cpu !== 'run' || S.sw !== 'run' ? 'Switch the CPU back to RUN.' : 'Apply the fix that removes the red or yellow LED.' });
+        ? { ok: normal, t: LL.t('Restart: STOP → RUN, RUN LED green'), d: normal ? LL.t('The program runs again.') : S.cpu === 'run' ? LL.t('Running.') : LL.t('The CPU is in STOP.'), hint: allFixed() ? `${LL.t('Restart now:')} ${BR[b].restart}` : LL.t('Fix the cause first: a restart alone gives the same STOP again.') }
+        : { ok: normal, t: LL.t('All LEDs normal again'), d: normal ? LL.t('RUN green, no red, no yellow.') : LL.t('Look at the LEDs on the CPU and the modules.'), hint: S.cpu !== 'run' || S.sw !== 'run' ? LL.t('Switch the CPU back to RUN.') : LL.t('Apply the fix that removes the red or yellow LED.') });
       return list;
     }
 
     // ───── skeleton ─────
     root.innerHTML = `
-<div class="hwd-head"><h4 class="hwd-title">CPU diagnostics: the CPU is in STOP. What now?</h4>
-<div class="hwd-seg" role="group" aria-label="PLC brand">${BKEYS.map((k) => `<button type="button" data-act="brand" data-b="${k}" data-f="b-${k}">${BR[k].seg[0]}${BR[k].seg[1] ? ' <span class="hwd-wide">' + BR[k].seg[1] + '</span>' : ''}</button>`).join('')}</div></div>
-<p class="hwd-intro">Five calls from the night shift. For each one: <b>read</b> the diagnostics, <b>name</b> the cause, apply the right <b>fix</b>, and <b>restart</b> until RUN is green. This is the routine interviewers want to hear.</p>
-<div class="hwd-chips" role="group" aria-label="Faults"></div>
+<div class="hwd-head"><h4 class="hwd-title">${LL.t('CPU diagnostics: the CPU is in STOP. What now?')}</h4>
+<div class="hwd-seg" role="group" aria-label="${LL.t('PLC brand')}">${BKEYS.map((k) => `<button type="button" data-act="brand" data-b="${k}" data-f="b-${k}">${BR[k].seg[0]}${BR[k].seg[1] ? ' <span class="hwd-wide">' + BR[k].seg[1] + '</span>' : ''}</button>`).join('')}</div></div>
+<p class="hwd-intro">${LL.t('Five calls from the night shift. For each one: <b>read</b> the diagnostics, <b>name</b> the cause, apply the right <b>fix</b>, and <b>restart</b> until RUN is green. This is the routine interviewers want to hear.')}</p>
+<div class="hwd-chips" role="group" aria-label="${LL.t('Faults')}"></div>
 <div class="hwd-story"></div>
-<div class="hwd-sec"><div class="hwd-h"><b>The PLC</b><span>Local rack and a remote I/O station. Watch the LEDs.</span></div><div class="hwd-hw"></div><div class="hwd-field"></div></div>
+<div class="hwd-sec"><div class="hwd-h">${LL.t('<b>The PLC</b><span>Local rack and a remote I/O station. Watch the LEDs.</span>')}</div><div class="hwd-hw"></div><div class="hwd-field"></div></div>
 <div class="hwd-sec"><div class="hwd-h"><b class="hwd-bt"></b><span class="hwd-bs"></span></div><div class="hwd-buf"></div></div>
 <div class="hwd-sec hwd-moves"></div>
-<div class="hwd-sec"><div class="hwd-h"><b>What the program does</b><span class="hwd-lang"></span></div><div class="hwd-prog"></div></div>
+<div class="hwd-sec"><div class="hwd-h">${LL.t('<b>What the program does</b><span class="hwd-lang"></span>')}</div><div class="hwd-prog"></div></div>
 <div class="hwd-sec hwd-check"></div>
-<div class="hwd-cap"><div class="hwd-caph"><span class="hwd-k">What happened</span><button type="button" class="hwd-more" data-act="more" data-f="more" aria-expanded="false">more ▾</button></div><p role="status" aria-live="polite"></p></div>`;
+<div class="hwd-cap"><div class="hwd-caph">${LL.t('<span class="hwd-k">What happened</span>')}<button type="button" class="hwd-more" data-act="more" data-f="more" aria-expanded="false">${LL.t('more ▾')}</button></div><p role="status" aria-live="polite"></p></div>`;
     const $ = (s) => root.querySelector(s);
     const chipsEl = $('.hwd-chips'), storyEl = $('.hwd-story'), hwEl = $('.hwd-hw'), fieldEl = $('.hwd-field'), bufEl = $('.hwd-buf'),
       movesEl = $('.hwd-moves'), progEl = $('.hwd-prog'), chkEl = $('.hwd-check'), capEl = $('.hwd-cap'), moreEl = $('.hwd-more');
@@ -543,14 +543,14 @@
     function lcd(H) {
       const b = brand, D = sc();
       if (H.cpu === 'fault') {
-        if (b === 'rockwell') { const c = D.id === 'index' ? 'T04:C20' : 'T06:C01'; return ['r', 'Major Fault ' + c]; }
+        if (b === 'rockwell') { const c = D.id === 'index' ? 'T04:C20' : 'T06:C01'; return ['r', `${LL.t('Major Fault')} ${c}`]; }
         if (b === 'codesys') return ['r', 'EXCEPTION'];
-        return ['r', 'STOP · error'];
+        return ['r', LL.t('STOP · error')];
       }
       if (H.cpu === 'stop') return ['y', b === 'rockwell' ? 'Prog' : 'STOP'];
-      if (b === 'rockwell') return H.remLost ? ['y', 'Rem Run · I/O Fault'] : H.forced ? ['y', 'Rem Run · Forces'] : ['', 'Rem Run'];
-      if (H.aiBad || H.remLost) return ['y', 'RUN · 1 error'];
-      if (H.forced) return ['y', 'RUN · force'];
+      if (b === 'rockwell') return H.remLost ? ['y', LL.t('Rem Run · I/O Fault')] : H.forced ? ['y', LL.t('Rem Run · Forces')] : ['', 'Rem Run'];
+      if (H.aiBad || H.remLost) return ['y', LL.t('RUN · 1 error')];
+      if (H.forced) return ['y', LL.t('RUN · force')];
       return ['', 'RUN'];
     }
 
@@ -565,34 +565,34 @@
       const diOn = (c) => [0, 1, 4, 6].includes(c);
       const dqOn = (c) => run && ((c === 3 && q3) || c === 0 || c === 5);
       const lc = lcd(H), swl = B.sw;
-      let h = '<div class="hwd-st"><small>Local rack</small><div class="hwd-rack">';
-      h += mod('#64717c', '#fff', 'PS', `<span class="hwd-big">24V</span>${L('g', 'ON')}`, B.ps, 'ps', false, 'Power supply: on');
+      let h = `<div class="hwd-st">${LL.t('<small>Local rack</small>')}<div class="hwd-rack">`;
+      h += mod('#64717c', '#fff', 'PS', `<span class="hwd-big">24V</span>${L('g', 'ON')}`, B.ps, 'ps', false, LL.t('Power supply: on'));
       const cpuLeds = B.leds.map((n) => L(ledCls(n, H), n)).join('');
       const cpuBody = `<span class="hwd-lcd ${lc[0]}" aria-hidden="true">${esc(lc[1])}</span><span class="hwd-cpuleds">${cpuLeds}</span>
-<span class="hwd-sw" role="group" aria-label="Mode switch"><button type="button" data-act="mode" data-m="run" data-f="sw-run" aria-pressed="${S.sw === 'run'}">${swl.run}</button><button type="button" data-act="mode" data-m="stop" data-f="sw-stop" aria-pressed="${S.sw === 'stop'}">${swl.stop}</button></span>`;
-      h += `<div class="hwd-mod cpu${H.cpu === 'fault' ? ' bad' : ''}" style="--c:#24303a;--ci:#fff"><span class="hwd-strip">${esc(B.cpu)}</span><span class="hwd-body">${cpuBody}</span><span class="hwd-foot">${H.cpu === 'run' ? 'program runs' : 'program stopped'}</span></div>`;
-      h += mod('#12803f', '#fff', B.di, `${L('g', 'RUN')}${L('', 'ERR')}${dqLeds(8, diOn)}`, 'inputs', '', false, 'Digital input card: OK');
-      h += mod('#f0a020', '#2a1a00', B.dq, `${L('g', 'RUN')}${L('', 'ERR')}${dqLeds(8, dqOn)}`, 'outputs', '', false, 'Digital output card: OK' + (q3 ? ', output 3 on' : ''));
+<span class="hwd-sw" role="group" aria-label="${LL.t('Mode switch')}"><button type="button" data-act="mode" data-m="run" data-f="sw-run" aria-pressed="${S.sw === 'run'}">${swl.run}</button><button type="button" data-act="mode" data-m="stop" data-f="sw-stop" aria-pressed="${S.sw === 'stop'}">${swl.stop}</button></span>`;
+      h += `<div class="hwd-mod cpu${H.cpu === 'fault' ? ' bad' : ''}" style="--c:#24303a;--ci:#fff"><span class="hwd-strip">${esc(B.cpu)}</span><span class="hwd-body">${cpuBody}</span><span class="hwd-foot">${H.cpu === 'run' ? LL.t('program runs') : LL.t('program stopped')}</span></div>`;
+      h += mod('#12803f', '#fff', B.di, `${L('g', 'RUN')}${L('', 'ERR')}${dqLeds(8, diOn)}`, 'inputs', '', false, LL.t('Digital input card: OK'));
+      h += mod('#f0a020', '#2a1a00', B.dq, `${L('g', 'RUN')}${L('', 'ERR')}${dqLeds(8, dqOn)}`, 'outputs', '', false, `${LL.t('Digital output card: OK')}${q3 ? LL.t(', output 3 on') : ''}`);
       const aiRows = [['0', '7.2'], ['1', '12.0'], ['2', H.aiBad ? (b === 'tia' ? '32767' : '0.0') : '11.4'], ['3', '4.0']].map(([c, v]) => {
         const bad = c === '2' && H.aiBad;
         return `<span class="${bad ? 'bad' : ''}"><i class="hwd-led ${bad ? 'r' : 'g'}"></i>${c}<b>${v}</b></span>`;
       }).join('');
-      h += mod('#2160c4', '#fff', B.ai, `${L('g', 'RUN')}${L(H.aiBad ? 'r blink' : '', 'ERR')}<span class="hwd-ain">${aiRows}</span>`, b === 'tia' ? 'raw / ch' : 'mA / ch', 'ai', H.aiBad, 'Analog input card' + (H.aiBad ? ': channel 2 in fault' : ': OK'));
+      h += mod('#2160c4', '#fff', B.ai, `${L('g', 'RUN')}${L(H.aiBad ? 'r blink' : '', 'ERR')}<span class="hwd-ain">${aiRows}</span>`, b === 'tia' ? LL.t('raw / ch') : LL.t('mA / ch'), 'ai', H.aiBad, `${LL.t('Analog input card')}${H.aiBad ? LL.t(': channel 2 in fault') : ': OK'}`);
       h += '</div></div>';
       h += `<div class="hwd-cable${H.remLost ? ' lost' : ''}" aria-hidden="true"><span>${esc(B.net)}</span>${H.remLost ? '<i class="hwd-cut">✕</i>' : ''}</div>`;
-      h += `<div class="hwd-st"><small>Remote station 3 · ${esc(B.rem)}</small><div class="hwd-rack">`;
+      h += `<div class="hwd-st">${LL.tf('<small>Remote station 3 · {0}</small>', esc(B.rem))}<div class="hwd-rack">`;
       const lost = H.remLost;
-      h += mod('#4b5966', '#fff', esc(B.im), `<span class="hwd-port${lost ? ' lost' : ''}" aria-hidden="true"></span>${L(lost ? '' : 'g', 'LINK')}${L(lost ? 'r' : '', b === 'rockwell' ? 'NET' : b === 'tia' ? 'BF' : 'ERR')}${L(lost ? '' : 'g', 'RUN')}`, 'adapter', 'im', lost, 'Remote station adapter' + (lost ? ': bus fault, no connection' : ': OK'));
-      h += mod('#12803f', '#fff', 'DI 8', `${L(lost ? '' : 'g', 'RUN')}${L(lost ? 'r blink' : '', 'ERR')}${dqLeds(8, (c) => !lost && [0, 2].includes(c))}`, 'inputs', '', false, 'Remote input card');
-      h += mod('#f0a020', '#2a1a00', 'DQ 8', `${L(lost ? '' : 'g', 'RUN')}${L(lost ? 'r blink' : '', 'ERR')}${dqLeds(8, (c) => !lost && run && c === 1)}`, 'outputs', '', false, 'Remote output card' + (lost ? ': outputs off' : ''));
+      h += mod('#4b5966', '#fff', esc(B.im), `<span class="hwd-port${lost ? ' lost' : ''}" aria-hidden="true"></span>${L(lost ? '' : 'g', 'LINK')}${L(lost ? 'r' : '', b === 'rockwell' ? 'NET' : b === 'tia' ? 'BF' : 'ERR')}${L(lost ? '' : 'g', 'RUN')}`, 'adapter', 'im', lost, `${LL.t('Remote station adapter')}${lost ? LL.t(': bus fault, no connection') : ': OK'}`);
+      h += mod('#12803f', '#fff', 'DI 8', `${L(lost ? '' : 'g', 'RUN')}${L(lost ? 'r blink' : '', 'ERR')}${dqLeds(8, (c) => !lost && [0, 2].includes(c))}`, 'inputs', '', false, LL.t('Remote input card'));
+      h += mod('#f0a020', '#2a1a00', 'DQ 8', `${L(lost ? '' : 'g', 'RUN')}${L(lost ? 'r blink' : '', 'ERR')}${dqLeds(8, (c) => !lost && run && c === 1)}`, 'outputs', '', false, `${LL.t('Remote output card')}${lost ? LL.t(': outputs off') : ''}`);
       h += '</div></div>';
       hwEl.innerHTML = h;
       // what you see on the machine
       const dev = (cls, ic, t, s) => `<div class="hwd-dev ${cls}">${ICON[ic]}<span><b>${t}</b><span>${s}</span></span></div>`;
       let f = '';
-      f += H.aiBad ? dev('bad', 'sensor', '-B20 level sensor', '0.0 mA: wire broken at -X4:5') : dev('', 'sensor', '-B20 level sensor', '11.4 mA = 46 % (half full)');
-      f += H.forced ? dev(run ? 'warn' : 'off', 'belt', '-M3 conveyor ' + esc(B.q3), run ? 'RUNS: forced, no parts!' : 'off (CPU in STOP)') : dev(run ? '' : 'off', 'belt', '-M3 conveyor ' + esc(B.q3), run ? 'off: waits for a part' : 'off (CPU in STOP)');
-      f += lost ? dev('bad', 'motor', '-M5 infeed (station 3)', 'stopped: no connection') : dev(run ? '' : 'off', 'motor', '-M5 infeed (station 3)', run ? 'running' : 'off (CPU in STOP)');
+      f += H.aiBad ? dev('bad', 'sensor', LL.t('-B20 level sensor'), LL.t('0.0 mA: wire broken at -X4:5')) : dev('', 'sensor', LL.t('-B20 level sensor'), LL.t('11.4 mA = 46 % (half full)'));
+      f += H.forced ? dev(run ? 'warn' : 'off', 'belt', `${LL.t('-M3 conveyor')} ${esc(B.q3)}`, run ? LL.t('RUNS: forced, no parts!') : LL.t('off (CPU in STOP)')) : dev(run ? '' : 'off', 'belt', `${LL.t('-M3 conveyor')} ${esc(B.q3)}`, run ? LL.t('off: waits for a part') : LL.t('off (CPU in STOP)'));
+      f += lost ? dev('bad', 'motor', LL.t('-M5 infeed (station 3)'), LL.t('stopped: no connection')) : dev(run ? '' : 'off', 'motor', LL.t('-M5 infeed (station 3)'), run ? 'running' : LL.t('off (CPU in STOP)'));
       fieldEl.innerHTML = f;
     }
 
@@ -603,40 +603,40 @@
     function renderBuf() {
       const B = BR[brand], list = S.ev.slice().reverse(), sel = S.ev.find((e) => e.n === S.sel);
       $('.hwd-bt').textContent = B.buf;
-      $('.hwd-bs').textContent = 'Newest first. Click an entry to read its help.';
-      let h = `<div class="hwd-bhead" aria-hidden="true"><span></span><span>No.</span><span>Time</span><span>Event</span></div><div class="hwd-rows" role="group" aria-label="${esc(B.buf)}">`;
+      $('.hwd-bs').textContent = LL.t('Newest first. Click an entry to read its help.');
+      let h = `<div class="hwd-bhead" aria-hidden="true">${LL.t('<span></span><span>No.</span><span>Time</span><span>Event</span>')}</div><div class="hwd-rows" role="group" aria-label="${esc(B.buf)}">`;
       list.forEach((e, i) => {
         const E = evOf(e), sym = { err: '!', warn: '!', ok: '✓', info: 'i' }[E.lv];
-        const lvTxt = { err: 'error', warn: 'warning', ok: 'fault gone', info: 'info' }[E.lv];
+        const lvTxt = { err: 'error', warn: 'warning', ok: LL.t('fault gone'), info: 'info' }[E.lv];
         h += `<button type="button" class="hwd-row${i === 0 ? ' new' : ''}" data-act="ev" data-n="${e.n}" data-f="ev-${e.n}" aria-pressed="${S.sel === e.n}"><span class="hwd-ico ${E.lv}" aria-hidden="true">${sym}</span><span class="n">${i + 1}</span><span class="tm">${fmt(e.t)}</span><span class="tx"><span class="hwd-sr">${lvTxt}: </span>${E.code ? '<span class="hwd-code-chip">' + esc(E.code) + '</span>' : ''}${i === 0 ? '<b>' + nw(E.t) + '</b>' : nw(E.t)}</span></button>`;
       });
       h += '</div>';
       if (sel) {
         const E = evOf(sel), no = list.indexOf(sel) + 1;
-        h += `<div class="hwd-help"><h5>${esc(B.help)} · No. ${no}</h5><p>${nw(E.h)}</p><p class="hwd-where">Where: ${esc(B.where)}</p></div>`;
-      } else h += `<div class="hwd-help none">Click an entry to see its ${esc(B.help.toLowerCase())}. ${esc(B.where)}</div>`;
+        h += `<div class="hwd-help"><h5>${esc(B.help)} ${LL.t('· No.')} ${no}</h5><p>${nw(E.h)}</p><p class="hwd-where">${LL.t('Where:')} ${esc(B.where)}</p></div>`;
+      } else h += `<div class="hwd-help none">${LL.tf('Click an entry to see its {0}.', esc(B.help.toLowerCase()))} ${esc(B.where)}</div>`;
       bufEl.innerHTML = h;
     }
 
     // ───── moves: cause, fix, restart ─────
     function renderMoves() {
       const D = sc(), b = brand, B = BR[b];
-      let h = `<div class="hwd-h"><b>Your moves</b><span>Read → cause → fix → restart</span></div>`;
-      h += `<div class="hwd-step${S.read ? '' : ' lock'}"><p class="hwd-sh${S.cause ? ' done' : ''}"><i>${S.cause ? '✓' : '2'}</i>What is the cause?<small>${S.read ? '' : '(read the buffer first)'}</small></p><div class="hwd-opts">`;
+      let h = `<div class="hwd-h">${LL.t('<b>Your moves</b><span>Read → cause → fix → restart</span>')}</div>`;
+      h += `<div class="hwd-step${S.read ? '' : ' lock'}"><p class="hwd-sh${S.cause ? ' done' : ''}">${LL.tf('<i>{0}</i>What is the cause?<small>{1}</small>', S.cause ? '✓' : '2', S.read ? '' : LL.t('(read the buffer first)'))}</p><div class="hwd-opts">`;
       D.causes.forEach((c) => {
         const st = S.cause === c.id ? 'ok' : S.wrongC[c.id] ? 'no' : '';
         h += `<button type="button" class="hwd-opt ${st}" data-act="cause" data-id="${c.id}" data-f="c-${c.id}" aria-pressed="${S.cause === c.id}"><i aria-hidden="true">${st === 'ok' ? '✓' : st === 'no' ? '✗' : ''}</i><span>${nw(c.t)}</span></button>`;
       });
       h += '</div></div>';
       const needN = D.fixes.filter((f) => f.need).length;
-      h += `<div class="hwd-step${S.cause ? '' : ' lock'}"><p class="hwd-sh${allFixed() ? ' done' : ''}"><i>${allFixed() ? '✓' : '3'}</i>Apply the fix<small>${S.cause ? (needN > 1 ? '(this one needs 2 fixes)' : '') : '(name the cause first)'}</small></p><div class="hwd-opts">`;
+      h += `<div class="hwd-step${S.cause ? '' : ' lock'}"><p class="hwd-sh${allFixed() ? ' done' : ''}">${LL.tf('<i>{0}</i>Apply the fix<small>{1}</small>', allFixed() ? '✓' : '3', S.cause ? (needN > 1 ? LL.t('(this one needs 2 fixes)') : '') : LL.t('(name the cause first)'))}</p><div class="hwd-opts">`;
       D.fixes.forEach((f) => {
         const st = S.fixed[f.id] ? 'ok' : S.wrongF[f.id] ? 'no' : '';
         h += `<button type="button" class="hwd-opt ${st}" data-act="fix" data-id="${f.id}" data-f="f-${f.id}" aria-pressed="${!!S.fixed[f.id]}"><i aria-hidden="true">${st === 'ok' ? '✓' : st === 'no' ? '✗' : ''}</i><span>${nw(txt(f.t, b))}</span></button>`;
       });
       h += '</div></div>';
       const runOk = S.cpu === 'run' && S.sw === 'run';
-      h += `<div class="hwd-step"><p class="hwd-sh${runOk ? ' done' : ''}"><i>${runOk ? '✓' : '4'}</i>Restart: the mode switch<small>${D.stops ? '' : '(only if the CPU is not in RUN)'}</small></p><div class="hwd-mode"><span class="hwd-sw2" role="group" aria-label="Mode switch"><button type="button" data-act="mode" data-m="stop" data-f="m-stop" aria-pressed="${S.sw === 'stop'}">${B.sw.stop}</button><button type="button" data-act="mode" data-m="run" data-f="m-run" aria-pressed="${S.sw === 'run'}">${B.sw.run}</button></span><p>${esc(B.restart)}</p></div></div>`;
+      h += `<div class="hwd-step"><p class="hwd-sh${runOk ? ' done' : ''}">${LL.tf('<i>{0}</i>Restart: the mode switch<small>{1}</small>', runOk ? '✓' : '4', D.stops ? '' : LL.t('(only if the CPU is not in RUN)'))}</p><div class="hwd-mode"><span class="hwd-sw2" role="group" aria-label="${LL.t('Mode switch')}"><button type="button" data-act="mode" data-m="stop" data-f="m-stop" aria-pressed="${S.sw === 'stop'}">${B.sw.stop}</button><button type="button" data-act="mode" data-m="run" data-f="m-run" aria-pressed="${S.sw === 'run'}">${B.sw.run}</button></span><p>${esc(B.restart)}</p></div></div>`;
       movesEl.innerHTML = h;
     }
 
@@ -653,31 +653,31 @@
           L = [ln('IF ' + (b === 'tia' ? 'NOT ' : '') + esc(B.bad) + ' THEN' + (b === 'tia' ? '            ' + c('// value status: 1 = good') : '   ' + c('// 1 = bad value')), 'new'),
             ln('  Pump := FALSE;  Alarm_Sensor := TRUE;  ' + c('// say WHAT is wrong'), 'new'), ln('ELSE', 'new'),
             '  Level := ' + raw, '  IF Level &gt; 95.0 OR Level &lt; 2.0 THEN', '    Pump := FALSE;  Alarm_Level := TRUE;', '  END_IF;', ln('END_IF;', 'new')];
-          if (H.aiBad) { sees = 'The bad value is NOT used. HMI: "Level sensor -B20: wire break". The pump is held off safely. A true alarm that names the real problem.'; kind = 'warn'; }
-          else { sees = 'Value valid: Level = 46.3 %, the pump runs. And the program is ready for the next wire break.'; kind = 'ok'; }
+          if (H.aiBad) { sees = LL.t('The bad value is NOT used. HMI: "Level sensor -B20: wire break". The pump is held off safely. A true alarm that names the real problem.'); kind = 'warn'; }
+          else { sees = LL.t('Value valid: Level = 46.3 %, the pump runs. And the program is ready for the next wire break.'); kind = 'ok'; }
         } else {
           L = [c('// tank level: 4–20 mA on AI channel 2'), 'Level := ' + raw, 'IF Level &gt; 95.0 OR Level &lt; 2.0 THEN   ' + c('// out of the safe band'), '  Pump := FALSE;  Alarm_Level := TRUE;', 'END_IF;'];
-          if (H.aiBad) { L[1] = ln(L[1], 'bad'); sees = (b === 'tia' ? 'Raw 32767 → ' : 'Under range → ') + 'Level = ' + scaled + ' → "Level alarm", pump OFF. A FALSE alarm: the tank is half full. The program uses a value that the card already marked as bad.'; kind = 'bad'; }
-          else { sees = 'Level = 46.3 %, the pump runs. OK for now, but the next wire break gives the same false alarm.'; kind = 'warn'; }
+          if (H.aiBad) { L[1] = ln(L[1], 'bad'); sees = `${(b === 'tia' ? '' + LL.t('Raw 32767 →') + ' ' : '' + LL.t('Under range →') + ' ')}${LL.tf('Level = {0} → "Level alarm", pump OFF. A FALSE alarm: the tank is half full. The program uses a value that the card already marked as bad.', scaled)}`; kind = 'bad'; }
+          else { sees = LL.t('Level = 46.3 %, the pump runs. OK for now, but the next wire break gives the same false alarm.'); kind = 'warn'; }
         }
       } else if (D.id === 'index') {
         if (fixedId('check')) {
           L = [c('// HMI: the operator types the recipe number'), ln('IF Recipe_No &gt;= 0 AND Recipe_No &lt;= 9 THEN', 'new'), '  Recipe := Recipes[Recipe_No];', ln('ELSE', 'new'), ln('  Alarm_Recipe := TRUE;   ' + c('// keep the old recipe'), 'new'), ln('END_IF;', 'new')];
-          sees = run ? 'Recipe_No = 12 → not used. HMI: "Recipe 12 does not exist". The old recipe stays, the CPU stays in RUN.' : 'The program is fixed. The CPU is still in STOP: restart it (step 4).';
+          sees = run ? LL.t('Recipe_No = 12 → not used. HMI: "Recipe 12 does not exist". The old recipe stays, the CPU stays in RUN.') : LL.t('The program is fixed. The CPU is still in STOP: restart it (step 4).');
           kind = run ? 'ok' : 'warn';
         } else {
           L = [c('// HMI: the operator types the recipe number'), ln('Recipe := Recipes[Recipe_No];   ' + c('// ARRAY [0..9]'), 'bad')];
-          sees = 'Recipe_No = 12, but Recipes has only the elements 0 … 9 → ' + P(b, 'programming error → STOP (no OB121).', 'major fault Type 04 Code 20.', 'exception: access violation.');
+          sees = `${LL.t('Recipe_No = 12, but Recipes has only the elements 0 … 9 →')} ${P(b, LL.t('programming error → STOP (no OB121).'), LL.t('major fault Type 04 Code 20.'), LL.t('exception: access violation.'))}`;
           kind = 'bad';
         }
       } else if (D.id === 'loop') {
         if (fixedId('loop')) {
           L = [c('// step 10: wait for the part, one check per scan'), ln('IF Part_Found THEN', 'new'), ln('  Step := 20;', 'new'), ln('END_IF;', 'new')];
-          sees = run ? 'Each scan checks Part_Found once: scan time 8 ms. No part yet? Step 10 simply waits, scan after scan.' : 'The program is fixed. The CPU is still in STOP: restart it (step 4).';
+          sees = run ? LL.t('Each scan checks Part_Found once: scan time 8 ms. No part yet? Step 10 simply waits, scan after scan.') : LL.t('The program is fixed. The CPU is still in STOP: restart it (step 4).');
           kind = run ? 'ok' : 'warn';
         } else {
           L = [c('// step 10: wait for the part'), ln('WHILE NOT Part_Found DO        ' + c('// waits INSIDE the scan'), 'bad'), ln('  Search_Time := Search_Time + 1;', 'bad'), ln('END_WHILE;', 'bad'), 'Step := 20;'];
-          sees = 'Part_Found stays FALSE, the loop never ends → scan time over ' + B.wd + ' ms → ' + P(b, 'time error → STOP (no OB80).', 'major fault Type 06 Code 01 (watchdog).', 'exception: task watchdog.');
+          sees = `${LL.tf('Part_Found stays FALSE, the loop never ends → scan time over {0} ms →', B.wd)} ${P(b, LL.t('time error → STOP (no OB80).'), LL.t('major fault Type 06 Code 01 (watchdog).'), LL.t('exception: task watchdog.'))}`;
           kind = 'bad';
         }
       } else if (D.id === 'station') {
@@ -687,41 +687,41 @@
         if (fixedId('prog')) {
           L = stl.map((x) => ln(x, 'new')).concat([ln('IF NOT Station3_OK THEN', 'new'), ln('  Line_Stop := TRUE;  Alarm_Station3 := TRUE;   ' + c('// say WHAT is wrong'), 'new'), ln('ELSE', 'new'),
             '  Infeed_Motor := Auto AND Infeed_Ready;', ln('END_IF;', 'new')]);
-          if (H.remLost) { sees = 'Station lost → the line stops in order. HMI: "Remote station 3 lost". The operator knows at once whom to call.'; kind = 'warn'; }
-          else { sees = 'Station 3 OK: the infeed runs. And a lost station now gives a clear alarm.'; kind = 'ok'; }
+          if (H.remLost) { sees = LL.t('Station lost → the line stops in order. HMI: "Remote station 3 lost". The operator knows at once whom to call.'); kind = 'warn'; }
+          else { sees = LL.t('Station 3 OK: the infeed runs. And a lost station now gives a clear alarm.'); kind = 'ok'; }
         } else {
           L = [c('// Infeed_Motor is an output on the remote station 3'), 'Infeed_Motor := Auto AND Infeed_Ready;'];
-          if (H.remLost) { L[1] = ln(L[1], 'bad'); sees = 'The program writes Infeed_Motor = TRUE, but the station is lost: the real motor is OFF. HMI: "AUTO, running", no alarm. Nobody knows why.'; kind = 'bad'; }
-          else { sees = 'The infeed runs again. But the next lost station gives the same silent stop.'; kind = 'warn'; }
+          if (H.remLost) { L[1] = ln(L[1], 'bad'); sees = LL.t('The program writes Infeed_Motor = TRUE, but the station is lost: the real motor is OFF. HMI: "AUTO, running", no alarm. Nobody knows why.'); kind = 'bad'; }
+          else { sees = LL.t('The infeed runs again. But the next lost station gives the same silent stop.'); kind = 'warn'; }
         }
       } else {
         L = [c('// the conveyor runs only when a part is ready'), 'Conveyor_Motor := Auto AND Part_Ready;   ' + c('// = FALSE now')];
-        if (H.forced) { L.push(ln('<span class="c">// FORCE: ' + esc(B.q3) + ' = TRUE (wins over the program)</span>', 'bad')); sees = 'The program writes FALSE. The force writes TRUE → the motor RUNS with no parts. ' + P(b, 'MAINT', 'FORCE', 'FORCE') + ' LED yellow.'; kind = 'bad'; }
-        else { sees = 'The program writes FALSE → the motor is off until a part is ready. The program is in control again.'; kind = 'ok'; }
+        if (H.forced) { L.push(ln('<span class="c">// FORCE: ' + esc(B.q3) + ' ' + LL.t('= TRUE (wins over the program)</span>') + '', 'bad')); sees = `${LL.tf('The program writes FALSE. The force writes TRUE → the motor RUNS with no parts. {0} LED yellow.', P(b, 'MAINT', 'FORCE', 'FORCE'))}`; kind = 'bad'; }
+        else { sees = LL.t('The program writes FALSE → the motor is off until a part is ready. The program is in control again.'); kind = 'ok'; }
       }
-      if (!run && D.id !== 'index' && D.id !== 'loop') { sees = 'The CPU is in STOP: the program does not run and the outputs are off. Switch back to RUN.'; kind = 'warn'; }
+      if (!run && D.id !== 'index' && D.id !== 'loop') { sees = LL.t('The CPU is in STOP: the program does not run and the outputs are off. Switch back to RUN.'); kind = 'warn'; }
       $('.hwd-lang').textContent = B.lang + ' in ' + B.name;
-      progEl.innerHTML = `<pre class="hwd-code">${L.join('\n')}</pre><div class="hwd-sees ${kind}"><b>PLC sees</b><span>${nw(sees)}</span></div>`;
+      progEl.innerHTML = `<pre class="hwd-code">${L.join('\n')}</pre><div class="hwd-sees ${kind}">${LL.tf('<b>PLC sees</b><span>{0}</span>', nw(sees))}</div>`;
     }
 
     // ───── checklist ─────
     function renderCheck() {
       const C = checks(), okN = C.filter((c) => c.ok).length, all = okN === C.length, nDone = SC.filter((s) => done[s.id]).length;
-      let h = `<div class="hwd-h"><b>Mission checklist · fault ${cur + 1} of ${SC.length} <span class="chip${all ? ' ok' : ''}" style="font-family:var(--f-body);letter-spacing:0;text-transform:none;margin-left:6px">${okN} / ${C.length}</span></b><button type="button" class="btn small" data-act="again" data-f="again">Start this fault again</button></div><ul class="hwd-cl">`;
-      C.forEach((c) => (h += `<li class="${c.ok ? 'ok' : 'no'}"><i aria-hidden="true">${c.ok ? '✓' : '✗'}</i><span><b>${esc(c.t)}</b><span class="hwd-sr">${c.ok ? ' done' : ' not yet'}</span><small>${nw(c.d)}</small></span></li>`));
+      let h = `<div class="hwd-h">${LL.tf('<b>Mission checklist · fault {0} of {1} <span class="chip{2}" style="font-family:var(--f-body);letter-spacing:0;text-transform:none;margin-left:6px">{3} / {4}</span></b>', cur + 1, SC.length, all ? ' ok' : '', okN, C.length)}<button type="button" class="btn small" data-act="again" data-f="again">${LL.t('Start this fault again')}</button></div><ul class="hwd-cl">`;
+      C.forEach((c) => (h += `<li class="${c.ok ? 'ok' : 'no'}"><i aria-hidden="true">${c.ok ? '✓' : '✗'}</i><span><b>${esc(c.t)}</b><span class="hwd-sr">${c.ok ? ' done' : ' ' + LL.t('not yet') + ''}</span><small>${nw(c.d)}</small></span></li>`));
       h += '</ul>';
       if (all) {
         const next = SC.findIndex((s, i) => i > cur && !done[s.id]), any = next >= 0 ? next : SC.findIndex((s) => !done[s.id]);
-        if (nDone === SC.length) h += `<div class="hwd-win"><p>All ${SC.length} faults fixed! The routine:<ol><li>Make it safe, look: LEDs, HMI, ask the operator.</li><li>Go online, read the buffer: newest first.</li><li>Name the cause with the help text.</li><li>Fix the cause, not the symptom.</li><li>Restart, test, remove forces, write it down.</li></ol></p><button type="button" class="btn small" data-act="go" data-i="0" data-f="go">Play fault 1 again</button></div>`;
-        else h += `<div class="hwd-win"><p>Fault ${cur + 1} solved! ${nDone} of ${SC.length} done.</p><button type="button" class="btn small primary" data-act="go" data-i="${any}" data-f="go">Next fault ▶</button></div>`;
-      } else h += `<p class="hwd-next"><b>Next:</b> ${nw(C.find((c) => !c.ok).hint)}</p>`;
+        if (nDone === SC.length) h += `<div class="hwd-win"><p>${LL.tf('All {0} faults fixed! The routine:', SC.length)}<ol><li>${LL.t('Make it safe, look: LEDs, HMI, ask the operator.')}</li><li>${LL.t('Go online, read the buffer: newest first.')}</li><li>${LL.t('Name the cause with the help text.')}</li><li>${LL.t('Fix the cause, not the symptom.')}</li><li>${LL.t('Restart, test, remove forces, write it down.')}</li></ol></p><button type="button" class="btn small" data-act="go" data-i="0" data-f="go">${LL.t('Play fault 1 again')}</button></div>`;
+        else h += `<div class="hwd-win"><p>${LL.tf('Fault {0} solved! {1} of {2} done.', cur + 1, nDone, SC.length)}</p><button type="button" class="btn small primary" data-act="go" data-i="${any}" data-f="go">${LL.t('Next fault ▶')}</button></div>`;
+      } else h += `<p class="hwd-next">${LL.t('<b>Next:</b>')} ${nw(C.find((c) => !c.ok).hint)}</p>`;
       chkEl.innerHTML = h;
       return all;
     }
 
     function renderChips() {
       chipsEl.innerHTML = SC.map((s, i) => `<button type="button" class="hwd-chip${done[s.id] ? ' done' : ''}" data-act="go" data-i="${i}" data-f="ch-${i}" aria-current="${i === cur}"><i aria-hidden="true">${done[s.id] ? '✓' : i + 1}</i>${esc(s.chip)}<span class="hwd-sr">${done[s.id] ? ' (solved)' : ''}</span></button>`).join('');
-      storyEl.innerHTML = `${ICON.call}<p><small>Fault ${cur + 1} of ${SC.length} · the call</small>${esc(sc().story)}</p>`;
+      storyEl.innerHTML = `${ICON.call}<p>${LL.tf('<small>Fault {0} of {1} · the call</small>', cur + 1, SC.length)}${esc(sc().story)}</p>`;
     }
 
     // ───── render everything (keeps keyboard focus on the same control) ─────
@@ -750,18 +750,18 @@
       capEl.classList.toggle('hwd-capx', capOpen);
       const lh = parseFloat(getComputedStyle(p).lineHeight) || 21;
       capEl.classList.toggle('hwd-long', narrow && p.scrollHeight > lh * 3 + 2);
-      moreEl.textContent = capOpen ? 'less ▴' : 'more ▾';
+      moreEl.textContent = capOpen ? LL.t('less ▴') : LL.t('more ▾');
       moreEl.setAttribute('aria-expanded', String(capOpen));
     }
-    const WIN = ' Fault solved: every check is green!';
+    const WIN = ' ' + LL.t('Fault solved: every check is green!') + '';
     function finish(text, kind) {
       const wasSolved = S.solved, all = renderAll();
       if (all && !wasSolved) say(text + WIN, 'ok'); else say(text, kind);
     }
     function intro() {
       const D = sc(), B = BR[brand];
-      const lead = D.stops ? 'The CPU is in STOP (red LED). ' : D.id === 'force' ? 'The CPU runs, but a yellow LED is on. ' : 'The CPU runs, but a red LED flashes. ';
-      return 'Fault ' + (cur + 1) + ': ' + lead + 'Step 1: read the ' + B.buf.toLowerCase() + '. The newest entry is at the top.';
+      const lead = D.stops ? '' + LL.t('The CPU is in STOP (red LED).') + ' ' : D.id === 'force' ? '' + LL.t('The CPU runs, but a yellow LED is on.') + ' ' : '' + LL.t('The CPU runs, but a red LED flashes.') + ' ';
+      return `${LL.tf('Fault {0}: {1}Step 1: read the {2}. The newest entry is at the top.', cur + 1, lead, B.buf.toLowerCase())}`;
     }
 
     // ───── actions ─────
@@ -773,26 +773,26 @@
       if (E.key && !S.read) S.read = true;
       let t, k = 'info';
       if (E.key) {
-        t = (wasRead ? '' : 'Good: this entry names the problem. ') + E.h.split('. ').slice(0, 2).join('. ') + '.' + (S.cause ? '' : ' Now pick the cause (step 2).');
+        t = (wasRead ? '' : '' + LL.t('Good: this entry names the problem.') + ' ') + E.h.split('. ').slice(0, 2).join('. ') + '.' + (S.cause ? '' : ' ' + LL.t('Now pick the cause (step 2).') + '');
         k = wasRead ? 'info' : 'ok';
-      } else if (E.lv === 'ok') t = 'A green entry: a fault went away (outgoing event). ' + E.h;
-      else t = 'A normal entry (' + E.t + '). ' + (S.read ? '' : 'Look for the newest red or yellow entry: it is at the top, because the newest entry comes first.');
+      } else if (E.lv === 'ok') t = `${LL.t('A green entry: a fault went away (outgoing event).')} ${E.h}`;
+      else t = `${LL.tf('A normal entry ({0}).', E.t)} ${S.read ? '' : LL.t('Look for the newest red or yellow entry: it is at the top, because the newest entry comes first.')}`;
       finish(t, k);
     }
     function pickCause(id) {
       const D = sc(), c = D.causes.find((x) => x.id === id);
       if (!c) return;
-      if (!S.read) { renderAll(); return say('First read the diagnostics: click the newest red or yellow entry in the ' + BR[brand].buf.toLowerCase() + '. Guessing wastes time, and the PLC already knows the answer.', 'warn'); }
-      if (S.cause) { renderAll(); return say(S.cause === id ? 'Yes, that is the cause. Now step 3: apply the fix.' : 'You already found the cause: ' + D.causes.find((x) => x.ok).t + '.', 'info'); }
-      if (c.ok) { S.cause = id; return finish(txt(c.yes, brand) + ' Now step 3: apply the fix.', 'ok'); }
+      if (!S.read) { renderAll(); return say(`${LL.tf('First read the diagnostics: click the newest red or yellow entry in the {0}. Guessing wastes time, and the PLC already knows the answer.', BR[brand].buf.toLowerCase())}`, 'warn'); }
+      if (S.cause) { renderAll(); return say(S.cause === id ? LL.t('Yes, that is the cause. Now step 3: apply the fix.') : `${LL.tf('You already found the cause: {0}.', D.causes.find((x) => x.ok).t)}`, 'info'); }
+      if (c.ok) { S.cause = id; return finish(`${(txt(c.yes, brand))} ${LL.t('Now step 3: apply the fix.')}`, 'ok'); }
       S.wrongC[id] = true;
       finish(txt(c.no, brand), 'bad');
     }
     function applyFix(id) {
       const D = sc(), f = D.fixes.find((x) => x.id === id), b = brand;
       if (!f) return;
-      if (!S.cause) { renderAll(); return say('First name the cause (step 2). Changing things at random can make it worse, and you would not know what helped.', 'warn'); }
-      if (S.fixed[id]) { renderAll(); return say('Already done: ' + txt(f.t, b) + '.', 'info'); }
+      if (!S.cause) { renderAll(); return say(LL.t('First name the cause (step 2). Changing things at random can make it worse, and you would not know what helped.'), 'warn'); }
+      if (S.fixed[id]) { renderAll(); return say(`${LL.tf('Already done: {0}.', txt(f.t, b))}`, 'info'); }
       if (!f.need) { S.wrongF[id] = true; return finish(txt(f.no, b), 'bad'); }
       S.fixed[id] = true;
       if (id === 'wire') push('wbOut', 4 * 60000 + 31522);
@@ -800,23 +800,23 @@
       if (id === 'unforce') push('frcOff', 41000 + 214);
       let t = txt(f.yes, b);
       const left = D.fixes.filter((x) => x.need && !S.fixed[x.id]);
-      if (left.length) t += ' One more fix is needed: ' + (left[0].id === 'prog' ? 'the hardware works again, but the PROGRAM still trusts bad values.' : 'the program is ready, but the HARDWARE fault is still there.');
-      else if (D.stops && S.cpu !== 'run') t += ' Now restart (step 4): ' + BR[b].restart;
+      if (left.length) t += ` ${LL.t('One more fix is needed:')} ${left[0].id === 'prog' ? LL.t('the hardware works again, but the PROGRAM still trusts bad values.') : LL.t('the program is ready, but the HARDWARE fault is still there.')}`;
+      else if (D.stops && S.cpu !== 'run') t += ` ${LL.t('Now restart (step 4):')} ${BR[b].restart}`;
       finish(t, left.length ? 'warn' : 'ok');
     }
     function mode(m) {
       const D = sc(), B = BR[brand];
       if (m === S.sw) {
         renderAll();
-        if (m === 'run' && S.cpu === 'fault') return say('The switch is already at ' + B.sw.run + ', but the CPU stopped by itself because of an error. To restart: switch to ' + B.sw.stop + ', then back to ' + B.sw.run + '.', 'warn');
-        return say('The switch is already at ' + B.sw[m] + '.', 'info');
+        if (m === 'run' && S.cpu === 'fault') return say(`${LL.tf('The switch is already at {0}, but the CPU stopped by itself because of an error. To restart: switch to {1}, then back to {2}.', B.sw.run, B.sw.stop, B.sw.run)}`, 'warn');
+        return say(`${LL.tf('The switch is already at {0}.', B.sw[m])}`, 'info');
       }
       if (m === 'stop') {
         const prev = S.cpu;
         S.sw = 'stop'; S.cpu = 'stop'; S.wasFault = prev === 'fault';
         push('swStop', 5000 + 312);
-        if (prev === 'fault') return finish('The switch is at ' + B.sw.stop + '. ' + (allFixed() ? 'Now switch to ' + B.sw.run + ': the cause is fixed, so the CPU should start.' : 'You can switch to ' + B.sw.run + ' now, but the cause is not fixed yet.'), 'info');
-        return finish('You stopped a running machine! The program stops and every output goes off. Only do this when you must. Switch back to ' + B.sw.run + '.', 'warn');
+        if (prev === 'fault') return finish(`${LL.tf('The switch is at {0}.', B.sw.stop)} ${allFixed() ? `${LL.tf('Now switch to {0}: the cause is fixed, so the CPU should start.', B.sw.run)}` : `${LL.tf('You can switch to {0} now, but the cause is not fixed yet.', B.sw.run)}`}`, 'info');
+        return finish(`${LL.tf('You stopped a running machine! The program stops and every output goes off. Only do this when you must. Switch back to {0}.', B.sw.run)}`, 'warn');
       }
       S.sw = 'run';
       push('swRun', 4000 + 127, S.wasFault);
@@ -824,22 +824,22 @@
         S.cpu = 'fault';
         D.events.forEach((id, k) => push(id, k ? 1 : 96));
         S.sel = null;
-        return finish(B.sw.run + ' for a moment, then STOP again: two new red entries at the top. ' + D.again + ' A restart does not fix a cause. Read, fix, THEN restart.', 'bad');
+        return finish(`${(B.sw.run)} ${LL.tf('for a moment, then STOP again: two new red entries at the top. {0} A restart does not fix a cause. Read, fix, THEN restart.', D.again)}`, 'bad');
       }
       S.cpu = 'run'; S.wasFault = false;
       const H = hwState();
-      let t = B.sw.run + ': the RUN LED is green, the program runs again.';
-      if (H.aiBad || H.remLost) t += ' But a red LED still flashes: the fault is still there.';
-      else if (H.forced) t += ' But the yellow LED is still on: the force is still there.';
+      let t = `${(B.sw.run)}${LL.t(': the RUN LED is green, the program runs again.')}`;
+      if (H.aiBad || H.remLost) t += ' ' + LL.t('But a red LED still flashes: the fault is still there.') + '';
+      else if (H.forced) t += ' ' + LL.t('But the yellow LED is still on: the force is still there.') + '';
       finish(t, H.aiBad || H.remLost || H.forced ? 'warn' : 'ok');
     }
     function setBrand(k) {
       if (!BR[k]) return;
-      if (k === brand) { renderAll(); return say('You are already in ' + BR[k].name + '.', 'info'); }
+      if (k === brand) { renderAll(); return say(`${LL.tf('You are already in {0}.', BR[k].name)}`, 'info'); }
       brand = k; save();
       renderAll();
       const B = BR[k];
-      say(B.name + ': the ' + B.buf.toLowerCase() + ', the LEDs (' + B.leds.join(', ') + ') and the mode switch (' + B.sw.stop + ' / ' + B.sw.run + ') now use ' + B.name + ' words. Same fault, same routine.', 'info');
+      say(`${(B.name)}${LL.tf(': the {0}, the LEDs ({1}) and the mode switch ({2} / {3}) now use {4} words. Same fault, same routine.', B.buf.toLowerCase(), B.leds.join(', '), B.sw.stop, B.sw.run, B.name)}`, 'info');
     }
     function go(i) {
       if (i < 0 || i >= SC.length) return;
@@ -860,7 +860,7 @@
       else if (act === 'fix') applyFix(t.dataset.id);
       else if (act === 'mode') mode(t.dataset.m);
       else if (act === 'go') go(+t.dataset.i);
-      else if (act === 'again') { startSc(cur); renderAll(); say('Fault ' + (cur + 1) + ' starts again. ' + intro(), sc().stops ? 'bad' : 'warn'); }
+      else if (act === 'again') { startSc(cur); renderAll(); say(`${LL.tf('Fault {0} starts again.', cur + 1)} ${intro()}`, sc().stops ? 'bad' : 'warn'); }
       else if (act === 'more') { capOpen = !capOpen; fitCap(); }
     });
 
@@ -882,7 +882,7 @@
     startSc(cur);
     renderAll();
     const nd = SC.filter((s) => done[s.id]).length;
-    say((restored ? 'Welcome back: ' + nd + ' of ' + SC.length + ' faults solved. ' : '') + intro(), sc().stops ? 'bad' : 'warn');
+    say((restored ? `${LL.tf('Welcome back: {0} of {1} faults solved.', nd, SC.length)} ` : '') + intro(), sc().stops ? 'bad' : 'warn');
     capEl.classList.remove('flash');
   };
 })();

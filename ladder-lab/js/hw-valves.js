@@ -12,38 +12,38 @@
   // box contents: per port the connection. For a double-acting cylinder: cap (port 4, extends), rod (port 2, retracts).
   // 'P' = joined to supply 1, 'E' = joined to an exhaust, 'X' = blocked. Single-acting / nozzle: out (port 2).
   const VALVES = {
-    v22: { n: '2/2', sub: 'NC', name: '2/2 valve, normally closed', ports: 2, kind: 'nozzle', coils: ['14'], ret: 'spring',
+    v22: { n: '2/2', sub: 'NC', name: LL.t('2/2 valve, normally closed'), ports: 2, kind: 'nozzle', coils: ['14'], ret: 'spring',
       boxes: { on: { out: 'P' }, rest: { out: 'X' } }, order: ['on', 'rest'],
-      use: 'Open / shut one line: blow-off nozzles, air knives, vacuum on / off, the main shut-off valve.',
-      loss: 'Closes: the air stops.', plc: 'Coil ON for as long as air must flow.' },
-    v32nc: { n: '3/2', sub: 'NC', name: '3/2 valve, normally closed', ports: 3, kind: 'single', coils: ['14'], ret: 'spring',
+      use: LL.t('Open / shut one line: blow-off nozzles, air knives, vacuum on / off, the main shut-off valve.'),
+      loss: LL.t('Closes: the air stops.'), plc: LL.t('Coil ON for as long as air must flow.') },
+    v32nc: { n: '3/2', sub: 'NC', name: LL.t('3/2 valve, normally closed'), ports: 3, kind: 'single', coils: ['14'], ret: 'spring',
       boxes: { on: { out: 'P' }, rest: { out: 'E' } }, order: ['on', 'rest'],
-      use: 'Single-acting cylinders (spring return), clamps, stoppers, ejectors, and the soft-start / dump valve of a machine.',
-      loss: 'Exhausts the cylinder: the spring pulls it back. A safe rest position for most clamps and ejectors.', plc: 'Coil ON for as long as the cylinder must stay out.' },
-    v32no: { n: '3/2', sub: 'NO', name: '3/2 valve, normally open', ports: 3, kind: 'single', coils: ['14'], ret: 'spring',
+      use: LL.t('Single-acting cylinders (spring return), clamps, stoppers, ejectors, and the soft-start / dump valve of a machine.'),
+      loss: LL.t('Exhausts the cylinder: the spring pulls it back. A safe rest position for most clamps and ejectors.'), plc: LL.t('Coil ON for as long as the cylinder must stay out.') },
+    v32no: { n: '3/2', sub: 'NO', name: LL.t('3/2 valve, normally open'), ports: 3, kind: 'single', coils: ['14'], ret: 'spring',
       boxes: { on: { out: 'E' }, rest: { out: 'P' } }, order: ['on', 'rest'],
-      use: 'Things that must stay pressurised without power: a brake that is released by air, a part that must stay clamped, a pilot signal that is on by default.',
-      loss: 'Pressurises: the cylinder goes OUT (or stays out) when the power fails. Choose it only when that is the safe state.', plc: 'Coil ON to vent (switch the function off).' },
-    v52m: { n: '5/2', sub: 'mono', name: '5/2 valve, monostable (one coil, spring return)', ports: 5, kind: 'double', coils: ['14'], ret: 'spring',
+      use: LL.t('Things that must stay pressurised without power: a brake that is released by air, a part that must stay clamped, a pilot signal that is on by default.'),
+      loss: LL.t('Pressurises: the cylinder goes OUT (or stays out) when the power fails. Choose it only when that is the safe state.'), plc: LL.t('Coil ON to vent (switch the function off).') },
+    v52m: { n: '5/2', sub: 'mono', name: LL.t('5/2 valve, monostable (one coil, spring return)'), ports: 5, kind: 'double', coils: ['14'], ret: 'spring',
       boxes: { on: { cap: 'P', rod: 'E' }, rest: { cap: 'E', rod: 'P' } }, order: ['on', 'rest'],
-      use: 'The everyday valve for double-acting cylinders: pushers, lifts, grippers, slides. Most machines use it by default.',
-      loss: 'Springs back: the cylinder RETRACTS by itself when the power fails or the E-stop opens.', plc: 'Coil ON for the whole time the cylinder must be out. Coil OFF = back.' },
-    v52b: { n: '5/2', sub: 'bi', name: '5/2 valve, bistable (two coils, "memory valve")', ports: 5, kind: 'double', coils: ['14', '12'], ret: 'none',
+      use: LL.t('The everyday valve for double-acting cylinders: pushers, lifts, grippers, slides. Most machines use it by default.'),
+      loss: LL.t('Springs back: the cylinder RETRACTS by itself when the power fails or the E-stop opens.'), plc: LL.t('Coil ON for the whole time the cylinder must be out. Coil OFF = back.') },
+    v52b: { n: '5/2', sub: 'bi', name: LL.t('5/2 valve, bistable (two coils, "memory valve")'), ports: 5, kind: 'double', coils: ['14', '12'], ret: 'none',
       boxes: { on: { cap: 'P', rod: 'E' }, rest: { cap: 'E', rod: 'P' } }, order: ['on', 'rest'],
-      use: 'Grippers and clamps that must not let go when the power fails; long strokes where a short pulse is enough.',
-      loss: 'Stays where it is and keeps pushing: a gripper keeps the part. The cylinder does not move.', plc: 'A short pulse on 14 (out) or on 12 (back). Never both together: the valve keeps its last position.' },
-    v53c: { n: '5/3', sub: 'closed', name: '5/3 valve, closed centre', ports: 5, kind: 'double', coils: ['14', '12'], ret: 'centre',
+      use: LL.t('Grippers and clamps that must not let go when the power fails; long strokes where a short pulse is enough.'),
+      loss: LL.t('Stays where it is and keeps pushing: a gripper keeps the part. The cylinder does not move.'), plc: LL.t('A short pulse on 14 (out) or on 12 (back). Never both together: the valve keeps its last position.') },
+    v53c: { n: '5/3', sub: 'closed', name: LL.t('5/3 valve, closed centre'), ports: 5, kind: 'double', coils: ['14', '12'], ret: 'centre',
       boxes: { on: { cap: 'P', rod: 'E' }, mid: { cap: 'X', rod: 'X' }, off: { cap: 'E', rod: 'P' } }, order: ['on', 'mid', 'off'],
-      use: 'Stop a cylinder anywhere in its stroke and hold it there: positioning, lifts, vertical loads (with pilot check valves for a long hold).',
-      loss: 'Springs to the centre: all ports blocked, the cylinder stops and holds where it is (trapped air, it may creep a little).', plc: 'Coil 14 = out, coil 12 = back, both OFF = stop. Never both ON.' },
-    v53e: { n: '5/3', sub: 'exhaust', name: '5/3 valve, exhaust centre (open centre)', ports: 5, kind: 'double', coils: ['14', '12'], ret: 'centre',
+      use: LL.t('Stop a cylinder anywhere in its stroke and hold it there: positioning, lifts, vertical loads (with pilot check valves for a long hold).'),
+      loss: LL.t('Springs to the centre: all ports blocked, the cylinder stops and holds where it is (trapped air, it may creep a little).'), plc: LL.t('Coil 14 = out, coil 12 = back, both OFF = stop. Never both ON.') },
+    v53e: { n: '5/3', sub: 'exhaust', name: LL.t('5/3 valve, exhaust centre (open centre)'), ports: 5, kind: 'double', coils: ['14', '12'], ret: 'centre',
       boxes: { on: { cap: 'P', rod: 'E' }, mid: { cap: 'E', rod: 'E' }, off: { cap: 'E', rod: 'P' } }, order: ['on', 'mid', 'off'],
-      use: 'A cylinder that must be free when stopped: move it by hand after an E-stop, free a trapped hand, a soft stop with no force.',
-      loss: 'Both sides vented: no force at all. Free to push by hand. A vertical load FALLS.', plc: 'Coil 14 = out, coil 12 = back, both OFF = no force. Never both ON.' },
-    v53p: { n: '5/3', sub: 'pressure', name: '5/3 valve, pressure centre', ports: 5, kind: 'double', coils: ['14', '12'], ret: 'centre',
+      use: LL.t('A cylinder that must be free when stopped: move it by hand after an E-stop, free a trapped hand, a soft stop with no force.'),
+      loss: LL.t('Both sides vented: no force at all. Free to push by hand. A vertical load FALLS.'), plc: LL.t('Coil 14 = out, coil 12 = back, both OFF = no force. Never both ON.') },
+    v53p: { n: '5/3', sub: 'pressure', name: LL.t('5/3 valve, pressure centre'), ports: 5, kind: 'double', coils: ['14', '12'], ret: 'centre',
       boxes: { on: { cap: 'P', rod: 'E' }, mid: { cap: 'P', rod: 'P' }, off: { cap: 'E', rod: 'P' } }, order: ['on', 'mid', 'off'],
-      use: 'Balanced pressure on both sides: rodless or through-rod cylinders, or with pilot check valves to hold a position.',
-      loss: 'Both sides under pressure. With a normal single-rod cylinder it CREEPS OUT, because the piston side has the bigger area.', plc: 'Coil 14 = out, coil 12 = back, both OFF = both sides pressurised. Never both ON.' },
+      use: LL.t('Balanced pressure on both sides: rodless or through-rod cylinders, or with pilot check valves to hold a position.'),
+      loss: LL.t('Both sides under pressure. With a normal single-rod cylinder it CREEPS OUT, because the piston side has the bigger area.'), plc: LL.t('Coil 14 = out, coil 12 = back, both OFF = both sides pressurised. Never both ON.') },
   };
   const ORDER = ['v22', 'v32nc', 'v32no', 'v52m', 'v52b', 'v53c', 'v53e', 'v53p'];
 
@@ -93,18 +93,18 @@
 
   // the small valves: pure functions of their inputs
   const AIR = {
-    check: { name: 'Check valve (non-return)', inputs: ['Pressure left', 'Pressure right'], use: 'Lets air pass one way only. Inside quick exhausts, flow controls, vacuum lines, and to keep pressure in a tank or behind a load.',
-      out: (a, b) => (a && !b ? { flow: 'ltr', txt: 'Flows left → right: the ball lifts off its seat.' } : b && !a ? { flow: 'none', txt: 'Blocked: the pressure pushes the ball onto its seat.' } : a && b ? { flow: 'none', txt: 'Same pressure both sides: no flow.' } : { flow: 'none', txt: 'No pressure: nothing moves.' }) },
-    flow: { name: 'One-way flow control', inputs: ['Air in (to cylinder)', 'Air back (exhaust)'], knob: 1, use: 'Sets the speed of a cylinder. Fit it at the cylinder port as METER-OUT: it throttles the air leaving the cylinder, so the piston moves smooth and steady.',
-      out: (a, b, k) => (a && !b ? { flow: 'ltr', fast: 1, txt: 'Into the cylinder: the check valve opens, full flow.' } : b && !a ? { flow: 'rtl', fast: k, txt: `Out of the cylinder: the check closes, the air must pass the needle: ${Math.round(k * 100)} % flow = the speed.` } : { flow: 'none', txt: 'No flow.' }) },
-    shuttle: { name: 'Shuttle valve (OR)', inputs: ['Input X', 'Input Y'], use: 'Two signals, one output: a cylinder moved from two places (two hand valves, manual or automatic). The ball closes the side without pressure.',
-      out: (a, b) => ({ y: a || b, ball: a && !b ? 'r' : b && !a ? 'l' : 'm', txt: a || b ? 'Output A has air: X OR Y.' : 'No input, no output.' }) },
-    andv: { name: 'Two-pressure valve (AND)', inputs: ['Input X', 'Input Y'], use: 'Output only when both inputs have air: two-hand start in pure pneumatics, "part present AND guard closed". In a PLC machine this is a rung.',
-      out: (a, b) => ({ y: a && b, ball: a && !b ? 'l' : b && !a ? 'r' : 'm', txt: a && b ? 'Both inputs: output A has air (X AND Y).' : a || b ? 'Only one input: the slider blocks it. No output.' : 'No input, no output.' } ) },
-    quick: { name: 'Quick exhaust valve', inputs: ['Valve gives air', 'Valve exhausts'], use: 'Fitted right at the cylinder: the air leaves through the big port of the quick exhaust instead of the long tube and the valve. The cylinder returns much faster.',
-      out: (a, b) => (a && !b ? { flow: 'ltr', txt: 'Air from the valve passes to the cylinder.' } : b && !a ? { flow: 'dump', txt: 'The valve side drops: the cylinder air dumps straight out here. Fast.' } : { flow: 'none', txt: 'No flow.' }) },
-    reg: { name: 'Pressure regulator', inputs: ['Supply on'], knob: 1, use: 'Sets a lower, steady pressure: less force for a gripper that must not crush, or a gentle press. Force = pressure × piston area.',
-      out: (a, b, k) => { const bar = a ? Math.round(k * 60) / 10 : 0; return { bar, txt: a ? `Outlet ${bar} bar from a 7 bar supply. A 32 mm cylinder now pushes about ${Math.round(bar * 80)} N (≈ ${Math.round(bar * 8)} kg).` : 'Supply off: 0 bar.' }; } },
+    check: { name: LL.t('Check valve (non-return)'), inputs: [LL.t('Pressure left'), LL.t('Pressure right')], use: LL.t('Lets air pass one way only. Inside quick exhausts, flow controls, vacuum lines, and to keep pressure in a tank or behind a load.'),
+      out: (a, b) => (a && !b ? { flow: 'ltr', txt: LL.t('Flows left → right: the ball lifts off its seat.') } : b && !a ? { flow: 'none', txt: LL.t('Blocked: the pressure pushes the ball onto its seat.') } : a && b ? { flow: 'none', txt: LL.t('Same pressure both sides: no flow.') } : { flow: 'none', txt: LL.t('No pressure: nothing moves.') }) },
+    flow: { name: LL.t('One-way flow control'), inputs: [LL.t('Air in (to cylinder)'), LL.t('Air back (exhaust)')], knob: 1, use: LL.t('Sets the speed of a cylinder. Fit it at the cylinder port as METER-OUT: it throttles the air leaving the cylinder, so the piston moves smooth and steady.'),
+      out: (a, b, k) => (a && !b ? { flow: 'ltr', fast: 1, txt: LL.t('Into the cylinder: the check valve opens, full flow.') } : b && !a ? { flow: 'rtl', fast: k, txt: `${LL.tf('Out of the cylinder: the check closes, the air must pass the needle: {0} % flow = the speed.', Math.round(k * 100))}` } : { flow: 'none', txt: LL.t('No flow.') }) },
+    shuttle: { name: LL.t('Shuttle valve (OR)'), inputs: [LL.t('Input X'), LL.t('Input Y')], use: LL.t('Two signals, one output: a cylinder moved from two places (two hand valves, manual or automatic). The ball closes the side without pressure.'),
+      out: (a, b) => ({ y: a || b, ball: a && !b ? 'r' : b && !a ? 'l' : 'm', txt: a || b ? LL.t('Output A has air: X OR Y.') : LL.t('No input, no output.') }) },
+    andv: { name: LL.t('Two-pressure valve (AND)'), inputs: [LL.t('Input X'), LL.t('Input Y')], use: LL.t('Output only when both inputs have air: two-hand start in pure pneumatics, "part present AND guard closed". In a PLC machine this is a rung.'),
+      out: (a, b) => ({ y: a && b, ball: a && !b ? 'l' : b && !a ? 'r' : 'm', txt: a && b ? LL.t('Both inputs: output A has air (X AND Y).') : a || b ? LL.t('Only one input: the slider blocks it. No output.') : LL.t('No input, no output.') } ) },
+    quick: { name: LL.t('Quick exhaust valve'), inputs: [LL.t('Valve gives air'), LL.t('Valve exhausts')], use: LL.t('Fitted right at the cylinder: the air leaves through the big port of the quick exhaust instead of the long tube and the valve. The cylinder returns much faster.'),
+      out: (a, b) => (a && !b ? { flow: 'ltr', txt: LL.t('Air from the valve passes to the cylinder.') } : b && !a ? { flow: 'dump', txt: LL.t('The valve side drops: the cylinder air dumps straight out here. Fast.') } : { flow: 'none', txt: LL.t('No flow.') }) },
+    reg: { name: LL.t('Pressure regulator'), inputs: [LL.t('Supply on')], knob: 1, use: LL.t('Sets a lower, steady pressure: less force for a gripper that must not crush, or a gentle press. Force = pressure × piston area.'),
+      out: (a, b, k) => { const bar = a ? Math.round(k * 60) / 10 : 0; return { bar, txt: a ? `${LL.tf('Outlet {0} bar from a 7 bar supply. A 32 mm cylinder now pushes about {1} N (≈ {2} kg).', bar, Math.round(bar * 80), Math.round(bar * 8))}` : LL.t('Supply off: 0 bar.') }; } },
   };
   ValveSim.AIR = AIR;
 
@@ -122,7 +122,7 @@
       const ymov = o.lift ? 1 : -1, moving = (o.lift && st.y < 1) || (!o.lift && st.y > 0);
       const need = o.mass * (9.81 + (moving ? 5 : 0)), have = VacSim.force(st.vac, o.cup);
       if (touching && have > o.mass * 9.81 * 1.05) st.held = true;
-      if (st.held && have < need) { st.held = false; if (st.y > 0.02 || o.lift) { st.dropped = true; st.msg = (st.y > 0.02 ? 'The part fell' : 'The part tore off the cup') + ': the cup holds ' + Math.round(have) + ' N, the move needs ' + Math.round(need) + ' N.'; } }
+      if (st.held && have < need) { st.held = false; if (st.y > 0.02 || o.lift) { st.dropped = true; st.msg = `${(st.y > 0.02 ? LL.t('The part fell') : LL.t('The part tore off the cup'))}${LL.tf(': the cup holds {0} N, the move needs {1} N.', Math.round(have), Math.round(need))}`; } }
       st.y = Math.max(0, Math.min(1, st.y + ymov * dt / 0.8));
       if (st.dropped && st.y < 0.02 && !o.lift) { st.dropped = false; }             // back down: the cup is on the part again
       st.part = st.held ? st.y : 0;
@@ -134,23 +134,23 @@
   // ───────────── a pneumatic drawing (ISO 1219-2 names) and the faults to find on it ─────────────
   const PDRAW = {
     parts: {
-      '0Z1': ['Service unit (FRL)', 'Filter, regulator and gauge: clean air at a set pressure for the whole machine. 0 = supply group, Z = air preparation.'],
-      '0V1': ['Shut-off / soft-start valve', 'A 3/2 valve that switches the air on slowly and dumps all air when switched off. Lock it out before you work on the machine.'],
-      '1V1': ['5/2 valve, coil 1M1', 'Drives cylinder 1A1. 1 = circuit 1, V = valve. Its coil has its own name on the electrical drawing: 1M1, wired to a PLC output.'],
-      '1V2': ['One-way flow control (out stroke)', 'Meter-out on the rod side: sets the speed of the out stroke of 1A1.'],
-      '1V3': ['One-way flow control (back stroke)', 'Meter-out on the piston side: sets the speed of the back stroke of 1A1.'],
-      '1A1': ['Cylinder 1A1', 'Double-acting cylinder of circuit 1. A = actuator.'],
-      '1B1': ['Sensor 1B1 (back)', 'Reed switch at the back end of 1A1. B = sensor; wired to a PLC input.'],
-      '1B2': ['Sensor 1B2 (out)', 'Reed switch at the front end of 1A1.'],
-      '2V1': ['5/3 valve, coils 2M1 / 2M2', 'Closed-centre valve for cylinder 2A1: both coils off = stop and hold.'],
-      '2A1': ['Cylinder 2A1', 'Double-acting cylinder of circuit 2.'],
+      '0Z1': [LL.t('Service unit (FRL)'), LL.t('Filter, regulator and gauge: clean air at a set pressure for the whole machine. 0 = supply group, Z = air preparation.')],
+      '0V1': [LL.t('Shut-off / soft-start valve'), LL.t('A 3/2 valve that switches the air on slowly and dumps all air when switched off. Lock it out before you work on the machine.')],
+      '1V1': [LL.t('5/2 valve, coil 1M1'), LL.t('Drives cylinder 1A1. 1 = circuit 1, V = valve. Its coil has its own name on the electrical drawing: 1M1, wired to a PLC output.')],
+      '1V2': [LL.t('One-way flow control (out stroke)'), LL.t('Meter-out on the rod side: sets the speed of the out stroke of 1A1.')],
+      '1V3': [LL.t('One-way flow control (back stroke)'), LL.t('Meter-out on the piston side: sets the speed of the back stroke of 1A1.')],
+      '1A1': [LL.t('Cylinder 1A1'), LL.t('Double-acting cylinder of circuit 1. A = actuator.')],
+      '1B1': [LL.t('Sensor 1B1 (back)'), LL.t('Reed switch at the back end of 1A1. B = sensor; wired to a PLC input.')],
+      '1B2': [LL.t('Sensor 1B2 (out)'), LL.t('Reed switch at the front end of 1A1.')],
+      '2V1': [LL.t('5/3 valve, coils 2M1 / 2M2'), LL.t('Closed-centre valve for cylinder 2A1: both coils off = stop and hold.')],
+      '2A1': [LL.t('Cylinder 2A1'), LL.t('Double-acting cylinder of circuit 2.')],
     },
     faults: [
-      { q: 'Cylinder 1A1 goes out much too slowly, but comes back fast.', a: '1V2', why: '1V2 throttles the air leaving the rod side, so it sets the out stroke. It is closed too far (or blocked).' },
-      { q: 'No cylinder moves at all. All coils switch (the LEDs on the valves light), the gauge shows 0 bar.', a: '0V1', why: 'No air downstream: the shut-off / soft-start valve 0V1 is off or did not switch. Check its coil and the main supply.' },
-      { q: 'The PLC switches output 1M1, the LED on 1V1 lights, 1A1 does not move. Pressing the manual override on 1V1 moves it.', a: '1V1', why: 'Air is there and the cylinder works with the override, so the valve does not switch electrically: coil, connector or a pilot valve that needs more pressure.' },
-      { q: '1A1 is out (you can see it), but the PLC waits for ever in the step "wait for 1A1 out".', a: '1B2', why: 'The sensor at the front end, 1B2, does not switch: moved on the barrel, cable broken or wrong address.' },
-      { q: 'Cylinder 2A1 stops in the middle and slowly sinks under its load.', a: '2V1', why: 'The closed centre of 2V1 should block the air; an internal leak (worn seals) lets it out. A pilot check valve on the cylinder holds a load for longer.' },
+      { q: LL.t('Cylinder 1A1 goes out much too slowly, but comes back fast.'), a: '1V2', why: LL.t('1V2 throttles the air leaving the rod side, so it sets the out stroke. It is closed too far (or blocked).') },
+      { q: LL.t('No cylinder moves at all. All coils switch (the LEDs on the valves light), the gauge shows 0 bar.'), a: '0V1', why: LL.t('No air downstream: the shut-off / soft-start valve 0V1 is off or did not switch. Check its coil and the main supply.') },
+      { q: LL.t('The PLC switches output 1M1, the LED on 1V1 lights, 1A1 does not move. Pressing the manual override on 1V1 moves it.'), a: '1V1', why: LL.t('Air is there and the cylinder works with the override, so the valve does not switch electrically: coil, connector or a pilot valve that needs more pressure.') },
+      { q: LL.t('1A1 is out (you can see it), but the PLC waits for ever in the step "wait for 1A1 out".'), a: '1B2', why: LL.t('The sensor at the front end, 1B2, does not switch: moved on the barrel, cable broken or wrong address.') },
+      { q: LL.t('Cylinder 2A1 stops in the middle and slowly sinks under its load.'), a: '2V1', why: LL.t('The closed centre of 2V1 should block the air; an internal leak (worn seals) lets it out. A pilot check valve on the cylinder holds a load for longer.') },
     ],
   };
   ValveSim.PDRAW = PDRAW;
@@ -230,13 +230,13 @@
 
   // ───────────── [[hw:valves]] ─────────────
   const CHECKS = [
-    ['mono', '5/2 monostable: extend the cylinder, then cut the power. Watch it go back.'],
-    ['bi', '5/2 bistable: pulse Y14, switch it off again. The cylinder stays out.'],
-    ['half', '5/3 closed centre: stop the cylinder halfway.'],
-    ['drop', 'Hang a vertical load on a 5/3 exhaust centre and stop it. Watch it fall.'],
-    ['creep', '5/3 pressure centre: stop it in the middle and see it creep out.'],
-    ['slow', 'Turn the flow control down and run a cylinder slowly.'],
-    ['single', '3/2 NC: a single-acting cylinder goes out on air and back on its spring.'],
+    ['mono', LL.t('5/2 monostable: extend the cylinder, then cut the power. Watch it go back.')],
+    ['bi', LL.t('5/2 bistable: pulse Y14, switch it off again. The cylinder stays out.')],
+    ['half', LL.t('5/3 closed centre: stop the cylinder halfway.')],
+    ['drop', LL.t('Hang a vertical load on a 5/3 exhaust centre and stop it. Watch it fall.')],
+    ['creep', LL.t('5/3 pressure centre: stop it in the middle and see it creep out.')],
+    ['slow', LL.t('Turn the flow control down and run a cylinder slowly.')],
+    ['single', LL.t('3/2 NC: a single-acting cylinder goes out on air and back on its spring.')],
   ];
   LL.HW = LL.HW || {};
   LL.HW.valves = function (ph) {
@@ -245,14 +245,14 @@
     const inp = { y14: false, y12: false, man: false, power: true, air: true, load: false, speed: 1 };
     let st = ValveSim.init('v52m'), mid = false;
     const box = document.createElement('div'); box.className = 'hw-box hw-vlv';
-    box.innerHTML = `<div><div class="vlv-island" role="radiogroup" aria-label="Valve on the island">${ORDER.map((k) => `<button type="button" role="radio" class="vlv-slot" data-v="${k}" title="${esc(VALVES[k].name)}"><i></i><b>${VALVES[k].n}</b><span>${VALVES[k].sub}</span></button>`).join('')}</div><div class="vlv-plate"></div></div>
+    box.innerHTML = `<div><div class="vlv-island" role="radiogroup" aria-label="${LL.t('Valve on the island')}">${ORDER.map((k) => `<button type="button" role="radio" class="vlv-slot" data-v="${k}" title="${esc(VALVES[k].name)}"><i></i><b>${VALVES[k].n}</b><span>${VALVES[k].sub}</span></button>`).join('')}</div><div class="vlv-plate"></div></div>
       <div class="vlv-svg"></div>
-      <div class="vlv-ctl"><button class="btn" data-c="y14">Y14 coil</button><button class="btn" data-c="y12">Y12 coil</button><button class="btn" data-c="man" title="The yellow push button on the valve">Manual override (hold)</button>
-        <button class="btn" data-c="power">Cut the power</button><button class="btn" data-c="air">Shut off the air</button><button class="btn" data-c="load">Vertical load</button>
-        <label>Flow control <input type="range" min="10" max="100" value="100" data-c="speed"><span class="vlv-sp">100 %</span></label></div>
+      <div class="vlv-ctl"><button class="btn" data-c="y14">${LL.t('Y14 coil')}</button><button class="btn" data-c="y12">${LL.t('Y12 coil')}</button><button class="btn" data-c="man" title="${LL.t('The yellow push button on the valve')}">${LL.t('Manual override (hold)')}</button>
+        <button class="btn" data-c="power">${LL.t('Cut the power')}</button><button class="btn" data-c="air">${LL.t('Shut off the air')}</button><button class="btn" data-c="load">${LL.t('Vertical load')}</button>
+        <label>${LL.t('Flow control')} <input type="range" min="10" max="100" value="100" data-c="speed"><span class="vlv-sp">100 %</span></label></div>
       <div class="vlv-say" aria-live="polite"></div>
       <div class="vlv-info"></div>
-      <div class="vlv-sec"><span>Try these</span><span class="vlv-prog"></span></div><div class="vlv-chk"></div>`;
+      <div class="vlv-sec">${LL.t('<span>Try these</span><span class="vlv-prog"></span>')}</div><div class="vlv-chk"></div>`;
     ph.replaceWith(box);
     const $ = (q) => box.querySelector(q);
     const mark = (k) => { if (!done[k]) { done[k] = 1; try { localStorage.setItem(STORE, JSON.stringify(done)); } catch (e) { /* private mode */ } checks(); } };
@@ -265,7 +265,7 @@
       $('[data-c="y12"]').hidden = V.coils.length < 2;
       $('[data-c="load"]').hidden = V.kind === 'nozzle'; if (V.kind === 'nozzle') inp.load = false;
       $('[data-c="speed"]').closest('label').hidden = V.kind === 'nozzle';
-      $('.vlv-info').innerHTML = `<div><h4>${esc(V.n + ' ' + V.sub)}</h4><p>${esc(V.name)}. ${V.ports} ports, ${V.order.length} positions.</p></div><div><h4>Use it for</h4><p>${esc(V.use)}</p></div><div><h4>When the power fails</h4><p>${esc(V.loss)}</p></div><div><h4>In the PLC program</h4><p>${esc(V.plc)}</p></div>`;
+      $('.vlv-info').innerHTML = `<div><h4>${esc(V.n + ' ' + V.sub)}</h4><p>${esc(V.name)}${LL.tf('. {0} ports, {1} positions.', V.ports, V.order.length)}</p></div><div><h4>${LL.t('Use it for')}</h4><p>${esc(V.use)}</p></div><div><h4>${LL.t('When the power fails')}</h4><p>${esc(V.loss)}</p></div><div><h4>${LL.t('In the PLC program')}</h4><p>${esc(V.plc)}</p></div>`;
       draw();
     }
     box.querySelectorAll('.vlv-slot').forEach((b) => b.addEventListener('click', () => pick(b.dataset.v)));
@@ -295,7 +295,7 @@
       let g = '';
       // supply: compressor / FRL symbol, line to port 1
       const sup = inp.air ? 'P' : 'E';
-      g += `<g transform="translate(72 352)"><circle r="14" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"/><path d="M-6 6 L0 -7 L6 6 Z" fill="${inp.air ? AIRC : 'var(--muted)'}"/></g>` + T(72, 384, inp.air ? 'air 6 bar' : 'air OFF', { a: 'middle', z: 10, m: 1, f: inp.air ? AIRC : 'var(--danger)' });
+      g += `<g transform="translate(72 352)"><circle r="14" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"/><path d="M-6 6 L0 -7 L6 6 Z" fill="${inp.air ? AIRC : 'var(--muted)'}"/></g>` + T(72, 384, inp.air ? 'air 6 bar' : LL.t('air OFF'), { a: 'middle', z: 10, m: 1, f: inp.air ? AIRC : 'var(--danger)' });
       g += line(`M86 352 H${portX(1)} V${vy + BH}`, sup);
       // exhausts with silencers
       const exP = V.ports === 5 ? [5, 3] : V.ports === 3 ? [3] : [];
@@ -344,20 +344,20 @@
           g += vert ? fc(capP[0] - 20, capP[1] + 40) + fc(rodP[0] + 30, rodP[1] + 26) : fc(capP[0], capP[1] + 30) + fc(rodP[0], rodP[1] + 30);
         }
         const lab = tf(vert ? -8 : 0, vert ? D / 2 : -34);
-        g += T(lab[0], lab[1] + (vert ? 0 : 0), V.kind === 'single' ? (vert ? 'spring return' : 'single-acting cylinder (spring return)') : (vert ? 'hanging load' : 'double-acting cylinder'), { z: 10, f: 'var(--muted)', a: vert ? 'middle' : 'start' });
+        g += T(lab[0], lab[1] + (vert ? 0 : 0), V.kind === 'single' ? (vert ? LL.t('spring return') : LL.t('single-acting cylinder (spring return)')) : (vert ? LL.t('hanging load') : 'double-acting cylinder'), { z: 10, f: 'var(--muted)', a: vert ? 'middle' : 'start' });
       }
-      if (st.both) g += T(440, 392, 'Both coils ON: never do this!', { a: 'middle', b: 1, f: 'var(--danger)', z: 12 });
-      if (!inp.power) g += T(440, 376, 'POWER OFF: every coil is dead', { a: 'middle', b: 1, f: 'var(--danger)', z: 12 });
-      $('.vlv-svg').innerHTML = `<svg viewBox="0 0 640 400" role="img" aria-label="${esc(VALVES[st.type].name)} driving a cylinder" style="color:var(--ink)">${g}</svg>`;
+      if (st.both) g += T(440, 392, LL.t('Both coils ON: never do this!'), { a: 'middle', b: 1, f: 'var(--danger)', z: 12 });
+      if (!inp.power) g += T(440, 376, LL.t('POWER OFF: every coil is dead'), { a: 'middle', b: 1, f: 'var(--danger)', z: 12 });
+      $('.vlv-svg').innerHTML = `<svg viewBox="0 0 640 400" role="img" aria-label="${esc(VALVES[st.type].name)} ${LL.t('driving a cylinder')}" style="color:var(--ink)">${g}</svg>`;
       // buttons and the status line
       btn('y14').classList.toggle('on', inp.y14); btn('y12').classList.toggle('on', inp.y12); btn('man').classList.toggle('on', inp.man);
-      btn('power').classList.toggle('warn', !inp.power); btn('power').textContent = inp.power ? 'Cut the power' : 'Power back on';
-      btn('air').classList.toggle('warn', !inp.air); btn('air').textContent = inp.air ? 'Shut off the air' : 'Air back on';
+      btn('power').classList.toggle('warn', !inp.power); btn('power').textContent = inp.power ? LL.t('Cut the power') : LL.t('Power back on');
+      btn('air').classList.toggle('warn', !inp.air); btn('air').textContent = inp.air ? LL.t('Shut off the air') : LL.t('Air back on');
       btn('load').classList.toggle('on', inp.load);
-      const s = ValveSim.sensors(st), falling = inp.load && st.v > 0.3 && !((inp.power && inp.y14) || inp.man), mv = falling ? 'FALLING: nothing holds the load' : st.v > 0.01 ? 'extending' : st.v < -0.01 ? 'retracting' : st.x >= 0.98 ? 'out (B2)' : st.x <= 0.02 ? 'back (B1)' : 'stopped at ' + Math.round(st.x * 100) + ' %';
+      const s = ValveSim.sensors(st), falling = inp.load && st.v > 0.3 && !((inp.power && inp.y14) || inp.man), mv = falling ? LL.t('FALLING: nothing holds the load') : st.v > 0.01 ? 'extending' : st.v < -0.01 ? 'retracting' : st.x >= 0.98 ? LL.t('out (B2)') : st.x <= 0.02 ? LL.t('back (B1)') : `${LL.tf('stopped at {0} %', Math.round(st.x * 100))}`;
       const say = $('.vlv-say');
       say.classList.toggle('bad', st.both || falling);
-      say.textContent = V.kind === 'nozzle' ? `Valve in position "${st.pos}". ${ch.out === 'P' ? 'Air blows: the part is pushed away.' : 'Closed: no air.'}` : `Valve in position "${st.pos === 'mid' ? 'centre' : st.pos}" · cylinder ${mv} · B1 ${s.b1 ? 'ON' : 'off'} · B2 ${s.b2 ? 'ON' : 'off'}${st.both ? ' · both coils on: the valve does not know where to go' : ''}`;
+      say.textContent = V.kind === 'nozzle' ? `${LL.tf('Valve in position "{0}".', st.pos)} ${ch.out === 'P' ? LL.t('Air blows: the part is pushed away.') : LL.t('Closed: no air.')}` : `${LL.tf('Valve in position "{0}" · cylinder {1} · B1 {2} · B2', st.pos === 'mid' ? 'centre' : st.pos, mv, s.b1 ? 'ON' : 'off')} ${s.b2 ? 'ON' : 'off'}${st.both ? ' ' + LL.t('· both coils on: the valve does not know where to go') + '' : ''}`;
       if (V.kind === 'single' && st.type === 'v32nc' && s.b2) mark('single-out');
       if (done['single-out'] && st.type === 'v32nc' && s.b1) mark('single');
       if (inp.speed < 0.5 && Math.abs(st.v) > 0.01 && V.kind === 'double') mark('slow');
@@ -381,9 +381,9 @@
     addCss();
     const K = Object.keys(AIR); let cur = 'shuttle', a = false, b = false, knob = 0.5;
     const box = document.createElement('div'); box.className = 'hw-box hw-vlv';
-    box.innerHTML = `<div class="air-pick" role="radiogroup" aria-label="Valve">${K.map((k) => `<button type="button" role="radio" data-k="${k}">${esc(AIR[k].name)}</button>`).join('')}</div>
-      <div class="vlv-svg"></div><div class="vlv-ctl"><button class="btn" data-i="a"></button><button class="btn" data-i="b"></button><label class="air-knob">Knob <input type="range" min="10" max="100" value="50"></label></div>
-      <div class="vlv-say" aria-live="polite"></div><div class="vlv-info"><div><h4>Use it for</h4><p class="air-use"></p></div></div>`;
+    box.innerHTML = `<div class="air-pick" role="radiogroup" aria-label="${LL.t('Valve')}">${K.map((k) => `<button type="button" role="radio" data-k="${k}">${esc(AIR[k].name)}</button>`).join('')}</div>
+      <div class="vlv-svg"></div><div class="vlv-ctl"><button class="btn" data-i="a"></button><button class="btn" data-i="b"></button><label class="air-knob">${LL.t('Knob')} <input type="range" min="10" max="100" value="50"></label></div>
+      <div class="vlv-say" aria-live="polite"></div><div class="vlv-info"><div><h4>${LL.t('Use it for')}</h4><p class="air-use"></p></div></div>`;
     ph.replaceWith(box);
     const $ = (q) => box.querySelector(q);
     box.querySelectorAll('[data-k]').forEach((x) => x.addEventListener('click', () => { cur = x.dataset.k; a = b = false; draw(); }));
@@ -395,8 +395,8 @@
       FS = Math.min(1.5, Math.max(1, 480 / (box.clientWidth || 640)));
       box.querySelectorAll('[data-k]').forEach((x) => { const on = x.dataset.k === cur; x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
       const bA = $('[data-i="a"]'), bB = $('[data-i="b"]');
-      bA.textContent = E.inputs[0] + (a ? ': ON' : ': off'); bA.classList.toggle('on', a);
-      bB.hidden = E.inputs.length < 2; bB.textContent = (E.inputs[1] || '') + (b ? ': ON' : ': off'); bB.classList.toggle('on', b);
+      bA.textContent = E.inputs[0] + (a ? ': ON' : LL.t(': off')); bA.classList.toggle('on', a);
+      bB.hidden = E.inputs.length < 2; bB.textContent = (E.inputs[1] || '') + (b ? ': ON' : LL.t(': off')); bB.classList.toggle('on', b);
       $('.air-knob').hidden = !E.knob;
       $('.air-use').textContent = E.use; $('.vlv-say').textContent = r.txt;
       const L = (d, on) => line(d, on ? 'P' : 'X', 3);
@@ -404,7 +404,7 @@
       const body = `<rect x="250" y="70" width="140" height="80" rx="6" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.6"/>`;
       if (cur === 'shuttle' || cur === 'andv') {
         const out = r.y, bx = r.ball === 'l' ? 270 : r.ball === 'r' ? 370 : 320;
-        g += body + L('M120 110 H250', a) + L('M390 110 H520', b) + L('M320 70 V20', out) + T(120, 100, 'X', { b: 1 }) + T(512, 100, 'Y', { b: 1 }) + T(332, 26, 'A (out)', { b: 1, f: out ? AIRC : 'var(--muted)' });
+        g += body + L('M120 110 H250', a) + L('M390 110 H520', b) + L('M320 70 V20', out) + T(120, 100, 'X', { b: 1 }) + T(512, 100, 'Y', { b: 1 }) + T(332, 26, LL.t('A (out)'), { b: 1, f: out ? AIRC : 'var(--muted)' });
         g += cur === 'shuttle' ? `<circle cx="${bx}" cy="110" r="14" fill="#5d666b" stroke="currentColor"/>` + `<path d="M256 96 V124 M384 96 V124" stroke="currentColor" stroke-width="2"/>` : `<rect x="${bx - 30}" y="98" width="60" height="24" rx="4" fill="#5d666b" stroke="currentColor"/>`;
         g += `<circle cx="320" cy="14" r="9" fill="${out ? 'var(--power-bright)' : 'var(--surface-3)'}" stroke="currentColor"/>`;
         g += T(320, 180, cur === 'shuttle' ? 'X OR Y → A' : 'X AND Y → A', { a: 'middle', z: 14, b: 1 });
@@ -412,16 +412,16 @@
         const fl = r.flow;
         g += body + L('M100 110 H250', a || fl === 'rtl') + L('M390 110 H540', b || fl === 'ltr' || fl === 'dump');
         g += `<path d="M300 90 L340 110 L300 130 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="${fl === 'ltr' ? 352 : 336}" cy="110" r="11" fill="#5d666b" stroke="currentColor"/>`;
-        if (cur === 'flow') g += `<path d="M270 160 q30 -22 60 0 M270 178 q30 22 60 0" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M262 196 L340 146" stroke="${AIRC}" stroke-width="1.8"/>` + T(360, 186, 'needle: ' + Math.round(knob * 100) + ' %', { z: 11, m: 1 });
+        if (cur === 'flow') g += `<path d="M270 160 q30 -22 60 0 M270 178 q30 22 60 0" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M262 196 L340 146" stroke="${AIRC}" stroke-width="1.8"/>` + T(360, 186, `${LL.tf('needle: {0} %', Math.round(knob * 100))}`, { z: 11, m: 1 });
         if (fl === 'ltr') g += arrow(430, 90, 500, 90); if (fl === 'rtl') g += arrow(500, 90, 430, 90);
-        if (cur === 'quick') g += `<path d="M320 150 V190" stroke="currentColor" stroke-width="2"/><rect x="306" y="190" width="28" height="12" fill="var(--surface-3)" stroke="currentColor"/>` + (fl === 'dump' ? `<circle class="vlv-puff" cx="320" cy="214" r="9" fill="var(--muted)" opacity=".6"/>` : '') + T(100, 140, 'from valve', { z: 11 }) + T(540, 140, 'to cylinder', { z: 11, a: 'end' });
-        else g += T(100, 140, cur === 'flow' ? 'valve side' : 'left', { z: 11 }) + T(540, 140, cur === 'flow' ? 'cylinder side' : 'right', { z: 11, a: 'end' });
-        if (cur === 'flow' && fl !== 'none') g += T(320, 236, fl === 'rtl' ? `speed ${Math.round(r.fast * 100)} %` : 'full flow in', { a: 'middle', z: 14, b: 1, f: AIRC });
+        if (cur === 'quick') g += `<path d="M320 150 V190" stroke="currentColor" stroke-width="2"/><rect x="306" y="190" width="28" height="12" fill="var(--surface-3)" stroke="currentColor"/>` + (fl === 'dump' ? `<circle class="vlv-puff" cx="320" cy="214" r="9" fill="var(--muted)" opacity=".6"/>` : '') + T(100, 140, LL.t('from valve'), { z: 11 }) + T(540, 140, LL.t('to cylinder'), { z: 11, a: 'end' });
+        else g += T(100, 140, cur === 'flow' ? LL.t('valve side') : 'left', { z: 11 }) + T(540, 140, cur === 'flow' ? LL.t('cylinder side') : 'right', { z: 11, a: 'end' });
+        if (cur === 'flow' && fl !== 'none') g += T(320, 236, fl === 'rtl' ? `${LL.tf('speed {0} %', Math.round(r.fast * 100))}` : LL.t('full flow in'), { a: 'middle', z: 14, b: 1, f: AIRC });
       } else if (cur === 'reg') {
         const bar = r.bar;
         g += body + L('M100 110 H250', a) + L('M390 110 H540', a && bar > 0) + `<path d="M300 150 V180 M285 180 H335" stroke="currentColor" stroke-width="2"/><circle cx="320" cy="194" r="10" fill="#5d666b"/>`;
         g += `<g transform="translate(470 60)"><circle r="34" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"/>${[0, 1, 2, 3, 4, 5, 6].map((i) => { const ang = (-135 + i * 45) * Math.PI / 180; return `<path d="M${(26 * Math.sin(ang)).toFixed(1)} ${(-26 * Math.cos(ang)).toFixed(1)} L${(32 * Math.sin(ang)).toFixed(1)} ${(-32 * Math.cos(ang)).toFixed(1)}" stroke="currentColor"/>`; }).join('')}<path d="M0 0 L${(24 * Math.sin((-135 + bar * 45) * Math.PI / 180)).toFixed(1)} ${(-24 * Math.cos((-135 + bar * 45) * Math.PI / 180)).toFixed(1)}" stroke="var(--danger)" stroke-width="2.4"/>${T(0, 18, bar + ' bar', { a: 'middle', z: 10, m: 1, b: 1 })}</g>`;
-        g += T(100, 140, 'supply 7 bar', { z: 11 }) + T(320, 230, 'turn the knob = the spring sets the outlet pressure', { a: 'middle', z: 11, f: 'var(--muted)' });
+        g += T(100, 140, LL.t('supply 7 bar'), { z: 11 }) + T(320, 230, LL.t('turn the knob = the spring sets the outlet pressure'), { a: 'middle', z: 11, f: 'var(--muted)' });
       }
       $('.vlv-svg').innerHTML = `<svg viewBox="60 0 520 250" role="img" aria-label="${esc(E.name)}" style="color:var(--ink)">${g}</svg>`;
     }
@@ -435,8 +435,8 @@
     const st = VacSim.init();
     const box = document.createElement('div'); box.className = 'hw-box hw-vlv';
     box.innerHTML = `<div class="vlv-svg"></div>
-      <div class="vlv-ctl"><button class="btn" data-v="gen">Vacuum ON (Y1)</button><button class="btn" data-v="blow" title="Hold for a short blow-off pulse">Blow-off (hold)</button><button class="btn" data-v="lift">Lift the gripper</button><button class="btn" data-v="leak">Porous part / torn cup</button></div>
-      <div class="vlv-ctl"><label>Part <input type="range" min="0.5" max="8" step="0.5" value="2" data-r="mass"><span data-o="mass">2 kg</span></label><label>Cup <select data-r="cup">${[20, 30, 40, 50, 60].map((d) => `<option value="${d}"${d === 30 ? ' selected' : ''}>${d} mm</option>`).join('')}</select></label><label>Vacuum switch at <input type="range" min="20" max="70" step="5" value="50" data-r="sw"><span data-o="sw">-50 kPa</span></label></div>
+      <div class="vlv-ctl"><button class="btn" data-v="gen">${LL.t('Vacuum ON (Y1)')}</button><button class="btn" data-v="blow" title="${LL.t('Hold for a short blow-off pulse')}">${LL.t('Blow-off (hold)')}</button><button class="btn" data-v="lift">${LL.t('Lift the gripper')}</button><button class="btn" data-v="leak">${LL.t('Porous part / torn cup')}</button></div>
+      <div class="vlv-ctl"><label>${LL.t('Part')} <input type="range" min="0.5" max="8" step="0.5" value="2" data-r="mass"><span data-o="mass">2 kg</span></label><label>${LL.t('Cup')} <select data-r="cup">${[20, 30, 40, 50, 60].map((d) => `<option value="${d}"${d === 30 ? ' selected' : ''}>${d} mm</option>`).join('')}</select></label><label>${LL.t('Vacuum switch at')} <input type="range" min="20" max="70" step="5" value="50" data-r="sw"><span data-o="sw">-50 kPa</span></label></div>
       <div class="vlv-say" aria-live="polite"></div>`;
     ph.replaceWith(box);
     const $ = (q) => box.querySelector(q);
@@ -455,27 +455,27 @@
       g += line('M73 300 H130', 'P') + `<rect x="130" y="286" width="44" height="28" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/>` + T(152, 280, 'Y1', { a: 'middle', z: 10, m: 1, b: 1, f: o.gen ? 'var(--power)' : 'var(--muted)' }) + `<rect x="118" y="290" width="12" height="20" fill="${o.gen ? 'var(--power-bright)' : 'var(--surface)'}" stroke="currentColor" stroke-width="1.2"/>`;
       g += line('M174 300 H210', o.gen ? 'P' : 'X');
       // venturi ejector: nozzle and diffuser, suction port up
-      g += `<path d="M210 290 L240 296 L240 304 L210 310 Z M246 296 L290 286 L290 314 L246 304 Z" fill="var(--surface-3)" stroke="currentColor" stroke-width="1.4"/>` + T(250, 336, 'venturi ejector', { a: 'middle', z: 10, f: 'var(--muted)' });
+      g += `<path d="M210 290 L240 296 L240 304 L210 310 Z M246 296 L290 286 L290 314 L246 304 Z" fill="var(--surface-3)" stroke="currentColor" stroke-width="1.4"/>` + T(250, 336, LL.t('venturi ejector'), { a: 'middle', z: 10, f: 'var(--muted)' });
       if (o.gen && !o.blow) g += `<circle class="vlv-puff"${phase(0.7)} cx="306" cy="300" r="7" fill="var(--muted)" opacity=".6"/>`;
       // blow-off line
       g += line(`M243 296 V${gripY + 10} H${gx - 40}`, o.blow ? 'P' : vac > 1 ? 'E' : 'X', 2);
       // the gripper: rod, vacuum switch, cup
       g += `<rect x="${gx - 6}" y="20" width="12" height="${gripY - 4}" fill="#b3b9b5" stroke="currentColor" stroke-width="1"/><rect x="${gx - 40}" y="${gripY}" width="80" height="20" rx="3" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.4"/>`;
       g += `<path d="M${gx - 22} ${gripY + 20} L${gx - 30} ${gripY + 40} H${gx + 30} L${gx + 22} ${gripY + 20} Z" fill="${o.leak ? 'color-mix(in srgb, var(--danger) 30%, var(--surface-3))' : 'var(--surface-3)'}" stroke="currentColor" stroke-width="1.4"/>`;
-      g += `<circle cx="${gx + 60}" cy="${gripY + 10}" r="9" fill="${st.sw ? 'var(--power-bright)' : 'var(--surface-3)'}" stroke="currentColor"/>` + T(gx + 74, gripY + 14, 'vacuum switch → PLC: ' + (st.sw ? 'ON' : 'off'), { z: 10, m: 1, b: st.sw, f: st.sw ? 'var(--power)' : 'var(--muted)' });
+      g += `<circle cx="${gx + 60}" cy="${gripY + 10}" r="9" fill="${st.sw ? 'var(--power-bright)' : 'var(--surface-3)'}" stroke="currentColor"/>` + T(gx + 74, gripY + 14, `${LL.t('vacuum switch → PLC:')} ${st.sw ? 'ON' : 'off'}`, { z: 10, m: 1, b: st.sw, f: st.sw ? 'var(--power)' : 'var(--muted)' });
       // the part
       const py = st.held ? gripY + 40 : 250;
       g += `<rect x="${gx - 50}" y="${py}" width="100" height="40" rx="3" fill="#e9a100" stroke="currentColor" stroke-width="1.4"/>` + T(gx, py + 25, o.mass + ' kg', { a: 'middle', z: 12, b: 1, f: '#161a1d' }) + `<path d="M300 290 H470" stroke="currentColor" stroke-width="1.5"/>`;
       // gauge
       const ang = (-135 + Math.min(1, vac / 90) * 270) * Math.PI / 180;
-      g += `<g transform="translate(540 90)"><circle r="44" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"/>${[0, 30, 60, 90].map((k) => { const a2 = (-135 + k / 90 * 270) * Math.PI / 180; return `<path d="M${(34 * Math.sin(a2)).toFixed(1)} ${(-34 * Math.cos(a2)).toFixed(1)} L${(42 * Math.sin(a2)).toFixed(1)} ${(-42 * Math.cos(a2)).toFixed(1)}" stroke="currentColor" stroke-width="1.5"/>`; }).join('')}<path d="M0 0 L${(32 * Math.sin(ang)).toFixed(1)} ${(-32 * Math.cos(ang)).toFixed(1)}" stroke="var(--danger)" stroke-width="2.6"/>${T(0, 30, '-' + Math.round(vac) + ' kPa', { a: 'middle', z: 11, m: 1, b: 1 })}</g>` + T(540, 150, 'vacuum gauge', { a: 'middle', z: 10, f: 'var(--muted)' });
-      g += T(540, 186, 'holding force', { a: 'middle', z: 10, f: 'var(--muted)' }) + T(540, 206, Math.round(F) + ' N', { a: 'middle', z: 14, b: 1, m: 1 }) + T(540, 226, 'weight ' + Math.round(o.mass * 9.81) + ' N', { a: 'middle', z: 10, m: 1, f: 'var(--muted)' });
-      $('.vlv-svg').innerHTML = `<svg viewBox="0 0 640 345" role="img" aria-label="Vacuum gripper" style="color:var(--ink)">${g}</svg>`;
+      g += `<g transform="translate(540 90)"><circle r="44" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"/>${[0, 30, 60, 90].map((k) => { const a2 = (-135 + k / 90 * 270) * Math.PI / 180; return `<path d="M${(34 * Math.sin(a2)).toFixed(1)} ${(-34 * Math.cos(a2)).toFixed(1)} L${(42 * Math.sin(a2)).toFixed(1)} ${(-42 * Math.cos(a2)).toFixed(1)}" stroke="currentColor" stroke-width="1.5"/>`; }).join('')}<path d="M0 0 L${(32 * Math.sin(ang)).toFixed(1)} ${(-32 * Math.cos(ang)).toFixed(1)}" stroke="var(--danger)" stroke-width="2.6"/>${T(0, 30, '-' + Math.round(vac) + ' kPa', { a: 'middle', z: 11, m: 1, b: 1 })}</g>` + T(540, 150, LL.t('vacuum gauge'), { a: 'middle', z: 10, f: 'var(--muted)' });
+      g += T(540, 186, LL.t('holding force'), { a: 'middle', z: 10, f: 'var(--muted)' }) + T(540, 206, Math.round(F) + ' N', { a: 'middle', z: 14, b: 1, m: 1 }) + T(540, 226, `${LL.tf('weight {0} N', Math.round(o.mass * 9.81))}`, { a: 'middle', z: 10, m: 1, f: 'var(--muted)' });
+      $('.vlv-svg').innerHTML = `<svg viewBox="0 0 640 345" role="img" aria-label="${LL.t('Vacuum gripper')}" style="color:var(--ink)">${g}</svg>`;
       box.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('on', !!o[b.dataset.v]));
       $('[data-v="leak"]').classList.toggle('warn', o.leak); $('[data-v="leak"]').classList.remove('on');
       const say = $('.vlv-say');
       say.classList.toggle('bad', !!st.msg);
-      say.textContent = st.msg || (st.held ? (o.lift ? 'Part lifted. The PLC keeps watching the vacuum switch while it moves.' : 'Part gripped. Vacuum switch ' + (st.sw ? 'ON: safe to lift.' : 'still off: do not lift yet.')) : o.gen ? 'Vacuum on, building up…' : 'Lower the cup onto the part and switch the vacuum on.');
+      say.textContent = st.msg || (st.held ? (o.lift ? LL.t('Part lifted. The PLC keeps watching the vacuum switch while it moves.') : `${LL.t('Part gripped. Vacuum switch')} ${st.sw ? LL.t('ON: safe to lift.') : LL.t('still off: do not lift yet.')}`) : o.gen ? LL.t('Vacuum on, building up…') : LL.t('Lower the cup onto the part and switch the vacuum on.'));
     }
     let last = 0, raf = 0, sig = '';
     function tick(t) {
@@ -494,7 +494,7 @@
     addCss();
     let sel = '', mode = 'read', fi = 0, score = 0, answered = false;
     const box = document.createElement('div'); box.className = 'hw-box hw-vlv';
-    box.innerHTML = `<div class="air-pick" role="radiogroup" aria-label="Mode"><button type="button" data-m="read">Read the drawing</button><button type="button" data-m="find">Find the fault</button></div><div class="vlv-svg"></div><div class="vlv-say" aria-live="polite"></div><div class="pd-next"></div>`;
+    box.innerHTML = `<div class="air-pick" role="radiogroup" aria-label="Mode"><button type="button" data-m="read">${LL.t('Read the drawing')}</button><button type="button" data-m="find">${LL.t('Find the fault')}</button></div><div class="vlv-svg"></div><div class="vlv-say" aria-live="polite"></div><div class="pd-next"></div>`;
     ph.replaceWith(box);
     const $ = (q) => box.querySelector(q);
     box.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.m; sel = ''; fi = 0; score = 0; answered = false; draw(); }));
@@ -520,18 +520,18 @@
       g += `<path d="M478 200 V96 M502 200 V96" stroke="currentColor" stroke-width="1.6"/><rect x="430" y="46" width="170" height="40" fill="var(--surface)" stroke="${sym('2A1')}" stroke-width="1.8"/><path d="M470 50 V82 M470 66 H620" stroke="${sym('2A1')}" stroke-width="3"/>` + T(600, 40, '2A1', { z: 11, m: 1, b: 1, a: 'end' });
       // hit boxes
       g += Object.keys(HIT).map((id) => { const [x, y, w, h] = HIT[id]; return `<rect class="pd-hit" data-id="${id}" x="${x}" y="${y}" width="${w}" height="${h}" fill="${sel === id ? 'color-mix(in srgb, var(--info) 14%, transparent)' : 'transparent'}" stroke="${sel === id ? 'var(--info)' : 'none'}" stroke-dasharray="4 3" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(id + ': ' + P[id][0])}"/>`; }).join('');
-      $('.vlv-svg').innerHTML = `<svg viewBox="0 0 640 362" role="img" aria-label="Pneumatic drawing with two circuits" style="color:var(--ink)">${g}</svg>`;
+      $('.vlv-svg').innerHTML = `<svg viewBox="0 0 640 362" role="img" aria-label="${LL.t('Pneumatic drawing with two circuits')}" style="color:var(--ink)">${g}</svg>`;
       box.querySelectorAll('[data-m]').forEach((b) => { const on = b.dataset.m === mode; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
       box.querySelectorAll('.pd-hit').forEach((r) => { const go = () => pick(r.dataset.id); r.addEventListener('click', go); r.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
       const say = $('.vlv-say'), next = $('.pd-next');
       say.classList.remove('bad'); next.innerHTML = '';
-      if (mode === 'read') say.innerHTML = sel ? `<b>${esc(sel)}: ${esc(P[sel][0])}.</b> ${esc(P[sel][1])}` : 'Tap any part of the drawing. The name tells you the circuit (the first number), the kind of part (the letter) and which one (the last number).';
+      if (mode === 'read') say.innerHTML = sel ? `<b>${esc(sel)}: ${esc(P[sel][0])}.</b> ${esc(P[sel][1])}` : LL.t('Tap any part of the drawing. The name tells you the circuit (the first number), the kind of part (the letter) and which one (the last number).');
       else {
         const f = PDRAW.faults[fi];
-        if (!f) { say.innerHTML = `<b>Done: ${score} of ${PDRAW.faults.length} right on the first try.</b> On a real machine the drawing is how you find the part to check.`; next.innerHTML = '<button class="btn" type="button">Again</button>'; next.firstChild.onclick = () => { fi = 0; score = 0; sel = ''; answered = false; draw(); }; return; }
-        say.innerHTML = `<b>Fault ${fi + 1} of ${PDRAW.faults.length}:</b> ${esc(f.q)} <span class="muted">Tap the part you check first.</span>` + (sel ? `<br>${sel === f.a ? '<b style="color:var(--power)">Right.</b>' : `<b style="color:var(--danger)">Not ${esc(sel)}.</b>`} ${sel === f.a ? esc(f.why) : 'Try again.'}` : '');
+        if (!f) { say.innerHTML = `${LL.tf('<b>Done: {0} of {1} right on the first try.</b> On a real machine the drawing is how you find the part to check.', score, PDRAW.faults.length)}`; next.innerHTML = `<button class="btn" type="button">${LL.t('Again')}</button>`; next.firstChild.onclick = () => { fi = 0; score = 0; sel = ''; answered = false; draw(); }; return; }
+        say.innerHTML = `${LL.tf('<b>Fault {0} of {1}:</b> {2} <span class="muted">Tap the part you check first.</span>', fi + 1, PDRAW.faults.length, esc(f.q))}${sel ? `<br>${sel === f.a ? LL.t('<b style="color:var(--power)">Right.</b>') : `${LL.tf('<b style="color:var(--danger)">Not {0}.</b>', esc(sel))}`} ${sel === f.a ? esc(f.why) : LL.t('Try again.')}` : ''}`;
         if (sel && sel !== f.a) say.classList.add('bad');
-        if (sel === f.a) { next.innerHTML = '<button class="btn primary" type="button">Next fault</button>'; next.firstChild.onclick = () => { fi++; sel = ''; answered = false; draw(); }; }
+        if (sel === f.a) { next.innerHTML = `<button class="btn primary" type="button">${LL.t('Next fault')}</button>`; next.firstChild.onclick = () => { fi++; sel = ''; answered = false; draw(); }; }
       }
     }
     function pick(id) {

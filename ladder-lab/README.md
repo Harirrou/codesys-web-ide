@@ -140,6 +140,22 @@ The look comes from the control cabinet and its drawings, and it lives in the to
   step `power <ms>`. Lesson `power-cut` with the widget `[[hw:retain]]` (`js/hw-retain.js`).
 - No emoji. Signs are inline SVG (`LL.SYM` in `js/engine.js`, `I` in `js/app.js`).
 
+## Languages (English, French)
+
+- `js/i18n.js` loads first: `LL.locale` is `en` or `fr` (saved in localStorage `ll-locale`; the first time it follows the
+  device language). The header button FR / EN switches and reloads.
+- Interface texts in the code go through `LL.t('text')` and `LL.tf('text with {0}', value)`. In English they return the
+  text unchanged. New visible texts must be written the same way.
+- `js/i18n-fr.js` is generated (do not edit): `node tools/i18n/build.js` builds it from `i18n/fr/` (the English input of
+  each part next to its French translation, plus `overrides.json` for corrections). It holds the interface dictionary,
+  program comments, lessons, tasks, quizzes, glossary, course structure and machine guides as one JSON string, parsed
+  only when French is used.
+- `js/i18n-apply.js` puts the French content into the data after `topics.js` loads. Ladder rung comments are translated
+  when a program is parsed, ST comments when the content is applied.
+- `tools/i18n/codemod.js` (needs `acorn` and `acorn-walk`) found the visible strings (`extract`) and wrapped the
+  translated ones in `LL.t` / `LL.tf` (`apply`). `i18n/fr/STYLE-FR.md` is the translation guide and vocabulary.
+- `tests/fr.js` (run by `tests/run.js`) loads the app in French: every task solution must still pass its tests.
+
 ## Android app and Google Play
 
 The Android app (Android 8 and newer, target Android 16 / API 36) is the same web app in a WebView, with its files

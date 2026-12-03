@@ -1,6 +1,6 @@
 // node ladder-lab/tests/run.js — verifies engine + every challenge solution
 const path = require('path');
-['engine', 'st', 'plants', 'plants-robot', 'plants-starters', 'plants-valves', 'plants-life', 'challenges', 'lessons', 'topics', 'quiz-read', 'fbdview', 'hw-flow', 'hw-safety', 'hw-valves', 'hw-life', 'hw-retain', 'timing', 'hw-memwall', 'hw-blocks'].forEach((f) => { try { require(path.join(__dirname, '../js/' + f + '.js')); } catch (e) { if (f !== 'lessons') throw e; } });
+['i18n', 'engine', 'st', 'plants', 'plants-robot', 'plants-starters', 'plants-valves', 'plants-life', 'challenges', 'lessons', 'topics', 'quiz-read', 'fbdview', 'hw-flow', 'hw-safety', 'hw-valves', 'hw-life', 'hw-retain', 'timing', 'hw-memwall', 'hw-blocks'].forEach((f) => { try { require(path.join(__dirname, '../js/' + f + '.js')); } catch (e) { if (f !== 'lessons') throw e; } });
 const LL = globalThis.LL;
 let fail = 0, pass = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
@@ -698,6 +698,14 @@ require(path.join(__dirname, '../js/calc-proj.js'));
     });
   }
   ok(C.run('constructor') === null && C.run('nothing') === null, 'calc: unknown id');
+}
+// the same app in French (tests/fr.js runs in its own process: the language is chosen when the files load)
+{
+  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'fr.js')], { encoding: 'utf8' });
+  const m = /fr: (\d+) passed, (\d+) failed/.exec(r.stdout || '');
+  ok(r.status === 0 && m, 'French: ' + (m ? m[0] : (r.stdout + r.stderr).slice(-400)));
+  if (r.status !== 0) console.log((r.stdout || '').split('\n').filter((l) => /FAIL/.test(l)).slice(0, 15).join('\n'));
+  if (m) pass += +m[1];
 }
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

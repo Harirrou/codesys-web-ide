@@ -19,29 +19,29 @@
   }
   function arrive(c, t) { while (c.q.length && c.q[0][0] <= t) { const m = c.q.shift(); c.echo = m[1]; c.lvl = m[2]; } }
   P.remote = {
-    id: 'remote', name: 'Remote device: life word echo', blurb: 'A remote device on the network copies your life word back. LifeWord goes out on AQW30, the echo comes back on AIW30 a little later. A second channel does the same on AQW31 / AIW31. Make it freeze, answer slowly or cut the cable, and see if your watchdog notices.',
+    id: 'remote', name: LL.t('Remote device: life word echo'), blurb: LL.t('A remote device on the network copies your life word back. LifeWord goes out on AQW30, the echo comes back on AIW30 a little later. A second channel does the same on AQW31 / AIW31. Make it freeze, answer slowly or cut the cable, and see if your watchdog notices.'),
     inputs: [
       { addr: 'I0.0', name: 'RESET', kind: 'pb', color: 'blue' },
-      { addr: 'I0.1', name: 'START (pump in auto)', kind: 'pb', color: 'green' },
+      { addr: 'I0.1', name: LL.t('START (pump in auto)'), kind: 'pb', color: 'green' },
       { addr: 'I0.2', name: 'STOP', kind: 'pbnc', color: 'red' },
-      { addr: 'AIW30', name: 'LifeWordReply (echo, channel 1)', kind: 'sensor', note: 'The remote device copies AQW30 back here, about 60 ms later' },
-      { addr: 'AIW31', name: 'Echo of channel 2', kind: 'sensor', note: 'The second device copies AQW31 back here' },
-      { addr: 'AIW32', name: 'Tower level (per mille, by radio)', kind: 'sensor', note: '0 to 1000 = 0 to 100 %. Measured at the tower, sent with the echo: it freezes when the link freezes, and reads 0 when the cable is cut' },
+      { addr: 'AIW30', name: LL.t('LifeWordReply (echo, channel 1)'), kind: 'sensor', note: LL.t('The remote device copies AQW30 back here, about 60 ms later') },
+      { addr: 'AIW31', name: LL.t('Echo of channel 2'), kind: 'sensor', note: LL.t('The second device copies AQW31 back here') },
+      { addr: 'AIW32', name: LL.t('Tower level (per mille, by radio)'), kind: 'sensor', note: LL.t('0 to 1000 = 0 to 100 %. Measured at the tower, sent with the echo: it freezes when the link freezes, and reads 0 when the cable is cut') },
     ],
     outputs: [
-      { addr: 'Q0.0', name: 'CommError channel 1', color: 'red' },
-      { addr: 'Q0.1', name: 'CommError channel 2', color: 'red' },
-      { addr: 'Q0.2', name: 'Pump to the water tower', color: 'green' },
-      { addr: 'Q0.3', name: 'Warning: link slow', color: 'amber' },
-      { addr: 'AQW30', name: 'LifeWord to the remote device', color: 'blue' },
-      { addr: 'AQW31', name: 'Life word, channel 2', color: 'blue' },
+      { addr: 'Q0.0', name: LL.t('CommError channel 1'), color: 'red' },
+      { addr: 'Q0.1', name: LL.t('CommError channel 2'), color: 'red' },
+      { addr: 'Q0.2', name: LL.t('Pump to the water tower'), color: 'green' },
+      { addr: 'Q0.3', name: LL.t('Warning: link slow'), color: 'amber' },
+      { addr: 'AQW30', name: LL.t('LifeWord to the remote device'), color: 'blue' },
+      { addr: 'AQW31', name: LL.t('Life word, channel 2'), color: 'blue' },
     ],
     actions: [
-      { id: 'freeze', label: 'Remote freezes (the echo stops changing)', toggle: true, run(st) { st.m1 = st.m1 === 'freeze' ? 'ok' : 'freeze'; } },
-      { id: 'slow', label: 'Remote slow (answers every 2 s)', toggle: true, run(st) { st.m1 = st.m1 === 'slow' ? 'ok' : 'slow'; } },
-      { id: 'cut', label: 'Cable cut (the echo reads 0)', toggle: true, run(st) { st.m1 = st.m1 === 'cut' ? 'ok' : 'cut'; } },
-      { id: 'lag', label: 'Radio link poor (answers every 0.7 s)', toggle: true, run(st) { st.m1 = st.m1 === 'lag' ? 'ok' : 'lag'; } },
-      { id: 'freeze2', label: 'Channel 2 freezes', toggle: true, run(st) { st.m2 = st.m2 === 'freeze' ? 'ok' : 'freeze'; } },
+      { id: 'freeze', label: LL.t('Remote freezes (the echo stops changing)'), toggle: true, run(st) { st.m1 = st.m1 === 'freeze' ? 'ok' : 'freeze'; } },
+      { id: 'slow', label: LL.t('Remote slow (answers every 2 s)'), toggle: true, run(st) { st.m1 = st.m1 === 'slow' ? 'ok' : 'slow'; } },
+      { id: 'cut', label: LL.t('Cable cut (the echo reads 0)'), toggle: true, run(st) { st.m1 = st.m1 === 'cut' ? 'ok' : 'cut'; } },
+      { id: 'lag', label: LL.t('Radio link poor (answers every 0.7 s)'), toggle: true, run(st) { st.m1 = st.m1 === 'lag' ? 'ok' : 'lag'; } },
+      { id: 'freeze2', label: LL.t('Channel 2 freezes'), toggle: true, run(st) { st.m2 = st.m2 === 'freeze' ? 'ok' : 'freeze'; } },
     ],
     init() { return { t: 0, m1: 'ok', m2: 'ok', c1: chan(), c2: chan(), maxLife: 0, wrapped: 0, prevLife: 0, lvl: 50, lvlMax: 50 }; },
     step(st, ctrl, Q, dt) {
@@ -53,7 +53,7 @@
       // the water tower: the pump fills 4 %/s, the town takes 1 %/s
       st.lvl = Math.max(0, st.lvl + ((Q['Q0.2'] ? 4 : 0) - 1) * dt / 1000);
       if (st.lvl > st.lvlMax) st.lvlMax = st.lvl;
-      if (st.lvl >= 100 && !st.fault) st.fault = 'The water tower overflowed: the pump ran on old level data';
+      if (st.lvl >= 100 && !st.fault) st.fault = LL.t('The water tower overflowed: the pump ran on old level data');
       deliver(st.c1, st, l1, st.m1, Math.round(st.lvl * 10)); deliver(st.c2, st, l2, st.m2);
       arrive(st.c1, st.t); arrive(st.c2, st.t);
       const o = devices(this, ctrl);
@@ -64,8 +64,8 @@
     },
     draw(c, st, th, Q, I) {
       const box = (x, y, w, h, title, sub) => { c.fillStyle = th.panel; D.rr(c, x, y, w, h, 8); c.fill(); c.strokeStyle = th.line; c.lineWidth = 2; c.stroke(); D.text(c, title, x + w / 2, y + 22, { size: 13, weight: 700, color: th.ink }); if (sub) D.text(c, sub, x + w / 2, y + 40, { size: 10, color: th.muted }); };
-      box(30, 30, 170, 150, 'PLC', 'your program');
-      box(440, 30, 170, 150, 'Remote device', st.m1 === 'freeze' ? 'FROZEN' : st.m1 === 'slow' ? 'answers every 2 s' : st.m1 === 'lag' ? 'poor radio: every 0.7 s' : st.m1 === 'cut' ? 'not reachable' : 'echoes the value');
+      box(30, 30, 170, 150, 'PLC', LL.t('your program'));
+      box(440, 30, 170, 150, LL.t('Remote device'), st.m1 === 'freeze' ? 'FROZEN' : st.m1 === 'slow' ? LL.t('answers every 2 s') : st.m1 === 'lag' ? LL.t('poor radio: every 0.7 s') : st.m1 === 'cut' ? LL.t('not reachable') : LL.t('echoes the value'));
       const lane = (y, label, val, dir, ok) => {
         c.strokeStyle = ok ? th.blue : th.red; c.lineWidth = 3; c.setLineDash(ok ? [] : [6, 6]);
         c.beginPath(); c.moveTo(205, y); c.lineTo(435, y); c.stroke(); c.setLineDash([]);
@@ -81,13 +81,13 @@
       const tx = 470, ty = 268, th2 = 70;
       c.strokeStyle = th.line; c.lineWidth = 2; c.strokeRect(tx, ty - th2, 60, th2);
       c.fillStyle = th.water; c.fillRect(tx + 2, ty - th2 * Math.min(1, st.lvl / 100), 56, th2 * Math.min(1, st.lvl / 100));
-      D.text(c, 'tower ' + Math.round(st.lvl) + ' %', tx + 30, ty + 14, { size: 10, mono: true, color: th.muted });
-      D.text(c, 'PLC sees ' + Math.round((I['AIW32'] | 0) / 10) + ' %', tx + 120, ty - 30, { size: 10, mono: true, color: th.muted });
+      D.text(c, `${LL.tf('tower {0} %', Math.round(st.lvl))}`, tx + 30, ty + 14, { size: 10, mono: true, color: th.muted });
+      D.text(c, `${LL.tf('PLC sees {0} %', Math.round((I['AIW32'] | 0) / 10))}`, tx + 120, ty - 30, { size: 10, mono: true, color: th.muted });
       D.lamp(c, th, 300, 270, 10, !!Q['Q0.2'], 'green', '', 'pump');
-      D.lamp(c, th, 360, 270, 8, !!Q['Q0.3'], 'amber', '', 'link slow');
+      D.lamp(c, th, 360, 270, 8, !!Q['Q0.3'], 'amber', '', LL.t('link slow'));
       D.lamp(c, th, 80, 270, 10, !!Q['Q0.0'], 'red', '', 'CommError 1');
       D.lamp(c, th, 200, 270, 10, !!Q['Q0.1'], 'red', '', 'CommError 2');
-      D.text(c, 'channel 2: AQW31 = ' + (Q['AQW31'] | 0) + ' → AIW31 = ' + (I['AIW31'] | 0) + (st.m2 === 'freeze' ? '  (frozen)' : ''), 140, 340, { size: 10, mono: true, color: th.muted });
+      D.text(c, `${LL.tf('channel 2: AQW31 = {0} → AIW31 =', Q['AQW31'] | 0)} ${I['AIW31'] | 0}${st.m2 === 'freeze' ? '  (frozen)' : ''}`, 140, 340, { size: 10, mono: true, color: th.muted });
     },
   };
   LL.PLANT_ORDER.push('remote');

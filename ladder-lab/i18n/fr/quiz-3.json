@@ -1,0 +1,2222 @@
+[
+ {
+  "bank": "QUIZ_IV",
+  "i": 154,
+  "q": "Single-acting or double-acting cylinder?",
+  "a": [
+   "Single: air one way, a spring returns. Double: air in both directions",
+   "Single: air in both directions. Double: air one way, two springs return",
+   "Single-acting is always faster, because it has only one air port",
+   "Double-acting has a return spring on each side of the piston"
+  ],
+  "why": "Valve: 3/2 for single-acting, 5/2 or 5/3 for double-acting."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 155,
+  "q": "Monostable or bistable valve: what happens on power loss?",
+  "a": [
+   "Monostable goes back to its rest position; bistable stays where it is",
+   "Bistable goes back to its rest position; monostable stays just where it is",
+   "Both go back to their rest positions, because springs push them",
+   "Both stay exactly where they are until the air pressure is gone"
+  ],
+  "why": "Which one is safer depends on the machine: a clamp should usually stay closed."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 156,
+  "q": "Hydraulic press waits at the top with the pump running. What should the program do?",
+  "a": [
+   "Unload the pump and centre the valves, so no oil goes over the relief valve",
+   "Keep full pressure ready, so the next stroke can start faster",
+   "Switch the pump motor off and on again in every machine cycle",
+   "Keep the up valve on, so the ram stays pressed hard against the top end stop"
+  ],
+  "why": "Oil over the relief valve turns into heat. Hydraulics is not pneumatics: a valve left on at the end stop heats the oil."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 157,
+  "q": "How do you start a new machine program?",
+  "a": [
+   "I/O list and specification first, then structure, then code, then test",
+   "Start writing ladder at rung 1, and add the other things as you find them",
+   "Copy an old program of another machine and change the addresses",
+   "Ask the electrician to write the I/O list after the code is done"
+  ],
+  "why": "Interviewers want to hear: understand the process, plan, structure, test."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 158,
+  "q": "What makes a program easy to maintain?",
+  "a": [
+   "Clear names and comments, one structure for all stations, clear alarms",
+   "As few rungs as possible, with many tricks packed into each rung",
+   "Using only SET and RESET coils, so every output is easy to find",
+   "Using only Structured Text, because nobody needs to read ladder diagrams now"
+  ],
+  "why": "The night shift electrician must understand it."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 159,
+  "q": "What is FAT and SAT?",
+  "a": [
+   "Factory Acceptance Test at the builder, Site Acceptance Test at the customer",
+   "Fast Analog Test and Slow Analog Test of the input cards in the rack",
+   "File Allocation Table and System Address Table inside the PLC CPU",
+   "Final Assembly Test at the customer, and a Safety Audit Test that is required by law"
+  ],
+  "why": "Both follow a written test protocol that the customer signs."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 160,
+  "q": "Why keep backups and version control of PLC programs?",
+  "a": [
+   "To restore after a failure and to know who changed what and when",
+   "Because the PLC deletes its program after every power cut or restart",
+   "To make the PLC run faster, because old versions slow it down",
+   "Only for big companies; one small machine needs no backup at all"
+  ],
+  "why": "Tools: Siemens Version Control Interface, Rockwell AssetCentre, Git for exported files, versiondog / Octoplant."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 161,
+  "q": "Which PLC brands and software have you used? A good answer…",
+  "a": [
+   "Names what you used and for what job, and shows you learn new brands fast",
+   "Says \"all of them\", so the interviewer cannot find a weak point",
+   "Names only one brand and says you will never use any other one",
+   "Avoids the question and talks about your hobbies and your new car instead"
+  ],
+  "why": "For example: \"TIA Portal on S7-1500 for a packaging line\". The logic is the same everywhere; show the concepts."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 162,
+  "q": "The CPU is in STOP with a red ERROR LED. What do you do first?",
+  "a": [
+   "Go online and read the diagnostic buffer, newest first",
+   "Switch the PLC off and on again to clear the error",
+   "Download the last good program from your laptop",
+   "Change the CPU, because a red LED means it is broken"
+  ],
+  "why": "The buffer says what happened and when. A power cycle or a download can hide the cause."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 163,
+  "q": "In the diagnostic buffer the top entry says \"STOP\". Where is the reason?",
+  "a": [
+   "In the older entry just under the STOP entry",
+   "In the oldest entry at the very bottom of the list",
+   "Only in the CPU display, not in the buffer",
+   "In the project comments of the main program"
+  ],
+  "why": "The newest entry is at the top. The event that caused the STOP happened just before it, so it is listed just under it."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 164,
+  "q": "An S7-1500 has no OB121. An array index goes out of range. What happens?",
+  "a": [
+   "The CPU goes to STOP and writes it into the buffer",
+   "The CPU stays in RUN and uses element 0 instead",
+   "The CPU stays in RUN and only the HMI shows a warning",
+   "The CPU restarts by itself after a few seconds"
+  ],
+  "why": "OB121 is the programming-error OB. Without it (and without local error handling) the S7-1500 goes to STOP."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 165,
+  "q": "A wire breaks on a 4–20 mA input of an S7-1500. OB82 is missing. What happens?",
+  "a": [
+   "The CPU stays in RUN; the value goes to 32767",
+   "The CPU goes to STOP at once with a red LED",
+   "Nothing: the value just stays at the last reading",
+   "The card switches itself off and shows nothing"
+  ],
+  "why": "An S7-1500 stays in RUN without OB82 (an old S7-300 would stop). The program must read the value status."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 166,
+  "q": "Why do you add code to OB82 / OB86 (or read the fault bits) instead of leaving it empty?",
+  "a": [
+   "To give a clear alarm and make the machine safe",
+   "To make the CPU faster when a module has a fault",
+   "To delete the entry from the diagnostic buffer",
+   "Because an empty OB cannot be downloaded to the CPU"
+  ],
+  "why": "The OB is where the program reacts: alarm, safe state, save information. Empty, it only hides the fault."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 167,
+  "q": "Studio 5000: what is the difference between a major and a minor fault?",
+  "a": [
+   "Major stops the program; minor is only logged",
+   "Major is in the hardware; minor is in the program",
+   "Major needs a new controller; minor needs a reset",
+   "There is no difference; both stop the controller"
+  ],
+  "why": "A major fault stops the program (unless a fault routine clears it). A minor fault, like a low battery, only gets logged."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 168,
+  "q": "Studio 5000 shows major fault Type 4 Code 20. What does it mean?",
+  "a": [
+   "An array index was outside the array",
+   "The task watchdog time was exceeded",
+   "The battery must be replaced soon",
+   "An I/O module lost its connection"
+  ],
+  "why": "Type 4 = program fault, Code 20 = array subscript too large (or a CONTROL .POS / .LEN is wrong)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 169,
+  "q": "A CPU goes to STOP: \"maximum cycle time exceeded\". A colleague wants to raise the time to 6 s. Good idea?",
+  "a": [
+   "No: find what waits in the scan, usually a loop",
+   "Yes: a longer cycle time is always the safer choice",
+   "Yes: but only if OB80 is also added to the project",
+   "No: lower it to 10 ms so the CPU works harder"
+  ],
+  "why": "An endless loop is endless at 6 s too, and for 6 s no output changes. A PLC never waits inside a scan."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 170,
+  "q": "The MAINT (or FORCE) LED is yellow and the conveyor runs without parts. Likely cause?",
+  "a": [
+   "A force is still active on the conveyor output",
+   "The program has an endless loop in the main block",
+   "The output card has a short circuit on channel 3",
+   "The CPU memory card is almost full of programs"
+  ],
+  "why": "A force wins over the program and lights MAINT / FORCE. Remove all forces after a test."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 171,
+  "q": "A remote I/O station is lost. The CPU stays in RUN, but the HMI shows no alarm. What is missing?",
+  "a": [
+   "The program does not read the station status",
+   "The CPU should have gone to STOP by itself",
+   "The station needs its own copy of the program",
+   "The HMI must poll the station every second"
+  ],
+  "why": "The program must read the station status (OB86, DeviceStates, GSV EntryStatus, slave state) and give an alarm."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 172,
+  "q": "CODESYS: the application is in state \"Exception\" after an access violation. What is the order?",
+  "a": [
+   "Read the log, fix the code, Reset warm, then Start",
+   "Press Start again until the application keeps running",
+   "Reset origin and download a new empty project first",
+   "Add CheckBounds and leave it in to hide the problem"
+  ],
+  "why": "The log names the task and the POU. Fix the cause first; after an exception you need a reset before Start."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 173,
+  "q": "A relay coil has 600 Ω and gets 24 V DC. What current does it take?",
+  "a": [
+   "40 mA",
+   "4 mA",
+   "400 mA",
+   "14.4 A"
+  ],
+  "why": "Ohm's law: I = U / R = 24 V / 600 Ω = 0.04 A = 40 mA. A PLC output (0.5 A) can drive it easily."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 174,
+  "q": "In a working 24 V circuit you measure across a CLOSED contact. What does the meter show?",
+  "a": [
+   "About 0 V",
+   "About 24 V",
+   "About 12 V",
+   "OL (open line)"
+  ],
+  "why": "Both sides of a closed contact have the same voltage, so the difference is 0 V. An open contact shows the full 24 V."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 175,
+  "q": "With the power ON you measure 24 V across a fuse. What does it mean?",
+  "a": [
+   "The fuse is open (blown)",
+   "The fuse is good and closed",
+   "The fuse has a short circuit",
+   "The supply voltage is too high"
+  ],
+  "why": "A good fuse is like a wire: 0 V across it. 24 V across it means it is open, so the load pulls the far side to 0 V."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 176,
+  "q": "Why must the power be OFF when you measure resistance (Ω)?",
+  "a": [
+   "The circuit voltage spoils the meter's own test current",
+   "Resistance doubles when the circuit has voltage on it",
+   "The Ω mode only works on AC circuits with power off",
+   "The breaker trips when the meter is set to ohms"
+  ],
+  "why": "In Ω mode the meter sends a small current and measures the voltage it causes. Circuit voltage makes the reading wrong and can damage the meter."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 177,
+  "q": "A motor nameplate says 230/400 V Δ/Y. Your mains is 3 × 400 V. How do you connect it?",
+  "a": [
+   "Star (Y)",
+   "Delta (Δ)",
+   "Either one works",
+   "Star-delta only"
+  ],
+  "why": "Each winding is made for 230 V (the smaller voltage). In star, 400 V mains gives 400 / √3 = 230 V per winding."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 178,
+  "q": "A motor nameplate says 400/690 V Δ/Y. Your mains is 3 × 400 V. How do you connect it for normal running?",
+  "a": [
+   "Delta (Δ)",
+   "Star (Y)",
+   "Star, with a transformer",
+   "It cannot run on 400 V"
+  ],
+  "why": "Each winding is made for 400 V, the smaller voltage. In delta each winding gets the full 400 V. This motor can also use a star-delta starter."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 179,
+  "q": "The plate shows 13.6/7.9 A for 230/400 V. The motor runs in star on 400 V. What do you set the overload relay to?",
+  "a": [
+   "7.9 A",
+   "13.6 A",
+   "8.7 A (10 % more)",
+   "10.8 A (the average)"
+  ],
+  "why": "Set it to the rated current of the connection you use: 7.9 A at 400 V. Higher does not protect the motor; lower trips for no reason."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 180,
+  "q": "Why is 24 V DC the standard voltage for control circuits?",
+  "a": [
+   "Safe to touch, yet strong enough for relays and long wires",
+   "It makes the PLC scan faster than 230 V AC inputs would",
+   "A lower voltage lets thin cables carry more current safely",
+   "It is the only voltage that a PLC CPU can understand"
+  ],
+  "why": "24 V is below the dangerous touch voltage, still switches relays and valves reliably, and every brand uses it."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 181,
+  "q": "What does a fuse or a circuit breaker mainly protect?",
+  "a": [
+   "The wires, against overcurrent",
+   "People, against electric shock",
+   "The PLC, against wrong programs",
+   "The motor, against overloads"
+  ],
+  "why": "It opens before the wire gets too hot. People are protected by the RCD and earthing; the motor by its overload relay."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 182,
+  "q": "What is the job of the flyback diode across a DC relay coil?",
+  "a": [
+   "It absorbs the voltage spike when the coil switches off",
+   "It stops the coil from pulling in with the wrong polarity",
+   "It makes the relay switch faster when it turns on",
+   "It limits the coil current to protect the PLC output"
+  ],
+  "why": "A coil that switches off makes a spike of hundreds of volts. The diode lets that energy die away in the coil and protects the contact or PLC output."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 183,
+  "q": "Why is the 0 V (M) of a 24 V control circuit often connected to PE?",
+  "a": [
+   "An earth fault then blows the fuse instead of hiding",
+   "The PLC needs the earth to read its inputs correctly",
+   "It halves the voltage, so the circuit is safer to touch",
+   "So the PE wire can be used as the 0 V return wire"
+  ],
+  "why": "If a 24 V wire touches the earthed cabinet, the fuse blows at once. Without the link the fault stays hidden until a second fault starts something by itself."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 184,
+  "q": "A motor on 400 V mains is connected in star. What voltage does each winding get?",
+  "a": [
+   "About 230 V (400 / √3)",
+   "400 V, the full line voltage",
+   "About 690 V (400 × √3)",
+   "200 V (half of the 400 V)"
+  ],
+  "why": "In star each winding sits between one phase and the star point: 400 V / 1.73 ≈ 230 V. In delta it gets the full 400 V."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 185,
+  "q": "Why are big motors not started direct on line?",
+  "a": [
+   "The high current dips the supply and the torque hits the machine",
+   "The motor would turn in the wrong direction at the very first start",
+   "A direct start needs a more costly contactor than a starter",
+   "The motor cannot reach its full speed without a starter"
+  ],
+  "why": "6–8 × current for seconds, and a hard torque step. Starters reduce one or both."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 186,
+  "q": "Why can a star-delta starter not start a loaded conveyor?",
+  "a": [
+   "In star the motor has only one third of its torque",
+   "In star the motor turns at only one third of its speed",
+   "The star contactor is too small for a loaded belt",
+   "The changeover time is too short for a heavy load"
+  ],
+  "why": "Each winding gets 58 % voltage in star, and torque goes with voltage squared: one third."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 187,
+  "q": "What makes the current peak when star-delta changes over?",
+  "a": [
+   "The motor is switched to full voltage below full speed",
+   "The timer relay sends a short pulse into the motor windings",
+   "Star and delta are closed together for a moment",
+   "The overload relay resets during the changeover"
+  ],
+  "why": "If the motor has not reached speed in star, delta starts almost like a direct start. Also, in the short pause between star and delta the motor voltage goes out of step with the mains, which gives a short high peak when delta closes."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 188,
+  "q": "Soft starter or VFD: what is the main difference?",
+  "a": [
+   "Only the VFD can change the running speed",
+   "Only the soft starter lowers the start current",
+   "Only the soft starter needs a motor cable",
+   "Only the VFD needs an overload protection"
+  ],
+  "why": "A soft starter only changes the voltage during start and stop. A VFD changes the frequency, so it controls speed."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 189,
+  "q": "Which parts of a starter stay hardware when a PLC controls it?",
+  "a": [
+   "Power circuit, overload contact and interlocks",
+   "Only the timers and the sequence relays of the panel",
+   "Only the start and the stop push button",
+   "Nothing: the PLC replaces all of them"
+  ],
+  "why": "The PLC replaces the sequence and timing relays. Power and protection must work without the program."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 190,
+  "q": "An autotransformer starter uses the 65 % tap. How much current does the supply see, compared to a direct start?",
+  "a": [
+   "About 42 % (0.65 × 0.65)",
+   "About 65 % (same as the tap)",
+   "About 80 % (a little less)",
+   "About 35 % (100 − 65)"
+  ],
+  "why": "The motor current falls to 65 %, and the transformer reduces it again on the line side: tap squared."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 191,
+  "q": "What is a slip-ring motor?",
+  "a": [
+   "A motor whose rotor winding is brought out on rings",
+   "A motor with two stator windings for two fixed speeds",
+   "A motor with a brake on the rotor shaft end",
+   "A motor that needs DC on its stator winding"
+  ],
+  "why": "Through the rings you add resistance to the rotor: high starting torque with a low current."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 192,
+  "q": "Why does a soft starter usually have a bypass contactor?",
+  "a": [
+   "So the thyristors do not heat up while running",
+   "So the motor can also run in the reverse direction",
+   "So the start current becomes even lower",
+   "So the PLC can measure the motor speed"
+  ],
+  "why": "At full speed the bypass carries the current. The electronics are only needed for start and stop."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 193,
+  "q": "What does 'closed transition' mean in a starter?",
+  "a": [
+   "The motor is never without voltage at the changeover",
+   "Both contactors stay closed for the whole running time",
+   "The panel door must be closed for a start",
+   "The star point stays closed after the start"
+  ],
+  "why": "An open transition leaves the motor for a moment without voltage, and the reconnection makes a peak."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 194,
+  "q": "The star contactor is welded closed. The program asks for delta. What saves the panel?",
+  "a": [
+   "The NC interlock contact in the delta coil circuit",
+   "The star time that runs in the PLC program rung",
+   "The seal-in contact in the first rung of the run latch",
+   "The green start push button on the panel door"
+  ],
+  "why": "The NC contact follows the real contactor. The program only knows its own command, not a welded contact."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 195,
+  "q": "Why does a PLC limit the number of starts per hour?",
+  "a": [
+   "Every start heats the motor and the starter",
+   "Every start wears out the PLC output card",
+   "The supply company counts and bills each start",
+   "The timers in the PLC need time to reset"
+  ],
+  "why": "Windings, start resistors, transformers and soft starters need time to cool between starts."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 196,
+  "q": "Which method starts a motor with about rated current and full torque?",
+  "a": [
+   "A variable frequency drive",
+   "A star-delta starter",
+   "A stator resistance starter",
+   "An autotransformer starter"
+  ],
+  "why": "The drive raises frequency and voltage together, so the motor always works near its normal slip."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 197,
+  "q": "Explain sinking and sourcing in one sentence.",
+  "a": [
+   "A sourcing device gives current, a sinking device takes it",
+   "A sourcing device uses AC power, a sinking device uses DC only",
+   "A sourcing device is an input, a sinking one an output",
+   "A sourcing device is faster, a sinking one more robust"
+  ],
+  "why": "In every loop one side gives current from +24 V and the other takes it to 0 V. PNP sources, NPN sinks."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 198,
+  "q": "The LED of a transistor output is on, but the valve does not switch. What do you measure first?",
+  "a": [
+   "The voltage across the valve coil",
+   "The resistance of the output card",
+   "The current in the PLC supply",
+   "The voltage at a spare output"
+  ],
+  "why": "24 V across the coil and no action: the coil is broken. 0 V: a wire, a fuse or the wrong return."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 199,
+  "q": "Why not use a relay output for 5000 pulses per second?",
+  "a": [
+   "A relay is too slow and wears out fast",
+   "A relay output gives too much current for it",
+   "A relay cannot switch 24 V DC at all",
+   "A relay output needs an AC supply"
+  ],
+  "why": "A relay needs about 10 ms to move and has a limited number of switchings. A transistor switches in microseconds."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 200,
+  "q": "Why should an E-stop never be only a button on the HMI?",
+  "a": [
+   "A screen can freeze or lose its connection",
+   "A screen button is too small to find in a hurry",
+   "HMI buttons are slower than real ones",
+   "The HMI cannot write bits to the PLC"
+  ],
+  "why": "Emergency stop must be a hard-wired device in a safety circuit. The HMI may only show its state."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 201,
+  "q": "The HMI loses its connection while the operator holds a jog button. What must the PLC program do?",
+  "a": [
+   "Stop the jog when the HMI heartbeat is lost",
+   "Keep the jog running until the HMI comes back",
+   "Switch the CPU to STOP at once",
+   "Ignore it: the bit resets by itself"
+  ],
+  "why": "The last written value stays in the PLC. A heartbeat or a reset of command bits in the PLC prevents a stuck command."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 202,
+  "q": "An operator can type a setpoint on the HMI. Where do you check its limits?",
+  "a": [
+   "On the HMI and again in the PLC",
+   "On the HMI only, that is enough",
+   "In the PLC only, never on the HMI",
+   "Nowhere: the operator knows the range"
+  ],
+  "why": "The HMI gives a friendly message. The PLC check protects the machine when the value comes from somewhere else."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 203,
+  "q": "How do you start a drive over PROFINET with the standard telegram?",
+  "a": [
+   "Send 16#047E, then 16#047F, with a setpoint",
+   "Send 16#FFFF once, then the setpoint",
+   "Set the start input of the drive to 1",
+   "Send only the setpoint: the drive starts alone"
+  ],
+  "why": "The control word must show the ON bit rising, with the enable bits set. 16#4000 is 100 % speed."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 204,
+  "q": "The drive shows a fault. Which control-word bit acknowledges it?",
+  "a": [
+   "Bit 7, with a rising edge",
+   "Bit 0, with a falling edge",
+   "Bit 10, held at one",
+   "Bit 3, with a rising edge"
+  ],
+  "why": "Bit 7 is fault acknowledge. The cause must be gone, and the ON bit must go 0 → 1 again afterwards."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 205,
+  "q": "How do you check whether any of the low four alarm bits of a word is on?",
+  "a": [
+   "AND with 16#000F, compare with 0",
+   "OR with 16#000F, compare with 0",
+   "XOR with 16#FFFF, compare with 0",
+   "Shift the word left by four bits"
+  ],
+  "why": "The mask removes the bits you do not care about. If the rest is not zero, at least one alarm is on."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 206,
+  "q": "A status word shows −32768 in the watch table. What happened?",
+  "a": [
+   "Only bit 15 is on: view it in hex",
+   "The word has overflowed and is lost",
+   "The device sends a negative speed",
+   "The network cable is plugged wrong"
+  ],
+  "why": "In a signed word bit 15 is the sign. 16#8000 reads as −32768. Bit patterns belong in hex or binary."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 207,
+  "q": "What is the scaling formula from a raw value to engineering units?",
+  "a": [
+   "(in − inMin) × outSpan / inSpan + outMin",
+   "(in + inMin) × inSpan / outSpan − outMin",
+   "in × outMax × inMax, then minus outMin",
+   "(in − outMin) / outSpan × inSpan + inMin"
+  ],
+  "why": "First find where the value is in its range, then stretch it to the new range. NORM_X and SCALE_X do these two steps."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 208,
+  "q": "In a control circuit, where is the seal-in contact of a contactor drawn?",
+  "a": [
+   "In parallel with the START button",
+   "In parallel with the STOP button",
+   "In series below the contactor coil",
+   "In series with the overload contact"
+  ],
+  "why": "It bridges START, so the coil stays fed when START is released. STOP stays in series above and can still open the path."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 209,
+  "q": "Which terminals of the overload relay go in the coil circuit of the contactor?",
+  "a": [
+   "95-96, the NC contact",
+   "97-98, the NO contact",
+   "13-14, the NO contact",
+   "A1-A2, the coil ends"
+  ],
+  "why": "95-96 opens when the relay trips and drops the contactor. 97-98 closes and can light a TRIP lamp."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 210,
+  "q": "How are contacts drawn in a circuit diagram?",
+  "a": [
+   "At rest: no voltage, nothing pressed",
+   "As they are while the motor is running",
+   "Always open, to keep it simple",
+   "As they were at the last fault"
+  ],
+  "why": "The diagram shows the de-energized state. NO contacts are drawn open, NC contacts closed."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 211,
+  "q": "Two lamps are wired in series between L and N. What happens?",
+  "a": [
+   "Each gets about half the voltage",
+   "Both light at full brightness",
+   "The control breaker trips at once",
+   "Only the first lamp lights up"
+  ],
+  "why": "Loads in series share the voltage. Loads belong side by side, each on its own path to N."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 212,
+  "q": "Why is a hoist button usually wired without a seal-in?",
+  "a": [
+   "It must stop when the button is let go",
+   "A seal-in would make the hoist too fast",
+   "Hoist contactors have no extra contacts",
+   "The limit switches do the seal-in job"
+  ],
+  "why": "This is hold-to-run: the operator's hand is the stop. Used for hoists, jog and setup movements."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 213,
+  "q": "A tank pump controlled by one float switch clicks on and off every second. What is missing?",
+  "a": [
+   "A second level and a seal-in",
+   "A bigger contactor for the pump",
+   "A flyback diode on the float",
+   "A faster overload relay"
+  ],
+  "why": "Start at the low level, stop at the high level, and hold in between. That gap (hysteresis) gives long, calm runs."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 214,
+  "q": "What is the scan time, and why does it matter?",
+  "a": [
+   "The time of one program cycle: shorter signals are missed",
+   "The time the CPU needs to start after power on, in seconds",
+   "The time a timer block needs before its output goes on",
+   "The time between two downloads from the laptop to the PLC"
+  ],
+  "why": "Inputs are read once per cycle and outputs written once per cycle. It limits how fast the PLC can react."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 215,
+  "q": "When do you use a periodic (cyclic interrupt) task?",
+  "a": [
+   "For PID, ramps and totals that need a fixed time",
+   "For every rung that has a timer or a counter in it",
+   "For the start and stop logic of all the motors",
+   "For alarms that the operator must acknowledge"
+  ],
+  "why": "Anything that calculates with elapsed time needs a constant call interval."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 216,
+  "q": "An interrupt and the main program both use the same counter value. What is the risk?",
+  "a": [
+   "The value changes in the middle of the main program",
+   "The interrupt cannot read a value of the main program",
+   "The CPU needs twice the memory for that one value",
+   "The main program is deleted when the interrupt ends"
+  ],
+  "why": "Copy the value once at the start of the main program and work with the copy."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 217,
+  "q": "How do you find the required performance level of a safety function?",
+  "a": [
+   "With the risk graph: severity, frequency, avoidance",
+   "By the price of the safety relay that you plan to buy",
+   "By the number of E-stop buttons on the machine",
+   "By the supply voltage of the machine's motors"
+  ],
+  "why": "ISO 13849-1: three questions lead to PLr a to e. Then you design a circuit that reaches at least that level."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 218,
+  "q": "Why do higher performance levels need two channels?",
+  "a": [
+   "One fault alone must not stop the safety function",
+   "Two channels switch the load off twice as fast as one",
+   "One channel cannot carry the motor current",
+   "Two channels make the wiring cheaper to test"
+  ],
+  "why": "With two channels and comparison, a welded contact or a broken wire is found, and the other channel still stops the machine."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 219,
+  "q": "What does diagnostic coverage (DC) describe?",
+  "a": [
+   "How many dangerous faults the system notices",
+   "How many sensors one safety relay can read at once",
+   "How long a part works before it fails",
+   "How fast the machine stops after a demand"
+  ],
+  "why": "Feedback contacts and channel comparison raise DC. It is one of the four inputs to the reached PL."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 220,
+  "q": "A drive must brake a heavy saw before the power is cut. Which stop category is that?",
+  "a": [
+   "Stop category 1",
+   "Stop category 0",
+   "Stop category 2",
+   "Stop category 3"
+  ],
+  "why": "Category 1: controlled stop, then power removed. Category 0 would let the saw coast for a long time."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 221,
+  "q": "The PLC gives the run signal, but the drive does not start and shows no fault. What do you check first?",
+  "a": [
+   "The command source parameter of the drive",
+   "The ramp-up time parameter inside the drive",
+   "The rated speed parameter of the motor",
+   "The colour of the motor cable shield"
+  ],
+  "why": "If the drive still listens to its keypad or the network, a terminal signal does nothing. Then check enable and STO inputs."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 222,
+  "q": "Why can a too short ramp-down trip a drive?",
+  "a": [
+   "The motor becomes a generator and raises the DC link",
+   "The motor needs more current to slow down faster",
+   "The mains voltage rises when the motor slows down",
+   "The overload relay cannot follow the quickly falling speed"
+  ],
+  "why": "The load pushes the motor. The energy comes back into the drive and the DC link voltage rises until it trips."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 223,
+  "q": "What is a braking resistor on a drive for?",
+  "a": [
+   "It burns the energy that comes back when braking",
+   "It limits the current when the motor is starting",
+   "It protects the motor cable from a short circuit",
+   "It keeps the drive warm when the motor is off"
+  ],
+  "why": "With it the drive can brake a heavy load quickly without an overvoltage fault."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 224,
+  "q": "In PackML, what is the difference between Held and Suspended?",
+  "a": [
+   "Held: own problem. Suspended: waiting for the line",
+   "Held: a safety stop. Suspended: a normal stop",
+   "Held: the manual mode. Suspended: the automatic mode",
+   "Held: end of order. Suspended: start of order"
+  ],
+  "why": "It tells the line and the downtime report who caused the stop: this machine, or its neighbours."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 225,
+  "q": "Why do plants ask for PackML on new machines?",
+  "a": [
+   "Every machine reports the same states and tags",
+   "Every machine then uses the very same PLC brand",
+   "Every machine then needs no safety system",
+   "Every machine then runs at the same speed"
+  ],
+  "why": "The operators learn one model, and the line control and the reporting system read all machines the same way."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 226,
+  "q": "What do the letters in the tag FIC-203 mean?",
+  "a": [
+   "Flow, indicating, controller, loop 203",
+   "Frequency, input, contactor, panel 203",
+   "Fault, interlock, circuit, drawing 203",
+   "Filter, inlet, cooling, pipe number 203"
+  ],
+  "why": "ISA 5.1: the first letter is the measured variable, the following letters are the functions, the number is the loop."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 227,
+  "q": "What is a loop diagram used for?",
+  "a": [
+   "To follow one signal from the field to the I/O card",
+   "To show every pipe, tank and pump of the whole plant",
+   "To list all the alarms with their set limits",
+   "To show the order of the steps in a sequence"
+  ],
+  "why": "One page per loop with every terminal. It is the fault-finding document for a single signal."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 228,
+  "q": "What do you check before you change a program on a running plant?",
+  "a": [
+   "Online and offline are the same, and you have a backup",
+   "The HMI has the newest colour scheme installed",
+   "The plant manager has left the building for the whole day",
+   "The PLC has been switched off for one full minute"
+  ],
+  "why": "Compare first. If the PLC holds changes that are not in your file, your download would delete them."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 229,
+  "q": "What is the difference between FAT and SAT?",
+  "a": [
+   "FAT is at the builder, SAT is at the customer's site",
+   "FAT is for safety, SAT is for the software only",
+   "FAT is done by operators, SAT by programmers",
+   "FAT is a quick test, SAT a long test with a full load"
+  ],
+  "why": "Factory acceptance test before shipping, site acceptance test after installation. Both follow a written test list."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 230,
+  "q": "Name the key steps of lock-out, tag-out.",
+  "a": [
+   "Isolate, lock, release stored energy, verify",
+   "Press E-stop, put up a sign, then start work",
+   "Stop the PLC, force outputs off, start work",
+   "Call the operator, open the guard, reach in"
+  ],
+  "why": "Each person locks with an own padlock, and the dead state is proven before any work."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 231,
+  "q": "Why use an ENUM for the steps of a sequence?",
+  "a": [
+   "Readable names, checked by the compiler",
+   "The sequence then runs in a shorter time",
+   "The steps then need no memory in the CPU",
+   "The sequence can then skip a broken step"
+  ],
+  "why": "State = Heating is clear in the code and in the watch table. A typing mistake becomes a compile error."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 232,
+  "q": "How does a PLC control an industrial robot in a cell?",
+  "a": [
+   "It selects a job and starts it with a handshake",
+   "It sends every axis position to the robot arm",
+   "It loads a new program into the robot each cycle",
+   "It switches the robot motors with contactors"
+  ],
+  "why": "The robot controller moves the arm. The PLC gives job number and START, and waits for BUSY, DONE and zone signals."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 233,
+  "q": "What is an interference zone signal between a robot and a machine?",
+  "a": [
+   "A signal that says the robot is outside the machine",
+   "A signal that says the robot has an internal fault now",
+   "A signal that counts the parts the robot has moved",
+   "A signal that sets the speed of the robot's arm"
+  ],
+  "why": "Door moves and machine starts are interlocked with it, so robot and machine are never in the same space."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 234,
+  "q": "A robot cell stops and nothing moves. The PLC is in step 20 'robot job'. What do you check?",
+  "a": [
+   "Which handshake signal is missing: BUSY or DONE",
+   "Whether the HMI screen shows the right colours",
+   "Whether the PLC battery was changed earlier this year",
+   "Whether the cell lights are switched on inside"
+  ],
+  "why": "The step tells you what the PLC waits for. Look at READY, BUSY, DONE on both sides, then at the robot's own message."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 235,
+  "q": "What is the difference between a jump and an MCR zone?",
+  "a": [
+   "Jump: rungs are not scanned. MCR: scanned as false",
+   "Jump: for safety circuits. MCR: for normal logic only",
+   "Jump: only goes backwards. MCR: only goes forwards",
+   "Jump: resets all timers. MCR: keeps all the timers"
+  ],
+  "why": "After a jump the outputs keep their last state. In an MCR zone that is off, normal coils drop and TON timers reset."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 236,
+  "q": "Can an MCR instruction replace the emergency stop circuit?",
+  "a": [
+   "No, it only changes how rungs are solved",
+   "Yes, when the zone covers all of the outputs",
+   "Yes, when the CPU is a fast modern type",
+   "Yes, but only on machines with one motor"
+  ],
+  "why": "Emergency stop must be hard-wired or go through safety-rated hardware. Software in a normal PLC is not a safety function."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 237,
+  "q": "A camera checks parts, and a reject arm sits four parts further down. Parts come at random times. How do you track the result?",
+  "a": [
+   "Store each result in a FIFO, unload it at the arm",
+   "Use one memory bit and overwrite it with every new part",
+   "Start a timer at the camera and reject when the time ends",
+   "Reject every fourth part that passes in front of the arm"
+  ],
+  "why": "A FIFO keeps the results in the order of the parts. With a fixed machine cycle a shift register does the same."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 238,
+  "q": "Why do many engineers avoid jumps in new programs?",
+  "a": [
+   "Skipped outputs keep their state; hard to follow",
+   "Jumps make the scan time of the PLC very much longer",
+   "Jumps are not allowed in ladder by the IEC standard",
+   "Jumps wear out the memory of the CPU faster than coils"
+  ],
+  "why": "A block with an enable input does the same and is easy to read online."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 239,
+  "q": "A safety relay does not reset after an E-stop was released. Both input LEDs are on. What do you check?",
+  "a": [
+   "The feedback loop and whether both channels opened",
+   "The motor current and the overload relay setting only",
+   "The program of the PLC for a missing reset rung",
+   "The mains voltage on the three motor phases"
+  ],
+  "why": "Typical causes: a contactor that did not drop (feedback loop open), a reset button fault, or one channel that never opened (welded contact)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 240,
+  "q": "When is automatic start of a safety relay allowed?",
+  "a": [
+   "Only when nobody can be inside the danger zone",
+   "Always, because it saves the operator some time",
+   "Never: every safety relay needs a reset button",
+   "Only when the machine has more than one E-stop"
+  ],
+  "why": "If a person can stand behind the guard or the light curtain, closing it must not restart the machine: a manual, monitored reset is needed."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 241,
+  "q": "What is a safety relay with delayed contacts used for?",
+  "a": [
+   "A drive that must brake first",
+   "A motor that needs a star-delta start",
+   "A lamp that must flash before the start",
+   "A PLC that needs time to boot up"
+  ],
+  "why": "Stop category 1: the instant contacts tell the drive to ramp down, the delayed contacts cut the power after the set time."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 0,
+  "q": "Fieldbus or industrial Ethernet: what is the main difference?",
+  "a": [
+   "Fieldbuses use serial cables (RS-485, CAN); industrial Ethernet uses Ethernet cables and switches",
+   "Fieldbuses use Ethernet cables and switches; industrial Ethernet uses serial RS-485 or CAN cables",
+   "Fieldbuses carry only digital on/off signals; industrial Ethernet carries only analog sensor values",
+   "Fieldbuses need no device file at all; industrial Ethernet needs a GSD or EDS file for each device"
+  ],
+  "why": "Classic fieldbuses: PROFIBUS, CANopen, DeviceNet. Industrial Ethernet: PROFINET, EtherNet/IP, EtherCAT, Modbus TCP. New machines almost always use Ethernet."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 1,
+  "q": "Cyclic (implicit) or acyclic (explicit) communication?",
+  "a": [
+   "Cyclic: I/O data sent automatically at a fixed rate. Acyclic: only on request, e.g. a parameter",
+   "Cyclic: only on request, e.g. reading a parameter. Acyclic: I/O data sent automatically at a fixed rate",
+   "Cyclic: data for the HMI screens only. Acyclic: all I/O data between the PLC and its devices",
+   "Cyclic: data sent over copper cable. Acyclic: data sent over fibre-optic cable between cabinets"
+  ],
+  "why": "Cyclic = PROFINET RT data or EtherNet/IP implicit I/O. Acyclic = record read / write or an explicit MSG."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 2,
+  "q": "What does \"deterministic\" mean for an industrial network?",
+  "a": [
+   "Data arrives within a known, guaranteed time, every cycle",
+   "The network never loses a single packet, even with bad cables",
+   "The network always runs at the top speed, 1 Gbit/s or more",
+   "Every device gets its IP address automatically from a server"
+  ],
+  "why": "Motion control needs both speed and determinism (IRT, EtherCAT)."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 3,
+  "q": "Master / slave, client / server, producer / consumer: which matches Modbus TCP?",
+  "a": [
+   "Client / server: the client (PLC or SCADA) asks, the server answers",
+   "Producer / consumer: each device sends its data every cycle by itself",
+   "Publish / subscribe: devices send to a broker, others subscribe to topics",
+   "Token passing: a token goes round and only its holder may send data"
+  ],
+  "why": "EtherNet/IP uses producer / consumer, MQTT publish / subscribe."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 4,
+  "q": "PLC 192.168.0.10 / 24 and drive 192.168.1.20 / 24. Can they talk directly?",
+  "a": [
+   "No: different subnets. They need the same subnet or a router",
+   "Yes: all 192.168 addresses are private, so they always reach each other",
+   "Yes: a /24 mask only checks the first two numbers of the address",
+   "No: two devices can only talk directly if their last numbers are equal"
+  ],
+  "why": "/24 = mask 255.255.255.0: the first three numbers must match."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 5,
+  "q": "Maximum length of one copper Ethernet segment (100BASE-TX)?",
+  "a": [
+   "100 m",
+   "10 m",
+   "1000 m",
+   "300 m"
+  ],
+  "why": "Longer: a switch in between, or fibre."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 6,
+  "q": "Why a managed switch in a machine network?",
+  "a": [
+   "Diagnostics, VLANs, IGMP snooping, ring redundancy and port security",
+   "All traffic gets faster, because managed switches add no delay at all",
+   "Unmanaged switches cannot carry PROFINET or EtherNet/IP frames at all",
+   "It replaces the firewall, so no other security measures are needed"
+  ],
+  "why": "Unmanaged switches work for small machines, but they give no diagnostics."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 7,
+  "q": "Line, star or ring topology: which one keeps running when one cable breaks?",
+  "a": [
+   "Ring with a redundancy protocol (MRP or DLR)",
+   "Line: the devices after the break still work",
+   "Star: the switch sends the data around the break",
+   "Line with a terminating resistor at both ends"
+  ],
+  "why": "In a line, everything after the break is lost. A ring (MRP for PROFINET, DLR for EtherNet/IP) sends the data the other way round."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 8,
+  "q": "Which file describes a device to the engineering tool?",
+  "a": [
+   "A device description file: GSDML, EDS, ESI or IODD",
+   "The PDF manual, imported into the hardware catalog",
+   "A Wireshark capture of the device starting up",
+   "The device firmware file, loaded from a USB stick"
+  ],
+  "why": "GSD / GSDML: PROFIBUS / PROFINET. EDS: EtherNet/IP, DeviceNet, CANopen. ESI: EtherCAT. IODD: IO-Link. Install it before you add the device."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 9,
+  "q": "What is a VLAN used for?",
+  "a": [
+   "Splitting one switch network into separate logical networks",
+   "Making Wi-Fi faster by using more radio channels at once",
+   "Sending 24 V power to all of the devices over the data cable",
+   "Encrypting all data so that nobody can read the packets"
+  ],
+  "why": "Segmentation is also a basic cyber-security measure."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 10,
+  "q": "What is \"polling\"?",
+  "a": [
+   "The master asks each device in turn; each answers only when asked",
+   "Each device sends its data by itself whenever its value has changed",
+   "All devices send at the same time and the switch sorts the data",
+   "The PLC measures the bus voltage to see which devices are present"
+  ],
+  "why": "Modbus RTU, AS-i and LIN work this way."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 11,
+  "q": "What is a gateway?",
+  "a": [
+   "A device that translates between two networks, e.g. Modbus RTU to PROFINET",
+   "A switch that joins two Ethernet segments that both use the very same protocol",
+   "A repeater that makes an RS-485 line longer, using the same protocol",
+   "A firewall that blocks all traffic from the office network to the PLC"
+  ],
+  "why": "Typical for connecting an old or third-party device to your PLC."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 12,
+  "q": "Half duplex or full duplex?",
+  "a": [
+   "Half: one direction at a time (RS-485, CAN). Full: both at once (Ethernet)",
+   "Half: half the baud rate (RS-485). Full: the full baud rate (Ethernet)",
+   "Half: one wire pair, no ground needed. Full: two wire pairs, always on fibre",
+   "Half: data only from master to slave. Full: data also from slave back"
+  ],
+  "why": "Full duplex is one reason switched Ethernet has no collisions."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 13,
+  "q": "Why are there no collisions on switched industrial Ethernet?",
+  "a": [
+   "Each link is full duplex; the switch sends each packet only to its port",
+   "Ethernet is so fast that two packets can never meet on the same cable",
+   "Devices pass a token around, and only the device holding the token may send",
+   "Collisions still happen, but the PLC hides them and repeats each frame"
+  ],
+  "why": "Each cable is a private path in both directions. Old Ethernet with hubs had collisions; switches ended that."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 14,
+  "q": "What does producer / consumer mean (PROFINET, EtherNet/IP)?",
+  "a": [
+   "Each device sends its data by itself every cycle; whoever needs it uses it",
+   "The PLC asks each device in turn, and each device answers only when it is asked",
+   "Only the producer may receive data; consumers may only send data to it",
+   "Data is sent once at start-up and then kept in the consumer's memory"
+  ],
+  "why": "Faster and simpler than polling, because no requests are needed."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 15,
+  "q": "Why does EtherCAT put every device in one frame?",
+  "a": [
+   "A frame is at least 64 bytes, so one shared frame wastes far less time",
+   "Because each EtherCAT device can only receive one frame per second",
+   "To save cable, because then all devices can share one copper wire pair",
+   "For security: one frame is harder to read with Wireshark than many"
+  ],
+  "why": "One frame, many devices = very short cycle times."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 16,
+  "q": "Big-endian or little-endian?",
+  "a": [
+   "The order of bytes in a word: high byte first or low byte first",
+   "The order of bits on the wire: start bit first or stop bit first",
+   "Which end of an RS-485 line must get the terminating resistor",
+   "Whether a device is the first or the last one in a daisy chain"
+  ],
+  "why": "Modbus sends the high byte of each register first. The order of two registers for 32-bit values is not fixed."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 17,
+  "q": "What is the \"update time\" (cycle / RPI) of a network device?",
+  "a": [
+   "How often its I/O data is exchanged; faster means more network load",
+   "How long the device needs to boot up after the power is switched on again",
+   "How often the device checks the vendor's server for new firmware",
+   "How long the cable to the device may be at the chosen speed"
+  ],
+  "why": "Choose it from the process: a valve island needs ms, a temperature 100 ms is plenty."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 18,
+  "q": "Why a daisy chain (in and out at each device) on RS-485, CAN and PROFIBUS, and not a star?",
+  "a": [
+   "Signals reflect from open cable ends; a terminated line keeps them clean",
+   "It is only cheaper; a star would carry the signals just as well",
+   "Each device needs two cables so it can get its address from its neighbours",
+   "A star would need a separate master for each branch of the network"
+  ],
+  "why": "Short stubs are tolerated; long branches cause errors."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 19,
+  "q": "RS-232 or RS-485?",
+  "a": [
+   "RS-232: point-to-point, about 15 m. RS-485: multi-drop, about 1200 m",
+   "RS-232: multi-drop, up to about 1200 m. RS-485: point-to-point, about 15 m",
+   "RS-232: for Ethernet devices. RS-485: only for PROFIBUS DP networks",
+   "RS-232: differential, two wires. RS-485: one wire measured to ground"
+  ],
+  "why": "RS-485 is differential and multi-drop. Modbus RTU and PROFIBUS use it."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 20,
+  "q": "A device is set to \"9600 8N1\". What does it mean?",
+  "a": [
+   "9600 bits per second, 8 data bits, no parity, 1 stop bit",
+   "9600 bytes per second, 8 bits per word, no CRC, 1 start bit",
+   "Slave address 9600, 8 registers to read, node number 1",
+   "9600 devices maximum, 8 networks, no gateways, 1 master"
+  ],
+  "why": "Both sides must use exactly the same settings, or they only read garbage."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 21,
+  "q": "Why does every serial byte begin with a start bit?",
+  "a": [
+   "There is no clock wire: the start bit says a byte begins now",
+   "It is a simple error check: a damaged byte has no start bit",
+   "It wakes up the PLC from sleep so it can read the serial port",
+   "It holds the address of the device that must read the byte"
+  ],
+  "why": "After the start bit the receiver samples each bit in its middle, using its own clock."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 22,
+  "q": "How do you connect TX and RX between two RS-232 devices?",
+  "a": [
+   "TX of one to RX of the other (crossed), plus ground",
+   "TX to TX and RX to RX (straight), plus ground",
+   "Only the two TX pins together; RX is not used",
+   "Any way round: the port finds the right pins itself"
+  ],
+  "why": "If both TX pins meet, both talk into each other and nobody listens. A \"null modem\" cable crosses them."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 23,
+  "q": "What is a UART?",
+  "a": [
+   "The chip that turns a byte into a row of bits on a wire, and back",
+   "The special cable that crosses TX and RX between two devices",
+   "A Modbus function code that reads several registers at once",
+   "A small network switch that is built into each and every serial device"
+  ],
+  "why": "Every serial port has one. RS-232 / RS-485 only add the voltages and wires."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 24,
+  "q": "What is the parity bit for?",
+  "a": [
+   "To detect one damaged bit: the count of 1s must be even (or odd)",
+   "To repair any damaged bits, so the byte never has to be sent again",
+   "To hold the address of the device that the byte is sent to",
+   "To tell the receiver which baud rate the sender is now using"
+  ],
+  "why": "It finds one wrong bit, not two. Protocols add a CRC for better checking."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 25,
+  "q": "At 9600 baud with 8N1, how long does one byte take?",
+  "a": [
+   "About 1 ms (10 bits × 104 µs)",
+   "About 1 µs (8 bits × 0.1 µs)",
+   "About 1 s (10 bits × 0.1 s)",
+   "About 8 ms (8 bits × 1 ms)"
+  ],
+  "why": "Start + 8 data + stop = 10 bits. That is why serial links feel slow with many devices."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 26,
+  "q": "Why can RS-485 go much further than RS-232?",
+  "a": [
+   "It sends each bit as a difference between two wires, so noise cancels",
+   "It uses a much higher voltage, so noise is too small to matter",
+   "It has a fibre inside the cable, so electrical noise can never reach it",
+   "It is always slower, and slow signals can travel any distance"
+  ],
+  "why": "Twisted pair + difference = noise immunity. RS-232 measures against ground, which picks up noise."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 27,
+  "q": "On a 2-wire RS-485 line, can two devices send at the same time?",
+  "a": [
+   "No: one pair means one talker at a time; the protocol decides who",
+   "Yes: each device sends on its own frequency, like a radio station",
+   "Yes, but only if the baud rate is set to 9600 or lower on all devices",
+   "No: only the master may ever send; slaves never send anything back"
+  ],
+  "why": "That is why Modbus RTU has one master that asks."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 28,
+  "q": "Why put a CRC at the end of a Modbus RTU frame?",
+  "a": [
+   "So the receiver can check that no byte was damaged on the way",
+   "So the receiver knows which slave address the frame is for",
+   "So both sides can agree on the baud rate before they send any data",
+   "So nobody can read the data, because the CRC encrypts it"
+  ],
+  "why": "If the CRC does not match, the frame is thrown away and the master reports an error."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 29,
+  "q": "Modbus RTU and Modbus TCP?",
+  "a": [
+   "RTU: serial with CRC. TCP: the same registers over Ethernet, port 502",
+   "RTU: over Ethernet, port 502. TCP: serial RS-232 with a CRC",
+   "RTU: holding registers only. TCP: coils and input registers, but no holding",
+   "RTU: for reading data only. TCP: for writing data to the devices"
+  ],
+  "why": "Gateways convert one to the other."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 30,
+  "q": "The four Modbus data tables?",
+  "a": [
+   "Coils, discrete inputs, holding registers, input registers",
+   "Inputs, outputs, timers and counters, like in the PLC",
+   "Bits, bytes, strings and floats, with one table for each data type",
+   "Coils, flags, data blocks and diagnostic registers"
+  ],
+  "why": "Registers are 16-bit words."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 31,
+  "q": "Function code 03 does what?",
+  "a": [
+   "Read holding registers",
+   "Write a single coil",
+   "Read input registers",
+   "Write a single register"
+  ],
+  "why": "01 read coils, 02 read discrete inputs, 03 read holding, 04 read input registers, 05 / 06 write single coil / register, 15 / 16 write multiple."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 32,
+  "q": "Function code 16 does what?",
+  "a": [
+   "Write multiple holding registers",
+   "Read multiple input registers",
+   "Write a single holding register",
+   "Read multiple discrete inputs"
+  ],
+  "why": "Use 06 for one register, 16 for several (e.g. a 32-bit value)."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 33,
+  "q": "A manual says \"register 40011\". Which address do you put in the request?",
+  "a": [
+   "Offset 10 (40001 = offset 0); check with one test read",
+   "Offset 40011, exactly the number written in the manual",
+   "Offset 11, because Modbus addresses always start at 1",
+   "Offset 4, because the 4 marks the holding register table"
+  ],
+  "why": "40001 is offset 0, so 40011 is offset 10. Some tools use 1-based numbers: check with one test read. The off-by-one is the most common Modbus mistake."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 34,
+  "q": "A 32-bit float over Modbus reads as nonsense. Most likely?",
+  "a": [
+   "The word order of the two registers differs between the devices",
+   "Modbus cannot carry floats at all, only 16-bit integer values",
+   "The baud rate is wrong, so every second bit gets lost on the way",
+   "The cable is too long, so the high bytes always arrive too late"
+  ],
+  "why": "Try \"word swap\" in the driver settings and compare with a known value."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 35,
+  "q": "How many slaves on one Modbus RTU line, and which addresses?",
+  "a": [
+   "Addresses 1–247 (0 = broadcast); 32 unit loads per segment",
+   "Addresses 0–125 (126 = default); 126 devices per segment",
+   "Addresses 1–8 only; one master and eight slaves per line",
+   "Addresses 1–63 (0 = the master); 64 devices per segment"
+  ],
+  "why": "Addresses 1–247, 0 = broadcast. Electrically 32 unit loads per RS-485 segment. More devices: repeaters or devices with 1/8 unit load."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 36,
+  "q": "RS-485 line: where do you put termination resistors?",
+  "a": [
+   "At both physical ends of the line (about 120 Ω)",
+   "At every device on the line (about 120 Ω each)",
+   "Only at the master, at the start of the line (1 kΩ)",
+   "In the middle of the line, so both halves are equal"
+  ],
+  "why": "Also biasing resistors at one point, and a daisy chain, not a star."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 37,
+  "q": "All serial settings must match on every device. Which are they?",
+  "a": [
+   "Baud rate, data bits, parity and stop bits",
+   "IP address, subnet mask and default gateway",
+   "Device name, slave address and firmware version",
+   "Baud rate, RPI, update time and watchdog time"
+  ],
+  "why": "One wrong parity and nobody answers."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 38,
+  "q": "Modbus is master / slave. What does that mean for a slow device?",
+  "a": [
+   "The master waits for each answer or a timeout, so a dead slave slows all",
+   "The slow slave simply sends its answer later, whenever it is ready",
+   "All slaves answer at the same time, so one slow slave changes nothing at all",
+   "The master skips the slow slave for good and never asks it again"
+  ],
+  "why": "Set sensible timeouts and retries; poll less important data less often."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 39,
+  "q": "PROFIBUS DP physical layer and speed?",
+  "a": [
+   "RS-485, 9.6 kbit/s to 12 Mbit/s; faster means shorter segments",
+   "Ethernet, 100 Mbit/s; up to 100 m of copper between two devices",
+   "CAN, 10 kbit/s to 1 Mbit/s; faster means shorter segments",
+   "RS-232, always 9.6 kbit/s; up to 15 m between two devices"
+  ],
+  "why": "12 Mbit/s: 100 m per segment; 187.5 kbit/s: 1000 m."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 40,
+  "q": "PROFIBUS termination?",
+  "a": [
+   "Resistor ON in the plug at the first and last device, OFF between",
+   "Resistor ON in the plug at every device of the segment, for safety",
+   "Resistor ON only in the master plug; slave plugs never need one",
+   "No resistor is needed, because PROFIBUS cables are shielded"
+  ],
+  "why": "A wrong termination is the number one PROFIBUS fault; switching a plug ON in the middle cuts off the rest."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 41,
+  "q": "Maximum PROFIBUS addresses?",
+  "a": [
+   "126 (0–125); 32 devices per segment",
+   "247 (1–247); 32 devices per segment",
+   "64 (0–63); 16 devices per segment",
+   "256 (0–255); 64 devices per segment"
+  ],
+  "why": "Address 126 is the default for new devices."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 42,
+  "q": "In CANopen, PDO and SDO?",
+  "a": [
+   "PDO: fast process data. SDO: reading and writing parameters",
+   "PDO: reading and writing parameters. SDO: fast process data",
+   "PDO: data for the safety PLC. SDO: data for the HMI screens",
+   "PDO: data sent by the master only. SDO: data sent by slaves only"
+  ],
+  "why": "PDO = Process Data Object, SDO = Service Data Object (object dictionary). NMT controls the device states; a heartbeat shows it is alive."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 43,
+  "q": "CAN bus termination?",
+  "a": [
+   "120 Ω at both ends of the bus",
+   "120 Ω at every node on the bus",
+   "50 Ω at the master only",
+   "1 kΩ at both ends of the bus"
+  ],
+  "why": "Measure about 60 Ω between CAN-H and CAN-L with the power off: both ends are terminated."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 44,
+  "q": "Two CAN nodes start sending at exactly the same moment. What happens?",
+  "a": [
+   "The lower ID wins bit by bit; the other stops and tries again later",
+   "Both messages are destroyed and both nodes wait a random time",
+   "The higher ID wins, because it has more dominant 1 bits on the bus wires",
+   "The master on the bus decides which node may send its message"
+  ],
+  "why": "A 0 bit is \"dominant\": it overwrites a 1. The node that hears a 0 when it sent a 1 knows it lost."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 45,
+  "q": "On CAN, which message gets through first?",
+  "a": [
+   "The one with the lowest ID",
+   "The one with the highest ID",
+   "The one with the most data",
+   "The one from the master"
+  ],
+  "why": "So important messages (network commands, SYNC, drive error messages) get low IDs."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 46,
+  "q": "How many data bytes fit in one classic CAN message?",
+  "a": [
+   "Up to 8 (CAN FD: up to 64)",
+   "Up to 64 (CAN FD: up to 512)",
+   "Up to 1500, like Ethernet",
+   "Exactly 2 (one register)"
+  ],
+  "why": "Small messages, sent often and fast."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 47,
+  "q": "CANopen and DeviceNet: what is the same, what is different?",
+  "a": [
+   "Both run on CAN; DeviceNet (Rockwell) also carries 24 V in the cable",
+   "Both run on Ethernet; CANopen uses switches, and DeviceNet uses old hubs",
+   "They are the same protocol on CAN; only the name differs by vendor",
+   "CANopen carries 24 V in the cable; DeviceNet needs separate power"
+  ],
+  "why": "Same \"road\" (CAN), different \"language\" on top. CANopen is used for drives, robots, medical and mobile machines."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 48,
+  "q": "How many nodes on DeviceNet?",
+  "a": [
+   "Up to 64 (MAC ID 0–63)",
+   "Up to 126 (MAC ID 0–125)",
+   "Up to 247 (MAC ID 1–247)",
+   "Up to 16 (MAC ID 0–15)"
+  ],
+  "why": "Each node has a MAC ID set by switches or software."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 49,
+  "q": "What is a CANopen heartbeat?",
+  "a": [
+   "A small message each node sends regularly to show it is alive",
+   "A clock signal on an extra wire that keeps all nodes in time",
+   "The bus speed that all nodes must use, for example 500 kbit/s",
+   "A message the master sends once to start all nodes on the bus"
+  ],
+  "why": "If it stops, the master knows the node is gone."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 50,
+  "q": "Where do you find LIN?",
+  "a": [
+   "In cars: windows, mirrors, seats; a cheap, slow sub-bus under CAN",
+   "In PROFINET switches, to connect the ports to each other",
+   "In safety PLCs, as a fast backplane link between the two CPUs",
+   "In large process plants, as a fast fibre backbone between the PLCs"
+  ],
+  "why": "One wire, 19.2 kbit/s max. Rare in factory machines."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 51,
+  "q": "How many masters does a LIN bus have?",
+  "a": [
+   "One",
+   "Two",
+   "Ten",
+   "None"
+  ],
+  "why": "The master sends every header; slaves only answer."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 52,
+  "q": "Why does every LIN header contain the sync byte 0x55?",
+  "a": [
+   "Its 01010101 pattern lets slaves tune their clock to the master",
+   "It is the address of the master, so slaves know who is asking",
+   "It marks the end of the frame, so slaves know they can answer",
+   "It is a checksum, so slaves can check the header is not damaged"
+  ],
+  "why": "0x55 = 01010101. Slaves often have no crystal, so they adjust their clock to this byte."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 53,
+  "q": "Who sends the data in a LIN frame?",
+  "a": [
+   "The node that owns the ID in the header",
+   "Always the master; slaves only listen to the bus",
+   "All slaves together, each in its own time slot",
+   "The slave with the lowest address, by arbitration"
+  ],
+  "why": "Header from the master, response from one slave."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 54,
+  "q": "What is special about the AS-Interface (AS-i) cable?",
+  "a": [
+   "A yellow two-wire flat cable that carries both power and data",
+   "A fibre-optic cable, so it is fully immune to motor noise",
+   "A green 8-wire shielded cable with RJ45 plugs on every device",
+   "A data-only cable; every device needs its own 24 V supply"
+  ],
+  "why": "Cheap wiring for many simple sensors, buttons and valves."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 55,
+  "q": "How many slaves on one AS-i network?",
+  "a": [
+   "Up to 62 (A/B addressing), 31 classic",
+   "Up to 247 (A/B addressing), 126 classic",
+   "Up to 126 (A/B addressing), 64 classic",
+   "Up to 16 (A/B addressing), 8 classic"
+  ],
+  "why": "The master polls them all in about 5–10 ms."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 56,
+  "q": "What is HART?",
+  "a": [
+   "A digital signal on top of the 4–20 mA loop, for settings and diagnostics",
+   "A fieldbus with its own cable that fully replaces the 4–20 mA loop and its wires",
+   "A safety protocol that turns a 4–20 mA loop into a SIL 3 signal",
+   "A type of small PLC made for process plants with many analog inputs"
+  ],
+  "why": "The 4–20 mA still carries the main value; HART adds information on the same two wires."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 57,
+  "q": "PROFIBUS PA is used for…",
+  "a": [
+   "Process instruments, also in Ex areas, with power and data on 2 wires",
+   "Fast multi-axis motion control, with cycle times far below 1 ms and µs jitter",
+   "Office networks, to link the PLC with the ERP system and e-mail",
+   "Car electronics: windows, mirrors and seats under the CAN bus"
+  ],
+  "why": "Same PROFIBUS protocol, slower (31.25 kbit/s), intrinsically safe."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 58,
+  "q": "What is IO-Link?",
+  "a": [
+   "A point-to-point link from a master port to one sensor, 3-wire cable",
+   "A fieldbus that connects up to 100 sensors on one long shielded line",
+   "A wireless protocol that sends sensor data to the PLC by radio",
+   "A safety network that connects light curtains to a safety PLC"
+  ],
+  "why": "IEC 61131-9; up to 20 m; the master sits on PROFINET, EtherNet/IP, EtherCAT …"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 59,
+  "q": "What do you gain with an IO-Link sensor instead of a switching one?",
+  "a": [
+   "Measured values, parameters from the PLC, diagnostics, easy replacement",
+   "Much longer sensor cables, up to 1000 m, with no shielding needed",
+   "No need for a PLC at all: the sensor runs the machine logic by itself",
+   "A faster PLC scan time, because the sensor does part of the PLC's work"
+  ],
+  "why": "The master stores the parameters (data storage) and writes them to an identical new sensor."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 60,
+  "q": "Which file describes an IO-Link device?",
+  "a": [
+   "IODD",
+   "GSDML",
+   "ESI",
+   "EDS"
+  ],
+  "why": "IO-Link Device Description, from the IODDfinder."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 61,
+  "q": "Can an IO-Link port also read a normal switching sensor?",
+  "a": [
+   "Yes, in standard digital input (SIO) mode",
+   "No, it only works with IO-Link sensors",
+   "Only with a special analog adapter plug",
+   "Yes, but only analog 4–20 mA sensors"
+  ],
+  "why": "Mixed ports make wiring simpler."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 62,
+  "q": "How does a PROFINET controller find its devices?",
+  "a": [
+   "By device name; the controller then gives it its IP address",
+   "By the IP address that you type into each device by hand",
+   "By the serial number printed on the label of each device",
+   "By its MAC address only; device names and IPs are not used"
+  ],
+  "why": "A new or replaced device must get its name (\"assign device name\") unless topology-based replacement is used."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 63,
+  "q": "What is the \"update time\" of a PROFINET device?",
+  "a": [
+   "How often cyclic I/O data is exchanged, e.g. every 1, 2 or 4 ms",
+   "How often the device checks the vendor server for new firmware",
+   "How long the device needs to boot after the power comes on",
+   "How often the HMI screen reads new values from the device"
+  ],
+  "why": "Shorter update time = more network load. RT works down to about 1 ms, IRT below 1 ms."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 64,
+  "q": "PROFINET RT or IRT?",
+  "a": [
+   "RT: normal I/O in the ms range. IRT: motion, µs jitter, special switches",
+   "RT: for safety data only. IRT: for all normal I/O data, on any standard switch",
+   "RT: for motion with µs jitter. IRT: for slow I/O like temperatures",
+   "They are the same; IRT is only the name used on fibre-optic cable"
+  ],
+  "why": "IRT reserves bandwidth and needs IRT-capable switches. Conformance class C includes IRT."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 65,
+  "q": "What is an I-Device?",
+  "a": [
+   "A PLC that also acts as a PROFINET device for another controller",
+   "An IO-Link master that is plugged directly into a PROFINET port",
+   "An HMI that reads and writes PLC data over PROFINET by itself",
+   "A diagnostic tool that shows all PROFINET devices and their names"
+  ],
+  "why": "Common for machine-to-line communication."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 66,
+  "q": "MRP is…",
+  "a": [
+   "Media Redundancy Protocol: a ring that recovers from one cable break",
+   "Motion Reference Profile: a standard for servo drives on PROFINET IRT",
+   "Monitored Relay Protocol: the safety layer that runs on PROFINET",
+   "Main Router Port: the switch port that connects to the office"
+  ],
+  "why": "Recovery is typically 200 ms or less. One device is the ring manager, the others are clients."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 67,
+  "q": "Device replacement without a PG: how is it possible?",
+  "a": [
+   "With topology set up, the controller knows it by its port neighbours",
+   "By pressing the reset button on the new device for ten seconds",
+   "It is not possible: a PG is always needed to assign the device name",
+   "The new device takes the old device's name from the switch's MAC table"
+  ],
+  "why": "The controller recognises the new device by its port neighbours and gives it the name. The new device must be reset to factory settings (no name)."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 68,
+  "q": "Siemens S7 GET / PUT communication fails. A common cause?",
+  "a": [
+   "PUT / GET access is not enabled in the CPU protection settings",
+   "PROFINET does not support S7 communication between two CPUs",
+   "The HMI is switched off, and GET / PUT goes through the HMI",
+   "The two CPUs are not in the same PROFINET IO system in TIA Portal"
+  ],
+  "why": "The option is \"Permit access with PUT / GET from remote partner\". S7-1200 / 1500 block it by default."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 69,
+  "q": "Color and wires of a typical PROFINET cable?",
+  "a": [
+   "Green, 4 wires (2 pairs) for 100 Mbit/s, M12 or RJ45",
+   "Purple, 2 wires (1 pair), with 9-pin Sub-D plugs",
+   "Yellow flat cable, 2 wires, with piercing contacts",
+   "Orange, 8 wires (4 pairs) for 10 Gbit/s, RJ45 only"
+  ],
+  "why": "Fast-connect plugs strip and connect in the field."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 70,
+  "q": "EtherNet/IP is built on which protocol?",
+  "a": [
+   "CIP (Common Industrial Protocol), like DeviceNet",
+   "Modbus TCP, with extra function codes for I/O",
+   "PROFIBUS DP, packed into standard Ethernet frames",
+   "HTTP, the same protocol that web browsers use"
+  ],
+  "why": "Managed by ODVA; the main network for Rockwell / Allen-Bradley."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 71,
+  "q": "What is the RPI?",
+  "a": [
+   "Requested Packet Interval: how often cyclic I/O data is sent",
+   "Remote Programming Interface: the port used for online edits",
+   "Rockwell Product Identifier: the device's catalog number",
+   "Ring Protection Interval: the time a DLR ring needs to recover"
+  ],
+  "why": "Typical 2–50 ms; faster RPI = more load."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 72,
+  "q": "Implicit and explicit messaging?",
+  "a": [
+   "Implicit: cyclic I/O (UDP 2222). Explicit: request / response, like MSG",
+   "Implicit: request / response, like MSG. Explicit: cyclic I/O data",
+   "Implicit: plain, unencrypted data. Explicit: data that is encrypted with TLS",
+   "Implicit: data on copper cable. Explicit: data on fibre-optic cable"
+  ],
+  "why": "Implicit uses UDP 2222, explicit uses TCP 44818. Read a drive parameter with a MSG; run the drive with implicit I/O."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 73,
+  "q": "Produced / consumed tags are used for…",
+  "a": [
+   "Cyclic data exchange between two Logix controllers",
+   "Sending HMI alarm messages from the PLC to the panel",
+   "Loading new firmware into the I/O modules of the rack",
+   "Safety data only, between two GuardLogix controllers"
+  ],
+  "why": "One controller produces a tag, the other consumes it at an RPI."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 74,
+  "q": "Why enable IGMP snooping on switches with EtherNet/IP?",
+  "a": [
+   "Multicast I/O is otherwise flooded to every port and overloads devices",
+   "It encrypts all the I/O traffic, so that no one on the network can read it",
+   "It gives each new device on the network an IP address automatically",
+   "It is needed so the PLC can find its devices by their device name"
+  ],
+  "why": "Or use unicast connections, which most new devices support."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 75,
+  "q": "DLR is…",
+  "a": [
+   "Device Level Ring: ring redundancy for EtherNet/IP, recovery in ~3 ms",
+   "Data Logging Record: a file that logs all messages on the network",
+   "Dual Loop Relay: a safety relay with two channels for emergency stops",
+   "Direct Link Request: an explicit message that reads another PLC"
+  ],
+  "why": "Devices with two ports and an embedded switch form the ring."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 76,
+  "q": "An Ethernet module shows \"connection timed out\" for one device. Typical causes?",
+  "a": [
+   "Wrong IP, device off, bad cable or port, RPI too fast, wrong keying",
+   "A bug in the ladder logic of the main routine of the program",
+   "Too many tags on the HMI screens, so the PLC CPU is overloaded by requests",
+   "A low controller battery, so the module loses its settings"
+  ],
+  "why": "Check the module properties, the device web page and the switch port. Electronic keying must match the real device."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 77,
+  "q": "What makes EtherCAT fast?",
+  "a": [
+   "One frame passes all devices; each reads and writes its data on the fly",
+   "It always uses 10 Gbit/s fibre-optic cable between all of its devices",
+   "Each device gets its own frame, and the master sends them all in parallel",
+   "It only sends values that changed, so most cycles carry no data at all"
+  ],
+  "why": "Cycle times of 100 µs and less with hundreds of I/O."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 78,
+  "q": "Distributed clocks in EtherCAT are for…",
+  "a": [
+   "Synchronising all devices to one time, jitter well below 1 µs",
+   "Showing the same date and time on every HMI panel of the line",
+   "Logging every EtherCAT frame with a time stamp for diagnostics",
+   "Giving each device its own cycle time, so they run independently"
+  ],
+  "why": "Needed for multi-axis motion."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 79,
+  "q": "Can you put a normal Ethernet switch between EtherCAT devices?",
+  "a": [
+   "No: inside the segment devices are chained; use junction modules",
+   "Yes: any standard unmanaged switch works, like with PROFINET RT",
+   "Yes, but only a managed switch with IGMP snooping turned on",
+   "No: EtherCAT does not use Ethernet frames, so the switch drops them"
+  ],
+  "why": "EtherCAT uses standard Ethernet frames, but each device processes them on the fly. Branches use junction modules, not switches."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 80,
+  "q": "Which file describes an EtherCAT device?",
+  "a": [
+   "ESI (EtherCAT Slave Information, XML)",
+   "GSDML (Generic Station Description, XML)",
+   "EDS (Electronic Data Sheet, text)",
+   "IODD (IO Device Description, XML)"
+  ],
+  "why": "Beckhoff TwinCAT, Omron Sysmac and CODESYS scan the bus and match the ESI."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 81,
+  "q": "Safety over EtherCAT is called…",
+  "a": [
+   "FSoE (Fail Safe over EtherCAT)",
+   "PROFIsafe, as on PROFINET",
+   "CIP Safety, as on EtherNet/IP",
+   "SafetyBUS p over EtherCAT"
+  ],
+  "why": "Like PROFIsafe and CIP Safety, it uses the black channel principle."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 82,
+  "q": "What is OPC UA mostly used for?",
+  "a": [
+   "Exchanging structured, secure data between PLCs, SCADA, MES and IT",
+   "Fast cyclic I/O between a PLC and its sensors, with 100 µs cycles",
+   "Safety signals such as emergency stops between two safety PLCs",
+   "Motion control of servo drives with microsecond jitter and sync"
+  ],
+  "why": "Built into S7-1500, Logix (built in on new 5580 / 5380 firmware; older ones through FactoryTalk Linx or a gateway), CODESYS, TwinCAT, Omron NX."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 83,
+  "q": "Default port of an OPC UA server (opc.tcp)?",
+  "a": [
+   "4840",
+   "502",
+   "1883",
+   "44818"
+  ],
+  "why": "Certificates must be trusted on both sides before a secure connection works."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 84,
+  "q": "OPC UA connection refused, \"certificate untrusted\". What do you do?",
+  "a": [
+   "Trust each side's certificate: client on server, server on client",
+   "Change the IP address of the server, so the client sees it as a new one",
+   "Switch off the PLC firewall for good, so all clients can connect",
+   "Reinstall the PLC firmware so a new certificate is created on it"
+  ],
+  "why": "Security mode None is for tests only."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 85,
+  "q": "MQTT works with…",
+  "a": [
+   "A broker: devices publish to topics, others subscribe to them",
+   "Polling: the client reads registers from each server in turn",
+   "A token ring: only the device with the token may send data",
+   "Device names: the controller assigns IPs and then exchanges I/O"
+  ],
+  "why": "Light, good for cloud and IIoT. Sparkplug B defines the topics and payload for industry."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 86,
+  "q": "Default MQTT ports?",
+  "a": [
+   "1883 (plain), 8883 (TLS)",
+   "502 (plain), 802 (TLS)",
+   "80 (plain), 443 (TLS)",
+   "44818 (plain), 2222 (TLS)"
+  ],
+  "why": "Use TLS and authentication outside the machine network."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 87,
+  "q": "OPC Classic (DA) versus OPC UA?",
+  "a": [
+   "OPC DA: Windows only, uses DCOM. OPC UA: any platform, built-in security",
+   "OPC DA: the newer one, any platform. OPC UA: older, Windows only, uses DCOM",
+   "They are identical; UA is only the new name for the same protocol",
+   "OPC DA: for Siemens PLCs only. OPC UA: for Rockwell PLCs only"
+  ],
+  "why": "Many old SCADA systems still use OPC DA through gateways."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 88,
+  "q": "What is the \"black channel\" principle?",
+  "a": [
+   "The safety layer adds its own checks, so the network below need not be safe",
+   "Safety data must run in its own separate black cable, apart from normal data",
+   "Safety data is encrypted, so no one can change it on the network",
+   "Safety signals are wired directly, so they use no network at all"
+  ],
+  "why": "Checks: counter, CRC, timeout, addresses. PROFIsafe, CIP Safety and FSoE all work this way."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 89,
+  "q": "Which safety protocol runs on PROFINET?",
+  "a": [
+   "PROFIsafe",
+   "CIP Safety",
+   "openSAFETY",
+   "SafetyBUS p"
+  ],
+  "why": "Every safety device has an F-address (PROFIsafe address) set on the device and in the configuration."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 90,
+  "q": "A safety device on the network trips \"watchdog time exceeded\". What does it mean?",
+  "a": [
+   "A safety message came too late; the device went to its safe state",
+   "The safety program has a logic error and must be compiled again",
+   "The device hardware is broken and must be replaced right away",
+   "The safety cable is too short for the configured update time"
+  ],
+  "why": "Check the network load, the update time and the watchdog setting. The watchdog must be longer than the worst-case network delay."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 91,
+  "q": "A PROFINET device shows a red BF (bus fault) LED. First checks?",
+  "a": [
+   "Cable and port LEDs, device name and IP, the right GSDML in the project",
+   "Replace the CPU first, because a BF LED means the CPU is faulty",
+   "Change the PLC program, because a BF LED means the logic has a bug",
+   "Make the scan time shorter, so the CPU can talk to the device faster again"
+  ],
+  "why": "Also check the right device / GSDML version. The online diagnostics and topology view show which device and port."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 92,
+  "q": "Two devices with the same IP address. Symptom?",
+  "a": [
+   "Both drop the connection now and then; the device fails intermittently",
+   "Nothing happens: the switch simply gives each one a new address",
+   "The network gets faster, because the two devices share the work",
+   "Only the HMI stops working; the PLC and all its I/O keep running normally"
+  ],
+  "why": "Both devices answer for the same IP, so packets go to one or the other. Keep an IP list; many devices detect duplicates."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 93,
+  "q": "Which tool shows the real packets on an industrial Ethernet network?",
+  "a": [
+   "Wireshark, on a mirror port or a network tap",
+   "Excel, with the PLC data exported as a CSV file",
+   "The PLC watch table, in online monitoring mode",
+   "A multimeter, on the TX and RX pins of the plug"
+  ],
+  "why": "Filters: pn_rt (PROFINET), enip / cip, mbtcp (Modbus TCP)."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 94,
+  "q": "An RS-485 network has errors only when a large motor starts. Likely?",
+  "a": [
+   "Noise: check shielding, grounding, cable routing and termination",
+   "The baud rate is too low for the extra data from the motor",
+   "A wrong IP address, which only matters while the big motor is running",
+   "The PLC is too slow to scan the bus while the motor starts"
+  ],
+  "why": "Keep bus cables 20 cm or more from motor cables, and cross them at right angles."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 95,
+  "q": "How do you protect a machine network (cyber security)?",
+  "a": [
+   "Segment it, close unused ports, use passwords and updates (IEC 62443)",
+   "Connect it straight to the internet, so the machine builder can help fast",
+   "Keep the default passwords, so that service staff can always log in",
+   "Nothing is needed: PLCs use protocols that hackers do not know"
+  ],
+  "why": "IEC 62443: defense in depth. Cell zones, a firewall to the office, certificates, firmware updates: several layers, not one."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 96,
+  "q": "Remote access to a machine for the builder. The safe way?",
+  "a": [
+   "A VPN gateway, on only when needed, logged, approved by the customer",
+   "Port forwarding on the office router straight to the PLC's IP address",
+   "A permanent TeamViewer on the HMI, with no password, for fast help",
+   "A Wi-Fi hotspot in the control cabinet, with the default password"
+  ],
+  "why": "Many incidents start from an open remote connection."
+ }
+]
