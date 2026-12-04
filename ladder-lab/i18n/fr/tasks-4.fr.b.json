@@ -1,0 +1,243 @@
+[
+ {
+  "id": "mo-4",
+  "level": 6,
+  "plant": "gantry",
+  "title": "Axes 4 : pick and place sur deux axes",
+  "brief": "Voici un vrai cycle avec les <b>deux axes</b>. Après la prise d’origine, START le lance en boucle ; STOP est un arrêt en fin de cycle (terminer la pièce, finir avec Z en haut).<ol><li>X au poste de prise (<b>100 mm</b>), attendre une pièce (I0.3).</li><li>Z descend à <b>170 mm</b>.</li><li>Vide activé (Q0.0) jusqu’à Vide OK (I0.2).</li><li>Z remonte à <b>0</b>.</li><li>X va au bac A (<b>350 mm</b>).</li><li>Z descend à <b>120 mm</b>.</li><li>Vide coupé, attendre 0.3 s.</li><li>Z remonte à 0, puis retour à l’étape 1.</li></ol>X à 500 mm/s, Z à 300 mm/s. Chaque étape lance son mouvement avec <b>MC_MoveAbsolute</b>, et l’étape suivante arrive quand ce mouvement signale <b>DONE</b>.",
+  "hints": [
+   "Un bit mémoire par étape (M10.0 repos, M10.1 … M11.0). Chaque mouvement : NO(step) MC_ABS(MCn,axis,position,velocity) : il démarre quand l’étape devient active. Donnez à chaque mouvement sa propre variable MC.",
+   "Transitions : NO(step) NO(MCn.DONE) → SET de l’étape suivante, RST de celle-ci. Placez tous les réseaux de mouvement AU-DESSUS des réseaux de transition.",
+   "Ne laissez jamais X bouger quand Z est en bas : X ne bouge qu’aux étapes 1 et 5, et Z y est toujours à 0."
+  ],
+  "tests": [
+   "Prend les pièces et les dépose dans le bac A",
+   "Arrêt en fin de cycle : termine la pièce, finit en haut"
+  ]
+ },
+ {
+  "id": "bug-mo-crash",
+  "level": 6,
+  "plant": "gantry",
+  "title": "Chasse au bug : le portique percute les bacs",
+  "brief": "Un collègue voulait un cycle plus rapide : après la prise, Z remonte <b>et</b> X part vers le bac en même temps. Résultat : la machine percute dès la première pièce. Trouvez pourquoi et corrigez, pour que le cycle fonctionne comme dans Axes 4.",
+  "hints": [
+   "Regardez le dessin : où se trouve le préhenseur quand X commence à bouger ?",
+   "Deux mouvements lancés dans la même étape s’exécutent en même temps. X doit attendre que Z soit arrivé en haut.",
+   "Coupez l’étape 4 en deux : d’abord Z remonte ; seulement quand MC4.DONE est à 1, une nouvelle étape 5 envoie X au bac."
+  ],
+  "tests": [
+   "Prend les pièces et les dépose dans le bac A"
+  ]
+ },
+ {
+  "id": "mo-5",
+  "level": 6,
+  "plant": "gantry",
+  "title": "Axes 5 : trier par matière, résister à un défaut variateur",
+  "brief": "Dernière étape avant une machine de production :<ul><li><b>Tri</b> : les pièces métalliques (I0.4 au poste de prise) vont au bac A (350 mm), les pièces plastiques au bac B (550 mm). Placez la position cible dans un mot (MW12) et déplacez l’axe vers <b>MW12</b>.</li><li><b>Défaut variateur</b> (essayez « Courroie X bloquée ») : l’axe s’arrête en erreur. La séquence doit <b>rester où elle en est</b>, le vide doit rester <b>activé</b> (ne jamais lâcher une pièce), la marche s’arrête et le voyant défaut Q0.2 s’allume.</li><li>Après la réparation : <b>RESET</b> efface les erreurs d’axe, <b>START</b> reprend à la même étape : le mouvement interrompu redémarre.</li></ul>",
+  "hints": [
+   "Pendant que la pièce est au poste de prise (étape 2), copiez I0.4 dans un bit ; ensuite NO(bit) MOV(350,MW12) et NC(bit) MOV(550,MW12). Étape 5 : MC_ABS(MC5,AX0,MW12,500).",
+   "Un bit « attente » (M0.6) : SET par AX0.ERR ou AX1.ERR, RST par START. Mettez NC(hold) dans chaque réseau de mouvement : les réseaux de mouvement passent à faux, puis, quand START efface l’attente, ils repassent à vrai : un nouveau front montant relance le mouvement interrompu.",
+   "Le vide n’est commuté que par les étapes 3 et 7 : il reste donc simplement activé pendant le défaut. RESET : P(I0.7) MC_RESET pour les deux axes."
+  ],
+  "tests": [
+   "Métal en A, plastique en B",
+   "Courroie bloquée : attente, pièce conservée, voyant défaut",
+   "Après la réparation : RESET, START, et le cycle reprend"
+  ]
+ },
+ {
+  "id": "sv-3",
+  "level": 6,
+  "plant": "servohmi",
+  "title": "Servo IHM 3 : cycle automatique entre les positions apprises",
+  "brief": "La machine est réglée : passez en <b>AUTO</b>. Sur START (M31.4, uniquement en AUTO avec le servo activé, l’origine faite et sans erreur), le chariot exécute <b>P1 → attente 0.5 s → P2 → attente 0.5 s → P1 …</b> à la vitesse de déplacement, jusqu’à STOP (M31.5), qui est un <b>arrêt en fin de cycle</b> : il termine et s’arrête en P1. Appuyer sur <b>MAN</b> pendant le cycle arrête l’axe <b>immédiatement</b> (MC_Stop). Une erreur d’axe arrête aussi le cycle. M40.2 affiche « cycle en cours » sur l’IHM. Les positions sont celles apprises en MANUEL (MW24, MW28) : sur la machine, le poste de CHARGEMENT est à 120 mm et le poste de TRAVAIL à 380 mm.",
+  "hints": [
+   "Étapes M42.0 (repos) … M42.4, comme dans les leçons sur les axes : chaque réseau de mouvement NO(step) MC_ABS(MCn,AX0,MWxx,MW22), chaque transition attend MCn.DONE ou la temporisation d’attente.",
+   "Le bit de marche M40.2 : SET par START quand c’est autorisé, RST par STOP, par MAN (NC(M40.0)) et par AX0.ERR. Après l’attente en P1 : en marche → P2, sinon → repos.",
+   "MAN ou une erreur remettent aussi à zéro les bits d’étape, et P(M30.0) MC_STOP(MC8,AX0) arrête le chariot. Un réseau « aucune étape active → SET repos » ramène la séquence au départ."
+  ],
+  "tests": [
+   "AUTO : va et vient CHARGEMENT ↔ TRAVAIL aux positions apprises",
+   "STOP : arrêt en fin de cycle, s’arrête en P1",
+   "MAN pendant le cycle : arrêt immédiat",
+   "START refusé sans prise d’origine",
+   "Blocage : le cycle s’arrête ; RESET et START le font reprendre"
+  ],
+  "tags": {
+   "M40.0": "Mode auto",
+   "M40.1": "Servo activé",
+   "M40.2": "Cycle en cours",
+   "MW20": "Vitesse jog",
+   "MW22": "Vitesse de déplacement",
+   "MW24": "Position P1",
+   "MW26": "Valeur d’origine",
+   "MW28": "Position P2",
+   "MW21": "Vitesse jog arrière"
+  }
+ },
+ {
+  "id": "saf-2",
+  "level": 6,
+  "plant": "safeplc",
+  "title": "Sécurité 2 : l’automate de sécurité remplace le relais",
+  "brief": "Il n’y a plus de relais de sécurité : l’arrêt d’urgence, la porte et le retour des contacteurs arrivent sur un <b>automate de sécurité</b>, et ses sorties commandent K1 et K2. Écrivez la logique que contiennent les blocs de sécurité certifiés (SF_EmergencyStop, SF_GuardMonitoring et SF_EDM dans PLCopen Safety, ESTOP1 et FDBACK dans TIA Portal) :<ul><li><b>Deux voies</b> pour l’AU (I0.0, I0.1) et pour la porte (I0.2, I0.3) : la marche n’est sûre que si les deux sont fermées. Pourquoi deux ? Un contact peut se souder fermé : essayez « AU voie A : contact soudé fermé ».</li><li><b>Discordance</b> : si les deux voies ne sont pas d’accord pendant <b>0.5 s</b>, mémorisez un défaut qui ne s’efface que lorsque les deux voies s’ouvrent ensemble.</li><li><b>Réarmement manuel</b> : après chaque sollicitation, et après la mise sous tension, rien ne démarre avant RESET (I0.7), et RESET ne fonctionne que si tout est sûr.</li><li><b>Retour d’état (EDM)</b> : START uniquement si les deux contacteurs signalent l’ouverture (I0.5, I0.6 = 1) ; si un contacteur ne suit pas sa sortie pendant 0.5 s (soudé), mémorisez un défaut.</li><li>Ensuite START / STOP comme d’habitude. Le voyant réarmement Q0.2 clignote tant qu’un réarmement est nécessaire ; voyant défaut Q0.5 = défaut de discordance ou de retour d’état.</li></ul>",
+  "hints": [
+   "AU OK = NO(I0.0) NO(I0.1). Discordance = (A ET NON B) OU (NON A ET B) pendant 0.5 s → SET d’un bit de défaut ; RST avec NC(I0.0) NC(I0.1).",
+   "Sécurité OK = AU OK ET porte OK ET aucun défaut. NC(sécurité OK) ou le premier cycle → SET « réarmement requis » ; P(RESET) ET sécurité OK → RST. Validation = sécurité OK ET NON réarmement requis.",
+   "EDM : (Q0.0 ET I0.5) OU (NON Q0.0 ET NON I0.5) signifie que K1 ne suit pas ; de même pour K2 ; 0.5 s → SET du défaut de retour d’état. Contacteurs : NO(run) NO(enable) → les deux bobines."
+  ],
+  "tests": [
+   "Mise sous tension : rien avant RESET",
+   "AU : arrêt immédiat ; relâché : toujours arrêté jusqu’à RESET et START",
+   "RESET reste sans effet tant que l’AU est enfoncé",
+   "Porte de protection ouverte : idem",
+   "Fil coupé sur une voie : défaut de discordance, pas de redémarrage",
+   "Après la réparation : appuyez une fois sur l’AU (les deux voies), puis RESET et START",
+   "Un contact de l’AU soudé fermé : la seconde voie arrête quand même la machine",
+   "Contacteur soudé : défaut, et pas de redémarrage"
+  ]
+ },
+ {
+  "id": "bcr-3",
+  "level": 6,
+  "plant": "labeler",
+  "title": "Codes-barres 3 : non-lectures, contrôle d’étiquette, rejets et messages IHM",
+  "brief": "Une vraie ligne doit gérer ce qui tourne mal, et le dire à l’opérateur en toutes lettres :<ul><li><b>Pas de lecture</b> (I0.4) : ce carton ne reçoit <b>pas d’étiquette</b> (ne vous arrêtez pas à l’imprimante pour lui).</li><li>Gardez une copie de ce qui a été imprimé. Le <b>lecteur de contrôle</b> (déclenchement Q0.6, résultat I1.1 + texte ISTR1, ou I1.3 = pas de lecture) lit l’étiquette : si elle est <b>différente</b> ou s’il n’y a <b>pas d’étiquette</b>, <b>rejetez</b> le carton au pousseur (I1.2 carton au rejet, Q0.3 pousseur).</li><li>N’imprimez que si l’<b>imprimante est prête</b> (I0.6) ; sinon, attendez.</li><li>L’IHM affiche un message tiré de sa <b>liste de textes</b> : écrivez le numéro dans <b>MW50</b> : 1 = arrêtée, 2 = en marche, 4 = pas de lecture (pendant 3 s), 5 = contrôle d’étiquette échoué (pendant 3 s), 6 = imprimante pas prête. Voyant alarme Q0.5 avec 4, 5 et 6.</li></ul>Essayez « Codes-barres abîmés », « L’imprimante bave sur les étiquettes » et « Imprimante sans étiquettes ».",
+  "hints": [
+   "Pas de lecture : P(I0.4) SET d’un bit « sauter » ; le réseau de l’imprimante reçoit NC(skip) ; N(I0.5) (le carton a quitté l’imprimante) l’efface. Avec un seul carton entre deux postes, un seul bit suffit à suivre le bon carton.",
+   "Contrôle : P(I1.1) CMP(ISTR1<>STR4), ou P(I1.3), → SET d’un bit de rejet ; NO(I1.2) NO(reject) → TP 400 ms sur le pousseur ; N(I1.2) l’efface. STR4 = SMOV(QSTR0,STR4) quand l’étiquette est posée.",
+   "Messages : plusieurs réseaux MOV vers MW50, du moins important au plus important (le dernier qui est vrai l’emporte à chaque cycle). TP(T4,3s) sur le front de non-lecture garde le message 4 pendant 3 s."
+  ],
+  "tests": [
+   "Messages IHM : arrêtée, puis en marche",
+   "Codes-barres abîmés : pas d’étiquette, rejet, message 4",
+   "Étiquettes baveuses : contrôle échoué, rejet, message 5",
+   "Imprimante sans étiquettes : la ligne attend, message 6 ; puis reprend",
+   "Les bons cartons ne sont jamais rejetés"
+  ],
+  "tags": {
+   "STR1": "Code lu",
+   "STR2": "Texte du numéro de série",
+   "STR3": "Code + tiret",
+   "STR4": "Dernier imprimé",
+   "MW10": "Numéro de série",
+   "MW50": "N° de message IHM",
+   "M0.0": "Ligne en marche",
+   "M0.1": "Impression"
+  }
+ },
+ {
+  "id": "db-recipe",
+  "level": 6,
+  "plant": "feeder",
+  "title": "Blocs de données : recettes de coupe",
+  "brief": "Trois produits sont coupés sur cette ligne. Leurs réglages doivent se trouver dans un <b>bloc de données</b>, pas éparpillés dans le programme : créez le <b>DB10 « Recipes »</b> avec deux tableaux, <b>Length[1..3]</b> = 500, 300, 800 mm et <b>Qty[1..3]</b> = 5, 10, 3 pièces (utilisez <b>+ DB</b> au-dessus du Ladder). L’opérateur saisit le numéro de recette dans <b>MW30</b> sur l’IHM (1 à la mise sous tension). Sur START, chargez <b>DB10.LENGTH[MW30]</b> dans le mot de longueur MW10 et <b>DB10.QTY[MW30]</b> dans MW34, puis coupez ce nombre de pièces (comptez-les dans MW32), avec avance rapide, petite vitesse et couteau comme avant. Un numéro de recette hors de 1 … 3 doit être <b>refusé</b> : un indice de tableau hors limites arrête un vrai automate.",
+  "hints": [
+   "+ DB → DB10, nom Recipes. Champs : Length, INT, tableau 1..3, valeurs initiales 500,300,800 ; Qty, INT, 1..3, 5,10,3.",
+   "Réseau START avec plusieurs sorties : SET(batch), MOV(DB10.LENGTH[MW30],MW10), MOV(DB10.QTY[MW30],MW34), MOV(0,MW32). Le réseau de coupe ajoute 1 à MW32 ; CMP(MW32>=MW34) termine le lot.",
+   "Vérifiez le numéro avant de l’utiliser : CMP(MW30>=1) CMP(MW30<=3) → un bit « valide » dans le réseau START."
+  ],
+  "tests": [
+   "Recette 1 : 5 pièces de 500 mm",
+   "Recette 2 : 10 pièces de 300 mm",
+   "Recette 3 : 3 pièces de 800 mm",
+   "Modification du bloc de données : recette 1 = 4 pièces de 450 mm",
+   "Recette 0 ou 7 : refusée, et l’automate continue de tourner"
+  ],
+  "tags": {
+   "MW30": "Numéro de recette",
+   "MW32": "Pièces coupées",
+   "MW34": "Pièces à couper",
+   "MW10": "Longueur (mm)"
+  }
+ },
+ {
+  "id": "bug-db-index",
+  "level": 6,
+  "plant": "feeder",
+  "title": "Chasse au bug : l’automate s’arrête quand l’opérateur saisit une recette",
+  "brief": "Un collègue a écrit le programme de recettes avec un bloc de données. Il fonctionne pour les recettes 1, 2 et 3, mais quand un opérateur saisit <b>0</b> ou <b>7</b> et appuie sur START, tout l’<b>automate s’arrête</b> (dans TIA Portal, il passe en STOP ou appelle l’OB121 ; un GuardLogix passe en défaut majeur). Et après une coupure de courant, il ne démarre même plus. Trouvez pourquoi et rendez le programme robuste : un mauvais numéro doit simplement être refusé.",
+  "hints": [
+   "Que lit DB10.LENGTH[MW30] quand MW30 = 7 ? Le tableau n’a que les éléments 1 … 3.",
+   "Vérifiez l’indice avant chaque accès indexé : CMP(MW30>=1) CMP(MW30<=3) → un bit « valide », et ne chargez la recette qu’avec ce bit.",
+   "Après un chargement dans l’automate, MW30 vaut 0 : donnez-lui une valeur raisonnable à la mise sous tension (SM0.1)."
+  ],
+  "tests": [
+   "Recette 1 : 5 pièces de 500 mm",
+   "Recette 2 : 10 pièces de 300 mm",
+   "Recette 3 : 3 pièces de 800 mm",
+   "Modification du bloc de données : recette 1 = 4 pièces de 450 mm",
+   "Recette 0 ou 7 : refusée, et l’automate continue de tourner"
+  ],
+  "tags": {
+   "MW30": "Numéro de recette",
+   "MW32": "Pièces coupées",
+   "MW34": "Pièces à couper",
+   "MW10": "Longueur (mm)"
+  }
+ },
+ {
+  "id": "lc-2",
+  "level": 6,
+  "plant": "curtain",
+  "title": "Barrière immatérielle 2 : laisser passer les palettes (muting), arrêter les personnes",
+  "brief": "Le convoyeur de sortie (Q0.1) évacue maintenant les palettes pleines <b>à travers la barrière</b>. Arrêter la cellule à chaque palette n’a aucun sens : la barrière est donc <b>inhibée</b> (muting) pendant le passage d’une palette, et seulement à ce moment-là. Deux capteurs de muting placés devant la barrière distinguent une palette d’une personne par l’<b>ordre et le temps</b> :<ul><li>Le capteur <b>A</b> (I0.2) s’active en premier, pendant que B est encore libre ; puis <b>B</b> (I0.3) dans les <b>4 s</b>, pendant que A est encore actif et que le convoyeur tourne → <b>muting</b>.</li><li>Le muting se termine quand A et B sont de nouveau libres et que la barrière est dégagée ; et au bout de <b>10 s</b> au maximum.</li><li>Pendant le muting, la barrière peut être interrompue ; sinon tout ce qui a été vu dans la partie 1 s’applique : arrêt, verrouillage contre le redémarrage, RESET.</li><li>Le <b>voyant muting</b> (Q0.2) doit être allumé pendant le muting.</li><li>Le palettiseur Q0.0 et le convoyeur Q0.1 tournent tous les deux avec la validation.</li></ul>Essayez une personne qui entre, puis « Capteur de muting A bloqué à 1 » avec une personne : un capteur encrassé ne doit jamais permettre à une personne d’inhiber la barrière.",
+  "hints": [
+   "Séquence : P(I0.2) NC(I0.3) → SET « A en premier ». P(I0.3) avec « A en premier », A encore actif et le convoyeur en marche → SET « muting ». Un simple NO(A) NO(B) permettrait à une personne placée devant B d’inhiber la barrière quand A est encrassé.",
+   "« A en premier » sans B dans les 4 s : TON → remise à zéro. Le muting se termine avec NC(A) NC(B) et la barrière dégagée, ou après une TON de 10 s.",
+   "Champ OK = barrière dégagée OU muting ; le verrouillage contre le redémarrage et la validation travaillent sur « champ OK »."
+  ],
+  "tests": [
+   "Les palettes traversent la barrière, la cellule continue de tourner",
+   "Une personne dans la barrière : tout s’arrête ; RESET et START",
+   "Capteur A encrassé et une personne devant le capteur B : pas de muting, arrêt",
+   "Voyant muting uniquement pendant le passage d’une palette"
+  ],
+  "tags": {
+   "M1.0": "Barrière dégagée",
+   "M1.1": "Champ OK (dégagé ou inhibé)",
+   "M2.0": "A en premier",
+   "M2.1": "Muting actif",
+   "M3.1": "Réarmement requis",
+   "M3.3": "Validation",
+   "M0.0": "Marche"
+  }
+ },
+ {
+  "id": "hyd-3",
+  "level": 6,
+  "plant": "hpress",
+  "title": "Hydraulique 3 : commande bimanuelle, arrêt et maintien en pleine course",
+  "brief": "Une presse ferme avec des tonnes de force : les mains de l’opérateur doivent être sur <b>deux boutons</b> (I0.2 gauche, I0.3 droit) pendant la course de fermeture (ISO 13851 type III) :<ul><li>Les deux doivent être enfoncés <b>à moins de 0.5 s</b> d’intervalle. Un bouton bloqué avec du ruban adhésif et l’autre appuyé plus tard : il ne se passe rien.</li><li>La <b>course de fermeture</b> (descente rapide et lente) uniquement tant que les <b>deux sont maintenus</b>. Lâchez-en un : Y1 coupé, le coulisseau <b>s’arrête et reste en place</b> (centre fermé), la pompe est mise en décharge. Relâchez les deux et appuyez de nouveau sur les deux (à moins de 0.5 s) : il repart.</li><li>Une fois le pressostat atteint, l’outil est fermé : pressage, maintien, décompression et remontée se poursuivent <b>tout seuls</b>.</li><li>Les deux boutons doivent être relâchés avant le cycle suivant.</li></ul>Un vérin pneumatique ne peut pas s’arrêter en pleine course et y rester sous charge ; un vérin hydraulique le peut, car l’huile est incompressible.",
+  "hints": [
+   "Fenêtre : NO(I0.2) OU NO(I0.3) → TON(T5,500ms). Les deux : NO(I0.2) NO(I0.3) → M5.0.",
+   "Bimanuelle OK M5.1 = M5.0 ET (NON T5.Q OU M5.1) : elle ne peut s’activer qu’avant la fin de la fenêtre, et se maintient tant que les deux sont enfoncés. Relâcher les deux remet T5 à zéro pour la fois suivante.",
+   "Impulsion de départ P(M5.1). Dans les réseaux Y1 et Y3, mettez NO(M5.1) en série avec les étapes rapide et lente (pas avec l’étape de pressage)."
+  ],
+  "tests": [
+   "Les deux mains ensemble : le coulisseau descend, le cycle se termine",
+   "Un bouton bloqué : pas de départ",
+   "Lâcher en cours de course : le coulisseau s’arrête et reste en place, pompe en décharge ; relâcher les deux, réappuyer sur les deux : il repart",
+   "Second bouton trop tard après avoir lâché : pas de redémarrage",
+   "Une fois l’effort atteint, le retour est automatique",
+   "La pompe démarre en décharge, en décharge au repos"
+  ],
+  "tags": {
+   "M0.0": "Marche pompe",
+   "M0.1": "Pompe prête (pression utilisable)",
+   "M3.0": "Défaut mémorisé",
+   "M1.0": "Cycle en cours",
+   "M1.1": "Étape descente rapide",
+   "M1.2": "Étape descente lente",
+   "M1.3": "Étape pressage (maintien)",
+   "M1.4": "Étape décompression",
+   "M1.5": "Étape remontée",
+   "M1.6": "Impulsion de départ",
+   "M1.7": "Course de fermeture",
+   "M5.0": "Deux mains appuyées",
+   "M5.1": "Bimanuelle OK"
+  }
+ }
+]

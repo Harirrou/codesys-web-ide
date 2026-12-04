@@ -1,0 +1,1323 @@
+[
+ {
+  "id": "tank",
+  "level": 5,
+  "plant": "tank",
+  "title": "Tank level control (hysteresis)",
+  "brief": "START enables automatic mode, STOP disables it. In auto, the pump (Q0.0) <b>starts when the level falls below the LOW switch</b> and <b>stops at the HIGH switch</b>, then waits until the level is low again. The pump must never run when auto is off.",
+  "hints": [
+   "Pump = \"set\" by low level, \"reset\" by high level. This is hysteresis, and it stops the pump short-cycling.",
+   "Latch an Auto memory bit (M0.0) with START/STOP."
+  ],
+  "tests": [
+   "Fills to high",
+   "Waits, then refills (hysteresis)",
+   "Stop disables"
+  ]
+ },
+ {
+  "id": "cylinders-abc",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinder sequence A+ B+ C+ C− B− A−",
+  "brief": "When all cylinders are home and <b>START</b> is pressed, run one cycle: A out, then B out, then C out, then C back, B back, A back. Each move starts only after the sensor confirms the previous one. <b>STOP</b> aborts: all valves off. The machine does not restart on its own.",
+  "hints": [
+   "Use memory bits: M0.0 = cycle running, M0.1 = return phase (set when C reaches its end).",
+   "Y1 = M0.0 AND NOT(return AND B home). Work backwards for Y2 and Y3."
+  ],
+  "tests": [
+   "Correct sequence",
+   "One cycle only",
+   "STOP aborts"
+  ]
+ },
+ {
+  "id": "step-machine",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Step-number state machine",
+  "brief": "Build <b>A+ B+ A− B−</b> as a state machine with the step number in <b>MW0</b>: 0 = idle, 1 = A out, 2 = B out, 3 = A back, 4 = B back, then 0. START (with A and B home) moves 0 → 1. STOP forces step 0. Outputs are decoded from the step number.",
+  "hints": [
+   "One rung per transition: CMP(MW0==n) AND condition → MOV(n+1,MW0).",
+   "Then one rung per output: Y1 on in steps 1 and 2, Y2 on in steps 2 and 3."
+  ],
+  "tests": [
+   "Uses the step register",
+   "Sequence A+ B+ A− B−",
+   "STOP resets"
+  ]
+ },
+ {
+  "id": "garage",
+  "level": 5,
+  "plant": "garage",
+  "title": "Garage door project",
+  "brief": "OPEN runs the motor UP until the upper limit. CLOSE runs it DOWN until the lower limit. STOP halts it. The warning light flashes while the door moves. If the <b>safety beam</b> is blocked while closing, the door must stop and <b>reverse to fully open</b>. UP and DOWN must never be on together.",
+  "hints": [
+   "Two latched rungs with limit switches and interlocks, like the reversing motor.",
+   "Remember the \"reverse\" request in a memory bit, because the DOWN coil is already off on the next scan.",
+   "Flash: SM0.5 AND (UP OR DOWN)."
+  ],
+  "tests": [
+   "Opens to the limit",
+   "Closes to the limit",
+   "STOP halts",
+   "Safety beam reverses",
+   "Warning light flashes",
+   "Warning light flashes while closing too"
+  ],
+  "never": [
+   "UP and DOWN were on together."
+  ]
+ },
+ {
+  "id": "cyl-cycle-stop",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: continuous cycle with cycle-stop",
+  "brief": "START begins <b>continuous</b> cycling of <b>A+ B+ A− B−</b>. Pressing <b>STOP</b> (wired NC) is a <b>cycle stop</b>: the machine finishes the current cycle and stops with both cylinders home. It must not stop in the middle of a stroke.",
+  "hints": [
+   "Latch a \"run request\" bit with START/STOP. STOP only clears the request.",
+   "Use a step number MW0. Step 0 → 1 needs the run request AND both cylinders home. The last step always goes back to 0, so a new cycle starts only if the request is still on."
+  ],
+  "tests": [
+   "Cycles continuously",
+   "STOP finishes the cycle"
+  ]
+ },
+ {
+  "id": "cyl-dwell",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: clamp, stamp and dwell",
+  "brief": "A press station: <b>A+</b> clamps the part, <b>B+</b> stamps it and <b>holds for 2 s</b> (dwell), then <b>B−</b>, then <b>A−</b> releases. One cycle per START press, only from home. STOP aborts (both valves off).",
+  "hints": [
+   "Six steps: 0 idle, 1 clamp, 2 stamp, 3 dwell (TON 2 s), 4 stamp back, 5 unclamp.",
+   "Y1 stays on in steps 1–4: CMP(MW0>=1) CMP(MW0<=4) in series. Y2 in steps 2–3."
+  ],
+  "tests": [
+   "Sequence A+ B+ B− A−",
+   "Holds the stamp 2 s",
+   "STOP aborts"
+  ]
+ },
+ {
+  "id": "cyl-parallel",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: simultaneous moves",
+  "brief": "<b>A and C extend together</b>. Only when <b>both</b> are out, <b>B</b> extends. When B is out, <b>all three retract together</b>. The cycle ends when all are home. One cycle per START; STOP aborts.",
+  "hints": [
+   "A step can wait for two sensors at once: NO(A1) NO(C1) in series.",
+   "Return to idle only when A0, B0 and C0 are all on."
+  ],
+  "tests": [
+   "A and C together, then B",
+   "All retract together"
+  ]
+ },
+ {
+  "id": "drill-station",
+  "level": 5,
+  "plant": "drill",
+  "title": "Drilling station sequence",
+  "brief": "START (part present, drill up, clamp open): ① <b>clamp</b> until clamped ② <b>spindle on + feed down</b> to the bottom limit ③ <b>feed up</b> (spindle still on) to the top limit ④ <b>unclamp</b>, wait 0.6 s ⑤ <b>eject</b> for 1 s, done. Cycle lamp on during the cycle. <b>STOP</b> during a cycle: spindle and feed down off, drill returns up, unclamp. The next cycle needs a new part.",
+  "hints": [
+   "Step number MW0 0–5, plus step 6 = \"retract after STOP\".",
+   "Clamp in steps 1–3, spindle in 2–3, feed down in 2, feed up in 3 and 6, ejector in 5.",
+   "Interlock feed down and feed up with NC contacts of each other."
+  ],
+  "tests": [
+   "Drills and ejects a part",
+   "Needs a new part",
+   "STOP retracts the drill"
+  ],
+  "never": [
+   "Feed down and up together."
+  ]
+ },
+ {
+  "id": "oven",
+  "level": 5,
+  "plant": "oven",
+  "title": "Industrial oven bake cycle",
+  "brief": "START (door closed): ① <b>preheat</b> to 180 °C ② <b>bake 10 s</b>, holding 170–180 °C (heater on below 170, off at 180) ③ heater off, <b>buzzer</b> until the door is opened. The <b>fan</b> runs whenever heating and for <b>5 s after</b>. Opening the door or STOP during heating aborts (heater off at once). Baking lamp on during ①–②.",
+  "hints": [
+   "Steps: 0 idle, 1 preheat, 2 bake (TON 10 s), 3 done.",
+   "Hysteresis bit: SET below 170 °C, RESET at 180 °C. Heater = that bit AND door closed (interlock in the heater rung).",
+   "Fan: a TOF of 5 s fed by \"step 1 or 2\"."
+  ],
+  "tests": [
+   "Bakes a good tray",
+   "Fan runs on 5 s",
+   "Door interlock",
+   "No start with the door open"
+  ]
+ },
+ {
+  "id": "cyl-abba-c",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: A+ B+ B− A− C+ C−",
+  "brief": "One cycle per START (from home): <b>A out, B out, B back, A back, C out, C back</b>. Each move waits for its sensor. STOP aborts.",
+  "hints": [
+   "Six motion steps in MW0. Y1 is on in steps 1–3, Y2 in step 2, Y3 in step 5."
+  ],
+  "tests": [
+   "Sequence",
+   "STOP"
+  ]
+ },
+ {
+  "id": "cyl-modes",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: OFF / MANUAL / AUTO modes",
+  "brief": "Real machines have a <b>mode selector</b>. Here it is a 3-position switch: <b>OFF</b> (I1.0 = 0, I1.1 = 0), <b>MANUAL</b> (I1.0 = 1) and <b>AUTO</b> (I1.1 = 1). <b>OFF</b>: nothing moves. <b>MANUAL</b>: the jog buttons A, B, C (I1.2 … I1.4) drive one cylinder each while held (hold-to-run). The interlock stays active: <b>B may only extend while A is out</b>. START does nothing. <b>AUTO</b>: jog buttons do nothing; START from home runs one cycle <b>A+ B+ C+ C− B− A−</b>. Leaving AUTO in the middle of a cycle <b>aborts</b> it (step back to 0), and the next cycle needs a new START from home. STOP aborts too.",
+  "hints": [
+   "Write the AUTO sequence with a step number in MW0 as usual. Only the 0 → 1 transition needs the AUTO bit (I1.1); one extra rung NC(I1.1) MOV(0,MW0) aborts the cycle when the selector leaves AUTO.",
+   "Do not write each valve twice! Let the steps set \"AUTO wants A\" bits (M1.0 … M1.2), then one rung per valve: (AUTO AND step bit) OR (MANUAL AND jog button).",
+   "Put the interlock contact (A out, I0.3) in the MANUAL branch of valve B. The AUTO sequence already guarantees it."
+  ],
+  "tests": [
+   "OFF: nothing moves",
+   "MANUAL: jog A is hold-to-run",
+   "MANUAL: B only while A is out",
+   "MANUAL: START is ignored",
+   "AUTO: jog buttons ignored",
+   "AUTO: one cycle A+ B+ C+ C− B− A−",
+   "Leaving AUTO aborts, no restart by itself"
+  ]
+ },
+ {
+  "id": "cyl-once",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: one stroke on sensors",
+  "brief": "Your first sensor-driven sequence. Press <b>START</b> with A at home (A0): cylinder <b>A extends until A1</b> is reached, then <b>returns by itself</b>. One stroke per press: holding START must not repeat the stroke. <b>STOP</b> sends A back at once. No timers: the reed switches tell you where the cylinder is.",
+  "hints": [
+   "Remember \"go out\" in a memory bit: SET it on START at home, RST it when A1 is reached. The valve follows the bit.",
+   "Use an edge contact P(I0.0) for START, otherwise a held button sets the bit again as soon as A is home."
+  ],
+  "tests": [
+   "One stroke: out to A1, back by itself",
+   "Holding START gives only one stroke",
+   "Every new press gives a new stroke",
+   "STOP sends A back"
+  ]
+ },
+ {
+  "id": "cyl-repeat",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: 3 strokes, then eject",
+  "brief": "A riveting head (cylinder A) must strike <b>3 times</b>, then cylinder <b>B ejects</b> the part (B+ B−). One START = one part. Count the strokes with a counter <b>C0</b>; after the third stroke the sequence branches to the eject step instead of striking again. The next START must again give 3 strokes. STOP aborts.",
+  "hints": [
+   "Steps: 0 idle, 1 A out, 2 A back, 3 B out, 4 B back. Step 2 has TWO exits: back to 1 (fewer than 3) or on to 3 (done).",
+   "CTU(C0,3) on the rung \"step 2 AND A home\" counts once per stroke, because the step changes in the same scan.",
+   "Reset the counter in step 0, or the second part only gets one stroke."
+  ],
+  "tests": [
+   "3 strokes of A, then B ejects",
+   "The next START gives 3 strokes again",
+   "STOP aborts"
+  ]
+ },
+ {
+  "id": "pp-feed",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Pick & place 1/8: feed a part from the magazine",
+  "brief": "Meet the pick & place station. First job: the <b>ejector</b> (spring-return cylinder, Q0.0). Press <b>START</b>: if the magazine has parts, the pickup is free and the ejector is home, push one part out: <b>extend until A1, then retract until A0</b>. One part per START. Never push while a part is still at the pickup (that is a jam). <b>Amber lamp</b> Q1.1 when the magazine is empty. STOP aborts.",
+  "hints": [
+   "Steps: 0 idle, 1 ejector out (wait for A1), 2 ejector back (wait for A0).",
+   "All the \"may I start?\" conditions go in series on the 0 → 1 rung: P(START), parts in the magazine (I0.6), NC part at pickup (I0.5), ejector home (I0.3)."
+  ],
+  "tests": [
+   "One part per START",
+   "No feed while the pickup is occupied",
+   "Feeds again once the part is taken",
+   "Empty magazine: amber lamp, no feed"
+  ]
+ },
+ {
+  "id": "pp-axis",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Pick & place 2/8: move until the sensor",
+  "brief": "The X axis is a rodless cylinder on a <b>5/3 closed-centre valve</b>: Q0.1 = move right, Q0.2 = move left, <b>both off = stop exactly where it is</b>. It has no fixed stroke: it stops wherever <b>you</b> switch it off, so you stop it with the <b>station sensor</b>. Press <b>START</b> (axis at the pickup, Z up): move right and <b>stop at the chute sensor</b> (I1.1), wait 1 s, continue to the <b>conveyor sensor</b> (I1.2), wait 1 s, return to the <b>pickup</b> (I1.0). <b>STOP</b> stops the axis at once (both coils off). <b>RESET</b> while stopped away from the pickup brings it home.",
+  "hints": [
+   "Each move is one step that ends on its sensor: step 1 \"right until chute\", step 3 \"right until conveyor\", step 5 \"left until pickup\".",
+   "Never switch both coils on. One rung per coil, decoded from the steps: X right in steps 1 and 3, X left in steps 5 and 9 (homing).",
+   "Homing step 9: CMP(MW0==0) NO(RESET) NC(at pickup) → 9; step 9 → 0 when at the pickup."
+  ],
+  "tests": [
+   "Stops exactly at the chute sensor, waits 1 s",
+   "Full trip: chute, conveyor, back to the pickup",
+   "STOP holds the axis, RESET brings it home"
+  ]
+ },
+ {
+  "id": "pp-pick",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Pick & place 3/8: bistable valve and vacuum",
+  "brief": "The gripper (Z) moves on a <b>bistable 5/2 valve</b>: one coil for DOWN (Q0.3), one for UP (Q0.4). A short pulse is enough: <b>the valve remembers</b> the last coil, even with both coils off or after a power cut. Never energise both coils together. Test the gripper: <b>START</b> with a part at the pickup (\"Put a metal part at the pickup\"): Z down until Z down, <b>vacuum on</b> (Q0.5), wait for <b>vacuum OK</b> (I1.5), Z up, show the part for <b>1 s</b>, Z down, <b>vacuum off</b>, wait until vacuum OK is gone, Z up.",
+  "hints": [
+   "Drive each coil only in the step that moves: Z down coil in steps 1 and 5, Z up coil in steps 3 and 7. In step 2 (gripping) no coil is on, and the gripper stays down: that is the bistable valve.",
+   "The vacuum must stay on across several steps: decode it as a range, CMP(MW0>=2) CMP(MW0<=5).",
+   "Wait for the vacuum switch, not a timer: \"vacuum OK\" proves the part is really held."
+  ],
+  "tests": [
+   "Lifts the part; the valve stays down without the coil",
+   "Puts it back and returns up",
+   "Nothing happens without a part"
+  ]
+ },
+ {
+  "id": "track-1",
+  "level": 5,
+  "plant": "tracking",
+  "title": "Part tracking 1/3: reject the bad parts",
+  "brief": "Parts ride in pockets. The <b>camera</b> judges each pocket at the inspection station; the <b>air jet</b> sits <b>6 pockets further on</b>, so up to six other parts are in between. START/STOP run the conveyor. Every time a new pocket arrives (<b>rising edge of the pitch cam</b> I0.2), shift a bit register one place and put \"bad part here\" into its first bit. While a pocket is aligned (cam on), fire the air jet if the bit for position 6 is set. Good parts and empty pockets must never be blown. Tracking must stay right when the conveyor is stopped and started again.",
+  "hints": [
+   "\"Bad here\" = Part present AND NOT Part OK (both valid while the cam is on).",
+   "P(I0.2) SHRB(M0.1,M10.0,8): after each shift, M10.0 is the pocket at the camera, M10.1 the one before … M10.6 the pocket at the air jet.",
+   "Shift on the pitch cam, never on time: when the conveyor stops, the register stops too."
+  ],
+  "tests": [
+   "Every bad part is blown off, no good part",
+   "STOP and START again: tracking stays right",
+   "A bad batch is rejected too"
+  ]
+ },
+ {
+  "id": "furn-2",
+  "level": 5,
+  "plant": "furnace",
+  "title": "Furnace 2/4: setpoint from a knob (scaling)",
+  "brief": "The operator sets the temperature with a <b>potentiometer</b>: 0–10 V gives <b>AIW6 = 0 … 27648</b> (the Siemens standard range) for <b>0 … 300 °C</b>. Convert it to °C in <b>MW20</b>, then use it: heater ON below <b>setpoint − 5</b>, OFF at <b>setpoint + 5</b>, ready lamp at <b>setpoint ± 10</b>. Careful: a word holds at most <b>32767</b>, so AIW6 × 300 does not fit!",
+  "hints": [
+   "Scaling: °C = AIW6 × 300 / 27648. 27648 × 300 is far bigger than 32767, so multiply first and the result is garbage (overflow).",
+   "Divide instead: 27648 / 300 = 92.16, so °C ≈ AIW6 / 92. Real PLCs use 32-bit or REAL maths (NORM_X / SCALE_X in TIA Portal, SCP in Rockwell).",
+   "Put the switching points in words: SUB(MW20,5,MW21), ADD(MW20,5,MW22), and compare MW10 with them: CMP(MW10<MW21)."
+  ],
+  "tests": [
+   "Setpoint knob read in °C (MW20)",
+   "Holds 100 °C",
+   "Follows a new setpoint",
+   "Ready lamp at the knob setpoint"
+  ]
+ },
+ {
+  "id": "furn-3",
+  "level": 5,
+  "plant": "furnace",
+  "title": "Furnace 3/4: sensor faults and safety trip",
+  "brief": "Analog sensors fail, and a furnace must fail <b>safe</b>. <b>Sensor fault</b>: a broken wire reads <b>32767</b>, a short circuit reads <b>−32768</b> (it looks extremely <i>cold</i>, so a naive program heats forever!). <b>Over-temperature</b>: 30 °C above the setpoint. On any alarm: heater off, furnace stops, alarm lamp <b>flashes</b>, and the <b>safety trip</b> (Q0.4) cuts the heater power independently, so even a <b>welded heater contactor</b> cannot overheat the furnace. <b>RESET</b> clears an alarm only when its cause has gone. <b>Door open</b>: heater and fan off while it is open, no alarm.",
+  "hints": [
+   "Impossible values: CMP(AIW4>=32000) OR CMP(AIW4<=-500) → SET a sensor-fault bit. Check the raw value, before scaling.",
+   "Over-temperature only means something with a healthy sensor: NC(sensor fault) CMP(MW10>=setpoint+30) SET(over-temp).",
+   "Why a separate trip? If the heater contactor welds shut, switching Q0.0 off does nothing. A second, independent device must cut the power. This is how real safety limiters work."
+  ],
+  "tests": [
+   "Wire break: heater off, trip, alarm flashes",
+   "Short circuit is caught too (it looks cold!)",
+   "RESET only after the sensor is repaired",
+   "Welded contactor: over-temperature trips the power",
+   "Door open: heater and fan off, no alarm",
+   "Holds 100 °C"
+  ]
+ },
+ {
+  "id": "weigh-1",
+  "level": 5,
+  "plant": "weigher",
+  "title": "Bag filling 1/2: tare, coarse and fine",
+  "brief": "A load cell weighs the bag. The weighing module gives the <b>gross</b> weight in <b>10 g units</b> (AIW8 = 2534 means 25.34 kg), bag included. Every empty bag weighs a bit differently, so <b>tare</b>: remember the weight the moment the bag arrives and show the <b>net</b> weight in <b>MW10</b>. START fills one bag to <b>25.00 kg ± 0.05</b>: <b>coarse</b> and fine gate open until 23.00 kg, then <b>fine</b> only, then wait for the reading to <b>settle</b> (1 s) and <b>release</b> the bag. Material still <b>in the air</b> when a gate closes lands afterwards: the fine stream carries <b>0.12 kg</b> in flight.",
+  "hints": [
+   "Tare: P(bag in place) MOV(AIW8,MW11). Net: SUB(AIW8,MW11,MW10).",
+   "Close the fine gate early, at 25.00 − 0.12 = 24.88 kg (2488). The falling material completes the bag. Real scales call this \"in-flight\" or \"preact\".",
+   "The coarse stream makes the reading jump about (impact): that is why the final decisions are made with the fine stream only, and the result is judged after settling."
+  ],
+  "tests": [
+   "Shows the net weight (empty bag = 0)",
+   "Coarse first, then fine",
+   "One bag filled to 25.00 kg ± 0.05",
+   "A heavier empty bag: tare makes it right",
+   "STOP shuts the gates"
+  ]
+ },
+ {
+  "id": "blk-motors",
+  "level": 5,
+  "plant": "panel",
+  "title": "Reusable blocks 1/3: two motors, one block",
+  "brief": "Your first <b>block</b>. Two motors start the same way: press START, a <b>warning lamp</b> lights for <b>1 s</b>, then the motor runs (seal-in) until <b>STOP</b>. Write that logic <b>once</b> as a block <b>FB_Motor</b> with the parameters <code>IN Start</code>, <code>IN Stop</code>, <code>OUT Run</code>, <code>OUT Warn</code>, and <b>CALL</b> it twice: <b>Motor1</b> (PB1, run lamp L1, warning L5) and <b>Motor2</b> (PB2, run lamp L2, warning L6). STOP (wired NC) stops both. Each call keeps its own memory: start one motor while the other is still in its warning time.",
+  "hints": [
+   "Press \"+ Block\" above the ladder, name it FB_Motor, and set the four parameters in the interface table. Inside the block, write #Start, #Stop, #Run, #Warn instead of addresses.",
+   "Use your own block variables for the memory: #Req (start request) and #Delay (a TON). Every instance gets its own #Req and #Delay automatically.",
+   "In the main program: a CALL box, block FB_Motor, instance Motor1, and connect Start=I0.0, Stop=I0.3, Run=Q0.0, Warn=Q0.4. Then a second CALL with instance Motor2."
+  ],
+  "tests": [
+   "PB1: warning 1 s, then motor 1 runs",
+   "Motor 2 works the same, on its own",
+   "Each instance has its own timer",
+   "STOP stops both"
+  ]
+ },
+ {
+  "id": "drive-1",
+  "level": 5,
+  "plant": "vfdline",
+  "title": "Reusable blocks 2/3: commission one drive (VFD)",
+  "brief": "Before you build the line, commission <b>one</b> drive, the outfeed (drive 3), like a technician would. START / STOP run it. The <b>run command</b> (Q3.0) only goes out when the drive reports <b>Ready</b> (I3.0). The <b>speed reference</b> AQW6 comes from the knob, but never below <b>20 %</b> (5530). <b>Watch the feedback</b>: if the drive does not report <b>Running</b> within 2 s of the run command (a broken run wire, a drive in local mode…), raise an alarm. A drive <b>fault</b> (I3.2) is an alarm too. On an alarm: run command off, fault lamp flashing. <b>RESET</b> clears the alarm and gives the drive a <b>fault-reset pulse</b> (Q3.1, 0.5 s).",
+  "hints": [
+   "Minimum speed: MOV the knob into a word, then CMP(MW10<5530) MOV(5530,MW10), then MOV it to AQW6.",
+   "Feedback watchdog: NO(run command) NC(running feedback) TON(T0,2s). A command without an answer is always an alarm.",
+   "Drives reset on a rising edge: a TP timer makes a clean 0.5 s pulse from the RESET button."
+  ],
+  "tests": [
+   "START: drive 3 runs at the knob speed",
+   "Minimum speed 20 %",
+   "Overload: run off, fault lamp, RESET resets the drive",
+   "No answer from the drive: alarm after 2 s",
+   "STOP"
+  ]
+ },
+ {
+  "id": "sfc-1",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "GRAFCET to ladder: a simultaneous branch",
+  "brief": "This sequence is given as a <b>GRAFCET / SFC</b> chart, the way many machine builders document sequences. Translate it into ladder with <b>one memory bit per step</b> (M20.0 … M20.6). After A+, cylinders <b>B and C work at the same time</b> (double line = simultaneous branch); A goes back only when <b>both</b> branches are finished. One cycle per START (from the initial step, with everything home). STOP: all steps off, initial step on.<div class=\"sfc-wrap\"><svg class=\"sfc\" viewBox=\"0 0 330 440\" width=\"280\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"GRAFCET chart\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" font-family=\"IBM Plex Mono, monospace\" font-size=\"11\"><rect x=\"148\" y=\"12\" width=\"34\" height=\"28\" rx=\"2\"/><rect x=\"152\" y=\"16\" width=\"26\" height=\"20\" rx=\"1\"/><text x=\"165\" y=\"30\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">0</text><line x1=\"182\" y1=\"26\" x2=\"192\" y2=\"26\"/><rect x=\"192\" y=\"15\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"223\" y=\"30\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">(home)</text><line x1=\"165\" y1=\"40\" x2=\"165\" y2=\"70\"/><line x1=\"154\" y1=\"56\" x2=\"176\" y2=\"56\" stroke-width=\"3\"/><text x=\"181\" y=\"60\" fill=\"currentColor\" stroke=\"none\">START·A0·B0·C0</text><rect x=\"148\" y=\"70\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"165\" y=\"88\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">1</text><line x1=\"182\" y1=\"84\" x2=\"192\" y2=\"84\"/><rect x=\"192\" y=\"73\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"223\" y=\"88\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">Y1: A+</text><line x1=\"165\" y1=\"98\" x2=\"165\" y2=\"128\"/><line x1=\"154\" y1=\"113\" x2=\"176\" y2=\"113\" stroke-width=\"3\"/><text x=\"181\" y=\"117\" fill=\"currentColor\" stroke=\"none\">A1</text><line x1=\"85\" y1=\"128\" x2=\"245\" y2=\"128\"/><line x1=\"85\" y1=\"132\" x2=\"245\" y2=\"132\"/><line x1=\"105\" y1=\"132\" x2=\"105\" y2=\"146\"/><line x1=\"225\" y1=\"132\" x2=\"225\" y2=\"146\"/><rect x=\"88\" y=\"146\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"105\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">2</text><line x1=\"88\" y1=\"160\" x2=\"78\" y2=\"160\"/><rect x=\"16\" y=\"149\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"47\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">Y2: B+</text><rect x=\"208\" y=\"146\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"225\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">4</text><line x1=\"242\" y1=\"160\" x2=\"252\" y2=\"160\"/><rect x=\"252\" y=\"149\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"283\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">Y3: C+</text><line x1=\"105\" y1=\"174\" x2=\"105\" y2=\"206\"/><line x1=\"94\" y1=\"190\" x2=\"116\" y2=\"190\" stroke-width=\"3\"/><text x=\"89\" y=\"194\" text-anchor=\"end\" fill=\"currentColor\" stroke=\"none\">B1</text><line x1=\"225\" y1=\"174\" x2=\"225\" y2=\"206\"/><line x1=\"214\" y1=\"190\" x2=\"236\" y2=\"190\" stroke-width=\"3\"/><text x=\"241\" y=\"194\" fill=\"currentColor\" stroke=\"none\">C1</text><rect x=\"88\" y=\"206\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"105\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">3</text><line x1=\"88\" y1=\"220\" x2=\"78\" y2=\"220\"/><rect x=\"16\" y=\"209\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"47\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">B back</text><rect x=\"208\" y=\"206\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"225\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">5</text><line x1=\"242\" y1=\"220\" x2=\"252\" y2=\"220\"/><rect x=\"252\" y=\"209\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"283\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">C back</text><line x1=\"105\" y1=\"234\" x2=\"105\" y2=\"252\"/><line x1=\"225\" y1=\"234\" x2=\"225\" y2=\"252\"/><line x1=\"85\" y1=\"252\" x2=\"245\" y2=\"252\"/><line x1=\"85\" y1=\"256\" x2=\"245\" y2=\"256\"/><line x1=\"165\" y1=\"256\" x2=\"165\" y2=\"290\"/><line x1=\"154\" y1=\"273\" x2=\"176\" y2=\"273\" stroke-width=\"3\"/><text x=\"181\" y=\"277\" fill=\"currentColor\" stroke=\"none\">B0·C0</text><rect x=\"148\" y=\"290\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"165\" y=\"308\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">6</text><line x1=\"182\" y1=\"304\" x2=\"192\" y2=\"304\"/><rect x=\"192\" y=\"293\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"223\" y=\"308\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">A back</text><line x1=\"165\" y1=\"318\" x2=\"165\" y2=\"350\"/><line x1=\"154\" y1=\"334\" x2=\"176\" y2=\"334\" stroke-width=\"3\"/><text x=\"181\" y=\"338\" fill=\"currentColor\" stroke=\"none\">A0</text><path d=\"M165 350 V 366 H 22 V 26 H 148\"/><path d=\"M140 22 L 148 26 L 140 30\" /></g><g font-family=\"IBM Plex Sans, sans-serif\" font-size=\"10\" fill=\"currentColor\"><text x=\"10\" y=\"400\">□ step (▣ = initial step) · ▬ transition + condition</text><text x=\"10\" y=\"416\">═ double line = simultaneous branch (AND): both paths run</text><text x=\"10\" y=\"432\">Y1 stays on in steps 1 … 5 (spring-return valve)</text></g></svg></div>",
+  "hints": [
+   "Initial step: NO(SM0.1) SET(M20.0). Every transition is one rung: (its upstream step) AND (its condition) → SET the next step(s), RST the upstream step(s). Use one contact and several outputs in parallel.",
+   "The split: step 1 · A1 → SET M20.2 AND SET M20.4. The join: M20.3 · M20.5 · B0 · C0 → SET M20.6, RST both.",
+   "Actions from the steps: Y1 = M20.1 OR … OR M20.5 (spring-return valve), Y2 = M20.2, Y3 = M20.4. Try \"Throttle cylinder C\" to see the join wait."
+  ],
+  "tests": [
+   "A+, then B+ and C+ at the same time",
+   "With a slow C: A waits for BOTH branches",
+   "B goes back on its own, without waiting for C",
+   "One cycle per START",
+   "STOP: valves off, next START begins again at step 1"
+  ]
+ },
+ {
+  "id": "diag-reed",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Fault finding: cylinder A stays out",
+  "brief": "The cylinder station worked for months. Today, after START, cylinder <b>A extends and stays out</b>. Nothing else happens and there is no alarm. <i>The program is correct and has not been changed. Run the machine, watch the I/O table, force signals if you like, then choose the cause.</i>",
+  "hints": [
+   "Watch the machine: what is the LAST thing that happened, and what should come next?",
+   "Compare what you SEE on the machine with what the PLC SEES in the I/O table (live values). A mismatch points at the field.",
+   "Force the signal you suspect (F in the I/O table): if the machine then works, the program is fine and you have found the faulty part."
+  ],
+  "tests": [
+   "Correct sequence",
+   "One cycle only",
+   "STOP aborts"
+  ],
+  "options": [
+   {
+    "t": "The program is wrong: the step after \"A out\" is missing",
+    "why": "The program ran for months and nobody changed it. Program bugs do not appear overnight: suspect the field first."
+   },
+   {
+    "t": "The valve of cylinder B is broken",
+    "why": "B never even gets its command: Q0.1 stays 0 in the I/O table. The PLC is still waiting for something before B."
+   },
+   {
+    "t": "The A1 reed switch (I0.3) does not signal: moved, broken, or its cable is cut",
+    "why": "A is visibly out, but I0.3 stays 0. The PLC waits for that signal forever."
+   },
+   {
+    "t": "The START button is faulty",
+    "why": "START worked: A extended. The problem comes after that."
+   }
+  ],
+  "proof": "In the I/O table A is out but I0.3 = 0. Force I0.3 ON: the sequence continues at once, so program and outputs are fine. Then check the sensor LED, its position on the cylinder and the cable."
+ },
+ {
+  "id": "diag-vacuum",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Fault finding: the part is not picked up",
+  "brief": "On the pick & place station the <b>gripper goes down to the pickup and stays there</b>. The part is not lifted. No crash, no alarm. <i>The program is correct and has not been changed. Run the machine, watch the I/O table, force signals if you like, then choose the cause.</i>",
+  "hints": [
+   "Watch the machine: what is the LAST thing that happened, and what should come next?",
+   "Compare what you SEE on the machine with what the PLC SEES in the I/O table (live values). A mismatch points at the field.",
+   "Force the signal you suspect (F in the I/O table): if the machine then works, the program is fine and you have found the faulty part."
+  ],
+  "tests": [
+   "Delivers one part to the conveyor",
+   "Moves in the right order",
+   "Waits for a free place on the conveyor",
+   "A part already waiting is picked without feeding",
+   "Nothing to do without parts"
+  ],
+  "options": [
+   {
+    "t": "The vacuum switch I1.5 is broken",
+    "why": "With only the switch broken the suction cup would still suck (it turns red on the drawing when it gets air) and the part would be held. Here no vacuum is made at all."
+   },
+   {
+    "t": "The vacuum valve never gets its signal: coil or wire of output Q0.5 broken",
+    "why": "The PLC sets Q0.5 = 1, but the suction cup never works: the output does not reach the valve."
+   },
+   {
+    "t": "The Z-down sensor I1.4 is misadjusted",
+    "why": "I1.4 = 1: the PLC knows the gripper is down, and it has already switched the vacuum on (Q0.5 = 1)."
+   },
+   {
+    "t": "There is no part at the pickup",
+    "why": "Part present (I0.5) is 1, and you can see the part."
+   }
+  ],
+  "proof": "Q0.5 = 1 in the I/O table, but the suction cup does nothing. Forcing Q0.5 ON changes nothing either, so the program is not the cause. Measure 24 V at the valve coil: present → the coil is broken; absent → check wire, terminal and output fuse."
+ },
+ {
+  "id": "diag-tank",
+  "level": 5,
+  "plant": "tank",
+  "title": "Fault finding: the tank never fills",
+  "brief": "After maintenance on the level switches, the <b>pump keeps switching on and off around 20 %</b> and the tank never fills up. <i>The program is correct and has not been changed. Run the machine, watch the I/O table, force signals if you like, then choose the cause.</i>",
+  "hints": [
+   "Watch the machine: what is the LAST thing that happened, and what should come next?",
+   "Compare what you SEE on the machine with what the PLC SEES in the I/O table (live values). A mismatch points at the field.",
+   "Force the signal you suspect (F in the I/O table): if the machine then works, the program is fine and you have found the faulty part."
+  ],
+  "tests": [
+   "Fills to high",
+   "Waits, then refills (hysteresis)",
+   "Stop disables"
+  ],
+  "options": [
+   {
+    "t": "The pump contactor chatters by itself",
+    "why": "The contactor follows Q0.0, and Q0.0 really switches on and off: the PLC is told to."
+   },
+   {
+    "t": "The LOW and HIGH level-switch wires are swapped",
+    "why": "Around 20 % the HIGH input switches, so the program thinks the tank is full and stops the pump."
+   },
+   {
+    "t": "The HIGH level switch is stuck",
+    "why": "A stuck HIGH switch would either never stop the pump or never let it start. Here it switches, just at the wrong level."
+   },
+   {
+    "t": "The hysteresis in the program is wrong",
+    "why": "The program worked before the maintenance. And look at the I/O table at about 50 %: LOW = 0 and HIGH = 1. That is physically impossible."
+   }
+  ],
+  "proof": "At a level between 20 % and 80 %, LOW must be 1 and HIGH 0. The I/O table shows the opposite: \"above 80 % but not above 20 %\", which cannot happen. Two wires were swapped in the terminal box. Check the wire numbers against the drawing."
+ },
+ {
+  "id": "diag-eye",
+  "level": 5,
+  "plant": "conveyor",
+  "title": "Fault finding: the batch never ends",
+  "brief": "Boxes pass the photo-eye, but the <b>batch counter never counts</b> and the belt runs forever. <i>The program is correct and has not been changed. Run the machine, watch the I/O table, force signals if you like, then choose the cause.</i>",
+  "hints": [
+   "Watch the machine: what is the LAST thing that happened, and what should come next?",
+   "Compare what you SEE on the machine with what the PLC SEES in the I/O table (live values). A mismatch points at the field.",
+   "Force the signal you suspect (F in the I/O table): if the machine then works, the program is fine and you have found the faulty part."
+  ],
+  "tests": [
+   "Belt starts",
+   "Stops after 5",
+   "START begins a new batch"
+  ],
+  "options": [
+   {
+    "t": "The counter preset is wrong",
+    "why": "The counter does not even count 1: its value stays 0 whatever the preset."
+   },
+   {
+    "t": "The photo-eye always sees something: dirty lens, or reflector knocked out of line",
+    "why": "I0.2 stays 1 even with no box in front of it. A counter counts changes, and a signal that never changes is never counted."
+   },
+   {
+    "t": "The photo-eye cable is broken",
+    "why": "A broken cable gives 0, never 1. The I/O table shows I0.2 = 1 with no box there."
+   },
+   {
+    "t": "The conveyor runs too fast for the sensor",
+    "why": "Then some boxes would be missed, not all, and I0.2 would still go 0 between boxes."
+   }
+  ],
+  "proof": "I0.2 stays 1 when nothing is in front of the sensor. Clean the lens, realign the reflector, then watch I0.2 go 0 between boxes. Tip: many sensors have a stability LED that warns before this happens."
+ },
+ {
+  "id": "diag-door",
+  "level": 5,
+  "plant": "lift",
+  "title": "Fault finding: the lift does not leave",
+  "brief": "After a call, the <b>lift door closes completely, but the car never leaves</b>, and the door motor keeps running in the closing direction. <i>The program is correct and has not been changed. Run the machine, watch the I/O table, force signals if you like, then choose the cause.</i>",
+  "hints": [
+   "Watch the machine: what is the LAST thing that happened, and what should come next?",
+   "Compare what you SEE on the machine with what the PLC SEES in the I/O table (live values). A mismatch points at the field.",
+   "Force the signal you suspect (F in the I/O table): if the machine then works, the program is fine and you have found the faulty part."
+  ],
+  "tests": [
+   "Arrives, opens, waits 3 s, closes",
+   "Never moves with the door open",
+   "Button for this floor opens the door",
+   "Photo-eye reopens the closing door",
+   "Close button shortens the wait",
+   "Open button holds the door"
+  ],
+  "options": [
+   {
+    "t": "The hoist contactor is broken",
+    "why": "The hoist is never even commanded: Q0.0 and Q0.1 stay 0. The PLC is waiting for something first."
+   },
+   {
+    "t": "The door-closed limit switch I3.5 is not made (misadjusted or broken)",
+    "why": "The door is visibly closed, but I3.5 stays 0, so the PLC thinks the door is still closing and never lets the car move."
+   },
+   {
+    "t": "The car is overloaded",
+    "why": "Overload (I3.2) is 0, and an overload would keep the door open, not closed."
+   },
+   {
+    "t": "The photo-eye is blocked",
+    "why": "A blocked photo-eye reopens the door. Here it closes."
+   }
+  ],
+  "proof": "Door closed on the drawing, I3.5 = 0 in the I/O table, Q0.4 (close motor) still ON. Forcing I3.5 ON makes the car leave: the limit switch or its cam needs adjusting. On a real lift the door contacts are part of the hard-wired safety chain: never bridge or force them, not even for a test. Here the force only proves which signal is missing."
+ },
+ {
+  "id": "diag-stop",
+  "level": 5,
+  "plant": "motor",
+  "title": "Fault finding: the motor only runs while STOP is held",
+  "brief": "After the electrician replaced the STOP button, <b>START no longer starts the motor</b>. Strangely, it starts if you <b>hold STOP</b> and press START, and it stops when you let go of STOP. <i>The program is correct and has not been changed. Run the machine, watch the I/O table, force signals if you like, then choose the cause.</i>",
+  "hints": [
+   "Watch the machine: what is the LAST thing that happened, and what should come next?",
+   "Compare what you SEE on the machine with what the PLC SEES in the I/O table (live values). A mismatch points at the field.",
+   "Force the signal you suspect (F in the I/O table): if the machine then works, the program is fine and you have found the faulty part."
+  ],
+  "tests": [
+   "Start latches",
+   "Stop unlatches",
+   "Overload stops, no auto-restart",
+   "Stop is dominant"
+  ],
+  "options": [
+   {
+    "t": "The START button is broken",
+    "why": "START works: while STOP is held, START starts the motor."
+   },
+   {
+    "t": "The new STOP button is wired as a normally-open contact instead of normally-closed",
+    "why": "The program expects STOP = 1 when not pressed (NC). With a NO contact it reads 0 all the time and 1 only when pressed."
+   },
+   {
+    "t": "The overload relay has tripped",
+    "why": "Then the motor would not run even while STOP is held."
+   },
+   {
+    "t": "The program must now use a NO contact for STOP",
+    "why": "Never adapt the program to a wiring mistake: a STOP wired NO would not stop the motor if its wire broke. Rewire it NC (fail-safe)."
+   }
+  ],
+  "proof": "With nobody touching STOP, I0.2 should be 1 (current flows through the NC contact). The I/O table shows 0, and pressing STOP makes it 1. The contact type is wrong. Rewire to the NC terminals (usually 11–12) of the button."
+ },
+ {
+  "id": "port-rk",
+  "level": 5,
+  "plant": "panel",
+  "title": "Read a Studio 5000 program",
+  "brief": "A colleague sends you this <b>Rockwell Studio 5000</b> routine as rung text (what Logix Designer shows when you edit a rung as text). Build the <b>same program</b> in PLC Start.<div class=\"tbl\"><table><tr><th>Rung</th><th>Studio 5000 rung text</th></tr><tr><td>0</td><td><code>[XIC(Start),XIC(Motor)]XIC(Stop)OTE(Motor);</code></td></tr><tr><td>1</td><td><code>XIC(Motor)TON(RunDelay,3000,0);</code></td></tr><tr><td>2</td><td><code>XIC(RunDelay.DN)OTE(Fan);</code></td></tr><tr><td>3</td><td><code>XIC(Count_PB)CTU(Parts,5,0);</code></td></tr><tr><td>4</td><td><code>XIC(Count_PB)ONS(Ons_1)ADD(Presses,1,Presses);</code></td></tr><tr><td>5</td><td><code>GEQ(Parts.ACC,3)OTE(Almost);</code></td></tr><tr><td>6</td><td><code>XIC(Parts.DN)OTL(Full);</code></td></tr><tr><td>7</td><td><code>XIC(Reset_SW)[RES(Parts),OTU(Full)];</code></td></tr></table></div><div class=\"tbl\"><table><tr><th>Tag</th><th>PLC Start</th><th>Tag</th><th>PLC Start</th></tr><tr><td>Start</td><td>I0.0 (PB1)</td><td>Motor</td><td>Q0.0 (L1)</td></tr><tr><td>Stop</td><td>I0.3 (STOP, wired NC)</td><td>Fan</td><td>Q0.1 (L2)</td></tr><tr><td>Count_PB</td><td>I0.2 (PB3)</td><td>Almost</td><td>Q0.2 (L3)</td></tr><tr><td>Reset_SW</td><td>I0.4 (SW1)</td><td>Full</td><td>Q0.3 (L4)</td></tr><tr><td>RunDelay (TIMER)</td><td>T0</td><td>Parts (COUNTER)</td><td>C0</td></tr><tr><td>Presses (INT)</td><td>MW10</td><td></td><td></td></tr></table></div>",
+  "hints": [
+   "XIC = examine if closed = NO contact. XIO = NC contact. OTE = coil, OTL / OTU = SET / RESET. Square brackets [ A ,B ] are a parallel branch.",
+   "TON(RunDelay,3000,0): timer tag, preset in ms, accumulated value. RunDelay.DN = the done bit (T0 in PLC Start), .ACC = elapsed (T0.ET).",
+   "CTU counts on the rising edge of its rung, like PLC Start. ONS (one-shot) turns a held button into one scan: in PLC Start that is a P contact. GEQ(a,b) = compare a ≥ b."
+  ],
+  "tests": [
+   "Rung 0: Motor starts and stops",
+   "Rungs 1–2: Fan 3 s after the motor",
+   "Rungs 3–6: counting parts",
+   "Rung 4: Presses counts once per press (ONS)",
+   "Rung 7: Reset_SW resets the count and Full"
+  ],
+  "tags": {
+   "I0.0": "Start",
+   "I0.3": "Stop",
+   "I0.2": "Count_PB",
+   "I0.4": "Reset_SW",
+   "Q0.0": "Motor",
+   "Q0.1": "Fan",
+   "Q0.2": "Almost",
+   "Q0.3": "Full",
+   "MW10": "Presses"
+  }
+ },
+ {
+  "id": "alarm-1",
+  "level": 5,
+  "plant": "alarms",
+  "title": "Alarms 1/3: one alarm done right",
+  "brief": "The pump runs with START / STOP (Q0.4). Build the <b>oil pressure alarm</b> the way every real plant does it:<ul><li>The signal must last <b>1 s</b> before it is an alarm (short dips are ignored).</li><li>A new alarm: <b>pump trips</b>, <b>horn</b> (Q0.5) sounds, lamp Q0.0 <b>flashes</b>.</li><li><b>ACK</b> (I0.5): horn off, lamp <b>steady</b> while the problem is still there.</li><li>Lamp goes <b>off</b> only when the problem is gone <b>and</b> acknowledged. A fault that disappeared by itself keeps flashing until ACK, so nobody misses it.</li><li>The pump cannot start while the alarm is active.</li></ul>",
+  "hints": [
+   "Two memory bits per alarm: M1.0 \"active\" (latched) and M1.1 \"not acknowledged\". Both are SET on the rising edge of the filtered alarm (P contact on the timer bit).",
+   "ACK resets \"not acknowledged\". \"Active\" resets only when the timer bit is off AND it is acknowledged.",
+   "Lamp = (not acknowledged AND clock SM0.5) OR (active AND acknowledged). Horn = not acknowledged."
+  ],
+  "tests": [
+   "A short dip is not an alarm",
+   "Alarm: pump trips, horn, lamp flashes",
+   "ACK: horn off, lamp steady while the fault is still there",
+   "Fault gone and acknowledged: lamp off, pump can start again",
+   "A fault that went away by itself flashes until ACK",
+   "No restart while the fault is there"
+  ]
+ },
+ {
+  "id": "trig-click",
+  "level": 5,
+  "plant": "panel",
+  "title": "Triggers advanced 1: short, long and double click",
+  "brief": "One button, three commands, like on a phone or a car key. PB1:<ul><li><b>Short click</b>: toggles L1 (Q0.0).</li><li><b>Long press</b> (held 1 s): toggles L2 (Q0.1) at the moment the 1 s is reached; releasing afterwards does nothing more.</li><li><b>Double click</b> (second press within 0.4 s after releasing the first): toggles L3 (Q0.2) only, <b>not</b> L1.</li></ul>A single click can only be recognised when the 0.4 s have passed without a second press.",
+  "hints": [
+   "You need both edges: P(I0.0) for \"a press starts\", N(I0.0) for \"a press ends\", plus P(T0) on the 1 s hold timer.",
+   "After a short release, SET a \"waiting\" bit and time it (TON 400 ms). A press while waiting = double click. The waiting timer running out = single click.",
+   "Mark a long press and the second press of a double click with memory bits, so their release does not start a new wait. Make one-scan pulses (COIL on an M bit in the edge rung) and toggle each lamp on its pulse."
+  ],
+  "tests": [
+   "Short click toggles L1 (after the double-click window)",
+   "Double click toggles L3 only",
+   "Long press toggles L2 at 1 s; release does nothing more",
+   "Holding 3 s toggles L2 once",
+   "Two slow clicks are two single clicks"
+  ],
+  "tags": {
+   "Q0.0": "Click",
+   "Q0.1": "Long",
+   "Q0.2": "Double"
+  }
+ },
+ {
+  "id": "trig-bounce",
+  "level": 5,
+  "plant": "oldpanel",
+  "title": "Triggers advanced 2: bouncing buttons",
+  "brief": "This is a worn panel on a real machine. A mechanical contact does not close cleanly: it <b>bounces</b> for about 60 ms, on, off, on, off, and also when it is released. The PLC scans every 10 ms, so it sees several edges per press. Look at the PB2 trace on the drawing.<ul><li>Count the presses of PB2 in <b>MW0</b>: exactly one per press.</li><li>PB1 toggles L1 (Q0.0): exactly once per press.</li></ul>Use \"Fit new buttons\" to compare with clean contacts.",
+  "hints": [
+   "Try the plain way first: P(I0.1) ADD(MW0,1,MW0). One press counts 4 or 5.",
+   "Debounce first, then take the edge: NO(I0.1) TON(T1,50ms) is only done when the contact has been steady for 50 ms. Then P(T1).",
+   "The debounce time must be longer than the longest single bounce (here up to 20 ms), and short enough that a person does not notice: 50 ms is a good value."
+  ],
+  "tests": [
+   "Each press of PB2 counts once",
+   "Quick presses still count",
+   "Holding counts once",
+   "PB1 toggles L1 reliably",
+   "Still right with new buttons"
+  ],
+  "tags": {
+   "MW0": "Presses"
+  }
+ },
+ {
+  "id": "trig-change",
+  "level": 5,
+  "plant": "oldpanel",
+  "title": "Triggers advanced 3: react to a change of value",
+  "brief": "Not every trigger is a bit. Quality wants a record every time the operator turns the <b>speed knob</b> (AIW0): count the changes in <b>MW20</b> and light L4 (Q0.3) for <b>2 s</b> after each one. The knob cable picks up a little electrical <b>noise</b>, so AIW0 moves by a few counts all the time. A change counts only when the knob moved <b>more than 200</b> counts away from the last logged value, up or down (a deadband). Keep the last logged value in MW12.",
+  "hints": [
+   "A change of a word = compare it with a stored copy. AIW0 <> MW12 would trigger on the noise all the time, so use the difference: SUB(AIW0,MW12,MW14), then CMP(MW14>200) OR CMP(MW14<-200).",
+   "When a change is found, MOV(AIW0,MW12) in the same rung: the difference becomes small again, so the trigger lasts exactly one scan.",
+   "Start the reference at power-up with SM0.1. For the lamp, a TP(T0,2s) on the same one-scan trigger."
+  ],
+  "tests": [
+   "Noise is not a change",
+   "A real change is logged once, lamp for 2 s",
+   "Small moves ignored, real ones counted both ways"
+  ],
+  "tags": {
+   "MW20": "Changes",
+   "MW12": "Logged value",
+   "Q0.3": "Changed"
+  }
+ },
+ {
+  "id": "blk-fc",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Blocks: an FC for three cylinders",
+  "brief": "Three cylinders, the same job each time: drive the valve from a command, and report \"arrived at the end\" and \"arrived home\". That needs <b>no memory</b>: the outputs follow from the inputs in every scan. So it is an <b>FC</b> (TIA Portal FC, a routine with JSR in Studio 5000, a FUNCTION in CODESYS). Make <b>FC_Cyl</b> (IN Cmd, Home, End; OUT Valve, AtEnd, AtHome) and <b>CALL it three times</b>, with no instance. The main program: START (all home) → A out → B out when A has arrived → C out when B has arrived → all three back together. One cycle per START; STOP sends all back. Use the \"Names as\" selector above the ladder to see the block in your brand's words.",
+  "hints": [
+   "+ Block → Kind: FC. Parameters: IN Cmd, IN Home, IN End, OUT Valve, OUT AtEnd, OUT AtHome. Inside: NO(#Cmd) COIL(#Valve); NO(#Cmd) NO(#End) COIL(#AtEnd); NC(#Cmd) NO(#Home) COIL(#AtHome).",
+   "Command bits M20.0 / M20.1 / M20.2 for A / B / C. Each CALL connects one cylinder: CALL(FC_Cyl,,Cmd=M20.0,Home=I0.2,End=I0.3,Valve=Q0.0,AtEnd=M21.1,AtHome=M21.0).",
+   "Sequence with SET / RST on the command bits, using the AtEnd outputs of the calls as conditions."
+  ],
+  "tests": [
+   "A, then B, then C, then all back",
+   "One cycle per START",
+   "STOP: all back"
+  ]
+ },
+ {
+  "id": "blk-fb-timeout",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Blocks: when an FC is not enough (FB with a timeout)",
+  "brief": "Maintenance wants a <b>move timeout</b>: if a cylinder has not arrived <b>2 s</b> after its command (out or home), raise an alarm: all cylinders back, alarm lamp Q0.3 on, no new cycle until STOP is pressed. A timeout needs a <b>timer</b>, and a timer must remember its time from scan to scan. An FC cannot. Change the block into an <b>FB</b> (<b>FB_Cyl</b>) with an OUT <b>Alarm</b> and two timers inside, and give every call its own <b>instance</b> (CylA, CylB, CylC): in TIA Portal an instance DB each, in Studio 5000 a backing tag each, in CODESYS an instance each. Try \"Cylinder B jammed\".",
+  "hints": [
+   "Open the block tab, set Kind to FB and rename it FB_Cyl. Every CALL now needs an instance name: CylA, CylB, CylC.",
+   "Inside: NO(#Cmd) NC(#End) TON(#TOut,2s) and NC(#Cmd) NC(#Home) TON(#THome,2s). Alarm = #TOut OR #THome. #TOut and #THome are static: each instance has its own two timers.",
+   "Main: any Alarm output → SET an alarm bit; the alarm bit resets all commands and lights Q0.3; STOP resets the alarm bit; START only without an alarm."
+  ],
+  "tests": [
+   "A, then B, then C, then all back",
+   "One cycle per START",
+   "STOP: all back",
+   "B jammed: alarm within 2.5 s, all back",
+   "No new cycle with the alarm on; STOP clears it"
+  ]
+ },
+ {
+  "id": "mo-1",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 1: switch the servo on and jog",
+  "brief": "A <b>servo</b> is a motor with a position sensor and its own drive: the PLC tells it where to go and how fast, and the drive makes it happen precisely. In ladder you use <b>motion instructions</b> (PLCopen MC_… in TIA Portal and CODESYS, MSO / MAJ / MAM … in Studio 5000).<ul><li><b>SERVO ON</b> (I1.0) switches axis X on: <b>MC_Power(AX0)</b> while the switch is on. Ready lamp Q0.1 = AX0.ON.</li><li><b>JOG X+</b> (I1.1) moves X right at <b>100 mm/s</b> while held, <b>JOG X−</b> (I1.2) left. Releasing stops it. Both at once: nothing.</li></ul>",
+  "hints": [
+   "MC_POWER is level: drive on while its rung is true. The axis reports AX0.ON about 0.1 s later.",
+   "MC_JOG(AX0,100) moves while its rung is true and stops when it goes false. Use -100 for the other direction.",
+   "Interlock the jog buttons with each other (NC of the other button)."
+  ],
+  "tests": [
+   "Servo on: ready lamp",
+   "JOG X+ moves right while held, then stops",
+   "JOG X− moves left",
+   "Servo off: no lamp, no movement",
+   "Both jog buttons: nothing"
+  ]
+ },
+ {
+  "id": "mo-2",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 2: homing (where am I?)",
+  "brief": "After power-up a servo with an incremental encoder does not know where it is: AX0.POS just starts at 0. <b>Homing</b> fixes that: the axis moves slowly to a <b>reference switch</b> and calls that point 0 mm. Until then, moves to a position are refused.<ul><li>SERVO ON (I1.0) switches <b>both</b> axes on (X = AX0, Z = AX1).</li><li><b>START</b> homes them: <b>Z first</b> (switch I0.1, gripper at the top), <b>then X</b> (switch I0.0). X must never move while the gripper could be down.</li><li>Ready lamp Q0.1 when both are homed; running lamp Q0.3 while homing.</li></ul>Try the action \"Power cut left Z down\" before START.",
+  "hints": [
+   "MC_HOME(MC1,AX1,I0.1) starts on the rising edge of its rung; MC1.DONE / MC1.BUSY / MC1.ERR tell you how it went. AX1.HOMED stays on afterwards.",
+   "Keep a \"homing requested\" bit: SET by START, RST when both are homed. Z rung: NO(request) MC_HOME(…AX1…). X rung: NO(request) NO(AX1.HOMED) MC_HOME(…AX0…): X starts the moment Z is homed.",
+   "Every motion instruction gets its own command tag (MC0, MC1, …)."
+  ],
+  "tests": [
+   "START homes both axes",
+   "Gripper left down: Z goes up before X moves",
+   "Running lamp while homing",
+   "START without SERVO ON does nothing"
+  ]
+ },
+ {
+  "id": "mo-3",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 3: move to a position, and handle errors",
+  "brief": "Now use the servo for what it is made for: <b>going exactly to a position</b>. The operator types the target in mm into <b>MW10</b> on the HMI.<ul><li>START while not homed: homing, as in part 2.</li><li>START while homed: move X to <b>MW10</b> at <b>300 mm/s</b> with <b>MC_MoveAbsolute</b>. The drive ramps up and down smoothly by itself.</li><li>STOP (I0.6) stops the axis at once (<b>MC_Stop</b>).</li><li>A target outside the travel (0 … 600 mm) is refused: the axis goes into <b>error</b>, fault lamp Q0.2 = AX0.ERR. RESET (I0.7) clears it (<b>MC_Reset</b>).</li><li>Running lamp Q0.3 while homing or moving.</li></ul>",
+  "hints": [
+   "A move request bit: SET by START (when homed), RST when MC2.DONE, MC2.ERR or MC2.ABORT. The move rung: NO(request) MC_ABS(MC2,AX0,MW10,300): it starts on the rising edge.",
+   "DONE / ERR / ABORT follow PLCopen: they stay on while the rung is true and clear when it goes false.",
+   "STOP is wired NC: NC(I0.6) MC_STOP(MC4,AX0), and drop the move request too. RESET: P(I0.7) MC_RESET(MC3,AX0)."
+  ],
+  "tests": [
+   "Homes, then moves to 400 mm",
+   "A new target",
+   "Outside the travel: error and fault lamp; RESET clears it",
+   "STOP stops the move"
+  ]
+ },
+ {
+  "id": "sv-1",
+  "level": 5,
+  "plant": "servohmi",
+  "title": "Servo HMI 1: manual mode on the touch panel",
+  "brief": "Most servo axes are set up and moved by hand from an <b>HMI</b> before they ever run automatically. The touch panel writes <b>M bits</b> (its buttons) and <b>words</b> (its number fields) straight into the PLC: your program reads them like any other memory. Build the <b>manual screen</b>:<ul><li><b>MAN / AUTO</b> buttons (M30.0 / M30.1) set the mode bit <b>M40.0</b> (1 = AUTO). Everything below works only in <b>MANUAL</b>.</li><li><b>ENABLE</b> (M30.2) toggles the servo on and off (M40.1 → MC_Power).</li><li><b>JOG +</b> / <b>JOG −</b> (M30.4 / M30.3) move the slide while held, at the <b>jog speed</b> from the HMI field <b>MW20</b> (50 mm/s at power-up).</li><li><b>HOME</b> (M30.5) searches the home switch I0.0.</li><li><b>RESET</b> (M30.7) clears an axis error, in any mode.</li></ul>Touch the buttons on the drawing, and tap a number field to type a value.",
+  "hints": [
+   "Defaults at power-up: NO(SM0.1) MOV(50,MW20) … The HMI only changes them when the operator types a new value.",
+   "ENABLE is a momentary touch button: make a pulse with P(M30.2) and toggle M40.1 with it, like the one-button lamp. Then NO(M40.1) MC_POWER(AX0).",
+   "Jog backwards needs a negative speed: SUB(0,MW20,MW21) and MC_JOG(AX0,MW21). Put NC(M40.0) (not AUTO) in every manual rung. HOME: NO(M30.5) NC(M40.0) MC_HOME(MC0,AX0,I0.0): the search continues after you let go."
+  ],
+  "tests": [
+   "ENABLE switches the servo on and off (one toggle per touch, short or long)",
+   "JOG + and JOG − at the jog speed (50 mm/s)",
+   "Jog speed typed on the HMI: 100 mm/s",
+   "HOME finds the home switch",
+   "In AUTO the manual buttons do nothing",
+   "RESET clears an error (jogging past the end after homing)"
+  ],
+  "tags": {
+   "M40.0": "Auto mode",
+   "M40.1": "Servo enabled",
+   "M40.2": "Cycle running",
+   "MW20": "Jog speed",
+   "MW22": "Move speed",
+   "MW24": "P1 position",
+   "MW26": "Home value",
+   "MW28": "P2 position",
+   "MW21": "Jog speed backwards"
+  }
+ },
+ {
+  "id": "sv-2",
+  "level": 5,
+  "plant": "servohmi",
+  "title": "Servo HMI 2: set the home position and teach positions",
+  "brief": "Two ways to give an axis its home, and the classic way to get positions into a machine: <b>teach-in</b>.<ul><li><b>SET HOME</b> (M30.6): the operator jogs to a mark on the machine and touches SET HOME: the present position becomes the <b>home value</b> from the HMI field <b>MW26</b> (0 mm at power-up), <b>without moving</b> (MC_SetPosition, in TIA Portal MC_Home mode 0, in Studio 5000 MRP). The axis now counts as homed. HOME (the switch search) still works too.</li><li><b>TEACH P1 / TEACH P2</b> (M31.0 / M31.1): store the present position into <b>MW24</b> / <b>MW28</b>, only when the axis is homed.</li><li><b>GO P1 / GO P2</b> (M31.2 / M31.3): move there at the <b>move speed MW22</b> (200 mm/s).</li></ul>All only in MANUAL. Positions can also be typed into the fields.",
+  "hints": [
+   "SET HOME: NO(M30.6) NC(M40.0) MC_SETPOS(MC1,AX0,MW26). The axis must stand still.",
+   "TEACH: P(M31.0) NC(M40.0) NO(AX0.HOMED) MOV(AX0.POS,MW24): one copy per touch, and never before homing (an unhomed position means nothing).",
+   "GO P1: NO(M31.2) NC(M40.0) MC_ABS(MC2,AX0,MW24,MW22). The move continues after the touch ends."
+  ],
+  "tests": [
+   "SET HOME: here becomes 0 mm, without moving",
+   "Home value from the HMI",
+   "TEACH P1 stores the present position",
+   "GO P2 and GO P1 at the move speed",
+   "No teaching before homing",
+   "SET HOME, TEACH and GO do nothing in AUTO"
+  ],
+  "tags": {
+   "M40.0": "Auto mode",
+   "M40.1": "Servo enabled",
+   "M40.2": "Cycle running",
+   "MW20": "Jog speed",
+   "MW22": "Move speed",
+   "MW24": "P1 position",
+   "MW26": "Home value",
+   "MW28": "P2 position",
+   "MW21": "Jog speed backwards"
+  }
+ },
+ {
+  "id": "saf-1",
+  "level": 5,
+  "plant": "safecell",
+  "title": "Safety 1: a standard PLC beside a safety relay",
+  "brief": "The E-stop and the guard door (each with <b>two channels</b>) are wired to a <b>safety relay</b>. The relay switches the power of the two motor contactors K1 and K2 in hardware and needs its own <b>RESET</b> after every trip. The safety function does not depend on your program at all. Your standard PLC program still has a job:<ul><li>START (I1.0) / STOP (I1.1) run the machine (K1 = Q0.0 and K2 = Q0.1), but <b>only while the relay is OK</b> (I0.4).</li><li>When the relay trips, the run command must drop, so that after RESET the machine stays off until someone presses <b>START</b> again (no automatic restart).</li><li>The reset lamp Q0.2 <b>flashes</b> while the relay waits for RESET; the fault lamp Q0.5 shows a pressed E-stop.</li></ul>",
+  "hints": [
+   "The run seal-in gets a contact of I0.4 in series: NO(I1.0) | NO(I1.1) NO(I0.4) COIL(M0.0) with the seal NO(M0.0).",
+   "Without I0.4 in the seal-in the run bit would survive the trip, and the machine would start again the moment the relay is reset: that is exactly what the safety standards forbid.",
+   "Reset lamp: NC(I0.4) NO(SM0.5). Fault lamp: NC on either E-stop channel."
+  ],
+  "tests": [
+   "After power-up: RESET the relay, then START",
+   "E-stop: stops, fault lamp, reset lamp flashes",
+   "Released and RESET: the machine stays off until START",
+   "Guard door: same, no restart when it is closed again",
+   "STOP"
+  ]
+ },
+ {
+  "id": "bcr-1",
+  "level": 5,
+  "plant": "labeler",
+  "title": "Barcode 1: read the code and print it",
+  "brief": "A box passes the <b>barcode reader</b> (BCR). The PLC triggers a read (Q0.1) while the box is in front of it; the reader answers <b>Read OK</b> (I0.3) and puts the text in <b>ISTR0</b> (a string from the device). At the <b>printer</b>, stop the conveyor, send the text to the printer (<b>QSTR0</b>) and give the <b>Print & apply</b> command (Q0.2, on its rising edge); when the printer reports <b>Label applied</b> (I0.7), run on. Every box must leave with a label showing its own code. START / STOP, running lamp Q0.4.",
+  "hints": [
+   "Strings: STR0 … STR31 are string memory; SMOV(ISTR0,STR1) copies the code. Do it on the rising edge of Read OK.",
+   "A \"printing\" bit: SET when the box arrives at the printer (P(I0.5)), RST when NO(I0.7). The conveyor runs only when not printing. Put the RST rung above the SET rung: I0.7 is still on from the previous label until the new print starts.",
+   "While printing: SMOV(STR1,QSTR0) and COIL(Q0.2). The printer takes the data at the rising edge."
+  ],
+  "tests": [
+   "Every box gets a label with its own code",
+   "The conveyor waits while the label is applied",
+   "STOP"
+  ],
+  "tags": {
+   "STR1": "Scanned code",
+   "STR2": "Serial text",
+   "STR3": "Code + dash",
+   "STR4": "Last printed",
+   "MW10": "Serial number",
+   "MW50": "HMI message no.",
+   "M0.0": "Line running",
+   "M0.1": "Printing"
+  }
+ },
+ {
+  "id": "bcr-2",
+  "level": 5,
+  "plant": "labeler",
+  "title": "Barcode 2: a running 4-digit serial on every label",
+  "brief": "Now each label must be unique: <b>product code + \"-\" + a 4-digit serial number</b>, e.g. <code>A100-0001</code>, <code>B205-0002</code>, … The serial (MW10) starts at <b>0001</b> at power-up, goes up by one after every applied label, and after <b>9999</b> comes <b>0001</b> again. The leading zeros matter: the label must always have 4 digits.",
+  "hints": [
+   "ITOS(MW10,4,STR2) turns 7 into 0007 (4 digits with leading zeros). In TIA Portal that is S_CONV or VAL_STRG plus padding, in Studio 5000 DTOS, in CODESYS INT_TO_STRING.",
+   "CONCAT(STR1,'-',STR3) then CONCAT(STR3,STR2,QSTR0): code, dash, serial.",
+   "P(I0.7) ADD(MW10,1,MW10) after every label, and CMP(MW10>9999) MOV(1,MW10)."
+  ],
+  "tests": [
+   "Code + 4-digit serial, counting up",
+   "After 9999 comes 0001"
+  ],
+  "tags": {
+   "STR1": "Scanned code",
+   "STR2": "Serial text",
+   "STR3": "Code + dash",
+   "STR4": "Last printed",
+   "MW10": "Serial number",
+   "MW50": "HMI message no.",
+   "M0.0": "Line running",
+   "M0.1": "Printing"
+  }
+ },
+ {
+  "id": "diag-relay",
+  "level": 5,
+  "plant": "safecell",
+  "title": "Fault finding: the safety relay will not reset",
+  "brief": "Monday morning after a weekend power cut: the E-stop is released, the guard door is closed, but the machine cannot be started. The <b>reset lamp keeps flashing</b> and pressing <b>RESET does nothing</b>: the safety relay's output LED stays off. The PLC program has not been changed. Watch the machine and the I/O table, try RESET, and find the cause.",
+  "hints": [
+   "Look at the relay drawing: which of its input circuits is not closed?",
+   "RESET only works when the reset loop S33–S34 is closed: the RESET button in series with the NC auxiliary contacts of K1 and K2.",
+   "Compare the K1 and K2 feedback inputs (I0.5, I0.6) while nothing is switched on. A released contactor reads 1."
+  ],
+  "tests": [
+   "After power-up: RESET the relay, then START",
+   "E-stop: stops, fault lamp, reset lamp flashes",
+   "Released and RESET: the machine stays off until START",
+   "Guard door: same, no restart when it is closed again",
+   "STOP"
+  ],
+  "options": [
+   {
+    "t": "The E-stop is broken",
+    "why": "Both E-stop channels read 1 (I0.0, I0.1) and the relay shows channels 1 and 2 closed."
+   },
+   {
+    "t": "The RESET button is broken",
+    "why": "I0.7 changes in the I/O table when you press RESET: the button works. The reset is refused for another reason."
+   },
+   {
+    "t": "Contactor K1 is welded (or its feedback contact is open): the reset loop is open",
+    "why": "I0.5 reads 0 although K1 is not energized: K1 is still closed. The relay sees its feedback loop open and refuses the reset, on purpose."
+   },
+   {
+    "t": "The PLC program blocks the relay",
+    "why": "The PLC cannot switch a safety relay on: the relay's own output LED stays off, and its outputs are independent of the program."
+   }
+  ],
+  "proof": "With nothing switched on, I0.5 (K1 feedback) reads 0 while I0.6 reads 1: K1 has not dropped out. The safety relay checks this loop (S33–S34) before every reset and refuses, so a welded contactor can never go unnoticed. Replace K1 (switch off and lock out first), check that I0.5 reads 1, then RESET and START. Never bridge the feedback loop."
+ },
+ {
+  "id": "lc-1",
+  "level": 5,
+  "plant": "curtain",
+  "title": "Light curtain 1: stop, and no restart without RESET",
+  "brief": "A <b>safety light curtain</b> guards the opening of a palletizer cell. It has two safety outputs, <b>OSSD1</b> and <b>OSSD2</b> (I0.0, I0.1): both 1 = nobody in the protective field. It tests itself and switches both off together when a beam is broken. In this part only the palletizer runs (Q0.0, the exit conveyor stays off):<ul><li>START (I0.5) / STOP (I0.6) run it, but only when the field is clear.</li><li>Something in the curtain: <b>stop at once</b>.</li><li><b>Restart interlock</b>: when the person has left, nothing restarts until <b>RESET</b> (I0.4) and then START. Also after power-up. Reset lamp Q0.3 flashes while a reset is needed.</li></ul>Try \"A person walks into the opening\", also with \"OSSD1 wire shorted to +24 V\": that is why there are two OSSDs.",
+  "hints": [
+   "Field clear = NO(I0.0) NO(I0.1). Use both OSSDs, never only one.",
+   "Restart interlock: NOT field clear (or the first scan) → SET \"reset required\"; P(RESET) with the field clear → RST it; enable = field clear AND NOT reset required.",
+   "The run seal-in and the palletizer output both need the enable."
+  ],
+  "tests": [
+   "After power-up: RESET, then START",
+   "A person in the curtain: stop at once",
+   "Person gone: no restart until RESET and START",
+   "OSSD1 wire shorted: OSSD2 still stops the cell",
+   "RESET while the person is still there does nothing"
+  ],
+  "tags": {
+   "M1.0": "Curtain clear",
+   "M1.1": "Field OK (clear or muted)",
+   "M2.0": "A came first",
+   "M2.1": "Muting active",
+   "M3.1": "Reset required",
+   "M3.3": "Enable",
+   "M0.0": "Run"
+  }
+ },
+ {
+  "id": "hyd-2",
+  "level": 5,
+  "plant": "hpress",
+  "title": "Hydraulics 2: the press cycle (fast, slow, press, decompress)",
+  "brief": "Now the press works. One <b>cycle START</b> (I0.2), with the ram at the top (B1, I0.4) and the pump ready:<ol><li><b>Fast approach</b>: Y1 down (Q0.2) + Y3 fast (Q0.4).</li><li>At the <b>slow-down point</b> B2 (I0.5): slow (Y3 off). The ram must touch the part slowly.</li><li>Press until the <b>pressure switch</b> (I0.6, 150 bar): a press stops on <b>force</b>, not on a position.</li><li><b>Dwell</b>: hold 1 s at full pressure.</li><li><b>Decompression</b>: valve in the <b>centre</b> (Y1 and Y2 off) for 0.3 s, so the oil pressure falls before the cylinder is switched to up. Otherwise: a pressure shock.</li><li><b>Up</b> (Y2, Q0.3) to the top, then <b>everything off</b>.</li></ol>The valve Y0 (Q0.1) <b>loads</b> the pump only while the ram moves or presses. Idle with Y0 on, all the oil goes over the relief valve at 200 bar and turns into heat. Pump STOP stops the sequence and the ram <b>holds</b> where it is (closed-centre valve); the next START brings it up first.",
+  "hints": [
+   "Steps with SET / RST: fast (M1.1) → slow (M1.2) at B2 → pressing (M1.3) at the pressure switch → TON 1 s → decompression (M1.4) → TON 300 ms → up (M1.5) → B1 resets it.",
+   "Outputs from the steps: Y1 = fast OR slow OR pressing; Y3 = fast; Y2 = up. Y0 = Y1 OR Y2 (with the pump ready), so the pump is unloaded whenever the valve is centred.",
+   "A start pulse P(I0.2): at the top → fast step; not at the top (after a stop) → up step. NC(ready) resets all steps."
+  ],
+  "tests": [
+   "One press cycle: fast, slow, press, dwell, decompress, back up",
+   "Fast only above the slow-down point",
+   "Dwell 1 s, then 0.3 s with the valve centred, then up",
+   "Idle at the top: valves off and the pump unloaded (no heat)",
+   "No START before the pump is ready (it starts unloaded)",
+   "Pump STOP in the stroke: the ram stops and holds; START brings it back up"
+  ],
+  "tags": {
+   "M0.0": "Pump run",
+   "M0.1": "Pump ready (pressure may be used)",
+   "M3.0": "Fault latched",
+   "M1.0": "Cycle busy",
+   "M1.1": "Step fast down",
+   "M1.2": "Step slow down",
+   "M1.3": "Step pressing (dwell)",
+   "M1.4": "Step decompression",
+   "M1.5": "Step return up",
+   "M1.6": "Start pulse",
+   "M1.7": "Closing stroke",
+   "M5.0": "Both hands pressed",
+   "M5.1": "Two-hand OK"
+  }
+ },
+ {
+  "id": "bug-hyd",
+  "level": 5,
+  "plant": "hpress",
+  "title": "Bug hunt: the press trips, bangs and overheats",
+  "brief": "A colleague wrote this press program like a pneumatic one. On the machine: the <b>pump motor trips</b> at every start, when it does run there is a loud <b>bang</b> every time the ram goes up, and after a few minutes the <b>oil is too hot</b> to touch. Three hydraulic mistakes. Find and fix them.",
+  "hints": [
+   "Look at Y0 (Q0.1): when does the pump get pressure? A pump must start unloaded, and run unloaded when nothing moves.",
+   "What happens between the dwell and the up stroke? The cylinder is still at 200 bar.",
+   "What switches Y2 off at the top? A pneumatic valve may stay on at the end; a hydraulic one sends the oil over the relief valve."
+  ],
+  "tests": [
+   "One press cycle: fast, slow, press, dwell, decompress, back up",
+   "Fast only above the slow-down point",
+   "Dwell 1 s, then 0.3 s with the valve centred, then up",
+   "Idle at the top: valves off and the pump unloaded (no heat)",
+   "No START before the pump is ready (it starts unloaded)",
+   "Pump STOP in the stroke: the ram stops and holds; START brings it back up"
+  ],
+  "tags": {
+   "M0.0": "Pump run",
+   "M0.1": "Pump ready (pressure may be used)",
+   "M3.0": "Fault latched",
+   "M1.0": "Cycle busy",
+   "M1.1": "Step fast down",
+   "M1.2": "Step slow down",
+   "M1.3": "Step pressing (dwell)",
+   "M1.4": "Step decompression",
+   "M1.5": "Step return up",
+   "M1.6": "Start pulse",
+   "M1.7": "Closing stroke",
+   "M5.0": "Both hands pressed",
+   "M5.1": "Two-hand OK"
+  }
+ },
+ {
+  "id": "hyd-acc",
+  "level": 5,
+  "plant": "accu",
+  "title": "Interview: hydraulic accumulator charging (140 / 160 bar)",
+  "brief": "A classic hydraulic interview task. A pump charges an <b>accumulator</b> that holds the oil pressure for the clamps of a machining fixture. The pressure transducer AIW0 gives 0–250 bar = 0–27648 (1 bar ≈ 110.6).<ul><li>Pump START / STOP (I0.0, I0.1 NC). It starts <b>unloaded</b>; charging (Y0 = Q0.1) is allowed after <b>2 s</b>.</li><li><b>Charge</b> when the pressure falls to <b>140 bar</b> (15483), <b>stop charging</b> at <b>160 bar</b> (17695). In between the pump runs unloaded. One single set-point would make the valve chatter.</li><li><b>Pressure OK</b> lamp Q0.3 from 130 bar (14377). The clamp valve Y1 (Q0.2) follows the clamp switch I0.2, but only <b>clamps</b> with pressure OK; once clamped it stays until the switch is opened.</li><li>Pressure below <b>100 bar</b> (11059) for 0.5 s while clamped, oil level low (I0.3) or motor overload (I0.4): <b>fault</b> (lamp Q0.4, latched), pump off. RESET (I0.6) with the clamp switch open and the causes gone.</li><li>The <b>dump valve</b> Y9 (Q0.5, 1 = closed) is energised only while the pump runs: STOP or a fault <b>empties the accumulator</b>, so nobody opens a pipe at 160 bar.</li></ul>",
+  "hints": [
+   "Hysteresis with two compares: NO(T0) CMP(AIW0<=15483) SET(Q0.1) and CMP(AIW0>=17695) RST(Q0.1). Add NC(T0) RST(Q0.1) so it never charges in the first 2 s or with the pump off.",
+   "Dump valve: NO(M0.0) COIL(Q0.5). Pump seal-in with NC(M3.0) NO(I0.3) NO(I0.4).",
+   "Low pressure while clamped: NO(Q0.2) CMP(AIW0<11059) TON(T3,500ms) → SET(M3.0). Clamp: (Q0.3 OR Q0.2) AND I0.2."
+  ],
+  "tests": [
+   "START: unloaded 2 s, then charges to 160 bar and unloads",
+   "Recharges at 140 bar, not before (hysteresis)",
+   "Clamp only with pressure; the clamps use oil and the pump recharges",
+   "Hose burst while clamped: fault, pump off, accumulator emptied; RESET",
+   "STOP: the accumulator is emptied (safe for maintenance)",
+   "Oil level low: the pump stops at once"
+  ],
+  "tags": {
+   "M0.0": "Pump run",
+   "M3.0": "Fault latched",
+   "T0": "Unloaded start"
+  }
+ },
+ {
+  "id": "prod-2",
+  "level": 5,
+  "plant": "prodcell",
+  "title": "Production data 2: run time, downtime and cycle time",
+  "brief": "Counting parts is not enough: the factory wants to know <b>where the time goes</b>. Add:<ul><li>Time counters in seconds: <b>run time</b> MW20 (andon green), <b>fault time</b> MW22 (red), <b>starved time</b> MW24 (amber). Make a 1 s pulse with a timer.</li><li><b>Cycle time</b>: the time between two \"cycle done\" pulses, in ms, in <b>MW26</b> (the ideal is 2000 ms).</li><li><b>Slow cycle</b> lamp Q0.4 when the last cycle took more than 2500 ms.</li><li>New shift also clears the three times.</li></ul>Try a jam, an empty feeder and \"Machine runs slow\".",
+  "hints": [
+   "1 s pulse: NC(T10) TON(T10,1s): the timer restarts itself, T10 is on for one scan per second. NO(T10) NO(Q0.1) ADD(MW20,1,MW20).",
+   "Cycle time: a timer T11 that runs while production is enabled and restarts at each cycle pulse: NC(pulse) NO(Q0.0) TON(T11,30s). Before that rung: pulse → MOV(T11.ET,MW26).",
+   "CMP(MW26>2500) COIL(Q0.4)."
+  ],
+  "tests": [
+   "Run time in seconds",
+   "Fault time and starved time",
+   "Cycle time 2.0 s",
+   "Slow machine: 3 s per cycle and the slow lamp",
+   "New shift clears the times too",
+   "Parts still counted"
+  ],
+  "tags": {
+   "MW10": "Parts total",
+   "MW12": "Good parts",
+   "MW14": "Rejects",
+   "M2.0": "Cycle done pulse",
+   "MW20": "Run time (s)",
+   "MW22": "Fault time (s)",
+   "MW24": "Starved time (s)",
+   "MW26": "Last cycle time (ms)",
+   "MW28": "Planned time (s)",
+   "MW30": "Availability %",
+   "MW32": "Performance %",
+   "MW34": "Quality %",
+   "MW36": "OEE %",
+   "MW38": "A × P / 100"
+  }
+ },
+ {
+  "id": "prop-1",
+  "level": 5,
+  "plant": "propaxis",
+  "title": "Proportional valve 1: jog with ramps",
+  "brief": "A <b>proportional valve</b> sets the oil flow with an analog signal: here AQW0 = −27648 … +27648 = −100 … +100 % (±10 V), 100 % = 200 mm/s. Jumping from 0 to 50 % in one scan makes a <b>pressure peak</b> (and the machine shakes). Program:<ul><li>Hold <b>FORWARD</b> (I0.0): speed setpoint <b>+50 %</b> (13824). Hold <b>BACKWARD</b> (I0.1): <b>−50 %</b>. Both, none, or STOP (I0.3, NC): 0.</li><li>The output <b>ramps</b> to the setpoint: at most <b>10 % (2765) per 100 ms</b>, up and down.</li><li><b>Soft limits</b>: no forward beyond 450.0 mm, no backward below 50.0 mm (AIW0 is the position in 0.1 mm), so the ramp-down ends before the cylinder ends.</li><li>Valve amplifier enable Q0.0 while the output or the setpoint is not 0.</li></ul>",
+  "hints": [
+   "A 100 ms pulse: NC(T1) TON(T1,100ms). Setpoint: MOV(0,MW10) in one rung, then the button rungs overwrite it.",
+   "Ramp: difference = setpoint − output. On the pulse: if difference > 2765 → ADD 2765; if < −2765 → SUB 2765; otherwise output = setpoint.",
+   "Then MOV(output, AQW0). Enable: CMP(MW12<>0) OR CMP(MW10<>0)."
+  ],
+  "tests": [
+   "FORWARD ramps up to +50 % and moves forward",
+   "BACKWARD: −50 %",
+   "Reversing without a jump (no pressure peak)",
+   "Soft limit: FORWARD held, it stops before the end",
+   "STOP: ramps down to 0"
+  ],
+  "tags": {
+   "MW10": "Speed setpoint",
+   "MW12": "Valve output (ramped)",
+   "MW14": "Setpoint − output",
+   "MW16": "Position error (limited)",
+   "MW20": "Target position (0.1 mm)",
+   "M1.0": "Positioning",
+   "M1.1": "In position"
+  }
+ },
+ {
+  "id": "mb-1",
+  "level": 5,
+  "plant": "modbus",
+  "title": "Modbus 1: read a temperature controller",
+  "brief": "A temperature controller (slave 1) sits on a Modbus RTU line. Its <b>holding register 0</b> (40001 in the manual) is the measured temperature in 0.1 °C. Read it into <b>MW10</b> once per second through the Modbus master module:<ul><li>Fill in the request: <b>AQW0</b> = slave 1, <b>AQW1</b> = function 3 (read holding registers), <b>AQW2</b> = register 0, <b>AQW3</b> = 1 register. Then set <b>REQ</b> (Q0.0).</li><li><b>DONE</b> (I0.0): the value is in <b>AIW1</b>. Copy it and drop REQ.</li><li><b>ERROR</b> (I0.2): count it in <b>MW12</b> and drop REQ. The next pulse tries again.</li><li><b>Three errors in a row</b>: comm alarm Q0.1. A good answer clears the count and the alarm.</li></ul>Watch the frames at the top: <code>01 03 00 00 00 01</code> + CRC goes out, <code>01 03 02 00 D7</code> + CRC comes back (0x00D7 = 215 = 21.5 °C).",
+  "hints": [
+   "A 1 s pulse: NC(T1) TON(T1,1s). Request rung: NO(T1) NC(Q0.0) → four MOVs and SET(Q0.0), as outputs of one rung.",
+   "NO(Q0.0) NO(I0.0) → MOV(AIW1,MW10), MOV(0,MW12), RST(Q0.1), RST(Q0.0). REQ must go 0 before the module accepts the next request.",
+   "NO(Q0.0) NO(I0.2) → ADD(MW12,1,MW12), RST(Q0.0). Then CMP(MW12>=3) SET(Q0.1)."
+  ],
+  "tests": [
+   "Reads the temperature about once a second",
+   "The right request: slave 1, function 3, register 0, 1 register",
+   "The value follows the controller",
+   "Controller unplugged: errors counted, alarm after 3, it keeps trying; back: alarm clears",
+   "Noise: a single bad answer does not raise the alarm"
+  ],
+  "tags": {
+   "MW10": "Temperature PV (0.1 °C)",
+   "MW12": "Errors in a row (slave 1)",
+   "MW14": "Errors in a row (slave 1)",
+   "MW20": "Power (0.1 kW)",
+   "MD22": "Energy (kWh, 32-bit)",
+   "MW24": "Errors in a row (slave 2)",
+   "MW30": "Setpoint from the HMI (0.1 °C)",
+   "MW32": "Setpoint last written",
+   "MW34": "Setpoint being written",
+   "MW40": "Poll step"
+  }
+ },
+ {
+  "id": "stw-1",
+  "level": 5,
+  "plant": "busdrive",
+  "title": "Drive on the network 1: start and stop with the control word",
+  "brief": "This conveyor drive has no start wire. You talk to it with words over the network.<ul><li>While stopped, send the control word <b>16#047E</b> to AQW30 (ready: all enables on, ON bit 0 = 0).</li><li><b>START</b> latches a run request (STOP unlatches it). While it is on, send <b>16#047F</b> (the same word with the ON bit).</li><li>Speed setpoint AQW31 = <b>8192</b> (50 %; 16384 = 100 %).</li><li><b>Running lamp</b> (Q0.0) = bit 2 of the <b>status word</b> AIW30. It must come from the drive, not from your run request.</li></ul>The drive only starts when it sees the ON bit go from 0 to 1.",
+  "hints": [
+   "Two rungs for the control word: NC(M0.0) MOV(16#047E,AQW30) and NO(M0.0) MOV(16#047F,AQW30).",
+   "Always on: NO(SM0.0) MOV(8192,AQW31). SM0.0 is a bit that is always 1.",
+   "Copy the status word, then use one bit: NO(SM0.0) MOV(AIW30,MW100), then NO(MW100.2) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Stopped: the ready word 16#047E, the drive gets ready",
+   "START: the run word 16#047F and 50 % speed",
+   "STOP: back to 16#047E, the drive ramps down",
+   "The running lamp follows the drive, not the button"
+  ],
+  "tags": {
+   "M0.0": "Run request",
+   "MW100": "Status word copy"
+  }
+ },
+ {
+  "id": "robot-1",
+  "level": 5,
+  "plant": "robotcell",
+  "title": "Robot handshake 1: load one part",
+  "brief": "The robot has its own program. Your PLC only tells it <b>when</b>, with a handshake. Press <b>START</b> (I0.0) to load one part into the machine:<ol><li>Only if a part waits at the infeed (I0.2) and the robot is <b>READY</b> (I1.0) and at <b>HOME</b> (I1.1).</li><li>Open the machine door (Q0.0) and wait until it is open (I0.3).</li><li>Give the robot <b>START</b> (Q1.0). The job bit Q1.1 stays 0 = LOAD.</li><li>When the robot answers <b>DONE</b> (I1.3): take START away. The robot then drops DONE.</li><li>When DONE is off and the robot is <b>CLEAR</b> of the machine (I1.4): close the door.</li></ol>Running lamp (Q0.2) during the whole thing. A door that closes on the arm is a crash.",
+  "hints": [
+   "Use a step number in MW0: 10 open the door, 20 robot START, 30 wait for the end of the handshake, 40 close the door.",
+   "Each step moves on with one rung: CMP(MW0==10) NO(I0.3) MOV(20,MW0).",
+   "Outputs read the step: LIM(10,MW0,30) COIL(Q0.0) keeps the door open in steps 10 to 30. CMP(MW0==20) COIL(Q1.0)."
+  ],
+  "tests": [
+   "START opens the door first; the robot waits",
+   "Door open: START to the robot, job LOAD",
+   "DONE: START goes away, then the door closes, the part is in the machine",
+   "No start when the robot is not ready"
+  ],
+  "tags": {
+   "MW0": "Step number"
+  }
+ },
+ {
+  "id": "jmp-1",
+  "level": 5,
+  "plant": "panel",
+  "title": "Jump: skip the code of an option",
+  "brief": "This machine is sold with one conveyor, and with a second conveyor as an <b>option</b>. One program is used for both. The switch <b>Option fitted</b> (SW1) tells the PLC which machine it is.<ul><li><b>Conveyor 1</b> (L1) runs while RUN 1 (PB1) is held. Always.</li><li><b>Conveyor 2</b> (L2) runs while RUN 2 (PB2) is held, but only on a machine with the option.</li><li>Without the option, the code of conveyor 2 must be <b>jumped over</b> with JMP and LBL.</li><li>The trap: a rung that is jumped over keeps its output. If the option is switched off while conveyor 2 runs, it must still stop.</li></ul>",
+  "hints": [
+   "Put the JMP on a rung with an NC contact of the option switch: no option, jump. Put the LBL on its own rung below the code of conveyor 2.",
+   "The conveyor 1 rung goes below the label, so it is always scanned.",
+   "A skipped coil is frozen. Above the jump, add a rung that switches conveyor 2 off when the option is not fitted: NC(option) then a reset (R) of L2."
+  ],
+  "tests": [
+   "With the option: both conveyors follow their buttons",
+   "Without the option: conveyor 2 never runs, conveyor 1 still works",
+   "Option switched off while conveyor 2 runs: it stops"
+  ],
+  "tags": {
+   "I0.0": "RUN 1",
+   "I0.1": "RUN 2",
+   "I0.4": "Option fitted",
+   "Q0.0": "Conveyor 1",
+   "Q0.1": "Conveyor 2"
+  }
+ },
+ {
+  "id": "mcr-1",
+  "level": 5,
+  "plant": "panel",
+  "title": "MCR zone: one switch for a whole station",
+  "brief": "A station with a motor and a clamp. The switch <b>Station on</b> (SW1) enables it. Use an <b>MCR zone</b> for the station rungs.<ul><li>In the zone: the <b>Motor</b> (L1) runs while JOG (PB1) is held. CLAMP (PB2) <b>sets</b> the Clamp (L2), UNCLAMP (PB3) <b>resets</b> it.</li><li>Outside the zone: the <b>Work light</b> (L3) follows the light switch (SW2), also when the station is off.</li><li>Station off: the motor stops, even with JOG held.</li><li>The trap: a latched bit is <b>not</b> cleared by a zone that is off. When the station is switched off, the Clamp must open too.</li></ul>",
+  "hints": [
+   "First rung: the Station on contact, then MCR. Last rung of the zone: MCR alone.",
+   "Between the two MCR rungs: JOG to the motor coil, CLAMP to a set (S) of the clamp, UNCLAMP to a reset (R).",
+   "After the zone, add: NC(Station on) then reset (R) the clamp. A false SET rung does nothing, so the zone alone leaves the clamp closed."
+  ],
+  "tests": [
+   "Station on: jog, clamp and unclamp work",
+   "Station off: nothing in the zone moves",
+   "Switched off while running: motor stops and the clamp opens",
+   "The work light works with the station on or off"
+  ],
+  "tags": {
+   "I0.0": "JOG",
+   "I0.1": "CLAMP",
+   "I0.2": "UNCLAMP",
+   "I0.4": "Station on",
+   "I0.5": "Light switch",
+   "Q0.0": "Motor",
+   "Q0.1": "Clamp",
+   "Q0.2": "Work light"
+  }
+ }
+]

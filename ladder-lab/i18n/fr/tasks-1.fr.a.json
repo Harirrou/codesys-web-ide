@@ -1,0 +1,372 @@
+[
+ {
+  "id": "first-light",
+  "level": 1,
+  "plant": "panel",
+  "title": "Que la lumière soit",
+  "brief": "Le voyant <b>L1</b> doit être allumé tant que <b>PB1</b> est maintenu enfoncé, et éteint dès qu’il est relâché.",
+  "hints": [
+   "Un contact normalement ouvert sur PB1 (I0.0) qui alimente une bobine sur L1 (Q0.0)."
+  ],
+  "tests": [
+   "Voyant éteint au repos",
+   "Le voyant suit PB1"
+  ]
+ },
+ {
+  "id": "ready-lamp",
+  "level": 1,
+  "plant": "panel",
+  "title": "Voyant Prêt (contact NF)",
+  "brief": "Le voyant <b>Prêt</b> L2 (Q0.1) est allumé tant que <b>PB2</b> n’est <i>pas</i> appuyé, et s’éteint pendant que PB2 est maintenu.",
+  "hints": [
+   "Un contact normalement fermé laisse passer le courant tant que son bit vaut 0."
+  ],
+  "tests": [
+   "Prêt au repos",
+   "PB2 éteint Prêt"
+  ],
+  "tags": {
+   "Q0.1": "Prêt"
+  }
+ },
+ {
+  "id": "two-hand",
+  "level": 1,
+  "plant": "panel",
+  "title": "Commande bimanuelle (ET)",
+  "brief": "Une presse ne doit se fermer que si l’opérateur utilise <b>ses deux mains</b> : L1 (Descente presse) n’est allumé que tant que <b>PB1 ET PB2</b> sont maintenus tous les deux.<br><i>Ceci n’est qu’un exercice sur le ET. Une vraie commande bimanuelle (ISO 13851) exige que les deux boutons soient enfoncés à moins de 0.5 s d’écart, qu’ils soient relâchés tous les deux avant le cycle suivant, et un relais de sécurité ou un automate de sécurité.</i>",
+  "hints": [
+   "Des contacts en série forment un ET : le courant doit traverser les deux."
+  ],
+  "tests": [
+   "Une seule main ne suffit pas",
+   "Deux mains ferment la presse"
+  ],
+  "tags": {
+   "Q0.0": "Descente presse"
+  }
+ },
+ {
+  "id": "hall-light",
+  "level": 1,
+  "plant": "panel",
+  "title": "Éclairage du couloir (OU)",
+  "brief": "L’éclairage L3 (Q0.2) s’allume si <b>SW1 OU SW2</b> est enclenché.",
+  "hints": [
+   "Placez le second contact sur une branche sous le premier, et refermez la branche avant la bobine."
+  ],
+  "tests": [
+   "Éteint quand les deux commutateurs sont à 0",
+   "Chaque commutateur seul fonctionne",
+   "Les deux commutateurs enclenchés"
+  ],
+  "tags": {
+   "Q0.2": "Éclairage couloir",
+   "I0.4": "Commutateur porte",
+   "I0.5": "Commutateur escalier"
+  }
+ },
+ {
+  "id": "permissive",
+  "level": 1,
+  "plant": "panel",
+  "title": "Autorisation + marche (ET/OU)",
+  "brief": "La pompe L1 (Q0.0) ne tourne qu’en <b>mode Auto</b> (SW1), et alors seulement quand <b>Marche locale</b> (PB1) OU <b>Marche à distance</b> (SW2) la demande.",
+  "hints": [
+   "Pompe = Auto ET (Locale OU Distance).",
+   "Ne faites la branche qu’autour de la partie en OU. Le contact Auto reste en série."
+  ],
+  "tests": [
+   "Rien sans Auto",
+   "Auto + locale",
+   "Auto + distance"
+  ],
+  "tags": {
+   "I0.4": "Mode Auto",
+   "I0.0": "Marche locale",
+   "I0.5": "Marche à distance",
+   "Q0.0": "Pompe"
+  }
+ },
+ {
+  "id": "stop-nc",
+  "level": 1,
+  "plant": "panel",
+  "title": "Le piège du bouton STOP en NF",
+  "brief": "Le bouton rouge <b>STOP</b> (I0.3) est câblé en <b>normalement fermé</b> : son entrée vaut donc 1 tant que personne n’y touche. Faites s’allumer le voyant L5 (Q0.4) pendant que STOP est <b>appuyé</b>.",
+  "hints": [
+   "Observez I0.3 dans la liste des E/S : il vaut 1 au repos et passe à 0 quand on appuie.",
+   "Vous voulez le voyant quand le bit vaut 0, donc le contact qu’il vous faut est…"
+  ],
+  "tests": [
+   "Éteint tant que personne n’appuie sur STOP",
+   "Allumé pendant l’appui sur STOP"
+  ],
+  "tags": {
+   "Q0.4": "STOP appuyé"
+  }
+ },
+ {
+  "id": "xor-stairs",
+  "level": 1,
+  "plant": "panel",
+  "title": "Éclairage d’escalier (va-et-vient)",
+  "brief": "Un éclairage d’escalier a un interrupteur en bas (SW1) et un en haut (SW2). Basculer <b>l’un ou l’autre</b> des interrupteurs doit changer l’état de la lumière. C’est le <b>OU exclusif</b> : allumé quand exactement un interrupteur est enclenché.",
+  "hints": [
+   "XOR = (A ET NON B) OU (NON A ET B).",
+   "Deux lignes, chacune avec un contact NO et un contact NF, réunies avant la bobine."
+  ],
+  "tests": [
+   "Les deux à 0 → éteint",
+   "Chaque interrupteur le bascule"
+  ],
+  "tags": {
+   "I0.4": "Interrupteur bas",
+   "I0.5": "Interrupteur haut",
+   "Q0.0": "Éclairage escalier"
+  }
+ },
+ {
+  "id": "majority",
+  "level": 1,
+  "plant": "panel",
+  "title": "Vote de sécurité 2 sur 3",
+  "brief": "Trois capteurs de pression surveillent le même réservoir. Un capteur seul peut être défaillant : l’installation ne <b>déclenche</b> donc (L1) que si <b>au moins deux</b> des trois (SW1, SW2, SW3) sont d’accord. C’est ce qu’on utilise dans les vrais systèmes de sécurité (« 2oo3 »).",
+  "hints": [
+   "Déclenchement = (A ET B) OU (A ET C) OU (B ET C).",
+   "Trois lignes en parallèle, de deux contacts chacune."
+  ],
+  "tests": [
+   "Un seul capteur ne suffit pas",
+   "Deux capteurs quelconques déclenchent",
+   "Les trois déclenchent"
+  ],
+  "tags": {
+   "I0.4": "Capteur A",
+   "I0.5": "Capteur B",
+   "I0.6": "Capteur C",
+   "Q0.0": "Déclenchement"
+  }
+ },
+ {
+  "id": "bug-or",
+  "level": 1,
+  "plant": "panel",
+  "title": "Chasse au bug : la pompe tourne en manuel",
+  "brief": "La pompe (L1) ne doit tourner qu’en <b>Auto</b> (SW1), et alors seulement quand <b>Locale</b> (PB1) ou <b>Distance</b> (SW2) la demande. Les opérateurs se plaignent : Distance démarre la pompe même en manuel. Trouvez la branche mal placée et corrigez-la.",
+  "hints": [
+   "Lisez le réseau comme une équation booléenne : actuellement, c’est (Auto ET Locale) OU Distance.",
+   "La branche doit entourer Locale seulement, pour qu’Auto reste en série avec les deux."
+  ],
+  "tests": [
+   "Distance seule ne fait rien",
+   "Auto + distance : la pompe tourne",
+   "Auto + locale : la pompe tourne"
+  ],
+  "tags": {
+   "I0.4": "Mode Auto",
+   "I0.0": "Marche locale",
+   "I0.5": "Marche à distance",
+   "Q0.0": "Pompe"
+  }
+ },
+ {
+  "id": "hyd-b1",
+  "level": 1,
+  "plant": "hpress",
+  "title": "Hydraulique pour débutants 1 : démarrer la pompe",
+  "brief": "Votre première machine hydraulique. Avant qu’une presse puisse bouger, sa <b>pompe</b> doit tourner. Programmez le moteur de la pompe <b>Q0.0</b> :<ul><li><b>START</b> (I0.0) le met en marche et il reste en marche (auto-maintien) ; <b>STOP</b> (I0.1) est un bouton NF.</li><li>Il ne peut tourner que s’il y a <b>de l’huile dans le réservoir</b> (I1.0 = 1) et si la <b>protection moteur</b> est OK (I0.7 = 1). Si l’une des deux disparaît, la pompe s’arrête et ne redémarre pas toute seule.</li><li>Le <b>voyant défaut</b> Q0.6 signale un niveau d’huile bas ou une surcharge ; le <b>voyant filtre</b> Q0.7 signale un filtre colmaté (I1.1). Un filtre colmaté n’arrête pas la pompe.</li></ul>Essayez « Fuite d’huile » et « Le disjoncteur moteur de la pompe déclenche » dans le Labo.",
+  "hints": [
+   "L’auto-maintien classique : START en parallèle avec Q0.0, puis STOP (contact NO, car le bouton est NF), puis les conditions en série.",
+   "NO(I1.0) NO(I0.7) en série avec l’auto-maintien : quand l’un s’ouvre, l’auto-maintien est rompu et la pompe reste arrêtée.",
+   "Voyant défaut : NC(I1.0) OU NC(I0.7)."
+  ],
+  "tests": [
+   "START et STOP",
+   "Huile basse : la pompe s’arrête, voyant défaut, pas de redémarrage tant que le niveau est bas",
+   "Après le remplissage, elle attend START",
+   "Surcharge moteur : arrêt et voyant défaut",
+   "Filtre colmaté : voyant seulement, la pompe continue de tourner"
+  ]
+ },
+ {
+  "id": "start-stop",
+  "level": 2,
+  "plant": "motor",
+  "title": "Marche / arrêt avec auto-maintien",
+  "brief": "Appuyez brièvement sur <b>FWD</b> pour enclencher K1 (Q0.0) ; le moteur continue de tourner une fois le bouton relâché. <b>STOP</b> (câblé en NF) ou un <b>déclenchement du relais thermique</b> l’arrête. Après le réarmement du relais thermique, le moteur ne doit <b>pas</b> redémarrer tout seul. Si START et STOP sont appuyés ensemble, STOP l’emporte.",
+  "hints": [
+   "Placez un contact de la sortie elle-même (Q0.0) en parallèle avec le bouton de marche. C’est le contact d’auto-maintien.",
+   "STOP et le relais thermique sont câblés en NF : ils valent 1 quand tout va bien. Utilisez pour eux des contacts normalement ouverts, en série."
+  ],
+  "tests": [
+   "La marche s’auto-maintient",
+   "STOP coupe l’auto-maintien",
+   "Le relais thermique arrête, sans redémarrage automatique",
+   "STOP est prioritaire"
+  ]
+ },
+ {
+  "id": "set-reset",
+  "level": 2,
+  "plant": "panel",
+  "title": "Bobines SET et RESET",
+  "brief": "Utilisez une bobine <b>SET</b> et une bobine <b>RESET</b> : PB1 allume L1 (Q0.0), PB2 l’éteint. Si les deux sont maintenus, L1 doit être <b>éteint</b> (RESET prioritaire).",
+  "hints": [
+   "Quand deux réseaux écrivent le même bit, le réseau placé plus bas s’exécute plus tard dans le cycle : c’est donc lui qui l’emporte."
+  ],
+  "tests": [
+   "SET reste à 1",
+   "RESET remet à 0",
+   "RESET prioritaire"
+  ]
+ },
+ {
+  "id": "interlock",
+  "level": 2,
+  "plant": "motor",
+  "title": "Verrouillage avant / arrière",
+  "brief": "<b>FWD</b> enclenche K1 (Q0.0) en auto-maintien, <b>REV</b> enclenche K2 (Q0.1) en auto-maintien. STOP et le relais thermique arrêtent les deux. K1 et K2 ne doivent <b>jamais</b> être enclenchés ensemble : un appui sur REV pendant la marche avant est ignoré jusqu’à STOP.",
+  "hints": [
+   "Deux circuits marche/arrêt.",
+   "Placez un contact NF de K2 dans le réseau de K1, et un contact NF de K1 dans le réseau de K2. C’est un verrouillage électrique."
+  ],
+  "tests": [
+   "Marche avant",
+   "Marche arrière",
+   "REV ignoré en marche avant",
+   "Les deux appuyés en même temps",
+   "Le relais thermique arrête les deux"
+  ],
+  "never": [
+   "K1 et K2 étaient enclenchés en même temps : court-circuit !"
+  ]
+ },
+ {
+  "id": "toggle",
+  "level": 2,
+  "plant": "panel",
+  "title": "Télérupteur à un bouton",
+  "brief": "Chaque <b>appui</b> sur PB1 inverse L1 (Q0.0) : premier appui allumé, appui suivant éteint, et ainsi de suite. Maintenir le bouton ne doit pas le faire clignoter.",
+  "hints": [
+   "Utilisez un contact front montant P(I0.0) pour créer une impulsion d’un cycle sur un bit mémoire.",
+   "Ensuite Q0.0 = impulsion XOR Q0.0 : deux branches, (impulsion ET NON Q0.0) OU (NON impulsion ET Q0.0)."
+  ],
+  "tests": [
+   "Appui → allumé",
+   "Le maintien ne fait pas clignoter",
+   "Nouvel appui → éteint → allumé"
+  ]
+ },
+ {
+  "id": "fix-double-coil",
+  "level": 2,
+  "plant": "panel",
+  "title": "Chasse au bug : double bobine",
+  "brief": "L1 doit s’allumer quand <b>PB1 OU PB2</b> est appuyé. Le programmeur précédent a écrit deux réseaux qui commandent tous les deux Q0.0, et PB1 « ne marche pas ». Corrigez le programme.",
+  "hints": [
+   "Lancez-le et appuyez sur PB1 : le réseau 1 met Q0.0 à 1, le réseau 2 le remet aussitôt à 0 dans le même cycle.",
+   "Une sortie = une bobine. Combinez les conditions avec une branche parallèle."
+  ],
+  "tests": [
+   "PB1 allume L1",
+   "PB2 allume L1"
+  ]
+ },
+ {
+  "id": "fix-stop",
+  "level": 2,
+  "plant": "motor",
+  "title": "Chasse au bug : le moteur ne démarre pas",
+  "brief": "Un électricien a câblé le bouton STOP en NF, comme l’indiquent les schémas. Depuis, le moteur ne démarre jamais. Trouvez et corrigez le bug dans le programme (sans toucher au câblage !).",
+  "hints": [
+   "Regardez I0.2 sans rien appuyer : il vaut 1. Que fait un contact NF avec un 1 ?"
+  ],
+  "tests": [
+   "Le moteur démarre",
+   "Le moteur s’arrête"
+  ]
+ },
+ {
+  "id": "jog-run",
+  "level": 2,
+  "plant": "motor",
+  "title": "À-coups et marche",
+  "brief": "<b>FWD</b> démarre le moteur, qui continue de tourner (auto-maintien). Le bouton <b>JOG</b> (I0.1) commande le même contacteur K1, mais seulement <b>tant qu’il est maintenu</b>, pour les réglages de la machine. STOP et le relais thermique arrêtent tout. La marche par à-coups ne doit jamais s’auto-maintenir.",
+  "hints": [
+   "Si vous faites l’auto-maintien avec la sortie Q0.0 elle-même, un appui sur JOG s’auto-maintiendrait aussi. Faites plutôt l’auto-maintien sur un bit mémoire.",
+   "Mémoire de marche : M0.0 = (FWD OU M0.0) ET STOP ET RT (relais thermique). K1 = M0.0 OU (JOG ET STOP ET RT)."
+  ],
+  "tests": [
+   "À-coups seulement pendant l’appui",
+   "La marche s’auto-maintient",
+   "Le relais thermique arrête les à-coups"
+  ],
+  "tags": {
+   "I0.1": "JOG"
+  }
+ },
+ {
+  "id": "two-station",
+  "level": 2,
+  "plant": "panel",
+  "title": "Marche/arrêt depuis deux postes",
+  "brief": "Un long convoyeur a un poste de commande à chaque extrémité. <b>Marche A</b> ou <b>Marche B</b> démarre le moteur (L1). <b>Arrêt A</b> (câblé en NF) ou <b>Arrêt B</b> (un vieux bouton câblé en NO) l’arrête. Les arrêts sont prioritaires sur les marches.",
+  "hints": [
+   "Les marches en parallèle avec le contact d’auto-maintien ; les arrêts en série.",
+   "Arrêt A vaut 1 quand tout va bien (contact NO), Arrêt B vaut 1 quand il est appuyé (contact NF)."
+  ],
+  "tests": [
+   "Marche A, arrêt B",
+   "Marche B, arrêt A",
+   "Les arrêts sont prioritaires"
+  ],
+  "tags": {
+   "I0.0": "Marche A",
+   "I0.1": "Marche B",
+   "I0.2": "Arrêt B (NO)",
+   "I0.3": "Arrêt A (NF)",
+   "Q0.0": "Moteur"
+  }
+ },
+ {
+  "id": "bug-latch",
+  "level": 2,
+  "plant": "motor",
+  "title": "Chasse au bug : STOP n’arrête pas toujours",
+  "brief": "Un audit de sécurité a montré qu’en maintenant <b>FWD</b>, le moteur continue de tourner même quand <b>STOP</b> est appuyé. Trouvez pourquoi et corrigez le réseau pour que STOP l’emporte toujours.",
+  "hints": [
+   "Suivez le chemin du courant à travers le contact FWD : passe-t-il par STOP ?",
+   "STOP doit être en série avec toute la branche marche OU auto-maintien."
+  ],
+  "tests": [
+   "Marche et arrêt",
+   "STOP l’emporte quand FWD est maintenu"
+  ]
+ },
+ {
+  "id": "trig-release",
+  "level": 2,
+  "plant": "panel",
+  "title": "Fronts 1 : démarrer au RELÂCHEMENT du bouton",
+  "brief": "Sur certaines machines, un moteur démarre quand on <b>relâche</b> START, pas quand on appuie : ainsi, un bouton coincé ou scotché ne peut jamais démarrer la machine. Utilisez un <b>front descendant</b> (contact N).<ul><li>PB1 = START : le moteur L1 (Q0.0) démarre au moment où PB1 est <b>relâché</b>.</li><li>STOP (I0.3) l’arrête.</li><li>Si PB1 est maintenu plus de <b>3 s</b>, on le considère comme coincé : le voyant L4 (Q0.3) s’allume tant qu’il est maintenu, et le relâchement ne démarre <b>pas</b> le moteur.</li></ul>",
+  "hints": [
+   "N(I0.0) est vrai pendant exactement un cycle : celui où PB1 passe de 1 à 0. Utilisez-le pour mettre le moteur à 1 (SET).",
+   "Bouton coincé : NO(I0.0) TON(T0,3s). Mémorisez « cet appui était trop long » dans un bit mémoire (mis à 1 par la tempo), effacé à l’appui suivant avec P(I0.0).",
+   "Réseau de marche : N(I0.0) NC(trop long) NO(I0.3) SET(Q0.0). Réseau d’arrêt : NC(I0.3) RST(Q0.0)."
+  ],
+  "tests": [
+   "Rien tant que PB1 est maintenu",
+   "Démarre au relâchement",
+   "STOP arrête",
+   "Maintenu 3 s : voyant bouton coincé, et pas de démarrage au relâchement",
+   "Un appui normal ensuite fonctionne à nouveau"
+  ],
+  "tags": {
+   "I0.0": "START",
+   "Q0.0": "Moteur",
+   "Q0.3": "Bouton coincé"
+  }
+ }
+]

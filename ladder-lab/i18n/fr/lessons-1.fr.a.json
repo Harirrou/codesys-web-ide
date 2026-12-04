@@ -1,0 +1,198 @@
+[
+{
+ "id": "what-is-plc",
+ "title": "Qu’est-ce qu’un automate, et pourquoi le Ladder",
+ "summary": "Un ordinateur robuste qui lit des boutons et des capteurs, décide, puis commande moteurs et vannes, en boucle.",
+ "body": "\n<h3>Ce que c’est</h3>\n<p>Un <b>automate programmable</b> (API, en anglais PLC : Programmable Logic Controller) est un ordinateur industriel conçu pour commander des machines. Les fils des <b>entrées</b> (boutons-poussoirs, fins de course, capteurs) y arrivent, et les fils des <b>sorties</b> (contacteurs, voyants, électrodistributeurs, avertisseurs sonores) en repartent. Le programme, entre les deux, décide quelles sorties s’activent.</p>\n<p>Le <b>langage à contacts</b> (Ladder, LD) est la façon la plus courante d’écrire ce programme. Il ressemble volontairement à un schéma électrique : avant les automates, les machines étaient commandées par des armoires remplies de relais câblés entre eux. Le Ladder a gardé cette représentation pour que les électriciens puissent lire les nouveaux automates dès le premier jour.</p>\n<h3>Lire un Ladder</h3>\n<ul>\n<li>Les deux traits verticaux sont les <b>barres d’alimentation</b>. Imaginez que celle de gauche est la phase et celle de droite le neutre.</li>\n<li>Chaque ligne horizontale entre les deux est un <b>réseau</b>. Un réseau est une règle : <i>« si ces conditions sont remplies, alors cette sortie »</i>.</li>\n<li>Les conditions, à gauche, sont des <b>contacts</b> <code>-| |-</code>. Le résultat, à droite, est une <b>bobine</b> <code>-( )-</code>.</li>\n<li>Si un chemin continu de contacts « fermés » relie la barre de gauche à la bobine, la bobine est <b>excitée</b>. Dans PLC Start, les fils sous tension s’allument en vert.</li>\n</ul>\n[[sim:first]]\n<div class=\"callout where\"><b>Où rencontrer des automates :</b> lignes d’emballage, traitement de l’eau, usines automobiles, ascenseurs, CVC, ponts roulants, agroalimentaire, convoyeurs d’aéroports et d’entrepôts, skids pétroliers et gaziers. Tout ce qui comporte des moteurs, des vannes et des capteurs et doit tourner 24 h/24, 7 j/7.</div>\n<h3>Pourquoi pas un simple PC ou un Arduino ?</h3>\n<ul>\n<li><b>Robuste :</b> conçu pour résister à la chaleur, aux vibrations et aux perturbations électriques ; il fonctionne pendant des décennies.</li>\n<li><b>Déterministe :</b> il répète le même cycle toutes les quelques millisecondes, donc les temps de réponse sont prévisibles.</li>\n<li><b>Facile à maintenir :</b> un technicien peut visualiser le Ladder en ligne et voir exactement quel contact bloque une machine à 3 h du matin.</li>\n<li><b>E/S standard :</b> entrées 24 V DC, sorties relais ou transistor, cartes analogiques, bus de terrain.</li>\n</ul>",
+ "takeaways": [
+  "Entrées → programme → sorties.",
+  "Un réseau est une règle : les conditions à gauche, le résultat à droite.",
+  "Chemin vert de la barre de gauche jusqu’à la bobine = sortie à ON."
+ ],
+ "mistakes": [
+  "Croire que le Ladder est le câblage réel. C’est un programme : le câblage réel s’arrête aux bornes de l’automate."
+ ],
+ "sims": {
+  "first": {
+   "note": "Maintenez le bouton appuyé. Le contact se ferme, le réseau conduit et la bobine (le voyant) s’active.",
+   "inputs": {
+    "I0.0": "Bouton"
+   },
+   "outputs": {
+    "Q0.0": "Voyant"
+   }
+  }
+ }
+},
+{
+ "id": "scan-cycle",
+ "title": "Le cycle automate",
+ "summary": "Lire toutes les entrées → exécuter les réseaux de haut en bas → écrire toutes les sorties → recommencer.",
+ "body": "\n<h3>Ce que c’est</h3>\n<p>Un automate ne « surveille » pas un bouton comme vous le feriez. Il exécute en boucle un <b>cycle automate</b> (scrutation), en général toutes les 1 à 20 ms :</p>\n<ol>\n<li><b>Lecture des entrées :</b> il copie l’état de chaque borne d’entrée en mémoire (la mémoire image des entrées).</li>\n<li><b>Exécution du programme :</b> il évalue le réseau 1, puis le réseau 2, puis le réseau 3 … de haut en bas, de gauche à droite.</li>\n<li><b>Écriture des sorties :</b> il copie les bits de résultat vers les bornes de sortie.</li>\n<li><b>Tâches de fond</b> (communication, diagnostic), puis il recommence.</li>\n</ol>\n<h3>Pourquoi c’est important</h3>\n<p>Trois conséquences piègent les débutants :</p>\n<ul>\n<li>Un réseau ne peut utiliser que ce que les réseaux précédents ont déjà écrit <b>dans le même cycle</b>. L’ordre des réseaux compte.</li>\n<li>Si deux réseaux écrivent la même bobine, <b>c’est le dernier qui l’emporte</b> (voir « Les pièges du cycle »).</li>\n<li>Un signal plus court qu’un cycle peut passer inaperçu. C’est pourquoi les impulsions rapides demandent des entrées spéciales.</li>\n</ul>\n<h3>Le voir pas à pas</h3>\n<p>Dans le simulateur, appuyez sur <b>Pas à pas</b> pour exécuter une phase à la fois : lecture des entrées → réseau 1 → réseau 2 → écriture des sorties. Le réseau en cours d’exécution est surligné. Essayez avec cet exemple : le réseau 1 copie le bouton dans le bit mémoire M0.0, le réseau 2 copie M0.0 vers le voyant.</p>\n[[sim:scan]]\n<div class=\"callout tip\"><b>Astuce :</b> quand un programme « fait n’importe quoi », lisez-le comme le fait l’automate : un réseau à la fois, de haut en bas, avec les valeurs telles qu’elles sont <i>à cet instant</i>.</div>",
+ "takeaways": [
+  "Cycle = lire les entrées, exécuter les réseaux dans l’ordre, écrire les sorties.",
+  "Un réseau voit ce que les réseaux précédents ont écrit dans le même cycle."
+ ],
+ "mistakes": [
+  "S’attendre à voir les sorties changer en plein milieu d’un cycle.",
+  "Ignorer l’ordre des réseaux quand deux réseaux dépendent l’un de l’autre."
+ ],
+ "sims": {
+  "scan": {
+   "note": "Utilisez « Pas à pas » pour exécuter une phase à la fois et suivez le réseau surligné.",
+   "inputs": {
+    "I0.0": "Bouton"
+   },
+   "outputs": {
+    "Q0.0": "Voyant"
+   }
+  }
+ }
+},
+{
+ "id": "addresses",
+ "title": "Entrées, sorties et adresses",
+ "summary": "I0.0, c’est l’entrée 0, bit 0. Q désigne les sorties, M la mémoire. Donnez un nom à chaque signal.",
+ "body": "\n<h3>Adresses</h3>\n<p>Chaque signal se trouve à une <b>adresse</b> dans la mémoire de l’automate. PLC Start utilise des adresses de type Siemens, comme dans la vidéo que vous avez regardée :</p>\n<div class=\"tbl\"><table>\n<tr><th>Adresse</th><th>Signification</th><th>Exemple</th></tr>\n<tr><td><code>I0.0 … I1.7</code></td><td><b>Entrées</b> TOR (octet.bit)</td><td>I0.1 = bouton Marche</td></tr>\n<tr><td><code>Q0.0 … Q1.7</code></td><td><b>Sorties</b> TOR</td><td>Q0.0 = électrodistributeur 1</td></tr>\n<tr><td><code>M0.0 … M9.7</code></td><td><b>Bits mémoire</b> (relais internes)</td><td>M0.1 = « système en marche »</td></tr>\n<tr><td><code>T0 … T31</code></td><td><b>Temporisations</b> : T0 est le bit terminé ; T0.ET est le temps écoulé en ms</td><td>T1 = tempo de 5 s terminée</td></tr>\n<tr><td><code>C0 … C31</code></td><td><b>Compteurs</b> : C0 est le bit terminé ; C0.CV est la valeur de comptage</td><td>C0.CV = cartons comptés</td></tr>\n<tr><td><code>MW0 …</code></td><td><b>Mots</b> mémoire (nombres sur 16 bits)</td><td>MW0 = numéro d’étape</td></tr>\n<tr><td><code>SM0.0 / SM0.1 / SM0.5</code></td><td>Bits système : toujours à 1 / premier cycle / horloge 1 Hz</td><td>SM0.5 = clignoteur</td></tr>\n</table></div>\n<p><code>I0.3</code> signifie <b>octet 0, bit 3</b>. Huit bits forment un octet : après I0.7 vient donc I1.0.</p>\n<h3>Même principe, autres marques</h3>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Siemens</th><th>Allen-Bradley</th><th>IEC / CODESYS</th></tr>\n<tr><td>Entrée</td><td>I0.0</td><td>Local:1:I.Data.0</td><td>%IX0.0</td></tr>\n<tr><td>Sortie</td><td>Q0.0</td><td>Local:2:O.Data.0</td><td>%QX0.0</td></tr>\n<tr><td>Bit mémoire</td><td>M0.0</td><td>B3:0/0 ou un tag BOOL</td><td>%MX0.0 ou une variable BOOL</td></tr>\n<tr><td>Temporisation à la montée</td><td>TON / S_ODT</td><td>TON (.DN .TT .EN)</td><td>TON (Q, ET)</td></tr>\n</table></div>\n<h3>Mnémoniques (tags)</h3>\n<p>Personne ne retient que I0.5 correspond à « Capteur 4 ». Dans les vrais projets, chaque adresse reçoit un <b>mnémonique</b>, comme dans la table des E/S en bas de votre vidéo. PLC Start affiche le mnémonique au-dessus de chaque contact et l’adresse en dessous. Les automates modernes (CODESYS, TIA Portal, Studio 5000) permettent de programmer presque entièrement avec des noms symboliques.</p>\n<div class=\"callout tip\"><b>Habitude à prendre dès maintenant :</b> établissez la liste des E/S avant de dessiner le moindre réseau. Adresse, mnémonique, description et, pour les entrées, le câblage de l’appareil en NO ou en NF.</div>",
+ "takeaways": [
+  "I = entrées, Q = sorties, M = mémoire, T = temporisations, C = compteurs, MW = mots.",
+  "Travaillez toujours à partir d’une liste des E/S avec mnémoniques."
+ ],
+ "mistakes": [
+  "Écrire sur une adresse d’entrée. Les entrées sont écrites par l’appareil de terrain, pas par le programme."
+ ]
+},
+{
+ "id": "data-sizes",
+ "title": "Bits, octets et mots : l’organisation de la mémoire automate",
+ "summary": "Ce que signifient mémento, octet, mot et double mot, leur taille, ce qu’on y range et comment ils se superposent.",
+ "body": "\n<h3>Le bit : un oui / non</h3>\n<p>La plus petite donnée qu’un automate stocke est le <b>bit</b> : 0 ou 1, arrêt ou marche, faux ou vrai (type de données <b>BOOL</b>). Un bouton-poussoir, un capteur, un voyant, un contacteur moteur : chacun correspond à un bit. <code>I0.3</code> est un bit d’entrée, <code>Q0.0</code> un bit de sortie, <code>M0.1</code> un bit mémoire.</p>\n<h3>Les mémentos : la zone M</h3>\n<p><b>Mémento</b> est le nom que Siemens donne en français à la zone <b>M</b> (en anglais bit memory, en allemand <i>Merker</i>, « marqueur »). C’est un ensemble de bits internes à l’automate, <b>reliés à aucun fil</b> : ce sont les <b>relais auxiliaires</b> propres à l’automate. Votre programme les écrit et les lit pour mémoriser des informations : « le moteur a été démarré », « l’étape 3 est active », « une alarme s’est produite ». D’autres marques parlent de relais internes, de bits internes (Rockwell : B3 / tags BOOL) ou de %MX (CODESYS).</p>\n<div class=\"tbl\"><table>\n<tr><th>Zone</th><th>Lettre</th><th>Ce qu’on y trouve</th><th>Qui l’écrit</th></tr>\n<tr><td>Entrées</td><td>I</td><td>boutons, commutateurs, capteurs (et entrées analogiques AIW / IW)</td><td>le terrain, copié au début de chaque cycle</td></tr>\n<tr><td>Sorties</td><td>Q</td><td>voyants, contacteurs, distributeurs (et sorties analogiques AQW / QW)</td><td>votre programme, envoyé vers les bornes à la fin de chaque cycle</td></tr>\n<tr><td><b>Mémentos</b></td><td><b>M</b></td><td>indicateurs, mémorisations, étapes, résultats intermédiaires ; mots MW pour les nombres</td><td>votre programme uniquement</td></tr>\n<tr><td>Temporisations / compteurs</td><td>T / C</td><td>bits d’état et valeurs des temporisations et des compteurs</td><td>les instructions de temporisation et de comptage</td></tr>\n<tr><td>Blocs de données</td><td>DB</td><td>données structurées plus volumineuses (S7-300/1200/1500)</td><td>votre programme</td></tr>\n</table></div>\n<h3>Octet, mot, double mot</h3>\n<div class=\"tbl\"><table>\n<tr><th>Taille</th><th>Bits</th><th>Exemple d’adresse</th><th>Plage</th><th>Usage typique</th></tr>\n<tr><td><b>Bit</b> (BOOL)</td><td>1</td><td>M10.3</td><td>0 / 1</td><td>bouton, voyant, indicateur</td></tr>\n<tr><td><b>Octet</b> (BYTE)</td><td>8</td><td>MB10 = M10.0 … M10.7</td><td>0 … 255</td><td>8 entrées d’un coup, un petit code</td></tr>\n<tr><td><b>Mot</b> (WORD / INT)</td><td>16</td><td>MW10 = MB10 + MB11</td><td>0 … 65535 / −32768 … 32767</td><td>valeurs analogiques, compteurs, numéros d’étape, consignes</td></tr>\n<tr><td><b>Double mot</b> (DWORD / DINT / REAL)</td><td>32</td><td>MD10 = MW10 + MW12</td><td>±2 147 483 647, ou nombres à virgule (REAL)</td><td>grands comptages, totaux de débit, valeurs mises à l’échelle avec décimales</td></tr>\n</table></div>\n<p>Voilà pourquoi les adresses s’écrivent <code>I0.3</code> : <b>octet 0, bit 3</b>. Un octet compte 8 bits (0 … 7) : après I0.7 vient donc I1.0.</p>\n<h3>Les nombres aussi sont des bits</h3>\n<p>Chaque bit d’un octet ou d’un mot a un <b>poids</b> : 1, 2, 4, 8, 16, 32, 64, 128 … La valeur est la somme des poids des bits à 1. <code>0000 0101</code> = 4 + 1 = <b>5</b>. Les programmeurs l’écrivent souvent en <b>hexadécimal</b> (groupes de 4 bits) : <code>16#05</code>. Basculez les bits ci-dessous et observez les valeurs de l’octet et du mot.</p>\n[[mem:explorer]]\n<h3>Le piège sur les vrais automates : les adresses se chevauchent</h3>\n<div class=\"callout where\"><b>Essayez :</b> la leçon <a href=\"#lesson-memory-map\">Le mur de mémoire</a> vous permet de placer des adresses sur un mur de voyants et de voir le chevauchement.</div>\n<p>Sur un automate Siemens, les zones se superposent : <b>MW10, c’est MB10 et MB11</b>, c’est-à-dire <b>M10.0 … M11.7</b>. Écrire M10.0 modifie MW10 ! Et <b>MW10 et MW11 partagent MB11</b> : deux mots voisins s’écrasent mutuellement. C’est pourquoi les vrais programmes utilisent des numéros de mots <b>pairs</b> : MW10, MW12, MW14 (et MD10, MD14 pour les doubles mots). Chez Siemens, le <b>premier</b> octet est l’octet de <b>poids fort</b> du mot (voir ci-dessus).</p>\n<div class=\"callout tip\"><b>Dans PLC Start</b>, les bits (M10.0) et les mots (MW10) sont séparés : un débutant ne peut pas casser un compteur en écrivant un bit, et les projets utilisent parfois MW20, MW21, MW22 côte à côte. Sur un vrai automate S7, vous les numéroteriez MW20, MW22, MW24. CODESYS numérote les %MW par mots (%MW1 = octets 2 et 3) et Rockwell utilise des tags nommés : le chevauchement s’y présente autrement, mais le principe reste le même.</div>\n<div class=\"callout where\"><b>Où vous le rencontrez :</b> dans chaque liste des E/S (adresses octet.bit), chaque valeur analogique (un mot), chaque variable IHM (BOOL, INT, REAL), et chaque fois que vous lisez la table d’occupation mémoire (memory map) d’un manuel d’automate.</div>",
+ "takeaways": [
+  "Bit = 0/1 ; octet = 8 bits ; mot = 16 bits ; double mot = 32 bits.",
+  "Mémento (M, Merker) = les relais internes de l’automate, pour vos propres indicateurs et valeurs.",
+  "I0.3 = octet 0, bit 3. Après le bit 7 vient l’octet suivant.",
+  "Les bits ont des poids 1, 2, 4, 8 … ; un nombre est leur somme.",
+  "Sur un vrai Siemens, MW10 = MB10 + MB11 = M10.0 … M11.7 : utilisez des numéros de mots pairs."
+ ],
+ "mistakes": [
+  "Utiliser MW10 et MW11 ensemble sur un vrai S7 (ils se chevauchent).",
+  "Écrire un bit (M10.0) qui fait partie d’un mot que vous utilisez aussi.",
+  "Croire qu’un mot (INT) peut contenir plus de 32767."
+ ]
+},
+{
+ "id": "no-contact",
+ "title": "Contact normalement ouvert et bobine",
+ "summary": "-| |- laisse passer le courant quand son bit vaut 1. -( )- copie le résultat du réseau dans un bit.",
+ "body": "\n<h3>Ce que c’est</h3>\n<p>Le <b>contact normalement ouvert (NO)</b> <code>-| |-</code> pose une seule question : <i>« ce bit vaut-il 1 ? »</i> Si oui, il se ferme et le courant passe. Sinon, il reste ouvert.</p>\n<p>La <b>bobine</b> <code>-( )-</code> écrit la réponse : si le courant l’atteint, son bit passe à 1, sinon à 0. À chaque cycle, encore et encore.</p>\n[[sim:no]]\n<h3>Pourquoi « normalement ouvert » ?</h3>\n<p>Le nom vient des relais : un contact NO est ouvert à l’état normal (relais non alimenté) et se ferme quand la bobine du relais est excitée. Dans l’automate, « excitée » signifie que le bit vaut 1.</p>\n<h3>Où on l’utilise</h3>\n<p>Partout. Boutons de marche, capteurs « porte fermée », conditions d’autorisation, contacts d’autres sorties, bits terminés des temporisations. C’est l’instruction la plus utilisée dans n’importe quel programme.</p>\n<div class=\"callout tip\"><b>Lisez-le à voix haute :</b> « SI PB1 ALORS L1 ». Un contact seul suivi d’une bobine n’est qu’une copie : <code>L1 := PB1</code>.</div>",
+ "takeaways": [
+  "Contact NO : le bit vaut-il 1 ?",
+  "Bobine : écrire le résultat du réseau dans le bit."
+ ],
+ "mistakes": [
+  "S’attendre à ce que la bobine reste active une fois le bouton relâché. Il faut pour cela un auto-maintien (niveau 2)."
+ ],
+ "sims": {
+  "no": {
+   "inputs": {
+    "I0.0": "PB1"
+   },
+   "outputs": {
+    "Q0.0": "L1"
+   }
+  }
+ }
+},
+{
+ "id": "nc-contact",
+ "title": "Contact normalement fermé (NON)",
+ "summary": "-|/|- laisse passer le courant quand son bit vaut 0. C’est le NON de la logique.",
+ "body": "\n<h3>Ce que c’est</h3>\n<p>Le <b>contact normalement fermé (NF)</b> <code>-|/|-</code> pose la question inverse : <i>« ce bit vaut-il 0 ? »</i> Il laisse passer le courant tant que le bit vaut 0 et s’ouvre quand le bit passe à 1.</p>\n[[sim:nc]]\n<h3>Où on l’utilise</h3>\n<ul>\n<li><b>« Pas encore » :</b> faire tourner la pompe tant que la cuve n’est PAS pleine.</li>\n<li><b>Verrouillages :</b> marche avant seulement si la marche arrière n’est PAS active.</li>\n<li><b>Couper un auto-maintien :</b> une condition d’arrêt en série.</li>\n<li><b>Terminer une étape :</b> l’étape 2 reste active tant que l’étape 3 n’est PAS active (comme M0.3 dans votre vidéo).</li>\n</ul>\n<div class=\"callout warn\"><b>Important :</b> un contact NF dans le programme n’a rien à voir avec le câblage NO ou NF de l’interrupteur réel. C’est la confusion n° 1 en programmation d’automates. La leçon 7 explique pourquoi.</div>",
+ "takeaways": [
+  "Contact NF : le bit vaut-il 0 ? C’est un NON.",
+  "Un contact NF est fermé quand son bit vaut 0."
+ ],
+ "mistakes": [
+  "Utiliser des contacts NF pour des boutons d’arrêt déjà câblés en NF (voir leçon 7)."
+ ],
+ "sims": {
+  "nc": {
+   "inputs": {
+    "I0.1": "PB2"
+   },
+   "outputs": {
+    "Q0.1": "Prêt"
+   }
+  }
+ }
+},
+{
+ "id": "and-or",
+ "title": "Série = ET, parallèle = OU",
+ "summary": "Des contacts en série doivent tous être fermés. Les branches offrent des chemins alternatifs.",
+ "body": "\n<h3>Série = ET</h3>\n<p>Des contacts placés les uns après les autres forment une chaîne. Le courant ne passe que si <b>tous</b> les contacts sont fermés : <code>Press := PB1 AND PB2</code>.</p>\n[[sim:and]]\n<h3>Parallèle = OU</h3>\n<p>Une <b>branche</b> offre au courant un second chemin autour d’un contact. Si <b>au moins un</b> chemin est fermé, le courant passe : <code>Light := SW1 OR SW2</code>.</p>\n[[sim:or]]\n<h3>Les combiner</h3>\n<p>Les vrais réseaux mélangent les deux. Ne dessinez la branche qu’autour de la partie en OU :</p>\n<p><code>Pump := Auto AND (Local OR Remote)</code></p>\n[[sim:combo]]\n<h3>Tables de vérité</h3>\n<div class=\"tbl\"><table>\n<tr><th>A</th><th>B</th><th>A ET B (série)</th><th>A OU B (parallèle)</th></tr>\n<tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>\n<tr><td>0</td><td>1</td><td>0</td><td>1</td></tr>\n<tr><td>1</td><td>0</td><td>0</td><td>1</td></tr>\n<tr><td>1</td><td>1</td><td>1</td><td>1</td></tr>\n</table></div>\n<div class=\"callout where\"><b>Où :</b> commande bimanuelle d’une presse (ET ; la vraie fonction de sécurité exige en plus un relais de sécurité), « marche depuis le pupitre OU depuis l’IHM » (OU), conditions d’autorisation comme « protecteur fermé ET pression d’air OK ET aucun défaut ».</div>\n<div class=\"callout tip\"><b>Astuce :</b> appuyez à tout moment sur <b>ST</b> dans le simulateur pour voir vos réseaux écrits sous forme booléenne. Lire <code>A AND (B OR C)</code> à côté du schéma entraîne vite votre œil.</div>",
+ "takeaways": [
+  "Série = ET, branche parallèle = OU.",
+  "La branche n’entoure que la partie en OU."
+ ],
+ "mistakes": [
+  "Refermer une branche au mauvais endroit, ce qui met en OU plus que prévu.",
+  "Oublier que la branche doit se refermer avant la bobine."
+ ],
+ "sims": {
+  "and": {
+   "inputs": {
+    "I0.0": "Main gauche",
+    "I0.1": "Main droite"
+   },
+   "outputs": {
+    "Q0.0": "Presse"
+   }
+  },
+  "or": {
+   "inputs": {
+    "I0.4": "Inter porte",
+    "I0.5": "Inter escalier"
+   },
+   "outputs": {
+    "Q0.2": "Éclairage couloir"
+   }
+  },
+  "combo": {
+   "inputs": {
+    "I0.4": "Auto",
+    "I0.0": "Local",
+    "I0.5": "À distance"
+   },
+   "outputs": {
+    "Q0.0": "Pompe"
+   }
+  }
+ }
+},
+{
+ "id": "field-vs-program",
+ "title": "Câblage NO/NF réel et contacts du programme",
+ "summary": "Les boutons d’arrêt sont câblés en NF par sécurité : dans le programme, vous utilisez donc un contact NO. Voici pourquoi.",
+ "body": "\n<h3>Deux mondes différents</h3>\n<p>Il existe <b>deux</b> choix « NO / NF » indépendants :</p>\n<ol>\n<li><b>Câblage terrain :</b> l’interrupteur physique est-il câblé sur son contact NO ou sur son contact NF ? C’est ce qui détermine si le <b>bit d’entrée</b> vaut 1 ou 0 au repos.</li>\n<li><b>Contact du programme :</b> testez-vous ce bit à 1 (contact NO) ou à 0 (contact NF) ?</li>\n</ol>\n<div class=\"tbl\"><table>\n<tr><th>Appareil</th><th>Câblage</th><th>Au repos, entrée =</th><th>Appuyé, entrée =</th><th>Pour agir quand il est <i>appuyé</i>, utilisez</th></tr>\n<tr><td>Bouton de marche</td><td>NO</td><td>0</td><td>1</td><td><code>-| |-</code> contact NO</td></tr>\n<tr><td>Bouton d’arrêt</td><td>NF</td><td>1</td><td>0</td><td><code>-|/|-</code> contact NF</td></tr>\n<tr><td colspan=\"4\">… mais le rôle d’un bouton d’arrêt est d’<b>autoriser la marche tant qu’il n’est PAS appuyé</b> : dans le réseau du moteur, il faut donc laisser passer le courant quand l’entrée = 1 :</td><td><code>-| |-</code> contact NO</td></tr>\n</table></div>\n<h3>Pourquoi câbler les arrêts en NF ? Pour la sécurité positive.</h3>\n<p>Si le fil d’un bouton d’arrêt NF se coupe ou si une borne se desserre, l’entrée retombe à 0, exactement comme lors d’un appui sur STOP, et la machine <b>s’arrête</b>. Avec un bouton d’arrêt NO, un fil coupé passerait inaperçu jusqu’au jour où quelqu’un appuie sur STOP et où rien ne se passe.</p>\n<p>Il en va de même pour les relais thermiques, les interrupteurs de protecteurs, les pressostats et la plupart des signaux liés à la sécurité : ils sont câblés de sorte qu’<b>un signal sain = 1</b>.</p>\n[[sim:stop]]\n<div class=\"callout warn\"><b>Bug classique :</b> le schéma représente le bouton d’arrêt en NF, alors le programmeur utilise lui aussi un contact NF. Résultat : l’entrée d’arrêt vaut 1 au repos, le contact NF est ouvert et le moteur <b>ne démarre jamais</b>. Essayez l’exercice « Chasse au bug : le moteur ne démarre pas ».</div>\n<div class=\"callout tip\"><b>Règle pratique :</b> dans le programme, pensez au <b>bit</b>, pas au bouton. Demandez-vous : « quand tout va bien, ce bit vaut-il 1 ou 0 ? » Puis choisissez le contact qui laisse passer le courant dans l’état normal.</div>",
+ "takeaways": [
+  "Le câblage NO/NF fixe la valeur du bit ; le contact NO/NF du programme teste ce bit.",
+  "Arrêts, relais thermiques et protecteurs sont câblés en NF (sécurité positive) : dans les réseaux de marche, testez-les avec des contacts NO."
+ ],
+ "mistakes": [
+  "Recopier le symbole du schéma de câblage dans le programme sans réfléchir à la valeur du bit."
+ ],
+ "sims": {
+  "stop": {
+   "note": "Regardez I0.3 : il vaut 1 tant que personne ne touche STOP. C’est pourquoi le programme utilise pour lui un contact NO.",
+   "inputs": {
+    "I0.0": "START",
+    "I0.3": "STOP (câblé NF)"
+   },
+   "outputs": {
+    "Q0.0": "Moteur"
+   }
+  }
+ }
+}
+]

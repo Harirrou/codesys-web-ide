@@ -1,0 +1,319 @@
+[
+ {
+  "id": "tc-after",
+  "level": 3,
+  "plant": "panel",
+  "title": "Chronogramme : il reste allumé un peu plus longtemps",
+  "brief": "<b>L1</b> s’allume avec le bouton <b>PB1</b> et reste allumé un moment après. Écrivez le programme qui produit ces chronogrammes. Les tests jouent les signaux d’entrée et comparent vos sorties au chronogramme (un front peut être en avance ou en retard de 0.15 s).",
+  "hints": [
+   "Mesurez le temps entre le front descendant de PB1 et le front descendant de L1.",
+   "Regardez le chronogramme 2 : un nouvel appui pendant le temps de maintien. Le temps repart-il de zéro ?",
+   "NO(I0.0) TOF(T0,2s), puis NO(T0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Chronogramme 1 : deux appuis",
+   "Chronogramme 2 : un nouvel appui pendant le temps de maintien"
+  ],
+  "charts": [
+   {
+    "title": "deux appuis",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "un nouvel appui pendant le temps de maintien",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tc-stretch",
+  "level": 3,
+  "plant": "panel",
+  "title": "Chronogramme : toujours la même durée",
+  "brief": "Chaque appui sur <b>PB1</b> donne la même impulsion sur <b>L1</b>, quelle que soit la durée d’appui sur le bouton. Écrivez le programme qui produit ces chronogrammes. Les tests jouent les signaux d’entrée et comparent vos sorties au chronogramme (un front peut être en avance ou en retard de 0.15 s).",
+  "hints": [
+   "Mesurez la durée de L1 pour l’appui court et pour l’appui long.",
+   "Chronogramme 2 : un second appui pendant l’impulsion. Cela change-t-il quelque chose ?",
+   "NO(I0.0) TP(T0,3s), puis NO(T0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Chronogramme 1 : un appui court et un appui long",
+   "Chronogramme 2 : un second appui pendant l’impulsion"
+  ],
+  "charts": [
+   {
+    "title": "un appui court et un appui long",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "un second appui pendant l’impulsion",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "count-boxes",
+  "level": 4,
+  "plant": "conveyor",
+  "title": "Lot de cinq cartons",
+  "brief": "<b>START</b> lance le tapis (auto-maintien, STOP l’arrête). Comptez les cartons à la cellule photoélectrique. Après <b>5 cartons</b>, le tapis s’arrête tout seul et <b>Lot terminé</b> (Q0.1) s’allume. Un nouvel appui sur START remet le comptage à zéro et lance un nouveau lot.",
+  "hints": [
+   "CTU(C0,5) compte les fronts montants de la cellule photoélectrique.",
+   "Placez NC(C0) dans le réseau du moteur, et RST(C0) sur START."
+  ],
+  "tests": [
+   "Le tapis démarre",
+   "S’arrête après 5",
+   "START lance un nouveau lot"
+  ]
+ },
+ {
+  "id": "parking",
+  "level": 4,
+  "plant": "parking",
+  "title": "Compteur de parking",
+  "brief": "Le parking compte <b>5 places</b>. Comptez les voitures qui entrent (capteur d’entrée) et qui sortent (capteur de sortie) avec <b>un seul compteur</b>. Affichez <b>FULL</b> (Q0.0) à 5 voitures, sinon <b>SPACES</b> (Q0.1). RESET remet le comptage à zéro.",
+  "hints": [
+   "CTU et CTD peuvent partager le même numéro de compteur : l’un ajoute, l’autre retranche."
+  ],
+  "tests": [
+   "Parking vide",
+   "Il se remplit",
+   "Une voiture sort → place libre",
+   "RESET"
+  ]
+ },
+ {
+  "id": "compare",
+  "level": 4,
+  "plant": "panel",
+  "title": "Indicateurs de seuil (comparaison)",
+  "brief": "Comptez les appuis sur PB1 dans le compteur C1 (présélection 100). L1 s’allume quand <b>compteur ≥ 3</b>, L2 quand <b>compteur ≥ 6</b>, L3 quand le compteur vaut <b>exactement 4</b>. PB2 remet le comptage à zéro.",
+  "hints": [
+   "Un contact de comparaison lit un nombre (comme C1.CV) et laisse passer le courant quand la comparaison est vraie."
+  ],
+  "tests": [
+   "Seuils",
+   "Remise à zéro"
+  ],
+  "tags": {
+   "I0.0": "Comptage",
+   "I0.1": "Remise à zéro",
+   "Q0.0": "≥ 3",
+   "Q0.1": "≥ 6",
+   "Q0.2": "exactement 4"
+  }
+ },
+ {
+  "id": "math",
+  "level": 4,
+  "plant": "panel",
+  "title": "Tableau des scores (MOV et ADD)",
+  "brief": "Tenez un score dans <b>MW10</b>. Chaque appui sur PB1 ajoute 1, chaque appui sur PB2 ajoute 5, PB3 le remet à 0. L1 s’allume quand le score atteint 10 ou plus.",
+  "hints": [
+   "ADD s’exécute à chaque cycle tant que son réseau est alimenté : alimentez-le donc avec un contact front montant P(...).",
+   "MOV(0,MW10) efface le mot."
+  ],
+  "tests": [
+   "Ajoute un par appui",
+   "Ajoute cinq",
+   "Remet à zéro"
+  ],
+  "tags": {
+   "I0.0": "+1",
+   "I0.1": "+5",
+   "I0.2": "Remise à zéro",
+   "Q0.0": "≥ 10"
+  }
+ },
+ {
+  "id": "analog-scale",
+  "level": 4,
+  "plant": "atank",
+  "title": "Mise à l’échelle d’un signal de niveau 4–20 mA",
+  "brief": "Le transmetteur de niveau fournit <b>AIW0</b> : de 6400 à 0 % (4 mA) jusqu’à 32000 à 100 % (20 mA). Convertissez-le en <b>pourcentage dans MW0</b> (0–100). Allumez ensuite l’<b>Alarme haute</b> (Q0.0) à ≥ 90 % et l’<b>Alarme basse</b> (Q0.1) à ≤ 10 %.",
+  "hints": [
+   "Pourcentage = (AIW0 − 6400) ÷ 256, car 25600 points ÷ 100 % = 256 points par pour cent.",
+   "Utilisez un contact toujours vrai SM0.0 avec SUB(AIW0,6400,MW0), puis DIV(MW0,256,MW0) dans le réseau suivant.",
+   "Les alarmes sont des contacts de comparaison sur MW0."
+  ],
+  "tests": [
+   "Mise à l’échelle correcte à 20 %",
+   "Alarme haute à 90 %",
+   "Alarme basse à 10 %"
+  ]
+ },
+ {
+  "id": "ctd-batch",
+  "level": 4,
+  "plant": "conveyor",
+  "title": "Lot à rebours (CTD)",
+  "brief": "Utilisez un <b>décompteur</b>. START recharge le décompteur à <b>4</b> et lance le tapis. Chaque carton vu par la cellule photoélectrique <b>décompte</b> d’une unité. À 0, le tapis s’arrête et Lot terminé (Q0.1) s’allume.",
+  "hints": [
+   "CTD(C0,4) démarre à la présélection et est terminé quand CV ≤ 0.",
+   "Une bobine RESET sur un décompteur recharge la présélection."
+  ],
+  "tests": [
+   "Décompte jusqu’à 0",
+   "START recharge"
+  ]
+ },
+ {
+  "id": "stages-cmp",
+  "level": 4,
+  "plant": "panel",
+  "title": "Trois paliers avec une seule tempo",
+  "brief": "Tant que PB1 est maintenu, allumez L1 après <b>1 s</b>, L2 après <b>2 s</b> et L3 après <b>3 s</b>, avec <b>une seule</b> TON et des comparaisons sur son temps écoulé (T0.ET est en ms). Relâcher PB1 éteint tout.",
+  "hints": [
+   "TON(T0, 10s) sur PB1, puis CMP(T0.ET>=1000) → L1, et ainsi de suite."
+  ],
+  "tests": [
+   "Paliers",
+   "Le relâchement réinitialise"
+  ],
+  "tags": {
+   "I0.0": "Maintenir",
+   "Q0.0": "Après 1 s",
+   "Q0.1": "Après 2 s",
+   "Q0.2": "Après 3 s"
+  }
+ },
+ {
+  "id": "shift-chaser",
+  "level": 4,
+  "plant": "panel",
+  "title": "Registre à décalage 6/6 : chenillard",
+  "brief": "Voici <b>SHRB</b>, le registre à décalage de bits. Avec <b>SW1</b> enclenché, un voyant allumé court de <b>L1 à L8</b>, d’un pas toutes les <b>0.5 s</b>, puis revient à L1. Un seul voyant est allumé à la fois. Avec <b>SW2</b> enclenché, il court <b>en sens inverse</b> (L8 → L1, puis retour à L8). SW1 à 0 : tous les voyants éteints. Utilisez SHRB directement sur les sorties des voyants Q0.0 … Q0.7.",
+  "hints": [
+   "SHRB(DATA, START, N) : chaque fois que le réseau est vrai, Q0.0 … Q0.7 se décalent d’une place vers le haut et DATA entre dans Q0.0. N = −8 décale dans l’autre sens : DATA entre dans Q0.7.",
+   "SHRB décale à CHAQUE cycle tant que son réseau est vrai. Alimentez-le avec une impulsion d’un cycle : une TON qui se réinitialise elle-même (NO(SW1) NC(T0) TON(T0,500ms)) donne une impulsion toutes les 0.5 s.",
+   "DATA pour le décalage vers le haut = « L8 est allumé » (la lumière fait le tour) OU « tous les voyants éteints » (départ)."
+  ],
+  "tests": [
+   "Démarre à L1 et monte toutes les 0.5 s",
+   "Un seul voyant à la fois",
+   "Repart de L8 vers L1",
+   "SW2 le fait tourner en sens inverse, de L1 vers L8",
+   "SW1 à 0 : tous les voyants éteints"
+  ]
+ },
+ {
+  "id": "sr-hand",
+  "level": 4,
+  "plant": "panel",
+  "title": "Registre à décalage 1/6 : décaler à la main",
+  "brief": "Votre premier registre à décalage, pas à pas, à la main. Les huit voyants <b>L1 … L8</b> sont les huit bits du registre. <b>SW1</b> est le bit DATA (ce qui entre). Chaque <b>appui</b> sur <b>PB1</b> provoque un décalage : chaque voyant transmet son état au suivant, L1 prend la valeur de SW1, et ce qui était dans L8 sort du registre. Maintenir PB1 enfoncé ne doit provoquer qu’<b>un seul</b> décalage. Un seul réseau suffit !",
+  "hints": [
+   "L’instruction est SHRB(DATA, START, LENGTH). Ici : DATA = I0.4 (SW1), START = Q0.0 (L1), LENGTH = 8.",
+   "SHRB décale chaque fois que son réseau est vrai. Placez devant un contact P (front montant) pour PB1 : un appui = exactement un décalage.",
+   "Essayez d’abord dans le Labo : enclenchez SW1, appuyez trois fois sur PB1, remettez SW1 à 0, appuyez encore… et regardez les 1 avancer."
+  ],
+  "tests": [
+   "SW1 à 1, un appui : L1 s’allume",
+   "Chaque appui avance le motif d’un voyant",
+   "Maintenir PB1 ne décale qu’une fois",
+   "Le dernier bit sort après L8"
+  ]
+ },
+ {
+  "id": "bug-sr-edge",
+  "level": 4,
+  "plant": "panel",
+  "title": "Chasse au bug : le registre se remplit en un éclair",
+  "brief": "Un collègue a écrit le programme « décaler à la main », mais quand on appuie sur PB1 avec SW1 enclenché, <b>les huit voyants s’allument d’un coup</b>, et avec SW1 à 0 ils s’éteignent tous d’un coup. Trouvez pourquoi et corrigez. L’exercice est le même que Registre à décalage 1/6.",
+  "hints": [
+   "Combien de cycles se déroulent pendant que vous maintenez un bouton un quart de seconde ? (Ici, un cycle dure 10 ms.)",
+   "Un simple contact NO laisse le réseau vrai à chaque cycle pendant l’appui : le registre décale donc à chaque cycle, et 8 décalages ne prennent que 80 ms.",
+   "Remplacez le contact NO par un contact P (front montant)."
+  ],
+  "tests": [
+   "SW1 à 1, un appui : L1 s’allume",
+   "Chaque appui avance le motif d’un voyant",
+   "Maintenir PB1 ne décale qu’une fois",
+   "Le dernier bit sort après L8"
+  ]
+ },
+ {
+  "id": "sr-clear",
+  "level": 4,
+  "plant": "panel",
+  "title": "Registre à décalage 2/6 : l’effacer (un réseau, plusieurs sorties)",
+  "brief": "Ajoutez un bouton d’<b>effacement</b> : <b>PB2</b> éteint les huit voyants d’un coup. Faites-le en <b>un seul réseau</b> : un contact à gauche, <b>huit sorties RST en parallèle</b> à droite. Ce schéma « une condition, plusieurs sorties » est très courant dans les vrais programmes : il signifie exactement la même chose que huit réseaux séparés avec le même contact, en plus court et plus lisible.",
+  "hints": [
+   "Placez RST(Q0.0) après un contact NO(PB2). Sélectionnez ensuite la dernière case avant la colonne des sorties et utilisez « Branche vers le bas depuis le côté droit » pour ouvrir un chemin parallèle pour la sortie suivante.",
+   "Toutes les sorties sur la même ligne verticale reçoivent le même courant : quand PB2 est appuyé, elles agissent toutes dans le même cycle.",
+   "Sous forme texte : NO(I0.1) ~ | RST(Q0.0) sur la première ligne, puis des lignes « . . . . . . | RST(Q0.1) », et RST(Q0.7) seul sur la dernière ligne."
+  ],
+  "tests": [
+   "SW1 à 1, un appui : L1 s’allume",
+   "Chaque appui avance le motif d’un voyant",
+   "PB2 efface les huit voyants d’un coup",
+   "Le décalage fonctionne de nouveau après l’effacement"
+  ]
+ },
+ {
+  "id": "sr-delay",
+  "level": 4,
+  "plant": "panel",
+  "title": "Registre à décalage 3/6 : se souvenir sur 3 bouteilles",
+  "brief": "Voici maintenant la <b>vraie raison d’être</b> des registres à décalage. Un contrôleur en début de ligne inspecte chaque bouteille ; l’<b>éjecteur se trouve 3 bouteilles plus loin</b>. Appuyez sur <b>PB1</b> chaque fois qu’une bouteille passe devant le contrôleur, avec <b>SW1</b> enclenché si cette bouteille est <b>mauvaise</b>. Affichez les quatre premières positions de la ligne sur <b>L1 … L4</b> (L1 = au contrôleur, L4 = à l’éjecteur). <b>L8 = éjecteur</b> : il doit être actif exactement pendant que la <b>mauvaise</b> bouteille est devant lui, 3 bouteilles après son contrôle, et jamais pour les bonnes bouteilles. Utilisez les bits mémoire M10.0 … M10.7 pour le registre.",
+  "hints": [
+   "Horloge : P(PB1), un décalage par bouteille. DATA : SW1 (mauvaise). Registre : SHRB(I0.4,M10.0,8).",
+   "Numéro du bit = nombre de bouteilles entre le contrôleur et le poste. Le contrôleur est le bit 0, donc l’éjecteur, 3 bouteilles plus loin, est le bit 3.",
+   "Ensuite, c’est simplement NO(M10.3) → L8. Le registre se souvient pour vous, même avec plusieurs mauvaises bouteilles en chemin."
+  ],
+  "tests": [
+   "La mauvaise bouteille atteint l’éjecteur 3 bouteilles plus tard",
+   "Les bonnes bouteilles ne sont jamais éjectées",
+   "Deux mauvaises bouteilles à la suite"
+  ]
+ },
+ {
+  "id": "sr-history",
+  "level": 4,
+  "plant": "panel",
+  "title": "Registre à décalage 4/6 : les trois derniers résultats",
+  "brief": "Un banc d’essai contrôle les produits l’un après l’autre. Après chaque essai, appuyez sur <b>PB1</b> ; <b>SW1</b> donne le résultat (<b>1 = échec</b>). Conservez les <b>trois derniers résultats</b> sur <b>L1 … L3</b> (L1 = le plus récent). Si les trois derniers essais ont <b>tous échoué</b>, mémorisez l’alarme <b>L8</b> jusqu’à ce que <b>PB2</b> l’acquitte. Une alarme acquittée ne doit pas revenir toute seule ; seul un nouvel échec peut la faire revenir.",
+  "hints": [
+   "Un registre de longueur 3 sur les voyants : P(PB1) SHRB(I0.4,Q0.0,3).",
+   "Trois à la suite = L1 ET L2 ET L3. Testez-le avec le même front P(PB1), dans un réseau placé après le décalage : P(I0.0) NO(Q0.0) NO(Q0.1) NO(Q0.2) SET(Q0.7).",
+   "Pourquoi le front ? Sans lui, le test s’exécute à chaque cycle, et l’alarme revient aussitôt après PB2, car les trois échecs sont encore dans l’historique."
+  ],
+  "tests": [
+   "Échec, échec, réussite, échec : pas d’alarme",
+   "Trois échecs à la suite : alarme",
+   "L’alarme acquittée reste éteinte jusqu’au prochain échec",
+   "L’historique montre les trois derniers résultats"
+  ]
+ },
+ {
+  "id": "sr-ring",
+  "level": 4,
+  "plant": "traffic",
+  "title": "Registre à décalage 5/6 : un bit baladeur comme séquenceur",
+  "brief": "Un registre à décalage peut aussi piloter une <b>séquence</b> : placez <b>un seul</b> bit à 1 dans un registre de 4 bits et laissez-le tourner en <b>anneau</b>. Chaque bit est une étape. Avec <b>RUN</b> enclenché, le feu passe à l’étape suivante toutes les <b>2 s</b> : <b>0 vert</b> → <b>1 orange</b> → <b>2 rouge + bonhomme vert</b> → <b>3 rouge</b> → retour au vert. Le bonhomme rouge est allumé à toutes les étapes sauf la 2. Démarrez immédiatement au vert dès que RUN est enclenché. RUN à 0 : tout éteint.",
+  "hints": [
+   "Horloge : NO(RUN) NC(T0) TON(T0,2s) produit une impulsion d’un cycle toutes les 2 s.",
+   "Anneau : le bit DATA est le DERNIER bit (M10.3), ainsi le 1 qui quitte l’étape 3 revient dans l’étape 0. Ajoutez « aucune étape active » à DATA pour que le tout premier décalage introduise le 1.",
+   "Décodez les sorties à partir des bits : vert = M10.0, orange = M10.1, rouge = M10.2 OU M10.3, bonhomme vert = M10.2. Comparez avec la version à numéro d’étape du niveau Temporisations : même machine, outil différent."
+  ],
+  "tests": [
+   "Vert immédiatement, orange après 2 s",
+   "Rouge avec bonhomme vert, puis rouge seul, puis de nouveau vert",
+   "Le cycle continue",
+   "RUN à 0 : tout éteint"
+  ]
+ }
+]

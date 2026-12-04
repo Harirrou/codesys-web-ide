@@ -1,0 +1,349 @@
+[
+ {
+  "id": "at-1",
+  "level": 4,
+  "plant": "autotrafo",
+  "title": "Démarreur par autotransformateur",
+  "brief": "Un gros moteur de compresseur démarre sous <b>65 % de la tension</b>, fournie par un autotransformateur.<ul><li><b>START</b> : fermez le point étoile <b>KM3</b> (Q0.2) et le contacteur transformateur <b>KM2</b> (Q0.1). Le contacteur de marche KM1 reste ouvert.</li><li>Après <b>5 s</b> : KM3 s’ouvre et le contacteur de marche <b>KM1</b> (Q0.0) se ferme. KM1 et KM3 ne doivent <b>jamais</b> être enclenchés ensemble.</li><li><b>0.5 s</b> après KM1 : KM2 s’ouvre à son tour. (Le moteur n’est jamais privé de tension : c’est une transition fermée.) Le transformateur brûle s’il reste en service.</li><li><b>STOP</b> ou un déclenchement du relais thermique (I0.2 = 0) : tout est coupé.</li></ul>",
+  "hints": [
+   "Mémorisez un bit de marche M0.0, puis NO(M0.0) TON(T0,5s).",
+   "Point étoile : NO(M0.0) NC(T0) NC(Q0.0) COIL(Q0.2). Marche : NO(M0.0) NO(T0) NC(Q0.2) COIL(Q0.0). Chacun comporte un contact NF de l’autre.",
+   "NO(Q0.0) TON(T1,500ms), puis le contacteur transformateur : NO(M0.0) NC(T1) COIL(Q0.1)."
+  ],
+  "tests": [
+   "Démarre sur le transformateur",
+   "Après 5 s : point étoile ouvert, contacteur de marche fermé",
+   "Le transformateur reste 0.5 s de plus, puis s’ouvre",
+   "Tourne à pleine vitesse sans défaut",
+   "STOP et relais thermique"
+  ],
+  "tags": {
+   "M0.0": "En marche",
+   "T0": "Temps de démarrage sur le transformateur",
+   "T1": "Transformateur coupé après le contacteur de marche"
+  },
+  "never": [
+   "Contacteur de marche et point étoile enclenchés ensemble : court-circuit !"
+  ]
+ },
+ {
+  "id": "rotor-1",
+  "level": 4,
+  "plant": "rotorres",
+  "title": "Moteur à bagues : éliminer les résistances rotoriques en trois crans",
+  "brief": "Un concasseur démarre <b>à pleine charge</b>. Son moteur à bagues a trois résistances dans le circuit rotorique : un couple élevé pour un courant faible.<ul><li><b>START</b> enclenche en auto-maintien le contacteur de ligne <b>KM1</b> (Q0.0). Toutes les résistances sont en circuit : K11, K12, K13 sont ouverts.</li><li>Toutes les <b>2 s</b>, un cran de plus se ferme et reste fermé : <b>K11</b> (Q0.1), puis <b>K12</b> (Q0.2), puis <b>K13</b> (Q0.3).</li><li><b>STOP</b> ou un déclenchement du relais thermique (I0.2 = 0) : tout est coupé. Le démarrage suivant recommence avec toutes les résistances en circuit.</li></ul>Un cran qui se ferme trop tôt provoque une pointe de courant, et le disjoncteur déclenche.",
+  "hints": [
+   "Premier réseau : l’auto-maintien habituel pour Q0.0, avec STOP et le contact du relais thermique.",
+   "Une chaîne : NO(Q0.0) TON(T1,2s), puis NO(T1) COIL(Q0.1). La tempo suivante part du cran précédent : NO(Q0.1) TON(T2,2s).",
+   "Comme chaque cran dépend du précédent, tout retombe quand Q0.0 retombe."
+  ],
+  "tests": [
+   "Démarre avec toutes les résistances en circuit",
+   "Un cran de plus toutes les 2 s",
+   "Démarrage propre : pas de pointe de courant, pleine vitesse",
+   "STOP ouvre tous les crans ; le démarrage suivant repart avec toutes les résistances",
+   "Un déclenchement du relais thermique coupe tout"
+  ],
+  "tags": {
+   "T1": "Temps avant cran 1",
+   "T2": "Temps avant cran 2",
+   "T3": "Temps avant cran 3"
+  }
+ },
+ {
+  "id": "fb-first",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 1/5 : votre première fonction",
+  "brief": "Écrivez la logique une fois, utilisez-la deux fois. Créez une <b>FC_And2</b> avec <b>IN A</b>, <b>IN B</b>, <b>OUT Q</b> (Q = A ET B). Appelez-la (CALL) deux fois : <b>L1</b> = PB1 ET PB2, <b>L2</b> = SW1 ET SW2. Une FC n’a ni mémoire ni instance.",
+  "hints": [
+   "+ Bloc → Type FC → nom FC_And2 → ajoutez les trois paramètres dans le tableau.",
+   "À l’intérieur de la FC : NO(#A) NO(#B) COIL(#Q).",
+   "Programme principal : NO(SM0.0) CALL(FC_And2,,A=I0.0,B=I0.1,Q=Q0.0), et un second CALL pour SW1, SW2, L2."
+  ],
+  "tests": [
+   "L1 seulement avec PB1 ET PB2",
+   "L2 seulement avec SW1 ET SW2"
+  ],
+  "tags": {
+   "Q0.0": "L1 = PB1 ET PB2",
+   "Q0.1": "L2 = SW1 ET SW2"
+  }
+ },
+ {
+  "id": "fb-lamptest",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 2/5 : un test lampes pour chaque voyant",
+  "brief": "Les vrais pupitres ont un bouton de <b>test lampes</b> : tous les voyants s’allument, pour repérer une ampoule grillée. Créez <b>FC_Lamp</b> (IN Cmd, IN Test, OUT Lamp ; Lamp = Cmd OU Test) et appelez-la pour trois voyants : L1 par SW1, L2 par SW2, L3 par SW3. <b>PB3</b> est le test lampes des trois.",
+  "hints": [
+   "À l’intérieur : NO(#Cmd) | COIL(#Lamp) sur la première ligne, NO(#Test) sur la branche en dessous : c’est le OU.",
+   "Trois CALL, chacun avec Test=I0.2."
+  ],
+  "tests": [
+   "Chaque voyant par son commutateur",
+   "Test lampes : les trois allumés, puis retour"
+  ],
+  "tags": {
+   "I0.2": "PB3 test lampes",
+   "Q0.0": "L1",
+   "Q0.1": "L2",
+   "Q0.2": "L3"
+  }
+ },
+ {
+  "id": "fb-scale",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 3/5 : mettre à l’échelle une valeur analogique (entretien)",
+  "brief": "« Écrivez une fonction qui convertit la valeur brute d’une carte analogique en pourcentage. » Une carte 4–20 mA donne <b>0 à 27648</b>. Créez <b>FC_Scale</b> (IN Raw INT, OUT Pct INT) avec Pct = Raw ÷ 276 (27648 ÷ 276 = 100). Appelez-la pour deux capteurs : Raw MW10 → MW20, Raw MW12 → MW22. Testez-la avec la liste des E/S (saisissez une valeur dans MW10).",
+  "hints": [
+   "Les paramètres peuvent être des INT : PARAM IN Raw INT, PARAM OUT Pct INT.",
+   "À l’intérieur : NO(SM0.0) DIV(#Raw,276,#Pct).",
+   "Pourquoi pas × 100 ÷ 27648 ? 27648 × 100 ne tient pas dans un INT (max 32767). Divisez d’abord, ou utilisez un DINT ou un REAL."
+  ],
+  "tests": [
+   "Pleine échelle = 100 %, moitié = 50 %",
+   "Le second capteur indépendamment"
+  ],
+  "tags": {
+   "MW10": "Brut 1",
+   "MW20": "Pourcentage 1",
+   "MW12": "Brut 2",
+   "MW22": "Pourcentage 2"
+  }
+ },
+ {
+  "id": "fb-limit",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 4/5 : limiter une valeur (entretien)",
+  "brief": "Un exercice d’entretien classique : « écrivez une fonction qui maintient une valeur entre un minimum et un maximum ». Créez <b>FC_Limit</b> (IN In, IN Min, IN Max, OUT Out, tous INT). Out = In, mais jamais en dessous de Min ni au-dessus de Max. Usage réel : une consigne de vitesse venant de l’IHM, qui doit rester dans ce que le variateur accepte. Appelez-la deux fois : MW10..MW16 et MW20..MW26.",
+  "hints": [
+   "D’abord, copiez : NO(SM0.0) MOV(#In,#Out).",
+   "Puis corrigez : CMP(#In<#Min) MOV(#Min,#Out) et CMP(#In>#Max) MOV(#Max,#Out)."
+  ],
+  "tests": [
+   "Dans la plage, en dessous, au-dessus",
+   "Le second appel a ses propres limites"
+  ],
+  "tags": {
+   "MW10": "Entrée 1",
+   "MW12": "Min 1",
+   "MW14": "Max 1",
+   "MW16": "Sortie 1",
+   "MW20": "Entrée 2",
+   "MW22": "Min 2",
+   "MW24": "Max 2",
+   "MW26": "Sortie 2"
+  }
+ },
+ {
+  "id": "fb-max3",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 5/5 : le plus grand des trois (entretien)",
+  "brief": "« Écrivez une fonction qui renvoie le plus grand de trois nombres. » Usage réel : trois sondes de température dans un four ; c’est la plus chaude qui décide. Créez <b>FC_Max3</b> (IN A, B, C, OUT Max, tous INT), appelez-la avec MW10, MW12, MW14 → MW16, et allumez <b>L5</b> quand la plus chaude dépasse 80.",
+  "hints": [
+   "Commencez par Max = A, puis : CMP(#B>#Max) MOV(#B,#Max), CMP(#C>#Max) MOV(#C,#Max).",
+   "Programme principal : CMP(MW16>80) COIL(Q0.4)."
+  ],
+  "tests": [
+   "N’importe laquelle des trois peut être la plus grande",
+   "Valeurs négatives aussi"
+  ],
+  "tags": {
+   "MW10": "Température 1",
+   "MW12": "Température 2",
+   "MW14": "Température 3",
+   "MW16": "La plus chaude",
+   "Q0.4": "L5 trop chaud"
+  }
+ },
+ {
+  "id": "fx-door-car",
+  "level": 4,
+  "plant": "garage",
+  "title": "La porte et la voiture",
+  "brief": "<b>OPEN</b> fait monter la porte jusqu’au fin de course ouvert, <b>CLOSE</b> la fait descendre jusqu’au fin de course fermé, <b>STOP</b> l’arrête. Le faisceau de sécurité (I0.5 : 1 = libre) doit arrêter la porte en fermeture <b>à tout moment</b>, pas seulement au démarrage.",
+  "hints": [
+   "Ouvrez la porte, appuyez sur CLOSE, puis activez « Obstacle sous la porte » sur la machine pendant que la porte bouge. Suivez le chemin vert dans le réseau de descente.",
+   "Quel chemin maintient Q0.1 à 1 après le relâchement de CLOSE ? Le contact du faisceau est-il sur ce chemin ?",
+   "Déplacez NO(I0.5) à droite de la branche, à côté de STOP : en série à la fois avec le bouton et avec l’auto-maintien."
+  ],
+  "tests": [
+   "Ouvre et ferme jusqu’aux fins de course",
+   "Faisceau coupé : CLOSE ne fait rien",
+   "Une voiture entre pendant la fermeture : la porte s’arrête"
+  ],
+  "fix": {
+   "complaint": "La porte est descendue sur ma voiture. Le faisceau de sécurité marche pourtant : quand il est coupé, le bouton CLOSE ne fait rien.",
+   "why": "Le contact du faisceau n’était que dans la branche de démarrage. Une fois le moteur en auto-maintien, le faisceau n’était plus dans le chemin. Une condition de sécurité doit être en série avec tout le réseau, y compris l’auto-maintien.",
+   "real": "Un classique : l’autorisation est vérifiée pour lancer un mouvement, mais pas pendant qu’il se déroule."
+  }
+ },
+ {
+  "id": "fx-pump-chatter",
+  "level": 4,
+  "plant": "tank",
+  "title": "La pompe qui ne se repose jamais",
+  "brief": "<b>START</b> active le mode automatique, <b>STOP</b> le désactive. En automatique : quand le niveau est <b>sous le niveau bas</b> (I0.2 = 0), la pompe (Q0.0) démarre et tourne jusqu’au <b>niveau haut</b> (I0.3 = 1). Elle se repose ensuite jusqu’à ce que le niveau repasse sous le niveau bas.",
+  "hints": [
+   "Activez « Soutirage consommateur » et appuyez sur START. Observez le niveau et la pompe pendant 20 secondes.",
+   "Le détecteur de niveau haut (I0.3) n’apparaît nulle part dans le programme.",
+   "NO(M0.0) NC(I0.2) SET(Q0.0), puis un réseau qui remet Q0.0 à 0 au niveau haut OU quand l’automatique est désactivé."
+  ],
+  "tests": [
+   "START : la pompe remplit une cuve vide ; STOP l’arrête",
+   "Remplit jusqu’au niveau haut, puis s’arrête",
+   "Se repose jusqu’à ce que le niveau soit de nouveau bas : peu de démarrages"
+  ],
+  "fix": {
+   "complaint": "La pompe de remplissage démarre et s’arrête toutes les deux ou trois secondes, toute la journée. Le contacteur est usé au bout d’un mois, et la cuve n’est jamais remplie à plus d’un quart.",
+   "why": "La pompe suivait directement le détecteur de niveau bas : marche en dessous, arrêt juste au-dessus. Avec deux détecteurs, il faut une mémoire entre les deux : SET au niveau bas, RESET au niveau haut. Cet écart, c’est l’hystérésis.",
+   "real": "Les démarrages trop fréquents tuent les pompes, les compresseurs et les contacteurs. Toute régulation tout-ou-rien à deux seuils a besoin d’une hystérésis."
+  }
+ },
+ {
+  "id": "fx-pw-count",
+  "level": 4,
+  "plant": "conveyor",
+  "title": "Le total qui oublie",
+  "brief": "<b>START</b> lance le tapis (Q0.0), <b>STOP</b> l’arrête. Chaque carton vu par la cellule photoélectrique (I0.2) ajoute 1 au <b>total de l’équipe dans MW50</b>. Le total doit <b>résister à une coupure de courant</b>. Mémoire rémanente ici : à partir de M50.0 et de MW50. Essayez : le bouton <b>Coupure</b> dans la barre d’outils.",
+  "hints": [
+   "Lancez le tapis, ajoutez deux cartons, puis appuyez deux fois sur Coupure (coupure, puis retour). Observez MW10 et MW50 dans la liste des E/S.",
+   "MW50 a bien gardé sa valeur pendant la coupure. Quel réseau écrit dans MW50 au premier cycle, et avec quoi ?",
+   "Comptez directement dans MW50 : P(I0.2) ADD(MW50,1,MW50). Le réseau de copie devient alors inutile."
+  ],
+  "tests": [
+   "Compte les cartons",
+   "STOP et START : le total continue",
+   "Le total résiste à une coupure de courant"
+  ],
+  "fix": {
+   "complaint": "Après chaque coupure de courant, le total de l’équipe retombe à 0. Le programmeur m’a dit : « Impossible, je le sauvegarde en mémoire rémanente à chaque cycle. »",
+   "why": "Le programme comptait dans MW10 (mémoire normale) et copiait MW10 dans MW50 à chaque cycle. Après la coupure, MW10 valait 0, et le tout premier cycle a recopié ce 0 par-dessus le total sauvegardé. Comptez directement dans le mot rémanent. Ou bien restaurez d’abord : au premier cycle (SM0.1), recopiez MW50 dans MW10, au-dessus du comptage.",
+   "real": "Un classique : la sauvegarde est bonne, mais le premier cycle après la mise sous tension l’écrase. Posez-vous toujours la question : qui écrit ce mot au premier cycle ?"
+  }
+ },
+ {
+  "id": "tc-toggle",
+  "level": 4,
+  "plant": "panel",
+  "title": "Chronogramme : un bouton, marche et arrêt",
+  "brief": "Un seul bouton <b>PB1</b> allume et éteint <b>L1</b>. Écrivez le programme qui produit ces chronogrammes. Les tests jouent les signaux d’entrée et comparent vos sorties au chronogramme (un front peut être en avance ou en retard de 0.15 s).",
+  "hints": [
+   "Quel front de PB1 change L1 : le montant ou le descendant ? La durée de l’appui compte-t-elle ?",
+   "Créez d’abord une impulsion d’un cycle : P(I0.0) COIL(M0.0). N’utilisez pas deux fois P dans des réseaux qui modifient le même bit.",
+   "Deuxième réseau : NO(M0.0) NC(Q0.0) sur la ligne du haut, NC(M0.0) NO(Q0.0) dans la branche, puis COIL(Q0.0)."
+  ],
+  "tests": [
+   "Chronogramme 1 : quatre appuis",
+   "Chronogramme 2 : appuis longs et courts"
+  ],
+  "charts": [
+   {
+    "title": "quatre appuis",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "appuis longs et courts",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tc-third",
+  "level": 4,
+  "plant": "panel",
+  "title": "Chronogramme : le troisième appui",
+  "brief": "<b>L1</b> s’allume au troisième appui sur <b>PB1</b>. <b>PB2</b> l’efface. Écrivez le programme qui produit ces chronogrammes. Les tests jouent les signaux d’entrée et comparent vos sorties au chronogramme (un front peut être en avance ou en retard de 0.15 s).",
+  "hints": [
+   "Comptez les fronts montants de PB1 avant que L1 s’allume. Est-ce au début ou à la fin du troisième appui ?",
+   "Dans le chronogramme 2, PB2 arrive après deux appuis. Combien d’appuis faut-il ensuite ?",
+   "NO(I0.0) CTU(C0,3), NO(I0.1) RST(C0), NO(C0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Chronogramme 1 : trois appuis, puis effacement",
+   "Chronogramme 2 : un effacement après deux appuis"
+  ],
+  "charts": [
+   {
+    "title": "trois appuis, puis effacement",
+    "names": {
+     "I0.0": "PB1",
+     "I0.1": "PB2",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "un effacement après deux appuis",
+    "names": {
+     "I0.0": "PB1",
+     "I0.1": "PB2",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tc-blink",
+  "level": 4,
+  "plant": "panel",
+  "title": "Chronogramme : le clignotant qui démarre allumé",
+  "brief": "Tant que le commutateur <b>SW1</b> est enclenché, <b>L1</b> clignote. Il commence <b>allumé</b>. Écrivez le programme qui produit ces chronogrammes. Les tests jouent les signaux d’entrée et comparent vos sorties au chronogramme (un front peut être en avance ou en retard de 0.15 s).",
+  "hints": [
+   "Mesurez le temps allumé et le temps éteint. Que vaut L1 pendant la première seconde après SW1 ?",
+   "Deux temporisations qui se réinitialisent mutuellement : NO(I0.4) NC(T1) TON(T0,1s) et NO(T0) TON(T1,1s).",
+   "Pour « commence allumé » : le voyant est allumé tant que T0 compte encore : NO(I0.4) NC(T0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Chronogramme 1 : une longue mise à 1",
+   "Chronogramme 2 : coupé au milieu d’un éclat"
+  ],
+  "charts": [
+   {
+    "title": "une longue mise à 1",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "coupé au milieu d’un éclat",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "fx-mem-bit",
+  "level": 4,
+  "plant": "conveyor",
+  "title": "Lot terminé avant le premier carton",
+  "brief": "<b>START</b> lance le tapis (Q0.0), <b>STOP</b> l’arrête. La cellule photoélectrique (I0.2) compte les cartons dans <b>MW10</b> : l’IHM y lit le nombre. À <b>3 cartons</b>, le voyant « Lot terminé » (Q0.1) s’allume. Cet automate a une <b>vraie mémoire S7</b> : les bits et les mots de la zone M partagent les mêmes octets.",
+  "hints": [
+   "Appuyez sur START et regardez MW10 dans la liste des E/S. Personne n’a compté. Quel réseau a écrit dedans ?",
+   "Ouvrez Réf. croisées : sur cet automate, elles commencent par la liste d’affectation, c’est-à-dire les octets utilisés par chaque adresse. Dans quel octet se trouve M10.0, et quels octets forment MW10 ?",
+   "Déplacez la mémoire de marche dans un octet qu’aucun mot n’utilise, par exemple M0.0 (à trois endroits). Laissez le compteur dans MW10."
+  ],
+  "tests": [
+   "START lance le tapis, STOP l’arrête",
+   "Aucun carton : pas de « Lot terminé », et le compteur vaut 0",
+   "Le troisième carton allume « Lot terminé »"
+  ],
+  "fix": {
+   "complaint": "J’appuie sur START et « Lot terminé » s’allume tout de suite. Aucun carton n’est passé. Et le compteur sur l’IHM affiche 256.",
+   "why": "La mémoire de marche était M10.0 et le compteur MW10. Sur un automate Siemens, MW10 occupe les octets 10 et 11, et M10.0 est un bit de l’octet 10 : le bit 8 du mot. Mettre ce bit à 1 ajoutait 256 au compteur. Placez le bit dans un octet qu’aucun mot n’utilise.",
+   "real": "Des bits et des nombres venant de deux programmeurs, ou copiés de deux anciens projets, tombent sur les mêmes octets. Dans TIA Portal, la liste d’affectation le montre. Mieux : donnez un nom à chaque valeur et laissez le logiciel la placer (variables, blocs de données)."
+  }
+ }
+]

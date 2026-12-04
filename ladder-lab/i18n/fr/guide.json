@@ -1,0 +1,420 @@
+{
+ "remote": {
+  "how": [
+   "Your PLC sends a life word on AQW30; the remote device copies it back on AIW30 about 60 ms later. Channel 2 does the same on AQW31 / AIW31.",
+   "The faults: the remote freezes (the echo stops changing), answers only every 2 s, or the cable is cut (the echo reads 0). Channel 2 can freeze on its own.",
+   "A good watchdog checks that the echo keeps CHANGING, not that it equals the life word: the echo is always a little late."
+  ]
+ },
+ "valvebench": {
+  "how": [
+   "Cylinder A sits on a 5/2 bistable valve: Y1 out, Y2 back. The valve remembers its position, so a pulse is enough.",
+   "Cylinder B sits on a 5/3 closed-centre valve: Y3 out, Y4 back, both off = stop and hold anywhere.",
+   "Lift C hangs a load on a 5/3 closed-centre valve: Y5 up, Y6 down, both off = the load is held. Try the fault \"valve C leaks\": the load creeps down.",
+   "Switching both coils of one valve on together is always a program fault: the drawing marks it in red."
+  ]
+ },
+ "panel": {
+  "how": [
+   "A test bench for small logic: push buttons PB1–PB3 (wired NO), a STOP button wired NC (reads 1 until pressed), maintained switches SW1–SW4 and lamps L1–L8.",
+   "Nothing here can break, so use it to try any rung from the lessons."
+  ]
+ },
+ "motor": {
+  "how": [
+   "Two contactors feed the motor: K1 forward, K2 reverse (K2 swaps two phases). Both on at once is a short circuit, a fault.",
+   "The overload relay contact (I0.3) reads 1 while healthy. \"Trip overload\" opens it, like an overheated motor.",
+   "Usual program: two seal-in rungs with STOP and OL in series, each with an NC interlock contact of the other contactor."
+  ]
+ },
+ "conveyor": {
+  "how": [
+   "The belt moves while Q0.0 is on and takes 4 s end to end. Boxes drop into the bin at the end.",
+   "Photo-eye I0.2 is 1 while a box blocks the beam. Q0.2 runs a feeder that drops a box every 1.5 s, or press \"Drop a box\".",
+   "Usual program: start/stop latch plus a CTU counting the photo-eye."
+  ]
+ },
+ "tank": {
+  "how": [
+   "The fill pump raises the level 10 %/s. The drain valve and \"Consumer demand\" lower it.",
+   "Level switches: I0.2 = above 20 %, I0.3 = above 80 %. Running the pump at 100 % is an overflow fault.",
+   "Usual program: an auto latch, SET the pump below LOW and RESET it at HIGH (hysteresis)."
+  ]
+ },
+ "traffic": {
+  "how": [
+   "Car signal: Q0.0 red, Q0.1 yellow, Q0.2 green. Pedestrian: Q0.3 walk, Q0.4 don't walk. Cars stop at the line unless green.",
+   "Walk together with green or yellow is a fault.",
+   "Usual program: three chained TON timers, or a CASE with one timer in ST."
+  ]
+ },
+ "cylinders": {
+  "how": [
+   "Three spring-return pneumatic cylinders. Valve on = extend (1 s), valve off = retract.",
+   "Reed switches at both ends: A0 = A home, A1 = A out, and the same for B and C.",
+   "Usual program: a step sequence where every move waits for its end sensor. The circuit from your video is loaded as the example.",
+   "Mode selector OFF / MAN / AUTO on I1.0 (MAN) and I1.1 (AUTO), plus jog buttons A, B, C (I1.2 … I1.4) for manual moves. Programs that do not read them run in any position. See the \"Operating modes\" project."
+  ]
+ },
+ "garage": {
+  "how": [
+   "Motor UP / DOWN move the door in 4 s. Limit switches I0.3 (open) and I0.4 (closed) tell where it is. Driving into an end is a stall fault.",
+   "Safety beam I0.5 is 1 when clear and 0 when something is in the doorway. Closing onto the obstacle is a fault.",
+   "Usual program: reversing-motor latches + limit switches + \"reverse if the beam is blocked while closing\"."
+  ]
+ },
+ "parking": {
+  "how": [
+   "\"Car enters\" / \"Car leaves\" pulse the entry / exit sensor for 0.3 s and move a car in or out.",
+   "Signs: Q0.0 FULL, Q0.1 SPACES.",
+   "Usual program: CTU on entry and CTD on exit with the same counter number."
+  ]
+ },
+ "stardelta": {
+  "how": [
+   "KM main + KY star start the motor with about a third of the current; after a few seconds KY drops and KΔ pulls in for full power.",
+   "KY and KΔ together is a short circuit. Starting directly in delta trips the breaker. The ammeter shows the current.",
+   "Usual program: run latch, TON for the star time, interlocked star and delta rungs."
+  ]
+ },
+ "bottling": {
+  "how": [
+   "Bottles move on the conveyor. I0.2 = bottle in place under the filler, I0.3 = that bottle is full.",
+   "Opening the valve without a bottle spills; moving while filling sprays; overfilling overflows.",
+   "Usual program: start filling on the RISING EDGE of \"in place\". The bottle is still there after filling."
+  ]
+ },
+ "mixer": {
+  "how": [
+   "Valves A and B fill the vessel, the mixer stirs, the heater adds 10 °C/s (only with liquid inside!), the drain empties it.",
+   "Sensors: level 40 %, level 80 %, not-empty, temperature ≥ 60 °C.",
+   "Each drained batch is graded: 50/50 recipe, mixed at least 4 s, heated to 60 °C."
+  ]
+ },
+ "elevator": {
+  "how": [
+   "The car moves half a floor per second. Floor sensors I0.3–I0.5 are on at each floor. The door opens in 1 s; I0.6 = door closed.",
+   "Moving with the door open, or past floor 1 or 3, is a fault.",
+   "Usual program: remembered calls, last floor in a word, \"call above / below\" decides the direction."
+  ]
+ },
+ "lift": {
+  "how": [
+   "Five floors: G, 1, 2, 3, 4. Door-zone sensors I2.0 … I2.4 are on only while the car is level with a floor. Slow-down vanes: I3.0 in the last 0.35 floor below every floor, I3.1 above every floor.",
+   "Hoist: UP Q0.0 / DOWN Q0.1, slow (0.25 floor/s) or with FAST Q0.2 (1 floor/s, it accelerates and decelerates). Switching the hoist off at full speed is a hard stop (counted). Running past G or 4 hits the final limit.",
+   "Door operator: OPEN Q0.3 / CLOSE Q0.4 with limits I3.4 open and I3.5 closed. Opening between floors, travelling with the door open and closing on a passenger (photo-eye I3.3) are faults.",
+   "Buttons: car panel I0.0 … I0.4 (G … 4), door open I0.5, door close I0.6; hall UP I1.0 … I1.3 (G … 3), hall DOWN I1.4 … I1.7 (1 … 4). Tap them on the drawing too. Call lamps Q2.x (car) and Q3.x (hall), lanterns Q1.0/Q1.1, display MW20.",
+   "Car stop switch I0.7 (NC), overload I3.2, fire service key I3.6, inspection I3.7 with hold-to-run I4.0 / I4.1."
+  ]
+ },
+ "tracking": {
+  "how": [
+   "Pockets one pitch apart; the conveyor moves one pitch every 0.6 s. The pitch cam I0.2 is on while a pocket is aligned with the stations: one rising edge per pocket.",
+   "Camera at the inspection station: Part present I0.3 and Part OK I0.4, valid while the cam is on. Some pockets are empty.",
+   "Label printer Q0.1 at inspection + 3 and reject air jet Q0.2 at inspection + 6 act on the pocket aligned in front of them while the cam is on.",
+   "Graded at the end of the belt: a labelled bad part, a label in an empty pocket, a good part blown off or a bad part escaping counts as an error. Good parts without a label are counted separately.",
+   "Usual program: a shift register (SHRB) clocked by the pitch cam carries the inspection result to the stations further down."
+  ]
+ },
+ "furnace": {
+  "how": [
+   "Electric furnace. Heater contactor Q0.0 heats about 12 °C/s; heat is lost to the room, faster with the door open. The PT100 sensor lags about 1 s behind the real temperature.",
+   "AIW4 = temperature in 0.1 °C (2003 = 200.3 °C). Wire break reads 32767, short circuit −32768.",
+   "Setpoint knob AIW6: 0–10 V = 0 … 27648 (= 0 … 300 °C in the projects).",
+   "Safety trip Q0.4 ON cuts the heater power independently of Q0.0 (try the welded-contactor action). Cooling blower speed from AQW4 (0 … 27648 = 0 … 100 %). Over 400 °C the parts are ruined."
+  ]
+ },
+ "weigher": {
+  "how": [
+   "Load cell under the bag: AIW8 = gross weight in 10 g units (2500 = 25.00 kg), empty bag included (0.70 … 1.00 kg).",
+   "Coarse gate Q0.0 feeds 3 kg/s, fine gate Q0.1 0.4 kg/s. Material takes 0.3 s to fall: what leaves the gate lands 0.3 s later (in flight).",
+   "The coarse stream shakes the reading; with fine flow only it is steady.",
+   "Release Q0.2 (0.3 s) removes the bag and grades it: 25.00 ± 0.05 kg net is good. A new empty bag arrives 1.5 s later."
+  ]
+ },
+ "vfdline": {
+  "how": [
+   "Three conveyors in a row, each on a variable-speed drive. Box flow: conveyor 1 → 2 → 3.",
+   "Per drive k: I k.0 ready, I k.1 running (it received the run command), I k.2 fault; Q k.0 run, Q k.1 fault reset (rising edge); speed reference AQW 2k (0 … 27648 = 0 … 50 Hz). The motor ramps up and down (2 s from 0 to full).",
+   "A jammed conveyor overloads its drive: it trips after 0.8 s and needs a fault reset after the jam is cleared. A broken run wire: the drive never answers.",
+   "A conveyor running while the next one downstream stands still piles boxes up at the transfer (fault after 1.5 s)."
+  ]
+ },
+ "alarms": {
+  "how": [
+   "Three protection signals from the field: oil pressure low (I0.0), motor overload (I0.1), bearing hot (I0.2). 1 = fault. Use the actions to create faults; \"Oil pressure dips\" is a 0.3 s blip that should NOT be an alarm.",
+   "\"Oil pump breaks\" makes a chain: oil pressure first, then the bearing gets hot (0.6 s later), then the motor overloads (1.2 s later). \"Repair the oil pump\" ends it.",
+   "The pump must stop on an alarm: running 2.5 s without oil seizes the bearings. The HMI line shows MW20 as the first-out alarm."
+  ]
+ },
+ "feeder": {
+  "how": [
+   "Q0.0 feeds fast (400 mm/s), Q0.1 creeps (40 mm/s). The roll needs about 18 mm to stop from full speed, and almost nothing from creep.",
+   "HC0 = high-speed counter: 10 pulses per mm since the last reset (Q0.3). I0.0 shows the raw encoder track: far too fast for a normal input at full speed.",
+   "Knife: Q0.2 down, I0.1 up, I0.2 down. The cut length is the strip that passed the knife since the last cut; good = within ±1.5 mm of MW10 (500 mm if MW10 is 0). Never feed with the knife down."
+  ]
+ },
+ "handover": {
+  "how": [
+   "Machine A (another PLC) makes a part every 2.5 s. Its signals arrive over the network: I8.0 heartbeat, I8.1 part ready, AIW20 part type. Your Q8.0 heartbeat, Q8.1 ready to receive, Q8.2 part received and AQW20 go to A.",
+   "A pushes only after \"ready to receive\", waits up to 5 s for \"part received\", drops \"part ready\", and waits for \"part received\" to go off. A stops offering if your heartbeat stops for 2 s.",
+   "\"Unplug the network cable\": every signal from A reads 0 and A sees nothing from you. Conveyor B carries a part to the outfeed; the robot takes it after it stood there for 1 s."
+  ]
+ },
+ "oldpanel": {
+  "how": [
+   "The same layout as the trainer panel, but worn: PB1 … PB3 bounce for about 60 ms when pressed and released (on, off, on, off). The trace shows PB2 as the PLC sees it, scan by scan.",
+   "AIW0 is a speed knob (0 … 27648) with a little noise on the cable: the value moves by a few counts all the time.",
+   "\"Fit new buttons\" and \"Shielded knob cable\" remove the problems, so you can compare."
+  ]
+ },
+ "gantry": {
+  "how": [
+   "Two servo axes driven by motion instructions: AX0 = X (0 … 600 mm, left / right), AX1 = Z (0 = top … 200 mm down). The drawing shows where the PLC thinks each axis is and where it really is: they only agree after homing.",
+   "Pick station at X = 100 (part top at Z = 170), box A at X = 350, box B at X = 550 (release at Z ≥ 100). X must never move with Z below 40 mm, and Z must never go below 185 mm.",
+   "Actions: \"X belt jammed\" makes the X drive trip when it moves (AX0.ERR); \"Power cut left Z down\" puts the gripper at 80 mm before homing; \"Vacuum leak\" drops parts."
+  ]
+ },
+ "servohmi": {
+  "how": [
+   "One servo axis: a slide from 0 to 500 mm with a home switch at the left end (I0.0). The LOAD station is at 120 mm, the WORK station at 380 mm (real positions on the frame).",
+   "The touch panel on the right writes M bits (buttons: M30.0 … M31.5, on while you touch them) and words (tap a number field: MW20 jog speed, MW22 move speed, MW24 / MW28 positions, MW26 home value). It shows M40.0 (AUTO), M40.1 (enabled), M40.2 (cycle running), the axis state and the last error message.",
+   "\"Slide jammed\" makes the drive trip with an overload as soon as the slide moves."
+  ]
+ },
+ "safecell": {
+  "how": [
+   "Two-channel E-stop (I0.0, I0.1) and guard door (I0.2, I0.3), 1 = safe. They go to the safety relay, which switches the power of K1 and K2 in hardware and needs its RESET (I0.7) after every trip. The PLC sees the relay status on I0.4.",
+   "The blade runs only when K1 AND K2 are closed. The feedback contacts I0.5 / I0.6 read 1 when a contactor is open.",
+   "The machine stops the test with \"DANGER\" if the blade is powered while the E-stop is pressed or the door is open, or if it starts again without RESET and START."
+  ]
+ },
+ "safeplc": {
+  "how": [
+   "The same machine, but without a safety relay: K1 (Q0.0) and K2 (Q0.1) are switched by the safety PLC outputs, so the safety logic is in your program. On a real machine this logic is in certified blocks of the safety program, not in normal ladder.",
+   "Actions: press the E-stop, open the door, break a wire of channel A, weld channel A shut, weld K1. A good safety program stops in every case and refuses to restart until the fault is fixed and RESET is pressed.",
+   "The blade runs only when K1 AND K2 are closed; with one welded contactor the other one still cuts the power."
+  ]
+ },
+ "labeler": {
+  "how": [
+   "Boxes arrive every 3 s. The reader (BCR) at the left reads the product code when you trigger it (Q0.1): after 150 ms I0.3 (OK, text in ISTR0) or I0.4 (no read). The check scanner works the same with Q0.6, I1.1 / I1.3 and ISTR1.",
+   "The printer takes the text in QSTR0 on the rising edge of Q0.2, prints and applies the label in 0.6 s (the box must stand still), then I0.7 = label applied. I0.6 = printer ready.",
+   "The HMI line shows the text for the number in MW50 from its text list: 1 stopped, 2 running, 3 waiting for the printer, 4 no read, 5 label check failed, 6 printer not ready. A number without text shows in red."
+  ]
+ },
+ "curtain": {
+  "how": [
+   "A palletizer (Q0.0) makes a full pallet every few seconds; the exit conveyor (Q0.1) carries it out through the opening. The light curtain gives OSSD1 / OSSD2 (I0.0, I0.1) = 1 while its field is clear.",
+   "Muting sensors A (I0.2) and B (I0.3) stand in front of the curtain: a pallet covers A, then A + B, then the curtain. A person standing in the opening breaks the curtain and is seen by sensor B only.",
+   "The machine stops the test with DANGER if the palletizer or the conveyor keeps running while a person is in the curtain."
+  ]
+ },
+ "hpress": {
+  "how": [
+   "The power unit: pump motor Q0.0, unloading valve Y0 (Q0.1): off = the pump flow goes back to the tank at ~5 bar; on = pressure for the press. With Y0 on and nothing moving, the oil goes over the relief valve at 200 bar and heats up.",
+   "The 4/3 valve has a closed centre: Y1 (Q0.2) down, Y2 (Q0.3) up, both off = the ram stops and holds. Y3 (Q0.4) = fast approach. B1 (I0.4) top, B2 (I0.5) slow-down point, pressure switch (I0.6) at 150 bar, transducer AIW2.",
+   "The machine faults on: a loaded pump start, Y1 + Y2 together, fast speed into the part, Y2 opening at high pressure (no decompression), the pump running without oil, oil over 70 °C. A part is good after 1 s at ≥ 150 bar."
+  ]
+ },
+ "accu": {
+  "how": [
+   "Pump motor Q0.0 with the unloading valve Y0 (Q0.1): on = the pump charges the accumulator (30 bar/s, time-lapse), off = it runs unloaded. The accumulator loses about 1 bar/s by leakage.",
+   "Each clamp stroke (Y1 on or off) takes about 20 bar of oil. The clamps only move with at least 60 bar. Y9 (Q0.5) = dump valve: off = the accumulator empties to the tank.",
+   "Faults of the machine: charging in the first 0.8 s of the motor start, charging for 3 s at the relief pressure (200 bar), the pump running without oil."
+  ]
+ },
+ "prodcell": {
+  "how": [
+   "While \"production enabled\" (Q0.0) is on and the machine has material and no fault, it makes one part every 2 s (3 s with \"Machine runs slow\").",
+   "At the end of each cycle: \"cycle done\" I0.2 for 200 ms, with \"part OK\" I0.3 (0 for a reject; \"Worn tool\" makes every 4th part a reject).",
+   "Jam → I0.4 = 1 and the machine stops; empty feeder → I0.5 = 0. The machine counts its own run / fault / starved seconds at the bottom so you can compare."
+  ]
+ },
+ "propaxis": {
+  "how": [
+   "AQW0 = −27648 … +27648 sets the valve from −100 to +100 % flow; 100 % = 200 mm/s. Q0.0 enables the valve amplifier (without it the valve stays closed).",
+   "AIW0 = position in 0.1 mm (0 … 5000). The cylinder starts at 100 mm.",
+   "Faults: the valve command changing more than 25 % within 0.1 s (pressure peak), hitting an end of the cylinder faster than 30 mm/s."
+  ]
+ },
+ "building": {
+  "how": [
+   "The PLC clock is read into AIW10 (hour), AIW11 (minute), AIW12 (weekday, 1 = Monday). It runs 60 × faster: one clock minute per second, starting on Monday 05:00.",
+   "The twilight sensor I0.2 says dark before 06:30 and from 18:00, or with \"Dark clouds\".",
+   "The machine counts the shift bell rings and the heating hours; it faults if the bell rings longer than 10 s."
+  ]
+ },
+ "softstart": {
+  "how": [
+   "KM1 (Q0.0) feeds the soft starter; RUN (Q0.1) starts its 3 s ramp; when the motor is at full speed the starter closes its \"top of ramp\" relay (I0.2). KM2 (Q0.2) bypasses the starter.",
+   "Removing RUN with KM1 on gives the 3 s stop ramp. KM2 contacts open about 60 ms after its coil.",
+   "Faults: KM2 before the top of ramp, RUN removed while KM2 is closed, KM1 opened while the motor still turns (no stop ramp), the starter carrying the current more than 8 s."
+  ]
+ },
+ "modbus": {
+  "how": [
+   "The PLC writes the request into AQW0–AQW3 (slave, function, register, count or value) and sets REQ (Q0.0). The module sends it at 19200 baud, waits for the answer and sets DONE (data in AIW1–AIW3) or ERROR (reason in AIW0). Both stay on until REQ goes 0; a new request needs a new rising edge of REQ.",
+   "Slave 1 (temperature controller): register 0 = temperature, 1 = setpoint (writable with function 6), 2 = output %, 3 = heating. Slave 2 (energy meter): register 0 = power in 0.1 kW, 1 = energy low word, 2 = energy high word. Other registers give exception 2 (illegal address).",
+   "Actions: unplug a slave (timeout after 300 ms), noise (every 3rd answer has a wrong CRC). The top of the drawing shows the last frames in hex: the CRC is in amber."
+  ]
+ },
+ "resstart": {
+  "how": [
+   "KM1 (Q0.0) feeds the fan motor through three resistors, so it starts with less voltage and about 4 × current. After a few seconds KM2 (Q0.1) bridges the resistors. I0.3 is the auxiliary contact of KM2: 1 = really closed.",
+   "The resistors are made for a short start. If KM2 does not close, they burn after a few seconds. KM2 closed while the motor is still slow is a direct start: the breaker trips.",
+   "Usual program: seal-in for KM1, a TON for the resistor time, KM2 = KM1 AND timer. Better: compare the KM2 command with its feedback and stop with an alarm when they differ."
+  ]
+ },
+ "autotrafo": {
+  "how": [
+   "KM3 (Q0.2) closes the star point of the autotransformer and KM2 (Q0.1) connects it to the line: the motor gets 65 % voltage from the tap, and the supply sees only 42 % of the direct starting current.",
+   "Changeover: KM3 opens, the run contactor KM1 (Q0.0) closes, then KM2 opens. The motor is never without voltage (closed transition). KM1 and KM3 together short part of the winding. The transformer overheats if KM2 stays on.",
+   "Usual program: run latch, a TON for the start time, star point and run contactor interlocked with NC contacts, a short TON after KM1 to drop KM2."
+  ]
+ },
+ "rotorres": {
+  "how": [
+   "A slip-ring motor has its rotor winding on three rings. Resistors in that circuit give a high torque with a low current: the crusher starts fully loaded with under 2 × rated current.",
+   "KM1 (Q0.0) starts the motor with all resistance in. K11, K12 and K13 (Q0.1 to Q0.3) then bridge the resistors one step after the other. A step that closes too early makes a current surge above the breaker limit (red line).",
+   "Usual program: seal-in for KM1 and a chain of timers, each step starting the timer of the next one. Resistors left in the circuit overheat, and the motor stays slow."
+  ]
+ },
+ "busdrive": {
+  "how": [
+   "The PLC sends two words to the drive: the control word AQW30 and the speed setpoint AQW31 (16384 = 100 % = 1500 rpm). The drive sends back the status word AIW30 and the actual speed AIW31. The drawing shows both words bit by bit.",
+   "The drive follows a fixed order: 16#047E makes it ready (status bit 0), 16#047F makes it run (status bit 2). After a fault (status bit 3) it needs a rising edge on bit 7, for example 16#04FE, and the cause must be gone. Without bit 10 it ignores the PLC.",
+   "Usual program: copy the status word to a memory word and use its bits; one MOV rung for each control word; scale the setpoint with NORM_X and SCALE_X."
+  ]
+ },
+ "robotcell": {
+  "how": [
+   "The robot has its own controller and two jobs: LOAD (infeed to machine) and UNLOAD (machine to outfeed). The PLC chooses the job with Q1.1 and gives START (Q1.0). The robot answers BUSY, then DONE. The PLC takes START away, the robot drops DONE: that is the handshake.",
+   "The PLC owns the machine door (Q0.0) and the machine cycle (Q0.1). CLEAR (I1.4) tells it the arm is outside the machine. A door that is not fully open when the arm goes in, or a machine start with the door open or the robot inside, is a crash.",
+   "Usual program: one step word. Steps for open, robot job, end of handshake, close, machine cycle, and the same again for unload. Outputs only read the step number."
+  ]
+ },
+ "booster": {
+  "how": [
+   "Pump on a variable-speed drive (Q0.0 run, AQW0 speed 0 … 27648). Higher speed = more pressure and flow.",
+   "AIW0 = pressure in 0.01 bar (IO-Link sensor, 400 = 4.00 bar). The trend on the drawing shows the last 24 s; the dashed line is 4 bar.",
+   "Taps open and close (actions) and a small leak always draws some water. A pipe burst drops the pressure. Above 6.5 bar the safety valve blows."
+  ]
+ },
+ "sorter": {
+  "how": [
+   "Boxes come in a tall/short pattern. The check station has a low eye (any box) and a high eye (tall boxes only).",
+   "Tall boxes must be pushed off at the pusher (0.5 s stroke). The conveyor must stand still while pushing.",
+   "Usual program: remember \"tall\" at the check station (tracking), push when that box reaches the pusher."
+  ]
+ },
+ "carwash": {
+  "how": [
+   "Drive the car in and out with the action buttons. The gantry travels 4 s each way with soap, brushes or rinse; then the dryer.",
+   "Water with no car, or driving out while washing, is a fault.",
+   "Every car leaving is graded for soap, brush and rinse coverage and drying time."
+  ]
+ },
+ "pumps": {
+  "how": [
+   "Wastewater flows in at 6 %/s (storm: 16 %/s). Each pump removes 10 %/s.",
+   "Level switches 20 / 70 / 85 %. \"Pump OK\" inputs drop to 0 when a pump trips. Overflow or a dry-running pump is a fault.",
+   "Usual program: demand latch 70 → 20 %, duty/standby toggle at the end of each cycle, standby helps above 85 %."
+  ]
+ },
+ "atank": {
+  "how": [
+   "A 4–20 mA level transmitter reads on AIW0 (6400 = 0 %, 32000 = 100 %). A control valve opens 0–100 % from AQW0 (0–32000).",
+   "Water is drawn off all the time. The trend shows the level against the 50 % setpoint.",
+   "Usual program: scale to %, alarms with compares, then a P controller (error × gain, clamped)."
+  ]
+ },
+ "drill": {
+  "how": [
+   "Clamp, spindle, feed slide (down 4 s, up 2 s) with top/bottom limits, and an ejector.",
+   "Drilling needs the spindle running AND the part clamped. Ejecting needs the clamp open and the drill up.",
+   "Usual program: a step sequence; STOP retracts the drill to a safe position."
+  ]
+ },
+ "oven": {
+  "how": [
+   "The heater adds about 25 °C/s; the oven cools slowly, much faster with the door open. Thermostats switch at 170 and 180 °C.",
+   "Heater with the door open, or without the fan, is a fault.",
+   "Each tray is graded when the door opens: about 10 s at baking temperature, never above 205 °C."
+  ]
+ },
+ "washer": {
+  "how": [
+   "Door lock, water valve (12 %/s), heater (needs water), drum left/right, drain pump (20 %/s) and fast spin.",
+   "Water or drum with the door unlocked, spinning with water, or unlocking while full are faults.",
+   "Each load is graded when the door opens: washed ≥ 8 s warm with the drum reversing, spun ≥ 3 s."
+  ]
+ },
+ "crane": {
+  "how": [
+   "The bridge travels between stations A, B and C (sensors on the runway). The hoist lowers and raises the hook; a magnet grips the load.",
+   "Travelling with the hook down, releasing the magnet in mid-air, or hitting the end stops are faults.",
+   "Usual program: nine-step sequence; STOP pauses motion but the magnet keeps holding."
+  ]
+ },
+ "indexer": {
+  "how": [
+   "A turntable with 3 pockets: LOAD → PRESS → EJECT. \"In position\" is on when the pockets line up with the stations.",
+   "Turning with the press down or the ejector out is a crash. Ejecting a part that was not pressed counts as bad.",
+   "Usual program: work the stations while in position, then index one pitch (rising edge of \"in position\")."
+  ]
+ },
+ "greenhouse": {
+  "how": [
+   "Temperature on AIW0 (0–50 °C, 512 counts per °C). Heater, roof vent motor with open/closed limits, fan, drip irrigation.",
+   "\"Sunny day\" heats the house, \"Cold night\" cools it. Soil dries over time; over-watering floods the beds.",
+   "Usual program (ST): scaling, heater 20/22 °C and vent 26/23 °C hysteresis, irrigation pulses, alarm."
+  ]
+ },
+ "gate": {
+  "how": [
+   "The gate slides fully open in 5 s. Limits: I0.2 open, I0.3 closed. Photocell I0.4 = 0 when the gateway is blocked; safety edge I0.5 = 0 when the gate touches something.",
+   "Closing onto the car is a fault.",
+   "Usual program: one remote button that cycles open → stop → close → reverse, auto-close, safety reversal."
+  ]
+ },
+ "compressor": {
+  "how": [
+   "The load valve makes the compressor build pressure (+0.6 bar/s); unloaded it just idles. Air is used all the time.",
+   "Starting loaded stalls the motor; more than 3 starts per minute overheats it; 10.6 bar blows the safety valve.",
+   "Usual program: 6/8 bar hysteresis, unloaded start, 15 s run-on, fault latch."
+  ]
+ },
+ "capline": {
+  "how": [
+   "Bottles move one pitch at a time. When a bottle stands at the filler, the one ahead stands at the capper.",
+   "Moving while filling or with the capper down, and capping an empty bottle, are faults. Every bottle leaving must be full AND capped.",
+   "Usual program: dwell on arrival, both stations work in parallel, move on when both are done."
+  ]
+ },
+ "pickplace": {
+  "how": [
+   "Ejector A (spring return, Q0.0) pushes the lowest part out of the magazine to the pickup. A0/A1 tell where it is. Pushing into an occupied pickup is a jam.",
+   "X axis: rodless cylinder on a 5/3 closed-centre valve. Q0.1 right, Q0.2 left, both off = it stops where it is. Station sensors: I1.0 pickup, I1.1 reject chute, I1.2 conveyor. Moving X with the gripper down is a crash.",
+   "Z axis: bistable 5/2 valve, Q0.3 DOWN coil, Q0.4 UP coil. The valve remembers the last coil. Z up I1.3, Z down I1.4. Both coils together is a fault.",
+   "Vacuum gripper Q0.5, vacuum switch I1.5 = part held. Switching the vacuum off in mid-air drops the part. Metal sensor I0.7 sees the part only at the pickup.",
+   "Conveyor Q0.6 carries placed parts away; I1.6 = place position free. Metal parts belong on the conveyor, plastic parts in the chute (good / wrong counters)."
+  ]
+ },
+ "fixture": {
+  "how": [
+   "One station, three tools. Each tool carries a barcode: 1001 = Tool A (3 clamps), 2002 = Tool B (6 clamps), 4004 = Tool C (4 clamps: 1+2, 3, 4, 1.5 s, release together). \"Unknown tool\" has code 3003; \"damaged label\" cannot be read.",
+   "Scanner: switch Q0.7 on; after 0.3 s it answers \"read OK\" (I0.5) with the code in AIW2 (%IW2), or \"no read\" (I0.6).",
+   "Each clamp has a closed (I1.x) and an open (I2.x) sensor. Driving a clamp the tool does not have, removing the tool while clamped, or processing with a clamp open are faults.",
+   "The HMI shows what your program writes: MW20 message, MW21 tool, MW22 step, MW24/MW25 part counts, MW26 alarm. Every part is graded on clamp order, process time and release order.",
+   "Mode selector OFF / MAN / AUTO on I4.0 (MAN) and I4.1 (AUTO). HMI touch keys: clamp 1 … 6 (I3.0 … I3.5), screw (I3.6, hold), C/O (I3.7). The clamp keys appear on the HMI screen in MANUAL. Production orders: MW30 tool needed, MW31 done, MW32 quantity; MW27 counts Tool C. The loaded ladder example is the 2-tool version with OFF / MAN / AUTO; the Fixture station projects 1/5 … 5/5 build it up step by step."
+  ]
+ },
+ "palletizer": {
+  "how": [
+   "Infeed brings boxes; the box pusher forms rows of 3 on the table; the row pusher moves a row onto the pallet; the elevator lowers one layer per 2 rows.",
+   "Overfilled rows or layers and pushers hitting each other are faults. Full pallets (3 × 2 × 3) leave on the pallet conveyor.",
+   "Usual program: step sequence + three nested counters."
+  ]
+ }
+}

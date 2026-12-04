@@ -1,0 +1,1494 @@
+[
+ [
+  "FC (function)",
+  "A block without memory: the same inputs always give the same outputs. Used for maths and simple logic. FUNCTION in IEC 61131-3."
+ ],
+ [
+  "FB (function block)",
+  "A block with its own memory (static variables, timers, edges). Every call needs its own instance. FUNCTION_BLOCK in IEC 61131-3, an AOI in Studio 5000."
+ ],
+ [
+  "Instance",
+  "The memory of one call of an FB: its own static variables and timers. In TIA Portal an instance DB."
+ ],
+ [
+  "Static variable",
+  "A variable inside an FB that keeps its value from scan to scan (one per instance)."
+ ],
+ [
+  "Temporary variable",
+  "A variable inside a block that is thrown away after the call. An FC has only these."
+ ],
+ [
+  "IN_OUT parameter",
+  "A block parameter that the block both reads and writes."
+ ],
+ [
+  "POU (program organisation unit)",
+  "IEC 61131-3 word for a PROGRAM, a FUNCTION or a FUNCTION_BLOCK."
+ ],
+ [
+  "Life word",
+  "A counter the PLC sends to another device, +1 every 0.1 s (for example 0 to 599). The other side echoes it; while the echo keeps changing, the link is alive."
+ ],
+ [
+  "Echo (life word reply)",
+  "The value a remote device copies back from what it received, so the sender can see the link works."
+ ],
+ [
+  "Communication watchdog",
+  "A timer or stopwatch in the program that sets an alarm when data from another device stops changing for too long."
+ ],
+ [
+  "Response time (comm)",
+  "How long the other side takes to answer: the time between two changes of the echo. Measured with a stopwatch in the watchdog."
+ ],
+ [
+  "Venturi ejector",
+  "A vacuum generator without moving parts: compressed air through a nozzle drags the air out of a suction cup."
+ ],
+ [
+  "Vacuum switch",
+  "A switch on a vacuum gripper that tells the PLC the vacuum is reached, so the part is held."
+ ],
+ [
+  "Blow-off pulse",
+  "A short puff of air into a suction cup after the vacuum is switched off, so the part lets go at once."
+ ],
+ [
+  "ISO 1219",
+  "The standard for pneumatic and hydraulic symbols (part 1) and for drawings and names like 1A1, 1V1, 1B1 (part 2)."
+ ],
+ [
+  "5/2 valve",
+  "A directional valve with 5 ports (1 supply, 2 and 4 to the cylinder, 3 and 5 exhaust) and 2 positions. The standard valve for a double-acting cylinder."
+ ],
+ [
+  "3/2 valve",
+  "A valve with 3 ports (1 supply, 2 out, 3 exhaust) and 2 positions. Drives a single-acting cylinder; normally closed (NC) or normally open (NO)."
+ ],
+ [
+  "5/3 exhaust centre",
+  "A 5/3 valve whose centre position vents both cylinder ports: no force, the cylinder can be moved by hand. A vertical load falls."
+ ],
+ [
+  "5/3 pressure centre",
+  "A 5/3 valve whose centre position gives air to both cylinder ports. A single-rod cylinder creeps out because the piston side has the bigger area."
+ ],
+ [
+  "Shuttle valve",
+  "A pneumatic OR: two inputs, one output. A ball closes the input without pressure."
+ ],
+ [
+  "Two-pressure valve",
+  "A pneumatic AND: air at the output only when both inputs have air."
+ ],
+ [
+  "Quick exhaust valve",
+  "A valve at the cylinder port that dumps the exhaust air right there instead of through the tube and the main valve: a faster stroke."
+ ],
+ [
+  "Meter-out",
+  "Speed control that throttles the air leaving the cylinder. Smooth and steady movement; the normal way to set cylinder speed."
+ ],
+ [
+  "Manual override",
+  "The small button on a solenoid valve that switches it by hand, for tests during commissioning. It moves the cylinder whatever the program says."
+ ],
+ [
+  "Valve island",
+  "Many valves on one manifold with a common supply, exhaust and one fieldbus or IO-Link connection to the PLC."
+ ],
+ [
+  "PLC",
+  "Programmable Logic Controller: an industrial computer that reads inputs, runs a program in a repeating scan, and drives outputs."
+ ],
+ [
+  "Ladder Diagram (LD)",
+  "Graphical PLC language that looks like a relay schematic: rails, rungs, contacts and coils."
+ ],
+ [
+  "Rung",
+  "One horizontal line of ladder logic: conditions on the left, result(s) on the right."
+ ],
+ [
+  "Power rail",
+  "The vertical lines on the left (live) and right (neutral) of a ladder diagram."
+ ],
+ [
+  "Scan / scan cycle",
+  "The PLC loop: read inputs → solve rungs top to bottom → write outputs → housekeeping. Typically 1–20 ms."
+ ],
+ [
+  "Scan time",
+  "How long one scan takes. Signals shorter than this may be missed."
+ ],
+ [
+  "Input image / process image",
+  "Copy of all input states taken at the start of the scan; the program reads this copy."
+ ],
+ [
+  "NO contact -| |-",
+  "Normally-open contact: passes power when its bit is 1."
+ ],
+ [
+  "NC contact -|/|-",
+  "Normally-closed contact: passes power when its bit is 0 (logical NOT)."
+ ],
+ [
+  "Coil -( )-",
+  "Writes the rung result (1/0) to a bit every scan."
+ ],
+ [
+  "Negated coil -(/)-",
+  "Writes the inverse of the rung result."
+ ],
+ [
+  "Set coil (S) / Latch (L, OTL)",
+  "Writes 1 when powered, otherwise leaves the bit unchanged."
+ ],
+ [
+  "Reset coil (R) / Unlatch (U, OTU)",
+  "Writes 0 when powered. Here, and in S7-200 style, it also resets a timer or counter; Rockwell uses RES for that."
+ ],
+ [
+  "Seal-in / holding contact",
+  "A contact of an output wired in parallel with its start condition so it stays on after the start signal goes away."
+ ],
+ [
+  "Latch",
+  "Any circuit that remembers a state: seal-in or set/reset."
+ ],
+ [
+  "Stop-dominant / reset-dominant",
+  "When start and stop are both active, stop wins. Safer default for machines."
+ ],
+ [
+  "Interlock",
+  "Logic that prevents conflicting actions, e.g. forward and reverse contactors at the same time."
+ ],
+ [
+  "Permissive",
+  "A condition that must be true before something is allowed to start (guard closed, air OK…)."
+ ],
+ [
+  "RLO",
+  "Result of Logic Operation (Siemens term): the power-flow state at a point in the rung."
+ ],
+ [
+  "Rising edge (P, R_TRIG, OSR, ONS)",
+  "True for exactly one scan when a signal goes 0 → 1."
+ ],
+ [
+  "Falling edge (N, F_TRIG, OSF)",
+  "True for exactly one scan when a signal goes 1 → 0."
+ ],
+ [
+  "One-shot",
+  "A pulse lasting one scan, made with an edge contact."
+ ],
+ [
+  "Double coil",
+  "The same output written by two normal coils. Only the last rung in the scan wins. A classic bug."
+ ],
+ [
+  "Memory bit (M, marker, internal relay, flag)",
+  "Bit inside the PLC with no physical terminal. Used to store states and intermediate results."
+ ],
+ [
+  "Word (MW)",
+  "16-bit integer in memory. Holds numbers such as step numbers, counts, setpoints."
+ ],
+ [
+  "Tag / symbol",
+  "Human-readable name for an address, e.g. Start_PB for I0.1."
+ ],
+ [
+  "Address",
+  "Location in PLC memory: I0.0 (input byte 0 bit 0), Q0.0, M0.0, MW0 …"
+ ],
+ [
+  "TON",
+  "On-delay timer: output on after the input has been on for the preset time."
+ ],
+ [
+  "TOF",
+  "Off-delay timer: output on immediately, off a preset time after the input goes off."
+ ],
+ [
+  "TP",
+  "Pulse timer: fixed-length output pulse on each rising edge of the input."
+ ],
+ [
+  "RTO / TONR",
+  "Retentive on-delay timer: keeps accumulated time when input goes off; cleared by a reset."
+ ],
+ [
+  "PT / Preset",
+  "The target value of a timer (time) or counter (count)."
+ ],
+ [
+  "ET / ACC",
+  "Elapsed / accumulated time of a timer."
+ ],
+ [
+  "DN / Q (done bit)",
+  "Timer or counter output bit that turns on when the preset is reached."
+ ],
+ [
+  "CTU",
+  "Count-up counter: +1 on each rising edge; done at CV ≥ PV."
+ ],
+ [
+  "CTD",
+  "Count-down counter: −1 on each rising edge; done at CV ≤ 0."
+ ],
+ [
+  "CV / PV",
+  "Counter current value / preset value."
+ ],
+ [
+  "Compare instruction",
+  "Contact-like box that passes power when a numeric comparison is true (==, <>, >, >=, <, <=)."
+ ],
+ [
+  "MOV",
+  "Copies a value into a word while the rung is powered."
+ ],
+ [
+  "First scan bit (SM0.1, S:FS)",
+  "On only during the first scan after power-up or run; used for initialisation."
+ ],
+ [
+  "Clock bit (SM0.5)",
+  "System bit that toggles at a fixed rate; handy for flashing lamps."
+ ],
+ [
+  "State machine",
+  "Program structure where a step number decides what happens; transitions change the step."
+ ],
+ [
+  "SFC",
+  "Sequential Function Chart: IEC language drawn as steps and transitions."
+ ],
+ [
+  "Structured Text (ST)",
+  "IEC text language similar to Pascal. Great for math, loops, CASE state machines."
+ ],
+ [
+  "FBD",
+  "Function Block Diagram: IEC language of logic gates and boxes connected by wires."
+ ],
+ [
+  "IEC 61131-3",
+  "International standard defining PLC languages (LD, FBD, ST, SFC, IL) and data types."
+ ],
+ [
+  "CODESYS",
+  "Hardware-independent IEC 61131-3 development environment used by many PLC brands."
+ ],
+ [
+  "POU",
+  "Program Organisation Unit (IEC): a program, function block or function."
+ ],
+ [
+  "Function block (FB)",
+  "Reusable block with its own memory, e.g. a TON or your own \"Motor\" block."
+ ],
+ [
+  "Retentive memory",
+  "Memory that keeps its value through a power cut. Use it for data (totals, hours, recipes), not for run commands. Siemens: \"Retain\". CODESYS: VAR RETAIN. Rockwell: every tag."
+ ],
+ [
+  "Timing chart",
+  "A drawing of signals over time: one row for each signal, up is 1, down is 0, time runs to the right. Used to describe what a machine must do."
+ ],
+ [
+  "FAT (factory acceptance test)",
+  "The customer tests the machine at the builder, before it is delivered."
+ ],
+ [
+  "SAT (site acceptance test)",
+  "The customer tests the machine in its final place, after installation. Then the hand-over is signed."
+ ],
+ [
+  "Overlap (memory)",
+  "Two addresses that use the same bytes, like MW10 and MW11, or M10.0 and MW10 on a Siemens PLC. A write to one changes the other."
+ ],
+ [
+  "Assignment list",
+  "A table in the programming software that shows every byte of memory and which address uses it. It shows overlaps."
+ ],
+ [
+  "High byte / low byte",
+  "The two bytes of a word. The high byte holds the big part of the number. Siemens stores the high byte first: MW4 = MB4 (high) + MB5 (low)."
+ ],
+ [
+  "Warm restart",
+  "The normal start of a PLC after a power cut or STOP to RUN: retentive memory is kept, the rest starts from its start value."
+ ],
+ [
+  "Cold restart",
+  "A start where all memory goes back to its start values, retentive memory too."
+ ],
+ [
+  "Power-cut test",
+  "A commissioning test: switch the main switch off in the middle of a cycle and on again. Nothing may start by itself, and the totals must still be right."
+ ],
+ [
+  "Prescan (Rockwell)",
+  "A special scan at start-up of a Logix PLC: it switches off normal coils (OTE) and resets non-retentive timers. Latches (OTL) stay."
+ ],
+ [
+  "Force",
+  "Overriding an input or output value from the programming tool. Use with great care."
+ ],
+ [
+  "Online monitoring",
+  "Watching the running program live, with power flow and values shown."
+ ],
+ [
+  "Cross-reference",
+  "List of every place an address is used. Essential for troubleshooting."
+ ],
+ [
+  "Fail-safe",
+  "Designing so a broken wire or lost power leads to a safe state (e.g. NC stop buttons)."
+ ],
+ [
+  "E-stop",
+  "Emergency stop: a hard-wired safety circuit via a safety relay/PLC that removes dangerous energy."
+ ],
+ [
+  "Safety relay",
+  "Certified device that monitors E-stops and guards and cuts power redundantly."
+ ],
+ [
+  "Contactor",
+  "Heavy-duty relay that switches motor power; the PLC drives its coil."
+ ],
+ [
+  "Overload relay (OL)",
+  "Thermal or electronic device that trips when a motor draws too much current for too long."
+ ],
+ [
+  "Star-delta starter",
+  "Reduced-current motor start: windings in star, then switched to delta."
+ ],
+ [
+  "VFD",
+  "Variable Frequency Drive: controls motor speed; the PLC sends run commands and a speed reference."
+ ],
+ [
+  "Solenoid valve",
+  "Electrically operated valve switching air or oil to a cylinder."
+ ],
+ [
+  "Single / double solenoid",
+  "Single: spring returns when de-energised. Double: two coils, stays in last position."
+ ],
+ [
+  "Reed switch",
+  "Magnetic sensor on a cylinder that detects the piston magnet (end positions)."
+ ],
+ [
+  "Limit switch",
+  "Mechanical switch actuated by a moving part at a position."
+ ],
+ [
+  "Proximity sensor",
+  "Non-contact sensor: inductive (metal) or capacitive (most materials)."
+ ],
+ [
+  "Photo-eye",
+  "Photoelectric sensor that detects objects by interrupting or reflecting light."
+ ],
+ [
+  "PNP / NPN",
+  "Sensor output type: PNP sources +24 V (needs a sinking input), NPN sinks to 0 V (needs a sourcing input)."
+ ],
+ [
+  "Sinking / sourcing",
+  "Direction of current at an I/O point. The input card and sensor must be complementary."
+ ],
+ [
+  "Discrete / digital I/O",
+  "On/off signals (24 V DC typically)."
+ ],
+ [
+  "Analog I/O",
+  "Continuous signals such as 4–20 mA or 0–10 V, read as numbers."
+ ],
+ [
+  "4–20 mA",
+  "The standard analog current loop. 4 mA = 0 % (live zero), 20 mA = 100 %; below 4 mA means a fault."
+ ],
+ [
+  "Raw value / counts",
+  "The number an analog card produces, e.g. AIW0 = 6400…32000 for 4…20 mA."
+ ],
+ [
+  "Scaling",
+  "Converting raw counts into engineering units (%, bar, °C) with a straight-line formula."
+ ],
+ [
+  "Transmitter",
+  "Field device that measures a process value and sends it as an analog signal."
+ ],
+ [
+  "Setpoint (SP)",
+  "The target value a controller tries to reach."
+ ],
+ [
+  "Process value (PV)",
+  "The measured value being controlled."
+ ],
+ [
+  "PID",
+  "Proportional–Integral–Derivative controller: output from the error, its sum over time, and its rate of change."
+ ],
+ [
+  "Anti-windup",
+  "Stopping the integral term from growing while the output is clamped at 0 or 100 %."
+ ],
+ [
+  "Duty / standby",
+  "Two machines for one job: the duty one runs, the standby one helps or takes over on a fault."
+ ],
+ [
+  "Alternation (lead/lag)",
+  "Swapping the duty unit every cycle so both wear equally."
+ ],
+ [
+  "Debounce",
+  "Ignoring short glitches so a signal is believed only when stable (often a short TON)."
+ ],
+ [
+  "Bistable valve (memory valve)",
+  "A 5/2 valve with two coils and no spring. A pulse on one coil switches it, and it stays there after the coil (or the power) goes off. Never energise both coils together."
+ ],
+ [
+  "Monostable valve",
+  "A valve with one coil and a return spring: the cylinder stays out only while the coil is on, and goes back on power loss."
+ ],
+ [
+  "5/3 closed-centre valve",
+  "Valve with two coils and a centre position that blocks both cylinder ports: both coils off = the cylinder stops and holds where it is. Used to stop an axis at sensors."
+ ],
+ [
+  "Vacuum gripper",
+  "Suction cup fed by a vacuum generator. A vacuum switch confirms the part is really held before the machine moves."
+ ],
+ [
+  "Pick and place",
+  "Handling unit that picks a part at one place and puts it down at another, usually with an X axis, a Z axis and a gripper."
+ ],
+ [
+  "Homing",
+  "Bringing a machine to its start position after a stop, alarm or power cut, in a safe order (e.g. gripper up first, then the axis)."
+ ],
+ [
+  "Step mode",
+  "Commissioning mode in which a sequence advances one step per button press, so every movement can be checked."
+ ],
+ [
+  "Cycle stop",
+  "Stop request that lets the current cycle finish and stops the machine at its home position."
+ ],
+ [
+  "Tracking",
+  "Remembering data about a part (type, measurement, good/bad) from the place where it was measured to the place where it is used."
+ ],
+ [
+  "Car call / hall call",
+  "Car call: a floor button inside the lift car. Hall call: an UP or DOWN button on a landing. Both are registered (stored and lit) until served."
+ ],
+ [
+  "Collective selective control",
+  "Standard passenger-lift logic: travelling up the car stops for car calls and UP hall calls, travelling down for car calls and DOWN hall calls, and reverses when no calls are left ahead."
+ ],
+ [
+  "Door zone (levelling)",
+  "The small zone around each floor where the car is level and the door may open; sensed by a magnet or vane in the shaft."
+ ],
+ [
+  "Hall lantern",
+  "Arrow light at the landing that shows in which direction the arriving lift will travel."
+ ],
+ [
+  "Fire service recall",
+  "Lift operation after a fire alarm or key switch: all calls cancelled, the car returns nonstop to the main floor and parks with the doors open for the fire brigade."
+ ],
+ [
+  "Inspection operation",
+  "Maintenance mode for lifts: the car moves only while a button is held, at slow speed, with normal calls and automatic doors disabled."
+ ],
+ [
+  "Safety chain",
+  "Series circuit of all safety contacts (doors, car stop switch, limits). If any opens, the drive stops regardless of the program."
+ ],
+ [
+  "Parallel outputs",
+  "Several output instructions drawn under each other at the end of one rung. They all get the same condition: one contact, many results (like one reset button clearing many bits)."
+ ],
+ [
+  "Shift register",
+  "Chain of bits that moves one place along on every clock pulse while a new data bit enters at the start. Used to track parts on conveyors (SHRB in Siemens, BSL/BSR in Rockwell)."
+ ],
+ [
+  "SHL / SHR / ROL / ROR",
+  "Word shift instructions: shift left (×2 per place), shift right (÷2 per place), rotate left/right (the bit that falls out comes back at the other end)."
+ ],
+ [
+  "Pitch sensor",
+  "Sensor (cam, encoder or flag) that gives one pulse each time a conveyor moves one pocket or one product spacing. The clock for tracking."
+ ],
+ [
+  "Bit memory (M, Merker)",
+  "The PLC's internal bits, not wired to anything: auxiliary relays your program uses to remember flags, steps and results. Siemens calls the area \"bit memory\"."
+ ],
+ [
+  "Byte / word / double word",
+  "Groups of 8, 16 and 32 bits. MB10 = M10.0 … M10.7; MW10 = MB10 + MB11; MD10 = MW10 + MW12 (Siemens)."
+ ],
+ [
+  "INT / DINT / REAL",
+  "Number types: 16-bit integer (−32768 … 32767), 32-bit integer, and 32-bit floating point with decimals."
+ ],
+ [
+  "PT100 (RTD)",
+  "Platinum resistance temperature sensor, 100 Ω at 0 °C. A temperature module turns it into °C, often in 0.1 °C steps."
+ ],
+ [
+  "Load cell",
+  "Weight sensor (a strain gauge) under a scale. A weighing module turns its tiny signal into a weight value."
+ ],
+ [
+  "Tare / gross / net",
+  "Tare = the empty container, gross = everything on the scale, net = gross − tare."
+ ],
+ [
+  "In-flight (preact)",
+  "Material still falling after a feed gate closes. The gate is closed early by this amount."
+ ],
+ [
+  "Wire break detection",
+  "Recognising a broken sensor cable from an impossible analog value (e.g. 32767, or below 3.6 mA on 4–20 mA)."
+ ],
+ [
+  "Function block (FB) / instance",
+  "A reusable block with its own memory. Each call has an instance (in Siemens an instance DB) holding that call's timers, latches and values."
+ ],
+ [
+  "FC / subroutine",
+  "A reusable block without its own memory (Siemens FC, Rockwell JSR subroutine, IEC FUNCTION)."
+ ],
+ [
+  "Block parameter",
+  "An input or output of a block (IN, OUT, INOUT), connected to real addresses at each call."
+ ],
+ [
+  "VFD (frequency inverter)",
+  "Variable-frequency drive: runs an AC motor at variable speed with ramps and motor protection."
+ ],
+ [
+  "STO (Safe Torque Off)",
+  "Safety function of a drive that removes motor torque through a safety-rated input, independent of the PLC program."
+ ],
+ [
+  "Feedback watchdog",
+  "Checking that a commanded device answers (running, open, closed) within a time, otherwise an alarm."
+ ],
+ [
+  "Offset (steady-state error)",
+  "The error a P-only controller leaves, because it needs an error to produce output. The I part removes it."
+ ],
+ [
+  "Integral windup",
+  "The integral keeps growing while the output is saturated, causing overshoot later. Good PID blocks stop integrating (anti-windup)."
+ ],
+ [
+  "GRAFCET / SFC",
+  "Chart language for sequences: steps, transitions with conditions, actions, OR and AND branches (IEC 60848 / IEC 61131-3)."
+ ],
+ [
+  "Forcing",
+  "Overriding an input or output in the PLC regardless of the field or program, for testing. Use only with the danger area clear and remove it afterwards."
+ ],
+ [
+  "Watchdog / timeout",
+  "Timer that flags a fault when an expected event doesn't happen in time."
+ ],
+ [
+  "Hysteresis",
+  "Switching on and off at different thresholds (low/high level) to prevent rapid cycling."
+ ],
+ [
+  "HMI",
+  "Human-Machine Interface: touch panel showing machine state and accepting operator commands."
+ ],
+ [
+  "SCADA",
+  "Supervisory system that monitors many PLCs across a plant."
+ ],
+ [
+  "Jog / inching",
+  "Running a motor only while a button is held, with no latch. Used for setup."
+ ],
+ [
+  "DINT / double word (MD)",
+  "32-bit signed integer, −2 147 483 648 … 2 147 483 647. For totals, encoder counts and big intermediate results. In Siemens memory MD20 = MW20 + MW22."
+ ],
+ [
+  "REAL",
+  "Floating-point number (about 7 significant digits). Good for physics and PID; never compare with =, and do not keep big totals in it."
+ ],
+ [
+  "Overflow",
+  "A result too big for its data type. Depending on the PLC it wraps around (32767 + 1 = −32768) or is clamped, and an overflow flag is set. Use a bigger type."
+ ],
+ [
+  "MOD",
+  "Modulo: the remainder of an integer division. 35100 MOD 1000 = 100."
+ ],
+ [
+  "Fixed point",
+  "Storing decimals as integers in a small unit: 215 = 21.5 °C (0.1 °C units)."
+ ],
+ [
+  "Encoder",
+  "Sensor that gives pulses (incremental) or a position number (absolute) as a shaft turns. Measures length, position and speed."
+ ],
+ [
+  "Quadrature (A/B)",
+  "Two encoder tracks a quarter period apart: the order of their edges gives the direction; counting all edges gives 4× resolution."
+ ],
+ [
+  "High-speed counter (HSC)",
+  "Hardware counter at the input terminals that counts pulses far faster than the scan (kHz … MHz). The program reads, resets or preloads its value."
+ ],
+ [
+  "Creep speed",
+  "A slow speed for the last part of a move, so the stop is accurate whatever the full speed was."
+ ],
+ [
+  "First-out",
+  "Alarm memory that shows which alarm came first when several follow one another: the cause of the trip."
+ ],
+ [
+  "Acknowledge (ACK)",
+  "The operator confirms they saw an alarm: the horn stops and the lamp goes from flashing to steady."
+ ],
+ [
+  "Alarm flood",
+  "Many alarms at once after one fault, hiding the important one. Filters, first-out and good alarm design prevent it."
+ ],
+ [
+  "Heartbeat",
+  "A bit that keeps toggling, sent to a partner so it can check the link is alive. If it stops changing: comm fault."
+ ],
+ [
+  "Handshake",
+  "An exchange of signals where each side answers only what it has seen from the other (ready → ready to receive → received → done)."
+ ],
+ [
+  "PROFINET / EtherNet/IP",
+  "Industrial Ethernet networks (Siemens / Rockwell) that exchange I/O data cyclically, every few ms."
+ ],
+ [
+  "Modbus",
+  "Simple, universal protocol (TCP or serial RTU) for reading and writing registers (words) and coils (bits)."
+ ],
+ [
+  "XIC / XIO / OTE",
+  "Rockwell names: examine if closed (NO contact), examine if open (NC contact), output energize (coil). OTL / OTU = latch / unlatch (SET / RESET)."
+ ],
+ [
+  "Add-On Instruction (AOI)",
+  "Rockwell's reusable block with its own parameters and memory: the same idea as a Siemens FB or a CODESYS FUNCTION_BLOCK."
+ ],
+ [
+  "Contact bounce",
+  "A mechanical contact opens and closes several times within a few ms when it is operated. The PLC can see several edges for one press."
+ ],
+ [
+  "Deadband",
+  "A band around a value inside which changes are ignored, so noise does not trigger an action."
+ ],
+ [
+  "Change of value (COV)",
+  "A trigger that fires when a number changes: compare it with a stored copy, act, and update the copy."
+ ],
+ [
+  "Edge memory bit",
+  "The bit an edge instruction uses to remember the signal of the last scan (TIA Portal: the bit under -|P|-; Rockwell: the ONS storage bit). Each edge needs its own."
+ ],
+ [
+  "Pulse catch",
+  "Input-card option that stretches a very short pulse so the program sees it in the next scan."
+ ],
+ [
+  "Servo (servo axis)",
+  "Motor + encoder + servo drive in a closed loop: goes exactly to a position at a set speed and holds it."
+ ],
+ [
+  "Axis / technology object",
+  "The PLC object that represents one servo axis: units, limits, speed, acceleration and its state (position, homed, error). TIA Portal: technology object; Studio 5000: axis tag; CODESYS: SoftMotion axis."
+ ],
+ [
+  "Homing (referencing)",
+  "Moving an axis to a reference switch (or index pulse) to find its zero point after power-up."
+ ],
+ [
+  "PLCopen motion",
+  "Standard set of motion function blocks (MC_Power, MC_Home, MC_MoveAbsolute …) used by Siemens, CODESYS and many others."
+ ],
+ [
+  "MC_MoveAbsolute / MAM",
+  "Motion instruction: go to a position at a velocity, starting on the rising edge of Execute."
+ ],
+ [
+  "Software limits",
+  "Minimum and maximum positions set in the axis configuration; moves beyond them are refused once the axis is homed."
+ ],
+ [
+  "Following error",
+  "The difference between where the servo should be and where it is. Too big = jam or overload: the drive faults."
+ ],
+ [
+  "Pulse train output (PTO)",
+  "A PLC output that sends step pulses and a direction signal to a stepper or simple servo drive."
+ ],
+ [
+  "FC / FB",
+  "Siemens names for blocks: an FC (function) has no memory of its own; an FB (function block) keeps memory in an instance. Rockwell: routine (JSR) / Add-On Instruction; CODESYS: FUNCTION / FUNCTION_BLOCK."
+ ],
+ [
+  "Teach-in",
+  "Setting a position by jogging the axis to the right spot and storing its present position, instead of typing a measured number."
+ ],
+ [
+  "Direct homing (set position)",
+  "Giving an axis its home without moving: the present position becomes the home value. TIA Portal MC_Home mode 0, PLCopen MC_SetPosition, Rockwell MRP."
+ ],
+ [
+  "Safety PLC (F-CPU)",
+  "A PLC certified to run safety programs (TIA F-CPU, GuardLogix, NX-SL, TwinSAFE). Safety I/O talks to it over PROFIsafe, CIP Safety or FSoE."
+ ],
+ [
+  "Discrepancy time",
+  "The time two channels of a safety input may disagree before it is a fault (broken wire, stuck contact)."
+ ],
+ [
+  "EDM (feedback monitoring)",
+  "External Device Monitoring: reading back the NC auxiliary contacts of the contactors, to find a welded contactor before the next start."
+ ],
+ [
+  "Stop category 0 / 1 / 2",
+  "IEC 60204-1: 0 = cut the power at once; 1 = controlled stop, then cut the power; 2 = controlled stop with the power kept."
+ ],
+ [
+  "String",
+  "A text variable (STRING). In PLCs it has a maximum length; instructions copy, join, cut and compare strings."
+ ],
+ [
+  "Barcode reader (BCR)",
+  "A scanner that reads 1D / 2D codes when triggered and returns a status (read OK / no read) and the data string."
+ ],
+ [
+  "Print and apply",
+  "A label printer that also puts the label on the product; the product must stand still or move at a known speed."
+ ],
+ [
+  "Text list",
+  "An HMI table that turns a number from the PLC into a text (message, step, state)."
+ ],
+ [
+  "Data block (DB)",
+  "A block of named data (fields, structures, arrays) with start values. Siemens: global or instance DB; Rockwell: tags; CODESYS: a GVL."
+ ],
+ [
+  "UDT / structure",
+  "A user-defined data type: a named layout of fields (e.g. a recipe) used many times. TIA: PLC data type; Rockwell: UDT; CODESYS: STRUCT (DUT)."
+ ],
+ [
+  "Array index",
+  "The number that picks one element of an array, e.g. Length[MW30]. Outside the declared range it stops a real PLC."
+ ],
+ [
+  "Light curtain (safety light barrier)",
+  "A row of infrared beams across an opening, with two self-tested safety outputs (OSSD1, OSSD2) that switch off when a beam is broken."
+ ],
+ [
+  "OSSD",
+  "Output Signal Switching Device: the safety output of a light curtain or laser scanner, usually two of them, pulse-tested to find short circuits."
+ ],
+ [
+  "Muting",
+  "Bypassing a safety light curtain for a moment so material can pass, recognised by muting sensors in a fixed order and time; shown by a muting lamp."
+ ],
+ [
+  "Safety distance",
+  "ISO 13855: S = K × T + C. How far a protective device must be from the hazard so the machine has stopped before a person reaches it."
+ ],
+ [
+  "Hydraulic power unit (HPU)",
+  "The pump, motor, oil tank, relief valve, filter and cooler that supply a hydraulic machine; the PLC starts it, unloads it and monitors level, temperature and filter."
+ ],
+ [
+  "Unloading valve",
+  "Sends the pump flow back to the tank at low pressure, so the pump can start unloaded and runs without making heat while nothing moves."
+ ],
+ [
+  "Relief valve",
+  "Limits the maximum pressure in a hydraulic system by sending oil back to the tank; all the oil that goes through it turns into heat."
+ ],
+ [
+  "4/3 valve (closed centre)",
+  "A directional valve with 4 ports and 3 positions; spring-centred, both solenoids off = all ports closed, so the cylinder stops and holds."
+ ],
+ [
+  "Decompression",
+  "Letting the oil pressure in a cylinder fall for a moment (valve centred) before switching it to the other direction, to avoid a pressure shock."
+ ],
+ [
+  "Two-hand control",
+  "Both buttons pressed within 0.5 s and held during the dangerous stroke (ISO 13851), so the operator's hands are away from the tool."
+ ],
+ [
+  "Accumulator (hydraulic)",
+  "A pressure vessel with a gas bladder that stores oil under pressure, charged by the pump between two set-points; it must be emptied (dump valve) before work on the system."
+ ],
+ [
+  "Dump valve",
+  "A valve that opens to the tank when de-energised and empties an accumulator at stop or on a fault, so the system has no stored pressure."
+ ],
+ [
+  "I/O check",
+  "Commissioning step: every input and output is operated once and checked against the I/O list before the machine runs automatically."
+ ],
+ [
+  "FAT / SAT",
+  "Factory acceptance test (at the machine builder) and site acceptance test (at the customer): the documented tests before a machine is handed over."
+ ],
+ [
+  "Plausibility check",
+  "A program check for states that cannot be true together (home and out sensor both on), used to find sensor and wiring faults."
+ ],
+ [
+  "OEE",
+  "Overall Equipment Effectiveness = availability × performance × quality: how much of the planned time produced good parts at the ideal speed."
+ ],
+ [
+  "Andon light",
+  "A signal tower (green / amber / red) that shows the state of a machine to everyone on the floor."
+ ],
+ [
+  "Cycle time",
+  "The time to make one part, measured from one \"cycle done\" to the next."
+ ],
+ [
+  "Proportional valve",
+  "A hydraulic valve whose opening follows an analog signal, so the PLC sets speed (or pressure), not only direction."
+ ],
+ [
+  "Ramp",
+  "A setpoint that changes gradually (a fixed step per time) instead of jumping, to avoid shocks and pressure peaks."
+ ],
+ [
+  "Soft limit",
+  "A position limit in the program, before the mechanical end, where the axis stops being driven so it can stop in time."
+ ],
+ [
+  "Real-time clock (RTC)",
+  "The PLC's battery-backed clock with date, time and weekday, read with an instruction and used for schedules."
+ ],
+ [
+  "Soft starter",
+  "A thyristor starter that raises and lowers the motor voltage gradually for a gentle start and stop; usually bypassed by a contactor at full speed."
+ ],
+ [
+  "Bypass contactor",
+  "A contactor in parallel with a soft starter that carries the motor current once the motor is at full speed, so the starter does not overheat."
+ ],
+ [
+  "UART",
+  "The chip in a serial port that turns bytes into a row of bits on a wire (start bit, data bits, parity, stop bit) and back."
+ ],
+ [
+  "Baud rate",
+  "Bits per second on a serial line. Both sides must use the same baud rate and format, e.g. 19200 8E1."
+ ],
+ [
+  "Parity bit",
+  "An extra bit that makes the number of 1s even (or odd), so a single damaged bit is noticed."
+ ],
+ [
+  "CRC",
+  "A check number calculated from the bytes of a frame and sent with it; the receiver recalculates it to find damaged frames."
+ ],
+ [
+  "Polling",
+  "A master asks each device in turn; devices answer only when asked (Modbus RTU, AS-i, LIN)."
+ ],
+ [
+  "Token passing",
+  "Masters pass a token; only the holder may use the bus (PROFIBUS with several masters)."
+ ],
+ [
+  "Arbitration (CAN)",
+  "When two CAN nodes send at once, the lower ID wins bit by bit without destroying the message."
+ ],
+ [
+  "Producer / consumer",
+  "A device sends its data on its own every cycle and any interested device takes it (PROFINET, EtherNet/IP)."
+ ],
+ [
+  "Gateway",
+  "A device that translates between two networks, e.g. Modbus RTU to PROFINET."
+ ],
+ [
+  "LIN",
+  "Local Interconnect Network: a cheap single-wire bus with one master, mainly in cars (windows, mirrors, seats)."
+ ],
+ [
+  "DeviceNet",
+  "A CAN-based fieldbus from the Rockwell / ODVA world, with 24 V power in the cable, up to 64 nodes."
+ ],
+ [
+  "AS-Interface",
+  "A two-wire yellow flat cable carrying power and data to many simple sensors and actuators."
+ ],
+ [
+  "HART",
+  "A digital signal on top of a 4–20 mA loop, used to set up and diagnose process instruments."
+ ],
+ [
+  "Termination resistor",
+  "A resistor (e.g. 120 Ω) at both ends of an RS-485 or CAN line that stops signal reflections."
+ ],
+ [
+  "Cross-reference",
+  "A note in electrical drawings showing where else a device appears, e.g. /4.3 = page 4, column 3."
+ ],
+ [
+  "Device tag",
+  "The name of a device in the drawings, e.g. -K1 (relay), -B3 (sensor), -X2:5 (terminal 5 of strip X2)."
+ ],
+ [
+  "Wire number",
+  "The number printed on the markers at both ends of a wire, matching the drawing."
+ ],
+ [
+  "PII / PIQ",
+  "The Siemens names for the process image: the copy of all inputs (PII) and all outputs (PIQ) that the program uses during the scan."
+ ],
+ [
+  "Hardware configuration",
+  "The copy of the real rack in the tool (modules, order numbers, firmware, slots and addresses) that the CPU checks against the real hardware when it starts."
+ ],
+ [
+  "Device description file (GSDML / EDS)",
+  "A file from the device maker that tells the tool what a device contains and how many bytes it sends: GSDML for PROFINET, EDS for EtherNet/IP, ESI for EtherCAT."
+ ],
+ [
+  "PROFINET device name",
+  "The name (for example io-station-1) that a PROFINET controller uses to find an IO device and give it its IP, so every new or replaced device must get it."
+ ],
+ [
+  "Subnet mask",
+  "The number that says which part of an IP address is the network: with 255.255.255.0 (/24) two devices talk directly only when the first three numbers are the same."
+ ],
+ [
+  "Download",
+  "Sending the project from the PC to the PLC, which often stops the PLC, so go online and compare first."
+ ],
+ [
+  "Upload",
+  "Reading the program from the PLC into the PC when the project is missing or someone changed the PLC, but not every PLC stores the full project (in CODESYS only after a Source download)."
+ ],
+ [
+  "Go online",
+  "Connecting the tool to the PLC to see live values and power flow, without changing anything in the PLC."
+ ],
+ [
+  "Online change (online edit)",
+  "Changing the program while the PLC stays in RUN, where a deleted coil keeps its last value."
+ ],
+ [
+  "Write (modify)",
+  "Changing a value once from the tool, so the program or the input can change it back (a force holds it)."
+ ],
+ [
+  "Power budget",
+  "The power that the CPU and all cards take from the backplane, which must stay below what the power supply gives."
+ ],
+ [
+  "Spare channels",
+  "Free I/O channels (about 10–20 %) planned for later changes and for replacing a broken channel."
+ ],
+ [
+  "Diagnostic buffer",
+  "The list of events in a Siemens CPU (faults, mode changes), with the time; newest first. Read it before you change anything."
+ ],
+ [
+  "Error OB",
+  "A Siemens organization block that the CPU calls when an error happens (OB80, OB82, OB86, OB121). Your code there decides what the machine does."
+ ],
+ [
+  "OB82 (diagnostic interrupt)",
+  "Called when a module reports a fault, for example a wire break. An S7-1500 stays in RUN without it."
+ ],
+ [
+  "OB86 (rack / station failure)",
+  "Called when a remote I/O station is lost and when it comes back."
+ ],
+ [
+  "OB121 (programming error)",
+  "Called on a program error, for example an array index out of range. Without it an S7-1500 goes to STOP."
+ ],
+ [
+  "OB80 (time error)",
+  "Called when a scan takes longer than the maximum cycle time. Twice the time means STOP anyway."
+ ],
+ [
+  "Major fault",
+  "Rockwell: a fault that stops the program (mode Faulted). Shown with a Type and a Code, for example Type 4 Code 20."
+ ],
+ [
+  "Minor fault",
+  "Rockwell: a fault that is only logged; the program keeps running. Example: battery low (Type 10 Code 10)."
+ ],
+ [
+  "Fault routine",
+  "Rockwell: a routine that runs on a major program fault and may clear it. Use it to react, not to hide bugs."
+ ],
+ [
+  "Exception (CODESYS)",
+  "A serious runtime error, like an access violation or a divide by zero. The application stops until you reset it."
+ ],
+ [
+  "Task watchdog",
+  "A time limit for one cycle of a task. If the task does not finish in time (an endless loop), the CPU stops."
+ ],
+ [
+  "Live zero",
+  "A signal range that does not start at 0, like 4–20 mA. Then 0 mA means a broken wire, not a zero value."
+ ],
+ [
+  "Value status (QI)",
+  "Siemens: one bit per analog channel. 1 = the value is good, 0 = do not use it (wire break, overflow)."
+ ],
+ [
+  "MAINT LED",
+  "Siemens: yellow LED for \"maintenance needed\", for example while a force is active."
+ ],
+ [
+  "Voltage (U, volt V)",
+  "The electrical push between two points. Measured with a voltmeter, in volts."
+ ],
+ [
+  "Current (I, ampere A)",
+  "How much electricity flows through a wire, in amperes (1 A = 1000 mA)."
+ ],
+ [
+  "Resistance (R, ohm Ω)",
+  "How hard it is for current to flow. A closed contact has almost 0 Ω; an open one is OL."
+ ],
+ [
+  "Ohm's law",
+  "U = I × R. Example: 24 V on a 600 Ω coil gives I = 24 / 600 = 0.04 A."
+ ],
+ [
+  "Multimeter",
+  "The electrician's meter: V DC, V AC, Ω and continuity on one dial. Red probe in VΩ, black in COM."
+ ],
+ [
+  "Continuity test (beep)",
+  "Meter mode that beeps when two points are connected (below about 50 Ω). Power OFF only."
+ ],
+ [
+  "OL on a meter",
+  "Over limit: the resistance is too high to measure, so the circuit between the probes is open."
+ ],
+ [
+  "Walking the line",
+  "Fault finding: black probe on 0 V, red probe from point to point. Where the 24 V stops, the fault is."
+ ],
+ [
+  "Prove dead",
+  "Before you touch: switch off, lock, and check with the meter that there is really no voltage."
+ ],
+ [
+  "Fuse",
+  "A part that melts when too much current flows and opens the circuit. It protects the wires."
+ ],
+ [
+  "Miniature circuit breaker (MCB)",
+  "Does the job of a fuse but trips mechanically; you can switch it on again."
+ ],
+ [
+  "RCD (residual current device)",
+  "Switches off when current leaks to earth (for example through a person). Protects people."
+ ],
+ [
+  "Flyback diode",
+  "Diode across a DC coil that absorbs the voltage spike when the coil switches off."
+ ],
+ [
+  "PE (protective earth)",
+  "The green-yellow wire that connects all metal parts to earth, so a fault switches off at once."
+ ],
+ [
+  "SELV / PELV",
+  "Safe extra-low voltage like 24 V: no shock danger. PELV has its 0 V connected to earth."
+ ],
+ [
+  "Three-phase supply (L1 L2 L3)",
+  "Three AC phases: 400 V between two phases, 230 V between one phase and N (in Europe)."
+ ],
+ [
+  "Star connection (Y)",
+  "Motor windings joined at one point (U2 V2 W2 bridged). Each winding gets 400 V / √3 = 230 V."
+ ],
+ [
+  "Delta connection (Δ)",
+  "Each motor winding between two phases. Each winding gets the full line voltage (400 V)."
+ ],
+ [
+  "Motor nameplate",
+  "The metal plate on a motor: voltages, currents, power, cos φ, speed, protection, duty."
+ ],
+ [
+  "Rated current (In)",
+  "The current a motor takes at full load. Set the overload relay to this value."
+ ],
+ [
+  "Power factor (cos φ)",
+  "The share of the motor current that does real work; the rest builds the magnetic field."
+ ],
+ [
+  "Slip",
+  "The difference between the synchronous speed (1500 rpm for 4 poles at 50 Hz) and the real speed."
+ ],
+ [
+  "Inrush current",
+  "The high current (6–8 × In) a motor takes for a moment when it starts."
+ ],
+ [
+  "Clamp meter",
+  "A meter that measures the current in a wire by clamping around it, without opening the circuit."
+ ],
+ [
+  "Reduced-voltage starter",
+  "A starter that gives the motor less voltage at the start: star-delta, autotransformer, stator resistance, soft starter."
+ ],
+ [
+  "Autotransformer starter",
+  "A starter that feeds the motor from a transformer tap (50, 65 or 80 %) during the start."
+ ],
+ [
+  "Stator resistance starter",
+  "A starter with resistors in series with the motor that a bypass contactor bridges after the start."
+ ],
+ [
+  "Slip-ring motor",
+  "A motor whose rotor winding is brought out on three rings, so resistors can be added to the rotor circuit."
+ ],
+ [
+  "Rotor resistance starter",
+  "A starter for a slip-ring motor: rotor resistors are bridged step by step. Low current and high torque."
+ ],
+ [
+  "Closed transition",
+  "A changeover where the motor is never without voltage, so there is no second current peak."
+ ],
+ [
+  "Contactor feedback",
+  "An auxiliary contact of a contactor wired to a PLC input, so the PLC knows if it really closed."
+ ],
+ [
+  "Starts per hour",
+  "The number of starts a motor or starter may do in one hour without overheating."
+ ],
+ [
+  "Welded contact",
+  "A contact that has melted together and stays closed when its coil is off."
+ ],
+ [
+  "Bleeder resistor",
+  "A resistor from an input to 0 V that takes the leakage current of a 2-wire sensor, so the input really goes off."
+ ],
+ [
+  "Leakage current",
+  "A small current that flows through a 2-wire sensor or a triac output even when it is off."
+ ],
+ [
+  "Interposing relay",
+  "A small relay or contactor between a PLC output and a load that needs more current or another voltage."
+ ],
+ [
+  "Triac output",
+  "A PLC output that switches AC with an electronic switch, without moving contacts."
+ ],
+ [
+  "Relay output",
+  "A PLC output with a real contact: it switches AC or DC, but it is slow and wears out."
+ ],
+ [
+  "Transistor output",
+  "A fast PLC output for 24 V DC without moving parts. PNP gives +24 V, NPN gives 0 V."
+ ],
+ [
+  "Momentary button",
+  "An HMI button that writes 1 only while it is pressed, like a real push button."
+ ],
+ [
+  "User level",
+  "A right on the HMI (operator, technician, engineer) that decides which screens and inputs a person may use."
+ ],
+ [
+  "ISA-101",
+  "A standard for HMI design: grey screens, colour only for abnormal states, clear hierarchy."
+ ],
+ [
+  "HMI tag",
+  "A value in the HMI that is linked to a PLC tag, so the screen can read or write it."
+ ],
+ [
+  "Control word",
+  "A 16-bit word the PLC sends to a drive or device: each bit is a command, like on, enable or acknowledge."
+ ],
+ [
+  "Status word",
+  "A 16-bit word a drive or device sends back: each bit is a state, like ready, running or fault."
+ ],
+ [
+  "Mask",
+  "A word used with AND, OR or XOR to pick, set or flip some bits of another word."
+ ],
+ [
+  "PROFIdrive",
+  "A standard way for drives on PROFIBUS and PROFINET to use control word, status word and setpoint."
+ ],
+ [
+  "NORM_X",
+  "Scaling step 1: where is the value between min and max? The result is 0.0 to 1.0."
+ ],
+ [
+  "SCALE_X",
+  "Scaling step 2: stretch a value from 0.0 to 1.0 into a new range."
+ ],
+ [
+  "TRUNC",
+  "Cuts the decimals of a REAL off: 2.9 becomes 2."
+ ],
+ [
+  "Bit of a word",
+  "One of the 16 bits of a word, used like a normal bit: MW100.2."
+ ],
+ [
+  "Control circuit",
+  "The thin-wire circuit with buttons, coils and contacts that decides when a contactor closes."
+ ],
+ [
+  "Power circuit",
+  "The thick-wire circuit that carries the motor current: breaker, contactor, overload relay, motor."
+ ],
+ [
+  "Current path",
+  "One vertical line of a control circuit, from L through contacts to a load and to N."
+ ],
+ [
+  "Auxiliary contact",
+  "A small extra contact of a contactor (13-14, 21-22) used in the control circuit, for seal-in and interlock."
+ ],
+ [
+  "Hold-to-run",
+  "A control with no seal-in: the machine moves only while the button is held."
+ ],
+ [
+  "Cycle time (scan time)",
+  "The time the PLC needs for one pass: read the inputs, run the program, write the outputs."
+ ],
+ [
+  "Periodic task",
+  "A program that the CPU calls at a fixed time, for example every 100 ms. Used for PID and ramps."
+ ],
+ [
+  "Interrupt",
+  "A short program that runs at once when an event happens, and pauses the main program."
+ ],
+ [
+  "Watchdog",
+  "A timer in the CPU that stops it when one program cycle takes too long."
+ ],
+ [
+  "Performance level (PL)",
+  "A letter from a to e that says how reliable a safety function is. e is the highest."
+ ],
+ [
+  "PLr",
+  "The required performance level of a safety function, found with the risk graph."
+ ],
+ [
+  "Risk assessment",
+  "Listing every hazard of a machine and deciding how each one is removed or guarded."
+ ],
+ [
+  "Category (safety)",
+  "The structure of a safety circuit: B, 1, 2, 3 or 4. From 3 on there are two channels."
+ ],
+ [
+  "Diagnostic coverage (DC)",
+  "The share of dangerous faults that a safety system notices by itself."
+ ],
+ [
+  "Stop category",
+  "How a machine stops: 0 = power off at once, 1 = brake then power off, 2 = stop with power on."
+ ],
+ [
+  "SIL",
+  "Safety integrity level: the scale of another safety standard, 1 to 3 for machines (IEC 62061). PL d is about SIL 2."
+ ],
+ [
+  "Quick commissioning",
+  "The first set-up of a drive: motor data, ramps, limits and sources."
+ ],
+ [
+  "Ramp time",
+  "The time a drive takes to change the frequency from zero to maximum, or back."
+ ],
+ [
+  "DC link",
+  "The energy store inside a drive, between its input and its output. Braking too fast overfills it."
+ ],
+ [
+  "Braking resistor",
+  "A resistor on a drive that turns braking energy into heat."
+ ],
+ [
+  "Command source",
+  "The drive setting that says who may start the motor: keypad, terminals or network."
+ ],
+ [
+  "Motor identification",
+  "A measurement the drive does once on the motor, to control it better. Also called auto-tuning."
+ ],
+ [
+  "PackML",
+  "A standard state model and tag set for machines: the same state names on every machine."
+ ],
+ [
+  "Held (PackML)",
+  "The machine stopped because of a problem inside itself and waits for a person."
+ ],
+ [
+  "Suspended (PackML)",
+  "The machine is fine and waits for the line: no product coming in, or no room going out."
+ ],
+ [
+  "Aborted (PackML)",
+  "The machine was stopped at once by a fault or a safety event and must be cleared."
+ ],
+ [
+  "P&ID",
+  "Piping and instrumentation diagram: every pipe, tank, valve and instrument of a process plant."
+ ],
+ [
+  "Instrument tag",
+  "The name of an instrument on a P&ID, like LIC-101: letters for what it measures and does, a number for the loop."
+ ],
+ [
+  "Loop diagram",
+  "One page that shows how one signal is wired from the field device to the PLC card."
+ ],
+ [
+  "Cause and effect matrix",
+  "A table of interlocks: causes in rows, effects in columns, an X where one triggers the other."
+ ],
+ [
+  "LOTO",
+  "Lock-out, tag-out: isolate the energy, lock it with your own padlock, and prove the machine is dead before work."
+ ],
+ [
+  "Stored energy",
+  "Energy that stays after switching off: air pressure, hydraulic accumulators, raised loads, drive capacitors."
+ ],
+ [
+  "As-built drawing",
+  "A drawing updated with every change made during building and commissioning."
+ ],
+ [
+  "Punch list",
+  "The list of open points found in a test, each with a name and a date."
+ ],
+ [
+  "UDT (STRUCT)",
+  "Your own data type: several values of one device kept together under one name."
+ ],
+ [
+  "ENUM",
+  "A data type with named values, used to give step numbers readable names."
+ ],
+ [
+  "Method",
+  "A named action that belongs to a function block, called like Valve.Open()."
+ ],
+ [
+  "Job number",
+  "A number the PLC gives to a robot (or a drive, a printer) to say which program to run."
+ ],
+ [
+  "Interference zone",
+  "A space two machines share, like the inside of a machine and a robot arm. A signal says who is in it."
+ ],
+ [
+  "Machine tending",
+  "A robot loads raw parts into a machine and unloads the finished ones."
+ ],
+ [
+  "Robot controller",
+  "The robot's own computer. It holds the robot programs and moves the arm."
+ ],
+ [
+  "Jump (JMP)",
+  "An instruction that goes straight to a label. The rungs in between are not scanned and keep their state."
+ ],
+ [
+  "Label (LBL)",
+  "The place in the program where a jump lands."
+ ],
+ [
+  "MCR zone",
+  "A group of rungs between two MCR instructions. When the zone is off, the rungs are solved as false. Not a safety function."
+ ],
+ [
+  "FIFO",
+  "First in, first out: a queue where the oldest value comes out first. Used to track parts on a line."
+ ],
+ [
+  "LIFO",
+  "Last in, first out: a stack where the newest value comes out first."
+ ],
+ [
+  "Sequencer (SQO, drum)",
+  "A table of output patterns with a pointer. Every pulse moves to the next row."
+ ],
+ [
+  "Feedback loop (EDM)",
+  "NC contacts of the contactors, wired into the start circuit of a safety relay. A contactor that did not drop blocks the next start."
+ ],
+ [
+  "Monitored reset",
+  "A reset that needs a new press of the button. A stuck or bridged button does not start the machine."
+ ],
+ [
+  "Cross-circuit detection",
+  "The safety relay notices a short between its two channels, because each channel has its own test signal."
+ ],
+ [
+  "Contact expansion module",
+  "A module that gives a safety relay more output contacts."
+ ]
+]

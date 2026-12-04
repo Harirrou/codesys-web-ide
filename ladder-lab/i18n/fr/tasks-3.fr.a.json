@@ -1,0 +1,271 @@
+[
+ {
+  "id": "vlv-bistable",
+  "level": 5,
+  "plant": "valvebench",
+  "title": "Distributeur bistable : une impulsion suffit",
+  "brief": "Le vérin A a un distributeur <b>5/2 bistable</b> : <b>Y1</b> (Q0.0) le fait sortir, <b>Y2</b> (Q0.1) le fait rentrer, et il <b>garde sa position</b>. <b>START</b> avec A rentré fait sortir A ; le <b>START</b> suivant le fait rentrer. Ne donnez à chaque bobine qu’une <b>impulsion</b> : coupez-la dès que le capteur de fin de course est atteint. <b>Jamais</b> Y1 et Y2 en même temps. STOP coupe les deux bobines.",
+  "hints": [
+   "Créez un seul bit de front à partir de START (P(I0.0) COIL(M2.0)) et utilisez-le deux fois : avec A rentré (A0) il signifie « sortir », avec A sorti (A1) il signifie « rentrer ».",
+   "Deux bits mémoire : M0.0 « en sortie » (remis à 0 par A1), M0.1 « en rentrée » (remis à 0 par A0). Y1 = M0.0 ET NON M0.1, Y2 = M0.1 ET NON M0.0."
+  ],
+  "tests": [
+   "START : A sort, puis la bobine retombe et A reste sorti",
+   "START suivant : A rentre, puis la bobine retombe"
+  ],
+  "never": [
+   "Y1 et Y2 étaient à ON en même temps : le distributeur ne sait pas où aller."
+  ]
+ },
+ {
+  "id": "vlv-midstop",
+  "level": 5,
+  "plant": "valvebench",
+  "title": "Distributeur 5/3 : STOP en pleine course",
+  "brief": "Le vérin B a un distributeur <b>5/3 à centre fermé</b> : <b>Y3</b> (Q0.2) sortie, <b>Y4</b> (Q0.3) rentrée, <b>les deux coupées = arrêt et maintien</b>. <b>START</b> avec B rentré : B sort jusqu’à B1 et revient tout seul en B0. <b>STOP</b> à tout moment : les deux bobines sont coupées, B s’arrête <b>là où il est</b>. START après un arrêt ramène B en position rentrée. Jamais les deux bobines ensemble.",
+  "hints": [
+   "Deux bits mémoire : M1.0 « en sortie », M1.1 « en rentrée ». En B1 : SET de « en rentrée », puis RST de « en sortie » (dans cet ordre).",
+   "STOP remet les deux bits à 0. START quand B n’est pas rentré et pas en sortie : SET de « en rentrée »."
+  ],
+  "tests": [
+   "Sortie et rentrée automatiques",
+   "STOP : B s’arrête à mi-course et tient sa position",
+   "START après un arrêt ramène B en position rentrée"
+  ],
+  "never": [
+   "Y3 et Y4 étaient à ON en même temps."
+  ]
+ },
+ {
+  "id": "vlv-lift",
+  "level": 5,
+  "plant": "valvebench",
+  "title": "Levage vertical : la charge ne doit pas tomber",
+  "brief": "Le levage <b>C</b> porte une charge et il est commandé par un distributeur <b>5/3 à centre fermé</b> : <b>Y5</b> (Q0.4) montée, <b>Y6</b> (Q0.5) descente. Déplacez-le avec des boutons à action maintenue : <b>À-coups MONTÉE</b> (I1.0) et <b>À-coups DESCENTE</b> (I1.1). Bouton relâché = <b>les deux bobines coupées</b> : le distributeur bloque l’air et la charge reste où elle est. Arrêtez aux capteurs de fin de course C0 (haut) et C1 (bas). Les deux boutons à la fois, ou STOP enfoncé : rien ne bouge.",
+  "hints": [
+   "Un réseau par bobine : le bouton d’à-coups, NON l’autre bouton d’à-coups, NON son capteur de fin de course, ET STOP non enfoncé (STOP est câblé en NF : un contact NO de I0.1 est fermé tant que STOP est relâché)."
+  ],
+  "tests": [
+   "Descente et montée tant que le bouton est maintenu, arrêt en fin de course",
+   "Bouton relâché : la charge s’arrête et tient",
+   "Les deux boutons : rien ne bouge",
+   "STOP enfoncé : pas d’à-coups"
+  ],
+  "never": [
+   "Y5 et Y6 étaient à ON en même temps."
+  ]
+ },
+ {
+  "id": "bug-vlv-both",
+  "level": 5,
+  "plant": "valvebench",
+  "title": "Chasse au bug : le vérin A ne rentre jamais",
+  "brief": "Un collègue a écrit ce programme comme si le vérin A avait un distributeur <b>monostable</b> : la bobine de sortie <b>Y1</b> reste alimentée. Mais A a un distributeur <b>5/2 bistable</b>. START : A sort, puis il devrait rentrer tout seul avec <b>Y2</b>. Il ne rentre jamais. Trouvez pourquoi et corrigez, sans jamais alimenter Y1 et Y2 en même temps.",
+  "hints": [
+   "Observez Q0.0 et Q0.1 quand A atteint A1 : que fait un distributeur bistable quand ses deux bobines sont alimentées ?",
+   "Y1 doit retomber avant que Y2 ne s’active : remettez M0.0 à 0 quand A1 est atteint."
+  ],
+  "tests": [
+   "Sortie et rentrée automatiques",
+   "Un deuxième cycle fonctionne aussi"
+  ],
+  "never": [
+   "Y1 et Y2 étaient à ON en même temps : un distributeur bistable reste alors où il est."
+  ]
+ },
+ {
+  "id": "fb-startstop",
+  "level": 5,
+  "plant": "panel",
+  "title": "FB 1/5 : marche / arrêt avec mémoire",
+  "brief": "Trois convoyeurs, chacun avec son propre START (PB1, PB2, PB3) ; STOP les arrête tous. Le bloc doit <b>mémoriser</b> que son convoyeur tourne : il faut de la mémoire, donc un <b>FB</b>. Créez <b>FB_StartStop</b> (IN Start, IN Stop, OUT Run) avec une variable statique <b>#Mem</b> à l’intérieur, et trois instances : Conv1 → L1, Conv2 → L2, Conv3 → L3.",
+  "hints": [
+   "+ Bloc → Type FB. #Mem n’est pas un paramètre : tout #nom utilisé à l’intérieur devient la mémoire propre du bloc, une par instance.",
+   "Auto-maintien sur #Mem : NO(#Start) | NO(#Stop) COIL(#Mem) avec NO(#Mem) dans la branche parallèle.",
+   "Chaque CALL a besoin de son propre nom d’instance : CALL(FB_StartStop,Conv1,Start=I0.0,Stop=I0.3,Run=Q0.0)."
+  ],
+  "tests": [
+   "Chaque START démarre son convoyeur, qui reste en marche",
+   "STOP arrête les trois"
+  ],
+  "tags": {
+   "Q0.0": "Convoyeur 1",
+   "Q0.1": "Convoyeur 2",
+   "Q0.2": "Convoyeur 3"
+  }
+ },
+ {
+  "id": "fb-toggle",
+  "level": 5,
+  "plant": "panel",
+  "title": "FB 2/5 : télérupteur, un seul bouton pour allumer et éteindre (entretien)",
+  "brief": "« Écrivez un bloc : un appui = ON, un nouvel appui = OFF. » Tous les recruteurs posent la question. Il faut un <b>front</b> et un <b>état</b> qui reste : de la mémoire, donc un FB. Créez <b>FB_Toggle</b> (IN Btn, OUT Q) et utilisez-le pour deux voyants : PB1 → L1, PB2 → L2. Maintenir le bouton enfoncé ne doit pas faire clignoter le voyant.",
+  "hints": [
+   "Le front d’abord : P(#Btn) COIL(#E).",
+   "Décidez avant de changer : NO(#E) NC(#S) COIL(#Up) et NO(#E) NO(#S) COIL(#Dn). Puis NO(#Up) SET(#S), NO(#Dn) RST(#S), NO(#S) COIL(#Q)."
+  ],
+  "tests": [
+   "Appui : allumé. Nouvel appui : éteint",
+   "Bouton maintenu : pas de clignotement",
+   "Deux voyants, deux mémoires"
+  ],
+  "tags": {
+   "I0.0": "PB1 voyant 1",
+   "I0.1": "PB2 voyant 2",
+   "Q0.0": "Voyant 1",
+   "Q0.1": "Voyant 2"
+  }
+ },
+ {
+  "id": "fb-debounce",
+  "level": 5,
+  "plant": "panel",
+  "title": "FB 3/5 : filtrer les rebonds d’un capteur",
+  "brief": "Le contact à flotteur d’une cuve en mouvement bat sans arrêt entre ON et OFF. Créez <b>FB_Debounce</b> (IN In, OUT Q) : Q suit In seulement après que In est resté <b>stable à ON pendant 0.5 s</b> ; Q retombe aussitôt quand In retombe. Une temporisation a besoin de mémoire : FB. Deux instances : SW1 → L1, SW2 → L2.",
+  "hints": [
+   "NO(#In) TON(#T,500ms) et NO(#T) COIL(#Q). #T est la temporisation propre du bloc : une par instance."
+  ],
+  "tests": [
+   "ON seulement après 0.5 s, OFF aussitôt",
+   "Les rebonds ne passent pas",
+   "Deux capteurs, deux temporisations"
+  ],
+  "tags": {
+   "I0.4": "SW1 capteur 1",
+   "I0.5": "SW2 capteur 2",
+   "Q0.0": "Capteur 1 filtré",
+   "Q0.1": "Capteur 2 filtré"
+  }
+ },
+ {
+  "id": "fb-batch",
+  "level": 5,
+  "plant": "panel",
+  "title": "FB 4/5 : un compteur de lot à taille réglable",
+  "brief": "Deux lignes de conditionnement mettent des pièces en cartons. Créez <b>FB_Batch</b> (IN Part, IN Reset, IN Size INT, OUT Count INT, OUT Full) : +1 par pièce (un seul comptage par appui), Full quand Count = Size, puis plus aucun comptage jusqu’à Reset. Ligne A : PB1, taille MW30, comptage MW40, L1. Ligne B : PB2, taille MW32, comptage MW42, L2. PB3 remet les deux à zéro.",
+  "hints": [
+   "P(#Part) NC(#Full) ADD(#Count,1,#Count) compte une fois par appui et s’arrête quand le carton est plein.",
+   "CMP(#Count>=#Size) COIL(#Full) et NO(#Reset) MOV(0,#Count)."
+  ],
+  "tests": [
+   "Ligne A : 3 pièces remplissent le carton, puis le comptage s’arrête",
+   "La ligne B compte de son côté, PB3 remet à zéro"
+  ],
+  "tags": {
+   "I0.0": "PB1 pièce ligne A",
+   "I0.1": "PB2 pièce ligne B",
+   "I0.2": "PB3 remise à zéro",
+   "MW30": "Taille A",
+   "MW32": "Taille B",
+   "MW40": "Comptage A",
+   "MW42": "Comptage B",
+   "Q0.0": "Carton A plein",
+   "Q0.1": "Carton B plein"
+  }
+ },
+ {
+  "id": "bug-fb-global",
+  "level": 5,
+  "plant": "panel",
+  "title": "Chasse au bug : un convoyeur démarre l’autre",
+  "brief": "Un collègue a écrit FB_StartStop et l’a utilisé pour deux convoyeurs. Appuyez sur PB1 : les <b>deux</b> convoyeurs démarrent. Trouvez pourquoi et corrigez le bloc. (À retenir pour les entretiens : c’est l’erreur la plus courante avec les FB.)",
+  "hints": [
+   "M10.0 est UN seul bit pour tout l’automate. Les deux instances écrivent et lisent le même bit.",
+   "Dans un FB, gardez la mémoire dans le bloc : utilisez #Mem à la place de M10.0. Chaque instance a alors son propre #Mem."
+  ],
+  "tests": [
+   "PB1 ne démarre que le convoyeur 1",
+   "PB2 ne démarre que le convoyeur 2, STOP arrête les deux"
+  ],
+  "tags": {
+   "Q0.0": "Convoyeur 1",
+   "Q0.1": "Convoyeur 2"
+  }
+ },
+ {
+  "id": "bug-fc-forgets",
+  "level": 5,
+  "plant": "panel",
+  "title": "Chasse au bug : la fonction qui oublie",
+  "brief": "Les pompes 1 et 2 doivent démarrer avec PB1 / PB2 et tourner jusqu’à STOP. Avec ce programme, une pompe ne tourne que <b>tant que le bouton est maintenu</b>. La logique semble juste. Pourquoi oublie-t-elle, et comment la corriger proprement ?",
+  "hints": [
+   "Dans une FC, #Mem est une variable temporaire : elle est perdue après chaque appel, donc l’auto-maintien disparaît au cycle suivant.",
+   "Faites-en un FB (Type : FB, nom FB_StartStop) et donnez une instance à chaque CALL : Pump1, Pump2. #Mem devient alors statique : elle est conservée."
+  ],
+  "tests": [
+   "La pompe continue de tourner une fois le bouton relâché",
+   "STOP arrête les deux"
+  ],
+  "tags": {
+   "Q0.0": "Pompe 1",
+   "Q0.1": "Pompe 2"
+  }
+ },
+ {
+  "id": "fx-next-dead",
+  "level": 5,
+  "plant": "panel",
+  "title": "Le bouton NEXT qui ne fait rien",
+  "brief": "<b>PB1</b> = NEXT. Quatre programmes, affichés sur <b>L1…L4</b> : un appui = le programme suivant, après le 4 on revient au 1. On démarre au programme 1.",
+  "hints": [
+   "Supprimez un instant le réseau « 4 → 1 » et appuyez sur NEXT. Où arrive-t-on ?",
+   "Utilisez Pas à pas (un cycle à la fois) avec PB1 maintenu : observez MW0 changer à l’intérieur d’UN seul cycle, réseau après réseau.",
+   "Ne franchissez qu’une transition par cycle : remplacez les quatre réseaux par NO(M1.0) ADD(MW0,1,MW0) et CMP(MW0>3) MOV(0,MW0)."
+  ],
+  "tests": [
+   "Démarre au programme 1 ; quatre appuis ramènent au 1",
+   "Un appui : programme 2",
+   "Trois appuis : programme 4. Bouton maintenu : pas d’autre pas"
+  ],
+  "fix": {
+   "complaint": "NEXT doit faire défiler les programmes 1, 2, 3, 4. J’appuie et il ne se passe rien : le voyant 1 reste allumé. Le bouton et l’entrée sont bons, je les ai mesurés.",
+   "why": "Il ne restait pas inactif : il passait 1 → 2 → 3 → 4 → 1 en un seul cycle. Chaque réseau changeait l’étape, et le réseau suivant voyait la nouvelle étape avec la même impulsion toujours active.",
+   "real": "L’ordre de scrutation. Une séquence d’étapes ne doit franchir qu’UNE transition par cycle : ajoutez 1 dans un seul réseau, utilisez CASE en ST, ou effacez l’impulsion après la première transition."
+  }
+ },
+ {
+  "id": "fx-ghost-fault",
+  "level": 5,
+  "plant": "motor",
+  "title": "Le défaut que personne ne voit",
+  "brief": "<b>FWD</b> démarre le moteur (K1, Q0.0) jusqu’à <b>STOP</b>. Un déclenchement du relais thermique (I0.3 = 0) l’arrête et allume le <b>Voyant défaut</b> (Q0.3) tant qu’il est déclenché. <b>MW10</b> compte les défauts : +1 pour chaque vrai défaut, et rien d’autre.",
+  "hints": [
+   "Démarrez le moteur trois fois et observez MW10. Puis utilisez Pas à pas : un cycle à la fois, en maintenant FWD.",
+   "Au premier cycle après FWD : M0.0 est-il à 1 ? Q0.0 est-il déjà à 1 au moment où le réseau de défaut est exécuté ?",
+   "Placez le réseau « Contacteur K1 » au-dessus du réseau de défaut. Q0.0 est alors déjà écrit quand le contrôle s’exécute."
+  ],
+  "tests": [
+   "FWD met le moteur en marche, STOP l’arrête",
+   "Trois démarrages normaux : le compteur de défauts reste à 0",
+   "Un vrai déclenchement thermique : moteur arrêté, voyant allumé, compteur + 1"
+  ],
+  "fix": {
+   "complaint": "Le compteur de défauts sur l’IHM prend un à chaque démarrage. Personne ne voit jamais de défaut, et le moteur tourne très bien. La direction demande pourquoi on a 300 défauts moteur par semaine.",
+   "why": "Le contrôle « commandé mais contacteur pas enclenché » se trouvait AU-DESSUS du réseau qui commande le contacteur. Au premier cycle de chaque démarrage, l’ordre était présent et la sortie pas encore : un défaut pendant 10 ms.",
+   "real": "Encore l’ordre de scrutation. Calculez une valeur avant le réseau qui l’utilise, et laissez un court délai au vrai retour d’état."
+  }
+ },
+ {
+  "id": "fx-stop-restart",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "STOP… et ça a bougé",
+  "brief": "<b>START</b> avec A et B rentrés : A sort, puis B sort, puis les deux rentrent. Un cycle par START. <b>STOP</b> : les deux vérins rentrent aussitôt et le cycle est <b>terminé</b> : plus rien ne bouge avant un nouveau START.",
+  "hints": [
+   "START, puis appuyez sur STOP et MAINTENEZ-le au milieu du cycle. Regardez MW0 dans la liste des E/S. Relâchez maintenant STOP.",
+   "Les distributeurs sont coupés tant que STOP est enfoncé. Qu’est-ce qui mémorise où en était la séquence ?",
+   "Ajoutez un dernier réseau : NC(I0.1) MOV(0,MW0). STOP est câblé en NF, donc NC(I0.1) est vrai tant qu’il est enfoncé."
+  ],
+  "tests": [
+   "Un cycle normal : A sort, B sort, les deux rentrent",
+   "STOP enfoncé : les deux distributeurs sont coupés",
+   "STOP relâché : rien ne bouge avant START",
+   "Un nouveau START après STOP donne un cycle complet"
+  ],
+  "fix": {
+   "complaint": "Une pièce s’est coincée. J’ai appuyé sur STOP et j’ai mis la main dedans. Quand j’ai lâché le bouton, le vérin A est ressorti d’un coup. Personne n’avait appuyé sur START.",
+   "why": "STOP coupait seulement les distributeurs tant qu’il était enfoncé. Le numéro d’étape restait où il était : au relâchement, la séquence continuait tout simplement. STOP doit aussi terminer la séquence : étape := 0.",
+   "real": "Un classique dangereux. Un arrêt doit effacer l’état, et un redémarrage doit exiger un nouveau START."
+  }
+ }
+]

@@ -1,0 +1,578 @@
+[
+ {
+  "id": "blk-fc",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Blocs : une FC pour trois vérins",
+  "brief": "Trois vérins, la même tâche à chaque fois : commander le distributeur à partir d’un ordre, et signaler « arrivé en fin de course » et « arrivé en position rentrée ». Cela ne demande <b>aucune mémoire</b> : les sorties découlent des entrées à chaque cycle. C’est donc une <b>FC</b> (FC dans TIA Portal, une routine appelée par JSR dans Studio 5000, une FUNCTION dans CODESYS). Créez <b>FC_Cyl</b> (IN Cmd, Home, End ; OUT Valve, AtEnd, AtHome) et <b>appelez-la trois fois</b>, sans instance. Le programme principal : START (tous rentrés) → A sort → B sort quand A est arrivé → C sort quand B est arrivé → les trois rentrent ensemble. Un cycle par START ; STOP fait tout rentrer. Utilisez le sélecteur « Noms façon » au-dessus du Ladder pour voir le bloc avec le vocabulaire de votre marque.",
+  "hints": [
+   "+ Bloc → Type : FC. Paramètres : IN Cmd, IN Home, IN End, OUT Valve, OUT AtEnd, OUT AtHome. À l’intérieur : NO(#Cmd) COIL(#Valve); NO(#Cmd) NO(#End) COIL(#AtEnd); NC(#Cmd) NO(#Home) COIL(#AtHome).",
+   "Bits d’ordre M20.0 / M20.1 / M20.2 pour A / B / C. Chaque CALL raccorde un vérin : CALL(FC_Cyl,,Cmd=M20.0,Home=I0.2,End=I0.3,Valve=Q0.0,AtEnd=M21.1,AtHome=M21.0).",
+   "Séquence par SET / RST sur les bits d’ordre, avec les sorties AtEnd des appels comme conditions."
+  ],
+  "tests": [
+   "A, puis B, puis C, puis tous rentrent",
+   "Un cycle par START",
+   "STOP : tous rentrent"
+  ]
+ },
+ {
+  "id": "blk-fb-timeout",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Blocs : quand une FC ne suffit plus (FB avec temps de surveillance)",
+  "brief": "La maintenance veut une <b>surveillance du temps de mouvement</b> : si un vérin n’est pas arrivé <b>2 s</b> après son ordre (sortie ou rentrée), déclenchez une alarme : tous les vérins rentrent, voyant alarme Q0.3 allumé, aucun nouveau cycle avant un appui sur STOP. Une surveillance de temps exige une <b>temporisation</b>, et une temporisation doit garder son temps d’un cycle à l’autre. Une FC en est incapable. Transformez le bloc en <b>FB</b> (<b>FB_Cyl</b>) avec une sortie OUT <b>Alarm</b> et deux temporisations internes, et donnez à chaque appel sa propre <b>instance</b> (CylA, CylB, CylC) : dans TIA Portal un DB d’instance chacun, dans Studio 5000 un backing tag chacun, dans CODESYS une instance chacun. Essayez « Vérin B bloqué ».",
+  "hints": [
+   "Ouvrez l’onglet du bloc, réglez Type sur FB et renommez-le FB_Cyl. Chaque CALL a maintenant besoin d’un nom d’instance : CylA, CylB, CylC.",
+   "À l’intérieur : NO(#Cmd) NC(#End) TON(#TOut,2s) et NC(#Cmd) NC(#Home) TON(#THome,2s). Alarm = #TOut OU #THome. #TOut et #THome sont statiques : chaque instance a ses deux temporisations.",
+   "Programme principal : toute sortie Alarm → SET d’un bit d’alarme ; le bit d’alarme remet à 0 tous les ordres et allume Q0.3 ; STOP remet le bit d’alarme à 0 ; START seulement sans alarme."
+  ],
+  "tests": [
+   "A, puis B, puis C, puis tous rentrent",
+   "Un cycle par START",
+   "STOP : tous rentrent",
+   "B bloqué : alarme en moins de 2.5 s, tous rentrent",
+   "Pas de nouveau cycle en alarme ; STOP l’efface"
+  ]
+ },
+ {
+  "id": "mo-1",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Commande d’axes 1 : mettre le servo sous tension et le déplacer par à-coups",
+  "brief": "Un <b>servomoteur</b> est un moteur équipé d’un capteur de position et de son propre variateur : l’automate lui indique où aller et à quelle vitesse, et le variateur exécute le mouvement avec précision. En Ladder, on utilise des <b>instructions de mouvement</b> (PLCopen MC_… dans TIA Portal et CODESYS, MSO / MAJ / MAM … dans Studio 5000).<ul><li><b>SERVO ON</b> (I1.0) met l’axe X sous tension : <b>MC_Power(AX0)</b> tant que le commutateur est à 1. Voyant prêt Q0.1 = AX0.ON.</li><li><b>JOG X+</b> (I1.1) déplace X vers la droite à <b>100 mm/s</b> tant qu’il est maintenu, <b>JOG X−</b> (I1.2) vers la gauche. Le relâchement arrête l’axe. Les deux ensemble : rien.</li></ul>",
+  "hints": [
+   "MC_POWER agit sur niveau : variateur sous tension tant que son réseau est vrai. L’axe signale AX0.ON environ 0.1 s plus tard.",
+   "MC_JOG(AX0,100) déplace l’axe tant que son réseau est vrai et l’arrête quand il devient faux. Utilisez -100 pour l’autre sens.",
+   "Verrouillez mutuellement les boutons à-coups (NF de l’autre bouton)."
+  ],
+  "tests": [
+   "Servo sous tension : voyant prêt",
+   "JOG X+ va à droite tant qu’il est maintenu, puis s’arrête",
+   "JOG X− va à gauche",
+   "Servo hors tension : pas de voyant, pas de mouvement",
+   "Les deux boutons à-coups : rien"
+  ]
+ },
+ {
+  "id": "mo-2",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Commande d’axes 2 : prise d’origine (où suis-je ?)",
+  "brief": "À la mise sous tension, un servo équipé d’un codeur incrémental ne sait pas où il se trouve : AX0.POS démarre simplement à 0. La <b>prise d’origine</b> règle ce problème : l’axe se déplace lentement jusqu’à un <b>capteur de référence</b> et définit ce point comme 0 mm. Avant cela, les déplacements vers une position sont refusés.<ul><li>SERVO ON (I1.0) met <b>les deux</b> axes sous tension (X = AX0, Z = AX1).</li><li><b>START</b> lance leur prise d’origine : <b>Z d’abord</b> (capteur I0.1, préhenseur en haut), <b>puis X</b> (capteur I0.0). X ne doit jamais bouger tant que le préhenseur risque d’être en bas.</li><li>Voyant prêt Q0.1 quand les deux origines sont prises ; voyant en marche Q0.3 pendant la prise d’origine.</li></ul>Essayez l’action « Coupure de courant : Z resté en bas » avant START.",
+  "hints": [
+   "MC_HOME(MC1,AX1,I0.1) démarre sur le front montant de son réseau ; MC1.DONE / MC1.BUSY / MC1.ERR indiquent le résultat. AX1.HOMED reste ensuite à 1.",
+   "Gardez un bit « prise d’origine demandée » : SET par START, RST quand les deux origines sont prises. Réseau Z : NO(demande) MC_HOME(…AX1…). Réseau X : NO(demande) NO(AX1.HOMED) MC_HOME(…AX0…) : X démarre dès que l’origine de Z est prise.",
+   "Chaque instruction de mouvement a sa propre variable de commande (MC0, MC1, …)."
+  ],
+  "tests": [
+   "START prend l’origine des deux axes",
+   "Préhenseur resté en bas : Z remonte avant que X bouge",
+   "Voyant en marche pendant la prise d’origine",
+   "START sans SERVO ON ne fait rien"
+  ]
+ },
+ {
+  "id": "mo-3",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Commande d’axes 3 : aller à une position et gérer les erreurs",
+  "brief": "Utilisez maintenant le servo pour ce qu’il sait faire : <b>aller exactement à une position</b>. L’opérateur saisit la cible en mm dans <b>MW10</b> sur l’IHM.<ul><li>START sans origine prise : prise d’origine, comme dans la partie 2.</li><li>START avec origine prise : déplacez X jusqu’à <b>MW10</b> à <b>300 mm/s</b> avec <b>MC_MoveAbsolute</b>. Le variateur gère seul des rampes d’accélération et de décélération douces.</li><li>STOP (I0.6) arrête l’axe immédiatement (<b>MC_Stop</b>).</li><li>Une cible hors de la course (0 … 600 mm) est refusée : l’axe passe en <b>erreur</b>, voyant défaut Q0.2 = AX0.ERR. RESET (I0.7) l’efface (<b>MC_Reset</b>).</li><li>Voyant en marche Q0.3 pendant la prise d’origine ou le déplacement.</li></ul>",
+  "hints": [
+   "Un bit de demande de déplacement : SET par START (origine prise), RST sur MC2.DONE, MC2.ERR ou MC2.ABORT. Le réseau de déplacement : NO(demande) MC_ABS(MC2,AX0,MW10,300) : il démarre sur le front montant.",
+   "DONE / ERR / ABORT suivent PLCopen : ils restent à 1 tant que le réseau est vrai et retombent quand il devient faux.",
+   "STOP est câblé en NF : NC(I0.6) MC_STOP(MC4,AX0), et annulez aussi la demande de déplacement. RESET : P(I0.7) MC_RESET(MC3,AX0)."
+  ],
+  "tests": [
+   "Prend l’origine, puis va à 400 mm",
+   "Une nouvelle cible",
+   "Hors course : erreur et voyant défaut ; RESET l’efface",
+   "STOP arrête le déplacement"
+  ]
+ },
+ {
+  "id": "sv-1",
+  "level": 5,
+  "plant": "servohmi",
+  "title": "IHM servo 1 : mode manuel sur l’écran tactile",
+  "brief": "La plupart des axes asservis sont réglés et déplacés à la main depuis une <b>IHM</b> avant de tourner en automatique. L’écran tactile écrit directement dans l’automate des <b>bits M</b> (ses boutons) et des <b>mots</b> (ses champs numériques) : votre programme les lit comme n’importe quelle autre mémoire. Réalisez l’<b>écran manuel</b> :<ul><li>Les boutons <b>MAN / AUTO</b> (M30.0 / M30.1) positionnent le bit de mode <b>M40.0</b> (1 = AUTO). Tout ce qui suit ne fonctionne qu’en <b>MANUEL</b>.</li><li><b>ENABLE</b> (M30.2) met le servo sous tension ou hors tension à chaque appui (M40.1 → MC_Power).</li><li><b>JOG +</b> / <b>JOG −</b> (M30.4 / M30.3) déplacent le chariot tant qu’ils sont maintenus, à la <b>vitesse d’à-coups</b> du champ IHM <b>MW20</b> (50 mm/s à la mise sous tension).</li><li><b>HOME</b> (M30.5) recherche le capteur d’origine I0.0.</li><li><b>RESET</b> (M30.7) efface une erreur d’axe, dans tous les modes.</li></ul>Touchez les boutons sur le schéma, et touchez un champ numérique pour saisir une valeur.",
+  "hints": [
+   "Valeurs par défaut à la mise sous tension : NO(SM0.1) MOV(50,MW20) … L’IHM ne les modifie que lorsque l’opérateur saisit une nouvelle valeur.",
+   "ENABLE est un bouton tactile fugitif : créez une impulsion avec P(M30.2) et inversez M40.1 avec elle, comme pour le voyant à un seul bouton. Puis NO(M40.1) MC_POWER(AX0).",
+   "L’à-coups arrière exige une vitesse négative : SUB(0,MW20,MW21) et MC_JOG(AX0,MW21). Placez NC(M40.0) (pas AUTO) dans chaque réseau manuel. HOME : NO(M30.5) NC(M40.0) MC_HOME(MC0,AX0,I0.0) : la recherche continue après le relâchement."
+  ],
+  "tests": [
+   "ENABLE met le servo sous et hors tension (une inversion par appui, court ou long)",
+   "JOG + et JOG − à la vitesse d’à-coups (50 mm/s)",
+   "Vitesse d’à-coups saisie sur l’IHM : 100 mm/s",
+   "HOME trouve le capteur d’origine",
+   "En AUTO, les boutons manuels ne font rien",
+   "RESET efface une erreur (à-coups au-delà de la fin de course après la prise d’origine)"
+  ],
+  "tags": {
+   "M40.0": "Mode auto",
+   "M40.1": "Servo sous tension",
+   "M40.2": "Cycle en cours",
+   "MW20": "Vitesse d’à-coups",
+   "MW22": "Vitesse de déplacement",
+   "MW24": "Position P1",
+   "MW26": "Valeur d’origine",
+   "MW28": "Position P2",
+   "MW21": "Vitesse d’à-coups arrière"
+  }
+ },
+ {
+  "id": "sv-2",
+  "level": 5,
+  "plant": "servohmi",
+  "title": "IHM servo 2 : définir l’origine et apprendre des positions",
+  "brief": "Deux façons de donner son origine à un axe, et la méthode classique pour enregistrer des positions dans une machine : l’<b>apprentissage</b> (teach-in).<ul><li><b>SET HOME</b> (M30.6) : l’opérateur amène l’axe par à-coups sur un repère de la machine et touche SET HOME : la position actuelle devient la <b>valeur d’origine</b> du champ IHM <b>MW26</b> (0 mm à la mise sous tension), <b>sans mouvement</b> (MC_SetPosition ; dans TIA Portal MC_Home mode 0, dans Studio 5000 MRP). L’axe est alors considéré comme référencé. HOME (la recherche du capteur) fonctionne toujours.</li><li><b>TEACH P1 / TEACH P2</b> (M31.0 / M31.1) : enregistrez la position actuelle dans <b>MW24</b> / <b>MW28</b>, uniquement si l’origine de l’axe est prise.</li><li><b>GO P1 / GO P2</b> (M31.2 / M31.3) : allez-y à la <b>vitesse de déplacement MW22</b> (200 mm/s).</li></ul>Tout cela uniquement en MANUEL. Les positions peuvent aussi être saisies dans les champs.",
+  "hints": [
+   "SET HOME : NO(M30.6) NC(M40.0) MC_SETPOS(MC1,AX0,MW26). L’axe doit être à l’arrêt.",
+   "TEACH : P(M31.0) NC(M40.0) NO(AX0.HOMED) MOV(AX0.POS,MW24) : une copie par appui, et jamais avant la prise d’origine (une position sans origine ne veut rien dire).",
+   "GO P1 : NO(M31.2) NC(M40.0) MC_ABS(MC2,AX0,MW24,MW22). Le déplacement continue après le relâchement."
+  ],
+  "tests": [
+   "SET HOME : la position actuelle devient 0 mm, sans mouvement",
+   "Valeur d’origine venant de l’IHM",
+   "TEACH P1 enregistre la position actuelle",
+   "GO P2 et GO P1 à la vitesse de déplacement",
+   "Pas d’apprentissage avant la prise d’origine",
+   "SET HOME, TEACH et GO ne font rien en AUTO"
+  ],
+  "tags": {
+   "M40.0": "Mode auto",
+   "M40.1": "Servo sous tension",
+   "M40.2": "Cycle en cours",
+   "MW20": "Vitesse d’à-coups",
+   "MW22": "Vitesse de déplacement",
+   "MW24": "Position P1",
+   "MW26": "Valeur d’origine",
+   "MW28": "Position P2",
+   "MW21": "Vitesse d’à-coups arrière"
+  }
+ },
+ {
+  "id": "saf-1",
+  "level": 5,
+  "plant": "safecell",
+  "title": "Sécurité 1 : un automate standard à côté d’un relais de sécurité",
+  "brief": "L’arrêt d’urgence et le protecteur (chacun sur <b>deux voies</b>) sont câblés sur un <b>relais de sécurité</b>. Le relais coupe matériellement l’alimentation des deux contacteurs moteur K1 et K2, et exige son propre <b>RESET</b> après chaque déclenchement. La fonction de sécurité ne dépend absolument pas de votre programme. Votre programme d’automate standard a pourtant un rôle :<ul><li>START (I1.0) / STOP (I1.1) commandent la machine (K1 = Q0.0 et K2 = Q0.1), mais <b>uniquement si le relais est OK</b> (I0.4).</li><li>Quand le relais déclenche, l’ordre de marche doit tomber, pour qu’après RESET la machine reste arrêtée jusqu’à un nouvel appui sur <b>START</b> (pas de redémarrage automatique).</li><li>Le voyant réarmement Q0.2 <b>clignote</b> tant que le relais attend un RESET ; le voyant défaut Q0.5 signale un arrêt d’urgence enfoncé.</li></ul>",
+  "hints": [
+   "L’auto-maintien de marche reçoit un contact de I0.4 en série : NO(I1.0) | NO(I1.1) NO(I0.4) COIL(M0.0) avec l’auto-maintien NO(M0.0).",
+   "Sans I0.4 dans l’auto-maintien, le bit de marche survivrait au déclenchement, et la machine redémarrerait dès le réarmement du relais : c’est exactement ce que les normes de sécurité interdisent.",
+   "Voyant réarmement : NC(I0.4) NO(SM0.5). Voyant défaut : NF sur l’une ou l’autre voie d’AU."
+  ],
+  "tests": [
+   "Après la mise sous tension : RESET du relais, puis START",
+   "Arrêt d’urgence : arrêt, voyant défaut, voyant réarmement clignotant",
+   "AU relâché et RESET : la machine reste arrêtée jusqu’à START",
+   "Protecteur : idem, pas de redémarrage à sa fermeture",
+   "STOP"
+  ]
+ },
+ {
+  "id": "bcr-1",
+  "level": 5,
+  "plant": "labeler",
+  "title": "Code-barres 1 : lire le code et l’imprimer",
+  "brief": "Un carton passe devant le <b>lecteur de codes-barres</b> (BCR). L’automate déclenche une lecture (Q0.1) pendant que le carton est devant ; le lecteur répond <b>lecture OK</b> (I0.3) et place le texte dans <b>ISTR0</b> (une chaîne venant de l’appareil). À l’<b>imprimante</b>, arrêtez le convoyeur, envoyez le texte à l’imprimante (<b>QSTR0</b>) et donnez l’ordre <b>Impression et pose</b> (Q0.2, sur son front montant) ; quand l’imprimante signale <b>Étiquette posée</b> (I0.7), repartez. Chaque carton doit repartir avec une étiquette portant son propre code. START / STOP, voyant en marche Q0.4.",
+  "hints": [
+   "Chaînes : STR0 … STR31 sont la mémoire de chaînes ; SMOV(ISTR0,STR1) copie le code. Faites-le sur le front montant de lecture OK.",
+   "Un bit « impression » : SET quand le carton arrive à l’imprimante (P(I0.5)), RST sur NO(I0.7). Le convoyeur ne tourne qu’en dehors de l’impression. Placez le réseau RST au-dessus du réseau SET : I0.7 est encore à 1 depuis l’étiquette précédente jusqu’au début de la nouvelle impression.",
+   "Pendant l’impression : SMOV(STR1,QSTR0) et COIL(Q0.2). L’imprimante prend les données sur le front montant."
+  ],
+  "tests": [
+   "Chaque carton reçoit une étiquette avec son propre code",
+   "Le convoyeur attend pendant la pose de l’étiquette",
+   "STOP"
+  ],
+  "tags": {
+   "STR1": "Code lu",
+   "STR2": "Texte du numéro de série",
+   "STR3": "Code + tiret",
+   "STR4": "Dernier imprimé",
+   "MW10": "Numéro de série",
+   "MW50": "N° message IHM",
+   "M0.0": "Ligne en marche",
+   "M0.1": "Impression en cours"
+  }
+ },
+ {
+  "id": "bcr-2",
+  "level": 5,
+  "plant": "labeler",
+  "title": "Code-barres 2 : un numéro de série à 4 chiffres sur chaque étiquette",
+  "brief": "Chaque étiquette doit maintenant être unique : <b>code produit + « - » + un numéro de série à 4 chiffres</b>, par exemple <code>A100-0001</code>, <code>B205-0002</code>, … Le numéro de série (MW10) commence à <b>0001</b> à la mise sous tension, augmente de un après chaque étiquette posée, et après <b>9999</b> revient à <b>0001</b>. Les zéros de tête comptent : l’étiquette doit toujours comporter 4 chiffres.",
+  "hints": [
+   "ITOS(MW10,4,STR2) transforme 7 en 0007 (4 chiffres avec zéros de tête). Dans TIA Portal, c’est S_CONV ou VAL_STRG plus un complément, dans Studio 5000 DTOS, dans CODESYS INT_TO_STRING.",
+   "CONCAT(STR1,'-',STR3) puis CONCAT(STR3,STR2,QSTR0) : code, tiret, numéro de série.",
+   "P(I0.7) ADD(MW10,1,MW10) après chaque étiquette, et CMP(MW10>9999) MOV(1,MW10)."
+  ],
+  "tests": [
+   "Code + numéro de série à 4 chiffres, croissant",
+   "Après 9999 vient 0001"
+  ],
+  "tags": {
+   "STR1": "Code lu",
+   "STR2": "Texte du numéro de série",
+   "STR3": "Code + tiret",
+   "STR4": "Dernier imprimé",
+   "MW10": "Numéro de série",
+   "MW50": "N° message IHM",
+   "M0.0": "Ligne en marche",
+   "M0.1": "Impression en cours"
+  }
+ },
+ {
+  "id": "diag-relay",
+  "level": 5,
+  "plant": "safecell",
+  "title": "Dépannage : le relais de sécurité refuse le réarmement",
+  "brief": "Lundi matin, après une coupure de courant pendant le week-end : l’arrêt d’urgence est relâché, le protecteur est fermé, mais impossible de démarrer la machine. Le <b>voyant réarmement clignote sans arrêt</b> et l’appui sur <b>RESET ne fait rien</b> : la LED de sortie du relais de sécurité reste éteinte. Le programme de l’automate n’a pas été modifié. Observez la machine et la table des E/S, essayez RESET, et trouvez la cause.",
+  "hints": [
+   "Regardez le schéma du relais : lequel de ses circuits d’entrée n’est pas fermé ?",
+   "RESET ne fonctionne que si la boucle de réarmement S33–S34 est fermée : le bouton RESET en série avec les contacts auxiliaires NF de K1 et K2.",
+   "Comparez les entrées de retour de K1 et K2 (I0.5, I0.6) alors que rien n’est enclenché. Un contacteur retombé donne 1."
+  ],
+  "tests": [
+   "Après la mise sous tension : RESET du relais, puis START",
+   "Arrêt d’urgence : arrêt, voyant défaut, voyant réarmement clignotant",
+   "AU relâché et RESET : la machine reste arrêtée jusqu’à START",
+   "Protecteur : idem, pas de redémarrage à sa fermeture",
+   "STOP"
+  ],
+  "options": [
+   {
+    "t": "L’arrêt d’urgence est en panne",
+    "why": "Les deux voies d’AU sont à 1 (I0.0, I0.1) et le relais indique les voies 1 et 2 fermées."
+   },
+   {
+    "t": "Le bouton RESET est en panne",
+    "why": "I0.7 change dans la table des E/S quand vous appuyez sur RESET : le bouton fonctionne. Le réarmement est refusé pour une autre raison."
+   },
+   {
+    "t": "Le contacteur K1 est soudé (ou son contact de retour est ouvert) : la boucle de réarmement est ouverte",
+    "why": "I0.5 est à 0 alors que K1 n’est pas alimenté : K1 est toujours fermé. Le relais voit sa boucle de retour ouverte et refuse le réarmement, volontairement."
+   },
+   {
+    "t": "Le programme de l’automate bloque le relais",
+    "why": "L’automate ne peut pas enclencher un relais de sécurité : la LED de sortie du relais reste éteinte, et ses sorties sont indépendantes du programme."
+   }
+  ],
+  "proof": "Rien n’étant enclenché, I0.5 (retour K1) est à 0 alors que I0.6 est à 1 : K1 n’est pas retombé. Le relais de sécurité contrôle cette boucle (S33–S34) avant chaque réarmement et le refuse : ainsi, un contacteur soudé ne passe jamais inaperçu. Remplacez K1 (après consignation), vérifiez que I0.5 est à 1, puis RESET et START. Ne shuntez jamais la boucle de retour."
+ },
+ {
+  "id": "lc-1",
+  "level": 5,
+  "plant": "curtain",
+  "title": "Barrière immatérielle 1 : arrêt, et pas de redémarrage sans RESET",
+  "brief": "Une <b>barrière immatérielle de sécurité</b> protège l’ouverture d’une cellule de palettisation. Elle a deux sorties de sécurité, <b>OSSD1</b> et <b>OSSD2</b> (I0.0, I0.1) : les deux à 1 = personne dans le champ de protection. Elle s’autoteste et coupe les deux sorties ensemble dès qu’un faisceau est interrompu. Dans cette partie, seul le palettiseur fonctionne (Q0.0, le convoyeur de sortie reste arrêté) :<ul><li>START (I0.5) / STOP (I0.6) le commandent, mais seulement si le champ est libre.</li><li>Quelque chose dans la barrière : <b>arrêt immédiat</b>.</li><li><b>Verrouillage de redémarrage</b> : une fois la personne sortie, rien ne redémarre avant <b>RESET</b> (I0.4) puis START. Idem après la mise sous tension. Le voyant réarmement Q0.3 clignote tant qu’un réarmement est nécessaire.</li></ul>Essayez « Une personne entre dans l’ouverture », aussi avec « Fil OSSD1 en court-circuit avec le +24 V » : voilà pourquoi il y a deux OSSD.",
+  "hints": [
+   "Champ libre = NO(I0.0) NO(I0.1). Utilisez les deux OSSD, jamais une seule.",
+   "Verrouillage de redémarrage : champ NON libre (ou premier cycle) → SET « réarmement requis » ; P(RESET) avec le champ libre → RST ; validation = champ libre ET NON réarmement requis.",
+   "L’auto-maintien de marche et la sortie du palettiseur ont tous deux besoin de la validation."
+  ],
+  "tests": [
+   "Après la mise sous tension : RESET, puis START",
+   "Une personne dans la barrière : arrêt immédiat",
+   "Personne sortie : pas de redémarrage avant RESET et START",
+   "Fil OSSD1 en court-circuit : OSSD2 arrête quand même la cellule",
+   "RESET alors que la personne est encore là ne fait rien"
+  ],
+  "tags": {
+   "M1.0": "Barrière libre",
+   "M1.1": "Champ OK (libre ou en muting)",
+   "M2.0": "A en premier",
+   "M2.1": "Muting actif",
+   "M3.1": "Réarmement requis",
+   "M3.3": "Validation",
+   "M0.0": "Marche"
+  }
+ },
+ {
+  "id": "hyd-2",
+  "level": 5,
+  "plant": "hpress",
+  "title": "Hydraulique 2 : le cycle de presse (rapide, lent, pressage, décompression)",
+  "brief": "La presse travaille maintenant. Un <b>START cycle</b> (I0.2), coulisseau en haut (B1, I0.4) et pompe prête :<ol><li><b>Approche rapide</b> : Y1 descente (Q0.2) + Y3 rapide (Q0.4).</li><li>Au <b>point de ralentissement</b> B2 (I0.5) : vitesse lente (Y3 à 0). Le coulisseau doit toucher la pièce lentement.</li><li>Pressage jusqu’au <b>pressostat</b> (I0.6, 150 bar) : une presse s’arrête sur un <b>effort</b>, pas sur une position.</li><li><b>Maintien</b> : 1 s à pleine pression.</li><li><b>Décompression</b> : distributeur en <b>position centrale</b> (Y1 et Y2 à 0) pendant 0.3 s, pour que la pression d’huile chute avant de commander la remontée du vérin. Sinon : coup de bélier.</li><li><b>Remontée</b> (Y2, Q0.3) jusqu’en haut, puis <b>tout à 0</b>.</li></ol>Le distributeur Y0 (Q0.1) <b>met la pompe en charge</b> uniquement pendant que le coulisseau se déplace ou presse. À l’arrêt avec Y0 à 1, toute l’huile passe par le limiteur de pression à 200 bar et se transforme en chaleur. Pompe STOP arrête la séquence et le coulisseau <b>reste</b> où il est (distributeur à centre fermé) ; le START suivant le fait d’abord remonter.",
+  "hints": [
+   "Étapes par SET / RST : rapide (M1.1) → lent (M1.2) à B2 → pressage (M1.3) au pressostat → TON 1 s → décompression (M1.4) → TON 300 ms → remontée (M1.5) → B1 la remet à 0.",
+   "Sorties à partir des étapes : Y1 = rapide OU lent OU pressage ; Y3 = rapide ; Y2 = remontée. Y0 = Y1 OU Y2 (avec pompe prête) : la pompe est mise en décharge dès que le distributeur est au centre.",
+   "Une impulsion de départ P(I0.2) : en haut → étape rapide ; pas en haut (après un arrêt) → étape remontée. NC(prête) remet toutes les étapes à 0."
+  ],
+  "tests": [
+   "Un cycle de presse : rapide, lent, pressage, maintien, décompression, remontée",
+   "Rapide seulement au-dessus du point de ralentissement",
+   "Maintien 1 s, puis 0.3 s distributeur au centre, puis remontée",
+   "À l’arrêt en haut : distributeurs à 0 et pompe en décharge (pas d’échauffement)",
+   "Pas de START avant que la pompe soit prête (elle démarre en décharge)",
+   "Pompe STOP pendant la course : le coulisseau s’arrête et reste en place ; START le fait remonter"
+  ],
+  "tags": {
+   "M0.0": "Marche pompe",
+   "M0.1": "Pompe prête (pression utilisable)",
+   "M3.0": "Défaut mémorisé",
+   "M1.0": "Cycle en cours",
+   "M1.1": "Étape descente rapide",
+   "M1.2": "Étape descente lente",
+   "M1.3": "Étape pressage (maintien)",
+   "M1.4": "Étape décompression",
+   "M1.5": "Étape remontée",
+   "M1.6": "Impulsion de départ",
+   "M1.7": "Course de fermeture",
+   "M5.0": "Deux mains appuyées",
+   "M5.1": "Bimanuelle OK"
+  }
+ },
+ {
+  "id": "bug-hyd",
+  "level": 5,
+  "plant": "hpress",
+  "title": "Chasse au bug : la presse disjoncte, cogne et chauffe",
+  "brief": "Un collègue a écrit ce programme de presse comme un programme pneumatique. Sur la machine : le <b>moteur de la pompe disjoncte</b> à chaque démarrage ; quand il tourne, un grand <b>coup</b> retentit à chaque remontée du coulisseau, et au bout de quelques minutes l’<b>huile est trop chaude</b> pour être touchée. Trois erreurs d’hydraulique. Trouvez-les et corrigez-les.",
+  "hints": [
+   "Regardez Y0 (Q0.1) : quand la pompe est-elle mise en pression ? Une pompe doit démarrer en décharge, et tourner en décharge quand rien ne bouge.",
+   "Que se passe-t-il entre le maintien et la remontée ? Le vérin est encore à 200 bar.",
+   "Qu’est-ce qui met Y2 à 0 en haut ? Un distributeur pneumatique peut rester commandé en fin de course ; un distributeur hydraulique envoie alors l’huile par le limiteur de pression."
+  ],
+  "tests": [
+   "Un cycle de presse : rapide, lent, pressage, maintien, décompression, remontée",
+   "Rapide seulement au-dessus du point de ralentissement",
+   "Maintien 1 s, puis 0.3 s distributeur au centre, puis remontée",
+   "À l’arrêt en haut : distributeurs à 0 et pompe en décharge (pas d’échauffement)",
+   "Pas de START avant que la pompe soit prête (elle démarre en décharge)",
+   "Pompe STOP pendant la course : le coulisseau s’arrête et reste en place ; START le fait remonter"
+  ],
+  "tags": {
+   "M0.0": "Marche pompe",
+   "M0.1": "Pompe prête (pression utilisable)",
+   "M3.0": "Défaut mémorisé",
+   "M1.0": "Cycle en cours",
+   "M1.1": "Étape descente rapide",
+   "M1.2": "Étape descente lente",
+   "M1.3": "Étape pressage (maintien)",
+   "M1.4": "Étape décompression",
+   "M1.5": "Étape remontée",
+   "M1.6": "Impulsion de départ",
+   "M1.7": "Course de fermeture",
+   "M5.0": "Deux mains appuyées",
+   "M5.1": "Bimanuelle OK"
+  }
+ },
+ {
+  "id": "hyd-acc",
+  "level": 5,
+  "plant": "accu",
+  "title": "Entretien d’embauche : charge d’un accumulateur hydraulique (140 / 160 bar)",
+  "brief": "Un exercice classique d’entretien d’embauche en hydraulique. Une pompe charge un <b>accumulateur</b> qui maintient la pression d’huile pour le bridage d’un montage d’usinage. Le capteur de pression AIW0 donne 0–250 bar = 0–27648 (1 bar ≈ 110.6).<ul><li>Pompe START / STOP (I0.0, I0.1 NF). Elle démarre <b>en décharge</b> ; la charge (Y0 = Q0.1) est autorisée après <b>2 s</b>.</li><li><b>Chargez</b> quand la pression descend à <b>140 bar</b> (15483), <b>arrêtez la charge</b> à <b>160 bar</b> (17695). Entre les deux, la pompe tourne en décharge. Un seul seuil ferait bagoter la valve.</li><li>Voyant <b>pression OK</b> Q0.3 à partir de 130 bar (14377). Le distributeur de bridage Y1 (Q0.2) suit le commutateur de bridage I0.2, mais ne <b>bride</b> qu’avec la pression OK ; une fois bridé, il le reste jusqu’à l’ouverture du commutateur.</li><li>Pression inférieure à <b>100 bar</b> (11059) pendant 0.5 s en position bridée, niveau d’huile bas (I0.3) ou surcharge moteur (I0.4) : <b>défaut</b> (voyant Q0.4, mémorisé), pompe arrêtée. RESET (I0.6) avec le commutateur de bridage ouvert et les causes disparues.</li><li>La <b>vanne de vidange</b> Y9 (Q0.5, 1 = fermée) n’est alimentée que pendant la marche de la pompe : STOP ou un défaut <b>vide l’accumulateur</b>, pour que personne n’ouvre une conduite à 160 bar.</li></ul>",
+  "hints": [
+   "Hystérésis avec deux comparaisons : NO(T0) CMP(AIW0<=15483) SET(Q0.1) et CMP(AIW0>=17695) RST(Q0.1). Ajoutez NC(T0) RST(Q0.1) pour ne jamais charger pendant les 2 premières secondes ni pompe arrêtée.",
+   "Vanne de vidange : NO(M0.0) COIL(Q0.5). Auto-maintien de la pompe avec NC(M3.0) NO(I0.3) NO(I0.4).",
+   "Pression basse en position bridée : NO(Q0.2) CMP(AIW0<11059) TON(T3,500ms) → SET(M3.0). Bridage : (Q0.3 OU Q0.2) ET I0.2."
+  ],
+  "tests": [
+   "START : 2 s en décharge, puis charge jusqu’à 160 bar et décharge",
+   "Recharge à 140 bar, pas avant (hystérésis)",
+   "Bridage seulement avec pression ; le bridage consomme de l’huile et la pompe recharge",
+   "Flexible éclaté en position bridée : défaut, pompe arrêtée, accumulateur vidé ; RESET",
+   "STOP : l’accumulateur est vidé (sécurité pour la maintenance)",
+   "Niveau d’huile bas : la pompe s’arrête immédiatement"
+  ],
+  "tags": {
+   "M0.0": "Marche pompe",
+   "M3.0": "Défaut mémorisé",
+   "T0": "Démarrage en décharge"
+  }
+ },
+ {
+  "id": "prod-2",
+  "level": 5,
+  "plant": "prodcell",
+  "title": "Données de production 2 : temps de marche, d’arrêt et de cycle",
+  "brief": "Compter les pièces ne suffit pas : l’usine veut savoir <b>où passe le temps</b>. Ajoutez :<ul><li>Des compteurs de temps en secondes : <b>temps de marche</b> MW20 (andon vert), <b>temps en défaut</b> MW22 (rouge), <b>temps en attente matière</b> MW24 (orange). Créez une impulsion de 1 s avec une temporisation.</li><li><b>Temps de cycle</b> : le temps entre deux impulsions « cycle terminé », en ms, dans <b>MW26</b> (l’idéal est 2000 ms).</li><li>Voyant <b>cycle lent</b> Q0.4 quand le dernier cycle a duré plus de 2500 ms.</li><li>Nouvelle équipe efface aussi les trois temps.</li></ul>Essayez un bourrage, un alimentateur vide et « Machine lente ».",
+  "hints": [
+   "Impulsion de 1 s : NC(T10) TON(T10,1s) : la temporisation se relance elle-même, T10 est à 1 pendant un cycle chaque seconde. NO(T10) NO(Q0.1) ADD(MW20,1,MW20).",
+   "Temps de cycle : une temporisation T11 qui tourne tant que la production est validée et repart à chaque impulsion de cycle : NC(impulsion) NO(Q0.0) TON(T11,30s). Avant ce réseau : impulsion → MOV(T11.ET,MW26).",
+   "CMP(MW26>2500) COIL(Q0.4)."
+  ],
+  "tests": [
+   "Temps de marche en secondes",
+   "Temps en défaut et temps en attente matière",
+   "Temps de cycle 2.0 s",
+   "Machine lente : 3 s par cycle et voyant cycle lent",
+   "Nouvelle équipe efface aussi les temps",
+   "Les pièces sont toujours comptées"
+  ],
+  "tags": {
+   "MW10": "Total pièces",
+   "MW12": "Pièces bonnes",
+   "MW14": "Rebuts",
+   "M2.0": "Impulsion cycle terminé",
+   "MW20": "Temps de marche (s)",
+   "MW22": "Temps en défaut (s)",
+   "MW24": "Temps attente matière (s)",
+   "MW26": "Dernier temps de cycle (ms)",
+   "MW28": "Temps requis (s)",
+   "MW30": "Disponibilité %",
+   "MW32": "Performance %",
+   "MW34": "Qualité %",
+   "MW36": "TRS %",
+   "MW38": "D × P / 100"
+  }
+ },
+ {
+  "id": "prop-1",
+  "level": 5,
+  "plant": "propaxis",
+  "title": "Distributeur proportionnel 1 : à-coups avec rampes",
+  "brief": "Un <b>distributeur proportionnel</b> règle le débit d’huile avec un signal analogique : ici AQW0 = −27648 … +27648 = −100 … +100 % (±10 V), 100 % = 200 mm/s. Passer de 0 à 50 % en un seul cycle provoque un <b>pic de pression</b> (et la machine tremble). Programmez :<ul><li>Maintien de <b>AVANT</b> (I0.0) : consigne de vitesse <b>+50 %</b> (13824). Maintien de <b>ARRIÈRE</b> (I0.1) : <b>−50 %</b>. Les deux, aucun, ou STOP (I0.3, NF) : 0.</li><li>La sortie suit la consigne en <b>rampe</b> : au maximum <b>10 % (2765) par 100 ms</b>, à la montée comme à la descente.</li><li><b>Limites logicielles</b> : pas d’avance au-delà de 450.0 mm, pas de recul en dessous de 50.0 mm (AIW0 est la position en 0.1 mm), pour que la rampe de décélération se termine avant la fin de course du vérin.</li><li>Validation de l’amplificateur du distributeur Q0.0 tant que la sortie ou la consigne n’est pas à 0.</li></ul>",
+  "hints": [
+   "Une impulsion de 100 ms : NC(T1) TON(T1,100ms). Consigne : MOV(0,MW10) dans un réseau, puis les réseaux des boutons l’écrasent.",
+   "Rampe : différence = consigne − sortie. Sur l’impulsion : si différence > 2765 → ADD 2765 ; si < −2765 → SUB 2765 ; sinon sortie = consigne.",
+   "Puis MOV(sortie, AQW0). Validation : CMP(MW12<>0) OU CMP(MW10<>0)."
+  ],
+  "tests": [
+   "AVANT monte en rampe jusqu’à +50 % et avance",
+   "ARRIÈRE : −50 %",
+   "Inversion sans saut (pas de pic de pression)",
+   "Limite logicielle : AVANT maintenu, l’axe s’arrête avant la fin",
+   "STOP : rampe de descente jusqu’à 0"
+  ],
+  "tags": {
+   "MW10": "Consigne de vitesse",
+   "MW12": "Sortie distributeur (rampe)",
+   "MW14": "Consigne − sortie",
+   "MW16": "Écart de position (limité)",
+   "MW20": "Position cible (0.1 mm)",
+   "M1.0": "Positionnement",
+   "M1.1": "En position"
+  }
+ },
+ {
+  "id": "mb-1",
+  "level": 5,
+  "plant": "modbus",
+  "title": "Modbus 1 : lire un régulateur de température",
+  "brief": "Un régulateur de température (esclave 1) se trouve sur une liaison Modbus RTU. Son <b>registre de maintien 0</b> (40001 dans la notice) contient la température mesurée en 0.1 °C. Lisez-la dans <b>MW10</b> une fois par seconde, via le module maître Modbus :<ul><li>Remplissez la requête : <b>AQW0</b> = esclave 1, <b>AQW1</b> = fonction 3 (lecture de registres de maintien), <b>AQW2</b> = registre 0, <b>AQW3</b> = 1 registre. Puis mettez <b>REQ</b> (Q0.0) à 1.</li><li><b>DONE</b> (I0.0) : la valeur est dans <b>AIW1</b>. Copiez-la et remettez REQ à 0.</li><li><b>ERROR</b> (I0.2) : comptez l’erreur dans <b>MW12</b> et remettez REQ à 0. L’impulsion suivante réessaie.</li><li><b>Trois erreurs consécutives</b> : alarme comm. Q0.1. Une bonne réponse remet le compte à zéro et efface l’alarme.</li></ul>Observez les trames en haut : <code>01 03 00 00 00 01</code> + CRC part, <code>01 03 02 00 D7</code> + CRC revient (0x00D7 = 215 = 21.5 °C).",
+  "hints": [
+   "Une impulsion de 1 s : NC(T1) TON(T1,1s). Réseau de requête : NO(T1) NC(Q0.0) → quatre MOV et SET(Q0.0), en sorties d’un même réseau.",
+   "NO(Q0.0) NO(I0.0) → MOV(AIW1,MW10), MOV(0,MW12), RST(Q0.1), RST(Q0.0). REQ doit repasser à 0 avant que le module accepte la requête suivante.",
+   "NO(Q0.0) NO(I0.2) → ADD(MW12,1,MW12), RST(Q0.0). Puis CMP(MW12>=3) SET(Q0.1)."
+  ],
+  "tests": [
+   "Lit la température environ une fois par seconde",
+   "La bonne requête : esclave 1, fonction 3, registre 0, 1 registre",
+   "La valeur suit le régulateur",
+   "Régulateur débranché : erreurs comptées, alarme après 3, nouvelles tentatives ; rebranché : l’alarme s’efface",
+   "Parasites : une seule mauvaise réponse ne déclenche pas l’alarme"
+  ],
+  "tags": {
+   "MW10": "Température mesurée (0.1 °C)",
+   "MW12": "Erreurs consécutives (esclave 1)",
+   "MW14": "Erreurs consécutives (esclave 1)",
+   "MW20": "Puissance (0.1 kW)",
+   "MD22": "Énergie (kWh, 32 bits)",
+   "MW24": "Erreurs consécutives (esclave 2)",
+   "MW30": "Consigne venant de l’IHM (0.1 °C)",
+   "MW32": "Dernière consigne écrite",
+   "MW34": "Consigne en cours d’écriture",
+   "MW40": "Étape d’interrogation"
+  }
+ },
+ {
+  "id": "stw-1",
+  "level": 5,
+  "plant": "busdrive",
+  "title": "Variateur sur le réseau 1 : marche et arrêt par le mot de commande",
+  "brief": "Ce variateur de convoyeur n’a pas de fil de marche. On lui parle avec des mots, par le réseau.<ul><li>À l’arrêt, envoyez le mot de commande <b>16#047E</b> dans AQW30 (prêt : toutes les validations à 1, bit ON 0 = 0).</li><li><b>START</b> mémorise une demande de marche (STOP l’efface). Tant qu’elle est présente, envoyez <b>16#047F</b> (le même mot avec le bit ON).</li><li>Consigne de vitesse AQW31 = <b>8192</b> (50 % ; 16384 = 100 %).</li><li><b>Voyant en marche</b> (Q0.0) = bit 2 du <b>mot d’état</b> AIW30. Il doit venir du variateur, pas de votre demande de marche.</li></ul>Le variateur ne démarre que lorsqu’il voit le bit ON passer de 0 à 1.",
+  "hints": [
+   "Deux réseaux pour le mot de commande : NC(M0.0) MOV(16#047E,AQW30) et NO(M0.0) MOV(16#047F,AQW30).",
+   "Toujours actif : NO(SM0.0) MOV(8192,AQW31). SM0.0 est un bit toujours à 1.",
+   "Copiez le mot d’état, puis utilisez un bit : NO(SM0.0) MOV(AIW30,MW100), puis NO(MW100.2) COIL(Q0.0)."
+  ],
+  "tests": [
+   "À l’arrêt : le mot « prêt » 16#047E, le variateur se met prêt",
+   "START : le mot de marche 16#047F et 50 % de vitesse",
+   "STOP : retour à 16#047E, le variateur décélère",
+   "Le voyant en marche suit le variateur, pas le bouton"
+  ],
+  "tags": {
+   "M0.0": "Demande de marche",
+   "MW100": "Copie du mot d’état"
+  }
+ },
+ {
+  "id": "robot-1",
+  "level": 5,
+  "plant": "robotcell",
+  "title": "Échange de signaux avec un robot 1 : charger une pièce",
+  "brief": "Le robot a son propre programme. Votre automate lui dit seulement <b>quand</b> agir, par un échange de signaux (handshake). Appuyez sur <b>START</b> (I0.0) pour charger une pièce dans la machine :<ol><li>Seulement si une pièce attend à l’entrée (I0.2) et que le robot est <b>READY</b> (I1.0) et en <b>HOME</b> (I1.1).</li><li>Ouvrez la porte de la machine (Q0.0) et attendez qu’elle soit ouverte (I0.3).</li><li>Donnez <b>START</b> au robot (Q1.0). Le bit de job Q1.1 reste à 0 = LOAD.</li><li>Quand le robot répond <b>DONE</b> (I1.3) : retirez START. Le robot retire alors DONE.</li><li>Quand DONE est à 0 et que le robot est <b>CLEAR</b>, hors de la machine (I1.4) : fermez la porte.</li></ol>Voyant en marche (Q0.2) pendant toute l’opération. Une porte qui se ferme sur le bras, c’est une collision.",
+  "hints": [
+   "Utilisez un numéro d’étape dans MW0 : 10 ouverture de la porte, 20 START robot, 30 attente de la fin de l’échange, 40 fermeture de la porte.",
+   "Chaque étape avance avec un réseau : CMP(MW0==10) NO(I0.3) MOV(20,MW0).",
+   "Les sorties lisent l’étape : LIM(10,MW0,30) COIL(Q0.0) garde la porte ouverte aux étapes 10 à 30. CMP(MW0==20) COIL(Q1.0)."
+  ],
+  "tests": [
+   "START ouvre d’abord la porte ; le robot attend",
+   "Porte ouverte : START au robot, job LOAD",
+   "DONE : START retombe, puis la porte se ferme, la pièce est dans la machine",
+   "Pas de départ si le robot n’est pas prêt"
+  ],
+  "tags": {
+   "MW0": "Numéro d’étape"
+  }
+ },
+ {
+  "id": "jmp-1",
+  "level": 5,
+  "plant": "panel",
+  "title": "Saut : sauter le code d’une option",
+  "brief": "Cette machine est vendue avec un convoyeur, et avec un second convoyeur en <b>option</b>. Un seul programme sert pour les deux. Le commutateur <b>Option présente</b> (SW1) indique à l’automate de quelle machine il s’agit.<ul><li>Le <b>convoyeur 1</b> (L1) tourne tant que RUN 1 (PB1) est maintenu. Toujours.</li><li>Le <b>convoyeur 2</b> (L2) tourne tant que RUN 2 (PB2) est maintenu, mais seulement sur une machine équipée de l’option.</li><li>Sans l’option, le code du convoyeur 2 doit être <b>sauté</b> avec JMP et LBL.</li><li>Le piège : un réseau sauté garde l’état de sa sortie. Si l’option est désactivée pendant que le convoyeur 2 tourne, il doit quand même s’arrêter.</li></ul>",
+  "hints": [
+   "Placez le JMP sur un réseau avec un contact NF du commutateur d’option : pas d’option, saut. Placez le LBL sur son propre réseau sous le code du convoyeur 2.",
+   "Le réseau du convoyeur 1 se place sous le label : il est ainsi toujours exécuté.",
+   "Une bobine sautée est figée. Au-dessus du saut, ajoutez un réseau qui arrête le convoyeur 2 quand l’option n’est pas présente : NC(option) puis une mise à 0 (R) de L2."
+  ],
+  "tests": [
+   "Avec l’option : les deux convoyeurs suivent leurs boutons",
+   "Sans l’option : le convoyeur 2 ne tourne jamais, le convoyeur 1 fonctionne toujours",
+   "Option désactivée pendant que le convoyeur 2 tourne : il s’arrête"
+  ],
+  "tags": {
+   "I0.0": "RUN 1",
+   "I0.1": "RUN 2",
+   "I0.4": "Option présente",
+   "Q0.0": "Convoyeur 1",
+   "Q0.1": "Convoyeur 2"
+  }
+ },
+ {
+  "id": "mcr-1",
+  "level": 5,
+  "plant": "panel",
+  "title": "Zone MCR : un seul commutateur pour tout un poste",
+  "brief": "Un poste avec un moteur et un serrage. Le commutateur <b>Poste en service</b> (SW1) le valide. Utilisez une <b>zone MCR</b> pour les réseaux du poste.<ul><li>Dans la zone : le <b>Moteur</b> (L1) tourne tant que JOG (PB1) est maintenu. CLAMP (PB2) <b>met à 1</b> le Serrage (L2), UNCLAMP (PB3) le <b>met à 0</b>.</li><li>Hors de la zone : l’<b>Éclairage poste</b> (L3) suit l’interrupteur d’éclairage (SW2), même quand le poste est hors service.</li><li>Poste hors service : le moteur s’arrête, même avec JOG maintenu.</li><li>Le piège : un bit mémorisé n’est <b>pas</b> effacé par une zone désactivée. Quand le poste est mis hors service, le Serrage doit aussi s’ouvrir.</li></ul>",
+  "hints": [
+   "Premier réseau : le contact Poste en service, puis MCR. Dernier réseau de la zone : MCR seul.",
+   "Entre les deux réseaux MCR : JOG vers la bobine du moteur, CLAMP vers une mise à 1 (S) du serrage, UNCLAMP vers une mise à 0 (R).",
+   "Après la zone, ajoutez : NC(Poste en service) puis mise à 0 (R) du serrage. Un réseau SET faux ne fait rien : la zone seule laisse donc le serrage fermé."
+  ],
+  "tests": [
+   "Poste en service : à-coups, serrage et desserrage fonctionnent",
+   "Poste hors service : rien ne bouge dans la zone",
+   "Mise hors service en marche : le moteur s’arrête et le serrage s’ouvre",
+   "L’éclairage fonctionne poste en service ou hors service"
+  ],
+  "tags": {
+   "I0.0": "JOG",
+   "I0.1": "CLAMP",
+   "I0.2": "UNCLAMP",
+   "I0.4": "Poste en service",
+   "I0.5": "Interrupteur éclairage",
+   "Q0.0": "Moteur",
+   "Q0.1": "Serrage",
+   "Q0.2": "Éclairage poste"
+  }
+ }
+]

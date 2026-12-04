@@ -1,0 +1,427 @@
+[
+ {
+  "id": "fx-truck",
+  "level": 5,
+  "plant": "panel",
+  "title": "Le camion jamais plein",
+  "brief": "<b>PB1</b> = un sac rempli : +1 dans <b>MW10</b>. Un sac pèse 25.0 kg = 250 (en 0.1 kg). <b>MD20</b> = poids total = sacs × 250. <b>L5</b> (Q0.4) s’allume quand le total atteint 5 t = <b>50000</b>. PB3 = nouveau camion (comptage à 0).",
+  "hints": [
+   "Tapez 100 dans MW10 dans la liste des E/S, puis 150, puis 200. Observez MW12 et MD20.",
+   "Quel est le plus grand nombre qu’un mot MW peut contenir ?",
+   "Multipliez directement dans le mot de 32 bits : MUL(MW10,250,MD20), et supprimez la copie."
+  ],
+  "tests": [
+   "Deux sacs : 50.0 kg",
+   "100 sacs : 2.5 t, pas plein",
+   "200 sacs : 5 t, camion plein"
+  ],
+  "fix": {
+   "complaint": "Le voyant « camion plein » devrait s’allumer à 5 tonnes. Il ne s’allume jamais. Les chauffeurs partent en surcharge et c’est nous qui payons les amendes. Avec quelques sacs, le poids affiché sur l’IHM est juste.",
+   "why": "Le produit nombre de sacs × 250 allait dans un mot de 16 bits (INT), qui ne peut pas dépasser 32767. Sur un vrai automate, il passerait même à une valeur négative ; ce simulateur le bloque à 32767. Les grands résultats demandent un mot de 32 bits (MD / DINT).",
+   "real": "Débordement d’entier : totaux, compteurs × poids, positions de codeur. Tout fonctionne aux essais avec de petits nombres."
+  }
+ },
+ {
+  "id": "fx-service",
+  "level": 5,
+  "plant": "panel",
+  "title": "Le voyant d’entretien qui revient",
+  "brief": "<b>SW1</b> = la machine tourne. Après <b>5 s</b> de marche au total (même en plusieurs fois), <b>L8</b> « Entretien à faire » (Q0.7) s’allume et reste allumé. <b>PB3</b> = entretien fait : voyant éteint, et les 5 s repartent de zéro.",
+  "hints": [
+   "Laissez atteindre 5 s, appuyez sur PB3 et observez T0 dans la liste des E/S.",
+   "Qu’est-ce qui remet M0.0 à 1 juste après la remise à zéro ?",
+   "Ajoutez NO(I0.2) RST(T0) : PB3 doit aussi remettre la temporisation à zéro."
+  ],
+  "tests": [
+   "Entretien à faire après 5 s au total, en deux fois",
+   "RESET : le voyant s’éteint et reste éteint",
+   "Après RESET, les 5 s repartent de zéro"
+  ],
+  "fix": {
+   "complaint": "Après l’entretien, j’appuie sur RESET. Le voyant s’éteint tant que je tiens le bouton et il revient dès que je le lâche.",
+   "why": "RESET effaçait la mémoire du voyant, mais la temporisation rémanente (RTO) gardait son temps. Une temporisation rémanente ne se remet jamais à zéro toute seule : il lui faut son propre RESET.",
+   "real": "Compteurs d’heures de marche, rappels de changement de filtre ou de graissage. Effacer le message n’efface pas la cause."
+  }
+ },
+ {
+  "id": "fx-monday",
+  "level": 5,
+  "plant": "panel",
+  "title": "L’automate en STOP certains matins",
+  "brief": "<b>PB1</b> = pièce terminée : pièces (MW12) + 1, et le temps de cycle (MW16, en secondes) s’ajoute au temps total (MW10). <b>SW1</b> = afficher la moyenne sur l’IHM : <b>MW14</b> = MW10 ÷ MW12. <b>PB3</b> = nouveau poste : temps et pièces à 0. L’automate ne doit jamais s’arrêter ; sans pièce, la moyenne vaut 0.",
+  "hints": [
+   "Faites comme les deux opérateurs : A fait une pièce puis met SW1 à ON. B met d’abord SW1 à ON.",
+   "Lisez le message rouge de l’automate. Quelle valeur vaut 0 au début d’un poste ?",
+   "Placez CMP(MW12>0) devant le DIV, et ajoutez un réseau NO(I0.4) CMP(MW12==0) MOV(0,MW14)."
+  ],
+  "tests": [
+   "Opérateur A : trois pièces de 20 s, puis l’affichage : 20",
+   "Opérateur B : l’affichage d’abord. L’automate continue de tourner",
+   "Nouveau poste avec l’affichage actif"
+  ],
+  "fix": {
+   "complaint": "Certains matins l’automate est en STOP en début de poste, d’autres non. On dirait que ça dépend de qui prend le poste. Après un redémarrage, il tourne toute la journée.",
+   "why": "Moyenne = temps ÷ pièces. Si l’affichage est activé avant la première pièce, pièces = 0 : une division par zéro met l’automate en STOP. Un opérateur active l’affichage en premier, l’autre non.",
+   "real": "Ne divisez que si le diviseur est différent de 0. C’est le même piège pour les moyennes, les vitesses (÷ temps) et les pourcentages (÷ total), en début de poste et après une remise à zéro de compteur."
+  }
+ },
+ {
+  "id": "fx-pw-restart",
+  "level": 5,
+  "plant": "motor",
+  "title": "La scie qui s’est réveillée",
+  "brief": "<b>START</b> (I0.0) met la scie en marche (Q0.0) avec le voyant marche (Q0.2). <b>STOP</b> (I0.2) ou un déclenchement du relais thermique (I0.3 à 0) l’arrête. <b>MW50</b> compte les démarrages et doit survivre à une coupure de courant. Après une coupure de courant, la scie doit <b>rester arrêtée</b> jusqu’à un appui sur START.",
+  "hints": [
+   "Démarrez la scie, puis appuyez deux fois sur Coupure (coupé, rétabli). Quelle mémoire est encore à 1 après la coupure ?",
+   "À partir de M50.0, la mémoire est rémanente. « La scie tourne » : l’automate doit-il retenir cela après une coupure de courant ? Et le nombre de démarrages ?",
+   "Utilisez M0.0 pour la mémoire de marche (à trois endroits). Ou gardez M50.0 et ajoutez un premier réseau : NO(SM0.1) RST(M50.0). Laissez MW50 où il est."
+  ],
+  "tests": [
+   "START met en marche, STOP arrête",
+   "Un déclenchement thermique arrête la scie",
+   "Après une coupure de courant, la scie reste arrêtée",
+   "START fonctionne de nouveau, le comptage continue"
+  ],
+  "fix": {
+   "complaint": "Il y a eu une coupure de courant cette nuit. Quand le courant est revenu, la scie a démarré toute seule. La personne du ménage était devant la lame. Personne n’avait appuyé sur START.",
+   "why": "La mémoire de marche était M50.0 : rémanente. Elle était à 1 avant la coupure, elle l’était donc encore après. Un ordre de marche doit disparaître avec le courant : utilisez une mémoire normale (M0.0), ou remettez le bit à 0 au premier cycle (SM0.1). Réservez la mémoire rémanente aux données : totaux, heures, recettes.",
+   "real": "EN 60204-1 : une machine ne doit pas redémarrer d’elle-même au retour de l’alimentation. Un circuit à relais l’assure naturellement : le contacteur retombe. Dans un automate, un SET sur un bit rémanent supprime cette protection. Chez Rockwell, tout latch (OTL) est rémanent."
+  }
+ },
+ {
+  "id": "tc-chain",
+  "level": 5,
+  "plant": "panel",
+  "title": "Chronogramme : trois voyants l’un après l’autre",
+  "brief": "<b>PB1</b> lance une séquence : <b>L1</b>, <b>L2</b>, <b>L3</b>. <b>PB2</b> l’arrête. Écrivez le programme qui produit ces chronogrammes. Les tests jouent les signaux d’entrée et comparent vos sorties au chronogramme (un front peut avoir 0.15 s d’avance ou de retard).",
+  "hints": [
+   "PB1 est un appui bref, mais les voyants restent allumés. De quoi avez-vous besoin d’abord ?",
+   "Mémorisez un bit de marche M0.0 avec PB1, et faites-le couper par PB2. Mesurez le retard de L2 et de L3 par rapport à l’appui.",
+   "NO(M0.0) TON(T0,1s) et NO(M0.0) TON(T1,2s). L1 depuis M0.0, L2 depuis T0, L3 depuis T1."
+  ],
+  "tests": [
+   "Chronogramme 1 : démarrage, tout allumé, arrêt",
+   "Chronogramme 2 : arrêté avant L3"
+  ],
+  "charts": [
+   {
+    "title": "démarrage, tout allumé, arrêt",
+    "names": {
+     "I0.0": "PB1",
+     "I0.1": "PB2",
+     "Q0.0": "L1",
+     "Q0.1": "L2",
+     "Q0.2": "L3"
+    }
+   },
+   {
+    "title": "arrêté avant L3",
+    "names": {
+     "I0.0": "PB1",
+     "I0.1": "PB2",
+     "Q0.0": "L1",
+     "Q0.1": "L2",
+     "Q0.2": "L3"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tc-onoff",
+  "level": 5,
+  "plant": "panel",
+  "title": "Chronogramme : en retard à l’allumage et à l’extinction",
+  "brief": "<b>L1</b> suit le commutateur <b>SW1</b>, avec un retard aux deux fronts. Les signaux brefs ne passent pas. Écrivez le programme qui produit ces chronogrammes. Les tests jouent les signaux d’entrée et comparent vos sorties au chronogramme (un front peut avoir 0.15 s d’avance ou de retard).",
+  "hints": [
+   "Mesurez deux temps : de SW1 à ON jusqu’à L1 à ON, et de SW1 à OFF jusqu’à L1 à OFF.",
+   "Une seule temporisation ne peut pas faire les deux. Quel type retarde l’enclenchement, lequel retarde le déclenchement ?",
+   "NO(I0.4) TON(T0,1s), NO(T0) TOF(T1,2s), NO(T1) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Chronogramme 1 : un signal long et un signal bref",
+   "Chronogramme 2 : un nouveau signal pendant la temporisation à la retombée"
+  ],
+  "charts": [
+   {
+    "title": "un signal long et un signal bref",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "un nouveau signal pendant la temporisation à la retombée",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tc-first",
+  "level": 5,
+  "plant": "panel",
+  "title": "Chronogramme : qui a appuyé le premier ?",
+  "brief": "Un jeu de quiz : <b>PB1</b> allume <b>L1</b>, <b>PB2</b> allume <b>L2</b>. Seul le premier gagne. <b>PB3</b> remet à zéro. Écrivez le programme qui produit ces chronogrammes. Les tests jouent les signaux d’entrée et comparent vos sorties au chronogramme (un front peut avoir 0.15 s d’avance ou de retard).",
+  "hints": [
+   "Le voyant reste allumé une fois le bouton relâché : un auto-maintien pour chaque joueur.",
+   "Qu’est-ce qui doit bloquer le joueur 2 quand le joueur 1 est déjà allumé ? Et inversement ?",
+   "Réseau 1 : NO(I0.0) avec NO(Q0.0) en parallèle, puis NC(I0.2) NC(Q0.1) COIL(Q0.0). Réseau 2 : le même, en miroir."
+  ],
+  "tests": [
+   "Chronogramme 1 : joueur 1 en premier, puis joueur 2 en premier",
+   "Chronogramme 2 : le joueur 2 garde le bouton enfoncé"
+  ],
+  "charts": [
+   {
+    "title": "joueur 1 en premier, puis joueur 2 en premier",
+    "names": {
+     "I0.0": "PB1",
+     "I0.1": "PB2",
+     "I0.2": "PB3",
+     "Q0.0": "L1",
+     "Q0.1": "L2"
+    }
+   },
+   {
+    "title": "le joueur 2 garde le bouton enfoncé",
+    "names": {
+     "I0.0": "PB1",
+     "I0.1": "PB2",
+     "I0.2": "PB3",
+     "Q0.0": "L1",
+     "Q0.1": "L2"
+    }
+   }
+  ]
+ },
+ {
+  "id": "day-io-in",
+  "level": 5,
+  "plant": "drill",
+  "title": "Test des E/S : un capteur reste muet",
+  "brief": "Avant le premier START, vous faites le <b>test des E/S</b> : chaque sortie une fois, chaque capteur une fois, en suivant la liste des E/S. N’appuyez <b>pas</b> sur START. Ouvrez la liste des E/S sous la machine et forcez une sortie à la fois (touchez <b>F</b>). Observez l’image et les entrées. Un élément ne répond pas.",
+  "hints": [
+   "Touchez F à côté de Q0.0 (Serrage) pour la forcer à ON. Observez la bride sur l’image et l’entrée I0.3. Touchez F à nouveau jusqu’à revenir à l’état normal.",
+   "Pour chaque sortie, quel capteur doit répondre ? Serrage : « Pièce serrée » (I0.3). Descente avance : « Foret en haut » (I0.4) passe à 0.",
+   "Ne donnez qu’une brève impulsion à l’avance : un foret qui entre dans la pièce sans que la broche tourne se casse. Réinitialiser vous redonne une machine neuve."
+  ],
+  "tests": [
+   "La bride se ferme et le capteur répond"
+  ],
+  "options": [
+   {
+    "t": "Le distributeur de serrage ne commute pas",
+    "why": "Forcez Q0.0 : la bride se ferme sur l’image. Le distributeur fonctionne."
+   },
+   {
+    "t": "Le capteur « Pièce serrée » (I0.3) ou son fil est HS",
+    "why": "La bride se ferme, mais I0.3 reste à 0. Les autres capteurs changent d’état quand leur partie de la machine bouge."
+   },
+   {
+    "t": "Le capteur « Foret en haut » (I0.4) est HS",
+    "why": "I0.4 est à 1 avec le foret en haut et passe à 0 quand l’avance descend : il fonctionne."
+   },
+   {
+    "t": "Il n’y a pas de pièce dans le poste",
+    "why": "I0.2 (Pièce présente) est à 1."
+   }
+  ],
+  "proof": "Q0.0 forcée à ON : la bride se ferme et I0.3 reste à 0. Un fil desserré sur la borne. L’électricien le resserre et vous cochez la ligne sur la fiche de test des E/S. Avec ce défaut, le cycle serait resté bloqué à l’étape 1 indéfiniment, et vous auriez cherché pendant une heure dans le programme.",
+  "day": {
+   "who": "L’électricien dit",
+   "say": "Le câblage est terminé. Toutes les entrées et sorties sont à vous. Je vais prendre un café."
+  }
+ },
+ {
+  "id": "day-io-out",
+  "level": 5,
+  "plant": "drill",
+  "title": "Test des E/S : quelque chose bouge à l’envers",
+  "brief": "Terminez le test des E/S avec les sorties. Forcez une sortie à la fois, seulement un bref instant, et observez ce qui bouge. Commencez par les deux distributeurs d’avance.",
+  "hints": [
+   "Forcez Q0.3 (Remontée avance) un instant. Le foret est déjà en haut, donc rien ne devrait bouger. Que se passe-t-il ?",
+   "Comparez la sortie dans la liste des E/S avec ce que vous voyez sur la machine. Les capteurs I0.4 et I0.5 correspondent-ils à l’image ?",
+   "Un test des sorties se fait une sortie à la fois, brièvement, sans personne près de la machine."
+  ],
+  "tests": [
+   "Descente avance fait descendre le foret"
+  ],
+  "options": [
+   {
+    "t": "Les bobines « Descente avance » (Q0.2) et « Remontée avance » (Q0.3) sont câblées chacune sur la sortie de l’autre",
+    "why": "Q0.3 forcée : le foret DESCEND. Q0.2 forcée : il monte. Les deux câbles des distributeurs sont inversés."
+   },
+   {
+    "t": "Les capteurs « Foret en haut » et « Foret en bas » sont inversés",
+    "why": "Avec le foret en haut, I0.4 est à 1 et I0.5 à 0. Les capteurs disent vrai : c’est le foret qui bouge dans le mauvais sens."
+   },
+   {
+    "t": "Le distributeur d’avance est grippé",
+    "why": "Le foret bouge bien, simplement sur la mauvaise sortie."
+   },
+   {
+    "t": "Le programme commande la mauvaise sortie",
+    "why": "C’est vous qui avez forcé la sortie. Le programme n’y est pour rien."
+   }
+  ],
+  "proof": "Forcez Q0.3 (Remontée avance) : le foret descend. Les deux câbles des distributeurs sont inversés sur le bornier. En automatique, le foret serait monté à l’étape 2 et aurait attendu « Foret en bas » indéfiniment. Maintenant les E/S sont justes, et à partir d’ici tout problème vient du programme.",
+  "day": {
+   "who": "L’électricien dit",
+   "say": "Le fil du capteur de serrage est réparé. Pendant que j’étais dans l’armoire, j’en ai profité pour ranger les câbles des distributeurs."
+  }
+ },
+ {
+  "id": "day-start",
+  "level": 5,
+  "plant": "drill",
+  "title": "Premier START : rien",
+  "brief": "<b>START</b> avec une pièce dans le poste, le foret en haut et la bride <b>ouverte</b> : le cycle démarre. La bride se ferme (Q0.0) et le voyant cycle s’allume (Q0.5).",
+  "hints": [
+   "Appuyez sur START et regardez le premier réseau (0 vers 1). Quel contact n’est pas passant ?",
+   "I0.3 est « Pièce serrée ». Que vaut-il avant le départ du cycle ? De quoi le départ a-t-il besoin : pièce serrée, ou pas serrée ?",
+   "Remplacez NO(I0.3) par NC(I0.3) dans le premier réseau."
+  ],
+  "tests": [
+   "Rien ne bouge avant START",
+   "START serre la pièce"
+  ],
+  "fix": {
+   "complaint": "J’appuie sur START et il ne se passe rien. La pièce est en place, le foret est en haut. Pas de voyant, pas de serrage.",
+   "why": "Le réseau de départ demandait « Pièce serrée » = 1. Mais avant le départ, la bride est ouverte : ce capteur est à 0. Le réseau ne pouvait jamais être vrai. La condition doit être « bride ouverte » : un contact NF.",
+   "real": "Quand « il ne se passe rien », suivez le réseau de départ et trouvez le premier contact non passant. Un seul mauvais type de contact suffit.",
+   "who": "L’opérateur dit"
+  },
+  "day": {},
+  "never": [
+   "Descente et remontée avance commandées en même temps."
+  ]
+ },
+ {
+  "id": "day-spindle",
+  "level": 5,
+  "plant": "drill",
+  "title": "Le foret cassé",
+  "brief": "À l’étape 2, le foret descend. La <b>broche (Q0.1) doit tourner</b> avant que le foret ne touche la pièce, et rester en marche jusqu’à ce que le foret soit remonté.",
+  "hints": [
+   "Utilisez la vitesse lente ou Pas à pas. À quelle étape la broche démarre-t-elle ? À quelle étape le foret descend-il ?",
+   "Lisez le réseau de la broche à voix haute : « étape supérieure à 2, et étape inférieure ou égale à 3 ». Quelles étapes cela donne-t-il ?",
+   "Remplacez CMP(MW0>2) par CMP(MW0>=2)."
+  ],
+  "tests": [
+   "START serre la pièce",
+   "La broche tourne avant que le foret ne touche la pièce"
+  ],
+  "fix": {
+   "complaint": "Maintenant ça démarre. La bride se ferme, le foret descend, et il casse. C’est le deuxième foret de la journée.",
+   "why": "Le réseau de la broche disait « étape > 2 ». L’étape 2 est celle où le foret descend. La broche démarrait donc à l’étape 3, à la remontée. Il faut « étape >= 2 ».",
+   "real": "L’erreur de un dans une comparaison. Testez une nouvelle séquence en pas à pas, et d’abord sans pièce : une erreur comme celle-ci ne coûte alors rien.",
+   "who": "L’opérateur dit"
+  },
+  "day": {},
+  "never": [
+   "Descente et remontée avance commandées en même temps."
+  ]
+ },
+ {
+  "id": "day-eject",
+  "level": 5,
+  "plant": "drill",
+  "title": "L’éjecteur et la bride",
+  "brief": "Une fois le foret remonté : ouvrez la bride, attendez qu’elle soit <b>vraiment ouverte</b> (0.6 s), puis éjectez (Q0.4) pendant 1 s. Le cycle se termine et la pièce est bonne.",
+  "hints": [
+   "Ralentissez la simulation et regardez la bride sur l’image au moment où l’éjecteur part. Est-elle ouverte ?",
+   "Le réseau « 4 vers 5 » utilise NC(I0.3). Quand I0.3 passe-t-il à 0 : quand la bride est ouverte, ou quand elle commence à s’ouvrir ?",
+   "Ajoutez un réseau : CMP(MW0==4) TON(T0,600ms). Dans le réseau « 4 vers 5 », utilisez NO(T0) à la place de NC(I0.3)."
+  ],
+  "tests": [
+   "La broche tourne avant que le foret ne touche la pièce",
+   "Desserrage, attente, éjection : une pièce bonne",
+   "Le cycle suivant demande une nouvelle pièce"
+  ],
+  "fix": {
+   "complaint": "Le trou est bon. Mais ensuite l’éjecteur tape dans la pièce alors que la bride la tient encore. Et là, bang.",
+   "why": "L’étape avançait quand « Pièce serrée » passait à 0. Ce capteur dit seulement « complètement serré ». Il retombe au premier millimètre, bien avant que la bride soit ouverte. Il n’y a pas de capteur « bride ouverte », le programme doit donc attendre un temps : 0.6 s.",
+   "real": "Un capteur à 0 ne prouve pas la position opposée. Sans capteur « ouvert », utilisez une temporisation et notez-la dans la documentation, ou demandez un second capteur.",
+   "who": "L’opérateur dit"
+  },
+  "day": {},
+  "never": [
+   "Descente et remontée avance commandées en même temps."
+  ]
+ },
+ {
+  "id": "day-count",
+  "level": 5,
+  "plant": "drill",
+  "title": "Le directeur d’usine veut un chiffre",
+  "brief": "Comptez chaque pièce <b>terminée</b> dans <b>MW50</b> (mémoire rémanente : à partir de MW50). Un cycle arrêté ne compte pas.",
+  "hints": [
+   "Quel moment dit « cette pièce est terminée » ? Regardez le réseau qui quitte l’étape 5.",
+   "Un ADD dans un réseau vrai pendant plusieurs cycles compte plusieurs fois. Votre réseau ne doit être vrai que pendant un seul cycle.",
+   "Au-dessus du réseau « 5 vers 0 », ajoutez : CMP(MW0==5) NO(T1) ADD(MW50,1,MW50). Le réseau suivant change l’étape, donc le comptage ne se fait qu’une fois."
+  ],
+  "tests": [
+   "Desserrage, attente, éjection : une pièce bonne",
+   "Un comptage par pièce terminée",
+   "Un cycle arrêté ne compte pas"
+  ],
+  "fix": {
+   "complaint": "Ça tourne. Bien. Où est-ce que je vois combien de pièces elle a faites ? Je veux ce chiffre sur mon écran, et il doit toujours y être après une coupure de courant.",
+   "why": "Un seul réseau suffit : à l’étape 5, quand le temps d’éjection est écoulé, ajoutez 1 à MW50. Il se trouve au-dessus du réseau qui quitte l’étape 5, il n’est donc vrai que pendant un cycle : un comptage pour une pièce. MW50 est en mémoire rémanente.",
+   "real": "Une nouvelle demande dans l’après-midi, c’est normal. Comptez en fin de cycle, sur un événement clair et unique. Ainsi, un cycle arrêté n’est pas compté.",
+   "who": "Le directeur d’usine dit"
+  },
+  "day": {},
+  "never": [
+   "Descente et remontée avance commandées en même temps."
+  ]
+ },
+ {
+  "id": "fx-mem-dword",
+  "level": 5,
+  "plant": "conveyor",
+  "title": "Des lots de deux, des totaux doublés",
+  "brief": "<b>START</b> met le tapis en marche, <b>STOP</b> l’arrête. Chaque carton ajoute 1 au <b>total du poste dans MD20</b> (32 bits, l’IHM le lit à cet endroit). Un second compteur compte le lot : à <b>3 cartons</b>, le voyant « Lot terminé » (Q0.1) s’allume, et le START suivant commence un nouveau lot. Le compteur de lot peut être placé où vous voulez. Cet automate a une <b>vraie mémoire S7</b> : les bits et les mots de la zone M partagent les mêmes octets.",
+  "hints": [
+   "Laissez passer un carton et regardez MD20 et MW22 dans la liste des E/S. Chaque réseau ajoute 1. Que lisez-vous ?",
+   "Ouvrez Références croisées et lisez la liste d’affectation : les octets de MD20, puis ceux de MW22. Combien d’octets occupe un double mot ?",
+   "Déplacez le comptage de lot dans MW24 (à trois endroits). MD20 utilise les octets 20, 21, 22 et 23."
+  ],
+  "tests": [
+   "START met le tapis en marche, STOP l’arrête",
+   "Un carton compte pour un dans le total",
+   "Le troisième carton allume « Lot terminé »",
+   "Un nouveau lot conserve le total du poste"
+  ],
+  "fix": {
+   "complaint": "Chaque lot fait 2 cartons, pas 3. Et le total du poste compte double : 2, 4, 6. J’ai testé chaque réseau tout seul, et chacun est juste.",
+   "why": "Le total est MD20 : un double mot, 4 octets, de 20 à 23. Le comptage de lot avait été mis dans MW22, « le suivant ». Mais MW22, ce sont les octets 22 et 23 : le mot de poids faible de MD20. Les deux réseaux ajoutaient 1 aux mêmes octets. Après un double mot, la prochaine adresse libre est à +4 : MW24.",
+   "real": "On compte « MD20, puis MW22 » parce qu’un mot occupe deux octets. Un double mot en occupe quatre. La bonne habitude : les MD de 4 en 4, les MW de 2 en 2, et une seule liste de toutes les adresses utilisées."
+  }
+ },
+ {
+  "id": "fx-mem-clear",
+  "level": 5,
+  "plant": "panel",
+  "title": "L’acquittement d’alarme arrête le moteur",
+  "brief": "<b>PB1</b> démarre le moteur <b>L1</b> (Q0.0), <b>STOP</b> (I0.3) l’arrête. Un défaut venant de <b>SW2</b> (I0.5) est mémorisé comme alarme : le voyant <b>L8</b> (Q0.7) reste allumé jusqu’à ce que <b>PB3</b> « acquittement alarme » soit enfoncé et que le défaut ait disparu. L’acquittement d’alarme ne doit <b>pas</b> arrêter le moteur. Cet automate a une <b>vraie mémoire S7</b> : les bits et les mots de la zone M partagent les mêmes octets.",
+  "hints": [
+   "Démarrez le moteur, puis appuyez sur PB3 sans alarme. Observez M31.0 dans la liste des E/S.",
+   "L’acquittement écrit 0 dans MW30. Ouvrez Références croisées et lisez la liste d’affectation : quels octets forment MW30, et qui d’autre y habite ?",
+   "Changez le réseau d’acquittement en P(I0.2) NC(I0.5) RST(M30.0). Ou déplacez la mémoire de marche dans un octet hors de MW30, par exemple M32.0."
+  ],
+  "tests": [
+   "PB1 démarre le moteur, STOP l’arrête",
+   "L’alarme reste jusqu’à l’acquittement",
+   "Pas d’acquittement tant que le défaut est présent",
+   "L’acquittement d’alarme n’arrête pas le moteur"
+  ],
+  "fix": {
+   "complaint": "Quand j’appuie sur « acquittement alarme », le moteur s’arrête. Même quand il n’y a aucune alarme. Le réseau d’acquittement n’a rien à voir avec le moteur.",
+   "why": "L’acquittement écrivait 0 dans MW30 pour effacer d’un coup les bits d’alarme M30.0 à M30.7. Mais un mot fait 16 bits : MW30, ce sont l’octet 30 et l’octet 31. La mémoire de marche M31.0 se trouve dans l’octet 31 et était effacée elle aussi. Remettez les bits d’alarme à 0 un par un, ou ne mettez pas d’autres bits dans ce mot.",
+   "real": "Effacer d’un coup un mot entier de bits est une astuce courante, et elle est correcte tant que les 16 bits sont à vous. Plus tard, quelqu’un « prend le prochain bit libre » et l’astuce devient un bug."
+  }
+ }
+]

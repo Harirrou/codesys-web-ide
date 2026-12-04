@@ -1,0 +1,5405 @@
+[
+ {
+  "k": "Acknowledged: the operator has seen the alarm. The banner stops blinking but stays red while the level is still high. It clears below",
+  "f": "hw-hmi.js"
+ },
+ {
+  "k": "Acknowledged: the operator has seen the alarm. The banner stops blinking but stays red while the level is still high. It clears below {0} %.",
+  "f": "hw-hmi.js"
+ },
+ {
+  "k": "Two empty screens: Main and Settings. The pump has a start and a stop bit, a level sensor and a setpoint. Start with the toolbox: add a push button for START.",
+  "f": "hw-hmi.js"
+ },
+ {
+  "k": "Now you add the OL_OK contact to rung 1, so that an overload also stops the motor.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Compile",
+  "f": "hw-online.js",
+  "at": "name: 'TIA Portal', compile: 'Compile', download: 'Download to device', online: 'Go online', offline: 'Go offl"
+ },
+ {
+  "k": "Download to device",
+  "f": "hw-online.js",
+  "at": "name: 'TIA Portal', compile: 'Compile', download: 'Download to device', online: 'Go online', offline: 'Go offl"
+ },
+ {
+  "k": "Go online",
+  "f": "hw-online.js",
+  "at": "name: 'TIA Portal', compile: 'Compile', download: 'Download to device', online: 'Go online', offline: 'Go offl"
+ },
+ {
+  "k": "Go offline",
+  "f": "hw-online.js",
+  "at": "name: 'TIA Portal', compile: 'Compile', download: 'Download to device', online: 'Go online', offline: 'Go offl"
+ },
+ {
+  "k": "Compare (offline/online)",
+  "f": "hw-online.js",
+  "at": "compare: 'Compare (offline/online)', cmp: 'Compare', upload: 'Upload from device', force: 'Force table', unfor"
+ },
+ {
+  "k": "Upload from device",
+  "f": "hw-online.js",
+  "at": "compare: 'Compare (offline/online)', cmp: 'Compare', upload: 'Upload from device', force: 'Force table', unfor"
+ },
+ {
+  "k": "Force table",
+  "f": "hw-online.js",
+  "at": "compare: 'Compare (offline/online)', cmp: 'Compare', upload: 'Upload from device', force: 'Force table', unfor"
+ },
+ {
+  "k": "Stop forcing",
+  "f": "hw-online.js",
+  "at": "compare: 'Compare (offline/online)', cmp: 'Compare', upload: 'Upload from device', force: 'Force table', unfor"
+ },
+ {
+  "k": "Start CPU",
+  "f": "hw-online.js",
+  "at": "start: 'Start CPU', stop: 'Stop CPU', cpu: 'CPU', cpuThe: 'The CPU', runW: 'RUN', stopW: 'STOP', forceLed: 'MA"
+ },
+ {
+  "k": "Stop CPU",
+  "f": "hw-online.js",
+  "at": "start: 'Start CPU', stop: 'Stop CPU', cpu: 'CPU', cpuThe: 'The CPU', runW: 'RUN', stopW: 'STOP', forceLed: 'MA"
+ },
+ {
+  "k": "The CPU",
+  "f": "hw-online.js",
+  "at": "start: 'Start CPU', stop: 'Stop CPU', cpu: 'CPU', cpuThe: 'The CPU', runW: 'RUN', stopW: 'STOP', forceLed: 'MA"
+ },
+ {
+  "k": "the RUN/STOP LED is green",
+  "f": "hw-online.js",
+  "at": "start: 'Start CPU', stop: 'Stop CPU', cpu: 'CPU', cpuThe: 'The CPU', runW: 'RUN', stopW: 'STOP', forceLed: 'MA"
+ },
+ {
+  "k": "OB1 · cyclic program",
+  "f": "hw-online.js",
+  "at": "main: 'Main', mainSub: 'OB1 · cyclic program', fbSub: 'FB1 · function block', dbSub: 'DB1 · data block (settin"
+ },
+ {
+  "k": "FB1 · function block",
+  "f": "hw-online.js",
+  "at": "main: 'Main', mainSub: 'OB1 · cyclic program', fbSub: 'FB1 · function block', dbSub: 'DB1 · data block (settin"
+ },
+ {
+  "k": "DB1 · data block (settings)",
+  "f": "hw-online.js",
+  "at": "main: 'Main', mainSub: 'OB1 · cyclic program', fbSub: 'FB1 · function block', dbSub: 'DB1 · data block (settin"
+ },
+ {
+  "k": "Device configuration",
+  "f": "hw-online.js",
+  "at": "main: 'Main', mainSub: 'OB1 · cyclic program', fbSub: 'FB1 · function block', dbSub: 'DB1 · data block (settin"
+ },
+ {
+  "k": "Start the CPU now?",
+  "f": "hw-online.js",
+  "at": "startQ: 'Start the CPU now?', startQ2: 'Start the CPU again?', startYes: 'Start', startNo: 'Leave in STOP',"
+ },
+ {
+  "k": "Start the CPU again?",
+  "f": "hw-online.js",
+  "at": "startQ: 'Start the CPU now?', startQ2: 'Start the CPU again?', startYes: 'Start', startNo: 'Leave in STOP',"
+ },
+ {
+  "k": "Leave in STOP",
+  "f": "hw-online.js",
+  "at": "startQ: 'Start the CPU now?', startQ2: 'Start the CPU again?', startYes: 'Start', startNo: 'Leave in STOP',"
+ },
+ {
+  "k": "Add an overload contact to rung 1",
+  "f": "hw-online.js",
+  "at": "oc: [['add', 'Add an overload contact to rung 1'], ['dl', 'Download changes in RUN']],"
+ },
+ {
+  "k": "Download changes in RUN",
+  "f": "hw-online.js",
+  "at": "oc: [['add', 'Add an overload contact to rung 1'], ['dl', 'Download changes in RUN']],"
+ },
+ {
+  "k": "In TIA Portal you change the block in your project, then you download it. If only program blocks changed, the CPU stays in RUN.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "TIA Portal words: <b>Compile</b>, <b>Download to device</b>, <b>Go online</b>, <b>Compare</b>, <b>Upload from device</b>, <b>Force table</b>.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The CPU has one RUN/STOP LED (green = RUN, yellow = STOP), an ERROR LED and a MAINT LED (yellow when forces are active).",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "A colleague opened an old copy of the project on another laptop, changed FB_Motor and downloaded it. Only the block changed, so the CPU stayed in RUN.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Newer TIA Portal versions may warn that the PLC was loaded from another project. Do not click past it. Older versions, and many other cases, give no warning.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Verify",
+  "f": "hw-online.js",
+  "at": "name: 'Studio 5000', compile: 'Verify', download: 'Download', online: 'Go Online', offline: 'Go Offline',"
+ },
+ {
+  "k": "Download",
+  "f": "hw-online.js",
+  "at": "name: 'Studio 5000', compile: 'Verify', download: 'Download', online: 'Go Online', offline: 'Go Offline',"
+ },
+ {
+  "k": "Go Online",
+  "f": "hw-online.js",
+  "at": "name: 'Studio 5000', compile: 'Verify', download: 'Download', online: 'Go Online', offline: 'Go Offline',"
+ },
+ {
+  "k": "Go Offline",
+  "f": "hw-online.js",
+  "at": "name: 'Studio 5000', compile: 'Verify', download: 'Download', online: 'Go Online', offline: 'Go Offline',"
+ },
+ {
+  "k": "Upload",
+  "f": "hw-online.js",
+  "at": "compare: 'Compare', cmp: 'Compare', upload: 'Upload', force: 'I/O Forces', unforce: 'Remove all I/O forces',"
+ },
+ {
+  "k": "I/O Forces",
+  "f": "hw-online.js",
+  "at": "compare: 'Compare', cmp: 'Compare', upload: 'Upload', force: 'I/O Forces', unforce: 'Remove all I/O forces',"
+ },
+ {
+  "k": "Run Mode",
+  "f": "hw-online.js",
+  "at": "start: 'Run Mode', stop: 'Program Mode', cpu: 'controller', cpuThe: 'The controller', runW: 'Run mode', stopW:"
+ },
+ {
+  "k": "Program Mode",
+  "f": "hw-online.js",
+  "at": "start: 'Run Mode', stop: 'Program Mode', cpu: 'controller', cpuThe: 'The controller', runW: 'Run mode', stopW:"
+ },
+ {
+  "k": "The controller",
+  "f": "hw-online.js",
+  "at": "start: 'Run Mode', stop: 'Program Mode', cpu: 'controller', cpuThe: 'The controller', runW: 'Run mode', stopW:"
+ },
+ {
+  "k": "Run mode",
+  "f": "hw-online.js",
+  "at": "start: 'Run Mode', stop: 'Program Mode', cpu: 'controller', cpuThe: 'The controller', runW: 'Run mode', stopW:"
+ },
+ {
+  "k": "Program mode",
+  "f": "hw-online.js",
+  "at": "start: 'Run Mode', stop: 'Program Mode', cpu: 'controller', cpuThe: 'The controller', runW: 'Run mode', stopW:"
+ },
+ {
+  "k": "the green RUN LED is on",
+  "f": "hw-online.js",
+  "at": "start: 'Run Mode', stop: 'Program Mode', cpu: 'controller', cpuThe: 'The controller', runW: 'Run mode', stopW:"
+ },
+ {
+  "k": "MainProgram · ladder routine",
+  "f": "hw-online.js",
+  "at": "main: 'MainRoutine', mainSub: 'MainProgram · ladder routine', fbSub: 'Add-On Instruction', dbSub: 'controller "
+ },
+ {
+  "k": "controller tags (settings)",
+  "f": "hw-online.js",
+  "at": "main: 'MainRoutine', mainSub: 'MainProgram · ladder routine', fbSub: 'Add-On Instruction', dbSub: 'controller "
+ },
+ {
+  "k": "I/O configuration",
+  "f": "hw-online.js",
+  "at": "main: 'MainRoutine', mainSub: 'MainProgram · ladder routine', fbSub: 'Add-On Instruction', dbSub: 'controller "
+ },
+ {
+  "k": "Change the controller to Remote Run?",
+  "f": "hw-online.js",
+  "at": "startQ: 'Change the controller to Remote Run?', startQ2: 'Change the controller back to Remote Run?', startYes"
+ },
+ {
+  "k": "Change the controller back to Remote Run?",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Yes, Remote Run",
+  "f": "hw-online.js",
+  "at": "startQ: 'Change the controller to Remote Run?', startQ2: 'Change the controller back to Remote Run?', startYes"
+ },
+ {
+  "k": "Stay in Program mode",
+  "f": "hw-online.js",
+  "at": "startQ: 'Change the controller to Remote Run?', startQ2: 'Change the controller back to Remote Run?', startYes"
+ },
+ {
+  "k": "Start pending edits",
+  "f": "hw-online.js",
+  "at": "oc: [['start', 'Start pending edits'], ['add', 'Add an overload contact to rung 1'], ['accept', 'Accept pendin"
+ },
+ {
+  "k": "Accept pending edits",
+  "f": "hw-online.js",
+  "at": "oc: [['start', 'Start pending edits'], ['add', 'Add an overload contact to rung 1'], ['accept', 'Accept pendin"
+ },
+ {
+  "k": "Test edits",
+  "f": "hw-online.js",
+  "at": "oc: [['start', 'Start pending edits'], ['add', 'Add an overload contact to rung 1'], ['accept', 'Accept pendin"
+ },
+ {
+  "k": "Assemble edits",
+  "f": "hw-online.js",
+  "at": "oc: [['start', 'Start pending edits'], ['add', 'Add an overload contact to rung 1'], ['accept', 'Accept pendin"
+ },
+ {
+  "k": "In Studio 5000 you edit online, rung by rung. The old rung keeps running until you test the new one.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Studio 5000 words: <b>Verify</b>, <b>Download</b>, <b>Go Online</b>, <b>Compare</b>, <b>Upload</b>, <b>I/O Forces</b>. Logic changes in Run are online edits: start, accept, test, assemble.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The controller front has the LEDs RUN (off in Program mode), FORCE and OK, and a small display that shows the mode. The key switch has RUN, REM (remote) and PROG. The LEDs here are simplified.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Add-On Instructions cannot be edited online. So the colleague changed FB_Motor offline on their own laptop and downloaded it: the line stopped for 2 minutes.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Real Studio 5000 does NOT warn you. Its Download dialog only asks you to confirm. This simulator stops you so that you can see the trap.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Build",
+  "f": "hw-online.js",
+  "at": "name: 'CODESYS', compile: 'Build', download: 'Login with download', online: 'Login', offline: 'Logout',"
+ },
+ {
+  "k": "Login with download",
+  "f": "hw-online.js",
+  "at": "name: 'CODESYS', compile: 'Build', download: 'Login with download', online: 'Login', offline: 'Logout',"
+ },
+ {
+  "k": "Login",
+  "f": "hw-online.js",
+  "at": "name: 'CODESYS', compile: 'Build', download: 'Login with download', online: 'Login', offline: 'Logout',"
+ },
+ {
+  "k": "Logout",
+  "f": "hw-online.js",
+  "at": "name: 'CODESYS', compile: 'Build', download: 'Login with download', online: 'Login', offline: 'Logout',"
+ },
+ {
+  "k": "Source upload",
+  "f": "hw-online.js",
+  "at": "compare: 'Compare', cmp: 'Compare', upload: 'Source upload', force: 'Force values', unforce: 'Unforce all valu"
+ },
+ {
+  "k": "Force values",
+  "f": "hw-online.js",
+  "at": "compare: 'Compare', cmp: 'Compare', upload: 'Source upload', force: 'Force values', unforce: 'Unforce all valu"
+ },
+ {
+  "k": "Unforce all values",
+  "f": "hw-online.js",
+  "at": "compare: 'Compare', cmp: 'Compare', upload: 'Source upload', force: 'Force values', unforce: 'Unforce all valu"
+ },
+ {
+  "k": "Start application",
+  "f": "hw-online.js",
+  "at": "start: 'Start application', stop: 'Stop application', cpu: 'PLC', cpuThe: 'The PLC', runW: 'RUN', stopW: 'STOP"
+ },
+ {
+  "k": "Stop application",
+  "f": "hw-online.js",
+  "at": "start: 'Start application', stop: 'Stop application', cpu: 'PLC', cpuThe: 'The PLC', runW: 'RUN', stopW: 'STOP"
+ },
+ {
+  "k": "The PLC",
+  "f": "hw-online.js",
+  "at": "start: 'Start application', stop: 'Stop application', cpu: 'PLC', cpuThe: 'The PLC', runW: 'RUN', stopW: 'STOP"
+ },
+ {
+  "k": "program (POU)",
+  "f": "hw-online.js",
+  "at": "main: 'PLC_PRG', mainSub: 'program (POU)', fbSub: 'function block (POU)', dbSub: 'global variables (GVL)', hw:"
+ },
+ {
+  "k": "function block (POU)",
+  "f": "hw-online.js",
+  "at": "main: 'PLC_PRG', mainSub: 'program (POU)', fbSub: 'function block (POU)', dbSub: 'global variables (GVL)', hw:"
+ },
+ {
+  "k": "global variables (GVL)",
+  "f": "hw-online.js",
+  "at": "main: 'PLC_PRG', mainSub: 'program (POU)', fbSub: 'function block (POU)', dbSub: 'global variables (GVL)', hw:"
+ },
+ {
+  "k": "Device tree",
+  "f": "hw-online.js",
+  "at": "main: 'PLC_PRG', mainSub: 'program (POU)', fbSub: 'function block (POU)', dbSub: 'global variables (GVL)', hw:"
+ },
+ {
+  "k": "Start the application now?",
+  "f": "hw-online.js",
+  "at": "startQ: 'Start the application now?', startQ2: 'Start the application again?', startYes: 'Start', startNo: 'Le"
+ },
+ {
+  "k": "Start the application again?",
+  "f": "hw-online.js",
+  "at": "startQ: 'Start the application now?', startQ2: 'Start the application again?', startYes: 'Start', startNo: 'Le"
+ },
+ {
+  "k": "Online change",
+  "f": "hw-online.js",
+  "at": "oc: [['add', 'Add an overload contact to rung 1'], ['oc', 'Online change']],"
+ },
+ {
+  "k": "In CODESYS you change the code while you are logged in, then you do an Online change. The application keeps running.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "CODESYS words: <b>Build</b>, <b>Login</b> (with download, or with online change), <b>Source upload</b>, <b>Force values</b>.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The PLC state is RUN or STOP. CODESYS runs on many brands of PLC, so the LEDs on the front are different on each device: here they are generic.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "A colleague logged in from another laptop, changed FB_Motor with an online change, and stored the project source on the PLC.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Real CODESYS only says that the application in the PLC has changed. It does not say which copy is newer.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Rnu",
+  "f": "hw-online.js",
+  "at": "if (k === 'main') return { v: S.ol ? 2 : 1, s: sum('main|' + (S.typo ? 'Rnu' : 'Run') + (S.ol ? '|OL' : '')) }"
+ },
+ {
+  "k": "Program · empty",
+  "f": "hw-online.js",
+  "at": "if (!has()) return st.brand === 'rock' ? 'Program · empty' : 'STOP · empty';"
+ },
+ {
+  "k": "STOP · empty",
+  "f": "hw-online.js",
+  "at": "if (!has()) return st.brand === 'rock' ? 'Program · empty' : 'STOP · empty';"
+ },
+ {
+  "k": "Remote",
+  "f": "hw-online.js",
+  "at": "return (st.sw === 'rem' ? 'Remote ' : '') + (st.mode === 'run' ? 'Run' : 'Program');"
+ },
+ {
+  "k": "First answer the question in the box.",
+  "f": "hw-online.js",
+  "at": "const ANS = 'First answer the question in the box.';"
+ },
+ {
+  "k": "Download is impossible: the project has 1 error (\"Motor_Rnu\" is not defined). Fix the typo first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The key switch on the controller is in RUN: the laptop cannot download. Turn the key to REM.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "You have online edits in progress. Finish them (steps below) or cancel them first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "needs a connection to the PLC: click {0} first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The PLC is empty: there is nothing to upload.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "You have online edits in progress. Finish or cancel them first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The PLC is empty: there is no program to run. {0} first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The key is on {0}: the laptop cannot change the mode. Turn the key to REM.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The switch on the {0} is on STOP: the laptop cannot start it. Turn the switch to RUN.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "To remove forces you must be online: click {0} first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Forcing is an online function: click {0} first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The PLC is empty: download a program first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Start the {0} first. Then you can see the difference between the program and the forced output.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The PLC is empty: there is nothing to change yet. Download first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "This already happened, and the fix was overwritten. Press Reset to try again.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "This already happened. (Reset shows it again.)",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Finish the online change first.",
+  "f": "hw-online.js",
+  "at": "if (ocMid()) return 'Finish the online change first.';"
+ },
+ {
+  "k": "Download a program first: then the machine gets a new card.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "It is loaded too.",
+  "f": "hw-online.js",
+  "at": "if (st.proj.hw === 2) return `The new card is already in your project. ${st.plc.hw === 2 ? 'It is loaded too.'"
+ },
+ {
+  "k": "Download it (needs",
+  "f": "hw-online.js",
+  "at": "if (st.proj.hw === 2) return `The new card is already in your project. ${st.plc.hw === 2 ? 'It is loaded too.'"
+ },
+ {
+  "k": "Download it (needs {0}).",
+  "f": "hw-online.js",
+  "at": "if (st.proj.hw === 2) return `The new card is already in your project. ${st.plc.hw === 2 ? 'It is loaded too.'"
+ },
+ {
+  "k": "The new card is already in your project.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Online change works only online: click {0} first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The key is on RUN: online edits are blocked. Turn the key to REM (the controller stays in Remote Run).",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The {0} is in {1}. An online change is a change while the machine runs: start it first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Your project and the PLC are not equal. Make them equal first ({0} shows what is different).",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "data-k=\"{0}\"",
+  "f": "hw-online.js",
+  "at": "return `<button type=\"button\" class=\"btn hwo-b${o.cls ? ' ' + o.cls : ''}${why ? ' hwo-dis' : ''}\" data-act=\"$"
+ },
+ {
+  "k": "aria-disabled=\"true\" data-why=\"{0}\"",
+  "f": "hw-online.js",
+  "at": "return `<button type=\"button\" class=\"btn hwo-b${o.cls ? ' ' + o.cls : ''}${why ? ' hwo-dis' : ''}\" data-act=\"$"
+ },
+ {
+  "k": "aria-pressed=\"{0}\"",
+  "f": "hw-online.js",
+  "at": "return `<button type=\"button\" class=\"btn hwo-b${o.cls ? ' ' + o.cls : ''}${why ? ' hwo-dis' : ''}\" data-act=\"$"
+ },
+ {
+  "k": "Fix the typo",
+  "f": "hw-online.js",
+  "at": "const g1 = btn('compile', B.compile) + (st.typo && st.seen ? btn('fix', 'Fix the typo', null, { cls: 'primary'"
+ },
+ {
+  "k": "<span class=\"hwo-gl\">Project · laptop</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<span class=\"hwo-gl\">Laptop ↔ PLC</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<span class=\"hwo-gl\">PLC · online</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Empty: no program and no hardware configuration. The {0} stays in {1}.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>Offline:</b> last known values. The PLC may have changed since then.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "+ 3 cards (new AI card)",
+  "f": "hw-online.js",
+  "at": "const sub = k === 'main' ? B.mainSub : k === 'fb' ? B.fbSub : k === 'db' ? B.dbSub : S.hw === 2 ? B.cpu + ' + "
+ },
+ {
+  "k": "+ 2 cards",
+  "f": "hw-online.js",
+  "at": "const sub = k === 'main' ? B.mainSub : k === 'fb' ? B.fbSub : k === 'db' ? B.dbSub : S.hw === 2 ? B.cpu + ' + "
+ },
+ {
+  "k": "PLC changed 03:40, your file yesterday 17:10.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "the PLC copy was changed after your file.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "you changed your file after the last download.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<span class=\"hwo-nwr\">≠ different · {0}</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<span class=\"hwo-nt\">night shift</span>",
+  "f": "hw-online.js",
+  "at": "return `<li class=\"${k === 'hw' ? 'hwo-hwr ' : ''}${ne ? 'ne' : ''}\"><span class=\"hwo-bn\"><b>${nameOf(k)}</b><"
+ },
+ {
+  "k": "1 error",
+  "f": "hw-online.js",
+  "at": "const B = br(), c = st.typo && st.seen ? ['bad', '1 error'] : compiled() ? ['ok', 'compiled ✓'] : ['warn', 'no"
+ },
+ {
+  "k": "compiled ✓",
+  "f": "hw-online.js",
+  "at": "const B = br(), c = st.typo && st.seen ? ['bad', '1 error'] : compiled() ? ['ok', 'compiled ✓'] : ['warn', 'no"
+ },
+ {
+  "k": "not compiled",
+  "f": "hw-online.js",
+  "at": "const B = br(), c = st.typo && st.seen ? ['bad', '1 error'] : compiled() ? ['ok', 'compiled ✓'] : ['warn', 'no"
+ },
+ {
+  "k": ", flashing",
+  "f": "hw-online.js",
+  "at": "const leds = ledDefs().map((L) => `<span class=\"hwo-led ${L.c}${L.on ? ' on' : ''}${L.on && L.bl ? ' blink' : "
+ },
+ {
+  "k": "Key switch",
+  "f": "hw-online.js",
+  "at": "<div class=\"hwo-cpu\"><div class=\"hwo-cpu1\"><span class=\"hwo-cpun\">${B.cpu.toUpperCase()} FRONT</span><span cla"
+ },
+ {
+  "k": "Mode switch",
+  "f": "hw-online.js",
+  "at": "<div class=\"hwo-cpu\"><div class=\"hwo-cpu1\"><span class=\"hwo-cpun\">${B.cpu.toUpperCase()} FRONT</span><span cla"
+ },
+ {
+  "k": "Project on your laptop",
+  "f": "hw-online.js",
+  "at": "return `<section class=\"hwo-pan hwo-tgt\" aria-label=\"Project on your laptop\"><div class=\"hwo-ph\">${icon('lapto"
+ },
+ {
+  "k": "<span><b>Project on your laptop (offline)</b><small>your copy · you edit it here</small></span><span class=\"hwo-pill {0}\">{1}</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<span><b>PLC (online)</b><small>this copy runs the machine</small></span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "on the",
+  "f": "hw-online.js",
+  "at": "return `<section class=\"hwo-pan hwo-tgt\" aria-label=\"Project on your laptop\"><div class=\"hwo-ph\">${icon('lapto"
+ },
+ {
+  "k": "<em class=\"hwo-f\">F forced</em>",
+  "f": "hw-online.js",
+  "at": "const coil = (tag, L, pl, frc) => `<span class=\"hwo-el hwo-coil${L && pl ? ' pl' : ''}\"><span class=\"hwo-tag\">"
+ },
+ {
+  "k": "<span class=\"hwo-st8 live\">live from the PLC</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<span class=\"hwo-st8\">PLC in {0}: no power flow</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<span class=\"hwo-st8\">offline: your project, no live values</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<span class=\"hwo-lg\"><span><i></i>power flows</span><span><i class=\"c\"></i>contact closed</span></span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Motor: START, STOP, seal-in",
+  "f": "hw-online.js",
+  "at": "const c1 = 'Motor: START, STOP, seal-in' + (S.ol ? ', overload' : '');"
+ },
+ {
+  "k": ", overload",
+  "f": "hw-online.js",
+  "at": "const c1 = 'Motor: START, STOP, seal-in' + (S.ol ? ', overload' : '');"
+ },
+ {
+  "k": "in your project",
+  "f": "hw-online.js",
+  "at": "let h = `<div class=\"hwo-pt\"><b>${B.main}${showPlc ? ' in the PLC' : ' in your project'}</b>${head}${legend}</"
+ },
+ {
+  "k": "<span class=\"hwo-badge\">new rung: running (test)</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<span class=\"hwo-badge old\">old rung: kept until Assemble</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "copy of rung 1, open for editing",
+  "f": "hw-online.js",
+  "at": "if (showPlc && rock && st.oc === 1) h += rungHTML(1, 'copy of rung 1, open for editing', rung1(false, false), "
+ },
+ {
+  "k": "<span class=\"hwo-badge\">pending edit</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "new rung 1: in your project, not loaded yet",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "new rung 1: changed, not loaded yet",
+  "f": "hw-online.js",
+  "at": "const t = !rock ? (st.brand === 'tia' ? 'new rung 1: in your project, not loaded yet' : 'new rung 1: changed, "
+ },
+ {
+  "k": "pending edit: only on your laptop",
+  "f": "hw-online.js",
+  "at": "const t = !rock ? (st.brand === 'tia' ? 'new rung 1: in your project, not loaded yet' : 'new rung 1: changed, "
+ },
+ {
+  "k": "accepted: in the controller, not running yet",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Motor: START, STOP, seal-in, overload",
+  "f": "hw-online.js",
+  "at": "h += rungHTML(1, 'Motor: START, STOP, seal-in, overload', rung1(true, false, { newOl: true }), false, { cls: '"
+ },
+ {
+  "k": "Lamp: shows that the motor runs",
+  "f": "hw-online.js",
+  "at": "h += rungHTML(2, 'Lamp: shows that the motor runs', stub(L) + ct(typo ? 'Motor_Rnu' : 'Motor_Run', L, L, rt.mo"
+ },
+ {
+  "k": "v2 · + overload alarm (night shift)",
+  "f": "hw-online.js",
+  "at": "const fbTxt = S.fb === 2 ? 'v2 · + overload alarm (night shift)' : 'v1 · Run := Motor_Run';"
+ },
+ {
+  "k": "Call the motor block FB_Motor",
+  "f": "hw-online.js",
+  "at": "h += rungHTML(3, 'Call the motor block FB_Motor', stub(L) + `<span class=\"hwo-fb${L ? ' pl' : ''}\"><span class"
+ },
+ {
+  "k": "<span class=\"hwo-fb{0}\"><span class=\"hwo-tag\" style=\"text-align:left;padding-left:14px\">{1}</span><span class=\"hwo-fbr\"><i></i><span class=\"hwo-fbx\"><em>EN</em><b>FB_Motor</b><small>{2}</small></span></span></span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>Error:</b> rung 2 uses <b>\"Motor_Rnu\"</b>. No tag has this name: it is a typo of Motor_Run.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "You see your project. The PLC runs the machine anyway. {0} to watch the PLC live.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "You are online, but the PLC is empty. You see your project.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>F</b> = forced. The coil shows what the program wants ({0}). The real output {1} is forced to {2}.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<span class=\"hwo-knob\"><i></i></span><span>Press START<small>{0} · NO button</small></span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<span class=\"hwo-knob\"><i></i></span><span>Press STOP<small>{0} · NC button</small></span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<small>Tip: hold a button down to keep it pressed.</small>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "· forced",
+  "f": "hw-online.js",
+  "at": "const v = (x, f) => (live ? `<span class=\"hwo-v${f ? ' frc' : x ? ' on' : ''}\">${x ? B.T : B.F}${f ? ' · force"
+ },
+ {
+  "k": "RUNNING, but only because it is forced!",
+  "f": "hw-online.js",
+  "at": "let h = `<div class=\"hwo-mach\"><div class=\"hwo-dev${qm ? ' on' : ''}${frcOn ? ' frc' : ''}\">${motor}<span><b>M"
+ },
+ {
+  "k": "<span><b>Motor M1</b><small>{0} · output {1}</small></span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<i class=\"hwo-lamp\" aria-hidden=\"true\"></i><span><b>Lamp H1 \"motor runs\"</b><small>{0} · output {1}</small></span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "START button (NO)",
+  "f": "hw-online.js",
+  "at": "['Start_PB', 'START button (NO)', B.addr.start, v(rt.start)],"
+ },
+ {
+  "k": "STOP button (NC): 1 = not pressed",
+  "f": "hw-online.js",
+  "at": "['Stop_PB', 'STOP button (NC): 1 = not pressed', B.addr.stop, v(!rt.stopP)],"
+ },
+ {
+  "k": "overload relay (NC): 1 = OK",
+  "f": "hw-online.js",
+  "at": "['OL_OK', 'overload relay (NC): 1 = OK', B.addr.ol, v(true)],"
+ },
+ {
+  "k": "program says",
+  "f": "hw-online.js",
+  "at": "['Motor_Run', st.forced && live ? `program says ${rt.motor && r ? B.T : B.F}` : 'motor contactor', B.addr.moto"
+ },
+ {
+  "k": "motor contactor",
+  "f": "hw-online.js",
+  "at": "['Motor_Run', st.forced && live ? `program says ${rt.motor && r ? B.T : B.F}` : 'motor contactor', B.addr.moto"
+ },
+ {
+  "k": "green lamp",
+  "f": "hw-online.js",
+  "at": "['Lamp_Run', 'green lamp', B.addr.lamp, v(ql)],"
+ },
+ {
+  "k": "Live value",
+  "f": "hw-online.js",
+  "at": "h += `<div class=\"tbl hwo-live\"><table><thead><tr><th>Tag</th><th>Address</th><th>${live ? 'Live value' : 'Val"
+ },
+ {
+  "k": "Value (online only)",
+  "f": "hw-online.js",
+  "at": "h += `<div class=\"tbl hwo-live\"><table><thead><tr><th>Tag</th><th>Address</th><th>${live ? 'Live value' : 'Val"
+ },
+ {
+  "k": "Night shift changed the PLC",
+  "f": "hw-online.js",
+  "at": "return `<div class=\"hwo-evs\"><div class=\"hwo-evc\"><div><b>The night shift</b><small>A colleague changes the PL"
+ },
+ {
+  "k": "Change the hardware (add a card)",
+  "f": "hw-online.js",
+  "at": "<div class=\"hwo-evc\"><div><b>A new card</b><small>The machine gets a new analog input card. You add it to the "
+ },
+ {
+  "k": "<b>The night shift</b><small>A colleague changes the PLC from another laptop. Nobody tells you.</small>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>A new card</b><small>The machine gets a new analog input card. You add it to the hardware configuration.</small>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": ": not done. It was loaded in {0} instead.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Cancel the online change",
+  "f": "hw-online.js",
+  "at": "if (ocMid()) h += `<div class=\"hwo-ocf\">${btn('occancel', 'Cancel the online change', null)}</div>`;"
+ },
+ {
+  "k": "<span class=\"chip ok\">✓ done in RUN</span> The overload contact is in the PLC. The machine never stopped.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Practise the online change again",
+  "f": "hw-online.js",
+  "at": "else if (miss) h += `<div class=\"hwo-ocf\"><span class=\"chip\">loaded in ${B.stopW}</span><span>${B.cpuThe} was "
+ },
+ {
+  "k": "<span class=\"chip\">loaded in {0}</span><span>{1} was in {2}, so this was not an online change.</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Compiled without errors",
+  "f": "hw-online.js",
+  "at": "{ ok: d.compile, t: 'Compiled without errors', s: d.compile ? 'The typo is fixed: 0 errors.' : `${B.compile} f"
+ },
+ {
+  "k": "The typo is fixed: 0 errors.",
+  "f": "hw-online.js",
+  "at": "{ ok: d.compile, t: 'Compiled without errors', s: d.compile ? 'The typo is fixed: 0 errors.' : `${B.compile} f"
+ },
+ {
+  "k": "finds the typo first.",
+  "f": "hw-online.js",
+  "at": "{ ok: d.compile, t: 'Compiled without errors', s: d.compile ? 'The typo is fixed: 0 errors.' : `${B.compile} f"
+ },
+ {
+  "k": "Downloaded and in RUN",
+  "f": "hw-online.js",
+  "at": "{ ok: d.run, t: 'Downloaded and in RUN', s: `The first download needs ${B.stopW}.` },"
+ },
+ {
+  "k": "The first download needs {0}.",
+  "f": "hw-online.js",
+  "at": "{ ok: d.run, t: 'Downloaded and in RUN', s: `The first download needs ${B.stopW}.` },"
+ },
+ {
+  "k": "Online and all blocks equal",
+  "f": "hw-online.js",
+  "at": "{ ok: d.equal, t: 'Online and all blocks equal', s: `${B.online}, then ${B.cmp}.` },"
+ },
+ {
+  "k": ", then {0}.",
+  "f": "hw-online.js",
+  "at": "{ ok: d.equal, t: 'Online and all blocks equal', s: `${B.online}, then ${B.cmp}.` },"
+ },
+ {
+  "k": "Night-shift change kept",
+  "f": "hw-online.js",
+  "at": "{ ok: d.night, lost: st.night === 3, t: 'Night-shift change kept', s: st.night === 3 ? 'Overwritten! Press Res"
+ },
+ {
+  "k": "Overwritten! Press Reset to try again.",
+  "f": "hw-online.js",
+  "at": "{ ok: d.night, lost: st.night === 3, t: 'Night-shift change kept', s: st.night === 3 ? 'Overwritten! Press Res"
+ },
+ {
+  "k": "Uploaded, not overwritten.",
+  "f": "hw-online.js",
+  "at": "{ ok: d.night, lost: st.night === 3, t: 'Night-shift change kept', s: st.night === 3 ? 'Overwritten! Press Res"
+ },
+ {
+  "k": "Force set and removed",
+  "f": "hw-online.js",
+  "at": "{ ok: d.force, t: 'Force set and removed', s: `Watch the ${B.forceLed} LED.` },"
+ },
+ {
+  "k": "Watch the {0} LED.",
+  "f": "hw-online.js",
+  "at": "{ ok: d.force, t: 'Force set and removed', s: `Watch the ${B.forceLed} LED.` },"
+ },
+ {
+  "k": "Online change done in RUN",
+  "f": "hw-online.js",
+  "at": "{ ok: d.oc, t: 'Online change done in RUN', s: 'Add a contact without stopping.' },"
+ },
+ {
+  "k": "Add a contact without stopping.",
+  "f": "hw-online.js",
+  "at": "{ ok: d.oc, t: 'Online change done in RUN', s: 'Add a contact without stopping.' },"
+ },
+ {
+  "k": "Hardware change loaded",
+  "f": "hw-online.js",
+  "at": "{ ok: d.hw, t: 'Hardware change loaded', s: `A new card needs ${B.stopW}.` },"
+ },
+ {
+  "k": "A new card needs {0}.",
+  "f": "hw-online.js",
+  "at": "{ ok: d.hw, t: 'Hardware change loaded', s: `A new card needs ${B.stopW}.` },"
+ },
+ {
+  "k": "Reset (start again)",
+  "f": "hw-online.js",
+  "at": "let h = `<div class=\"hwo-h\"><b>Mission checklist <span class=\"chip${all ? ' ok' : ''}\" style=\"font-family:var("
+ },
+ {
+  "k": "Mission complete! Compile, download, go online, compare before you download, upload what others changed, force with care, change logic in RUN, stop for hardware. That is the daily work of a PLC programmer.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<span>{0}laptop</span>{1}<span>{2}PLC</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Wait a moment: the transfer is running.",
+  "f": "hw-online.js",
+  "at": "if (dlg) return { t: dlg.prog ? 'Wait a moment: the transfer is running.' : 'Answer the question in the box ab"
+ },
+ {
+  "k": "Answer the question in the box above.",
+  "f": "hw-online.js",
+  "at": "if (dlg) return { t: dlg.prog ? 'Wait a moment: the transfer is running.' : 'Answer the question in the box ab"
+ },
+ {
+  "k": "Turn the key on the controller to <b>REM</b>: in RUN the laptop cannot download.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Turn the {0} on the {1} to <b>{2}</b>.",
+  "f": "hw-online.js",
+  "at": "if (st.mode !== 'run' && !swSoft()) return { t: `Turn the ${st.brand === 'rock' ? 'key' : 'switch'} on the ${B"
+ },
+ {
+  "k": "Click <b>{0}</b>.",
+  "f": "hw-online.js",
+  "at": "if (!online) return { t: `Click <b>${B.online}</b>.`, f: 'online' };"
+ },
+ {
+  "k": "Click <b>Fix the typo</b>, then <b>{0}</b> again.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Click <b>{0}</b>. It checks your project before anything can go to the PLC.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Turn the key to <b>REM</b>: with the key on RUN, online edits are blocked.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Click <b>{0}</b> to send the program to the PLC.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Click <b>{0}</b> to connect the laptop to the PLC.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Click <b>{0}</b>: are both copies the same?",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Online change, step {0} of {1}: click <b>{2}</b>.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Something happens at night. Click <b>Night shift changed the PLC</b>.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Click <b>{0}</b>. Is the PLC still the same as your project?",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "FB_Motor in the PLC was changed at 03:40, after your file. Do <b>not</b> download. Click <b>{0}</b> to take it into your project.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Click <b>{0}</b>. Never leave forces behind.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Click <b>{0}</b>, then <b>{1}</b>.",
+  "f": "hw-online.js",
+  "at": "if (st.forced) return online ? { t: `Click <b>${B.unforce}</b>. Never leave forces behind.`, f: 'force' } : { "
+ },
+ {
+  "k": "Click <b>{0}: {1} = {2}</b> and watch the {3} LED.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The overload contact was loaded with the {0} in {1}. Click <b>Practise the online change again</b>.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "First make the project and the PLC equal: click <b>{0}</b> to see what is different.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Click <b>Change the hardware (add a card)</b>.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Click <b>{0}</b>. The hardware changed, so this download needs {1}.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Everything else is done. The night shift's fix was overwritten: press <b>Reset</b> to practise that part again.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Compile, download, go online — and the traps",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Programming tool",
+  "f": "hw-online.js",
+  "at": "root.innerHTML = `\n<div class=\"hwo-head\"><h4 class=\"hwo-title\">Compile, download, go online — and the traps</h"
+ },
+ {
+  "k": "Your project lives on your laptop. The PLC has its own copy, and <b>that</b> copy runs the machine. <b>Offline</b>: you work on your copy. <b>Online</b>: the laptop is connected and shows the PLC copy, live. Work through the checklist. The yellow ring shows a good next step.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>Your tools</b><span>Buttons use the words of the tool you chose.</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>Laptop and PLC</b><span>v = version · # = checksum (a fingerprint of the block)</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>The program</b><span>3 rungs · press the buttons and watch</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>The machine</b><span>The PLC runs it, with or without your laptop.</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>Things that happen in a real plant</b>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>Online change: change the logic in RUN</b><span class=\"hwo-ocn\"></span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<span class=\"hwo-k\">What happened</span>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": ": {0} steps",
+  "f": "hw-online.js",
+  "at": "ocN.textContent = br().name + ': ' + br().oc.length + ' steps';"
+ },
+ {
+  "k": "<b>Mission complete!</b>",
+  "f": "hw-online.js",
+  "at": "const WIN = ' <b>Mission complete!</b>';"
+ },
+ {
+  "k": "More ▾",
+  "f": "hw-online.js",
+  "at": "capT.innerHTML = text + (o.more ? ' <button type=\"button\" class=\"hwo-mb\" data-act=\"more\" aria-expanded=\"false\""
+ },
+ {
+  "k": "Less ▴",
+  "f": "hw-online.js",
+  "at": "b.textContent = open ? 'Less ▴' : 'More ▾';"
+ },
+ {
+  "k": "Show me",
+  "f": "hw-online.js",
+  "at": "showB.textContent = 'Show me' + a;"
+ },
+ {
+  "k": "Scroll to the part that changed",
+  "f": "hw-online.js",
+  "at": "showB.title = a ? 'Scroll to the part that changed' : 'Highlight the part that changed';"
+ },
+ {
+  "k": "Highlight the part that changed",
+  "f": "hw-online.js",
+  "at": "showB.title = a ? 'Scroll to the part that changed' : 'Highlight the part that changed';"
+ },
+ {
+  "k": "Cancelled: nothing was loaded. The PLC is unchanged.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "found <b>1 error</b>: rung 2 uses the tag <b>\"Motor_Rnu\"</b>, and no tag has this name. The compiler checks every name, so a program with errors never goes to the PLC.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "It is a typo of Motor_Run (look at rung 2, it is underlined in red). Click <b>Fix the typo</b>, then <b>{0}</b> again.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Already {0}: nothing changed since last time, so there are still 0 errors.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": ": <b>0 errors</b>. Your ladder is now code that the {0} can run.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Every block now has a checksum (#…): a fingerprint that changes with every change. Later, {0} uses these fingerprints. Next: <b>{1}</b>.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Fixed: rung 2 now reads <b>Motor_Run</b>. The project changed, so you must {0} it again.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Every change makes a new checksum, so the project is \"not compiled\" again. Click <b>{0}</b>.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Logic changes can usually load in {0}. Hardware configuration changes usually need {1}:",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Studio 5000 can add some modules online, but a new card in the local chassis is usually loaded in Program mode.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "some systems can add I/O in {0}, but plan a stop.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Download is impossible: {0} found <b>1 error</b> (\"Motor_Rnu\" is not defined in rung 2). The PLC never gets a program with errors.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Click <b>Fix the typo</b> first.",
+  "f": "hw-online.js",
+  "at": "{ show: 'prog', more: 'Click <b>Fix the typo</b> first.' });"
+ },
+ {
+  "k": "First, {0} ran <b>{1}</b> for you: 0 errors.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Nothing to download: the project and the PLC are already equal.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Stop! This simulator found a different FB_Motor in the PLC. Real tools often load without asking: always {0} first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Read the box: it also says what the real tool does.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Warning: the PLC has a newer block",
+  "f": "hw-online.js",
+  "at": "title: 'Warning: the PLC has a newer block',"
+ },
+ {
+  "k": "The PLC has a newer FB_Motor. Downloading will overwrite the night shift's fix.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Your file: FB_Motor v{0}, saved yesterday 17:10. The PLC: FB_Motor v{1}, changed by the night shift at 03:40.<br><b class=\"hwo-rl\">Real life:</b>",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Good choice: never download over a change that you do not know. First take the PLC version into your project with <b>{0}</b>.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Overwrite anyway",
+  "f": "hw-online.js",
+  "at": "{ l: 'Overwrite anyway', danger: true, fn: () => dl2(slot, d, true, '') }] });"
+ },
+ {
+  "k": "Only logic changed, so the CPU may stay in RUN. Read the load preview in the box.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Load preview",
+  "f": "hw-online.js",
+  "at": "return openDlg({ slot, kind: 'info', cap: 'Only logic changed, so the CPU may stay in RUN. Read the load previ"
+ },
+ {
+  "k": "Only program blocks changed ({0}). The CPU can stay in RUN: the machine keeps running.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "A logic change can be loaded between two scans: the CPU swaps the blocks and goes on.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Download in RUN",
+  "f": "hw-online.js",
+  "at": "btns: [{ l: 'Download in RUN', primary: true, fn: () => loadPlc(slot, d, false, over) }, cancelBtn()] });"
+ },
+ {
+  "k": "Login with online change",
+  "f": "hw-online.js",
+  "at": "const oL = online ? 'Online change' : 'Login with online change', dL = online ? 'Download' : 'Login with downl"
+ },
+ {
+  "k": "Only code changed. CODESYS asks how you want to load it.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The application in the PLC is different",
+  "f": "hw-online.js",
+  "at": "return openDlg({ slot, kind: 'info', cap: 'Only code changed. CODESYS asks how you want to load it.', capO, ti"
+ },
+ {
+  "k": "Only code changed ({0}). How do you want to load it?",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>{0}</b> loads only the change, and the application keeps running. <b>{1}</b> loads everything and needs STOP.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "This is the first download. The PLC gets the hardware configuration and all blocks, and it can build its I/O map only in {0}.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The I/O configuration changed (a new card). A download in Studio 5000 always needs Program mode. Studio 5000 can add some modules online, but a new card in the local chassis is usually loaded in Program mode.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The hardware configuration changed (a new card). The {0} must rebuild its I/O map, and it cannot do that while it controls the machine. Some systems can add I/O in RUN, but plan a stop.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Studio 5000 downloads only in Program mode. To change logic while the machine runs, use online edits (see Online change below).",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "replaces the whole application, so the application must stop.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "This download needs {0}. Read why in the box.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "This download needs",
+  "f": "hw-online.js",
+  "at": "openDlg({ slot, kind: 'warn', capK: 'warn', cap: `This download needs ${B.stopW}. Read why in the box.`, capO,"
+ },
+ {
+  "k": "must go to {0} for this download: the machine will stop.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "must be in {0} for this download. It is already in {1}, so nothing stops.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Stop and download",
+  "f": "hw-online.js",
+  "at": "btns: [{ l: running ? 'Stop and download' : 'Download', primary: true, fn: () => loadPlc(slot, d, true, over) "
+ },
+ {
+  "k": "→ {0}: outputs off",
+  "f": "hw-online.js",
+  "at": "if (stop && wasRun) lines.push(`${B.cpu} → ${B.stopW}: outputs off`);"
+ },
+ {
+  "k": "Loading",
+  "f": "hw-online.js",
+  "at": "['hw', 'main', 'fb', 'db'].filter((k) => first || d.indexOf(k) >= 0).forEach((k) => lines.push('Loading ' + na"
+ },
+ {
+  "k": "Checking: done",
+  "f": "hw-online.js",
+  "at": "lines.push('Checking: done');"
+ },
+ {
+  "k": "Downloading in RUN: only the changed blocks travel to the PLC. The machine keeps running.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Downloading: the {0} went to {1}, so the machine stopped and all outputs are off.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Downloading: your project travels from the laptop to the PLC. The {0} is in {1}, so the machine is not running.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Only the changed blocks travel to the PLC. The {0} is in {1}, so the machine is not running.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Downloading in RUN",
+  "f": "hw-online.js",
+  "at": "runProgress(slot, inRun ? 'Downloading in RUN' : `Downloading (${B.cpu} in ${B.stopW})`, lines, 'dl', () => {"
+ },
+ {
+  "k": "Downloading ({0} in {1})",
+  "f": "hw-online.js",
+  "at": "runProgress(slot, inRun ? 'Downloading in RUN' : `Downloading (${B.cpu} in ${B.stopW})`, lines, 'dl', () => {"
+ },
+ {
+  "k": "<b>The night shift's fix is gone:</b> FB_Motor in the PLC is the old v1 again, without the overload alarm.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Next time the motor overheats there is no alarm, and nobody knows why. Lesson: always <b>{0}</b> before you download. (Reset to try this part again.)",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Online change done: CODESYS loaded only the changed code, between two PLC cycles. The application kept running.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Loaded in RUN: the CPU swapped {0} between two scans, and the machine never stopped. That is an online change.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The online change also kept all variable values.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Loaded in RUN: the machine kept running.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "All blocks and the hardware configuration are in the PLC.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The new hardware configuration and the blocks are in the PLC.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The program is in the PLC.",
+  "f": "hw-online.js",
+  "at": "const msg = first ? 'All blocks and the hardware configuration are in the PLC.' : hwCh ? 'The new hardware con"
+ },
+ {
+  "k": "is in {0}: all outputs are off.",
+  "f": "hw-online.js",
+  "at": "openDlg({ slot, kind: 'info', title: wasRun ? B.startQ2 : B.startQ, text: `${msg} ${B.cpuThe} is in ${B.stopW}"
+ },
+ {
+  "k": "Before you start: look at the machine. Is everybody clear?",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "stays in {0}. Start it later with <b>{1}</b> (online) or with the switch on the {2}.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "the machine stopped",
+  "f": "hw-online.js",
+  "at": "else if (newOl) say(`${msg} This was a download in ${B.stopW}, not an online change: ${wasRun ? 'the machine s"
+ },
+ {
+  "k": "the machine was not running",
+  "f": "hw-online.js",
+  "at": "else if (newOl) say(`${msg} This was a download in ${B.stopW}, not an online change: ${wasRun ? 'the machine s"
+ },
+ {
+  "k": "This was a download in {0}, not an online change: {1}.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "To practise the real online change, click <b>Practise the online change again</b> in the Online change section.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Now decide: start the {0}?",
+  "f": "hw-online.js",
+  "at": "else say(`${msg} Now decide: start the ${B.cpu}?`, 'info');"
+ },
+ {
+  "k": "cannot start: the {0} on the {1} is on {2}. Turn it to {3}.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "You are online: press <b>START</b> under the rungs and watch.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "You are still offline: click <b>{0}</b> to watch the program.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "again, but without the night shift's fix.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Press Reset to practise the right way: Upload.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "again, with the new card. Logic changes can usually load in {0}, but hardware changes usually need {1}.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": ": {0}. The {1} now reads the inputs, runs the program and writes the outputs, again and again.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Why did this download need {0}? The {1} got a new hardware configuration and all blocks, and it can build them only while it does not control the machine.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Your unfinished online edits were cancelled.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Logged out",
+  "f": "hw-online.js",
+  "at": "const off = st.brand === 'cds' ? 'Logged out' : 'Offline';"
+ },
+ {
+  "k": "Offline",
+  "f": "hw-online.js",
+  "at": "const off = st.brand === 'cds' ? 'Logged out' : 'Offline';"
+ },
+ {
+  "k": ". <b>Careful:</b> the force is still active in the PLC, and the {0} LED keeps warning everybody.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The PLC keeps running the machine on its own: offline does not mean stopped.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": ". The PLC keeps running the machine on its own: offline does not mean stopped.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Your change to rung 1 stays in the project. At the next Login, you can load it with an online change.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Offline, the PLC panel shows the last values the laptop saw. If somebody changes the PLC now, you see it only when you go online again.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Online, but the PLC is empty: there is nothing to watch yet. <b>{0}</b> first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Green lines show where power flows: press <b>START</b> under the rungs.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The {0} is in {1}, so no power flows.",
+  "f": "hw-online.js",
+  "at": "if (!d.length) return say(`Online: the laptop now shows what the PLC really runs, and all blocks are equal ✓. "
+ },
+ {
+  "k": "Online: the laptop now shows what the PLC really runs, and all blocks are equal ✓.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "s are",
+  "f": "hw-online.js",
+  "at": "say(`Online, but ${d.length} block${d.length > 1 ? 's are' : ' is'} different (orange ≠): the PLC does not run"
+ },
+ {
+  "k": "Online, but {0} block{1} different (orange ≠): the PLC does not run exactly your project. Click <b>{2}</b> to see what.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Real Studio 5000 asks right away: Upload or Download?",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Real CODESYS asks right away: login with online change, with download, or without change?",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>FB_Motor</b>: the PLC copy changed at 03:40, your file yesterday 17:10. Do not download: <b>{0}</b> to keep it.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>FB_Motor</b> is different.",
+  "f": "hw-online.js",
+  "at": "if (k === 'fb') return newer('fb') === 'plc' ? `<b>FB_Motor</b>: the PLC copy changed at 03:40, your file yest"
+ },
+ {
+  "k": "<b>{0}</b>: the PLC copy has a change that your file does not have.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>{0}</b>: you changed your file (rung 1 has a new overload contact).",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>{0}</b>: your project has a new card. Download it (needs {1}).",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>DB_Settings</b> is different.",
+  "f": "hw-online.js",
+  "at": "return '<b>DB_Settings</b> is different.';"
+ },
+ {
+  "k": ": the PLC is empty, so every block exists only in your project. <b>{0}</b> first.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": ": all 4 are equal ✓ (same checksums). What runs in the PLC is exactly your project, so now it is safe to change it and download.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": ": {0} different (orange ≠).",
+  "f": "hw-online.js",
+  "at": "say(`${B.cmp}: ${d.length} different (orange ≠). ${diffTxt(d[0])}`, 'warn',"
+ },
+ {
+  "k": "Compare only says \"different\". The time stamps tell you who changed it last.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>Source upload</b> is not possible: nobody stored the project source on this PLC.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The PLC holds only compiled code, and CODESYS cannot turn it back into a project. (Online → Source download stores the source on the PLC.)",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Nothing to upload: the PLC has exactly the same blocks as your project.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Careful: your project has changes that are not in the PLC yet.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Upload replaces your changes",
+  "f": "hw-online.js",
+  "at": "return openDlg({ slot: 'tools', kind: 'warn', capK: 'warn', cap: 'Careful: your project has changes that are n"
+ },
+ {
+  "k": "Your project has changes that are not in the PLC: {0}. Upload will replace them with the PLC version.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Upload copies the PLC into your project. Load your own changes first, or accept that you lose them.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Cancelled: your project is unchanged.",
+  "f": "hw-online.js",
+  "at": "btns: [{ l: 'Cancel', primary: true, esc: true, fn: () => { closeDlg(); say('Cancelled: your project is unchan"
+ },
+ {
+  "k": "Upload anyway",
+  "f": "hw-online.js",
+  "at": "btns: [{ l: 'Cancel', primary: true, esc: true, fn: () => { closeDlg(); say('Cancelled: your project is unchan"
+ },
+ {
+  "k": "Uploading: the blocks travel from the PLC back to your laptop. The PLC keeps running.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Uploading from the PLC",
+  "f": "hw-online.js",
+  "at": "runProgress('tools', 'Uploading from the PLC', d.map((k) => 'Reading ' + nameOf(k)).concat(['Checking: done'])"
+ },
+ {
+  "k": "Reading",
+  "f": "hw-online.js",
+  "at": "runProgress('tools', 'Uploading from the PLC', d.map((k) => 'Reading ' + nameOf(k)).concat(['Checking: done'])"
+ },
+ {
+  "k": ": FB_Motor v2 from the night shift is now in your project, and both copies are equal ✓. The fix is safe: save the project and tell the team.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "done: your project now has the PLC version, and both copies are equal ✓.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "It worked only because the night shift stored the source on the PLC (Source download).",
+  "f": "hw-online.js"
+ },
+ {
+  "k": ": the {0} stops the scan and switches all outputs off. The machine stops, and your laptop did this through the cable.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": ": the {0} reads the inputs, runs the program and writes the outputs, again and again. Press <b>START</b> under the rungs and watch the green power flow.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "All forces removed: the output follows the program again, and the {0} LED is off. Always check this LED before you leave a machine.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>:P</b> = the real output terminal, not the process image.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "In Studio 5000 this is two steps: set the force value, then <b>Enable All I/O Forces</b>. The FORCE LED flashes while forces are installed but not enabled, and is solid when they are active.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The tool asks you to confirm: a force moves a real machine.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Force a real output?",
+  "f": "hw-online.js",
+  "at": "openDlg({ slot: 'tools', kind: 'warn', capK: 'warn', cap: 'The tool asks you to confirm: a force moves a real "
+ },
+ {
+  "k": "Forcing sets the output {0} to {1}, no matter what the program says.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The motor already runs: the force keeps it on, even after STOP.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The motor will start.",
+  "f": "hw-online.js",
+  "at": "text: `Forcing sets the output ${B.faddr} to ${B.T}, no matter what the program says.` + (already ? ' The moto"
+ },
+ {
+  "k": "Is everybody clear of the machine? Never force safety signals.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Cancelled: nothing was forced.",
+  "f": "hw-online.js",
+  "at": "btns: [{ l: 'Cancel', primary: true, esc: true, fn: () => { closeDlg(); say('Cancelled: nothing was forced.', "
+ },
+ {
+  "k": "Install and enable force",
+  "f": "hw-online.js",
+  "at": "{ l: st.brand === 'rock' ? 'Install and enable force' : `Force ${B.faddr} = ${B.T}`, danger: true, fn: () => {"
+ },
+ {
+  "k": "Force {0} =",
+  "f": "hw-online.js",
+  "at": "{ l: st.brand === 'rock' ? 'Install and enable force' : `Force ${B.faddr} = ${B.T}`, danger: true, fn: () => {"
+ },
+ {
+  "k": "Forcing can hurt people: never force safety signals, and always remove forces.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Forced, and the {0} LED is on. Now press <b>STOP</b>: the motor keeps running!",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Forced: the motor runs and the {0} LED is on, but the program says OFF.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Look at rung 1: the Motor_Run coil shows what the program wants, and the F marker shows the force. The {0} LED warns everybody that forces are active.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "In Studio 5000: solid FORCE LED = forces enabled; flashing = forces installed but not enabled.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Key",
+  "f": "hw-online.js",
+  "at": "const B = br(), K = st.brand === 'rock' ? 'key' : 'switch', K1 = K === 'key' ? 'Key' : 'Switch';"
+ },
+ {
+  "k": "The {0} is already on {1}.",
+  "f": "hw-online.js",
+  "at": "if (v === st.sw) return say(`The ${K} is already on ${B.swL[v]}.`, 'info');"
+ },
+ {
+  "k": "REM or RUN",
+  "f": "hw-online.js",
+  "at": "if (st.mode === 'run') { setMode('stop'); k = 'warn'; t = `Someone turned the ${K} on the ${B.cpu} to ${B.swL."
+ },
+ {
+  "k": "Someone turned the {0} on the {1} to {2}: the {3} stops and all outputs go off. The laptop cannot start it again until the {4} is back on {5}.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "on {0}: the {1} stays in {2}, and the laptop cannot start it.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "on RUN, but the PLC is empty: there is no program, so it stays in {0}.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Key on RUN: the controller keeps running. In this position the laptop cannot change the mode, download or edit online.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Switch on RUN: the CPU keeps running.",
+  "f": "hw-online.js",
+  "at": "else if (st.mode === 'run') t = st.brand === 'rock' ? 'Key on RUN: the controller keeps running. In this posit"
+ },
+ {
+  "k": "In key position RUN the laptop cannot change the mode, download or edit online.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "on RUN: the {0} starts, and {1}.",
+  "f": "hw-online.js",
+  "at": "else { setMode('run'); k = 'ok'; t = `${K1} on RUN: the ${B.cpu} starts, and ${B.runLed}.${st.brand === 'rock'"
+ },
+ {
+  "k": "Key on REM (remote): the laptop may change the mode, download and edit online. The controller keeps its mode.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Nothing happens: the {0} is {1}, so no program reads the button.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "(You are offline: the machine reacts, but you cannot see the program.)",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The motor already runs: START changes nothing, because the seal-in contact holds the coil on.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "START pressed: the START contact closes and Motor_Run turns on. When you let go, the seal-in contact (lower branch) keeps the coil on.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Hold the button down: the START contact stays closed. Let go and watch: the power now flows through the seal-in contact.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "STOP pressed: the program switches Motor_Run off, <b>but the motor keeps running</b>, because the output is forced. This is why forcing is dangerous.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "STOP pressed: the motor was already off. The input {0} goes to {1} only while you press.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "STOP pressed: the NC button opens, so {0} goes from {1} to {2} and the coil drops. The seal-in is lost, so the motor stays off after you let go.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "You are online, so FB_Motor turned orange ≠.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "You are offline, so your laptop still shows the old values.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "03:40: the night shift changed <b>FB_Motor</b> in the PLC, and nobody told you.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Why? Last night the overload relay tripped, but the PLC did not see it and showed no alarm. So the night shift added an overload alarm inside FB_Motor. How? {0} Your project still has the old FB_Motor v1.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Click <b>{0}</b> and <b>{1}</b> to find out.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "You added a new analog input card to the {0} in your project. Your project is now newer than the PLC, and the next download needs {1}.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The electrician plugs the card in during the next stop.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Start pending edits: Studio 5000 makes a copy of rung 1 that you can edit (dashed). The controller still runs the old rung.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Next: <b>Download changes in RUN</b>.",
+  "f": "hw-online.js",
+  "at": "const nx = st.brand === 'tia' ? 'Next: <b>Download changes in RUN</b>.' : st.brand === 'rock' ? 'Next: <b>Acce"
+ },
+ {
+  "k": "Next: <b>Accept pending edits</b>.",
+  "f": "hw-online.js",
+  "at": "const nx = st.brand === 'tia' ? 'Next: <b>Download changes in RUN</b>.' : st.brand === 'rock' ? 'Next: <b>Acce"
+ },
+ {
+  "k": "Next: <b>Online change</b>.",
+  "f": "hw-online.js",
+  "at": "const nx = st.brand === 'tia' ? 'Next: <b>Download changes in RUN</b>.' : st.brand === 'rock' ? 'Next: <b>Acce"
+ },
+ {
+  "k": "You added the OL_OK contact in your project (the dashed rung). The PLC still runs the old rung 1 until you download.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The new OL_OK contact is a pending edit: it exists only on your laptop. The controller still runs the old rung.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "You changed {0} while logged in (the dashed rung). The PLC still runs the old code until the online change.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Online change: CODESYS builds the project and sends only the changed code. The application keeps running.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Build: 0 errors",
+  "f": "hw-online.js",
+  "at": "return runProgress('oc', 'Online change', ['Build: 0 errors', 'Loading the changed code: ' + B.main, 'Switchin"
+ },
+ {
+  "k": "Loading the changed code:",
+  "f": "hw-online.js",
+  "at": "return runProgress('oc', 'Online change', ['Build: 0 errors', 'Loading the changed code: ' + B.main, 'Switchin"
+ },
+ {
+  "k": "Switching between two cycles",
+  "f": "hw-online.js",
+  "at": "return runProgress('oc', 'Online change', ['Build: 0 errors', 'Loading the changed code: ' + B.main, 'Switchin"
+ },
+ {
+  "k": "Online change done: CODESYS loaded only the changed code, between two PLC cycles. The application kept running and kept its variable values.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Accept: Studio 5000 verifies the edit and sends it to the controller. The old rung keeps running.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Verify: 0 errors",
+  "f": "hw-online.js",
+  "at": "return runProgress('oc', 'Accept pending edits', ['Verify: 0 errors', 'Sending the edit to the controller', 'D"
+ },
+ {
+  "k": "Sending the edit to the controller",
+  "f": "hw-online.js",
+  "at": "return runProgress('oc', 'Accept pending edits', ['Verify: 0 errors', 'Sending the edit to the controller', 'D"
+ },
+ {
+  "k": "Accepted: the controller now holds the old AND the new rung 1, but it still runs the old one.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Next: <b>Test edits</b>.",
+  "f": "hw-online.js",
+  "at": "say('Accepted: the controller now holds the old AND the new rung 1, but it still runs the old one.', 'info', {"
+ },
+ {
+  "k": "Test edits: the controller now runs the NEW rung 1, with OL_OK. If something is wrong, Untest goes back to the old rung at once.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Next: <b>Assemble edits</b>. It deletes the old rung.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Assembled: the new rung is permanent, and the machine never stopped. That is an online change.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Try again, and this time load it in RUN.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Start the {0} and try again: this time load it in RUN.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The overload contact was removed from the project and from the PLC again (as if a colleague undid it).",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Your unfinished online change was cancelled: each tool does it its own way.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Wait a moment: the transfer is still running.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Reset deletes your {0} ticks. Answer in the box.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Start again from the beginning?",
+  "f": "hw-online.js",
+  "at": "openDlg({ slot: 'check', kind: 'warn', capK: 'warn', cap: `Reset deletes your ${n} ticks. Answer in the box.`,"
+ },
+ {
+  "k": "Reset deletes all your ticks ({0} done). The project, the PLC and the checklist go back to the start.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Reset cancelled: your ticks are kept.",
+  "f": "hw-online.js",
+  "at": "btns: [{ l: 'Cancel', primary: true, esc: true, fn: () => { closeDlg(); say('Reset cancelled: your ticks are k"
+ },
+ {
+  "k": "Yes, reset",
+  "f": "hw-online.js",
+  "at": "btns: [{ l: 'Cancel', primary: true, esc: true, fn: () => { closeDlg(); say('Reset cancelled: your ticks are k"
+ },
+ {
+  "k": "Start state: your project has a typo, the PLC is empty and in {0}, and you are offline. Click <b>{1}</b>.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Not possible right now.",
+  "f": "hw-online.js",
+  "at": "if (b.getAttribute('aria-disabled') === 'true') return say(esc(b.dataset.why || 'Not possible right now.'), 'w"
+ },
+ {
+  "k": "Online change cancelled: the PLC runs the old rung 1, and your project is back to the PLC version.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "<b>Careful:</b> a force is still active.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Welcome back: your progress is restored. You are offline now, and the PLC kept its program ({0}).",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Welcome back: your progress is restored. You are offline, and the PLC is still empty and in {0}.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "The laptop disconnects when you leave the page. The PLC does not need the laptop to run.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Start here: your project is on the laptop, and the PLC is empty and in {0}. Click <b>{1}</b>.",
+  "f": "hw-online.js"
+ },
+ {
+  "k": "Your laptop",
+  "f": "hw-net.js",
+  "at": "const NAME = { laptop: 'Your laptop', plc: 'PLC_1', hmi: 'HMI_1', io: 'Remote I/O', drive: 'Drive (third-party"
+ },
+ {
+  "k": "Drive (third-party)",
+  "f": "hw-net.js",
+  "at": "const NAME = { laptop: 'Your laptop', plc: 'PLC_1', hmi: 'HMI_1', io: 'Remote I/O', drive: 'Drive (third-party"
+ },
+ {
+  "k": "your laptop",
+  "f": "hw-net.js",
+  "at": "const SHORT = { laptop: 'your laptop', plc: 'PLC_1', hmi: 'HMI_1', io: 'the Remote I/O', drive: 'the drive' };"
+ },
+ {
+  "k": "the Remote I/O",
+  "f": "hw-net.js",
+  "at": "const SHORT = { laptop: 'your laptop', plc: 'PLC_1', hmi: 'HMI_1', io: 'the Remote I/O', drive: 'the drive' };"
+ },
+ {
+  "k": "the drive",
+  "f": "hw-net.js",
+  "at": "const SHORT = { laptop: 'your laptop', plc: 'PLC_1', hmi: 'HMI_1', io: 'the Remote I/O', drive: 'the drive' };"
+ },
+ {
+  "k": "Siemens, CODESYS, …",
+  "f": "hw-net.js",
+  "at": "pn: { label: 'PROFINET', brands: 'Siemens, CODESYS, …', file: 'GSDML', ioOk: 'Cyclic I/O every 4 ms (update ti"
+ },
+ {
+  "k": "Cyclic I/O every 4 ms (update time).",
+  "f": "hw-net.js",
+  "at": "pn: { label: 'PROFINET', brands: 'Siemens, CODESYS, …', file: 'GSDML', ioOk: 'Cyclic I/O every 4 ms (update ti"
+ },
+ {
+  "k": "Cyclic I/O runs every 4 ms.",
+  "f": "hw-net.js",
+  "at": "pn: { label: 'PROFINET', brands: 'Siemens, CODESYS, …', file: 'GSDML', ioOk: 'Cyclic I/O every 4 ms (update ti"
+ },
+ {
+  "k": "Rockwell, Omron, …",
+  "f": "hw-net.js",
+  "at": "eip: { label: 'EtherNet/IP', brands: 'Rockwell, Omron, …', file: 'EDS', ioOk: 'I/O connection open, RPI 10 ms."
+ },
+ {
+  "k": "I/O connection open, RPI 10 ms.",
+  "f": "hw-net.js",
+  "at": "eip: { label: 'EtherNet/IP', brands: 'Rockwell, Omron, …', file: 'EDS', ioOk: 'I/O connection open, RPI 10 ms."
+ },
+ {
+  "k": "I/O data runs every 10 ms (RPI).",
+  "f": "hw-net.js",
+  "at": "eip: { label: 'EtherNet/IP', brands: 'Rockwell, Omron, …', file: 'EDS', ioOk: 'I/O connection open, RPI 10 ms."
+ },
+ {
+  "k": "Programming PC",
+  "f": "hw-net.js",
+  "at": "laptop: { pn: 'Programming PC', eip: 'Programming PC' },"
+ },
+ {
+  "k": "Controller · IO controller",
+  "f": "hw-net.js",
+  "at": "plc: { pn: 'Controller · IO controller', eip: 'Controller · scanner' },"
+ },
+ {
+  "k": "Controller · scanner",
+  "f": "hw-net.js",
+  "at": "plc: { pn: 'Controller · IO controller', eip: 'Controller · scanner' },"
+ },
+ {
+  "k": "Operator panel",
+  "f": "hw-net.js",
+  "at": "hmi: { pn: 'Operator panel', eip: 'Operator panel' },"
+ },
+ {
+  "k": "IO device",
+  "f": "hw-net.js",
+  "at": "io: { pn: 'IO device', eip: 'Adapter (I/O module)' },"
+ },
+ {
+  "k": "Adapter (I/O module)",
+  "f": "hw-net.js",
+  "at": "io: { pn: 'IO device', eip: 'Adapter (I/O module)' },"
+ },
+ {
+  "k": "IO device · other brand",
+  "f": "hw-net.js",
+  "at": "drive: { pn: 'IO device · other brand', eip: 'Adapter · other brand' },"
+ },
+ {
+  "k": "Adapter · other brand",
+  "f": "hw-net.js",
+  "at": "drive: { pn: 'IO device · other brand', eip: 'Adapter · other brand' },"
+ },
+ {
+  "k": "Laptop ↔ PLC (online access)",
+  "f": "hw-net.js",
+  "at": "const CL = { lp: 'Laptop ↔ PLC (online access)', hp: 'HMI ↔ PLC', io: 'PLC ↔ Remote I/O', drive: 'PLC ↔ Drive'"
+ },
+ {
+  "k": "PLC ↔ Remote I/O",
+  "f": "hw-net.js",
+  "at": "const CL = { lp: 'Laptop ↔ PLC (online access)', hp: 'HMI ↔ PLC', io: 'PLC ↔ Remote I/O', drive: 'PLC ↔ Drive'"
+ },
+ {
+  "k": "PLC ↔ Drive",
+  "f": "hw-net.js",
+  "at": "const CL = { lp: 'Laptop ↔ PLC (online access)', hp: 'HMI ↔ PLC', io: 'PLC ↔ Remote I/O', drive: 'PLC ↔ Drive'"
+ },
+ {
+  "k": "Laptop ↔ PLC",
+  "f": "hw-net.js",
+  "at": "const CLS = { lp: 'Laptop ↔ PLC', hp: 'HMI ↔ PLC', io: 'PLC ↔ Remote I/O', drive: 'PLC ↔ Drive' };"
+ },
+ {
+  "k": "name mismatch",
+  "f": "hw-net.js",
+  "at": "ok: 'OK', name: 'name mismatch', noname: 'no name', badname: 'invalid name', dupname: 'duplicate name',"
+ },
+ {
+  "k": "no name",
+  "f": "hw-net.js",
+  "at": "ok: 'OK', name: 'name mismatch', noname: 'no name', badname: 'invalid name', dupname: 'duplicate name',"
+ },
+ {
+  "k": "invalid name",
+  "f": "hw-net.js",
+  "at": "ok: 'OK', name: 'name mismatch', noname: 'no name', badname: 'invalid name', dupname: 'duplicate name',"
+ },
+ {
+  "k": "duplicate name",
+  "f": "hw-net.js",
+  "at": "ok: 'OK', name: 'name mismatch', noname: 'no name', badname: 'invalid name', dupname: 'duplicate name',"
+ },
+ {
+  "k": "duplicate IP",
+  "f": "hw-net.js",
+  "at": "dup: 'duplicate IP', subnet: 'different subnet', nofile: 'no device file', mask: 'mask mismatch',"
+ },
+ {
+  "k": "different subnet",
+  "f": "hw-net.js",
+  "at": "dup: 'duplicate IP', subnet: 'different subnet', nofile: 'no device file', mask: 'mask mismatch',"
+ },
+ {
+  "k": "no device file",
+  "f": "hw-net.js",
+  "at": "dup: 'duplicate IP', subnet: 'different subnet', nofile: 'no device file', mask: 'mask mismatch',"
+ },
+ {
+  "k": "mask mismatch",
+  "f": "hw-net.js",
+  "at": "dup: 'duplicate IP', subnet: 'different subnet', nofile: 'no device file', mask: 'mask mismatch',"
+ },
+ {
+  "k": "invalid IP",
+  "f": "hw-net.js",
+  "at": "invalid: 'invalid IP', ipmis: 'IP mismatch', target: 'wrong PLC address', wait: 'waiting',"
+ },
+ {
+  "k": "IP mismatch",
+  "f": "hw-net.js",
+  "at": "invalid: 'invalid IP', ipmis: 'IP mismatch', target: 'wrong PLC address', wait: 'waiting',"
+ },
+ {
+  "k": "wrong PLC address",
+  "f": "hw-net.js",
+  "at": "invalid: 'invalid IP', ipmis: 'IP mismatch', target: 'wrong PLC address', wait: 'waiting',"
+ },
+ {
+  "k": "No",
+  "f": "hw-net.js",
+  "at": "const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];"
+ },
+ {
+  "k": "One",
+  "f": "hw-net.js",
+  "at": "const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];"
+ },
+ {
+  "k": "Two",
+  "f": "hw-net.js",
+  "at": "const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];"
+ },
+ {
+  "k": "Three",
+  "f": "hw-net.js",
+  "at": "const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];"
+ },
+ {
+  "k": "Four",
+  "f": "hw-net.js",
+  "at": "const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];"
+ },
+ {
+  "k": "Five",
+  "f": "hw-net.js",
+  "at": "const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];"
+ },
+ {
+  "k": "the IP field is empty",
+  "f": "hw-net.js",
+  "at": "if (!t) return { ok: false, empty: true, why: 'the IP field is empty' };"
+ },
+ {
+  "k": "an IP is 4 numbers with dots, like 192.168.0.10",
+  "f": "hw-net.js"
+ },
+ {
+  "k": ", without leading zeros: some tools read a leading 0 as an octal number",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "write {0}, without leading zeros: some tools read a leading 0 as an octal number",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "each of the 4 numbers must be 0 to 255",
+  "f": "hw-net.js",
+  "at": "if (a.bad) return { ok: false, why: 'each of the 4 numbers must be 0 to 255' };"
+ },
+ {
+  "k": "no IP address yet (0.0.0.0)",
+  "f": "hw-net.js",
+  "at": "if (a.n === 0) return { ok: false, none: true, why: 'no IP address yet (0.0.0.0)' };"
+ },
+ {
+  "k": ".x.x.x is reserved, not for devices",
+  "f": "hw-net.js",
+  "at": "if (a.p[0] === 0 || a.p[0] === 127 || a.p[0] >= 224) return { ok: false, why: a.p[0] + '.x.x.x is reserved, no"
+ },
+ {
+  "k": "is the street itself (network address), not a house",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "is the broadcast address (all houses)",
+  "f": "hw-net.js",
+  "at": "if (host === hm) return { ok: false, n: a.n, net, why: t + ' is the broadcast address (all houses)' };"
+ },
+ {
+  "k": "The name is empty.",
+  "f": "hw-net.js",
+  "at": "if (!s) return 'The name is empty.';"
+ },
+ {
+  "k": "A PROFINET name must not look like an IP address.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "A PROFINET name must not start with \"port-xxx\": that form is kept for ports.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "\" is not a valid PROFINET name: use small letters, digits, \"-\" and \".\" only.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "\"{0}\" is not a valid PROFINET name: use small letters, digits, \"-\" and \".\" only.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "is used by",
+  "f": "hw-net.js",
+  "at": "function dupWhy(N, dup, k) { return N[k].ip + ' is used by ' + list(DEVS.filter((o) => o === k || dup[k].index"
+ },
+ {
+  "k": "is used by {0}.",
+  "f": "hw-net.js",
+  "at": "function dupWhy(N, dup, k) { return N[k].ip + ' is used by ' + list(DEVS.filter((o) => o === k || dup[k].index"
+ },
+ {
+  "k": "is in network",
+  "f": "hw-net.js",
+  "at": "return cap1(SHORT[a]) + ' ' + A.ip + '/' + A.mask + ' is in network ' + ntoa(A.net) + '; ' + SHORT[b] + ' ' + "
+ },
+ {
+  "k": "is in",
+  "f": "hw-net.js",
+  "at": "return cap1(SHORT[a]) + ' ' + A.ip + '/' + A.mask + ' is in network ' + ntoa(A.net) + '; ' + SHORT[b] + ' ' + "
+ },
+ {
+  "k": ". Different street, no router.",
+  "f": "hw-net.js",
+  "at": "return cap1(SHORT[a]) + ' ' + A.ip + '/' + A.mask + ' is in network ' + ntoa(A.net) + '; ' + SHORT[b] + ' ' + "
+ },
+ {
+  "k": ") thinks",
+  "f": "hw-net.js",
+  "at": "return cap1(SHORT[x]) + ' (/' + X.mask + ') thinks ' + SHORT[y] + ' is on its street, but ' + SHORT[y] + ' (/'"
+ },
+ {
+  "k": "is on its street, but",
+  "f": "hw-net.js",
+  "at": "return cap1(SHORT[x]) + ' (/' + X.mask + ') thinks ' + SHORT[y] + ' is on its street, but ' + SHORT[y] + ' (/'"
+ },
+ {
+  "k": ") does not. The replies of",
+  "f": "hw-net.js",
+  "at": "return cap1(SHORT[x]) + ' (/' + X.mask + ') thinks ' + SHORT[y] + ' is on its street, but ' + SHORT[y] + ' (/'"
+ },
+ {
+  "k": "get lost.",
+  "f": "hw-net.js",
+  "at": "return cap1(SHORT[x]) + ' (/' + X.mask + ') thinks ' + SHORT[y] + ' is on its street, but ' + SHORT[y] + ' (/'"
+ },
+ {
+  "k": "(/{0}) thinks {1} is on its street, but {2} (/{3}) does not. The replies of {4} get lost.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "PLC_1 has no usable IP (",
+  "f": "hw-net.js",
+  "at": "if (!B.ok) return bad('wait', 'PLC_1 has no usable IP (' + B.why + ').');"
+ },
+ {
+  "k": "PLC_1 has no usable IP ({0}).",
+  "f": "hw-net.js",
+  "at": "if (!B.ok) return bad('wait', 'PLC_1 has no usable IP (' + B.why + ').');"
+ },
+ {
+  "k": "PLC_1 shares its IP",
+  "f": "hw-net.js",
+  "at": "if (dup[b].length) return bad('wait', 'PLC_1 shares its IP ' + B.ip + ' with ' + list(dup[b]) + '. Fix that fi"
+ },
+ {
+  "k": ". Fix that first.",
+  "f": "hw-net.js",
+  "at": "if (dup[b].length) return bad('wait', 'PLC_1 shares its IP ' + B.ip + ' with ' + list(dup[b]) + '. Fix that fi"
+ },
+ {
+  "k": "PLC_1 shares its IP {0} with {1}. Fix that first.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The PLC address in the HMI project (",
+  "f": "hw-net.js",
+  "at": "if (!T || T.bad) return bad('target', 'The PLC address in the HMI project (' + (v || 'empty') + ') is not a va"
+ },
+ {
+  "k": ") is not a valid IP.",
+  "f": "hw-net.js",
+  "at": "if (!T || T.bad) return bad('target', 'The PLC address in the HMI project (' + (v || 'empty') + ') is not a va"
+ },
+ {
+  "k": "The PLC address in the HMI project ({0}) is not a valid IP.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The HMI project still calls",
+  "f": "hw-net.js",
+  "at": "if (T.n !== B.n) return bad('target', 'The HMI project still calls ' + v + ', but PLC_1 is ' + B.ip + '. Chang"
+ },
+ {
+  "k": ", but PLC_1 is",
+  "f": "hw-net.js",
+  "at": "if (T.n !== B.n) return bad('target', 'The HMI project still calls ' + v + ', but PLC_1 is ' + B.ip + '. Chang"
+ },
+ {
+  "k": ". Change it in the HMI project, or keep the PLC at",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The HMI project still calls {0}, but PLC_1 is {1}. Change it in the HMI project, or keep the PLC at {2}.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "file installed yet, so the PLC cannot exchange data with this device.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "No {0} file installed yet, so the PLC cannot exchange data with this device.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Project name:",
+  "f": "hw-net.js",
+  "at": "if (nb) return bad('badname', 'Project name: ' + nb);"
+ },
+ {
+  "k": "Two devices in the project are named \"",
+  "f": "hw-net.js",
+  "at": "if (twinP) return bad('dupname', 'Two devices in the project are named \"' + pn + '\". The tool will not compile"
+ },
+ {
+  "k": "\". The tool will not compile this.",
+  "f": "hw-net.js",
+  "at": "if (twinP) return bad('dupname', 'Two devices in the project are named \"' + pn + '\". The tool will not compile"
+ },
+ {
+  "k": "Two devices in the project are named \"{0}\". The tool will not compile this.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The device has no name yet. The PLC calls \"",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "\" and nobody answers.",
+  "f": "hw-net.js",
+  "at": "if (!dn) return bad('noname', 'The device has no name yet. The PLC calls \"' + pn + '\" and nobody answers.');"
+ },
+ {
+  "k": "The device has no name yet. The PLC calls \"{0}\" and nobody answers.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The PLC calls \"",
+  "f": "hw-net.js",
+  "at": "if (dn !== pn) return bad('name', 'The PLC calls \"' + pn + '\", but the device is named \"' + dn + '\".');"
+ },
+ {
+  "k": "\", but the device is named \"",
+  "f": "hw-net.js",
+  "at": "if (dn !== pn) return bad('name', 'The PLC calls \"' + pn + '\", but the device is named \"' + dn + '\".');"
+ },
+ {
+  "k": "The PLC calls \"{0}\", but the device is named \"{1}\".",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Two devices are named \"",
+  "f": "hw-net.js",
+  "at": "if (twin) return bad('dupname', 'Two devices are named \"' + dn + '\" (' + list([k, twin]) + '). The PLC gets tw"
+ },
+ {
+  "k": "). The PLC gets two answers and connects to neither.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Two devices are named \"{0}\" ({1}). The PLC gets two answers and connects to neither.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "IP in the project:",
+  "f": "hw-net.js",
+  "at": "if (!J.ok) return bad('invalid', 'IP in the project: ' + J.why + '.');"
+ },
+ {
+  "k": "IP in the project: {0}.",
+  "f": "hw-net.js",
+  "at": "if (!J.ok) return bad('invalid', 'IP in the project: ' + J.why + '.');"
+ },
+ {
+  "k": "The device has no IP yet (0.0.0.0). The PLC opens its connection to",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "and nobody answers.",
+  "f": "hw-net.js",
+  "at": "if (!E.ok || E.n !== J.n) return bad('ipmis', E.none ? 'The device has no IP yet (0.0.0.0). The PLC opens its "
+ },
+ {
+  "k": "The device has no IP yet (0.0.0.0). The PLC opens its connection to {0} and nobody answers.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The PLC opens its connection to",
+  "f": "hw-net.js",
+  "at": "if (!E.ok || E.n !== J.n) return bad('ipmis', E.none ? 'The device has no IP yet (0.0.0.0). The PLC opens its "
+ },
+ {
+  "k": ", but the device has",
+  "f": "hw-net.js",
+  "at": "if (!E.ok || E.n !== J.n) return bad('ipmis', E.none ? 'The device has no IP yet (0.0.0.0). The PLC opens its "
+ },
+ {
+  "k": "no IP",
+  "f": "hw-net.js",
+  "at": "if (!E.ok || E.n !== J.n) return bad('ipmis', E.none ? 'The device has no IP yet (0.0.0.0). The PLC opens its "
+ },
+ {
+  "k": "The PLC opens its connection to {0}, but the device has {1}.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "(project IP) is already used by",
+  "f": "hw-net.js",
+  "at": "if (clash.length) return bad('dup', J.ip + ' (project IP) is already used by ' + list(clash) + '.');"
+ },
+ {
+  "k": "(project IP) is already used by {0}.",
+  "f": "hw-net.js",
+  "at": "if (clash.length) return bad('dup', J.ip + ' (project IP) is already used by ' + list(clash) + '.');"
+ },
+ {
+  "k": "of 4 connections work.",
+  "f": "hw-net.js",
+  "at": "status.plc = !N.plc.ok ? { code: 'invalid', why: 'PLC_1: ' + N.plc.why + '.' } : dup.plc.length ? { code: 'dup"
+ },
+ {
+  "k": "1 fault",
+  "f": "hw-net.js",
+  "at": "const faultsTxt = (n) => (n === 1 ? '1 fault' : n + ' faults');"
+ },
+ {
+  "k": "Network simulator",
+  "f": "hw-net.js",
+  "at": "root.innerHTML = `\n<div class=\"hwn-head\">\n  <div><div class=\"hwn-eb\">Network simulator</div><div class=\"hwn-tt"
+ },
+ {
+  "k": "Set up the network: IP addresses, subnets, device names, device files",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Back to the start of this mission",
+  "f": "hw-net.js",
+  "at": "root.innerHTML = `\n<div class=\"hwn-head\">\n  <div><div class=\"hwn-eb\">Network simulator</div><div class=\"hwn-tt"
+ },
+ {
+  "k": "Network protocol",
+  "f": "hw-net.js",
+  "at": "root.innerHTML = `\n<div class=\"hwn-head\">\n  <div><div class=\"hwn-eb\">Network simulator</div><div class=\"hwn-tt"
+ },
+ {
+  "k": "<span><i class=\"hwn-lc ok\"></i>data flows</span><span><i class=\"hwn-lc idle\"></i>idle / waiting</span><span><i class=\"hwn-lc bad\"></i>fault blocks it</span>\n    <span><i class=\"hwn-ld io\"></i>cyclic I/O</span><span><i class=\"hwn-ld hmi\"></i>HMI / online</span><span><i class=\"hwn-ld ping\"></i>ping</span><span><i class=\"hwn-ld set\"></i>setup (DCP / BOOTP)</span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Ping from your laptop <small>Ping tests only the IP layer: \"can this address answer?\"</small>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Ping target",
+  "f": "hw-net.js",
+  "at": "root.innerHTML = `\n<div class=\"hwn-head\">\n  <div><div class=\"hwn-eb\">Network simulator</div><div class=\"hwn-tt"
+ },
+ {
+  "k": "Ping",
+  "f": "hw-net.js",
+  "at": "root.innerHTML = `\n<div class=\"hwn-head\">\n  <div><div class=\"hwn-eb\">Network simulator</div><div class=\"hwn-tt"
+ },
+ {
+  "k": "Old result: the network changed since this ping. Press Ping again.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<b>How to read an IP address.</b> Mask 255.255.255.0: the first three numbers are the street, the last one is the house number. Only houses on the same street can talk without a router. (Mask 255.255.0.0: the first two numbers are the street.) <b>Same colour = same street.</b>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Connections",
+  "f": "hw-net.js",
+  "at": "root.innerHTML = `\n<div class=\"hwn-head\">\n  <div><div class=\"hwn-eb\">Network simulator</div><div class=\"hwn-tt"
+ },
+ {
+  "k": "Mission <small class=\"hwn-prog2\"></small>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "This machine does not start:",
+  "f": "hw-net.js",
+  "at": "return 'This machine does not start: ' + faultsTxt(faultCount(st, lastEv)) + ' block the network. Red cables s"
+ },
+ {
+  "k": "block the network. Red cables show where to look; start with Ping, right under the picture.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "This machine does not start: {0} block the network. Red cables show where to look; start with Ping, right under the picture.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Now working:",
+  "f": "hw-net.js",
+  "at": "if (up.length) s += 'Now working: ' + up.join(', ') + '.';"
+ },
+ {
+  "k": "Now working: {0}.",
+  "f": "hw-net.js",
+  "at": "if (up.length) s += 'Now working: ' + up.join(', ') + '.';"
+ },
+ {
+  "k": "The PLC gave",
+  "f": "hw-net.js",
+  "at": "if (assigned && assigned.length) s += ' The PLC gave ' + assigned.map((x) => SHORT[x.k] + (x.ip ? ' its projec"
+ },
+ {
+  "k": "its project IP",
+  "f": "hw-net.js",
+  "at": "if (assigned && assigned.length) s += ' The PLC gave ' + assigned.map((x) => SHORT[x.k] + (x.ip ? ' its projec"
+ },
+ {
+  "k": "its project mask",
+  "f": "hw-net.js",
+  "at": "if (assigned && assigned.length) s += ' The PLC gave ' + assigned.map((x) => SHORT[x.k] + (x.ip ? ' its projec"
+ },
+ {
+  "k": "The PLC gave {0}.",
+  "f": "hw-net.js",
+  "at": "if (assigned && assigned.length) s += ' The PLC gave ' + assigned.map((x) => SHORT[x.k] + (x.ip ? ' its projec"
+ },
+ {
+  "k": "Stopped:",
+  "f": "hw-net.js",
+  "at": "if (down.length) s += ' Stopped: ' + down.join(', ') + '.';"
+ },
+ {
+  "k": "Stopped: {0}.",
+  "f": "hw-net.js",
+  "at": "if (down.length) s += ' Stopped: ' + down.join(', ') + '.';"
+ },
+ {
+  "k": "Stopped until PLC_1 has a usable IP:",
+  "f": "hw-net.js",
+  "at": "if (waitL.length) s += ' Stopped until PLC_1 has a usable IP: ' + waitL.join(', ') + '.';"
+ },
+ {
+  "k": "Stopped until PLC_1 has a usable IP: {0}.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The IP field of",
+  "f": "hw-net.js",
+  "at": "if (c.empty) s1 = 'The IP field of ' + SHORT[k] + ' is empty.';"
+ },
+ {
+  "k": "is empty.",
+  "f": "hw-net.js",
+  "at": "if (c.empty) s1 = 'The IP field of ' + SHORT[k] + ' is empty.';"
+ },
+ {
+  "k": "The IP field of {0} is empty.",
+  "f": "hw-net.js",
+  "at": "if (c.empty) s1 = 'The IP field of ' + SHORT[k] + ' is empty.';"
+ },
+ {
+  "k": "\" cannot be used:",
+  "f": "hw-net.js",
+  "at": "else if (!c.ok) s1 = '\"' + ipS + '\" cannot be used: ' + c.why + '.';"
+ },
+ {
+  "k": "\"{0}\" cannot be used: {1}.",
+  "f": "hw-net.js",
+  "at": "else if (!c.ok) s1 = '\"' + ipS + '\" cannot be used: ' + c.why + '.';"
+ },
+ {
+  "k": "devices now share",
+  "f": "hw-net.js",
+  "at": "else if (s.code === 'dup' && !io) { const n = 1 + a.dup[k].length; s1 = COUNT[n] + ' devices now share ' + ipS"
+ },
+ {
+  "k": "): replies get mixed up.",
+  "f": "hw-net.js",
+  "at": "else if (s.code === 'dup' && !io) { const n = 1 + a.dup[k].length; s1 = COUNT[n] + ' devices now share ' + ipS"
+ },
+ {
+  "k": "devices now share {0} ({1}): replies get mixed up.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "now has its own address,",
+  "f": "hw-net.js",
+  "at": "else if (b.status[k].code === 'dup' && !io) s1 = cap1(SHORT[k]) + ' now has its own address, ' + ipS + ': no m"
+ },
+ {
+  "k": ": no more duplicate.",
+  "f": "hw-net.js",
+  "at": "else if (b.status[k].code === 'dup' && !io) s1 = cap1(SHORT[k]) + ' now has its own address, ' + ipS + ': no m"
+ },
+ {
+  "k": "now has its own address, {0}: no more duplicate.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "PLC_1 is now",
+  "f": "hw-net.js",
+  "at": "else if (k === 'plc') s1 = 'PLC_1 is now ' + ipS + ': on a real machine this needs a download, and every devic"
+ },
+ {
+  "k": ": on a real machine this needs a download, and every device that calls the old IP must change too.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "PLC_1 is now {0}: on a real machine this needs a download, and every device that calls the old IP must change too.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The project IP of",
+  "f": "hw-net.js",
+  "at": "else { const sp = split(ipS, st.mask[k]); s1 = (io ? 'The project IP of ' + SHORT[k] : cap1(SHORT[k])) + ' is "
+ },
+ {
+  "k": ", house",
+  "f": "hw-net.js",
+  "at": "else { const sp = split(ipS, st.mask[k]); s1 = (io ? 'The project IP of ' + SHORT[k] : cap1(SHORT[k])) + ' is "
+ },
+ {
+  "k": "is now {0} (street {1}, house {2}).",
+  "f": "hw-net.js",
+  "at": "else { const sp = split(ipS, st.mask[k]); s1 = (io ? 'The project IP of ' + SHORT[k] : cap1(SHORT[k])) + ' is "
+ },
+ {
+  "k": "The tool will send mask",
+  "f": "hw-net.js",
+  "at": "if (io && st.proto === 'eip') s1 = 'The tool will send mask ' + maskStr(m) + ' with the next \"Set IP\". The dev"
+ },
+ {
+  "k": "with the next \"Set IP\". The device keeps /",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "until then.",
+  "f": "hw-net.js",
+  "at": "if (io && st.proto === 'eip') s1 = 'The tool will send mask ' + maskStr(m) + ' with the next \"Set IP\". The dev"
+ },
+ {
+  "k": "The tool will send mask {0} with the next \"Set IP\". The device keeps /{1} until then.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "now uses mask",
+  "f": "hw-net.js",
+  "at": "else s1 = cap1(SHORT[k]) + ' now uses mask ' + maskStr(m) + ' (/' + m + '): the first ' + (m === 24 ? 'three' "
+ },
+ {
+  "k": "): the first",
+  "f": "hw-net.js",
+  "at": "else s1 = cap1(SHORT[k]) + ' now uses mask ' + maskStr(m) + ' (/' + m + '): the first ' + (m === 24 ? 'three' "
+ },
+ {
+  "k": "numbers are the street.",
+  "f": "hw-net.js",
+  "at": "else s1 = cap1(SHORT[k]) + ' now uses mask ' + maskStr(m) + ' (/' + m + '): the first ' + (m === 24 ? 'three' "
+ },
+ {
+  "k": "now uses mask {0} (/{1}): the first {2} numbers are the street.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The name in the project now matches the name in the device (\"",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The name in the project now matches the name in the device (\"{0}\").",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The PLC now looks for a device named \"",
+  "f": "hw-net.js",
+  "at": "else s1 = 'The PLC now looks for a device named \"' + n + '\".';"
+ },
+ {
+  "k": "The PLC now looks for a device named \"{0}\".",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The PLC address in the HMI project is empty.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "\" is not a valid IP address.",
+  "f": "hw-net.js",
+  "at": "else if (!T || T.bad) s1 = '\"' + v + '\" is not a valid IP address.';"
+ },
+ {
+  "k": "\"{0}\" is not a valid IP address.",
+  "f": "hw-net.js",
+  "at": "else if (!T || T.bad) s1 = '\"' + v + '\" is not a valid IP address.';"
+ },
+ {
+  "k": "The HMI project now calls the PLC at",
+  "f": "hw-net.js",
+  "at": "else if (a.N.plc.ok && T.n === a.N.plc.n) s1 = 'The HMI project now calls the PLC at ' + v + ': that is PLC_1."
+ },
+ {
+  "k": ": that is PLC_1.",
+  "f": "hw-net.js",
+  "at": "else if (a.N.plc.ok && T.n === a.N.plc.n) s1 = 'The HMI project now calls the PLC at ' + v + ': that is PLC_1."
+ },
+ {
+  "k": "The HMI project now calls the PLC at {0}: that is PLC_1.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The HMI project now calls",
+  "f": "hw-net.js",
+  "at": "else s1 = 'The HMI project now calls ' + v + ', but PLC_1 is ' + (a.N.plc.ok ? a.N.plc.ip : 'not usable') + '."
+ },
+ {
+  "k": "not usable",
+  "f": "hw-net.js",
+  "at": "else s1 = 'The HMI project now calls ' + v + ', but PLC_1 is ' + (a.N.plc.ok ? a.N.plc.ip : 'not usable') + '."
+ },
+ {
+  "k": "The HMI project now calls {0}, but PLC_1 is {1}.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Still a problem:",
+  "f": "hw-net.js",
+  "at": "if (!s2 && s.code !== 'ok' && !repeats) s2 = 'Still a problem: ' + s.why;"
+ },
+ {
+  "k": "The connections did not change.",
+  "f": "hw-net.js",
+  "at": "if (!s2 && s.code === 'ok' && b.status[k].code === 'ok') s2 = 'The connections did not change.';"
+ },
+ {
+  "k": "Mission complete: all 6 checks are green.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<span class=\"hwn-sp\" style=\"background:hsla(",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Network picture: a switch in the middle, with cables to your laptop, PLC_1, HMI_1, the Remote I/O and the drive.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "\"] .hwn-dn",
+  "f": "hw-net.js",
+  "at": "const g = G && svgW.querySelector('[data-n=\"' + k + '\"] .hwn-dn');"
+ },
+ {
+  "k": "\"] .hwn-ip",
+  "f": "hw-net.js",
+  "at": "const t = G && svgW.querySelector('[data-n=\"' + k + '\"] .hwn-ip');"
+ },
+ {
+  "k": "no IP yet",
+  "f": "hw-net.js",
+  "at": "if (isIO(k) && N.none) topoIp(k, 'no IP yet', 'none');"
+ },
+ {
+  "k": "Press Ping, or \"Assign name\" on a card: the packets fly here.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Press Ping, or \"Set IP\" on a card: the packets fly here.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "IP address (set in Windows)",
+  "f": "hw-net.js",
+  "at": "const ipLbl = { laptop: 'IP address (set in Windows)', plc: 'IP address (in the PLC project)', hmi: 'IP addres"
+ },
+ {
+  "k": "IP address (in the PLC project)",
+  "f": "hw-net.js",
+  "at": "const ipLbl = { laptop: 'IP address (set in Windows)', plc: 'IP address (in the PLC project)', hmi: 'IP addres"
+ },
+ {
+  "k": "IP address (in the HMI panel)",
+  "f": "hw-net.js",
+  "at": "const ipLbl = { laptop: 'IP address (set in Windows)', plc: 'IP address (in the PLC project)', hmi: 'IP addres"
+ },
+ {
+  "k": "IP in the project",
+  "f": "hw-net.js",
+  "at": "const ipLbl = { laptop: 'IP address (set in Windows)', plc: 'IP address (in the PLC project)', hmi: 'IP addres"
+ },
+ {
+  "k": "Mask to send to the device",
+  "f": "hw-net.js",
+  "at": "const mLbl = io && pr === 'eip' ? 'Mask to send to the device' : 'Subnet mask';"
+ },
+ {
+  "k": "read from the device</i>",
+  "f": "hw-net.js",
+  "at": "const ro = '<i class=\"hwn-rot\">' + LOCK + 'read from the device</i>';"
+ },
+ {
+  "k": "<i class=\"hwn-rot\">{0}read from the device</i>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "autocomplete=\"off\" autocapitalize=\"off\" spellcheck=\"false\"",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Windows: network adapter → IPv4 settings. Golden rule: change your laptop to fit the machine, not the machine to fit your laptop.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "On a real PLC this IP becomes active after a download (or with \"Assign IP address\" when you cannot go online yet).",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<span>PLC address in the HMI project</span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The HMI calls the PLC at this address. If the PLC IP changes, this must change too.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<span>IP in the device now {0}</span>",
+  "f": "hw-net.js",
+  "at": "h += `<div class=\"hwn-f\"><span>IP in the device now ${ro}</span><div class=\"hwn-ro\" data-v=\"devip\"></div><span"
+ },
+ {
+  "k": "<span class=\"hwn-note\">In PROFINET the PLC sets this IP, once the name matches.</span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<span>Name in the project</span>",
+  "f": "hw-net.js",
+  "at": "h += `<div class=\"hwn-f\"><span>IP in the device now ${ro}</span><div class=\"hwn-ro\" data-v=\"devip\"></div><span"
+ },
+ {
+  "k": "<span>Name stored in the device {0}</span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Assign name",
+  "f": "hw-net.js",
+  "at": "h += `<div class=\"hwn-f\"><span>IP in the device now ${ro}</span><div class=\"hwn-ro\" data-v=\"devip\"></div><span"
+ },
+ {
+  "k": "<span class=\"hwn-note\">\"Assign name\" uses DCP: it finds the device by its MAC address (layer 2), so it works even with a wrong IP.</span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<span>IP set in the device {0}</span>",
+  "f": "hw-net.js",
+  "at": "h += `<div class=\"hwn-f\"><span>IP set in the device ${ro}</span><div class=\"hwn-vr\"><div class=\"hwn-ro\" data-v"
+ },
+ {
+  "k": "<span class=\"hwn-note\">In EtherNet/IP the PLC finds the device by this IP. It must equal the IP in the project.</span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "· house",
+  "f": "hw-net.js",
+  "at": "return '<span class=\"hwn-addr\">' + hlSpan(pal(c.net, prefix), sp[0]) + '.<span class=\"hwn-hp\">' + esc(sp[1]) +"
+ },
+ {
+  "k": "<span class=\"hwn-addr\">{0}.<span class=\"hwn-hp\">{1}</span></span><span>street {2} · house {3}</span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Online: you can download, monitor and force.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The HMI reads and writes PLC tags.",
+  "f": "hw-net.js",
+  "at": "else if (k === 'hmi') wt = 'The HMI reads and writes PLC tags.';"
+ },
+ {
+  "k": "✓ set by the PLC",
+  "f": "hw-net.js",
+  "at": "else if (ipMatch && maskMatch && ev.conn[k].ok) { cls += ' same'; rs = '✓ set by the PLC'; }"
+ },
+ {
+  "k": "not the project IP yet",
+  "f": "hw-net.js",
+  "at": "else rs = 'not the project IP yet';"
+ },
+ {
+  "k": "✓ same IP as the project",
+  "f": "hw-net.js",
+  "at": "} else if (ipMatch) { cls += ' same'; rs = '✓ same IP as the project'; }"
+ },
+ {
+  "k": "✕ no IP yet",
+  "f": "hw-net.js",
+  "at": "else { cls += ' diff' + (N.none ? ' none' : ''); rs = N.none ? '✕ no IP yet' : '✕ not the project IP'; }"
+ },
+ {
+  "k": "✕ not the project IP",
+  "f": "hw-net.js",
+  "at": "else { cls += ' diff' + (N.none ? ' none' : ''); rs = N.none ? '✕ no IP yet' : '✕ not the project IP'; }"
+ },
+ {
+  "k": "(empty: new device)",
+  "f": "hw-net.js",
+  "at": "dn.innerHTML = '<span class=\"hwn-rv\">' + esc(v || '(empty: new device)') + '</span><span class=\"hwn-rs\">' + (o"
+ },
+ {
+  "k": "✓ same as the project",
+  "f": "hw-net.js",
+  "at": "dn.innerHTML = '<span class=\"hwn-rv\">' + esc(v || '(empty: new device)') + '</span><span class=\"hwn-rs\">' + (o"
+ },
+ {
+  "k": "✕ not the project name",
+  "f": "hw-net.js",
+  "at": "dn.innerHTML = '<span class=\"hwn-rv\">' + esc(v || '(empty: new device)') + '</span><span class=\"hwn-rs\">' + (o"
+ },
+ {
+  "k": "✕ no name",
+  "f": "hw-net.js",
+  "at": "dn.innerHTML = '<span class=\"hwn-rv\">' + esc(v || '(empty: new device)') + '</span><span class=\"hwn-rs\">' + (o"
+ },
+ {
+  "k": "Set IP (BOOTP/DHCP tool)",
+  "f": "hw-net.js",
+  "at": "bt.textContent = on ? 'Set IP (BOOTP/DHCP tool)' : 'Set IP on the device';"
+ },
+ {
+  "k": "Set IP on the device",
+  "f": "hw-net.js",
+  "at": "bt.textContent = on ? 'Set IP (BOOTP/DHCP tool)' : 'Set IP on the device';"
+ },
+ {
+  "k": "The device still uses mask /",
+  "f": "hw-net.js",
+  "at": "const mNote = ipMatch && !maskMatch ? ' The device still uses mask /' + N.mask + '; press \"' + bt.textContent "
+ },
+ {
+  "k": "; press \"",
+  "f": "hw-net.js",
+  "at": "const mNote = ipMatch && !maskMatch ? ' The device still uses mask /' + N.mask + '; press \"' + bt.textContent "
+ },
+ {
+  "k": "\" to send /",
+  "f": "hw-net.js",
+  "at": "const mNote = ipMatch && !maskMatch ? ' The device still uses mask /' + N.mask + '; press \"' + bt.textContent "
+ },
+ {
+  "k": "The device still uses mask /{0}; press \"{1}\" to send /{2}.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<span><b>BOOTP/DHCP is still on.</b> After a power cycle the device asks again and can lose this IP.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "</span><button class=\"btn small\" data-a=\"noboot\" data-k=\"",
+  "f": "hw-net.js"
+ },
+ {
+  "k": ">Disable BOOTP/DHCP</button>",
+  "f": "hw-net.js",
+  "at": "boot.innerHTML = '<span><b>BOOTP/DHCP is still on.</b> After a power cycle the device asks again and can lose "
+ },
+ {
+  "k": "<span><b>BOOTP/DHCP is still on.</b> After a power cycle the device asks again and can lose this IP.{0}</span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Disable BOOTP/DHCP",
+  "f": "hw-net.js",
+  "at": "boot.innerHTML = '<span><b>BOOTP/DHCP is still on.</b> After a power cycle the device asks again and can lose "
+ },
+ {
+  "k": "<span>BOOTP/DHCP: <b>on</b> (factory setting). The device asks for an IP at every start-up.</span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<span>BOOTP/DHCP: <b>off</b> (fixed IP).",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The device keeps its IP after a power cycle.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "It never asks the BOOTP tool, so set the IP on its keypad or web page.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<span>BOOTP/DHCP: <b>off</b> (fixed IP). {0}{1}</span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "(it came with the PLC software)",
+  "f": "hw-net.js",
+  "at": "fl.innerHTML = '<span><span class=\"hwn-okt\">✓ ' + F + ' installed</span> <small>' + (k === 'io' ? '(it came wi"
+ },
+ {
+  "k": "(the tool knows this drive now)",
+  "f": "hw-net.js",
+  "at": "fl.innerHTML = '<span><span class=\"hwn-okt\">✓ ' + F + ' installed</span> <small>' + (k === 'io' ? '(it came wi"
+ },
+ {
+  "k": "<span><span class=\"hwn-okt\">✓ {0} installed</span> <small>{1}</small></span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<b>Unknown device — install its device description file</b><small>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Without the GSDML the tool does not know its modules, data or parameters. PROFINET has no generic way around it.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Without the EDS the tool does not know its data or parameters. (Experts can use a \"Generic Ethernet Module\" with numbers from the manual, but the EDS is the normal, safer way.)",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<button class=\"btn small primary\" data-a=\"install\" data-k=\"",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<b>Unknown device — install its device description file</b><small>{0}</small>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Install",
+  "f": "hw-net.js",
+  "at": "fl.innerHTML = '<div><b>Unknown device — install its device description file</b><small>' + (pr === 'pn'\n      "
+ },
+ {
+  "k": "Online: download, monitor, force.",
+  "f": "hw-net.js",
+  "at": "const okTxt = { lp: 'Online: download, monitor, force.', hp: 'The HMI reads and writes PLC tags.', io: PR[pr]."
+ },
+ {
+  "k": "<span class=\"hwn-st",
+  "f": "hw-net.js",
+  "at": "return '<li><span class=\"hwn-st ' + cl + '\" aria-hidden=\"true\">' + (x.ok ? '✓' : x.code === 'wait' ? '…' : '✕'"
+ },
+ {
+  "k": "\" aria-hidden=\"true\">",
+  "f": "hw-net.js",
+  "at": "return '<li><span class=\"hwn-st ' + cl + '\" aria-hidden=\"true\">' + (x.ok ? '✓' : x.code === 'wait' ? '…' : '✕'"
+ },
+ {
+  "k": "Laptop reaches the PLC",
+  "f": "hw-net.js",
+  "at": "const items = [['lp', 'Laptop reaches the PLC'], ['nodup', 'No duplicate IP'], ['hp', 'HMI connected to the PL"
+ },
+ {
+  "k": "No duplicate IP",
+  "f": "hw-net.js",
+  "at": "const items = [['lp', 'Laptop reaches the PLC'], ['nodup', 'No duplicate IP'], ['hp', 'HMI connected to the PL"
+ },
+ {
+  "k": "HMI connected to the PLC",
+  "f": "hw-net.js",
+  "at": "const items = [['lp', 'Laptop reaches the PLC'], ['nodup', 'No duplicate IP'], ['hp', 'HMI connected to the PL"
+ },
+ {
+  "k": "Device file installed (",
+  "f": "hw-net.js",
+  "at": "const items = [['lp', 'Laptop reaches the PLC'], ['nodup', 'No duplicate IP'], ['hp', 'HMI connected to the PL"
+ },
+ {
+  "k": "Device file installed ({0})",
+  "f": "hw-net.js",
+  "at": "const items = [['lp', 'Laptop reaches the PLC'], ['nodup', 'No duplicate IP'], ['hp', 'HMI connected to the PL"
+ },
+ {
+  "k": "Remote I/O exchanging data",
+  "f": "hw-net.js",
+  "at": "const items = [['lp', 'Laptop reaches the PLC'], ['nodup', 'No duplicate IP'], ['hp', 'HMI connected to the PL"
+ },
+ {
+  "k": "Drive exchanging data",
+  "f": "hw-net.js",
+  "at": "const items = [['lp', 'Laptop reaches the PLC'], ['nodup', 'No duplicate IP'], ['hp', 'HMI connected to the PL"
+ },
+ {
+  "k": "<li class=\"",
+  "f": "hw-net.js",
+  "at": "$('.hwn-mis').innerHTML = items.map((it) => '<li class=\"' + (ev.mis[it[0]] ? 'done' : '') + '\"><span class=\"ch"
+ },
+ {
+  "k": "\"><span class=\"check",
+  "f": "hw-net.js",
+  "at": "$('.hwn-mis').innerHTML = items.map((it) => '<li class=\"' + (ev.mis[it[0]] ? 'done' : '') + '\"><span class=\"ch"
+ },
+ {
+  "k": "\" role=\"img\" aria-label=\"",
+  "f": "hw-net.js",
+  "at": "$('.hwn-mis').innerHTML = items.map((it) => '<li class=\"' + (ev.mis[it[0]] ? 'done' : '') + '\"><span class=\"ch"
+ },
+ {
+  "k": "not done yet",
+  "f": "hw-net.js",
+  "at": "$('.hwn-mis').innerHTML = items.map((it) => '<li class=\"' + (ev.mis[it[0]] ? 'done' : '') + '\"><span class=\"ch"
+ },
+ {
+  "k": "· Mission",
+  "f": "hw-net.js",
+  "at": "$('.hwn-prog').textContent = PR[pr].label + ' · Mission ' + n + '/6';"
+ },
+ {
+  "k": "· Mission {0}/6",
+  "f": "hw-net.js",
+  "at": "$('.hwn-prog').textContent = PR[pr].label + ' · Mission ' + n + '/6';"
+ },
+ {
+  "k": "of 6 done",
+  "f": "hw-net.js",
+  "at": "$('.hwn-prog2').textContent = n + ' of 6 done';"
+ },
+ {
+  "k": "<b>All green.</b> This is what you check at every machine start-up: IP and mask, no duplicate IP, device names, device files.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "One more step: BOOTP/DHCP is still on in",
+  "f": "hw-net.js"
+ },
+ {
+  "k": ". Disable it, or the IP can be lost after a power cycle.</div>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "One more step: BOOTP/DHCP is still on in {0}. Disable it, or the IP can be lost after a power cycle.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<b>Bonus:</b> set your laptop to 192.168.1.10 with mask 255.255.0.0 and ping the PLC. Only one side sees the other: that is a mask mismatch.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<b>Both missions done</b> (PROFINET and EtherNet/IP).",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<button type=\"button\" class=\"btn small\" data-go=\"",
+  "f": "hw-net.js"
+ },
+ {
+  "k": ">Try the",
+  "f": "hw-net.js",
+  "at": "h += both ? '<div><b>Both missions done</b> (PROFINET and EtherNet/IP).</div>' : '<button type=\"button\" class="
+ },
+ {
+  "k": "mission →</button>",
+  "f": "hw-net.js",
+  "at": "h += both ? '<div><b>Both missions done</b> (PROFINET and EtherNet/IP).</div>' : '<button type=\"button\" class="
+ },
+ {
+  "k": "Try the {0} mission →",
+  "f": "hw-net.js",
+  "at": "h += both ? '<div><b>Both missions done</b> (PROFINET and EtherNet/IP).</div>' : '<button type=\"button\" class="
+ },
+ {
+  "k": "<option value=\"",
+  "f": "hw-net.js",
+  "at": "return '<option value=\"' + k + '\">' + esc(PNAME[k]) + ' — ' + esc(ip) + '</option>';"
+ },
+ {
+  "k": "<b>PROFINET:</b> the PLC finds each IO device by its <b>name</b>, then gives it the IP from the project. Every device needs its <b>GSDML</b> file. <b>Your mission:</b> make every cable green.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "<b>EtherNet/IP:</b> no names. The PLC (scanner) finds each device by its <b>IP</b>, so the IP in the device must equal the IP in the project. Device file = <b>EDS</b>. Each I/O connection runs at an <b>RPI</b> (requested packet interval). <b>Your mission:</b> make every cable green.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": ": same street</span><span>",
+  "f": "hw-net.js",
+  "at": "$('.hwn-ex').innerHTML = '<span>' + sp(p1, '192.168.0', '1') + ' and ' + sp(p1, '192.168.0', '20') + ': same s"
+ },
+ {
+  "k": ": other street</span>",
+  "f": "hw-net.js",
+  "at": "$('.hwn-ex').innerHTML = '<span>' + sp(p1, '192.168.0', '1') + ' and ' + sp(p1, '192.168.0', '20') + ': same s"
+ },
+ {
+  "k": "<span>{0} and {1}: same street</span><span>{2}: other street</span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "It cannot be written into the device.",
+  "f": "hw-net.js",
+  "at": "if (nb) { flush(); say(nb + ' It cannot be written into the device.', 'bad'); return; }"
+ },
+ {
+  "k": "① Your laptop sends DCP \"Set name:",
+  "f": "hw-net.js",
+  "at": "step('① Your laptop sends DCP \"Set name: ' + n + '\" to the MAC address of ' + SHORT[k] + '.');"
+ },
+ {
+  "k": "\" to the MAC address of",
+  "f": "hw-net.js",
+  "at": "step('① Your laptop sends DCP \"Set name: ' + n + '\" to the MAC address of ' + SHORT[k] + '.');"
+ },
+ {
+  "k": "① Your laptop sends DCP \"Set name: {0}\" to the MAC address of {1}.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "saves the name and answers OK.",
+  "f": "hw-net.js",
+  "at": "step('② ' + cap1(SHORT[k]) + ' saves the name and answers OK.');"
+ },
+ {
+  "k": "② {0} saves the name and answers OK.",
+  "f": "hw-net.js",
+  "at": "step('② ' + cap1(SHORT[k]) + ' saves the name and answers OK.');"
+ },
+ {
+  "k": "③ The PLC finds \"",
+  "f": "hw-net.js",
+  "at": "step('③ The PLC finds \"' + n + '\" and sends it its project IP ' + ip + '.');"
+ },
+ {
+  "k": "\" and sends it its project IP",
+  "f": "hw-net.js",
+  "at": "step('③ The PLC finds \"' + n + '\" and sends it its project IP ' + ip + '.');"
+ },
+ {
+  "k": "③ The PLC finds \"{0}\" and sends it its project IP {1}.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "You wrote \"",
+  "f": "hw-net.js",
+  "at": "const s1 = 'You wrote \"' + n + '\" into ' + SHORT[k] + ' with DCP' + (first ? ': it finds the device by its MAC"
+ },
+ {
+  "k": "\" into",
+  "f": "hw-net.js",
+  "at": "const s1 = 'You wrote \"' + n + '\" into ' + SHORT[k] + ' with DCP' + (first ? ': it finds the device by its MAC"
+ },
+ {
+  "k": "with DCP",
+  "f": "hw-net.js",
+  "at": "const s1 = 'You wrote \"' + n + '\" into ' + SHORT[k] + ' with DCP' + (first ? ': it finds the device by its MAC"
+ },
+ {
+  "k": ": it finds the device by its MAC address, so the IP does not matter.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "You wrote \"{0}\" into {1} with DCP",
+  "f": "hw-net.js",
+  "at": "const s1 = 'You wrote \"' + n + '\" into ' + SHORT[k] + ' with DCP' + (first ? ': it finds the device by its MAC"
+ },
+ {
+  "k": "The PLC found it by this name and gave it its project IP",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The PLC found it by this name and gave it its project IP {0}.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "\"] [data-v=\"devname\"]",
+  "f": "hw-net.js",
+  "at": "return { s1, s2: 'The PLC found it by this name and gave it its project IP ' + ip + '.', kind: 'ok', back: '[d"
+ },
+ {
+  "k": "[data-card=\"{0}\"] [data-v=\"devname\"]",
+  "f": "hw-net.js",
+  "at": "return { s1, s2: 'The PLC found it by this name and gave it its project IP ' + ip + '.', kind: 'ok', back: '[d"
+ },
+ {
+  "k": "✕ Still blocked:",
+  "f": "hw-net.js",
+  "at": "step('✕ Still blocked: ' + CHIP[code] + '.', 'bad');"
+ },
+ {
+  "k": "✕ Still blocked: {0}.",
+  "f": "hw-net.js",
+  "at": "step('✕ Still blocked: ' + CHIP[code] + '.', 'bad');"
+ },
+ {
+  "k": "already has this name, so now two devices answer to it.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Careful: {0} already has this name, so now two devices answer to it.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Still blocked:",
+  "f": "hw-net.js",
+  "at": "const s2 = twin ? 'Careful: ' + SHORT[twin] + ' already has this name, so now two devices answer to it.' : 'St"
+ },
+ {
+  "k": "The IP in the project is not usable (",
+  "f": "hw-net.js",
+  "at": "if (!c.ok) { flush(); say('The IP in the project is not usable (' + c.why + '). Fix it first, then send it to "
+ },
+ {
+  "k": "). Fix it first, then send it to the device.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The IP in the project is not usable ({0}). Fix it first, then send it to the device.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "has BOOTP/DHCP on, so it asks with its MAC address: \"Who gives me an IP?\"",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "① {0} has BOOTP/DHCP on, so it asks with its MAC address: \"Who gives me an IP?\"",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "② The BOOTP/DHCP tool on your laptop answers: \"Use",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "② The BOOTP/DHCP tool on your laptop answers: \"Use {0} /{1}.\"",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "① You type",
+  "f": "hw-net.js",
+  "at": "step('① You type ' + ipS + ' /' + m + ' on ' + SHORT[k] + ' itself (keypad or web page). No network tool is ne"
+ },
+ {
+  "k": "itself (keypad or web page). No network tool is needed.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "① You type {0} /{1} on {2} itself (keypad or web page). No network tool is needed.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "③ The PLC opens its I/O connection to",
+  "f": "hw-net.js",
+  "at": "step('③ The PLC opens its I/O connection to ' + ipS + ' (CIP \"Forward Open\").');"
+ },
+ {
+  "k": "(CIP \"Forward Open\").",
+  "f": "hw-net.js",
+  "at": "step('③ The PLC opens its I/O connection to ' + ipS + ' (CIP \"Forward Open\").');"
+ },
+ {
+  "k": "③ The PLC opens its I/O connection to {0} (CIP \"Forward Open\").",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Fwd Open",
+  "f": "hw-net.js",
+  "at": "await fly('plc', k, 'set', 'Fwd Open', 1200);"
+ },
+ {
+  "k": "asked for an IP (BOOTP) and the tool gave it",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "; the PLC opens its I/O connection (RPI 10 ms).",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Now click \"Disable BOOTP/DHCP\", or the device forgets this IP after a power cycle.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "You set",
+  "f": "hw-net.js",
+  "at": "s1 = 'You set ' + ipS + ' on ' + SHORT[k] + ' itself: with a fixed IP it never asks the BOOTP tool.';"
+ },
+ {
+  "k": "itself: with a fixed IP it never asks the BOOTP tool.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "You set {0} on {1} itself: with a fixed IP it never asks the BOOTP tool.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The PLC opens its I/O connection (RPI 10 ms).",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "\"] [data-v=\"devip\"]",
+  "f": "hw-net.js",
+  "at": "return { s1, s2, kind: ok ? 'ok' : 'bad', back: '[data-card=\"' + k + '\"] [data-v=\"devip\"]' };"
+ },
+ {
+  "k": "[data-card=\"{0}\"] [data-v=\"devip\"]",
+  "f": "hw-net.js",
+  "at": "return { s1, s2, kind: ok ? 'ok' : 'bad', back: '[data-card=\"' + k + '\"] [data-v=\"devip\"]' };"
+ },
+ {
+  "k": "① The tool tells",
+  "f": "hw-net.js",
+  "at": "step('① The tool tells ' + SHORT[k] + ': \"Keep this IP, stop asking for one.\"');"
+ },
+ {
+  "k": ": \"Keep this IP, stop asking for one.\"",
+  "f": "hw-net.js",
+  "at": "step('① The tool tells ' + SHORT[k] + ': \"Keep this IP, stop asking for one.\"');"
+ },
+ {
+  "k": "① The tool tells {0}: \"Keep this IP, stop asking for one.\"",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "BOOTP off",
+  "f": "hw-net.js",
+  "at": "await fly('laptop', k, 'set', 'BOOTP off', 1200);"
+ },
+ {
+  "k": "✓ BOOTP/DHCP is off: the IP stays after a power cycle.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "BOOTP/DHCP is off:",
+  "f": "hw-net.js",
+  "at": "return { s1: 'BOOTP/DHCP is off: ' + SHORT[k] + ' keeps ' + st.eip.devIp[k] + ' after a power cycle.', s2: '',"
+ },
+ {
+  "k": "after a power cycle.",
+  "f": "hw-net.js",
+  "at": "return { s1: 'BOOTP/DHCP is off: ' + SHORT[k] + ' keeps ' + st.eip.devIp[k] + ' after a power cycle.', s2: '',"
+ },
+ {
+  "k": "BOOTP/DHCP is off: {0} keeps {1} after a power cycle.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "installed for",
+  "f": "hw-net.js",
+  "at": "step('✓ ' + F + ' installed for ' + SHORT[k] + '.', 'ok');"
+ },
+ {
+  "k": "✓ {0} installed for {1}.",
+  "f": "hw-net.js",
+  "at": "step('✓ ' + F + ' installed for ' + SHORT[k] + '.', 'ok');"
+ },
+ {
+  "k": "You installed the",
+  "f": "hw-net.js",
+  "at": "const s1 = 'You installed the ' + F + ' of ' + SHORT[k] + ': now the tool knows its ' + (st.proto === 'pn' ? '"
+ },
+ {
+  "k": ": now the tool knows its",
+  "f": "hw-net.js",
+  "at": "const s1 = 'You installed the ' + F + ' of ' + SHORT[k] + ': now the tool knows its ' + (st.proto === 'pn' ? '"
+ },
+ {
+  "k": "modules, data and parameters.",
+  "f": "hw-net.js",
+  "at": "const s1 = 'You installed the ' + F + ' of ' + SHORT[k] + ': now the tool knows its ' + (st.proto === 'pn' ? '"
+ },
+ {
+  "k": "data and parameters.",
+  "f": "hw-net.js",
+  "at": "const s1 = 'You installed the ' + F + ' of ' + SHORT[k] + ': now the tool knows its ' + (st.proto === 'pn' ? '"
+ },
+ {
+  "k": "You installed the {0} of {1}: now the tool knows its",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The PLC starts exchanging data with it.",
+  "f": "hw-net.js",
+  "at": "say(won ? s1 + ' Mission complete: all 6 checks are green.' : s1 + ' ' + (ok ? 'The PLC starts exchanging data"
+ },
+ {
+  "k": "Reply from",
+  "f": "hw-net.js",
+  "at": "const rep = (ms, ttl) => ['g', 'Reply from ' + tip + ': bytes=32 time' + ms + ' TTL=' + (ttl || 64)];"
+ },
+ {
+  "k": ": bytes=32 time",
+  "f": "hw-net.js",
+  "at": "const rep = (ms, ttl) => ['g', 'Reply from ' + tip + ': bytes=32 time' + ms + ' TTL=' + (ttl || 64)];"
+ },
+ {
+  "k": "Reply from {0}: bytes=32 time{1} TTL=",
+  "f": "hw-net.js",
+  "at": "const rep = (ms, ttl) => ['g', 'Reply from ' + tip + ': bytes=32 time' + ms + ' TTL=' + (ttl || 64)];"
+ },
+ {
+  "k": "PING: transmit failed. General failure.",
+  "f": "hw-net.js",
+  "at": "if (!Lp.ok) return { anim: 'local', lines: four('r', 'PING: transmit failed. General failure.'), recv: 0, cap:"
+ },
+ {
+  "k": "Your laptop has no valid IP (",
+  "f": "hw-net.js",
+  "at": "if (!Lp.ok) return { anim: 'local', lines: four('r', 'PING: transmit failed. General failure.'), recv: 0, cap:"
+ },
+ {
+  "k": "), so it cannot send anything. Fix its IP first.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Your laptop has no valid IP ({0}), so it cannot send anything. Fix its IP first.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "✕ Your laptop has no valid IP: nothing leaves it.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "is empty, so there is nothing to ping.",
+  "f": "hw-net.js",
+  "at": "const why = !tip ? 'The IP field of ' + SHORT[t] + ' is empty, so there is nothing to ping.' : T && T.lead ? '"
+ },
+ {
+  "k": "The IP field of {0} is empty, so there is nothing to ping.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "\" has leading zeros: write",
+  "f": "hw-net.js",
+  "at": "const why = !tip ? 'The IP field of ' + SHORT[t] + ' is empty, so there is nothing to ping.' : T && T.lead ? '"
+ },
+ {
+  "k": "(some tools read a leading 0 as an octal number).",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "\"{0}\" has leading zeros: write {1} (some tools read a leading 0 as an octal number).",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "\" is not a valid IP, so there is nothing to ping.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "\"{0}\" is not a valid IP, so there is nothing to ping.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Ping request could not find host",
+  "f": "hw-net.js",
+  "at": "return { anim: 'none', lines: [['r', 'Ping request could not find host ' + (tip || '(empty)') + '. Please chec"
+ },
+ {
+  "k": ". Please check the name and try again.",
+  "f": "hw-net.js",
+  "at": "return { anim: 'none', lines: [['r', 'Ping request could not find host ' + (tip || '(empty)') + '. Please chec"
+ },
+ {
+  "k": "Ping request could not find host {0}. Please check the name and try again.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "✕ Not a valid IP address.",
+  "f": "hw-net.js",
+  "at": "return { anim: 'none', lines: [['r', 'Ping request could not find host ' + (tip || '(empty)') + '. Please chec"
+ },
+ {
+  "k": "is the address of your own laptop, so your laptop answers itself. Give the laptop its own IP.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Your laptop answered itself.",
+  "f": "hw-net.js",
+  "at": "if (T.n === Lp.n) return { anim: 'none', lines: [rep('<1ms', 128), rep('<1ms', 128), rep('<1ms', 128), rep('<1"
+ },
+ {
+  "k": "No route:",
+  "f": "hw-net.js",
+  "at": "return { anim: 'local', lines: four('r', 'PING: transmit failed. General failure.'), recv: 0, cap: 'No route: "
+ },
+ {
+  "k": "the PLC",
+  "f": "hw-net.js",
+  "at": "return { anim: 'local', lines: four('r', 'PING: transmit failed. General failure.'), recv: 0, cap: 'No route: "
+ },
+ {
+  "k": ". Different street — no router.",
+  "f": "hw-net.js",
+  "at": "return { anim: 'local', lines: four('r', 'PING: transmit failed. General failure.'), recv: 0, cap: 'No route: "
+ },
+ {
+  "k": "No route: {0}/{1} is in network {2}; {3} {4}/{5} is in {6}. Different street — no router.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "✕ No route:",
+  "f": "hw-net.js",
+  "at": "return { anim: 'local', lines: four('r', 'PING: transmit failed. General failure.'), recv: 0, cap: 'No route: "
+ },
+ {
+  "k": "is not on your laptop's street, and there is no router.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "✕ No route: {0} is not on your laptop's street, and there is no router.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Nobody has",
+  "f": "hw-net.js",
+  "at": "why = 'Nobody has ' + tip + ' yet: ' + SHORT[t] + (cur.none ? ' has no IP (0.0.0.0)' : cur.ok ? ' still has ' "
+ },
+ {
+  "k": "has no IP (0.0.0.0)",
+  "f": "hw-net.js",
+  "at": "why = 'Nobody has ' + tip + ' yet: ' + SHORT[t] + (cur.none ? ' has no IP (0.0.0.0)' : cur.ok ? ' still has ' "
+ },
+ {
+  "k": "still has",
+  "f": "hw-net.js",
+  "at": "why = 'Nobody has ' + tip + ' yet: ' + SHORT[t] + (cur.none ? ' has no IP (0.0.0.0)' : cur.ok ? ' still has ' "
+ },
+ {
+  "k": "has no valid IP",
+  "f": "hw-net.js",
+  "at": "why = 'Nobody has ' + tip + ' yet: ' + SHORT[t] + (cur.none ? ' has no IP (0.0.0.0)' : cur.ok ? ' still has ' "
+ },
+ {
+  "k": "Nobody has {0} yet:",
+  "f": "hw-net.js",
+  "at": "why = 'Nobody has ' + tip + ' yet: ' + SHORT[t] + (cur.none ? ' has no IP (0.0.0.0)' : cur.ok ? ' still has ' "
+ },
+ {
+  "k": "its GSDML is installed",
+  "f": "hw-net.js",
+  "at": "if (!D.file[t]) need.push('its GSDML is installed');"
+ },
+ {
+  "k": "its name matches",
+  "f": "hw-net.js",
+  "at": "if (D.devName[t] !== String(D.name[t]).trim()) need.push('its name matches');"
+ },
+ {
+  "k": "; the PLC gives it",
+  "f": "hw-net.js",
+  "at": "why += need.length ? '; the PLC gives it ' + tip + ' once ' + need.join(' and ') : '; the PLC cannot give it t"
+ },
+ {
+  "k": "; the PLC gives it {0} once",
+  "f": "hw-net.js",
+  "at": "why += need.length ? '; the PLC gives it ' + tip + ' once ' + need.join(' and ') : '; the PLC cannot give it t"
+ },
+ {
+  "k": "; the PLC cannot give it the IP yet (",
+  "f": "hw-net.js",
+  "at": "why += need.length ? '; the PLC gives it ' + tip + ' once ' + need.join(' and ') : '; the PLC cannot give it t"
+ },
+ {
+  "k": "; the PLC cannot give it the IP yet ({0})",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "; give it the IP with the BOOTP/DHCP tool",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "; set the IP on the device",
+  "f": "hw-net.js",
+  "at": "} else why += D.bootp[t] ? '; give it the IP with the BOOTP/DHCP tool' : '; set the IP on the device';"
+ },
+ {
+  "k": "Nobody answers at",
+  "f": "hw-net.js",
+  "at": "} else why = N[t].ok ? 'Nobody answers at ' + tip + '.' : cap1(SHORT[t]) + ' cannot use ' + tip + ': ' + N[t]."
+ },
+ {
+  "k": "Nobody answers at {0}.",
+  "f": "hw-net.js",
+  "at": "} else why = N[t].ok ? 'Nobody answers at ' + tip + '.' : cap1(SHORT[t]) + ' cannot use ' + tip + ': ' + N[t]."
+ },
+ {
+  "k": "cannot use",
+  "f": "hw-net.js",
+  "at": "} else why = N[t].ok ? 'Nobody answers at ' + tip + '.' : cap1(SHORT[t]) + ' cannot use ' + tip + ': ' + N[t]."
+ },
+ {
+  "k": "cannot use {0}: {1}.",
+  "f": "hw-net.js",
+  "at": "} else why = N[t].ok ? 'Nobody answers at ' + tip + '.' : cap1(SHORT[t]) + ' cannot use ' + tip + ': ' + N[t]."
+ },
+ {
+  "k": ": Destination host unreachable.",
+  "f": "hw-net.js",
+  "at": "return { anim: 'arp', lines: four('r', 'Reply from ' + Lp.ip + ': Destination host unreachable.'), recv: 4, ca"
+ },
+ {
+  "k": "Reply from {0}: Destination host unreachable.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The \"Reply\" lines come from your own laptop: nobody answered its ARP question \"who has",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "The \"Reply\" lines come from your own laptop: nobody answered its ARP question \"who has {0}?\"",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "✕ Nobody answers the ARP question \"who has",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "✕ Nobody answers the ARP question \"who has {0}?\"",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Request timed out.",
+  "f": "hw-net.js",
+  "at": "return { anim: 'dup', owners, lines: [rep('=1ms'), rep('=3ms'), ['r', 'Request timed out.'], rep('=1ms')], rec"
+ },
+ {
+  "k": "devices answer to",
+  "f": "hw-net.js",
+  "at": "return { anim: 'dup', owners, lines: [rep('=1ms'), rep('=3ms'), ['r', 'Request timed out.'], rep('=1ms')], rec"
+ },
+ {
+  "k": ") — replies get mixed up, connections drop now and then.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Many industrial devices detect this (Address Conflict Detection): one stops using the address and its network LED turns red.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "devices answer to {0} ({1}) — replies get mixed up, connections drop now and then.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": ": duplicate IP.",
+  "f": "hw-net.js",
+  "at": "return { anim: 'dup', owners, lines: [rep('=1ms'), rep('=3ms'), ['r', 'Request timed out.'], rep('=1ms')], rec"
+ },
+ {
+  "k": "devices answer to {0}: duplicate IP.",
+  "f": "hw-net.js",
+  "at": "return { anim: 'dup', owners, lines: [rep('=1ms'), rep('=3ms'), ['r', 'Request timed out.'], rep('=1ms')], rec"
+ },
+ {
+  "k": "Request timed out:",
+  "f": "hw-net.js",
+  "at": "if (!local(O, Lp)) return { anim: 'mask', o, lines: four('r', 'Request timed out.'), recv: 0, cap: 'Request ti"
+ },
+ {
+  "k": "got the ping, but with mask /",
+  "f": "hw-net.js",
+  "at": "if (!local(O, Lp)) return { anim: 'mask', o, lines: four('r', 'Request timed out.'), recv: 0, cap: 'Request ti"
+ },
+ {
+  "k": "it thinks your laptop is on another street, so the reply never comes back. This is a mask mismatch.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Request timed out: {0} got the ping, but with mask /{1} it thinks your laptop is on another street, so the reply never comes back. This is a mask mismatch.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "✕ The reply gets lost: mask mismatch.",
+  "f": "hw-net.js",
+  "at": "if (!local(O, Lp)) return { anim: 'mask', o, lines: four('r', 'Request timed out.'), recv: 0, cap: 'Request ti"
+ },
+ {
+  "k": "It was",
+  "f": "hw-net.js",
+  "at": "if (o !== t) { cap = 'It was ' + SHORT[o] + ' that answered, not ' + SHORT[t] + '!'; kind = 'bad'; }"
+ },
+ {
+  "k": "that answered, not",
+  "f": "hw-net.js",
+  "at": "if (o !== t) { cap = 'It was ' + SHORT[o] + ' that answered, not ' + SHORT[t] + '!'; kind = 'bad'; }"
+ },
+ {
+  "k": "It was {0} that answered, not {1}!",
+  "f": "hw-net.js",
+  "at": "if (o !== t) { cap = 'It was ' + SHORT[o] + ' that answered, not ' + SHORT[t] + '!'; kind = 'bad'; }"
+ },
+ {
+  "k": "answered, but ping tests only the IP layer: its I/O exchange is still blocked (",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "answered, but ping tests only the IP layer: its I/O exchange is still blocked ({0}).",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "answered: the masks differ (/",
+  "f": "hw-net.js",
+  "at": "else if (Lp.mask !== O.mask) cap = cap1(SHORT[o]) + ' answered: the masks differ (/' + Lp.mask + ' and /' + O."
+ },
+ {
+  "k": "and /",
+  "f": "hw-net.js",
+  "at": "else if (Lp.mask !== O.mask) cap = cap1(SHORT[o]) + ' answered: the masks differ (/' + Lp.mask + ' and /' + O."
+ },
+ {
+  "k": "), but each side sees the other on its own street.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "answered: the masks differ (/{0} and /{1}), but each side sees the other on its own street.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "answered in less than 1 ms: same street (",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "), one owner of the address.",
+  "f": "hw-net.js",
+  "at": "else cap = cap1(SHORT[o]) + ' answered in less than 1 ms: same street (' + split(Lp.ip, Lp.mask)[0] + '), one "
+ },
+ {
+  "k": "answered in less than 1 ms: same street ({0}), one owner of the address.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "✓ Reply from",
+  "f": "hw-net.js",
+  "at": "return { anim: 'ok', o, lines: [rep('<1ms'), rep('<1ms'), rep('<1ms'), rep('<1ms')], recv: 4, cap, kind, now: "
+ },
+ {
+  "k": "in less than 1 ms.",
+  "f": "hw-net.js",
+  "at": "return { anim: 'ok', o, lines: [rep('<1ms'), rep('<1ms'), rep('<1ms'), rep('<1ms')], recv: 4, cap, kind, now: "
+ },
+ {
+  "k": "✓ Reply from {0} in less than 1 ms.",
+  "f": "hw-net.js",
+  "at": "return { anim: 'ok', o, lines: [rep('<1ms'), rep('<1ms'), rep('<1ms'), rep('<1ms')], recv: 4, cap, kind, now: "
+ },
+ {
+  "k": "<span class=\"c\">C:\\&gt; ping",
+  "f": "hw-net.js",
+  "at": "const head = '<span class=\"c\">C:\\\\&gt; ping ' + esc(tip || '(empty)') + '</span>\\n', hd2 = '<span class=\"c\">Pi"
+ },
+ {
+  "k": "<span class=\"c\">C:\\&gt; ping {0}</span>",
+  "f": "hw-net.js",
+  "at": "const head = '<span class=\"c\">C:\\\\&gt; ping ' + esc(tip || '(empty)') + '</span>\\n', hd2 = '<span class=\"c\">Pi"
+ },
+ {
+  "k": "<span class=\"c\">Pinging",
+  "f": "hw-net.js",
+  "at": "const head = '<span class=\"c\">C:\\\\&gt; ping ' + esc(tip || '(empty)') + '</span>\\n', hd2 = '<span class=\"c\">Pi"
+ },
+ {
+  "k": "with 32 bytes of data:</span>",
+  "f": "hw-net.js",
+  "at": "const head = '<span class=\"c\">C:\\\\&gt; ping ' + esc(tip || '(empty)') + '</span>\\n', hd2 = '<span class=\"c\">Pi"
+ },
+ {
+  "k": "<span class=\"c\">Pinging {0} with 32 bytes of data:</span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "① Your laptop wants to ping",
+  "f": "hw-net.js",
+  "at": "step('① Your laptop wants to ping ' + tip + '…');"
+ },
+ {
+  "k": "① Your laptop wants to ping {0}…",
+  "f": "hw-net.js",
+  "at": "step('① Your laptop wants to ping ' + tip + '…');"
+ },
+ {
+  "k": "① Your laptop asks everyone: \"Who has",
+  "f": "hw-net.js",
+  "at": "step('① Your laptop asks everyone: \"Who has ' + tip + '?\" (ARP)');"
+ },
+ {
+  "k": "① Your laptop asks everyone: \"Who has {0}?\" (ARP)",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "① Ping to",
+  "f": "hw-net.js",
+  "at": "step('① Ping to ' + tip + '…');"
+ },
+ {
+  "k": "① Ping to {0}…",
+  "f": "hw-net.js",
+  "at": "step('① Ping to ' + tip + '…');"
+ },
+ {
+  "k": "answers, but its mask sends the reply nowhere.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "② {0} answers, but its mask sends the reply nowhere.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "devices answer to the same address!",
+  "f": "hw-net.js",
+  "at": "step('② ' + COUNT[res.owners.length] + ' devices answer to the same address!');"
+ },
+ {
+  "k": "② {0} devices answer to the same address!",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "② {0} replies.",
+  "f": "hw-net.js",
+  "at": "step('② ' + cap1(SHORT[res.o]) + ' replies.');"
+ },
+ {
+  "k": "<span class=\"",
+  "f": "hw-net.js",
+  "at": "const out = res.lines.map((l) => '<span class=\"' + l[0] + '\">' + esc(l[1]) + '</span>').join('\\n');"
+ },
+ {
+  "k": "<span class=\"c\">Packets: Sent = 4, Received =",
+  "f": "hw-net.js"
+ },
+ {
+  "k": ", Lost =",
+  "f": "hw-net.js",
+  "at": "term.innerHTML = head + (res.nostat ? out : hd2 + out + '\\n<span class=\"c\">Packets: Sent = 4, Received = ' + r"
+ },
+ {
+  "k": "% loss)</span>",
+  "f": "hw-net.js",
+  "at": "term.innerHTML = head + (res.nostat ? out : hd2 + out + '\\n<span class=\"c\">Packets: Sent = 4, Received = ' + r"
+ },
+ {
+  "k": "<span class=\"c\">Packets: Sent = 4, Received = {0}, Lost = {1} ({2}% loss)</span>",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "EtherNet/IP: devices are found by their IP, not by a name, and the device file is an EDS.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "PROFINET: the PLC finds each IO device by its name and gives it its IP; the device file is a GSDML.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Everything already works here.",
+  "f": "hw-net.js",
+  "at": "const tail = n === 0 ? ' Everything already works here.' : n >= 5 ? ' ' + faultsTxt(n) + ' block the network.'"
+ },
+ {
+  "k": "block the network.",
+  "f": "hw-net.js",
+  "at": "const tail = n === 0 ? ' Everything already works here.' : n >= 5 ? ' ' + faultsTxt(n) + ' block the network.'"
+ },
+ {
+  "k": "Laptop, PLC and HMI settings carry over from the other mission:",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Laptop, PLC and HMI settings carry over from the other mission: {0} left.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Back to the start of the",
+  "f": "hw-net.js",
+  "at": "say('Back to the start of the ' + PR[p].label + ' mission: ' + faultsTxt(faultCount(st, lastEv)) + ' block the"
+ },
+ {
+  "k": "Back to the start of the {0} mission: {1} block the network.",
+  "f": "hw-net.js"
+ },
+ {
+  "k": "Siemens",
+  "f": "hw-diag.js",
+  "at": "name: 'TIA Portal', seg: ['Siemens', 'TIA'], cpu: 'CPU 1516-3 PN', ps: 'PM 70W', di: 'DI 16', dq: 'DQ 16', ai:"
+ },
+ {
+  "k": "AI 4xI",
+  "f": "hw-diag.js",
+  "at": "name: 'TIA Portal', seg: ['Siemens', 'TIA'], cpu: 'CPU 1516-3 PN', ps: 'PM 70W', di: 'DI 16', dq: 'DQ 16', ai:"
+ },
+ {
+  "k": "Diagnostic buffer",
+  "f": "hw-diag.js",
+  "at": "buf: 'Diagnostic buffer', where: 'TIA Portal: Online & diagnostics → Diagnostics → Diagnostic buffer. Newest e"
+ },
+ {
+  "k": "TIA Portal: Online & diagnostics → Diagnostics → Diagnostic buffer. Newest entry at the top (No. 1).",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Help on event",
+  "f": "hw-diag.js",
+  "at": "help: 'Help on event', net: 'PROFINET', rem: 'ET 200SP', im: 'IM 155-6', lang: 'SCL',"
+ },
+ {
+  "k": "the value status bit (QI) of channel 2",
+  "f": "hw-diag.js",
+  "at": "ai2: '%IW68', q3: '%Q0.3', bad: 'Level_QI', badTxt: 'the value status bit (QI) of channel 2',"
+ },
+ {
+  "k": "Mode switch to STOP, then back to RUN (or Online → Start CPU in TIA Portal).",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "error OB",
+  "f": "hw-diag.js",
+  "at": "errOB: 'error OB', wd: 150,"
+ },
+ {
+  "k": "Rockwell",
+  "f": "hw-diag.js",
+  "at": "name: 'Studio 5000', seg: ['Rockwell', 'Studio 5000'], cpu: '1756-L63', ps: 'PA72', di: 'IB16', dq: 'OB16E', a"
+ },
+ {
+  "k": "Controller faults & log",
+  "f": "hw-diag.js",
+  "at": "buf: 'Controller faults & log', where: 'Studio 5000: Controller Properties → Major Faults / Minor Faults (and "
+ },
+ {
+  "k": "Studio 5000: Controller Properties → Major Faults / Minor Faults (and the Controller Log). A module fault: Module Properties → Connection. Newest at the top here.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Fault help",
+  "f": "hw-diag.js",
+  "at": "help: 'Fault help', net: 'EtherNet/IP', rem: 'Point I/O', im: '1734-AENTR', lang: 'ST routine',"
+ },
+ {
+  "k": "Point I/O",
+  "f": "hw-diag.js",
+  "at": "help: 'Fault help', net: 'EtherNet/IP', rem: 'Point I/O', im: '1734-AENTR', lang: 'ST routine',"
+ },
+ {
+  "k": "ST routine",
+  "f": "hw-diag.js",
+  "at": "help: 'Fault help', net: 'EtherNet/IP', rem: 'Point I/O', im: '1734-AENTR', lang: 'ST routine',"
+ },
+ {
+  "k": "the fault bit Local:3:I.Ch2Fault",
+  "f": "hw-diag.js",
+  "at": "ai2: 'Local:3:I.Ch2Data', q3: 'Local:2:O.Data.3', bad: 'Local:3:I.Ch2Fault', badTxt: 'the fault bit Local:3:I."
+ },
+ {
+  "k": "Key switch to PROG, then back to RUN: this clears the major fault (or Clear Majors in Controller Properties).",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "fault routine",
+  "f": "hw-diag.js",
+  "at": "errOB: 'fault routine', wd: 500,"
+ },
+ {
+  "k": "PLC log",
+  "f": "hw-diag.js",
+  "at": "buf: 'PLC log', where: 'CODESYS: double-click the device → Log tab. Newest at the top here.',"
+ },
+ {
+  "k": "CODESYS: double-click the device → Log tab. Newest at the top here.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Log details",
+  "f": "hw-diag.js",
+  "at": "help: 'Log details', net: 'EtherCAT', rem: 'EtherCAT I/O', im: 'Coupler', lang: 'ST',"
+ },
+ {
+  "k": "EtherCAT I/O",
+  "f": "hw-diag.js",
+  "at": "help: 'Log details', net: 'EtherCAT', rem: 'EtherCAT I/O', im: 'Coupler', lang: 'ST',"
+ },
+ {
+  "k": "Coupler",
+  "f": "hw-diag.js",
+  "at": "help: 'Log details', net: 'EtherCAT', rem: 'EtherCAT I/O', im: 'Coupler', lang: 'ST',"
+ },
+ {
+  "k": "the channel error bit AI_Ch2_Error",
+  "f": "hw-diag.js",
+  "at": "ai2: '%IW34', q3: '%QX0.3', bad: 'AI_Ch2_Error', badTxt: 'the channel error bit AI_Ch2_Error',"
+ },
+ {
+  "k": "Switch to STOP, then back to RUN (in the IDE after an exception: Reset warm, then Start).",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "exception handler",
+  "f": "hw-diag.js",
+  "at": "errOB: 'exception handler', wd: 100,"
+ },
+ {
+  "k": "Power on: CPU startup (warm restart)",
+  "f": "hw-diag.js",
+  "at": "pon: (b) => ({ lv: 'info', t: P(b, 'Power on: CPU startup (warm restart)', 'Controller Log: power up in Remote"
+ },
+ {
+  "k": "Controller Log: power up in Remote Run mode",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Boot application loaded",
+  "f": "hw-diag.js",
+  "at": "pon: (b) => ({ lv: 'info', t: P(b, 'Power on: CPU startup (warm restart)', 'Controller Log: power up in Remote"
+ },
+ {
+  "k": "A normal entry. The PLC was switched on and started its program. Nothing to fix here.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Mode transition: STARTUP → RUN",
+  "f": "hw-diag.js",
+  "at": "toRun: (b) => ({ lv: 'info', t: P(b, 'Mode transition: STARTUP → RUN', 'Controller Log: mode change to Run', '"
+ },
+ {
+  "k": "Controller Log: mode change to Run",
+  "f": "hw-diag.js",
+  "at": "toRun: (b) => ({ lv: 'info', t: P(b, 'Mode transition: STARTUP → RUN', 'Controller Log: mode change to Run', '"
+ },
+ {
+  "k": "Application started: state RUN",
+  "f": "hw-diag.js",
+  "at": "toRun: (b) => ({ lv: 'info', t: P(b, 'Mode transition: STARTUP → RUN', 'Controller Log: mode change to Run', '"
+ },
+ {
+  "k": "A normal entry: the program runs. The interesting entries are the red and yellow ones, at the top.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Mode transition: → STOP (mode switch)",
+  "f": "hw-diag.js",
+  "at": "swStop: (b) => ({ lv: 'info', t: P(b, 'Mode transition: → STOP (mode switch)', 'Controller Log: mode change to"
+ },
+ {
+  "k": "Controller Log: mode change to Program (key switch PROG)",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Application stopped (STOP switch)",
+  "f": "hw-diag.js",
+  "at": "swStop: (b) => ({ lv: 'info', t: P(b, 'Mode transition: → STOP (mode switch)', 'Controller Log: mode change to"
+ },
+ {
+  "k": "You moved the mode switch to STOP. In STOP the program does not run and the outputs are off.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Mode transition: STOP → STARTUP → RUN",
+  "f": "hw-diag.js",
+  "at": "swRun: (b, x) => ({ lv: 'info', t: P(b, 'Mode transition: STOP → STARTUP → RUN', 'Controller Log: mode change "
+ },
+ {
+  "k": ", major faults cleared",
+  "f": "hw-diag.js",
+  "at": "swRun: (b, x) => ({ lv: 'info', t: P(b, 'Mode transition: STOP → STARTUP → RUN', 'Controller Log: mode change "
+ },
+ {
+  "k": "Reset warm, application started: state RUN",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "You moved the mode switch back to RUN. The CPU starts the program again.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "TIA Portal can do the same with Online → Start CPU.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Going from PROG to RUN with the key also clears the major faults. Studio 5000 can do it with Clear Majors.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "After an exception, the IDE needs Reset warm and then Start.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Diagnostic interrupt: AI 4xI (slot 4), channel 2: wire break. Incoming event",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The card measures 0 mA on channel 2. A 4–20 mA signal is never below 4 mA when the wire is OK (4 mA is a \"live zero\"). So the card knows: the wire is broken. It sets the value to 32767 (7FFF hex), sets the value status bit QI to 0 (bad) and calls OB82 (diagnostic interrupt) if it exists. An S7-1500 stays in RUN, so YOUR program must check the value status. Check terminal -X4:5, the cable and the sensor -B20.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "I/O module",
+  "f": "hw-diag.js",
+  "at": "{ lv: 'warn', key: 1, code: 'I/O module', t: 'Module Local:3 (1756-IF8): channel 2 under range (0 mA). Local:3"
+ },
+ {
+  "k": "Module Local:3 (1756-IF8): channel 2 under range (0 mA). Local:3:I.Ch2Fault = 1",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "This is not a controller fault: the controller stays in Run. The module marks the channel: Ch2Fault = 1 and Ch2Underrange = 1, and the module gets a yellow triangle in the I/O tree. A 4–20 mA signal is never below 4 mA when the wire is OK (4 mA is a \"live zero\"), so 0 mA means a broken wire. YOUR program must read Ch2Fault. Check terminal -X4:5, the cable and the sensor -B20.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "I/O diagnosis: AI 4 (slot 4), channel 2: wire break. AI_Ch2_Error = TRUE",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The application keeps running. The card reports the broken wire in its status: a red triangle in the device tree and an error bit in the I/O mapping. A 4–20 mA signal is never below 4 mA when the wire is OK (4 mA is a \"live zero\"), so 0 mA means a broken wire. YOUR program must read the error bit. Check terminal -X4:5, the cable and the sensor -B20.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Diagnostic interrupt: AI 4xI (slot 4), channel 2: wire break. Outgoing event",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Module Local:3: channel 2 fault cleared. Ch2Fault = 0",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "I/O diagnosis: AI 4 (slot 4), channel 2: OK again",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Outgoing means: the fault is gone. The current is back in the 4–20 mA range, so the value is valid again.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Programming error: array index out of range. \"Recipes\"[Recipe_No], Recipe_No = 12, array 0 … 9. FB \"Recipe_Load\", network 3. OB121 not loaded",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The operator typed recipe 12 on the HMI. The array has only 10 elements (0 … 9), so element 12 does not exist: a programming error. TIA would now call OB121 (programming error). OB121 is not in the project, so the CPU goes to STOP. The button \"Open in editor\" jumps right to network 3.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Major · Type 04 Code 20",
+  "f": "hw-diag.js",
+  "at": "{ lv: 'err', key: 1, code: 'Major · Type 04 Code 20', t: 'Major fault Type 04 Code 20: array subscript too lar"
+ },
+ {
+  "k": "Major fault Type 04 Code 20: array subscript too large. Task MainTask, program MainProgram, routine Recipe_Load, rung 3",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Type 4 = program fault. Code 20 = an array index is outside the array (or a CONTROL .POS / .LEN is wrong). The program asked for Recipes[12], but the array has 10 elements (0 … 9). No fault routine cleared it, so the controller faulted: the program stops and the outputs go to their fault state (normally off).",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Exception: access violation in task MainTask. POU Recipe_Load, line 3: Recipes[Recipe_No], Recipe_No = 12, array [0..9]",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The index pointed outside the array, into memory that does not belong to it. The runtime stopped the application (state: Exception). A smaller overrun is even worse: no exception, just wrong data. Tip: add the POU CheckBounds (Add Object → POU for implicit checks) and you find these bugs while you test.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Mode",
+  "f": "hw-diag.js",
+  "at": "idxStop: (b) => ({ lv: 'err', key: 1, code: P(b, '', 'Mode', ''), t: P(b, 'STOP caused by programming error (O"
+ },
+ {
+  "k": "STOP caused by programming error (OB121 not loaded)",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Controller mode: Faulted (major fault). Program stopped",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Application stopped: state Exception",
+  "f": "hw-diag.js",
+  "at": "idxStop: (b) => ({ lv: 'err', key: 1, code: P(b, '', 'Mode', ''), t: P(b, 'STOP caused by programming error (O"
+ },
+ {
+  "k": "The CPU stopped by itself: the program does not run and the outputs are off. The REASON is in the entry just below this one (it is older). Always read the entries under a STOP.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Time error: maximum cycle time exceeded (150 ms). FB \"Part_Search\", network 2. OB80 not loaded",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "One scan took longer than the maximum cycle time (150 ms, set in the CPU properties → Cycle). A WHILE loop waits for the input Part_Found. But the inputs are copied only BETWEEN two scans, so inside the loop the input can never change: an endless loop. OB80 (time error) is not in the project, so the CPU goes to STOP. Even with OB80: a scan that takes twice the maximum time always means STOP.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Major · Type 06 Code 01",
+  "f": "hw-diag.js",
+  "at": "{ lv: 'err', key: 1, code: 'Major · Type 06 Code 01', t: 'Major fault Type 06 Code 01: task watchdog expired. "
+ },
+ {
+  "k": "Major fault Type 06 Code 01: task watchdog expired. Task MainTask did not finish in 500 ms",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Type 6 = task watchdog. The task did not finish within its watchdog time (task properties: 500 ms). A WHILE loop in routine Part_Search waits for Part_Found, and the part does not come. While the loop runs, no other rung runs and no output changes. The controller faults: the program stops.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Exception: watchdog in task MainTask (watchdog 100 ms). POU Part_Search, line 2",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The task did not finish within its watchdog time (task configuration: watchdog 100 ms, sensitivity 1). A WHILE loop waits for the input Part_Found. But the inputs are copied only at the start of the task cycle, so inside the loop the input can never change: an endless loop. The runtime stops the application (state: Exception).",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "STOP caused by time error (OB80 not loaded)",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Rack/station failure: IO device \"ET200SP-3\" (PROFINET device number 3) is not reachable. Incoming event",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The CPU lost the PROFINET connection to the remote station. Its inputs read 0 and its outputs go off. An S7-1500 stays in RUN and calls OB86 (rack/station failure) if it exists. An old S7-300/400 WITHOUT OB86 would go to STOP. On the station the BF LED (bus fault) is red. Check the cable, the switch port and the 24 V of the station.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "I/O fault · 16#0203",
+  "f": "hw-diag.js",
+  "at": "{ lv: 'warn', key: 1, code: 'I/O fault · 16#0203', t: 'Module Remote_Station (1734-AENTR): code 16#0203, conne"
+ },
+ {
+  "k": "Module Remote_Station (1734-AENTR): code 16#0203, connection timed out",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The controller lost its EtherNet/IP connection to the Point I/O adapter. The I/O LED on the controller flashes (newer 5580 controllers have no I/O LED: there you see it on the display and in the I/O tree), the module gets a yellow triangle, and its outputs go off. The controller stays in Run. Only if \"Major fault on controller if connection fails while in Run mode\" is ticked (Module Properties → Connection) would it fault with Type 03 Code 16. Check the cable, the switch port and the 24 V of the station.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "EtherCAT: slave 1001 \"Coupler_3\" lost (state INIT, not OP). Its I/O is not updated",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The EtherCAT master lost the remote coupler: a red triangle in the device tree. The application keeps running, but the I/O of that station is not updated and its outputs go off. The program can read the slave state (8 = OP = running). Check the cable, the connector and the 24 V of the coupler.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Rack/station return: IO device \"ET200SP-3\". Outgoing event",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Module Remote_Station: connection running again",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "EtherCAT: slave 1001 \"Coupler_3\" back in state OP",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Outgoing / running again: the station answers again. Its inputs and outputs work again.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Force job started: %Q0.3 \"Conveyor_Motor\" = TRUE",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "A force wins over the program: the CPU writes TRUE to %Q0.3, whatever the program says. The MAINT LED is yellow while any force is active. Somebody forced the conveyor during a repair and forgot it. Forces stay active after STOP → RUN. Where: the force table → \"Stop forcing\".",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Forces",
+  "f": "hw-diag.js",
+  "at": "{ lv: 'warn', key: 1, code: 'Forces', t: 'I/O forces enabled: Local:2:O.Data.3 (Conveyor_Motor) forced ON',"
+ },
+ {
+  "k": "I/O forces enabled: Local:2:O.Data.3 (Conveyor_Motor) forced ON",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Forces override the program. The FORCE LED is solid amber: forces are installed AND enabled (flashing amber = installed, not enabled). Somebody forced the conveyor during a repair and forgot it. Forces stay after PROG → RUN. Where: the online toolbar → I/O Forces → Remove All. (A low battery would be a minor fault, Type 10 Code 10.)",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "A forced variable gets the forced value in every cycle, whatever the program writes. The online view marks it with an F. Somebody forced the conveyor during a repair and forgot it. Forces stay after STOP → RUN. Where: Debug → Unforce values.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Force job ended: all forces removed",
+  "f": "hw-diag.js",
+  "at": "frcOff: (b) => ({ lv: 'ok', t: P(b, 'Force job ended: all forces removed', 'I/O forces removed', 'All forced v"
+ },
+ {
+  "k": "I/O forces removed",
+  "f": "hw-diag.js",
+  "at": "frcOff: (b) => ({ lv: 'ok', t: P(b, 'Force job ended: all forces removed', 'I/O forces removed', 'All forced v"
+ },
+ {
+  "k": "All forced values removed",
+  "f": "hw-diag.js",
+  "at": "frcOff: (b) => ({ lv: 'ok', t: P(b, 'Force job ended: all forces removed', 'I/O forces removed', 'All forced v"
+ },
+ {
+  "k": "No force is active now. The program controls every output again.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Level alarm",
+  "f": "hw-diag.js",
+  "at": "id: 'wire', chip: 'Level alarm', stops: false,"
+ },
+ {
+  "k": "\"The tank level on the HMI shows a crazy value and the pump stopped with a level alarm. But I can see the tank: it is half full!\"",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The tank is really full (20 mA)",
+  "f": "hw-diag.js",
+  "at": "{ id: 'full', t: 'The tank is really full (20 mA)', no: 'No: a full tank gives 20 mA, a valid value, and no di"
+ },
+ {
+  "k": "No: a full tank gives 20 mA, a valid value, and no diagnostic entry. The operator sees a half-full tank, and the entry says wire break.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Wire break on AI channel 2 (0 mA)",
+  "f": "hw-diag.js",
+  "at": "{ id: 'wire', ok: 1, t: 'Wire break on AI channel 2 (0 mA)', yes: 'Right: 0 mA on a 4–20 mA input means the wi"
+ },
+ {
+  "k": "Right: 0 mA on a 4–20 mA input means the wire is broken. The card found it and reported it.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The scaling in the program is wrong",
+  "f": "hw-diag.js",
+  "at": "{ id: 'scale', t: 'The scaling in the program is wrong', no: 'No: the scaling worked for years. The raw value "
+ },
+ {
+  "k": "No: the scaling worked for years. The raw value itself is wrong, and the entry tells you why: wire break.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The analog card has no 24 V power",
+  "f": "hw-diag.js",
+  "at": "{ id: 'pow', t: 'The analog card has no 24 V power', no: 'No: then all 4 channels would be in fault, and the c"
+ },
+ {
+  "k": "No: then all 4 channels would be in fault, and the card LEDs would be off. Only channel 2 is in fault.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Change the scaling to 0 … 32767",
+  "f": "hw-diag.js",
+  "at": "{ id: 'scale', t: 'Change the scaling to 0 … 32767', no: (b) => 'No: ' + (b === 'tia' ? '32767 is not a level."
+ },
+ {
+  "k": "No:",
+  "f": "hw-diag.js",
+  "at": "{ id: 'scale', t: 'Change the scaling to 0 … 32767', no: (b) => 'No: ' + (b === 'tia' ? '32767 is not a level."
+ },
+ {
+  "k": "32767 is not a level. It is the card saying \"invalid value\".",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "the value is not a level any more: it is invalid.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "A new scaling only hides the fault.",
+  "f": "hw-diag.js",
+  "at": "{ id: 'scale', t: 'Change the scaling to 0 … 32767', no: (b) => 'No: ' + (b === 'tia' ? '32767 is not a level."
+ },
+ {
+  "k": "No: {0} A new scaling only hides the fault.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Reconnect the wire at terminal -X4:5",
+  "f": "hw-diag.js",
+  "at": "{ id: 'wire', need: 1, t: 'Reconnect the wire at terminal -X4:5', short: 'reconnect the wire',"
+ },
+ {
+  "k": "reconnect the wire",
+  "f": "hw-diag.js",
+  "at": "{ id: 'wire', need: 1, t: 'Reconnect the wire at terminal -X4:5', short: 'reconnect the wire',"
+ },
+ {
+  "k": "You found a loose wire at terminal -X4:5 and tightened it. The current is back: 11.4 mA. The card reports \"fault gone\" (a green entry at the top), and the red LEDs go off.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Replace the analog card",
+  "f": "hw-diag.js",
+  "at": "{ id: 'card', t: 'Replace the analog card', no: 'Not needed: the card is fine. It found the broken wire and to"
+ },
+ {
+  "k": "Not needed: the card is fine. It found the broken wire and told you so. A new card would show the same fault.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Program: use the fault bit (alarm + safe state)",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "the program reads the fault bit",
+  "f": "hw-diag.js",
+  "at": "{ id: 'prog', need: 1, t: 'Program: use the fault bit (alarm + safe state)', short: 'the program reads the fau"
+ },
+ {
+  "k": "Now the program checks",
+  "f": "hw-diag.js",
+  "at": "yes: (b) => 'Now the program checks ' + BR[b].badTxt + ' first. A bad value is not used: the HMI says \"Level s"
+ },
+ {
+  "k": "first. A bad value is not used: the HMI says \"Level sensor -B20: wire break\" and the pump stays off safely. The next wire break gives a TRUE alarm, not a false one.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Now the program checks {0} first. A bad value is not used: the HMI says \"Level sensor -B20: wire break\" and the pump stays off safely. The next wire break gives a TRUE alarm, not a false one.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Recipe 12",
+  "f": "hw-diag.js",
+  "at": "id: 'index', chip: 'Recipe 12', stops: true,"
+ },
+ {
+  "k": "\"I typed recipe 12 for the new product, and the whole machine stopped. All outputs are off, and there is a red light on the PLC.\"",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The recipe data was never downloaded",
+  "f": "hw-diag.js",
+  "at": "{ id: 'dl', t: 'The recipe data was never downloaded', no: 'No: then the entry would say so. Read it again: it"
+ },
+ {
+  "k": "No: then the entry would say so. Read it again: it names the index (12) and the size of the array (0 … 9).",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The scan took too long (watchdog)",
+  "f": "hw-diag.js",
+  "at": "{ id: 'wd', t: 'The scan took too long (watchdog)', no: 'No: that is a different entry (time error / task watc"
+ },
+ {
+  "k": "No: that is a different entry (time error / task watchdog). This entry is about an array index.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Recipe_No = 12 is outside the array (0 … 9)",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Right: element 12 does not exist. The program used a number from the HMI without checking it.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The cable to the HMI is broken",
+  "f": "hw-diag.js",
+  "at": "{ id: 'hmi', t: 'The cable to the HMI is broken', no: 'No: the value 12 came from the HMI without a problem. T"
+ },
+ {
+  "k": "No: the value 12 came from the HMI without a problem. The value itself is the problem.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Make the array bigger: 0 … 99",
+  "f": "hw-diag.js",
+  "at": "{ id: 'big', t: 'Make the array bigger: 0 … 99', no: 'Not enough: next time the operator types 120. Check EVER"
+ },
+ {
+  "k": "Not enough: next time the operator types 120. Check EVERY index that comes from outside (HMI, network, calculation).",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Add an empty OB121 to stay in RUN",
+  "f": "hw-diag.js",
+  "at": "{ id: 'ob', t: (b) => P(b, 'Add an empty OB121 to stay in RUN', 'Add a fault routine that clears it', 'Add Che"
+ },
+ {
+  "k": "Add a fault routine that clears it",
+  "f": "hw-diag.js",
+  "at": "{ id: 'ob', t: (b) => P(b, 'Add an empty OB121 to stay in RUN', 'Add a fault routine that clears it', 'Add Che"
+ },
+ {
+  "k": "Add CheckBounds that limits the index",
+  "f": "hw-diag.js",
+  "at": "{ id: 'ob', t: (b) => P(b, 'Add an empty OB121 to stay in RUN', 'Add a fault routine that clears it', 'Add Che"
+ },
+ {
+  "k": "The CPU would stay in RUN, but the bad instruction is simply skipped and nobody knows. An error OB is a place to REACT (alarm, safe state), not a fix for the bug.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The controller would stay in Run, but the bad rung is silently ignored and nobody knows. A fault routine is a place to REACT (alarm, safe state), not a fix for the bug.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "CheckBounds would quietly change 12 into 9: the machine runs recipe 9 and nobody knows. Use CheckBounds in the test to FIND bugs, not to hide them.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Check the index first (0 … 9), else alarm",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "check the index before use",
+  "f": "hw-diag.js",
+  "at": "{ id: 'check', need: 1, t: 'Check the index first (0 … 9), else alarm', short: 'check the index before use',"
+ },
+ {
+  "k": "Good: the program now uses the array only when 0 ≤ Recipe_No ≤ 9. Recipe 12 gives the alarm \"Recipe does not exist\" and keeps the old recipe. Even better: also limit the HMI input to 0 … 9.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Download the same program again",
+  "f": "hw-diag.js",
+  "at": "{ id: 'dl', t: 'Download the same program again', no: 'The program is the same, so the bug is the same: Recipe"
+ },
+ {
+  "k": "The program is the same, so the bug is the same: Recipe_No is still 12, and the CPU stops again.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Recipe_No is still 12, and the program still uses it without a check.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Frozen",
+  "f": "hw-diag.js",
+  "at": "id: 'loop', chip: 'Frozen', stops: true,"
+ },
+ {
+  "k": "\"The machine froze in the middle of the cycle: nothing moved, not even the lamps. Then everything went off. The PLC has a red light.\"",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The CPU is too slow for this program",
+  "f": "hw-diag.js",
+  "at": "{ id: 'slow', t: 'The CPU is too slow for this program', no: (b) => 'No: the scan was 8 ms for months. Suddenl"
+ },
+ {
+  "k": "No: the scan was 8 ms for months. Suddenly one scan took more than",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "ms: something waits inside the scan.",
+  "f": "hw-diag.js",
+  "at": "{ id: 'slow', t: 'The CPU is too slow for this program', no: (b) => 'No: the scan was 8 ms for months. Suddenl"
+ },
+ {
+  "k": "No: the scan was 8 ms for months. Suddenly one scan took more than {0} ms: something waits inside the scan.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "A WHILE loop waits for an input",
+  "f": "hw-diag.js",
+  "at": "{ id: 'loop', ok: 1, t: 'A WHILE loop waits for an input', yes: 'Right: the loop waits for Part_Found inside o"
+ },
+ {
+  "k": "Right: the loop waits for Part_Found inside one scan. Nothing else runs, and the loop never ends.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The network has too much traffic",
+  "f": "hw-diag.js",
+  "at": "{ id: 'net', t: 'The network has too much traffic', no: 'No: network traffic does not stop the program. The en"
+ },
+ {
+  "k": "No: network traffic does not stop the program. The entry names a program block: Part_Search.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "An array index is out of range",
+  "f": "hw-diag.js",
+  "at": "{ id: 'idx', t: 'An array index is out of range', no: 'No: that would be a different entry (programming error "
+ },
+ {
+  "k": "No: that would be a different entry (programming error / Type 04 Code 20). This one is about time.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Raise the max cycle time to 6 seconds",
+  "f": "hw-diag.js",
+  "at": "{ id: 'time', t: 'Raise the max cycle time to 6 seconds', no: 'The loop is endless: it reaches 6 s too. And fo"
+ },
+ {
+  "k": "The loop is endless: it reaches 6 s too. And for 6 s no rung runs and no output changes: the machine is frozen and blind.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Add an empty OB80 to stay in RUN",
+  "f": "hw-diag.js",
+  "at": "{ id: 'ob', t: (b) => P(b, 'Add an empty OB80 to stay in RUN', 'Add a fault routine that clears it', 'Raise th"
+ },
+ {
+  "k": "Raise the watchdog sensitivity to 100",
+  "f": "hw-diag.js",
+  "at": "{ id: 'ob', t: (b) => P(b, 'Add an empty OB80 to stay in RUN', 'Add a fault routine that clears it', 'Raise th"
+ },
+ {
+  "k": "OB80 helps only after a short overrun. An endless loop reaches twice the maximum cycle time, and then the CPU goes to STOP anyway.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Clearing the fault does not end the loop: the task is still stuck, and the watchdog fires again.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Then the watchdog waits longer, but the loop never ends. The application still stops, just later.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Buy a faster CPU for this machine",
+  "f": "hw-diag.js",
+  "at": "{ id: 'cpu', t: 'Buy a faster CPU for this machine', no: 'An endless loop is endless on every CPU.' },"
+ },
+ {
+  "k": "An endless loop is endless on every CPU.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Remove the loop: check the input once per scan",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "no waiting loop (IF, not WHILE)",
+  "f": "hw-diag.js",
+  "at": "{ id: 'loop', need: 1, t: 'Remove the loop: check the input once per scan', short: 'no waiting loop (IF, not W"
+ },
+ {
+  "k": "Now step 10 waits with IF, not WHILE: every scan checks Part_Found once and goes on. The scan time is back to 8 ms. A PLC program never waits INSIDE a scan: it waits ACROSS many scans.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The WHILE loop is still there, and the part still does not come.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Infeed dead",
+  "f": "hw-diag.js",
+  "at": "id: 'station', chip: 'Infeed dead', stops: false,"
+ },
+ {
+  "k": "\"The infeed conveyor stopped. The HMI still says AUTO, running. There is no alarm!\"",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The remote station lost its program",
+  "f": "hw-diag.js",
+  "at": "{ id: 'prog', t: 'The remote station lost its program', no: 'No: a remote I/O station has no program. It only "
+ },
+ {
+  "k": "No: a remote I/O station has no program. It only reads inputs and switches outputs for the CPU.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The CPU went into STOP mode",
+  "f": "hw-diag.js",
+  "at": "{ id: 'cpu', t: 'The CPU went into STOP mode', no: 'No: look at the CPU: RUN is green. The program runs; it ju"
+ },
+ {
+  "k": "No: look at the CPU: RUN is green. The program runs; it just cannot reach the station.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The conveyor motor is overloaded",
+  "f": "hw-diag.js",
+  "at": "{ id: 'ol', t: 'The conveyor motor is overloaded', no: 'No: then the motor protection would trip, and the CPU "
+ },
+ {
+  "k": "No: then the motor protection would trip, and the CPU would still see the station. The entry says: station not reachable.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The network cable to the station is broken",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Right: the CPU cannot reach the station, so the station switched its outputs off. The bus fault LED on the station is red.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Program: read the station status, stop + alarm",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "the program reads the station status",
+  "f": "hw-diag.js",
+  "at": "{ id: 'prog', need: 1, t: 'Program: read the station status, stop + alarm', short: 'the program reads the stat"
+ },
+ {
+  "k": "Now the program reads the station status. If the station is lost, it stops the line in order and shows \"Remote station 3 lost\". The operator calls the right person at once.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Download the whole program again",
+  "f": "hw-diag.js",
+  "at": "{ id: 'dl', t: 'Download the whole program again', no: 'The program did not change. A download does not fix a "
+ },
+ {
+  "k": "The program did not change. A download does not fix a cable.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Plug the cable back in at the switch",
+  "f": "hw-diag.js",
+  "at": "{ id: 'cable', need: 1, t: 'Plug the cable back in at the switch', short: 'reconnect the network cable',"
+ },
+ {
+  "k": "reconnect the network cable",
+  "f": "hw-diag.js",
+  "at": "{ id: 'cable', need: 1, t: 'Plug the cable back in at the switch', short: 'reconnect the network cable',"
+ },
+ {
+  "k": "A forklift had pulled the cable out of switch port 3 (it was not in a cable tray). Plugged in: the station is back (a green entry at the top), the bus fault LED goes off and the conveyor runs again.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Replace the CPU with a new one",
+  "f": "hw-diag.js",
+  "at": "{ id: 'cpu', t: 'Replace the CPU with a new one', no: 'The CPU found the problem and reported it. The CPU is f"
+ },
+ {
+  "k": "The CPU found the problem and reported it. The CPU is fine.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Yellow LED",
+  "f": "hw-diag.js",
+  "at": "id: 'force', chip: 'Yellow LED', stops: false,"
+ },
+ {
+  "k": "\"There is a yellow light on the PLC. And the conveyor runs all the time, even when there are no parts.\"",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The backup battery is low",
+  "f": "hw-diag.js",
+  "at": "{ id: 'bat', t: 'The backup battery is low', no: 'A good idea: a yellow LED can mean a battery or a memory car"
+ },
+ {
+  "k": "A good idea: a yellow LED can mean a battery or a memory card. But read the entry: it says force.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The output card is defective",
+  "f": "hw-diag.js",
+  "at": "{ id: 'card', t: 'The output card is defective', no: 'No: the card does exactly what it is told. The force tel"
+ },
+ {
+  "k": "No: the card does exactly what it is told. The force tells it TRUE.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "A force on the conveyor output is active",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Right: a force wins over the program. The program says FALSE, the force says TRUE, so the motor runs.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The program is stuck in a loop",
+  "f": "hw-diag.js",
+  "at": "{ id: 'loop', t: 'The program is stuck in a loop', no: 'No: the CPU is in RUN and the scan time is short. A st"
+ },
+ {
+  "k": "No: the CPU is in RUN and the scan time is short. A stuck program would stop the CPU.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Change the program to stop the motor",
+  "f": "hw-diag.js",
+  "at": "{ id: 'prog', t: 'Change the program to stop the motor', no: 'The program already says FALSE. A force wins ove"
+ },
+ {
+  "k": "The program already says FALSE. A force wins over the program, so no program change helps.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Switch the PLC off and on again",
+  "f": "hw-diag.js",
+  "at": "{ id: 'pow', t: 'Switch the PLC off and on again', no: 'Forces stay active after STOP → RUN, and on many PLCs "
+ },
+ {
+  "k": "Forces stay active after STOP → RUN, and on many PLCs even after power off. Remove them in the tool.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Replace the output card",
+  "f": "hw-diag.js",
+  "at": "{ id: 'card', t: 'Replace the output card', no: 'The card is fine: it switches what it is told to switch.' },"
+ },
+ {
+  "k": "The card is fine: it switches what it is told to switch.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Force table: Stop forcing",
+  "f": "hw-diag.js",
+  "at": "{ id: 'unforce', need: 1, t: (b) => P(b, 'Force table: Stop forcing', 'Remove all I/O forces', 'Debug: Unforce"
+ },
+ {
+  "k": "Remove all I/O forces",
+  "f": "hw-diag.js",
+  "at": "{ id: 'unforce', need: 1, t: (b) => P(b, 'Force table: Stop forcing', 'Remove all I/O forces', 'Debug: Unforce"
+ },
+ {
+  "k": "Debug: Unforce all values",
+  "f": "hw-diag.js",
+  "at": "{ id: 'unforce', need: 1, t: (b) => P(b, 'Force table: Stop forcing', 'Remove all I/O forces', 'Debug: Unforce"
+ },
+ {
+  "k": "remove all forces",
+  "f": "hw-diag.js",
+  "at": "{ id: 'unforce', need: 1, t: (b) => P(b, 'Force table: Stop forcing', 'Remove all I/O forces', 'Debug: Unforce"
+ },
+ {
+  "k": "All forces removed. The program controls",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "again: the conveyor stops until a part is ready, and the",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "LED goes off. Rule: remove every force after a test, and write it in the logbook.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "All forces removed. The program controls {0} again: the conveyor stops until a part is ready, and the {1} LED goes off. Rule: remove every force after a test, and write it in the logbook.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Read the diagnostics",
+  "f": "hw-diag.js",
+  "at": "{ ok: S.read, t: 'Read the diagnostics', d: S.read ? 'You opened the entry that names the problem.' : 'Click t"
+ },
+ {
+  "k": "You opened the entry that names the problem.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Click the newest red or yellow entry in the",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Click the newest red or yellow entry in the {0}.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Read the diagnostics first: click the newest red or yellow entry in the",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "(newest at the top).",
+  "f": "hw-diag.js",
+  "at": "{ ok: S.read, t: 'Read the diagnostics', d: S.read ? 'You opened the entry that names the problem.' : 'Click t"
+ },
+ {
+  "k": "Read the diagnostics first: click the newest red or yellow entry in the {0} (newest at the top).",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Name the cause",
+  "f": "hw-diag.js",
+  "at": "{ ok: !!S.cause, t: 'Name the cause', d: S.cause ? D.causes.find((c) => c.ok).t : 'Step 2: pick one cause.', h"
+ },
+ {
+  "k": "Step 2: pick one cause.",
+  "f": "hw-diag.js",
+  "at": "{ ok: !!S.cause, t: 'Name the cause', d: S.cause ? D.causes.find((c) => c.ok).t : 'Step 2: pick one cause.', h"
+ },
+ {
+  "k": "Pick the cause in step 2. The entry you opened tells you.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Fix:",
+  "f": "hw-diag.js",
+  "at": "D.fixes.filter((f) => f.need).forEach((f) => list.push({ ok: fixedId(f.id), t: 'Fix: ' + f.short, d: fixedId(f"
+ },
+ {
+  "k": "Done.",
+  "f": "hw-diag.js",
+  "at": "D.fixes.filter((f) => f.need).forEach((f) => list.push({ ok: fixedId(f.id), t: 'Fix: ' + f.short, d: fixedId(f"
+ },
+ {
+  "k": "Step 3: apply the right fix.",
+  "f": "hw-diag.js",
+  "at": "D.fixes.filter((f) => f.need).forEach((f) => list.push({ ok: fixedId(f.id), t: 'Fix: ' + f.short, d: fixedId(f"
+ },
+ {
+  "k": "Name the cause first.",
+  "f": "hw-diag.js",
+  "at": "D.fixes.filter((f) => f.need).forEach((f) => list.push({ ok: fixedId(f.id), t: 'Fix: ' + f.short, d: fixedId(f"
+ },
+ {
+  "k": "One more fix in step 3:",
+  "f": "hw-diag.js",
+  "at": "D.fixes.filter((f) => f.need).forEach((f) => list.push({ ok: fixedId(f.id), t: 'Fix: ' + f.short, d: fixedId(f"
+ },
+ {
+  "k": "One more fix in step 3: {0}.",
+  "f": "hw-diag.js",
+  "at": "D.fixes.filter((f) => f.need).forEach((f) => list.push({ ok: fixedId(f.id), t: 'Fix: ' + f.short, d: fixedId(f"
+ },
+ {
+  "k": "Step 3: choose a fix.",
+  "f": "hw-diag.js",
+  "at": "D.fixes.filter((f) => f.need).forEach((f) => list.push({ ok: fixedId(f.id), t: 'Fix: ' + f.short, d: fixedId(f"
+ },
+ {
+  "k": "This fault needs two fixes: the hardware AND the program.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Fix the cause, not the symptom.",
+  "f": "hw-diag.js",
+  "at": "D.fixes.filter((f) => f.need).forEach((f) => list.push({ ok: fixedId(f.id), t: 'Fix: ' + f.short, d: fixedId(f"
+ },
+ {
+  "k": "Restart: STOP → RUN, RUN LED green",
+  "f": "hw-diag.js",
+  "at": "? { ok: normal, t: 'Restart: STOP → RUN, RUN LED green', d: normal ? 'The program runs again.' : S.cpu === 'ru"
+ },
+ {
+  "k": "The program runs again.",
+  "f": "hw-diag.js",
+  "at": "? { ok: normal, t: 'Restart: STOP → RUN, RUN LED green', d: normal ? 'The program runs again.' : S.cpu === 'ru"
+ },
+ {
+  "k": "Running.",
+  "f": "hw-diag.js",
+  "at": "? { ok: normal, t: 'Restart: STOP → RUN, RUN LED green', d: normal ? 'The program runs again.' : S.cpu === 'ru"
+ },
+ {
+  "k": "The CPU is in STOP.",
+  "f": "hw-diag.js",
+  "at": "? { ok: normal, t: 'Restart: STOP → RUN, RUN LED green', d: normal ? 'The program runs again.' : S.cpu === 'ru"
+ },
+ {
+  "k": "Restart now:",
+  "f": "hw-diag.js",
+  "at": "? { ok: normal, t: 'Restart: STOP → RUN, RUN LED green', d: normal ? 'The program runs again.' : S.cpu === 'ru"
+ },
+ {
+  "k": "Fix the cause first: a restart alone gives the same STOP again.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "All LEDs normal again",
+  "f": "hw-diag.js",
+  "at": ": { ok: normal, t: 'All LEDs normal again', d: normal ? 'RUN green, no red, no yellow.' : 'Look at the LEDs on"
+ },
+ {
+  "k": "RUN green, no red, no yellow.",
+  "f": "hw-diag.js",
+  "at": ": { ok: normal, t: 'All LEDs normal again', d: normal ? 'RUN green, no red, no yellow.' : 'Look at the LEDs on"
+ },
+ {
+  "k": "Look at the LEDs on the CPU and the modules.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Switch the CPU back to RUN.",
+  "f": "hw-diag.js",
+  "at": ": { ok: normal, t: 'All LEDs normal again', d: normal ? 'RUN green, no red, no yellow.' : 'Look at the LEDs on"
+ },
+ {
+  "k": "Apply the fix that removes the red or yellow LED.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "CPU diagnostics: the CPU is in STOP. What now?",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "PLC brand",
+  "f": "hw-diag.js",
+  "at": "root.innerHTML = `\n<div class=\"hwd-head\"><h4 class=\"hwd-title\">CPU diagnostics: the CPU is in STOP. What now?<"
+ },
+ {
+  "k": "Five calls from the night shift. For each one: <b>read</b> the diagnostics, <b>name</b> the cause, apply the right <b>fix</b>, and <b>restart</b> until RUN is green. This is the routine interviewers want to hear.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Faults",
+  "f": "hw-diag.js",
+  "at": "root.innerHTML = `\n<div class=\"hwd-head\"><h4 class=\"hwd-title\">CPU diagnostics: the CPU is in STOP. What now?<"
+ },
+ {
+  "k": "<b>The PLC</b><span>Local rack and a remote I/O station. Watch the LEDs.</span>",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "<b>What the program does</b><span class=\"hwd-lang\"></span>",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "<span class=\"hwd-k\">What happened</span>",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "more ▾",
+  "f": "hw-diag.js",
+  "at": "root.innerHTML = `\n<div class=\"hwd-head\"><h4 class=\"hwd-title\">CPU diagnostics: the CPU is in STOP. What now?<"
+ },
+ {
+  "k": "r blink",
+  "f": "hw-diag.js",
+  "at": "if (name === 'ERROR') return fault ? 'r blink' : io ? 'r blink' : '';"
+ },
+ {
+  "k": "g blink",
+  "f": "hw-diag.js",
+  "at": "if (name === 'I/O') return H.remLost ? 'g blink' : 'g';"
+ },
+ {
+  "k": "Major Fault",
+  "f": "hw-diag.js",
+  "at": "if (b === 'rockwell') { const c = D.id === 'index' ? 'T04:C20' : 'T06:C01'; return ['r', 'Major Fault ' + c]; "
+ },
+ {
+  "k": "STOP · error",
+  "f": "hw-diag.js",
+  "at": "return ['r', 'STOP · error'];"
+ },
+ {
+  "k": "Prog",
+  "f": "hw-diag.js",
+  "at": "if (H.cpu === 'stop') return ['y', b === 'rockwell' ? 'Prog' : 'STOP'];"
+ },
+ {
+  "k": "Rem Run · I/O Fault",
+  "f": "hw-diag.js",
+  "at": "if (b === 'rockwell') return H.remLost ? ['y', 'Rem Run · I/O Fault'] : H.forced ? ['y', 'Rem Run · Forces'] :"
+ },
+ {
+  "k": "Rem Run · Forces",
+  "f": "hw-diag.js",
+  "at": "if (b === 'rockwell') return H.remLost ? ['y', 'Rem Run · I/O Fault'] : H.forced ? ['y', 'Rem Run · Forces'] :"
+ },
+ {
+  "k": "Rem Run",
+  "f": "hw-diag.js",
+  "at": "if (b === 'rockwell') return H.remLost ? ['y', 'Rem Run · I/O Fault'] : H.forced ? ['y', 'Rem Run · Forces'] :"
+ },
+ {
+  "k": "RUN · 1 error",
+  "f": "hw-diag.js",
+  "at": "if (H.aiBad || H.remLost) return ['y', 'RUN · 1 error'];"
+ },
+ {
+  "k": "RUN · force",
+  "f": "hw-diag.js",
+  "at": "if (H.forced) return ['y', 'RUN · force'];"
+ },
+ {
+  "k": "<small>Local rack</small>",
+  "f": "hw-diag.js",
+  "at": "let h = '<div class=\"hwd-st\"><small>Local rack</small><div class=\"hwd-rack\">';"
+ },
+ {
+  "k": "Power supply: on",
+  "f": "hw-diag.js",
+  "at": "h += mod('#64717c', '#fff', 'PS', `<span class=\"hwd-big\">24V</span>${L('g', 'ON')}`, B.ps, 'ps', false, 'Power"
+ },
+ {
+  "k": "program runs",
+  "f": "hw-diag.js",
+  "at": "h += `<div class=\"hwd-mod cpu${H.cpu === 'fault' ? ' bad' : ''}\" style=\"--c:#24303a;--ci:#fff\"><span class=\"hw"
+ },
+ {
+  "k": "program stopped",
+  "f": "hw-diag.js",
+  "at": "h += `<div class=\"hwd-mod cpu${H.cpu === 'fault' ? ' bad' : ''}\" style=\"--c:#24303a;--ci:#fff\"><span class=\"hw"
+ },
+ {
+  "k": "Digital input card: OK",
+  "f": "hw-diag.js",
+  "at": "h += mod('#12803f', '#fff', B.di, `${L('g', 'RUN')}${L('', 'ERR')}${dqLeds(8, diOn)}`, 'inputs', '', false, 'D"
+ },
+ {
+  "k": "Digital output card: OK",
+  "f": "hw-diag.js",
+  "at": "h += mod('#f0a020', '#2a1a00', B.dq, `${L('g', 'RUN')}${L('', 'ERR')}${dqLeds(8, dqOn)}`, 'outputs', '', false"
+ },
+ {
+  "k": ", output 3 on",
+  "f": "hw-diag.js",
+  "at": "h += mod('#f0a020', '#2a1a00', B.dq, `${L('g', 'RUN')}${L('', 'ERR')}${dqLeds(8, dqOn)}`, 'outputs', '', false"
+ },
+ {
+  "k": "raw / ch",
+  "f": "hw-diag.js",
+  "at": "h += mod('#2160c4', '#fff', B.ai, `${L('g', 'RUN')}${L(H.aiBad ? 'r blink' : '', 'ERR')}<span class=\"hwd-ain\">"
+ },
+ {
+  "k": "mA / ch",
+  "f": "hw-diag.js",
+  "at": "h += mod('#2160c4', '#fff', B.ai, `${L('g', 'RUN')}${L(H.aiBad ? 'r blink' : '', 'ERR')}<span class=\"hwd-ain\">"
+ },
+ {
+  "k": "Analog input card",
+  "f": "hw-diag.js",
+  "at": "h += mod('#2160c4', '#fff', B.ai, `${L('g', 'RUN')}${L(H.aiBad ? 'r blink' : '', 'ERR')}<span class=\"hwd-ain\">"
+ },
+ {
+  "k": ": channel 2 in fault",
+  "f": "hw-diag.js",
+  "at": "h += mod('#2160c4', '#fff', B.ai, `${L('g', 'RUN')}${L(H.aiBad ? 'r blink' : '', 'ERR')}<span class=\"hwd-ain\">"
+ },
+ {
+  "k": "<small>Remote station 3 · {0}</small>",
+  "f": "hw-diag.js",
+  "at": "h += `<div class=\"hwd-st\"><small>Remote station 3 · ${esc(B.rem)}</small><div class=\"hwd-rack\">`;"
+ },
+ {
+  "k": "Remote station adapter",
+  "f": "hw-diag.js",
+  "at": "h += mod('#4b5966', '#fff', esc(B.im), `<span class=\"hwd-port${lost ? ' lost' : ''}\" aria-hidden=\"true\"></span"
+ },
+ {
+  "k": ": bus fault, no connection",
+  "f": "hw-diag.js",
+  "at": "h += mod('#4b5966', '#fff', esc(B.im), `<span class=\"hwd-port${lost ? ' lost' : ''}\" aria-hidden=\"true\"></span"
+ },
+ {
+  "k": "Remote input card",
+  "f": "hw-diag.js",
+  "at": "h += mod('#12803f', '#fff', 'DI 8', `${L(lost ? '' : 'g', 'RUN')}${L(lost ? 'r blink' : '', 'ERR')}${dqLeds(8,"
+ },
+ {
+  "k": "Remote output card",
+  "f": "hw-diag.js",
+  "at": "h += mod('#f0a020', '#2a1a00', 'DQ 8', `${L(lost ? '' : 'g', 'RUN')}${L(lost ? 'r blink' : '', 'ERR')}${dqLeds"
+ },
+ {
+  "k": ": outputs off",
+  "f": "hw-diag.js",
+  "at": "h += mod('#f0a020', '#2a1a00', 'DQ 8', `${L(lost ? '' : 'g', 'RUN')}${L(lost ? 'r blink' : '', 'ERR')}${dqLeds"
+ },
+ {
+  "k": "-B20 level sensor",
+  "f": "hw-diag.js",
+  "at": "f += H.aiBad ? dev('bad', 'sensor', '-B20 level sensor', '0.0 mA: wire broken at -X4:5') : dev('', 'sensor', '"
+ },
+ {
+  "k": "0.0 mA: wire broken at -X4:5",
+  "f": "hw-diag.js",
+  "at": "f += H.aiBad ? dev('bad', 'sensor', '-B20 level sensor', '0.0 mA: wire broken at -X4:5') : dev('', 'sensor', '"
+ },
+ {
+  "k": "11.4 mA = 46 % (half full)",
+  "f": "hw-diag.js",
+  "at": "f += H.aiBad ? dev('bad', 'sensor', '-B20 level sensor', '0.0 mA: wire broken at -X4:5') : dev('', 'sensor', '"
+ },
+ {
+  "k": "-M3 conveyor",
+  "f": "hw-diag.js",
+  "at": "f += H.forced ? dev(run ? 'warn' : 'off', 'belt', '-M3 conveyor ' + esc(B.q3), run ? 'RUNS: forced, no parts!'"
+ },
+ {
+  "k": "RUNS: forced, no parts!",
+  "f": "hw-diag.js",
+  "at": "f += H.forced ? dev(run ? 'warn' : 'off', 'belt', '-M3 conveyor ' + esc(B.q3), run ? 'RUNS: forced, no parts!'"
+ },
+ {
+  "k": "off (CPU in STOP)",
+  "f": "hw-diag.js",
+  "at": "f += H.forced ? dev(run ? 'warn' : 'off', 'belt', '-M3 conveyor ' + esc(B.q3), run ? 'RUNS: forced, no parts!'"
+ },
+ {
+  "k": "off: waits for a part",
+  "f": "hw-diag.js",
+  "at": "f += H.forced ? dev(run ? 'warn' : 'off', 'belt', '-M3 conveyor ' + esc(B.q3), run ? 'RUNS: forced, no parts!'"
+ },
+ {
+  "k": "-M5 infeed (station 3)",
+  "f": "hw-diag.js",
+  "at": "f += lost ? dev('bad', 'motor', '-M5 infeed (station 3)', 'stopped: no connection') : dev(run ? '' : 'off', 'm"
+ },
+ {
+  "k": "stopped: no connection",
+  "f": "hw-diag.js",
+  "at": "f += lost ? dev('bad', 'motor', '-M5 infeed (station 3)', 'stopped: no connection') : dev(run ? '' : 'off', 'm"
+ },
+ {
+  "k": "Newest first. Click an entry to read its help.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "<span></span><span>No.</span><span>Time</span><span>Event</span>",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "fault gone",
+  "f": "hw-diag.js",
+  "at": "const lvTxt = { err: 'error', warn: 'warning', ok: 'fault gone', info: 'info' }[E.lv];"
+ },
+ {
+  "k": "· No.",
+  "f": "hw-diag.js",
+  "at": "h += `<div class=\"hwd-help\"><h5>${esc(B.help)} · No. ${no}</h5><p>${nw(E.h)}</p><p class=\"hwd-where\">Where: ${"
+ },
+ {
+  "k": "Where:",
+  "f": "hw-diag.js",
+  "at": "h += `<div class=\"hwd-help\"><h5>${esc(B.help)} · No. ${no}</h5><p>${nw(E.h)}</p><p class=\"hwd-where\">Where: ${"
+ },
+ {
+  "k": "Click an entry to see its {0}.",
+  "f": "hw-diag.js",
+  "at": "} else h += `<div class=\"hwd-help none\">Click an entry to see its ${esc(B.help.toLowerCase())}. ${esc(B.where)"
+ },
+ {
+  "k": "<b>Your moves</b><span>Read → cause → fix → restart</span>",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "(read the buffer first)",
+  "f": "hw-diag.js",
+  "at": "h += `<div class=\"hwd-step${S.read ? '' : ' lock'}\"><p class=\"hwd-sh${S.cause ? ' done' : ''}\"><i>${S.cause ? "
+ },
+ {
+  "k": "<i>{0}</i>What is the cause?<small>{1}</small>",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "(this one needs 2 fixes)",
+  "f": "hw-diag.js",
+  "at": "h += `<div class=\"hwd-step${S.cause ? '' : ' lock'}\"><p class=\"hwd-sh${allFixed() ? ' done' : ''}\"><i>${allFix"
+ },
+ {
+  "k": "(name the cause first)",
+  "f": "hw-diag.js",
+  "at": "h += `<div class=\"hwd-step${S.cause ? '' : ' lock'}\"><p class=\"hwd-sh${allFixed() ? ' done' : ''}\"><i>${allFix"
+ },
+ {
+  "k": "<i>{0}</i>Apply the fix<small>{1}</small>",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "(only if the CPU is not in RUN)",
+  "f": "hw-diag.js",
+  "at": "h += `<div class=\"hwd-step\"><p class=\"hwd-sh${runOk ? ' done' : ''}\"><i>${runOk ? '✓' : '4'}</i>Restart: the m"
+ },
+ {
+  "k": "<i>{0}</i>Restart: the mode switch<small>{1}</small>",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "IF Level &gt; 95.0 OR Level &lt; 2.0 THEN",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The bad value is NOT used. HMI: \"Level sensor -B20: wire break\". The pump is held off safely. A true alarm that names the real problem.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Value valid: Level = 46.3 %, the pump runs. And the program is ready for the next wire break.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Raw 32767 →",
+  "f": "hw-diag.js",
+  "at": "if (H.aiBad) { L[1] = ln(L[1], 'bad'); sees = (b === 'tia' ? 'Raw 32767 → ' : 'Under range → ') + 'Level = ' +"
+ },
+ {
+  "k": "Under range →",
+  "f": "hw-diag.js",
+  "at": "if (H.aiBad) { L[1] = ln(L[1], 'bad'); sees = (b === 'tia' ? 'Raw 32767 → ' : 'Under range → ') + 'Level = ' +"
+ },
+ {
+  "k": "Level =",
+  "f": "hw-diag.js",
+  "at": "if (H.aiBad) { L[1] = ln(L[1], 'bad'); sees = (b === 'tia' ? 'Raw 32767 → ' : 'Under range → ') + 'Level = ' +"
+ },
+ {
+  "k": "→ \"Level alarm\", pump OFF. A FALSE alarm: the tank is half full. The program uses a value that the card already marked as bad.",
+  "f": "hw-diag.js"
+ }
+]

@@ -1,0 +1,252 @@
+[
+ {
+  "id": "ped-crossing",
+  "level": 6,
+  "plant": "traffic",
+  "title": "Passage piéton à la demande",
+  "brief": "Avec <b>RUN</b> à ON, les voitures gardent le <b>vert</b> jusqu’à ce qu’un piéton appuie sur le bouton (un appui bref doit être mémorisé). Ensuite : <b>orange 2 s</b> → <b>rouge + bonhomme vert 5 s</b> → retour au vert et attente de la demande suivante. Bonhomme rouge dès que le bonhomme vert est éteint. RUN à OFF : rouge.",
+  "hints": [
+   "Mémorisez un bit « demande » avec le bouton ; effacez-le quand la temporisation de la phase rouge est écoulée.",
+   "La demande lance une temporisation orange de 2 s ; son bit terminé lance une temporisation rouge de 5 s.",
+   "Vert = RUN ET NON demande. Orange = demande ET NON tempo orange terminée. Bonhomme vert = tempo orange terminée."
+  ],
+  "tests": [
+   "Le vert attend une demande",
+   "Un appui bref lance le cycle",
+   "RUN à OFF : rouge"
+  ],
+  "never": [
+   "Bonhomme vert allumé alors que les voitures avaient le vert !",
+   "Bonhomme vert allumé pendant l’orange !"
+  ]
+ },
+ {
+  "id": "bottling",
+  "level": 6,
+  "plant": "bottling",
+  "title": "Ligne de remplissage de bouteilles",
+  "brief": "<b>START</b> met la ligne en marche (STOP arrête tout). Le convoyeur amène les bouteilles à la remplisseuse. Quand une bouteille <b>arrive</b> en position : arrêtez le convoyeur, ouvrez la vanne de remplissage jusqu’à ce que la bouteille soit <b>pleine</b>, refermez-la, puis passez à la bouteille suivante. Pas de débordement, pas de surremplissage, pas de bouteille sous-remplie. Voyant en marche allumé tant que la ligne tourne.",
+  "hints": [
+   "Mémorisez un bit « ligne en marche ».",
+   "La bouteille reste en place après le remplissage : lancez donc le remplissage sur le front montant P(I0.2) de « bouteille en place », pas sur le niveau.",
+   "Étape de remplissage : SET à l’arrivée, RESET quand la bouteille est pleine. Convoyeur = en marche ET NON remplissage. Vanne = remplissage ET NON pleine."
+  ],
+  "tests": [
+   "S’arrête et remplit la première bouteille",
+   "Remplit une série de bouteilles",
+   "STOP en plein remplissage"
+  ]
+ },
+ {
+  "id": "mixer",
+  "level": 6,
+  "plant": "mixer",
+  "title": "Recette du mélangeur par lots",
+  "brief": "Un lot par <b>START</b> (la cuve doit être vide) : ① vanne A jusqu’à 40 % ② vanne B jusqu’à 80 %, agitateur en marche ③ continuer à mélanger pendant <b>5 s</b> et chauffer à <b>60 °C</b> (chauffage seulement en dessous de 60 °C) ④ vidanger jusqu’à cuve vide ⑤ voyant <b>Lot terminé</b> pendant 2 s, puis de nouveau prêt. STOP interrompt le lot et revient au repos. Utilisez un numéro d’étape dans <b>MW0</b>.",
+  "hints": [
+   "Un réseau de transition par étape : CMP(MW0==n) ET condition → MOV(n+1, MW0).",
+   "Le passage de l’étape 3 à 4 exige les deux : tempo de mélange écoulée ET température atteinte.",
+   "Les sorties décodent l’étape : vanne A à l’étape 1, vanne B à l’étape 2, agitateur aux étapes 2–3, chauffage à l’étape 3 ET NON température atteinte, vidange à l’étape 4, voyant à l’étape 5."
+  ],
+  "tests": [
+   "Utilise le registre d’étape",
+   "Réalise un bon lot",
+   "Deux lots d’affilée",
+   "STOP interrompt le lot"
+  ]
+ },
+ {
+  "id": "elevator",
+  "level": 6,
+  "plant": "elevator",
+  "title": "Ascenseur 3 niveaux",
+  "brief": "Les boutons d’appel sont <b>mémorisés</b> jusqu’à ce qu’ils soient servis. La cabine se rend à un étage appelé, <b>s’arrête sur son capteur d’étage</b>, ouvre la porte pendant <b>3 s</b>, puis la referme. Un appel à l’étage où se trouve la cabine ouvre simplement la porte. La cabine ne doit jamais bouger porte ouverte, jamais être commandée dans les deux sens à la fois, ni dépasser l’étage 1 ou 3.",
+  "hints": [
+   "Un bit mémoire par appel (SET) ; RESET une fois que la porte est restée ouverte 3 s à cet étage.",
+   "Stockez le dernier étage vu dans MW0 (MOV 1/2/3 depuis les capteurs d’étage). Alors « appel au-dessus » = (appel 2 ET MW0 < 2) OU (appel 3 ET MW0 < 3).",
+   "« Desserte » = à un étage qui a un appel. La porte s’ouvre pendant la desserte, moteur arrêté. Les moteurs exigent : porte fermée, pas de desserte en cours, commande de porte à 0, et l’autre moteur arrêté."
+  ],
+  "tests": [
+   "Un appel à l’étage actuel ouvre la porte",
+   "Monte à l’étage 3 et le dessert",
+   "Redescend à l’étage 1",
+   "Mémorise deux appels"
+  ],
+  "never": [
+   "MONTÉE et DESCENTE en même temps."
+  ]
+ },
+ {
+  "id": "sorter",
+  "level": 6,
+  "plant": "sorter",
+  "title": "Trieur de cartons avec suivi",
+  "brief": "<b>START</b> met le convoyeur en marche (STOP l’arrête). Au poste de contrôle, mémorisez si le carton est <b>haut</b>. Quand ce carton arrive au pousseur, <b>arrêtez le convoyeur</b>, sortez le pousseur jusqu’à « sorti », rentrez-le jusqu’à « rentré », puis repartez. Les cartons bas vont jusqu’au bout du convoyeur. Il y a au plus un carton entre le poste de contrôle et le pousseur.",
+  "hints": [
+   "Sur le front montant de « carton au contrôle », mettez à 1 (SET) un bit « carton haut en attente » si la cellule haute est occultée.",
+   "Sur le front montant de « carton au pousseur » avec « carton haut en attente » : SET d’une étape de poussée qui arrête le convoyeur.",
+   "Poussée : sortir jusqu’à « sorti », puis un bit de retour rentre le pousseur jusqu’à « rentré » ; remettez ensuite à 0 l’étape de poussée, le bit de retour et « carton haut en attente »."
+  ],
+  "tests": [
+   "Trie les cartons",
+   "Le convoyeur s’arrête pendant la poussée",
+   "STOP"
+  ]
+ },
+ {
+  "id": "carwash",
+  "level": 6,
+  "plant": "carwash",
+  "title": "Station de lavage automatique",
+  "brief": "Feu vert = entrez. Avec une voiture en position et le portique en position initiale, <b>START</b> lance : ① portique en avant avec <b>savon + brosses</b> jusqu’au bout ② portique en arrière avec <b>rinçage + brosses</b> jusqu’à la position initiale ③ <b>séchage 4 s</b> ④ feu vert : sortez ; retour au repos quand la voiture est partie. Feu rouge pendant le lavage. <b>STOP</b> interrompt le lavage et le portique revient en position initiale (une fois STOP relâché). Pas de pulvérisation sans voiture.",
+  "hints": [
+   "Numéro d’étape dans MW0 : 0 repos, 1 passage aller, 2 passage retour, 3 séchage, 4 sortie de la voiture.",
+   "Les transitions utilisent les fins de course du portique, une TON pour le séchage, et la retombée de « voiture en position » pour 4 → 0.",
+   "Retour en position initiale après STOP : portique en arrière aussi à l’étape 0, tant que le portique n’est pas en position initiale et que STOP n’est pas enfoncé. Feu vert seulement avec le portique en position initiale."
+  ],
+  "tests": [
+   "Lave correctement une voiture",
+   "Pas de voiture, pas de lavage",
+   "STOP interrompt et ramène le portique"
+  ],
+  "never": [
+   "Portique en avant et en arrière en même temps."
+  ]
+ },
+ {
+  "id": "pump-station",
+  "level": 6,
+  "plant": "pumps",
+  "title": "Poste de pompage service / secours",
+  "brief": "En <b>AUTO</b> : démarrez la pompe de <b>service</b> quand le niveau atteint 70 % et arrêtez-la à 20 %. <b>Permutez</b> service et secours après chaque cycle de pompage, pour que les deux pompes s’usent de la même façon. Si le niveau atteint malgré tout <b>85 %</b>, déclenchez l’alarme et lancez aussi la pompe de <b>secours</b>, jusqu’à 20 %. Une pompe en défaut ne doit jamais être commandée, et la pompe saine prend le relais comme pompe de service.",
+  "hints": [
+   "Mémoire de demande : AUTO ET (>70 % OU demande) ET >20 %. Mémoire de secours : pareil avec >85 %.",
+   "Basculez un bit « pompe 2 de service » sur le front descendant N(...) de la mémoire de demande : le schéma du télérupteur.",
+   "La pompe 1 est de service si (NON bascule ET pompe 1 OK) OU pompe 2 pas OK. Pompe 1 = P1 OK ET ((demande ET P1 de service) OU secours)."
+  ],
+  "tests": [
+   "Cycle de la pompe de service, puis permutation",
+   "Usure égale dans le temps",
+   "Orage : la pompe de secours vient en renfort",
+   "La pompe 1 disjoncte : la pompe 2 prend le relais",
+   "Rien en manuel"
+  ]
+ },
+ {
+  "id": "level-control",
+  "level": 6,
+  "plant": "atank",
+  "title": "Régulation de niveau analogique (régulateur P)",
+  "brief": "Gardez la mise à l’échelle et les alarmes de « Mettre à l’échelle un signal de niveau 4–20 mA ». En <b>AUTO</b>, maintenez le niveau près de <b>50 %</b> avec un régulateur proportionnel : <b>écart = 50 − niveau %</b>, <b>vanne % = écart × 10</b>, limitée à 0…100 %, envoyée sous la forme <b>AQW0 = vanne % × 320</b>. AUTO à OFF : vanne fermée (AQW0 = 0).",
+  "hints": [
+   "SUB(50,MW0,MW2) donne l’écart ; MUL(MW2,10,MW4) l’ouverture de vanne en %.",
+   "Limitez avec des comparaisons : CMP(MW4<0) → MOV(0,MW4) et CMP(MW4>100) → MOV(100,MW4). Placez le MOV(0,MW4) du mode manuel après elles.",
+   "MUL(MW4,320,AQW0) sur un contact toujours fermé. Remarquez que le niveau se stabilise un peu en dessous de 50 % : c’est l’erreur statique du régulateur proportionnel."
+  ],
+  "tests": [
+   "Maintient le niveau près de 50 %",
+   "Tient une forte demande",
+   "Vanne limitée à 100 %",
+   "Le mode manuel ferme la vanne"
+  ]
+ },
+ {
+  "id": "traffic-night",
+  "level": 6,
+  "plant": "traffic",
+  "title": "Feux tricolores avec mode nuit",
+  "brief": "RUN à ON (jour) : le cycle normal Vert 5 s → Orange 2 s → Rouge 5 s, bonhomme vert pendant le rouge. RUN à OFF (nuit) : <b>l’orange clignote</b> à environ 1 Hz et tous les autres feux sont éteints, feux piétons compris.",
+  "hints": [
+   "Partez de la solution des feux tricolores.",
+   "Orange = (phase orange de jour) OU (NON RUN ET SM0.5).",
+   "Rouge et Bonhomme rouge ont maintenant besoin de RUN en série."
+  ],
+  "tests": [
+   "Nuit : l’orange clignote",
+   "Cycle de jour"
+  ],
+  "never": [
+   "Bonhomme vert allumé alors que les voitures avaient le vert !"
+  ]
+ },
+ {
+  "id": "washer",
+  "level": 6,
+  "plant": "washer",
+  "title": "Programme de lave-linge",
+  "brief": "START (porte fermée) : ① <b>verrouiller la porte</b> jusqu’à « verrouillée » ② <b>remplir</b> jusqu’au niveau de lavage ③ <b>chauffer</b> à 40 °C ④ <b>laver 12 s</b>, tambour <b>2 s à gauche / 2 s à droite</b> ⑤ <b>vidanger</b> jusqu’à tambour vide ⑥ <b>essorer 4 s</b> (tambour à droite + essorage, pompe de vidange en marche) ⑦ déverrouiller, <b>Voyant fin</b> jusqu’à l’ouverture de la porte. <b>STOP</b> pendant un cycle : vidanger d’abord, puis déverrouiller. La porte doit rester verrouillée tant qu’il y a de l’eau dans le tambour.",
+  "hints": [
+   "Étapes 0–7 dans MW0, plus l’étape 9 « vidange après STOP » qui mène à 7.",
+   "Rythme du tambour : deux temporisations qui se réarment mutuellement (le schéma du clignoteur) pendant l’étape 4. Verrouillez gauche/droite avec des contacts NF.",
+   "Le verrouillage de porte est actif aux étapes 1–6 et 9. Pompe de vidange aux étapes 5, 6 et 9."
+  ],
+  "tests": [
+   "Lave une charge correctement",
+   "Le tambour change de sens",
+   "STOP vidange avant de déverrouiller",
+   "Pas de départ porte ouverte"
+  ],
+  "never": [
+   "Tambour gauche et droite en même temps."
+  ]
+ },
+ {
+  "id": "crane",
+  "level": 6,
+  "plant": "crane",
+  "title": "Pont roulant : livraison de A vers C",
+  "brief": "START (pont en A, crochet en haut, charge en attente) : descendre le crochet, activer l’<b>électroaimant</b>, attendre 0.5 s, monter, <b>aller en C</b>, descendre, couper l’électroaimant, attendre 0.5 s, monter, revenir en A. Jamais de translation crochet en bas. <b>STOP met en pause</b> tous les mouvements tant qu’il est enfoncé, et l’électroaimant doit <b>continuer à tenir</b> la charge. Le gyrophare clignote pendant un cycle.",
+  "hints": [
+   "Neuf étapes : 0 repos, 1 descente, 2 prise, 3 montée, 4 translation droite, 5 descente, 6 dépose, 7 montée, 8 translation gauche.",
+   "Mettez NO(STOP) seulement dans les réseaux de mouvement, pas dans la logique d’étapes ni dans le réseau de l’électroaimant. C’est ainsi qu’on obtient la « pause ».",
+   "Électroaimant = étapes 2–5."
+  ],
+  "tests": [
+   "Livre une charge",
+   "STOP met en pause, l’électroaimant tient",
+   "Pas de charge, pas de départ"
+  ],
+  "never": [
+   "Translation gauche et droite en même temps.",
+   "Levage montée et descente en même temps."
+  ]
+ },
+ {
+  "id": "indexer",
+  "level": 6,
+  "plant": "indexer",
+  "title": "Plateau tournant indexé",
+  "brief": "Avec <b>AUTO</b> à ON et le plateau en position, faites travailler les postes : <b>presser</b> la pièce sous la presse (descente jusqu’en bas, puis remontée par ressort), et <b>éjecter</b> la pièce au poste d’éjection. Quand la presse est en haut, qu’il ne reste rien à l’éjection et que l’éjecteur est rentré, <b>indexez</b> le plateau d’une position. N’indexez que s’il y a une pièce à l’un des postes. Chaque pièce doit être pressée avant d’être éjectée.",
+  "hints": [
+   "Étapes : 0 attente, 1 travail aux postes, 2 indexage. 0 → 1 quand le plateau est en position ET qu’une pièce est au chargement, à la presse ou à l’éjection.",
+   "Mémorisez « pressée pendant cet arrêt » dans M0.0 (SET à presse en bas, RESET pendant l’indexage). Presse = étape 1 ET pièce à la presse ET NON M0.0.",
+   "L’étape 2 se termine sur le front montant P(I0.1) de « en position », car le plateau démarre déjà en position."
+  ],
+  "tests": [
+   "Presse et éjecte trois pièces",
+   "Au repos sans pièce",
+   "La presse bloque le plateau"
+  ]
+ },
+ {
+  "id": "auto-batching",
+  "level": 6,
+  "plant": "conveyor",
+  "title": "Ligne de mise en lots automatique",
+  "brief": "START met en marche le tapis <b>et l’alimentateur</b> (qui dépose un carton toutes les 1.5 s) ; STOP arrête les deux. Comptez les cartons à la cellule photoélectrique. Tous les <b>5 cartons</b> : arrêtez tapis et alimentateur pendant <b>3 s</b>, le temps de fermer la caisse (Q0.1 à ON), puis continuez avec un nouveau lot. Comptez les lots terminés dans <b>MW10</b>.",
+  "hints": [
+   "CTU(C0,5) sur la cellule photoélectrique ; le bit terminé de C0 lance une TON de 3 s.",
+   "Quand la TON est écoulée : ADD 1 à MW10 sur son front montant, et RST C0. La pause se termine alors toute seule.",
+   "Un réseau peut commander deux bobines : faites une dérivation dans la colonne des sorties."
+  ],
+  "tests": [
+   "Pause après 5 cartons",
+   "Enchaîne les lots",
+   "STOP"
+  ],
+  "tags": {
+   "Q0.1": "Fermeture de la caisse",
+   "Q0.2": "Alimentateur"
+  }
+ }
+]

@@ -1,0 +1,622 @@
+[
+ {
+  "id": "what-is-plc",
+  "title": "What a PLC is, and why ladder",
+  "summary": "A rugged computer that reads switches, decides, and drives motors and valves, over and over.",
+  "body": "\n<h3>What it is</h3>\n<p>A <b>PLC</b> (Programmable Logic Controller) is an industrial computer built to control machines. Wires from <b>inputs</b> (push buttons, limit switches, sensors) come into it, and wires to <b>outputs</b> (contactors, lamps, solenoid valves, buzzers) go out of it. The program in the middle decides which outputs switch on.</p>\n<p><b>Ladder logic</b> (LD) is the most common way to write that program. It looks like an electrical drawing on purpose: before PLCs, machines were controlled by cabinets full of relays wired together. Ladder kept that picture so electricians could read the new controllers on day one.</p>\n<h3>Reading a ladder</h3>\n<ul>\n<li>Two vertical lines are the <b>power rails</b>. Imagine the left one is live and the right one is neutral.</li>\n<li>Each horizontal line between them is a <b>rung</b>. A rung is one rule: <i>\"if these conditions, then this output\"</i>.</li>\n<li>Conditions on the left are <b>contacts</b> <code>-| |-</code>. The result on the right is a <b>coil</b> <code>-( )-</code>.</li>\n<li>If a continuous path of \"closed\" contacts connects the left rail to the coil, the coil is <b>energised</b>. In PLC Start, powered wires glow green.</li>\n</ul>\n[[sim:first]]\n<div class=\"callout where\"><b>Where you'll meet PLCs:</b> packaging lines, water treatment, car factories, elevators, HVAC, cranes, food & beverage, conveyors at airports and warehouses, oil & gas skids. Anything with motors, valves and sensors that must run 24/7.</div>\n<h3>Why not just use a PC or Arduino?</h3>\n<ul>\n<li><b>Rugged:</b> built for heat, vibration and electrical noise; runs for decades.</li>\n<li><b>Deterministic:</b> it repeats the same scan every few milliseconds, so timing is predictable.</li>\n<li><b>Maintainable:</b> a technician can watch the ladder live and see exactly which contact is blocking a machine at 3 a.m.</li>\n<li><b>Standard I/O:</b> 24 V DC inputs, relay or transistor outputs, analog cards, fieldbus.</li>\n</ul>",
+  "takeaways": [
+   "Inputs → program → outputs.",
+   "A rung is a rule: conditions on the left, result on the right.",
+   "Green path from the left rail to the coil = output ON."
+  ],
+  "mistakes": [
+   "Thinking the ladder is the real wiring. It is a program. The real wiring stops at the PLC terminals."
+  ],
+  "sims": {
+   "first": {
+    "note": "Hold the button. The contact closes, the rung conducts, and the coil (the lamp) switches on.",
+    "inputs": {
+     "I0.0": "Button"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "scan-cycle",
+  "title": "The scan cycle",
+  "summary": "Read all inputs → solve rungs top to bottom → write all outputs → repeat.",
+  "body": "\n<h3>What it is</h3>\n<p>A PLC does not \"watch\" a button the way you do. It runs a tight loop called the <b>scan</b>, typically every 1–20 ms:</p>\n<ol>\n<li><b>Read inputs:</b> copies every input terminal into memory (the input image).</li>\n<li><b>Solve the program:</b> evaluates rung 1, then rung 2, then rung 3 … top to bottom, left to right.</li>\n<li><b>Write outputs:</b> copies the result bits to the output terminals.</li>\n<li><b>Housekeeping</b> (communication, diagnostics), then start again.</li>\n</ol>\n<h3>Why it matters</h3>\n<p>Three consequences catch beginners:</p>\n<ul>\n<li>A rung can only use what earlier rungs <b>in the same scan</b> already wrote. Rung order matters.</li>\n<li>If two rungs write the same coil, the <b>last one wins</b> (more in \"Scan traps\").</li>\n<li>A signal shorter than one scan can be missed. That is why fast pulses need special inputs.</li>\n</ul>\n<h3>See it step by step</h3>\n<p>In the simulator, press <b>Step</b> to run one phase at a time: read inputs → rung 1 → rung 2 → write outputs. The rung being solved is highlighted. Try it with this example: rung 1 copies the button into memory bit M0.0, rung 2 copies M0.0 to the lamp.</p>\n[[sim:scan]]\n<div class=\"callout tip\"><b>Trick:</b> when a program \"does something weird\", read it like the PLC does: one rung at a time, top to bottom, with the values as they are <i>at that moment</i>.</div>",
+  "takeaways": [
+   "Scan = read inputs, solve rungs in order, write outputs.",
+   "Later rungs see what earlier rungs wrote in the same scan."
+  ],
+  "mistakes": [
+   "Expecting outputs to change \"in the middle\" of a scan.",
+   "Ignoring rung order when two rungs depend on each other."
+  ],
+  "sims": {
+   "scan": {
+    "note": "Use \"Step\" to execute one phase at a time and watch the highlighted rung.",
+    "inputs": {
+     "I0.0": "Button"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "addresses",
+  "title": "Inputs, outputs & addresses",
+  "summary": "I0.0 is input 0, bit 0. Q is outputs, M is memory. Give everything a name.",
+  "body": "\n<h3>Addresses</h3>\n<p>Every signal lives at an <b>address</b> in PLC memory. PLC Start uses Siemens-style addresses, like the video you watched:</p>\n<div class=\"tbl\"><table>\n<tr><th>Address</th><th>Meaning</th><th>Example</th></tr>\n<tr><td><code>I0.0 … I1.7</code></td><td>Digital <b>inputs</b> (byte.bit)</td><td>I0.1 = Start button</td></tr>\n<tr><td><code>Q0.0 … Q1.7</code></td><td>Digital <b>outputs</b></td><td>Q0.0 = Solenoid valve 1</td></tr>\n<tr><td><code>M0.0 … M9.7</code></td><td><b>Memory</b> bits (internal relays)</td><td>M0.1 = \"system running\"</td></tr>\n<tr><td><code>T0 … T31</code></td><td><b>Timers</b>: T0 is the done bit; T0.ET is elapsed ms</td><td>T1 = 5 s delay done</td></tr>\n<tr><td><code>C0 … C31</code></td><td><b>Counters</b>: C0 is the done bit; C0.CV is the count</td><td>C0.CV = boxes counted</td></tr>\n<tr><td><code>MW0 …</code></td><td>Memory <b>words</b> (16-bit numbers)</td><td>MW0 = step number</td></tr>\n<tr><td><code>SM0.0 / SM0.1 / SM0.5</code></td><td>System bits: always ON / first scan / 1 Hz clock</td><td>SM0.5 = flasher</td></tr>\n</table></div>\n<p><code>I0.3</code> means <b>byte 0, bit 3</b>. Eight bits make a byte, so after I0.7 comes I1.0.</p>\n<h3>Same idea, other brands</h3>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Siemens</th><th>Allen-Bradley</th><th>IEC / CODESYS</th></tr>\n<tr><td>Input</td><td>I0.0</td><td>Local:1:I.Data.0</td><td>%IX0.0</td></tr>\n<tr><td>Output</td><td>Q0.0</td><td>Local:2:O.Data.0</td><td>%QX0.0</td></tr>\n<tr><td>Memory bit</td><td>M0.0</td><td>B3:0/0 or a BOOL tag</td><td>%MX0.0 or a BOOL variable</td></tr>\n<tr><td>On-delay timer</td><td>TON / S_ODT</td><td>TON (.DN .TT .EN)</td><td>TON (Q, ET)</td></tr>\n</table></div>\n<h3>Symbols (tags)</h3>\n<p>Nobody remembers that I0.5 is \"Sensor 4\". Real projects give every address a <b>symbol</b>, like the I/O table at the bottom of your video. PLC Start shows the symbol above each contact and the address below it. Modern PLCs (CODESYS, TIA Portal, Studio 5000) let you program almost entirely with symbol names.</p>\n<div class=\"callout tip\"><b>Habit to build now:</b> make the I/O list before you draw a single rung. Address, symbol, description, and for inputs whether the device is wired NO or NC.</div>",
+  "takeaways": [
+   "I = inputs, Q = outputs, M = memory, T = timers, C = counters, MW = words.",
+   "Always work from a named I/O list."
+  ],
+  "mistakes": [
+   "Writing to an input address. Inputs are written by the field device, not by the program."
+  ]
+ },
+ {
+  "id": "data-sizes",
+  "title": "Bits, bytes & words: how PLC memory is organised",
+  "summary": "What \"bit memory\", byte, word and double word mean, how big each one is, what you store in it, and how they sit on top of each other.",
+  "body": "\n<h3>The bit: one yes / no</h3>\n<p>The smallest thing a PLC stores is a <b>bit</b>: 0 or 1, off or on, false or true (data type <b>BOOL</b>). A push button, a sensor, a lamp, a motor contactor: each is one bit. <code>I0.3</code> is an input bit, <code>Q0.0</code> an output bit, <code>M0.1</code> a memory bit.</p>\n<h3>\"Bit memory\": the M area</h3>\n<p><b>Bit memory</b> is Siemens' English name for the <b>M</b> area (German: <i>Merker</i>, \"marker\"). It is a block of bits inside the PLC that are <b>not wired</b> to anything: the PLC's own <b>auxiliary relays</b>. Your program writes them and reads them to remember things: \"the motor was started\", \"step 3 is active\", \"an alarm happened\". Other brands call the same idea internal relays, internal bits (Rockwell B3 / BOOL tags) or %MX (CODESYS).</p>\n<div class=\"tbl\"><table>\n<tr><th>Area</th><th>Letter</th><th>What lives there</th><th>Who writes it</th></tr>\n<tr><td>Inputs</td><td>I</td><td>buttons, switches, sensors (and analog inputs AIW / IW)</td><td>the field, copied at the start of every scan</td></tr>\n<tr><td>Outputs</td><td>Q</td><td>lamps, contactors, valves (and analog outputs AQW / QW)</td><td>your program, sent out at the end of every scan</td></tr>\n<tr><td><b>Bit memory</b></td><td><b>M</b></td><td>flags, latches, steps, intermediate results; words MW for numbers</td><td>your program only</td></tr>\n<tr><td>Timers / counters</td><td>T / C</td><td>timer and counter status bits and values</td><td>the timer and counter instructions</td></tr>\n<tr><td>Data blocks</td><td>DB</td><td>bigger structured data (S7-300/1200/1500)</td><td>your program</td></tr>\n</table></div>\n<h3>Byte, word, double word</h3>\n<div class=\"tbl\"><table>\n<tr><th>Size</th><th>Bits</th><th>Address example</th><th>Range</th><th>Typical use</th></tr>\n<tr><td><b>Bit</b> (BOOL)</td><td>1</td><td>M10.3</td><td>0 / 1</td><td>button, lamp, flag</td></tr>\n<tr><td><b>Byte</b> (BYTE)</td><td>8</td><td>MB10 = M10.0 … M10.7</td><td>0 … 255</td><td>8 inputs at once, a small code</td></tr>\n<tr><td><b>Word</b> (WORD / INT)</td><td>16</td><td>MW10 = MB10 + MB11</td><td>0 … 65535 / −32768 … 32767</td><td>analog values, counters, step numbers, setpoints</td></tr>\n<tr><td><b>Double word</b> (DWORD / DINT / REAL)</td><td>32</td><td>MD10 = MW10 + MW12</td><td>±2 147 483 647, or decimals (REAL)</td><td>big counts, flow totals, scaled values with decimals</td></tr>\n</table></div>\n<p>That is why addresses look like <code>I0.3</code>: <b>byte 0, bit 3</b>. A byte has 8 bits (0 … 7), so after I0.7 comes I1.0.</p>\n<h3>Numbers are bits too</h3>\n<p>Each bit of a byte or word has a <b>weight</b>: 1, 2, 4, 8, 16, 32, 64, 128 … The value is the sum of the weights of the bits that are 1. <code>0000 0101</code> = 4 + 1 = <b>5</b>. Programmers often write it in <b>hex</b> (groups of 4 bits): <code>16#05</code>. Switch the bits below and watch the byte and word values change.</p>\n[[mem:explorer]]\n<h3>The trap on real PLCs: addresses overlap</h3>\n<div class=\"callout where\"><b>Try it:</b> the lesson <a href=\"#lesson-memory-map\">The memory wall</a> lets you put addresses on a wall of lamps and see the overlap.</div>\n<p>On a Siemens PLC the areas sit on top of each other: <b>MW10 is MB10 and MB11</b>, which are <b>M10.0 … M11.7</b>. Writing M10.0 changes MW10! And <b>MW10 and MW11 share MB11</b>, so two words next to each other destroy each other. That is why real programs use <b>even</b> word numbers: MW10, MW12, MW14 (and MD10, MD14 for double words). In Siemens the <b>first</b> byte is the <b>high</b> byte of the word (shown above).</p>\n<div class=\"callout tip\"><b>In PLC Start</b> the bits (M10.0) and the words (MW10) are kept apart, so a beginner cannot break a counter by writing a bit, and the projects sometimes use MW20, MW21, MW22 next to each other. On a real S7 PLC you would number them MW20, MW22, MW24. CODESYS numbers %MW by words (%MW1 = bytes 2 and 3) and Rockwell uses named tags, so there the overlap looks different, but the idea is the same.</div>\n<div class=\"callout where\"><b>Where you meet this:</b> every I/O list (byte.bit addresses), every analog value (a word), every HMI tag (BOOL, INT, REAL), and every time you read a PLC manual's \"memory map\".</div>",
+  "takeaways": [
+   "Bit = 0/1; byte = 8 bits; word = 16 bits; double word = 32 bits.",
+   "Bit memory (M, Merker) = the PLC's internal relays for your own flags and values.",
+   "I0.3 = byte 0, bit 3. After bit 7 comes the next byte.",
+   "Bits have weights 1, 2, 4, 8 …; a number is the sum.",
+   "On real Siemens PLCs MW10 = MB10 + MB11 = M10.0 … M11.7: use even word numbers."
+  ],
+  "mistakes": [
+   "Using MW10 and MW11 together on a real S7 (they overlap).",
+   "Writing a bit (M10.0) that is part of a word you also use.",
+   "Expecting a word to hold more than 32767 (INT)."
+  ]
+ },
+ {
+  "id": "no-contact",
+  "title": "Normally-open contact & coil",
+  "summary": "-| |- passes power when its bit is 1. -( )- copies the rung result to a bit.",
+  "body": "\n<h3>What it is</h3>\n<p>The <b>normally-open (NO) contact</b> <code>-| |-</code> asks one question: <i>\"is this bit 1?\"</i> If yes, it closes and power passes. If no, it stays open.</p>\n<p>The <b>coil</b> <code>-( )-</code> writes the answer: if power reaches it, its bit becomes 1, otherwise 0. Every scan, again and again.</p>\n[[sim:no]]\n<h3>Why \"normally open\"?</h3>\n<p>The name comes from relays: a NO contact is open in its normal (unpowered) state and closes when the relay coil is energised. In the PLC, \"energised\" means the bit is 1.</p>\n<h3>Where it's used</h3>\n<p>Everywhere. Start buttons, \"door closed\" sensors, permissive conditions, contacts of other outputs, timer done bits. It is the most-used instruction in any program.</p>\n<div class=\"callout tip\"><b>Read it out loud:</b> \"IF PB1 THEN L1\". A single contact and coil is just a copy: <code>L1 := PB1</code>.</div>",
+  "takeaways": [
+   "NO contact = \"is the bit 1?\"",
+   "Coil = \"write the rung result to the bit\"."
+  ],
+  "mistakes": [
+   "Expecting the coil to stay on after the button is released. That needs a latch (level 2)."
+  ],
+  "sims": {
+   "no": {
+    "inputs": {
+     "I0.0": "PB1"
+    },
+    "outputs": {
+     "Q0.0": "L1"
+    }
+   }
+  }
+ },
+ {
+  "id": "nc-contact",
+  "title": "Normally-closed contact (NOT)",
+  "summary": "-|/|- passes power when its bit is 0. It is the NOT of logic.",
+  "body": "\n<h3>What it is</h3>\n<p>The <b>normally-closed (NC) contact</b> <code>-|/|-</code> asks the opposite question: <i>\"is this bit 0?\"</i> It passes power while the bit is 0 and opens when the bit becomes 1.</p>\n[[sim:nc]]\n<h3>Where it's used</h3>\n<ul>\n<li><b>\"Not yet\":</b> run the pump while the tank is NOT full.</li>\n<li><b>Interlocks:</b> forward only if reverse is NOT on.</li>\n<li><b>Breaking a latch:</b> a stop condition in series.</li>\n<li><b>Ending a step:</b> step 2 active while step 3 is NOT active (like M0.3 in your video).</li>\n</ul>\n<div class=\"callout warn\"><b>Important:</b> an NC contact in the program has nothing to do with whether the real switch is NO or NC. That is the #1 confusion in PLC programming. Lesson 7 shows why.</div>",
+  "takeaways": [
+   "NC contact = \"is the bit 0?\" = NOT.",
+   "An NC contact closes when its bit is 0."
+  ],
+  "mistakes": [
+   "Using NC contacts for stop buttons that are already wired NC (see lesson 7)."
+  ],
+  "sims": {
+   "nc": {
+    "inputs": {
+     "I0.1": "PB2"
+    },
+    "outputs": {
+     "Q0.1": "Ready"
+    }
+   }
+  }
+ },
+ {
+  "id": "and-or",
+  "title": "Series = AND, parallel = OR",
+  "summary": "Contacts in a row must all be closed. Branches give alternative paths.",
+  "body": "\n<h3>Series = AND</h3>\n<p>Contacts one after another form a chain. Power gets through only if <b>every</b> contact is closed: <code>Press := PB1 AND PB2</code>.</p>\n[[sim:and]]\n<h3>Parallel = OR</h3>\n<p>A <b>branch</b> gives power a second path around a contact. If <b>any</b> path is closed, power gets through: <code>Light := SW1 OR SW2</code>.</p>\n[[sim:or]]\n<h3>Combining them</h3>\n<p>Real rungs mix both. Draw the branch only around the part that is OR-ed:</p>\n<p><code>Pump := Auto AND (Local OR Remote)</code></p>\n[[sim:combo]]\n<h3>Truth tables</h3>\n<div class=\"tbl\"><table>\n<tr><th>A</th><th>B</th><th>A AND B (series)</th><th>A OR B (parallel)</th></tr>\n<tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>\n<tr><td>0</td><td>1</td><td>0</td><td>1</td></tr>\n<tr><td>1</td><td>0</td><td>0</td><td>1</td></tr>\n<tr><td>1</td><td>1</td><td>1</td><td>1</td></tr>\n</table></div>\n<div class=\"callout where\"><b>Where:</b> two-hand start on a press (AND; the real safety function also needs a safety relay), \"start from the panel OR from the HMI\" (OR), permissives like \"guard closed AND air pressure OK AND no fault\".</div>\n<div class=\"callout tip\"><b>Trick:</b> press <b>ST</b> in the simulator any time to see your rungs written as Boolean text. Reading <code>A AND (B OR C)</code> next to the picture trains your eye fast.</div>",
+  "takeaways": [
+   "Series = AND, parallel branch = OR.",
+   "Branch only around the OR-ed part."
+  ],
+  "mistakes": [
+   "Closing a branch in the wrong place, which ORs more than intended.",
+   "Forgetting the branch must rejoin before the coil."
+  ],
+  "sims": {
+   "and": {
+    "inputs": {
+     "I0.0": "Left hand",
+     "I0.1": "Right hand"
+    },
+    "outputs": {
+     "Q0.0": "Press"
+    }
+   },
+   "or": {
+    "inputs": {
+     "I0.4": "Door SW",
+     "I0.5": "Stairs SW"
+    },
+    "outputs": {
+     "Q0.2": "Hall light"
+    }
+   },
+   "combo": {
+    "inputs": {
+     "I0.4": "Auto",
+     "I0.0": "Local",
+     "I0.5": "Remote"
+    },
+    "outputs": {
+     "Q0.0": "Pump"
+    }
+   }
+  }
+ },
+ {
+  "id": "field-vs-program",
+  "title": "Real NO/NC wiring vs program contacts",
+  "summary": "Stop buttons are wired NC for safety, so in the program you use a NO contact. Here is why.",
+  "body": "\n<h3>Two different worlds</h3>\n<p>There are <b>two</b> independent \"NO / NC\" choices:</p>\n<ol>\n<li><b>Field wiring:</b> is the physical switch wired with its NO or its NC contact? This decides whether the <b>input bit</b> is 1 or 0 at rest.</li>\n<li><b>Program contact:</b> do you examine that bit for 1 (NO contact) or for 0 (NC contact)?</li>\n</ol>\n<div class=\"tbl\"><table>\n<tr><th>Device</th><th>Wired</th><th>At rest, input =</th><th>Pressed, input =</th><th>To act when <i>pressed</i>, use</th></tr>\n<tr><td>Start button</td><td>NO</td><td>0</td><td>1</td><td><code>-| |-</code> NO contact</td></tr>\n<tr><td>Stop button</td><td>NC</td><td>1</td><td>0</td><td><code>-|/|-</code> NC contact</td></tr>\n<tr><td colspan=\"4\">…but a stop button's job is to <b>allow running while NOT pressed</b>, so in the motor rung you need \"pass power while input = 1\":</td><td><code>-| |-</code> NO contact</td></tr>\n</table></div>\n<h3>Why wire stops NC? Fail-safe.</h3>\n<p>If the wire to a NC stop button breaks or a terminal comes loose, the input drops to 0, exactly like pressing STOP, and the machine <b>stops</b>. With a NO stop button, a broken wire would go unnoticed until the day someone presses STOP and nothing happens.</p>\n<p>The same goes for overload relays, guard switches, pressure switches and most safety-related signals: they are wired so that <b>a healthy signal = 1</b>.</p>\n[[sim:stop]]\n<div class=\"callout warn\"><b>Classic bug:</b> the drawing shows the stop button as NC, so the programmer also uses an NC contact. Result: the stop input is 1 at rest, the NC contact is open, and the motor <b>never starts</b>. Try challenge \"Bug hunt: motor won't start\".</div>\n<div class=\"callout tip\"><b>Rule of thumb:</b> in the program, think about the <b>bit</b>, not the button. Ask yourself: \"when things are OK, is this bit 1 or 0?\" Then choose the contact that passes power in the OK state.</div>",
+  "takeaways": [
+   "Field NO/NC sets the bit value; program NO/NC tests the bit.",
+   "Stops, overloads and guards are wired NC (fail-safe), so use NO contacts for them in run rungs."
+  ],
+  "mistakes": [
+   "Copying the symbol from the wiring diagram into the program without thinking about the bit value."
+  ],
+  "sims": {
+   "stop": {
+    "note": "Look at I0.3: it reads 1 while nobody touches STOP. That is why the program uses a NO contact for it.",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP (wired NC)"
+    },
+    "outputs": {
+     "Q0.0": "Motor"
+    }
+   }
+  }
+ },
+ {
+  "id": "seal-in",
+  "title": "Latching: the seal-in circuit",
+  "summary": "A contact of the output in parallel with START keeps it on after you let go.",
+  "body": "\n<h3>The problem</h3>\n<p>Push buttons are momentary: they only make contact while pressed. A motor must keep running after the operator lets go of START.</p>\n<h3>The solution: seal-in (holding contact)</h3>\n<p>Put a contact of the <b>output itself</b> in parallel with START. Once the coil is on, its own contact keeps the rung powered: it \"seals itself in\". STOP sits in series and breaks the circuit.</p>\n<p><code>Motor := (Start OR Motor) AND Stop_ok AND OL_ok</code></p>\n[[sim:latch]]\n<p>This is exactly the first rung of your video: <i>Stop · (Start ∥ M0.1) → M0.1</i>. M0.1 becomes the \"system running\" memory, and the rest of the program uses it.</p>\n<h3>Why it's the most important rung in industry</h3>\n<ul>\n<li><b>Stop-dominant:</b> if START and STOP are pressed together, STOP wins, because STOP is in series with everything.</li>\n<li><b>No auto-restart after power loss:</b> when power returns, the coil is off, the seal is open, and the machine waits for a new START. Safety standards require this.</li>\n<li><b>Easy to troubleshoot:</b> the whole condition is visible on one rung.</li>\n</ul>\n<div class=\"callout where\"><b>Where:</b> every motor starter, pump, fan, conveyor, \"cycle running\" bit, alarm latch.</div>",
+  "takeaways": [
+   "Seal-in = output contact in parallel with START.",
+   "STOP in series → stop-dominant.",
+   "No restart after a power cut."
+  ],
+  "mistakes": [
+   "Putting STOP inside the branch, where it only breaks one path.",
+   "Sealing in with the START button instead of the output."
+  ],
+  "sims": {
+   "latch": {
+    "note": "Tap START and release it: the Q0.0 contact on the branch keeps the rung alive.",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "Motor"
+    }
+   }
+  }
+ },
+ {
+  "id": "set-reset",
+  "title": "Set / reset coils",
+  "summary": "(S) turns a bit on and leaves it. (R) turns it off. The later rung wins.",
+  "body": "\n<h3>What it is</h3>\n<p>A normal coil writes 1 <i>or</i> 0 every scan. A <b>SET</b> coil <code>-(S)-</code> only writes 1 (when powered) and otherwise leaves the bit alone. A <b>RESET</b> coil <code>-(R)-</code> only writes 0. Together they form a latch over two rungs.</p>\n[[sim:sr]]\n<h3>Who wins?</h3>\n<p>If both SET and RESET conditions are true in the same scan, the rung that runs <b>last</b> decides. Put RESET below SET for <b>reset-dominant</b> (the safe choice for machines), or SET below RESET for set-dominant.</p>\n<h3>Seal-in or set/reset?</h3>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Seal-in coil</th><th>Set / Reset</th></tr>\n<tr><td>Visibility</td><td>All conditions on one rung</td><td>Spread over many rungs</td></tr>\n<tr><td>Power cut</td><td>Rockwell: off after restart. Other brands: depends on the memory area</td><td>Rockwell: stays on. Other brands: stays on only if the bit is retentive</td></tr>\n<tr><td>Best for</td><td>Motors, anything with a STOP</td><td>Step bits, alarms, modes, \"remember that…\"</td></tr>\n</table></div>\n<div class=\"callout warn\"><b>Careful:</b> a bit SET in five places and RESET in seven places is a troubleshooting nightmare. Keep sets and resets for one bit close together.</div>",
+  "takeaways": [
+   "SET writes only 1, RESET writes only 0.",
+   "Same scan, both true → the lower rung wins."
+  ],
+  "mistakes": [
+   "Using a normal coil and a SET coil on the same bit.",
+   "Forgetting that set bits may survive a power cycle."
+  ],
+  "sims": {
+   "sr": {
+    "note": "Hold both buttons: the lamp is off, because the reset rung runs later in the scan.",
+    "inputs": {
+     "I0.0": "ON",
+     "I0.1": "OFF"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "memory-map",
+  "title": "The memory wall: where every address lives",
+  "summary": "What an address means in Siemens, CODESYS, Schneider, Omron and Rockwell, which memory it uses, why two addresses can be the same memory, and how to never hit that bug. With a wall of lamps to try it.",
+  "body": "\n<p>The memory of every PLC is the same thing: a long row of <b>bits</b>. 8 bits make a <b>byte</b>, 16 bits make a <b>word</b>, 32 bits make a <b>double word</b>. An address only says two things: <b>where you start</b> and <b>how much you take</b>. The brands write this in different ways. The memory under it does not change.</p>\n<div class=\"tbl\"><table>\n<tr><th>You take</th><th>Siemens</th><th>CODESYS</th><th>Schneider</th><th>Omron</th><th>Rockwell</th></tr>\n<tr><td>1 bit</td><td><code>M1.4</code></td><td><code>%MX1.4</code></td><td><code>%M5</code>, <code>%MW0.12</code></td><td><code>W0.12</code></td><td>a BOOL tag</td></tr>\n<tr><td>1 word (16 bits)</td><td><code>MW4</code></td><td><code>%MW2</code></td><td><code>%MW2</code></td><td><code>W2</code>, <code>D2</code></td><td>an INT tag</td></tr>\n<tr><td>1 double word (32 bits)</td><td><code>MD4</code></td><td><code>%MD1</code></td><td><code>%MD2</code></td><td><code>W2</code> + <code>W3</code></td><td>a DINT tag</td></tr>\n<tr><td>The number counts</td><td>bytes</td><td>the size of the type</td><td>words</td><td>words</td><td>nothing: names</td></tr>\n</table></div>\n<p>All five rows of one line are the <b>same place</b> in memory. That is why the number is different: Siemens counts bytes (word at byte 4), Schneider and Omron count words (word number 2), CODESYS counts in the size of the type (double word number 1).</p>\n<h3>1. The wall</h3>\n<p>Pick your brand. Tap lamps, type addresses, write numbers. Under each tag you see the same place in the other brands. Then do the missions: they are the questions of a real project.</p>\n[[hw:memwall]]\n<p>The same tool with more parts is on its own page: <a href=\"#memory\">Memory &amp; addresses</a> (declare variables, the I/O card, tag tables).</p>\n<h3>2. Three rules that hold in every brand</h3>\n<ol>\n<li><b>A big value takes more than one place.</b> A double word is two words, or four bytes. The address shows only the start. So the next free address is not \"+1\".</li>\n<li><b>Two addresses can be the same memory.</b> Siemens: MW4 and MW5. Schneider: %MD2 and %MD3. Omron: a 32-bit value at W2, and W3. CODESYS: %MD1 and %MW3. A write to one changes the other.</li>\n<li><b>A bit can live inside a number.</b> Siemens M4.0 in MW4, Omron W4.08 in W4, CODESYS %MX8.0 in %MW4. A flag there changes the number. Only the Schneider %M bits and tags have memory of their own.</li>\n</ol>\n<div class=\"tbl\"><table>\n<tr><th>Brand</th><th>The trap</th><th>Safe steps</th></tr>\n<tr><td>Siemens</td><td>MW10 and MW11 share byte 11. MD20 covers MW22. M10.0 is a bit of MW10. High byte first: MW4 = 1 switches on M5.0</td><td>MW in steps of 2, MD in steps of 4</td></tr>\n<tr><td>CODESYS, TwinCAT, Schneider M241</td><td>%MD1 is %MW2 and %MW3: the numbers look far apart. %MX4.0 is a bit of %MW2</td><td>Do not mix %MD and %MW areas. Better: variables with no address</td></tr>\n<tr><td>Schneider M221, M340, M580</td><td>%MD2 is %MW2 and %MW3, so %MD2 and %MD3 overlap</td><td>%MD in steps of 2. %M bits are safe</td></tr>\n<tr><td>Omron CP / CJ</td><td>A 32-bit value at D100 also uses D101, and nothing in the address shows it. W10.05 is a bit of W10</td><td>Keep a list of the 32-bit words. Flags and numbers in different words</td></tr>\n<tr><td>Rockwell, Omron NJ / NX</td><td>No overlap. The risk is another one: a wrong type or an unclear name</td><td>One clear name and the right type for each tag</td></tr>\n</table></div>\n<h3>3. Why this bug is so hard to see</h3>\n<p>Each rung is right. Each rung works when you test it alone. The program has no error and no warning. Only the two together break, and the values look random: 256, 257, a counter that counts double, a motor that stops when an alarm is reset. When numbers change and no rung writes them, think of <b>overlap</b> first.</p>\n<h3>4. How professionals avoid it</h3>\n<ul>\n<li><b>Do not use addresses at all.</b> Give every value a name and a type: a data block in Siemens, a tag in Rockwell, a variable in CODESYS or Sysmac Studio. The software finds the place. This is the normal way today, in every brand.</li>\n<li>If you must use addresses: keep <b>one list</b>, in blocks. Flags in one area, words in another, 32-bit values in a third, each with its own step.</li>\n<li>Use the tool that shows the memory: the assignment list in TIA Portal, the memory view or address usage in CX-Programmer, the cross-reference of your software. In the Lab of PLC Start: <b>Cross-ref</b> and <b>Live memory</b>.</li>\n</ul>\n<div class=\"callout where\"><b>In the Lab of PLC Start</b> bits and words are normally kept apart, so a beginner cannot break a counter with a flag. To get the real thing, open the I/O list and switch the M memory to <b>Real S7</b>. Three <b>Fix it</b> cases run on real S7 memory. <b>Live memory</b> in the I/O list shows the lamps while your program runs.</div>\n<details class=\"callout tip\"><summary>Exercise (Siemens): is this list free of overlap? M10.0, MW10, MW12, MD14, MW16</summary><p>No, twice. <b>M10.0</b> is in byte 10, and MW10 uses bytes 10 and 11. And <b>MD14</b> uses bytes 14, 15, 16, 17, so <b>MW16</b> is inside it. A clean list: M0.0, MW10, MW12, MD14, MW18.</p></details>\n<details class=\"callout tip\"><summary>Exercise (Schneider): is this list free of overlap? %MW10, %MD11, %MD12, %M11</summary><p>No, once. <b>%MD11</b> is %MW11 and %MW12. <b>%MD12</b> is %MW12 and %MW13. They share %MW12. %MW10 is free of both, and %M11 is a bit with its own memory. A clean list: %MW10, %MD11, %MD13, %M11.</p></details>\n<details class=\"callout tip\"><summary>Exercise (Omron): D100 holds a 32-bit total. Where can the next 16-bit counter go?</summary><p><b>D102.</b> The total uses D100 (the low part) and D101. D101 looks free in the program, but it is the upper half of the total.</p></details>",
+  "takeaways": [
+   "An address = where it starts + how much it takes. Only the writing changes from brand to brand.",
+   "A 32-bit value takes two words or four bytes: the next free place is not +1.",
+   "Siemens counts bytes, Schneider and Omron count words, CODESYS counts in the size of the type.",
+   "A bit can sit inside a number (not the Schneider %M bits, not tags).",
+   "Best in every brand: names and types, placed by the software."
+  ],
+  "mistakes": [
+   "Siemens: MW10 and MW11 as two counters, or MW22 right after MD20.",
+   "Schneider: %MD2 and %MD3 as two totals.",
+   "Omron: using D101 when D100 holds a 32-bit value. A flag bit inside a counter word.",
+   "CODESYS: mixing %MD and %MW in the same area.",
+   "Clearing 8 flags with a 0 written to a word: 16 bits are cleared."
+  ]
+ },
+ {
+  "id": "memory-bits",
+  "title": "Internal memory bits (M)",
+  "summary": "Relays that exist only inside the PLC, free to use, and the way to structure logic.",
+  "body": "\n<h3>What it is</h3>\n<p><b>M bits</b> (internal relays, markers, flags, BOOL variables) are bits with no terminal attached. Use them as coils and as contacts anywhere.</p>\n<h3>Why use them</h3>\n<ul>\n<li><b>Name a state:</b> M0.1 \"system running\" is easier to reason about than repeating the full start/stop logic everywhere (your video does exactly this).</li>\n<li><b>Reuse a result:</b> calculate \"all guards closed AND air OK AND no fault\" once, use it in twenty rungs.</li>\n<li><b>Separate decisions from outputs:</b> decide in M bits, then drive outputs from those decisions. Easier to change later.</li>\n<li><b>Steps and modes:</b> step bits, auto/manual mode, alarm flags.</li>\n</ul>\n[[sim:mem]]\n<div class=\"callout tip\"><b>Pattern used by pros:</b> Inputs → <i>conditions</i> (M bits) → <i>sequence/steps</i> (M bits) → <i>outputs</i> (Q). Each layer only looks at the layer before it.</div>",
+  "takeaways": [
+   "M bits are free internal relays.",
+   "Compute a condition once, use it many times."
+  ],
+  "mistakes": [
+   "Driving the same M bit from two coils (double coil)."
+  ],
+  "sims": {
+   "mem": {
+    "inputs": {
+     "I0.4": "Guard 1",
+     "I0.5": "Guard 2",
+     "I0.6": "Air OK",
+     "I0.0": "Jog"
+    },
+    "outputs": {
+     "Q0.0": "Ready",
+     "Q0.1": "Motor"
+    }
+   }
+  }
+ },
+ {
+  "id": "interlock",
+  "title": "Interlocking",
+  "summary": "Prevent two things that must never happen together, like forward and reverse.",
+  "body": "\n<h3>What it is</h3>\n<p>An <b>interlock</b> blocks one action while another conflicting one is active. The classic: a reversing motor has two contactors, K1 forward and K2 reverse. If both close, two phases are shorted. Bang.</p>\n<p>Put an <b>NC contact of K2 in the K1 rung</b>, and an <b>NC contact of K1 in the K2 rung</b>.</p>\n[[sim:il]]\n<h3>Layers of protection</h3>\n<ol>\n<li><b>Software interlock</b> (this lesson): NC contacts in the program.</li>\n<li><b>Hardware interlock:</b> auxiliary NC contacts of K1/K2 wired in series with the other coil, so the PLC can't close both even if its program is wrong.</li>\n<li><b>Mechanical interlock:</b> a lever between the two contactors.</li>\n</ol>\n<p>Real machines use all three. Never rely on software alone for anything that can destroy equipment or hurt people.</p>\n<div class=\"callout where\"><b>Where:</b> forward/reverse, star/delta, up/down hoists, open/close valves, two cylinders that would collide, a door that must be closed before a press runs.</div>",
+  "takeaways": [
+   "Interlock = NC contact of the conflicting output.",
+   "Software + hardware + mechanical for anything dangerous."
+  ],
+  "mistakes": [
+   "Interlocking only one direction.",
+   "Relying only on the program for safety."
+  ],
+  "sims": {
+   "il": {
+    "note": "Start forward, then press REV: nothing happens until you press STOP.",
+    "inputs": {
+     "I0.0": "FWD",
+     "I0.1": "REV",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "K1 fwd",
+     "Q0.1": "K2 rev"
+    }
+   }
+  }
+ },
+ {
+  "id": "edges",
+  "title": "Edges & one-shots (triggers)",
+  "summary": "Do something once at the moment a signal changes, not for as long as it stays on. Rising and falling edges, how they work inside, edges on outputs and timers, and the classic traps.",
+  "body": "\n<h3>Level or edge?</h3>\n<p>A normal contact is <b>level</b>-sensitive: true for every scan the bit is 1. An <b>edge</b> contact (a <b>trigger</b>, a <b>one-shot</b>) is true for exactly <b>one scan</b>:</p>\n<ul>\n<li><code>-|P|-</code> <b>rising edge</b>: the scan where the bit goes 0 → 1 (the moment you press).</li>\n<li><code>-|N|-</code> <b>falling edge</b>: the scan where the bit goes 1 → 0 (the moment you let go).</li>\n</ul>\n<div class=\"sfc-wrap\"><svg class=\"sfc\" viewBox=\"0 0 560 250\" width=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"Timing diagram of NO, P and N contacts\"><g font-family=\"IBM Plex Mono, monospace\" font-size=\"11\" fill=\"currentColor\"><line x1=\"120.0\" y1=\"14\" x2=\"120.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"146.2\" y1=\"14\" x2=\"146.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"172.5\" y1=\"14\" x2=\"172.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"198.8\" y1=\"14\" x2=\"198.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"225.0\" y1=\"14\" x2=\"225.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"251.2\" y1=\"14\" x2=\"251.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"277.5\" y1=\"14\" x2=\"277.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"303.8\" y1=\"14\" x2=\"303.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"330.0\" y1=\"14\" x2=\"330.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"356.2\" y1=\"14\" x2=\"356.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"382.5\" y1=\"14\" x2=\"382.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"408.8\" y1=\"14\" x2=\"408.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"435.0\" y1=\"14\" x2=\"435.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"461.2\" y1=\"14\" x2=\"461.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"487.5\" y1=\"14\" x2=\"487.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"513.8\" y1=\"14\" x2=\"513.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"540.0\" y1=\"14\" x2=\"540.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><text x=\"120\" y=\"236\" font-size=\"10\" fill-opacity=\".7\">each column = one scan (10 ms)</text><text x=\"8\" y=\"48\" font-weight=\"700\">Button I0.0</text><path d=\"M120.0 56.0 L146.2 56.0 L146.2 56.0 L172.5 56.0 L172.5 56.0 L198.8 56.0 L198.8 56.0 L198.8 30.0 L225.0 30.0 L225.0 30.0 L251.2 30.0 L251.2 30.0 L277.5 30.0 L277.5 30.0 L303.8 30.0 L303.8 30.0 L330.0 30.0 L330.0 30.0 L356.2 30.0 L356.2 30.0 L382.5 30.0 L382.5 30.0 L408.8 30.0 L408.8 30.0 L408.8 56.0 L435.0 56.0 L435.0 56.0 L461.2 56.0 L461.2 56.0 L487.5 56.0 L487.5 56.0 L513.8 56.0 L513.8 56.0 L540.0 56.0\" fill=\"none\" stroke=\"#1a9b4b\" stroke-width=\"2.5\"/><text x=\"8\" y=\"98\" font-weight=\"700\">NO(I0.0)</text><path d=\"M120.0 106.0 L146.2 106.0 L146.2 106.0 L172.5 106.0 L172.5 106.0 L198.8 106.0 L198.8 106.0 L198.8 80.0 L225.0 80.0 L225.0 80.0 L251.2 80.0 L251.2 80.0 L277.5 80.0 L277.5 80.0 L303.8 80.0 L303.8 80.0 L330.0 80.0 L330.0 80.0 L356.2 80.0 L356.2 80.0 L382.5 80.0 L382.5 80.0 L408.8 80.0 L408.8 80.0 L408.8 106.0 L435.0 106.0 L435.0 106.0 L461.2 106.0 L461.2 106.0 L487.5 106.0 L487.5 106.0 L513.8 106.0 L513.8 106.0 L540.0 106.0\" fill=\"none\" stroke=\"#1a9b4b\" stroke-width=\"2.5\"/><text x=\"8\" y=\"148\" font-weight=\"700\">P(I0.0)</text><path d=\"M120.0 156.0 L146.2 156.0 L146.2 156.0 L172.5 156.0 L172.5 156.0 L198.8 156.0 L198.8 156.0 L198.8 130.0 L225.0 130.0 L225.0 130.0 L225.0 156.0 L251.2 156.0 L251.2 156.0 L277.5 156.0 L277.5 156.0 L303.8 156.0 L303.8 156.0 L330.0 156.0 L330.0 156.0 L356.2 156.0 L356.2 156.0 L382.5 156.0 L382.5 156.0 L408.8 156.0 L408.8 156.0 L435.0 156.0 L435.0 156.0 L461.2 156.0 L461.2 156.0 L487.5 156.0 L487.5 156.0 L513.8 156.0 L513.8 156.0 L540.0 156.0\" fill=\"none\" stroke=\"#e9a100\" stroke-width=\"2.5\"/><text x=\"8\" y=\"198\" font-weight=\"700\">N(I0.0)</text><path d=\"M120.0 206.0 L146.2 206.0 L146.2 206.0 L172.5 206.0 L172.5 206.0 L198.8 206.0 L198.8 206.0 L225.0 206.0 L225.0 206.0 L251.2 206.0 L251.2 206.0 L277.5 206.0 L277.5 206.0 L303.8 206.0 L303.8 206.0 L330.0 206.0 L330.0 206.0 L356.2 206.0 L356.2 206.0 L382.5 206.0 L382.5 206.0 L408.8 206.0 L408.8 206.0 L408.8 180.0 L435.0 180.0 L435.0 180.0 L435.0 206.0 L461.2 206.0 L461.2 206.0 L487.5 206.0 L487.5 206.0 L513.8 206.0 L513.8 206.0 L540.0 206.0\" fill=\"none\" stroke=\"#2c6cc4\" stroke-width=\"2.5\"/><text x=\"229.0\" y=\"142\" font-size=\"10\">one scan at 0 → 1</text><text x=\"439.0\" y=\"192\" font-size=\"10\">one scan at 1 → 0</text></g></svg></div>\n<h3>Why it matters</h3>\n<p>A button press lasts about 200 ms: 20 scans. Anything that <i>adds</i>, <i>toggles</i>, <i>shifts</i> or <i>moves to the next step</i> would happen 20 times. Edges make it happen once.</p>\n[[sim:edge]]\n<h3>When to use the falling edge</h3>\n<ul>\n<li><b>Start on release</b>: a taped-down or jammed START button can never start the machine.</li>\n<li><b>A part has left the sensor</b>: count a box when it has completely passed, or release the next one only when the previous one is gone.</li>\n<li><b>Something stopped</b>: N on the motor output counts stops, whatever caused them.</li>\n</ul>\n<h3>How a P contact works inside</h3>\n<p>The PLC keeps the value of the signal from the <b>previous scan</b> in a memory bit. Rising edge = \"1 now AND 0 last scan\". You can build it yourself with two rungs, and you must be able to read it: older programs are full of it.</p>\n[[sim:own]]\n<p>The order matters: the edge rung must come <b>before</b> the rung that stores the signal, otherwise it compares the signal with itself and never fires. For a falling edge: NC(signal) NO(last scan).</p>\n<h3>Edges work on any bit</h3>\n<p>Not only on buttons: on an output (P on the motor = \"the motor has just started\"), on a timer's done bit (\"the time has just run out\"), on a counter's done bit (\"the box has just become full\"), on a step bit (\"we just entered step 3\"). The edge of a timer or counter done bit is a very common way to do something <b>once</b> when it finishes.</p>\n<h3>The toggle trick (one button ON/OFF)</h3>\n<p>Rung 1 makes a one-scan pulse. Rung 2 flips the lamp on that pulse: <code>Lamp := Pulse XOR Lamp</code>.</p>\n[[sim:toggle]]\n<h3>The same thing in every brand</h3>\n<div class=\"tbl\"><table>\n<tr><th>PLC Start</th><th>TIA Portal</th><th>Studio 5000</th><th>CODESYS</th></tr>\n<tr><td>P(I0.0)</td><td>-|P|- with its own edge memory bit (written below the contact), or R_TRIG</td><td>XIC(I0.0)ONS(storage bit), or OSR</td><td>-|P|- or an R_TRIG instance</td></tr>\n<tr><td>N(I0.0)</td><td>-|N|- with its own edge memory bit, or F_TRIG</td><td>XIO(I0.0)ONS(storage bit), or OSF</td><td>-|N|- or an F_TRIG instance</td></tr>\n</table></div>\n<h3>Traps</h3>\n<ul>\n<li><b>No edge</b>: ADD, MOV, SHRB or a toggle on a level contact runs every scan while the button is held.</li>\n<li><b>Shared edge memory</b>: in TIA Portal and Studio 5000 each edge has its own memory (storage) bit. Using the same one for two edges makes one of them never fire. PLC Start gives each edge its own automatically.</li>\n<li><b>A one-scan pulse on a lamp</b>: on for 10 ms, nobody sees it. Use the pulse to SET, toggle, count or start a timer.</li>\n<li><b>Bouncing contacts and noisy signals</b>: several edges for one press. Filter first, then take the edge (see \"Triggers in practice\").</li>\n</ul>\n<div class=\"callout where\"><b>Where:</b> counting parts, adding to totals, toggling modes with one button, acknowledging alarms, advancing a sequence step exactly once, logging events, starting on release.</div>",
+  "takeaways": [
+   "P = one scan on 0→1, N = one scan on 1→0.",
+   "Use edges for counting, adding, toggling, shifting and stepping.",
+   "Inside, an edge compares the signal with its value in the last scan.",
+   "Edges work on any bit: outputs, timers, counters, steps.",
+   "Each edge needs its own memory."
+  ],
+  "mistakes": [
+   "ADD or MOV with a level contact: runs every scan.",
+   "Using the same edge memory in two places.",
+   "Hand-made edge with the \"remember\" rung above the edge rung.",
+   "Putting a one-scan pulse on a lamp."
+  ],
+  "sims": {
+   "edge": {
+    "note": "Press once and hold. MW0 races up (+1 every scan), MW2 adds exactly 1 when you press, MW4 adds 1 when you let go.",
+    "inputs": {
+     "I0.0": "Button"
+    },
+    "outputs": {}
+   },
+   "own": {
+    "note": "Use Step to go through one scan at a time while you hold the button: M0.0 is 1 only in the first scan, because from then on M1.0 remembers that the button was already pressed.",
+    "inputs": {
+     "I0.0": "Button"
+    },
+    "outputs": {}
+   },
+   "toggle": {
+    "inputs": {
+     "I0.0": "ON/OFF"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "scan-traps",
+  "title": "Scan traps: rung order & double coils",
+  "summary": "Why one output must have one coil, and why rung order changes behaviour.",
+  "body": "\n<h3>Double coil syndrome</h3>\n<p>Two normal coils with the same address in two rungs: rung 1 sets Q0.0 = 1, rung 2 sets it straight back to 0, and only the <b>last</b> rung's answer reaches the terminal. Pressing PB1 seems to do nothing.</p>\n[[sim:dbl]]\n<p>The fix: <b>one coil per output</b>. Combine every condition into a single rung with branches, or compute parts in M bits and OR them.</p>\n<p>PLC Start's checker flags this as <b>\"Double coil\"</b>. Many real tools do not warn (TIA Portal and Studio 5000 normally allow it silently): use the cross-reference list.</p>\n<h3>Rung order</h3>\n<p>Because rungs are solved top to bottom, a bit written in rung 5 is seen by rung 6 in the <i>same</i> scan, but by rung 4 only in the <i>next</i> scan. Usually harmless, but it matters for:</p>\n<ul>\n<li>Set/reset priority (lower wins).</li>\n<li>One-scan pulses: a pulse made <i>below</i> the rung that uses it is never seen.</li>\n<li>Sequences that should advance only one step per scan.</li>\n</ul>\n<div class=\"callout tip\"><b>Trick:</b> use <b>Step</b> in the simulator to go rung by rung, and watch the bit change mid-scan.</div>",
+  "takeaways": [
+   "One output, one coil.",
+   "Later rungs win; earlier rungs see changes only next scan."
+  ],
+  "mistakes": [
+   "Adding \"just one more rung\" for the same output when fixing a bug."
+  ],
+  "sims": {
+   "dbl": {
+    "note": "PB2 works, PB1 does nothing: rung 2 overwrites it in every scan.",
+    "inputs": {
+     "I0.0": "PB1",
+     "I0.1": "PB2"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "electrical-basics",
+  "title": "Electrical basics for PLC people",
+  "summary": "Ohm's law, 24 V DC and 400 V AC, fuses, the multimeter, star and delta, nameplates, the overload relay and earthing.",
+  "body": "<p>A PLC programmer does not need to be an electrician. But on a real machine, many \"program problems\" are electrical: a blown fuse, a broken wire, a burnt coil. If you understand voltage, current and the multimeter, you find these faults in minutes, and you talk with the electricians in their language. Interviewers ask about this a lot.</p>\n\n<h3>Voltage, current and resistance</h3>\n<ul>\n<li><b>Voltage</b> (U, in volts, V) is the push. Like water pressure in a pipe.</li>\n<li><b>Current</b> (I, in amperes, A) is how much flows. Like litres per second.</li>\n<li><b>Resistance</b> (R, in ohms, Ω) is how hard it is to flow. Like a narrow pipe.</li>\n</ul>\n<p>They are linked by <b>Ohm's law</b>: <code>U = I × R</code>. If you know two values, you can calculate the third.</p>\n<div class=\"tbl\"><table><thead><tr><th>You want</th><th>Formula</th><th>Example</th></tr></thead><tbody>\n<tr><td>Current</td><td><code>I = U / R</code></td><td>24 V / 600 Ω = 0.04 A = 40 mA</td></tr>\n<tr><td>Resistance</td><td><code>R = U / I</code></td><td>24 V / 0.1 A = 240 Ω</td></tr>\n<tr><td>Voltage</td><td><code>U = I × R</code></td><td>2 A × 1.5 Ω = 3 V</td></tr>\n<tr><td>Power</td><td><code>P = U × I</code></td><td>24 V × 0.04 A ≈ 1 W</td></tr>\n</tbody></table></div>\n<div class=\"callout tip\"><b>Worked example.</b> A relay coil has 600 Ω. The PLC output gives 24 V. Current: I = 24 V / 600 Ω = 0.04 A = <b>40 mA</b>. A normal PLC output can give 0.5 A, so this is fine. Now a long cable: 100 m there and 100 m back, 1.5 Ω in total, and a valve that takes 2 A. The cable loses U = 2 A × 1.5 Ω = <b>3 V</b>. The valve gets only 21 V. That is why long cables need a bigger cross-section.</div>\n\n<h3>24 V DC and 230 / 400 V AC</h3>\n<div class=\"tbl\"><table><thead><tr><th></th><th>24 V DC</th><th>230 / 400 V AC</th></tr></thead><tbody>\n<tr><td>What it is</td><td>Direct current: always flows the same way, from + to −.</td><td>Alternating current: makes 50 full cycles per second (50 Hz; 60 Hz in America), so the direction changes 100 times per second.</td></tr>\n<tr><td>Wires</td><td>L+ (+24 V) and M (0 V)</td><td>230 V between a phase L and N. 400 V between two phases L1, L2, L3.</td></tr>\n<tr><td>Used for</td><td>PLC inputs and outputs, sensors, relays, valves, HMI</td><td>Motors, heaters, pumps, and the input of the 24 V power supply</td></tr>\n<tr><td>Danger</td><td>Safe to touch</td><td>Deadly. Only trained electricians work on it.</td></tr>\n</tbody></table></div>\n<p><b>Why 24 V for control?</b> It is safe to touch (no electric shock), so people can work near it. It is still strong enough to switch relays and valves reliably over long wires, and to be noisy-proof. And every brand uses it: Siemens, Schneider, Beckhoff, Omron, Rockwell. One power supply feeds everything.</p>\n\n<h3>Fuses and circuit breakers</h3>\n<p>A <b>fuse</b> or a <b>miniature circuit breaker (MCB)</b> protects the <b>wires</b>. If too much current flows (a short circuit or overload), it opens the circuit before the wire gets hot and starts a fire. A fuse melts and must be changed. An MCB trips and you switch it on again.</p>\n<ul>\n<li>Choose it for the wire: a thin wire needs a small fuse.</li>\n<li>A blown fuse looks the same as a good one. Measure it!</li>\n<li>Before you change a blown fuse, find out <b>why</b> it blew. Otherwise the new one blows too.</li>\n<li>A fuse does <b>not</b> protect people. People are protected by an <b>RCD</b> (30 mA) and by earthing. A motor is protected by its <b>overload relay</b>.</li>\n</ul>\n\n<h3>Measure like an electrician</h3>\n<p>The multimeter has a dial: <b>V DC</b> (24 V circuits), <b>V AC</b> (mains), <b>Ω</b> (resistance) and the <b>continuity beep</b>. The red probe goes in the V Ω jack, the black probe in COM.</p>\n<div class=\"callout where\"><b>The rule:</b> volts with the power <b>ON</b>. Ohms and the beep with the power <b>OFF</b>. The Ω mode sends its own small current; the circuit voltage spoils the reading and can damage the meter. Before you touch: switch off, lock, and <b>prove it is dead</b> with the meter.</div>\n<p>The key idea: in a working 24 V circuit,</p>\n<div class=\"tbl\"><table><thead><tr><th>You measure across…</th><th>You read</th><th>Why</th></tr></thead><tbody>\n<tr><td>a <b>closed</b> contact or a good wire</td><td>0 V</td><td>Both sides have the same 24 V. No difference.</td></tr>\n<tr><td>an <b>open</b> contact, a blown fuse or a broken wire</td><td>24 V</td><td>One side has 24 V; the load pulls the other side to 0 V.</td></tr>\n<tr><td>a load (coil, lamp) that gets power</td><td>24 V</td><td>The load uses the whole voltage.</td></tr>\n</tbody></table></div>\n<p>The fast method is <b>walking the line</b>: keep the black probe on 0 V (M) and move the red probe along the circuit, point by point. Where the 24 V stops, the fault is between that point and the one before.</p>\n<p>Try it here. Learn the good readings on the working circuit, then find the four hidden faults. Two of them have the same symptom: only measuring tells them apart.</p>\n[[hw:meter]]\n\n<h3>Three-phase motors: star or delta?</h3>\n<p>A 3-phase motor has 3 windings. Their ends are on 6 terminals: U1–U2, V1–V2, W1–W2. With small metal bridges you connect them in one of two ways:</p>\n<ul>\n<li><b>Star (Y)</b>: one bridge joins U2, V2 and W2. Each winding gets 400 V / √3 = <b>230 V</b>.</li>\n<li><b>Delta (Δ)</b>: three bridges, each winding between two phases. Each winding gets the full <b>400 V</b>.</li>\n</ul>\n<div class=\"callout tip\"><b>The rule:</b> the <b>smaller</b> voltage on the nameplate is the voltage of ONE winding. If your mains is the bigger voltage, connect in star. If your mains is the smaller voltage, connect in delta. On 400 V mains: a \"230/400 V Δ/Y\" motor runs in <b>star</b>; a \"400/690 V Δ/Y\" motor runs in <b>delta</b> (and only such a motor can use a star-delta starter, see <a href=\"#lesson-motor-starters\">Motor starters</a>).</div>\n<p>Connect it wrong and it costs money: a 230/400 V motor in delta on 400 V gets 1.73 × its voltage, takes about 3 × the current and burns. A 400/690 V motor in star on 400 V has only 1/3 of its torque: under load it cannot reach speed and overheats.</p>\n\n<h3>Reading a nameplate</h3>\n<div class=\"tbl\"><table><thead><tr><th>On the plate</th><th>Meaning</th></tr></thead><tbody>\n<tr><td>230/400 V Δ/Y</td><td>Delta for 230 V mains, star for 400 V mains</td></tr>\n<tr><td>13.6/7.9 A</td><td>Rated current: 13.6 A in delta (230 V), 7.9 A in star (400 V)</td></tr>\n<tr><td>4.0 kW</td><td>Mechanical power at the shaft (not taken from the mains)</td></tr>\n<tr><td>cos φ 0.83</td><td>Power factor: part of the current only builds the magnetic field</td></tr>\n<tr><td>1440 min⁻¹</td><td>Speed at full load. 4 poles at 50 Hz = 1500 rpm; the difference is the slip</td></tr>\n<tr><td>IP55 · Ins.Cl. F · S1</td><td>Dust and water jets protected · windings up to 155 °C · continuous duty</td></tr>\n</tbody></table></div>\n<p>Check the numbers: √3 × 400 V × 7.9 A × 0.83 ≈ 4.5 kW electrical. With 88.6 % efficiency that is 4.0 kW at the shaft. It fits.</p>\n\n<h3>Setting the overload relay</h3>\n<p>The <b>overload relay</b> (or the motor protection breaker) protects the motor against too much current for too long: a blocked pump, a missing phase, a too heavy load. It is a thermal model of the motor.</p>\n<ul>\n<li>Set it to the <b>rated current on the nameplate</b> for the connection you use. On 400 V in star above: <b>7.9 A</b>.</li>\n<li>Too high: the motor is not protected. Too low: it trips for no reason on a hot day.</li>\n<li>In a star-delta starter the relay often sits in the motor lines; then it is set to 0.58 × the rated current. Read the drawing.</li>\n<li>Its NC contact <b>95–96</b> goes to a PLC input (or into the contactor circuit). Wire it NC: a broken wire then looks like a trip, which is safe.</li>\n<li>After a trip: let the motor cool, find the cause, then reset. Never turn the setting up to \"fix\" trips.</li>\n</ul>\n\n<h3>Earthing (PE)</h3>\n<p>The green-yellow wire is <b>PE</b>, the protective earth. All metal parts (cabinet, motor housing, machine frame) are connected to it. If a live wire touches the housing, a big current flows to earth at once, and the fuse or RCD switches off. Without PE the housing would stay live and the next person who touches it gets a shock.</p>\n<ul>\n<li>PE is never switched and never fused, and it is never a working wire: do not use it as 0 V.</li>\n<li>In many cabinets the 0 V (M) of the 24 V supply is connected to PE. Then a 24 V wire touching the cabinet blows the fuse at once, instead of staying hidden until a second fault starts the machine by itself.</li>\n</ul>\n<div class=\"callout where\"><b>Where:</b> the PLC only sees 1 or 0. An electrical fault shows up as an input that never comes or an output that does nothing. Your online view (TIA Portal watch table, Machine Expert or CODESYS online values, TwinCAT online, Omron I/O map, Studio 5000 tag monitor) shows what the PLC sees. The meter shows what is really on the wire. Use both.</div>",
+  "takeaways": [
+   "Ohm's law: U = I × R. A 600 Ω coil on 24 V takes 40 mA.",
+   "Control circuits use 24 V DC: safe to touch, strong enough, the same for every brand.",
+   "Volts with the power ON; ohms and the beep with the power OFF.",
+   "Across a closed contact or a good wire you read 0 V; across an open one you read 24 V.",
+   "A fuse protects the wire, an RCD protects people, the overload relay protects the motor.",
+   "The smaller nameplate voltage is the winding voltage: mains = bigger voltage → star, mains = smaller voltage → delta.",
+   "Set the overload relay to the nameplate current of the connection you use.",
+   "PE connects all metal parts to earth so a fault switches off at once."
+  ],
+  "mistakes": [
+   "Measuring ohms with the power on: the reading is nonsense and the meter can be damaged.",
+   "Reading 0 V across a contact and calling it closed, when there is no voltage on either side.",
+   "Measuring a 24 V DC circuit with the dial on V AC and seeing almost 0 V.",
+   "Changing a blown fuse without looking for the short circuit that blew it.",
+   "Connecting a 230/400 V motor in delta on 400 V mains: it burns.",
+   "Turning the overload relay up to stop trips instead of finding the cause.",
+   "Using the PE wire as a 0 V return."
+  ]
+ },
+ {
+  "id": "control-circuits",
+  "title": "Hard-wired control circuits: read them, then build them",
+  "summary": "Power circuit and control circuit, how to read current paths from L to N, the parts and their terminal numbers, the five patterns behind every circuit, and how a circuit turns into ladder. With the Circuits section to build and test them.",
+  "body": "\n<h3>Two circuits in every starter</h3>\n<p>Open any motor starter and you find two circuits:</p>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Power circuit</th><th>Control circuit</th></tr>\n<tr><td>Carries</td><td>The motor current (thick wires, 400 V)</td><td>Only the current of coils and lamps (thin wires, 24 V or 230 V)</td></tr>\n<tr><td>Parts</td><td>Main breaker, contactor main contacts, overload relay, motor</td><td>Push buttons, contactor coils, auxiliary contacts, timers, lamps</td></tr>\n<tr><td>Its job</td><td>Give the motor power</td><td>Decide <b>when</b> each contactor closes</td></tr>\n</table></div>\n<p>The control circuit is the brain. Before PLCs it was the whole brain. Today a PLC often does the deciding, but every safety function and every simple starter is still wired like this, and you must be able to read it.</p>\n<div class=\"callout tip\"><b>Build them yourself:</b> the <a href=\"#circuits\">Circuits</a> gives you the parts, a live circuit with green wires where there is voltage, the motor behind it and tests. Start with <a href=\"#circuit-c-lamp\">a switch and a lamp</a>.</div>\n\n<h3>How to read a control circuit</h3>\n<ol>\n<li><b>Top to bottom.</b> The supply line <b>L</b> is on top, <b>N</b> at the bottom. Each vertical line is one <b>current path</b>.</li>\n<li><b>The load is last.</b> Each path ends in one load just above N: a coil, a lamp, a timer. Everything above it is contacts.</li>\n<li><b>Contacts are drawn at rest:</b> no voltage, nothing pressed. A NO contact is drawn open, an NC contact closed.</li>\n<li><b>One device, several places.</b> The coil of K1 is in one path, its contacts in others. The same tag (K1) tells you they belong together.</li>\n<li><b>No load, no path.</b> A path from L to N with only contacts is a short circuit.</li>\n</ol>\n\n<h3>The parts and their tags</h3>\n<div class=\"tbl\"><table>\n<tr><th>Tag</th><th>Part</th><th>Terminals</th><th>Remember</th></tr>\n<tr><td><b>S</b></td><td>Push button, selector switch, E-stop</td><td>NO 13-14, NC 11-12</td><td>STOP and E-stop are NC: a broken wire stops the machine</td></tr>\n<tr><td><b>K</b> (KM, KA)</td><td>Contactor or relay</td><td>Coil A1-A2, NO 13-14, NC 21-22</td><td>One coil moves all its contacts</td></tr>\n<tr><td><b>F</b></td><td>Overload relay (breakers and fuses have other numbers, or no contact)</td><td>NC 95-96, NO 97-98</td><td>95-96 goes in the coil path, 97-98 to the TRIP lamp</td></tr>\n<tr><td><b>KT</b></td><td>Timer relay</td><td>NO 17-18, NC 15-16</td><td>On-delay: the contacts switch after the time</td></tr>\n<tr><td><b>B</b></td><td>Switch moved by the machine: limit, float, pressure</td><td>NO 13-14, NC 11-12</td><td>\"Actuated\" means the machine pushes it</td></tr>\n<tr><td><b>H</b></td><td>Lamp, horn</td><td>X1-X2</td><td>A load, like a coil</td></tr>\n</table></div>\n\n<h3>Five patterns make every circuit</h3>\n<div class=\"tbl\"><table>\n<tr><th>Pattern</th><th>How it is drawn</th><th>Try it</th></tr>\n<tr><td><b>Series = AND</b></td><td>Contacts one below the other. All must be closed</td><td><a href=\"#circuit-c-series\">Series and parallel</a></td></tr>\n<tr><td><b>Parallel = OR</b></td><td>Contacts side by side, linked above and below. One is enough</td><td><a href=\"#circuit-c-two\">Two stations</a></td></tr>\n<tr><td><b>Seal-in</b></td><td>A NO contact of the contactor beside its own START button</td><td><a href=\"#circuit-c-seal\">Direct-on-line starter</a></td></tr>\n<tr><td><b>Interlock</b></td><td>An NC contact of the other contactor above each coil</td><td><a href=\"#circuit-c-rev\">Forward / reverse</a></td></tr>\n<tr><td><b>Timer</b></td><td>A timer coil beside the contactor, its contacts in other paths</td><td><a href=\"#circuit-c-sd\">Star-delta</a></td></tr>\n</table></div>\n\n<h3>From the circuit to ladder</h3>\n<p>Turn the drawing a quarter turn and you have ladder: L becomes the left rail, N the right rail, each current path becomes a rung, the load becomes the coil at the end. That is where ladder logic comes from: it was made so electricians could read PLC programs.</p>\n<div class=\"tbl\"><table>\n<tr><th>Hard-wired</th><th>Ladder</th></tr>\n<tr><td>Push button contact</td><td>Contact with an input address (I0.0)</td></tr>\n<tr><td>Contactor coil</td><td>Coil with an output address (Q0.0)</td></tr>\n<tr><td>Helper relay (KA)</td><td>Memory bit (M0.0)</td></tr>\n<tr><td>Timer relay</td><td>TON / TOF</td></tr>\n<tr><td>Changing the logic</td><td>Rewire the panel → edit a rung</td></tr>\n</table></div>\n<p>One trap when you move a circuit into a PLC: a STOP button wired NC gives the input a <b>1</b> while it is not pressed. In the program you then use a normal (NO) contact for it. See <a href=\"#lesson-field-vs-program\">field wiring and the program</a>.</p>\n<div class=\"callout where\"><b>Where:</b> every motor starter, every safety circuit, every old machine. In interviews: \"Draw a direct-on-line starter\" and \"Draw star-delta with its interlock\" are standard questions. Practise both in the <a href=\"#circuits\">Circuits</a> until you can draw them from memory.</div>",
+  "takeaways": [
+   "Power circuit: motor current. Control circuit: decides when the contactors close.",
+   "Read from L (top) to N (bottom). The load is the last part of each path.",
+   "Contacts are drawn at rest: NO open, NC closed.",
+   "Series is AND, parallel is OR, a NO contact beside START is the seal-in.",
+   "Ladder is the same drawing turned a quarter turn."
+  ],
+  "mistakes": [
+   "Seal-in contact beside the STOP button and not beside START.",
+   "Two coils or lamps in series: each gets half the voltage.",
+   "The overload contact left out of the coil path: the motor burns after a trip.",
+   "Interlock forgotten between two contactors that must never close together.",
+   "A path from L to N without a load: a short circuit."
+  ]
+ },
+ {
+  "id": "ton",
+  "title": "On-delay timer (TON)",
+  "summary": "Output comes on after the input has been on continuously for the preset time.",
+  "body": "\n<h3>What it is</h3>\n<p>A <b>TON</b> times while its rung is powered. When the elapsed time (<b>ET</b>) reaches the preset (<b>PT</b>), its <b>done bit</b> (T0, called Q or .DN) turns on. If the rung loses power, ET resets to 0 instantly.</p>\n[[sim:ton]]\n<div class=\"tbl\"><table>\n<tr><th>Signal</th><th>PLC Start</th><th>Allen-Bradley</th><th>CODESYS</th></tr>\n<tr><td>Done</td><td>T0 (= T0.Q)</td><td>T0.DN</td><td>T0.Q</td></tr>\n<tr><td>Timing</td><td>T0.TT</td><td>T0.TT</td><td>T0.IN AND NOT T0.Q</td></tr>\n<tr><td>Elapsed</td><td>T0.ET (ms)</td><td>T0.ACC</td><td>T0.ET</td></tr>\n</table></div>\n<h3>Where it's used</h3>\n<ul>\n<li>Delay starting a second motor so inrush currents don't add up.</li>\n<li>\"Hold the button for 3 s\" to confirm a dangerous action.</li>\n<li><b>Debounce</b> a noisy sensor: only believe it when it stays on for 50 ms.</li>\n<li>Alarm only if the high level persists for 10 s.</li>\n<li>Star-delta changeover, warning horn before a conveyor starts.</li>\n</ul>\n<div class=\"callout tip\"><b>Pattern:</b> timer on one rung, its done bit used on other rungs. Keep timers on their own rung. It's easier to read and you can use the done bit anywhere.</div>",
+  "takeaways": [
+   "TON: on after PT of continuous input; resets instantly.",
+   "Use T0 (done) contacts elsewhere."
+  ],
+  "mistakes": [
+   "Expecting TON to remember time across interruptions (that is RTO)."
+  ],
+  "sims": {
+   "ton": {
+    "note": "Switch on and watch ET count up. Switch off early and ET jumps back to 0.",
+    "inputs": {
+     "I0.4": "Switch"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "tof-tp-rto",
+  "title": "Off-delay, pulse & retentive timers",
+  "summary": "TOF keeps running after the input drops. TP makes a fixed pulse. RTO accumulates.",
+  "body": "\n<h3>TOF: off-delay</h3>\n<p>Output turns on <b>immediately</b> with the input, and stays on for PT <b>after</b> the input turns off. Use it for fan overrun, a cooling pump after shutdown, keeping a conveyor running to clear the last part, or lighting that stays on.</p>\n[[sim:tof]]\n<h3>TP: pulse</h3>\n<p>On a rising edge, the output is on for exactly PT, no matter how long or short the input is. Use it for fixed-length kicks: a feeder solenoid, a horn blast, a lubrication shot.</p>\n[[sim:tp]]\n<h3>RTO / TONR: retentive on-delay</h3>\n<p>Like TON, but it <b>keeps</b> its elapsed time when the input drops. Only a <b>RESET</b> coil clears it. Use it for run-hour meters, maintenance intervals, and total heating time in a batch interrupted by a pause.</p>\n[[sim:rto]]\n<div class=\"tbl\"><table>\n<tr><th>Timer</th><th>Output turns ON</th><th>Output turns OFF</th><th>Time resets</th></tr>\n<tr><td>TON</td><td>PT after input on</td><td>with input</td><td>input off</td></tr>\n<tr><td>TOF</td><td>with input</td><td>PT after input off</td><td>input on</td></tr>\n<tr><td>TP</td><td>on input rising edge</td><td>after PT</td><td>after pulse, input off</td></tr>\n<tr><td>RTO</td><td>when accumulated ≥ PT</td><td>on RESET</td><td>RESET only</td></tr>\n</table></div>",
+  "takeaways": [
+   "TOF = delay the OFF.",
+   "TP = fixed pulse.",
+   "RTO = remembers time; needs RESET."
+  ],
+  "mistakes": [
+   "Forgetting the RESET for a retentive timer, so it is \"done\" forever."
+  ],
+  "sims": {
+   "tof": {
+    "inputs": {
+     "I0.4": "Light switch"
+    },
+    "outputs": {
+     "Q0.1": "Fan"
+    }
+   },
+   "tp": {
+    "inputs": {
+     "I0.0": "Feed"
+    },
+    "outputs": {
+     "Q0.0": "Feeder"
+    }
+   },
+   "rto": {
+    "inputs": {
+     "I0.4": "Running",
+     "I0.2": "Service done"
+    },
+    "outputs": {
+     "Q0.7": "Service due"
+    }
+   }
+  }
+ },
+ {
+  "id": "timer-patterns",
+  "title": "Timer tricks: flashers, debounce, timeouts",
+  "summary": "Oscillators, filtering noisy sensors, and watchdogs that catch stuck machines.",
+  "body": "\n<h3>Flasher (oscillator)</h3>\n<p>Two timers that reset each other make a blinker: T1 times the OFF phase, then T2 times the ON phase, and T2 resets T1.</p>\n[[sim:flash]]\n<p>Shortcut: most PLCs have clock bits. In Siemens that's SM0.5 or a clock memory byte, in AB you'd use a free-running timer, in CODESYS BLINK. <code>Alarm AND SM0.5 → beacon</code>.</p>\n<h3>Debounce</h3>\n<p>Mechanical contacts bounce and sensors flicker. Only believe a signal when it is stable: <code>Sensor → TON(50ms) → use the done bit</code>.</p>\n<h3>Watchdog / timeout</h3>\n<p>Start a timer when you command a movement, and stop it when the \"arrived\" sensor confirms. If the timer finishes first, something is stuck: raise an alarm and stop.</p>\n[[sim:wd]]\n<div class=\"callout where\"><b>Where:</b> every professional sequence has a timeout on every move. \"Cylinder A did not extend within 3 s\" is far better than a machine that just hangs.</div>",
+  "takeaways": [
+   "Two cross-reset timers = oscillator.",
+   "TON on a sensor = debounce.",
+   "Timeouts turn silent hangs into clear alarms."
+  ],
+  "mistakes": [
+   "Flasher timers that never reset because the reset contact is on the wrong timer."
+  ],
+  "sims": {
+   "flash": {
+    "inputs": {
+     "I0.4": "Alarm"
+    },
+    "outputs": {
+     "Q0.4": "Beacon"
+    }
+   },
+   "wd": {
+    "note": "Command the valve but don't switch \"Arrived\" on: after 3 s the fault latches. RESET clears it.",
+    "inputs": {
+     "I0.4": "Extend cmd",
+     "I0.5": "Arrived sensor",
+     "I0.3": "Reset"
+    },
+    "outputs": {
+     "Q0.0": "Valve",
+     "Q0.5": "Fault"
+    }
+   }
+  }
+ },
+ {
+  "id": "timing-charts",
+  "title": "Timing charts: signals over time",
+  "summary": "How to read a timing chart, how to draw one from a program, and how to find the instruction behind a chart. Engineers and interviewers use them all the time.",
+  "body": "\n<p>A <b>timing chart</b> shows signals as lines. Each signal has its own row. <b>Up is 1, down is 0.</b> Time runs from left to right, the same for all rows. So you read it in columns: \"at this moment, which signals are 1?\"</p>\n<h3>1. Read it in three steps</h3>\n<ol>\n<li><b>Find the edges.</b> An output changes at a moment. Go straight up from that moment: which input changed there? If none did, a timer or a counter is behind it.</li>\n<li><b>Measure.</b> How long after the input edge does the output change? Is that time always the same?</li>\n<li><b>Look for memory.</b> Is the output still 1 when all inputs are 0 again? Then something remembers: a seal-in, a SET, a timer or a counter.</li>\n</ol>\n<h3>2. Every instruction has a fingerprint</h3>\n<p>The same input goes through seven instructions. Pick one and look at the output. Learn these shapes: then a chart tells you which instruction to use.</p>\n[[hw:tchart]]\n<div class=\"tbl\"><table>\n<tr><th>What you see in the chart</th><th>Think of</th></tr>\n<tr><td>Output = input, but the start is late</td><td>TON</td></tr>\n<tr><td>Output = input, but the end is late</td><td>TOF</td></tr>\n<tr><td>Always the same length, also for a long or a short input</td><td>TP</td></tr>\n<tr><td>Stays on after a short press, a second signal ends it</td><td>Seal-in, or SET and RST</td></tr>\n<tr><td>Changes on every press of one button</td><td>Edge (P) and a flip</td></tr>\n<tr><td>Comes on at the n-th pulse</td><td>Counter (CTU)</td></tr>\n<tr><td>On, off, on, off with fixed times</td><td>Two timers that reset each other</td></tr>\n</table></div>\n<h3>3. From a program to a chart</h3>\n<p>Go from left to right. At every edge of an input, stop and solve the rungs from top to bottom, like the PLC does. Between two edges nothing changes, except running timers: mark where each timer ends.</p>\n<div class=\"callout tip\"><b>In an interview:</b> draw the inputs first, then one output at a time. Say out loud what happens at each edge. A chart with the edges in the right place shows more than a page of text.</div>\n<div class=\"callout where\"><b>Practise:</b> <a href=\"#timing\">Chart it</a> has charts to draw and programs to write from a chart.</div>",
+  "takeaways": [
+   "Up is 1, down is 0, time runs to the right.",
+   "Read in columns: go up from every output edge and find its cause.",
+   "Late start: TON. Late end: TOF. Fixed length: TP.",
+   "An output that stays without an input means memory."
+  ],
+  "mistakes": [
+   "Reading one row alone and not the column.",
+   "Forgetting that a TON starts again from 0 after a short signal.",
+   "Drawing a counter output at the end of the pulse: it changes at the rising edge."
+  ]
+ },
+ {
+  "id": "timed-sequences",
+  "title": "Timed sequences: traffic light & star-delta",
+  "summary": "Chain timers so each phase starts when the previous one is done.",
+  "body": "\n<h3>Timer chains</h3>\n<p>For purely time-based sequences, chain timers: T1 times phase 1, then T1's done bit starts T2, T2 starts T3, and T3 resets T1 to loop. The outputs are decoded from the done bits:</p>\n<div class=\"tbl\"><table>\n<tr><th>Phase</th><th>Condition</th><th>Lamp</th></tr>\n<tr><td>Green</td><td>Run AND NOT T1</td><td>Q0.2</td></tr>\n<tr><td>Yellow</td><td>T1 AND NOT T2</td><td>Q0.1</td></tr>\n<tr><td>Red</td><td>T2 (or not running)</td><td>Q0.0</td></tr>\n</table></div>\n<p>Build it in the challenge \"Traffic light cycle\", with the crossing animated.</p>\n<h3>Star-delta starting</h3>\n<p>Big motors draw 6–8× their rated current when starting direct-on-line. A <b>star-delta</b> starter starts the windings in star (≈⅓ current), then after a few seconds switches to delta for full torque. Three contactors: main KM, star KY, delta KΔ. KY and KΔ must <b>never</b> be closed together, so they are interlocked.</p>\n<div class=\"callout tip\"><b>Where timers aren't enough:</b> if a step should end when a sensor confirms something rather than after a fixed time, you need a <i>sequence</i> (level 5). Timed-only sequences are blind: if a cylinder sticks, the program carries on regardless.</div>",
+  "takeaways": [
+   "Timer chain: each done bit starts the next timer; the last resets the first.",
+   "Interlock contactors that must never close together."
+  ],
+  "mistakes": [
+   "Using timers where a sensor confirmation is needed."
+  ]
+ },
+ {
+  "id": "counters",
+  "title": "Counters: CTU & CTD",
+  "summary": "Count rising edges; done bit at the preset; reset with a RESET coil.",
+  "body": "\n<h3>What it is</h3>\n<p>A <b>CTU</b> (count up) adds 1 to its current value <b>CV</b> on every rising edge of its rung. When CV ≥ PV (preset), its done bit C0 turns on. A <b>CTD</b> subtracts 1 per edge. Use a <b>RESET</b> coil on C0 to clear it.</p>\n[[sim:ctu]]\n<p>Counters count <b>edges</b>, not scans: holding the button adds only 1. That edge detection is built in.</p>\n<h3>Up/down on one counter</h3>\n<p>Point a CTU and a CTD at the <b>same</b> counter number: entries add, exits subtract. (That is the way of this simulator and of Rockwell. In TIA Portal, CODESYS and TwinCAT you use one <b>CTUD</b> block with a CU and a CD input.) That gives a live \"how many are inside\" count for parking lots, buffers and accumulation conveyors.</p>\n<div class=\"callout where\"><b>Where:</b> batch counting (5 boxes per carton), production totals, cycles until maintenance, retries before fault, people/cars inside.</div>\n<div class=\"callout warn\"><b>Watch out:</b> a counter only counts if its input really goes 0 → 1. Two boxes touching each other under a photo-eye look like one long box. Mechanical spacing or a timer gap fixes it.</div>",
+  "takeaways": [
+   "CTU/CTD count rising edges.",
+   "Done bit at preset; RESET clears.",
+   "Share a number for up/down counting."
+  ],
+  "mistakes": [
+   "Forgetting the reset, so the batch is \"done\" forever.",
+   "Resetting with a level signal that stays on and blocks counting."
+  ],
+  "sims": {
+   "ctu": {
+    "inputs": {
+     "I0.0": "Count",
+     "I0.1": "Reset"
+    },
+    "outputs": {
+     "Q0.0": "5 reached"
+    }
+   }
+  }
+ },
+ {
+  "id": "compare-math",
+  "title": "Words, compare, MOV & math",
+  "summary": "Numbers in ladder: compare contacts, MOV to copy values, ADD/SUB/MUL/DIV.",
+  "body": "\n<h3>Words</h3>\n<p>A <b>word</b> (MW0, MW2 …) holds a 16-bit integer (-32768 … 32767). Timer elapsed times (T0.ET) and counter values (C0.CV) are numbers too.</p>\n<h3>Compare contacts</h3>\n<p>A compare box sits on the rung like a contact and passes power when the comparison is true: <code>==  &lt;&gt;  &gt;  &gt;=  &lt;  &lt;=</code>.</p>\n[[sim:cmp]]\n<h3>MOV and math</h3>\n<p>Output boxes run on <b>every scan</b> while their rung is powered:</p>\n<ul>\n<li><code>MOV 5 → MW0</code> copies a value.</li>\n<li><code>ADD MW0 + 1 → MW0</code>, plus SUB, MUL and DIV (integer: 7 / 2 = 3).</li>\n</ul>\n<div class=\"callout warn\"><b>The #1 math bug:</b> <code>NO(button) → ADD MW0+1</code> adds 1 <b>every scan</b> (100× per second). Use an edge contact <code>P</code> to add once per press.</div>\n<div class=\"callout where\"><b>Where:</b> recipes (MOV setpoints), step numbers (state machines), scaling analog values, production totals, comparing a timer's ET to switch things at several moments with one timer.</div>",
+  "takeaways": [
+   "Compare contacts test numbers.",
+   "MOV/ADD run every scan while powered: use edges."
+  ],
+  "mistakes": [
+   "Comparing ms (T0.ET) with seconds.",
+   "Integer division surprises."
+  ],
+  "sims": {
+   "cmp": {
+    "inputs": {
+     "I0.0": "Count",
+     "I0.1": "Clear"
+    },
+    "outputs": {
+     "Q0.0": "≥ 3",
+     "Q0.1": "≥ 6"
+    }
+   }
+  }
+ }
+]

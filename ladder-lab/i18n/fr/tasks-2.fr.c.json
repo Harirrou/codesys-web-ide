@@ -1,0 +1,342 @@
+[
+ {
+  "id": "diag-reed",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Dépannage : le vérin A reste sorti",
+  "brief": "Le poste de vérins fonctionne depuis des mois. Aujourd’hui, après START, le vérin <b>A sort et reste sorti</b>. Rien d’autre ne se passe et il n’y a aucune alarme. <i>Le programme est correct et n’a pas été modifié. Lancez la machine, observez la table des E/S, forcez des signaux si vous le souhaitez, puis choisissez la cause.</i>",
+  "hints": [
+   "Observez la machine : quelle est la DERNIÈRE chose qui s’est produite, et que devrait-il se passer ensuite ?",
+   "Comparez ce que vous VOYEZ sur la machine avec ce que l’automate VOIT dans la table des E/S (valeurs en ligne). Un écart désigne la partie terrain.",
+   "Forcez le signal suspect (F dans la table des E/S) : si la machine fonctionne alors, le programme est bon et vous avez trouvé l’élément défectueux."
+  ],
+  "tests": [
+   "Séquence correcte",
+   "Un seul cycle",
+   "STOP interrompt"
+  ],
+  "options": [
+   {
+    "t": "Le programme est faux : l’étape après « A sorti » manque",
+    "why": "Le programme tourne depuis des mois et personne ne l’a modifié. Les bugs de programme n’apparaissent pas du jour au lendemain : soupçonnez d’abord le terrain."
+   },
+   {
+    "t": "Le distributeur du vérin B est en panne",
+    "why": "B ne reçoit même pas son ordre : Q0.1 reste à 0 dans la table des E/S. L’automate attend encore quelque chose avant B."
+   },
+   {
+    "t": "Le détecteur ILS A1 (I0.3) ne signale rien : déplacé, en panne, ou son câble est coupé",
+    "why": "A est visiblement sorti, mais I0.3 reste à 0. L’automate attend ce signal indéfiniment."
+   },
+   {
+    "t": "Le bouton START est défectueux",
+    "why": "START a fonctionné : A est sorti. Le problème vient après."
+   }
+  ],
+  "proof": "Dans la table des E/S, A est sorti mais I0.3 = 0. Forcez I0.3 à ON : la séquence continue aussitôt, donc le programme et les sorties sont bons. Vérifiez ensuite la LED du détecteur, sa position sur le vérin et le câble."
+ },
+ {
+  "id": "diag-vacuum",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Dépannage : la pièce n’est pas prise",
+  "brief": "Sur le poste de prise et dépose, le <b>préhenseur descend au poste de prise et y reste</b>. La pièce n’est pas soulevée. Pas de collision, pas d’alarme. <i>Le programme est correct et n’a pas été modifié. Lancez la machine, observez la table des E/S, forcez des signaux si vous le souhaitez, puis choisissez la cause.</i>",
+  "hints": [
+   "Observez la machine : quelle est la DERNIÈRE chose qui s’est produite, et que devrait-il se passer ensuite ?",
+   "Comparez ce que vous VOYEZ sur la machine avec ce que l’automate VOIT dans la table des E/S (valeurs en ligne). Un écart désigne la partie terrain.",
+   "Forcez le signal suspect (F dans la table des E/S) : si la machine fonctionne alors, le programme est bon et vous avez trouvé l’élément défectueux."
+  ],
+  "tests": [
+   "Dépose une pièce sur le convoyeur",
+   "Mouvements dans le bon ordre",
+   "Attend une place libre sur le convoyeur",
+   "Une pièce déjà en attente est prise sans alimentation",
+   "Rien à faire sans pièces"
+  ],
+  "options": [
+   {
+    "t": "Le vacuostat I1.5 est en panne",
+    "why": "Si seul le vacuostat était en panne, la ventouse aspirerait quand même (elle devient rouge sur le schéma quand elle reçoit de l’air) et la pièce serait tenue. Ici, aucun vide n’est produit."
+   },
+   {
+    "t": "L’électrovanne de vide ne reçoit jamais son signal : bobine ou fil de la sortie Q0.5 coupé",
+    "why": "L’automate met Q0.5 à 1, mais la ventouse ne fonctionne jamais : la sortie n’arrive pas jusqu’à l’électrovanne."
+   },
+   {
+    "t": "Le capteur Z en bas I1.4 est mal réglé",
+    "why": "I1.4 = 1 : l’automate sait que le préhenseur est en bas, et il a déjà mis le vide en marche (Q0.5 = 1)."
+   },
+   {
+    "t": "Il n’y a pas de pièce au poste de prise",
+    "why": "Pièce au poste de prise (I0.5) est à 1, et vous voyez la pièce."
+   }
+  ],
+  "proof": "Q0.5 = 1 dans la table des E/S, mais la ventouse ne fait rien. Forcer Q0.5 à ON ne change rien non plus, donc le programme n’est pas en cause. Mesurez le 24 V sur la bobine de l’électrovanne : présent → la bobine est coupée ; absent → contrôlez le fil, la borne et le fusible de sortie."
+ },
+ {
+  "id": "diag-tank",
+  "level": 5,
+  "plant": "tank",
+  "title": "Dépannage : la cuve ne se remplit jamais",
+  "brief": "Après une intervention sur les détecteurs de niveau, la <b>pompe n’arrête pas de démarrer et de s’arrêter vers 20 %</b> et la cuve ne se remplit jamais. <i>Le programme est correct et n’a pas été modifié. Lancez la machine, observez la table des E/S, forcez des signaux si vous le souhaitez, puis choisissez la cause.</i>",
+  "hints": [
+   "Observez la machine : quelle est la DERNIÈRE chose qui s’est produite, et que devrait-il se passer ensuite ?",
+   "Comparez ce que vous VOYEZ sur la machine avec ce que l’automate VOIT dans la table des E/S (valeurs en ligne). Un écart désigne la partie terrain.",
+   "Forcez le signal suspect (F dans la table des E/S) : si la machine fonctionne alors, le programme est bon et vous avez trouvé l’élément défectueux."
+  ],
+  "tests": [
+   "Remplit jusqu’au niveau haut",
+   "Attend, puis remplit à nouveau (hystérésis)",
+   "STOP désactive"
+  ],
+  "options": [
+   {
+    "t": "Le contacteur de la pompe bagote tout seul",
+    "why": "Le contacteur suit Q0.0, et Q0.0 commute réellement : c’est l’automate qui en donne l’ordre."
+   },
+   {
+    "t": "Les fils des détecteurs de niveau bas et haut sont inversés",
+    "why": "Vers 20 %, c’est l’entrée niveau haut qui commute : le programme croit la cuve pleine et arrête la pompe."
+   },
+   {
+    "t": "Le détecteur de niveau haut est bloqué",
+    "why": "Un niveau haut bloqué empêcherait soit la pompe de s’arrêter, soit de démarrer. Ici, il commute, mais au mauvais niveau."
+   },
+   {
+    "t": "L’hystérésis du programme est fausse",
+    "why": "Le programme fonctionnait avant l’intervention. Et regardez la table des E/S vers 50 % : niveau bas = 0 et niveau haut = 1. C’est physiquement impossible."
+   }
+  ],
+  "proof": "Pour un niveau entre 20 % et 80 %, niveau bas doit être à 1 et niveau haut à 0. La table des E/S montre l’inverse : « au-dessus de 80 % mais pas au-dessus de 20 % », ce qui est impossible. Deux fils ont été inversés dans la boîte de raccordement. Contrôlez les repères des fils par rapport au schéma."
+ },
+ {
+  "id": "diag-eye",
+  "level": 5,
+  "plant": "conveyor",
+  "title": "Dépannage : le lot ne se termine jamais",
+  "brief": "Les cartons passent devant la cellule photoélectrique, mais le <b>compteur de lot ne compte jamais</b> et le tapis tourne sans fin. <i>Le programme est correct et n’a pas été modifié. Lancez la machine, observez la table des E/S, forcez des signaux si vous le souhaitez, puis choisissez la cause.</i>",
+  "hints": [
+   "Observez la machine : quelle est la DERNIÈRE chose qui s’est produite, et que devrait-il se passer ensuite ?",
+   "Comparez ce que vous VOYEZ sur la machine avec ce que l’automate VOIT dans la table des E/S (valeurs en ligne). Un écart désigne la partie terrain.",
+   "Forcez le signal suspect (F dans la table des E/S) : si la machine fonctionne alors, le programme est bon et vous avez trouvé l’élément défectueux."
+  ],
+  "tests": [
+   "Le tapis démarre",
+   "S’arrête après 5",
+   "START lance un nouveau lot"
+  ],
+  "options": [
+   {
+    "t": "La présélection du compteur est fausse",
+    "why": "Le compteur n’atteint même pas 1 : sa valeur reste à 0, quelle que soit la présélection."
+   },
+   {
+    "t": "La cellule voit toujours quelque chose : optique sale ou réflecteur désaligné",
+    "why": "I0.2 reste à 1 même sans carton devant. Un compteur compte des changements, et un signal qui ne change jamais n’est jamais compté."
+   },
+   {
+    "t": "Le câble de la cellule est coupé",
+    "why": "Un câble coupé donne 0, jamais 1. La table des E/S montre I0.2 = 1 sans carton devant."
+   },
+   {
+    "t": "Le convoyeur va trop vite pour le capteur",
+    "why": "Dans ce cas, certains cartons seraient manqués, pas tous, et I0.2 repasserait quand même à 0 entre les cartons."
+   }
+  ],
+  "proof": "I0.2 reste à 1 alors que rien ne se trouve devant le capteur. Nettoyez l’optique, réalignez le réflecteur, puis vérifiez que I0.2 repasse à 0 entre les cartons. Astuce : beaucoup de capteurs ont une LED de stabilité qui prévient avant que cela n’arrive."
+ },
+ {
+  "id": "diag-door",
+  "level": 5,
+  "plant": "lift",
+  "title": "Dépannage : l’ascenseur ne part pas",
+  "brief": "Après un appel, la <b>porte de l’ascenseur se ferme complètement, mais la cabine ne part jamais</b>, et le moteur de porte continue de tourner dans le sens de la fermeture. <i>Le programme est correct et n’a pas été modifié. Lancez la machine, observez la table des E/S, forcez des signaux si vous le souhaitez, puis choisissez la cause.</i>",
+  "hints": [
+   "Observez la machine : quelle est la DERNIÈRE chose qui s’est produite, et que devrait-il se passer ensuite ?",
+   "Comparez ce que vous VOYEZ sur la machine avec ce que l’automate VOIT dans la table des E/S (valeurs en ligne). Un écart désigne la partie terrain.",
+   "Forcez le signal suspect (F dans la table des E/S) : si la machine fonctionne alors, le programme est bon et vous avez trouvé l’élément défectueux."
+  ],
+  "tests": [
+   "Arrive, ouvre, attend 3 s, ferme",
+   "Ne bouge jamais porte ouverte",
+   "Le bouton de cet étage ouvre la porte",
+   "La cellule de porte rouvre la porte en fermeture",
+   "Le bouton de fermeture raccourcit l’attente",
+   "Le bouton d’ouverture maintient la porte ouverte"
+  ],
+  "options": [
+   {
+    "t": "Le contacteur du treuil est en panne",
+    "why": "Le treuil n’est même jamais commandé : Q0.0 et Q0.1 restent à 0. L’automate attend d’abord autre chose."
+   },
+   {
+    "t": "Le fin de course porte fermée I3.5 n’est pas actionné (mal réglé ou en panne)",
+    "why": "La porte est visiblement fermée, mais I3.5 reste à 0 : l’automate croit que la porte est encore en train de se fermer et ne laisse jamais partir la cabine."
+   },
+   {
+    "t": "La cabine est en surcharge",
+    "why": "Surcharge (I3.2) est à 0, et une surcharge maintiendrait la porte ouverte, pas fermée."
+   },
+   {
+    "t": "La cellule de porte est occultée",
+    "why": "Une cellule occultée rouvre la porte. Ici, elle se ferme."
+   }
+  ],
+  "proof": "Porte fermée sur le schéma, I3.5 = 0 dans la table des E/S, Q0.4 (moteur fermeture) toujours à ON. Forcer I3.5 à ON fait partir la cabine : le fin de course ou sa came doit être réglé. Sur un vrai ascenseur, les contacts de porte font partie de la chaîne de sécurité câblée : ne les shuntez et ne les forcez jamais, même pour un essai. Ici, le forçage sert seulement à prouver quel signal manque."
+ },
+ {
+  "id": "diag-stop",
+  "level": 5,
+  "plant": "motor",
+  "title": "Dépannage : le moteur ne tourne que STOP enfoncé",
+  "brief": "Depuis que l’électricien a remplacé le bouton STOP, <b>START ne démarre plus le moteur</b>. Bizarrement, il démarre si vous <b>maintenez STOP</b> et appuyez sur START, et il s’arrête quand vous relâchez STOP. <i>Le programme est correct et n’a pas été modifié. Lancez la machine, observez la table des E/S, forcez des signaux si vous le souhaitez, puis choisissez la cause.</i>",
+  "hints": [
+   "Observez la machine : quelle est la DERNIÈRE chose qui s’est produite, et que devrait-il se passer ensuite ?",
+   "Comparez ce que vous VOYEZ sur la machine avec ce que l’automate VOIT dans la table des E/S (valeurs en ligne). Un écart désigne la partie terrain.",
+   "Forcez le signal suspect (F dans la table des E/S) : si la machine fonctionne alors, le programme est bon et vous avez trouvé l’élément défectueux."
+  ],
+  "tests": [
+   "START s’auto-maintient",
+   "STOP coupe l’auto-maintien",
+   "Le relais thermique arrête, sans redémarrage automatique",
+   "STOP est prioritaire"
+  ],
+  "options": [
+   {
+    "t": "Le bouton START est en panne",
+    "why": "START fonctionne : quand STOP est maintenu, START démarre le moteur."
+   },
+   {
+    "t": "Le nouveau bouton STOP est câblé sur un contact normalement ouvert au lieu de normalement fermé",
+    "why": "Le programme attend STOP = 1 au repos (NF). Avec un contact NO, l’entrée lit 0 en permanence et 1 seulement quand on appuie."
+   },
+   {
+    "t": "Le relais thermique a déclenché",
+    "why": "Dans ce cas, le moteur ne tournerait pas non plus quand STOP est maintenu."
+   },
+   {
+    "t": "Le programme doit maintenant utiliser un contact NO pour STOP",
+    "why": "N’adaptez jamais le programme à une erreur de câblage : un STOP câblé en NO n’arrêterait pas le moteur en cas de fil coupé. Recâblez-le en NF (sécurité positive)."
+   }
+  ],
+  "proof": "Sans que personne ne touche STOP, I0.2 devrait être à 1 (le courant passe par le contact NF). La table des E/S affiche 0, et un appui sur STOP la fait passer à 1. Le type de contact est faux. Recâblez sur les bornes NF du bouton (en général 11–12)."
+ },
+ {
+  "id": "port-rk",
+  "level": 5,
+  "plant": "panel",
+  "title": "Lire un programme Studio 5000",
+  "brief": "Un collègue vous envoie cette routine <b>Rockwell Studio 5000</b> sous forme de texte de réseau (ce qu’affiche Logix Designer quand vous éditez un réseau en mode texte). Réalisez le <b>même programme</b> dans PLC Start.<div class=\"tbl\"><table><tr><th>Réseau</th><th>Texte de réseau Studio 5000</th></tr><tr><td>0</td><td><code>[XIC(Start),XIC(Motor)]XIC(Stop)OTE(Motor);</code></td></tr><tr><td>1</td><td><code>XIC(Motor)TON(RunDelay,3000,0);</code></td></tr><tr><td>2</td><td><code>XIC(RunDelay.DN)OTE(Fan);</code></td></tr><tr><td>3</td><td><code>XIC(Count_PB)CTU(Parts,5,0);</code></td></tr><tr><td>4</td><td><code>XIC(Count_PB)ONS(Ons_1)ADD(Presses,1,Presses);</code></td></tr><tr><td>5</td><td><code>GEQ(Parts.ACC,3)OTE(Almost);</code></td></tr><tr><td>6</td><td><code>XIC(Parts.DN)OTL(Full);</code></td></tr><tr><td>7</td><td><code>XIC(Reset_SW)[RES(Parts),OTU(Full)];</code></td></tr></table></div><div class=\"tbl\"><table><tr><th>Tag</th><th>PLC Start</th><th>Tag</th><th>PLC Start</th></tr><tr><td>Start</td><td>I0.0 (PB1)</td><td>Motor</td><td>Q0.0 (L1)</td></tr><tr><td>Stop</td><td>I0.3 (STOP, câblé en NF)</td><td>Fan</td><td>Q0.1 (L2)</td></tr><tr><td>Count_PB</td><td>I0.2 (PB3)</td><td>Almost</td><td>Q0.2 (L3)</td></tr><tr><td>Reset_SW</td><td>I0.4 (SW1)</td><td>Full</td><td>Q0.3 (L4)</td></tr><tr><td>RunDelay (TIMER)</td><td>T0</td><td>Parts (COUNTER)</td><td>C0</td></tr><tr><td>Presses (INT)</td><td>MW10</td><td></td><td></td></tr></table></div>",
+  "hints": [
+   "XIC = examine if closed = contact NO. XIO = contact NF. OTE = bobine, OTL / OTU = SET / RESET. Les crochets [ A ,B ] forment une branche parallèle.",
+   "TON(RunDelay,3000,0) : tag de la temporisation, durée de consigne en ms, valeur accumulée. RunDelay.DN = le bit « terminé » (T0 dans PLC Start), .ACC = temps écoulé (T0.ET).",
+   "CTU compte sur le front montant de son réseau, comme dans PLC Start. ONS (one-shot) transforme un bouton maintenu en impulsion d’un cycle : dans PLC Start, c’est un contact P. GEQ(a,b) = comparaison a ≥ b."
+  ],
+  "tests": [
+   "Réseau 0 : Motor démarre et s’arrête",
+   "Réseaux 1–2 : Fan 3 s après le moteur",
+   "Réseaux 3–6 : comptage des pièces",
+   "Réseau 4 : Presses compte une fois par appui (ONS)",
+   "Réseau 7 : Reset_SW remet à zéro le comptage et Full"
+  ],
+  "tags": {
+   "I0.0": "Start",
+   "I0.3": "Stop",
+   "I0.2": "Count_PB",
+   "I0.4": "Reset_SW",
+   "Q0.0": "Motor",
+   "Q0.1": "Fan",
+   "Q0.2": "Almost",
+   "Q0.3": "Full",
+   "MW10": "Presses"
+  }
+ },
+ {
+  "id": "alarm-1",
+  "level": 5,
+  "plant": "alarms",
+  "title": "Alarmes 1/3 : une alarme dans les règles de l’art",
+  "brief": "La pompe tourne avec START / STOP (Q0.4). Réalisez l’<b>alarme de pression d’huile</b> comme sur toute installation réelle :<ul><li>Le signal doit durer <b>1 s</b> avant de devenir une alarme (les chutes brèves sont ignorées).</li><li>Nouvelle alarme : <b>la pompe déclenche</b>, le <b>klaxon</b> (Q0.5) retentit, le voyant Q0.0 <b>clignote</b>.</li><li><b>ACK</b> (I0.5) : klaxon coupé, voyant <b>fixe</b> tant que le problème est présent.</li><li>Le voyant ne <b>s’éteint</b> que lorsque le problème a disparu <b>et</b> a été acquitté. Un défaut disparu de lui-même continue de clignoter jusqu’à ACK, pour que personne ne le manque.</li><li>La pompe ne peut pas démarrer tant que l’alarme est active.</li></ul>",
+  "hints": [
+   "Deux bits mémoire par alarme : M1.0 « active » (mémorisé) et M1.1 « non acquittée ». Les deux passent à 1 sur le front montant de l’alarme filtrée (contact P sur le bit de la temporisation).",
+   "ACK remet à 0 « non acquittée ». « Active » ne repasse à 0 que si le bit de la temporisation est à 0 ET que l’alarme est acquittée.",
+   "Voyant = (non acquittée ET horloge SM0.5) OU (active ET acquittée). Klaxon = non acquittée."
+  ],
+  "tests": [
+   "Une chute brève n’est pas une alarme",
+   "Alarme : la pompe déclenche, klaxon, voyant clignotant",
+   "ACK : klaxon coupé, voyant fixe tant que le défaut est présent",
+   "Défaut disparu et acquitté : voyant éteint, la pompe peut redémarrer",
+   "Un défaut disparu de lui-même clignote jusqu’à ACK",
+   "Pas de redémarrage tant que le défaut est présent"
+  ]
+ },
+ {
+  "id": "trig-click",
+  "level": 5,
+  "plant": "panel",
+  "title": "Déclencheurs avancés 1 : clic court, appui long et double clic",
+  "brief": "Un bouton, trois commandes, comme sur un téléphone ou une clé de voiture. PB1 :<ul><li><b>Clic court</b> : inverse L1 (Q0.0).</li><li><b>Appui long</b> (maintenu 1 s) : inverse L2 (Q0.1) à l’instant où la seconde est atteinte ; le relâchement ensuite ne fait plus rien.</li><li><b>Double clic</b> (second appui moins de 0.4 s après le relâchement du premier) : inverse L3 (Q0.2) seulement, <b>pas</b> L1.</li></ul>Un clic simple ne peut être reconnu qu’une fois les 0.4 s écoulées sans second appui.",
+  "hints": [
+   "Il vous faut les deux fronts : P(I0.0) pour « un appui commence », N(I0.0) pour « un appui se termine », plus P(T0) sur la temporisation de maintien de 1 s.",
+   "Après un relâchement court, mettez à 1 un bit « attente » et temporisez-le (TON 400 ms). Un appui pendant l’attente = double clic. La fin de la tempo d’attente = clic simple.",
+   "Repérez l’appui long et le second appui d’un double clic par des bits mémoire, pour que leur relâchement ne lance pas une nouvelle attente. Produisez des impulsions d’un cycle (COIL sur un bit M dans le réseau du front) et inversez chaque voyant sur son impulsion."
+  ],
+  "tests": [
+   "Le clic court inverse L1 (après la fenêtre du double clic)",
+   "Le double clic inverse L3 seulement",
+   "L’appui long inverse L2 à 1 s ; le relâchement ne fait plus rien",
+   "Un maintien de 3 s inverse L2 une seule fois",
+   "Deux clics lents font deux clics simples"
+  ],
+  "tags": {
+   "Q0.0": "Clic",
+   "Q0.1": "Appui long",
+   "Q0.2": "Double clic"
+  }
+ },
+ {
+  "id": "trig-bounce",
+  "level": 5,
+  "plant": "oldpanel",
+  "title": "Déclencheurs avancés 2 : boutons à rebonds",
+  "brief": "Voici un pupitre usé sur une vraie machine. Un contact mécanique ne se ferme pas proprement : il <b>rebondit</b> pendant environ 60 ms, ON, OFF, ON, OFF, et aussi au relâchement. L’automate exécute un cycle toutes les 10 ms : il voit donc plusieurs fronts par appui. Regardez la trace de PB2 sur le schéma.<ul><li>Comptez les appuis sur PB2 dans <b>MW0</b> : exactement un par appui.</li><li>PB1 inverse L1 (Q0.0) : exactement une fois par appui.</li></ul>Utilisez « Monter des boutons neufs » pour comparer avec des contacts propres.",
+  "hints": [
+   "Essayez d’abord la méthode simple : P(I0.1) ADD(MW0,1,MW0). Un appui compte 4 ou 5.",
+   "Filtrez d’abord les rebonds, puis prenez le front : NO(I0.1) TON(T1,50ms) n’est terminée que si le contact est resté stable pendant 50 ms. Ensuite P(T1).",
+   "La durée d’anti-rebond doit dépasser le plus long rebond (ici jusqu’à 20 ms), tout en restant assez courte pour que l’opérateur ne la remarque pas : 50 ms est une bonne valeur."
+  ],
+  "tests": [
+   "Chaque appui sur PB2 compte une fois",
+   "Les appuis rapides comptent aussi",
+   "Un maintien compte une fois",
+   "PB1 inverse L1 de façon fiable",
+   "Toujours juste avec des boutons neufs"
+  ],
+  "tags": {
+   "MW0": "Appuis"
+  }
+ },
+ {
+  "id": "trig-change",
+  "level": 5,
+  "plant": "oldpanel",
+  "title": "Déclencheurs avancés 3 : réagir à un changement de valeur",
+  "brief": "Un déclencheur n’est pas toujours un bit. Le service qualité veut un enregistrement chaque fois que l’opérateur tourne le <b>potentiomètre de vitesse</b> (AIW0) : comptez les changements dans <b>MW20</b> et allumez L4 (Q0.3) pendant <b>2 s</b> après chacun. Le câble du potentiomètre capte un peu de <b>bruit</b> électrique : AIW0 bouge en permanence de quelques points. Un changement ne compte que si le potentiomètre s’est écarté de <b>plus de 200</b> points de la dernière valeur enregistrée, vers le haut ou vers le bas (zone morte). Gardez la dernière valeur enregistrée dans MW12.",
+  "hints": [
+   "Changement d’un mot = comparaison avec une copie mémorisée. AIW0 <> MW12 se déclencherait sans cesse à cause du bruit : utilisez plutôt la différence : SUB(AIW0,MW12,MW14), puis CMP(MW14>200) OU CMP(MW14<-200).",
+   "Quand un changement est détecté, MOV(AIW0,MW12) dans le même réseau : la différence redevient faible, donc le déclencheur dure exactement un cycle.",
+   "Initialisez la référence à la mise sous tension avec SM0.1. Pour le voyant, une TP(T0,2s) sur le même déclencheur d’un cycle."
+  ],
+  "tests": [
+   "Le bruit n’est pas un changement",
+   "Un vrai changement est enregistré une fois, voyant 2 s",
+   "Petits mouvements ignorés, vrais changements comptés dans les deux sens"
+  ],
+  "tags": {
+   "MW20": "Changements",
+   "MW12": "Valeur enregistrée",
+   "Q0.3": "Changement détecté"
+  }
+ }
+]

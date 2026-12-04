@@ -1,0 +1,592 @@
+{
+ "levels": {
+  "1": {
+   "name": "Les bases",
+   "sub": "Comment pense un automate : contacts, bobines, ET / OU"
+  },
+  "2": {
+   "name": "Mémorisation et commande moteur",
+   "sub": "Auto-maintien, SET / RESET, verrouillages, fronts"
+  },
+  "3": {
+   "name": "Temporisations",
+   "sub": "À la montée, à la retombée, impulsion, rémanente, séquences temporisées"
+  },
+  "4": {
+   "name": "Compteurs et données",
+   "sub": "Comptage, comparaison, mots, appareils de terrain"
+  },
+  "5": {
+   "name": "Séquences et pratique professionnelle",
+   "sub": "Logique par étapes, machines à états, sécurité, structure"
+  },
+  "6": {
+   "name": "Projets réels",
+   "sub": "Machines complètes : ligne de remplissage, mélangeur, ascenseur, trieur, station de lavage, station de pompage, régulation de niveau"
+  },
+  "7": {
+   "name": "Texte structuré (ST)",
+   "sub": "IF, CASE, FOR, WHILE, REPEAT, tableaux et blocs fonctionnels, comme dans CODESYS"
+  }
+ },
+ "topics": {
+  "basics": {
+   "title": "Les bases du Ladder",
+   "blurb": "Contacts, bobines, NO / NF, ET / OU et le cycle automate.",
+   "intro": "Ce que vous apprenez ici : comment un automate lit ses entrées et commande ses sorties. Contacts, bobines, NO et NF, ET et OU, adresses et cycle automate.",
+   "quiz": [
+    "Quiz niveau 1",
+    "Entretien : notions de base"
+   ]
+  },
+  "electrical": {
+   "title": "Bases d’électricité et câblage",
+   "blurb": "Volts, ampères, loi d’Ohm, multimètre, moteurs et câblage des E/S.",
+   "intro": "Ce que vous apprenez ici : l’électricité autour de l’automate. La loi d’Ohm, les circuits de commande en 24 V, les mesures au multimètre, les moteurs triphasés et leur plaque signalétique, le relais thermique, et le câblage des entrées et des sorties.",
+   "quiz": [
+    "Entretien : électricité et câblage",
+    "Entretien : schémas électriques"
+   ]
+  },
+  "addresses": {
+   "title": "Mémoire et adresses",
+   "blurb": "Bits, octets, mots : où se trouve chaque valeur, chez chaque marque.",
+   "intro": "Ce que vous apprenez ici : comment est organisée la mémoire d’un automate et comment lire une adresse chez Siemens, CODESYS, Schneider, Omron et Rockwell. Quelles adresses se chevauchent, ce qui résiste à une coupure de courant, et comment tenir une table des variables propre. Commencez par le mur mémoire.",
+   "quiz": [
+    "Quiz niveau 2",
+    "Entretien : notions de base"
+   ],
+   "tool": "Ouvrir le mur mémoire"
+  },
+  "memory": {
+   "title": "Mémorisation",
+   "blurb": "Auto-maintien, SET / RESET, fronts et verrouillages.",
+   "intro": "Ce que vous apprenez ici : comment un programme se souvient. Auto-maintien, SET et RESET, fronts (impulsions d’un cycle), verrouillages et pièges du cycle automate.",
+   "quiz": [
+    "Quiz niveau 2",
+    "Entretien : programmation"
+   ]
+  },
+  "timers": {
+   "title": "Temporisations",
+   "blurb": "TON, TOF, TP, RTO, clignoteurs et étapes temporisées.",
+   "intro": "Ce que vous apprenez ici : comment attendre, retarder et faire clignoter. Les temporisations TON, TOF, TP et RTO, et les machines qui fonctionnent au temps.",
+   "quiz": [
+    "Quiz niveau 3",
+    "Entretien : temporisations et compteurs"
+   ]
+  },
+  "counters": {
+   "title": "Compteurs et calculs",
+   "blurb": "Compteurs, comparaisons, calculs, registres à décalage et codeurs.",
+   "intro": "Ce que vous apprenez ici : comment compter et calculer. Compteurs, comparaisons, mots et calculs, nombres 32 bits, registres à décalage et codeurs.",
+   "quiz": [
+    "Quiz niveau 4",
+    "Entretien : temporisations et compteurs"
+   ]
+  },
+  "blocks": {
+   "title": "Blocs et structure",
+   "blurb": "FC et FB, du premier bloc au niveau entretien, et une organisation claire du programme.",
+   "intro": "Ce que vous apprenez ici : comment écrire un programme facile à lire et à réutiliser. Blocs fonctionnels (FB) et fonctions (FC), organisation claire du programme, et préparation d’un projet.",
+   "quiz": [
+    "Entretien : programmation",
+    "Entretien : projets et pratique"
+   ]
+  },
+  "sequences": {
+   "title": "Séquences et modes de marche",
+   "blurb": "Séquences par étapes, GRAFCET / SFC et OFF / MAN / AUTO.",
+   "intro": "Ce que vous apprenez ici : comment une machine enchaîne les étapes. Numéros d’étape, GRAFCET / SFC, modes OFF / MANUAL / AUTO, prise d’origine, et que faire quand quelque chose tourne mal.",
+   "quiz": [
+    "Quiz niveau 5"
+   ]
+  },
+  "pneumatics": {
+   "title": "Vérins pneumatiques",
+   "blurb": "Tous les types de distributeurs, capteurs de fin de course, séquences de vérins, pick and place.",
+   "intro": "Ce que vous apprenez ici : comment un automate commande des vérins pneumatiques. Distributeurs, capteurs de fin de course, séquences de vérins et un poste pick and place.",
+   "quiz": [
+    "Entretien : pneumatique et hydraulique"
+   ]
+  },
+  "hydraulics": {
+   "title": "Hydraulique",
+   "blurb": "Centrale hydraulique, presse, commande bimanuelle, distributeurs proportionnels.",
+   "intro": "Ce que vous apprenez ici : comment se commande la puissance hydraulique. La centrale, un cycle de presse, la commande bimanuelle, un accumulateur et les distributeurs proportionnels.",
+   "quiz": [
+    "Entretien : pneumatique et hydraulique"
+   ]
+  },
+  "motors": {
+   "title": "Moteurs et variateurs",
+   "blurb": "Marche / arrêt, inversion de sens, étoile-triangle, démarreur progressif, variateur.",
+   "intro": "Ce que vous apprenez ici : comment démarrer, arrêter et inverser le sens d’un moteur. Étoile-triangle, démarreur progressif et variateurs de vitesse.",
+   "quiz": [
+    "Entretien : variateurs et axes",
+    "Quiz niveau 2"
+   ]
+  },
+  "starting": {
+   "title": "Circuits de démarrage des moteurs",
+   "blurb": "Démarrage direct, étoile-triangle, autotransformateur, résistances, démarreur progressif, variateur : schéma et Ladder.",
+   "intro": "Ce que vous apprenez ici : les sept façons de démarrer un moteur triphasé. Pour chacune : le circuit de puissance, pourquoi elle réduit le courant de démarrage, le programme Ladder, et ce qui reste câblé même avec un automate. Avec un simulateur de circuit où vous pouvez aussi fermer les contacteurs à la main.",
+   "quiz": [
+    "Entretien : démarrage des moteurs",
+    "Entretien : électricité et câblage",
+    "Quiz niveau 4"
+   ]
+  },
+  "motion": {
+   "title": "Mouvement et servomoteurs",
+   "blurb": "Servo-axes : mise sous puissance, marche par à-coups, prise d’origine et positionnement.",
+   "intro": "Ce que vous apprenez ici : comment un automate pilote un servo-axe. Mise sous puissance, marche par à-coups, prise d’origine, déplacement vers une position, et réglage de l’axe depuis une IHM.",
+   "quiz": [
+    "Entretien : variateurs et axes"
+   ]
+  },
+  "analog": {
+   "title": "Analogique et PID",
+   "blurb": "Capteurs 4–20 mA, mise à l’échelle, température, pesage et PID.",
+   "intro": "Ce que vous apprenez ici : comment lire des valeurs réelles comme un niveau, une température ou un poids. Signaux 4–20 mA, mise à l’échelle, régulation tout ou rien et PID.",
+   "quiz": [
+    "Entretien : analogique et PID"
+   ]
+  },
+  "safety": {
+   "title": "Sécurité des machines",
+   "blurb": "Arrêt d’urgence, relais ou automate de sécurité, protecteurs mobiles, barrières immatérielles.",
+   "intro": "Ce que vous apprenez ici : comment protéger les personnes autour d’une machine. Arrêt d’urgence, relais de sécurité ou automate de sécurité, protecteurs mobiles, barrières immatérielles et commande bimanuelle.",
+   "quiz": [
+    "Entretien : sécurité",
+    "Réseaux : réseaux de sécurité"
+   ]
+  },
+  "alarms": {
+   "title": "Alarmes et IHM",
+   "blurb": "Klaxon, acquittement, premier défaut, textes et vues IHM.",
+   "intro": "Ce que vous apprenez ici : comment une machine indique à l’opérateur ce qui ne va pas. Alarmes avec klaxon, acquittement et premier défaut, textes et boutons sur l’IHM.",
+   "quiz": []
+  },
+  "data": {
+   "title": "Données, recettes et chaînes",
+   "blurb": "Blocs de données, tableaux, recettes, chaînes de caractères et codes-barres.",
+   "intro": "Ce que vous apprenez ici : comment stocker et utiliser des données. Blocs de données, tableaux, recettes, chaînes de caractères, et un lecteur de codes-barres qui envoie les codes à une imprimante d’étiquettes.",
+   "quiz": []
+  },
+  "networks": {
+   "title": "Réseaux et communication",
+   "blurb": "Série, Modbus, PROFIBUS, CAN, PROFINET, EtherCAT, MQTT.",
+   "intro": "Ce que vous apprenez ici : comment les automates et les appareils communiquent entre eux. Le fonctionnement des liaisons série, de Modbus, PROFIBUS, CAN, PROFINET, EtherCAT et MQTT, et les échanges de signaux entre machines.",
+   "quiz": [
+    "Notions de base",
+    "Principe de fonctionnement",
+    "Liaison série (RS-232 / RS-485)",
+    "Modbus",
+    "PROFIBUS",
+    "CAN, CANopen, DeviceNet",
+    "LIN",
+    "AS-i et HART",
+    "IO-Link",
+    "PROFINET",
+    "EtherNet/IP",
+    "EtherCAT",
+    "OPC UA et MQTT",
+    "Réseaux de sécurité",
+    "Dépannage"
+   ]
+  },
+  "setup": {
+   "title": "Matériel et passage en ligne",
+   "blurb": "Adresses IP, châssis et E/S, chargement, forçage.",
+   "intro": "Ce que vous apprenez ici : comment démarre un vrai projet. Mettre les cartes dans le châssis et lire leurs adresses, régler les adresses IP et les noms d’appareils, puis charger dans l’automate, charger depuis l’automate et forcer.",
+   "quiz": [
+    "Entretien : matériel et mise en ligne",
+    "Entretien : diagnostic",
+    "Réseaux : notions de base"
+   ]
+  },
+  "commissioning": {
+   "title": "Mise en service et dépannage",
+   "blurb": "Test des E/S, schémas, capteurs, fils et distributeurs défectueux.",
+   "intro": "Ce que vous apprenez ici : comment démarrer une machine neuve et y trouver les pannes. Le test des E/S, la lecture des schémas électriques, et la recherche d’un capteur, d’un fil ou d’un distributeur défectueux.",
+   "quiz": [
+    "Entretien : diagnostic",
+    "Entretien : dépannage",
+    "Entretien : schémas électriques"
+   ]
+  },
+  "production": {
+   "title": "Données de production et horloge",
+   "blurb": "TRS, compteurs de pièces, temps d’arrêt et horloge de l’automate.",
+   "intro": "Ce que vous apprenez ici : comment une machine rend compte de sa production. Compteurs de pièces, temps de marche et temps d’arrêt, TRS, et horloge de l’automate pour les programmations horaires.",
+   "quiz": []
+  },
+  "st": {
+   "title": "Texte structuré",
+   "blurb": "IF, CASE, boucles, tableaux et blocs fonctionnels en ST.",
+   "intro": "Ce que vous apprenez ici : le texte structuré (ST), le langage textuel des automates. IF, CASE, boucles, tableaux et blocs fonctionnels en ST.",
+   "quiz": [
+    "Quiz niveau 7"
+   ]
+  },
+  "machines": {
+   "title": "Machines complètes",
+   "blurb": "Ascenseur, station de lavage, embouteillage, mélangeur, pont roulant, palettiseur…",
+   "intro": "Ce que vous apprenez ici : comment programmer une machine complète du début à la fin. Ascenseur, station de lavage, ligne d’embouteillage, mélangeur, pont roulant, palettiseur et bien d’autres.",
+   "quiz": [
+    "Quiz niveau 6",
+    "Entretien : projets et pratique"
+   ]
+  },
+  "brands": {
+   "title": "Logiciels et marques du marché",
+   "blurb": "TIA Portal, Studio 5000, CODESYS, Schneider, TwinCAT, Omron.",
+   "intro": "Ce que vous apprenez ici : à quoi ressemble votre Ladder dans les vrais logiciels. TIA Portal, Studio 5000, CODESYS, Schneider, TwinCAT et Omron : les noms utilisés, et comment passer de l’un à l’autre.",
+   "quiz": [
+    "Entretien : matériel et mise en ligne"
+   ]
+  },
+  "interview": {
+   "title": "Préparation à l’entretien",
+   "blurb": "Les exercices et questions classiques d’un entretien d’embauche en automatisme.",
+   "intro": "Ce que vous apprenez ici : les exercices et les questions que l’on rencontre lors d’un entretien d’embauche d’automaticien. Entraînez-vous ici, du plus facile au plus difficile.",
+   "quiz": [
+    "Entretien : notions de base",
+    "Entretien : programmation",
+    "Entretien : temporisations et compteurs",
+    "Entretien : analogique et PID",
+    "Entretien : variateurs et axes",
+    "Entretien : sécurité",
+    "Entretien : dépannage",
+    "Entretien : schémas électriques",
+    "Entretien : matériel et mise en ligne",
+    "Entretien : diagnostic",
+    "Entretien : électricité et câblage",
+    "Entretien : pneumatique et hydraulique",
+    "Entretien : projets et pratique"
+   ]
+  }
+ },
+ "paths": {
+  "ladder": {
+   "title": "Ladder : du débutant au confirmé",
+   "short": "Parcours Ladder",
+   "stages": [
+    {
+     "title": "Contacts et bobines",
+     "sub": "ET, OU, NON et le piège du bouton d’arrêt NF"
+    },
+    {
+     "title": "Mémoriser : auto-maintiens et verrouillages",
+     "sub": "Auto-maintien, SET / RESET, fronts, verrouillages, pièges du cycle"
+    },
+    {
+     "title": "Le temps",
+     "sub": "TON, TOF, TP, RTO, clignoteurs et séquences temporisées"
+    },
+    {
+     "title": "Démarrage des moteurs : résistances, autotransformateur, moteur à bagues",
+     "sub": "Les démarreurs à tension réduite pas à pas, et l’automate qui surveille le retour des contacteurs"
+    },
+    {
+     "title": "Compter, comparer, calculer",
+     "sub": "Compteurs, mots, comparaisons, calculs, analogique"
+    },
+    {
+     "title": "Chronogrammes : du chronogramme au programme",
+     "sub": "Lire les signaux, trouver l’instruction qui les produit, écrire le programme"
+    },
+    {
+     "title": "L’horloge de l’automate : programmations horaires",
+     "sub": "Lire l’horloge, minutes depuis minuit, plages horaires, jours de la semaine, sonnerie de changement d’équipe, dérogations temporisées"
+    },
+    {
+     "title": "Capteurs analogiques en pratique",
+     "sub": "Température, potentiomètres de consigne, cellules de charge, mise à l’échelle, défauts capteur et sorties analogiques"
+    },
+    {
+     "title": "Premières séquences : un vérin, puis plusieurs",
+     "sub": "Étapes pilotées par capteurs, numéros d’étape, répétition, temporisation d’attente, mouvements simultanés"
+    },
+    {
+     "title": "Séquences avec des capteurs dans toute la machine",
+     "sub": "Avancer jusqu’à un capteur situé ailleurs, distributeurs bistables et 5/3, vide, divergences, suivi de pièces"
+    },
+    {
+     "title": "En production : automatique, modes de marche, alarmes, prise d’origine",
+     "sub": "Arrêt en fin de cycle, OFF/MAN/AUTO, chiens de garde, reprise, mode pas à pas"
+    },
+    {
+     "title": "Hydraulique : centrale et presse",
+     "sub": "Après les exercices débutants (démarrer la pompe, déplacer le coulisseau par à-coups) : démarrage de la pompe à vide, niveau et température d’huile, grande vitesse / petite vitesse / pressage sur seuil de pression, maintien, décompression, commande bimanuelle, charge de l’accumulateur, la presse complète"
+    },
+    {
+     "title": "Distributeurs proportionnels : rampes et positionnement",
+     "sub": "Sortie analogique de distributeur, rampes contre les pics de pression, limites logicielles, positionnement en régulation P"
+    },
+    {
+     "title": "Déclenchements en pratique : clics, rebonds, changements",
+     "sub": "Un bouton pour trois commandes, contacts usés, réagir quand une valeur change"
+    },
+    {
+     "title": "Sécurité des machines : relais ou automate de sécurité",
+     "sub": "Deux voies, discordance, réarmement, retour des contacteurs, barrières immatérielles avec muting, pas de redémarrage automatique"
+    },
+    {
+     "title": "Structure professionnelle : blocs, variateurs, PID, GRAFCET",
+     "sub": "Écrire une fois et appeler plusieurs fois, démarreurs progressifs et variateurs, régulation PID, lecture des GRAFCET"
+    },
+    {
+     "title": "Commande d’axes : servo-axes",
+     "sub": "Mise sous puissance, à-coups, prise d’origine, positionnement, vue axe de l’IHM (manuel, définir l’origine, apprentissage), pick and place deux axes, collisions, défauts variateur"
+    },
+    {
+     "title": "Mise en service : la première mise sous tension",
+     "sub": "Test des E/S avec la liste, fils inversés, contrôles de plausibilité et chiens de garde dans le programme"
+    },
+    {
+     "title": "Dépannage sur la machine",
+     "sub": "Le programme est bon : trouvez le capteur, le distributeur ou le fil défectueux"
+    },
+    {
+     "title": "Dépannage : des programmes qui ont l’air justes",
+     "sub": "Une plainte de l’opérateur, un programme qui fonctionne un jour normal, et une situation particulière où il échoue"
+    },
+    {
+     "title": "Journée de mise en service : le poste de perçage",
+     "sub": "Une machine, une journée, huit tâches : le test des E/S, des erreurs de programme, une demande du client et le test de coupure de courant. Votre programme vous suit d’une tâche à l’autre"
+    },
+    {
+     "title": "De PLC Start à TIA Portal, Studio 5000 et CODESYS",
+     "sub": "Lire un programme écrit dans le logiciel d’une autre marque"
+    },
+    {
+     "title": "Les alarmes comme un professionnel",
+     "sub": "Filtrage, mémorisation, acquittement, clignotement, klaxon, premier défaut"
+    },
+    {
+     "title": "Nombres 32 bits, codeurs et compteurs rapides",
+     "sub": "De grands nombres sans débordement, des positions exactes à partir d’impulsions"
+    },
+    {
+     "title": "Données de production : compteurs, arrêts, TRS",
+     "sub": "Compteurs de pièces sur fronts, colonne lumineuse, temps de marche / de défaut / de manque, temps de cycle, TRS sans débordement ni division par zéro"
+    },
+    {
+     "title": "Codes-barres, imprimantes d’étiquettes et textes IHM",
+     "sub": "Chaînes de caractères, lecture → impression avec numéro de série incrémenté → contrôle, rebuts, listes de textes IHM"
+    },
+    {
+     "title": "Blocs de données et recettes",
+     "sub": "Données nommées, tableaux, un indice saisi sur l’IHM, et pourquoi il faut vérifier cet indice"
+    },
+    {
+     "title": "Des machines qui communiquent : réseaux et échanges de signaux",
+     "sub": "Bit de vie, chien de garde de communication, échange de signaux pour le transfert, données qui suivent la pièce"
+    },
+    {
+     "title": "Déroulement du programme et files d’attente : saut, zone MCR, FIFO",
+     "sub": "Sauter du code avec un saut, désactiver un groupe de réseaux avec une zone MCR, garder l’ordre avec une FIFO, et les pièges de chacun"
+    },
+    {
+     "title": "Cellule robotisée : l’échange de signaux",
+     "sub": "Numéro de job, START, DONE, le signal de zone CLEAR, et une cellule qui charge, usine et décharge"
+    },
+    {
+     "title": "Machines complètes",
+     "sub": "Préparer, réaliser et tester des projets complets"
+    },
+    {
+     "title": "Ascenseur d’immeuble : logique de manœuvre",
+     "sub": "Position d’étage, opérateur de porte, mémorisation des appels, manœuvre collective sélective, deux vitesses, sécurité et manœuvre pompiers"
+    },
+    {
+     "title": "Production flexible : outils, IHM, ordres de fabrication",
+     "sub": "Identification d’outil par code-barres, recettes, mode manuel sur l’IHM, changement de série"
+    }
+   ],
+   "blurb": "Tous les exercices Ladder, dans l’ordre qui construit vos compétences pas à pas. Chaque étape indique les leçons à lire d’abord. Faites-les dans l’ordre : vous irez de votre premier contact jusqu’à des machines flexibles complètes."
+  },
+  "seq": {
+   "title": "Maîtrise des séquences : vérins et manutention",
+   "short": "Parcours séquences",
+   "stages": [
+    {
+     "title": "Un vérin",
+     "sub": "Sortie et rentrée sur ses capteurs, répétition avec un compteur"
+    },
+    {
+     "title": "Plusieurs vérins dans l’ordre",
+     "sub": "Numéros d’étape, temporisation d’attente, mouvements simultanés"
+    },
+    {
+     "title": "Avancer jusqu’à un capteur situé ailleurs",
+     "sub": "Capteurs de poste, distributeurs 5/3 et bistables, vide, attente d’autres parties de la machine"
+    },
+    {
+     "title": "Pièces différentes, séquences différentes",
+     "sub": "Divergences d’étapes et mémorisation des mesures"
+    },
+    {
+     "title": "Marche, arrêt et modes de marche",
+     "sub": "Cycle automatique, arrêt en fin de cycle, OFF/MAN/AUTO"
+    },
+    {
+     "title": "Quand ça tourne mal",
+     "sub": "Chiens de garde, étapes d’alarme, prise d’origine dans un ordre sûr, reprise manuelle"
+    },
+    {
+     "title": "Vérins hydrauliques",
+     "sub": "Les mêmes étapes avec de l’huile : centrale, deux vitesses, pressage sur seuil de pression, décompression, maintien en cours de course"
+    },
+    {
+     "title": "Machines de synthèse",
+     "sub": "Tout ensemble"
+    }
+   ],
+   "blurb": "Uniquement les exercices de séquences, d’un seul vérin jusqu’à un poste de prise et dépose complet. Suivez ce parcours dès que vous savez écrire un auto-maintien, une temporisation et un compteur."
+  },
+  "interview": {
+   "title": "Préparation à l’entretien : programmation d’automates",
+   "short": "Préparation entretien",
+   "stages": [
+    {
+     "title": "Échauffement : les questions de cinq minutes",
+     "sub": "Auto-maintien, arrêt NF, deux postes de commande, verrouillage, télérupteur, SET / RESET, vote majoritaire"
+    },
+    {
+     "title": "Programmes classiques d’entretien",
+     "sub": "Buzzer de quiz, inversion de sens, démarrage séquentiel / arrêt inverse, banc d’essai, horloge, compteur de personnes, feux de circulation, étoile-triangle, cuve, clignotant, comptage"
+    },
+    {
+     "title": "Écrire une fonction ou un bloc sur le champ",
+     "sub": "« Écrivez-moi une fonction qui… » : limitation, le plus grand de trois, mise à l’échelle, télérupteur, anti-rebond, et les erreurs classiques des FB"
+    },
+    {
+     "title": "Lire et corriger le programme d’un autre",
+     "sub": "Pourquoi ça ne marche pas ? Expliquez, puis corrigez"
+    },
+    {
+     "title": "Concevoir une machine complète (épreuves d’une à deux heures)",
+     "sub": "Préparer, structurer, tester"
+    },
+    {
+     "title": "Exercices d’entretien en hydraulique",
+     "sub": "À-coups avec verrouillage du distributeur 4/3, charge de l’accumulateur avec hystérésis, trouver les erreurs de style pneumatique, presse bimanuelle, la presse complète"
+    },
+    {
+     "title": "Questions de terrain",
+     "sub": "Mise en service et test des E/S, sonnerie d’équipe sur l’horloge, compteur de pièces et TRS, séquence du démarreur progressif"
+    },
+    {
+     "title": "Sujets de niveau confirmé",
+     "sub": "Blocs, alarmes, analogique, PID, réseaux, commande d’axes"
+    },
+    {
+     "title": "Si le poste demande du texte structuré",
+     "sub": "Les mêmes notions en ST"
+    }
+   ],
+   "blurb": "Les exercices et les questions que les entretiens et les tests pratiques de programmation d’automates reprennent sans cesse, dans l’ordre pour les préparer : questions rapides, programmes classiques, lecture et correction de code, machines complètes et sujets avancés. Lisez d’abord la leçon « Préparer un entretien d’embauche en programmation d’automates »."
+  },
+  "blocks": {
+   "title": "Atelier FC et FB : du premier bloc à l’entretien",
+   "short": "FC et FB",
+   "stages": [
+    {
+     "title": "Fonctions (FC) : mêmes entrées, même réponse",
+     "sub": "ET, test des voyants, mise à l’échelle analogique, limitation, le plus grand de trois, trois vérins"
+    },
+    {
+     "title": "Blocs fonctionnels (FB) : des blocs qui se souviennent",
+     "sub": "Marche / arrêt, télérupteur, anti-rebond, compteur de lots, moteurs avec préavis"
+    },
+    {
+     "title": "Trouvez l’erreur",
+     "sub": "Le bit global dans un FB, la FC qui oublie"
+    },
+    {
+     "title": "Des blocs faits de blocs",
+     "sub": "Un FB dans un FB, une alarme de dépassement de temps, une ligne d’entraînements"
+    }
+   ],
+   "blurb": "Les fonctions et les blocs fonctionnels pas à pas : des calculs sans mémoire, de petites machines avec mémoire, les erreurs classiques, et des blocs construits à partir de blocs. Des exercices courts, chacun avec des tests automatiques."
+  },
+  "st": {
+   "title": "Après le Ladder : le texte structuré",
+   "short": "Parcours ST",
+   "stages": [
+    {
+     "title": "Les bases du ST",
+     "sub": "Affectations, IF, blocs fonctionnels"
+    },
+    {
+     "title": "Séquences avec CASE",
+     "sub": "Machines à états en texte"
+    },
+    {
+     "title": "Boucles et tableaux",
+     "sub": "FOR, WHILE, tampons circulaires"
+    },
+    {
+     "title": "Machines de procédé",
+     "sub": "Recettes et régulation en ST"
+    },
+    {
+     "title": "Machine flexible pilotée par recettes",
+     "sub": "Des tables au lieu de séquences copiées"
+    }
+   ],
+   "blurb": "Les mêmes notions en texte structuré IEC 61131-3, une fois que le parcours Ladder vous paraît facile."
+  }
+ },
+ "fixRanks": [
+  "Facile",
+  "Rusé",
+  "Vicieux",
+  "Expert"
+ ],
+ "days": {
+  "drill": {
+   "title": "Journée de mise en service",
+   "sub": "Le poste de perçage",
+   "intro": "Un nouveau poste de perçage, première mise sous tension. Le client arrive à 16:30 pour signer la réception. Huit tâches vous séparent de la signature : le test des E/S, le premier START, les erreurs que seule la vraie machine révèle, une nouvelle demande après le déjeuner, et le test de coupure de courant."
+  }
+ },
+ "dayKinds": [
+  "Test des E/S",
+  "Programme",
+  "Demande du client",
+  "Test de coupure"
+ ],
+ "quizTopics": [
+  "Notions de base",
+  "Dépannage",
+  "Programmation",
+  "Temporisations et compteurs",
+  "Sécurité",
+  "Électricité et câblage",
+  "Matériel et mise en ligne",
+  "Projets et pratique",
+  "Pneumatique et hydraulique",
+  "Analogique et PID",
+  "Variateurs et axes",
+  "Principe de fonctionnement",
+  "Schémas électriques",
+  "Diagnostic",
+  "Démarrage des moteurs",
+  "Liaison série (RS-232 / RS-485)",
+  "Modbus",
+  "PROFIBUS",
+  "CAN, CANopen, DeviceNet",
+  "LIN",
+  "AS-i et HART",
+  "IO-Link",
+  "PROFINET",
+  "EtherNet/IP",
+  "EtherCAT",
+  "OPC UA et MQTT",
+  "Réseaux de sécurité"
+ ]
+}
