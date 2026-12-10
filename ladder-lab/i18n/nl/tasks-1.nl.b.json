@@ -1,0 +1,695 @@
+[
+{
+"id": "traffic",
+"level": 3,
+"plant": "traffic",
+"title": "Verkeerslichtcyclus",
+"brief": "Met <b>RUN</b> aan loopt de cyclus rond: Groen 5 s → Geel 2 s → Rood 5 s. Het voetgangerssein <b>Oversteken</b> alleen tijdens rood; <b>Wachten</b> op alle andere momenten. Met RUN uit: rood en Wachten.",
+"hints": [
+"Koppel drie TON-timers achter elkaar: groentijd, geeltijd, roodtijd. De laatste reset de eerste.",
+"Elk lamp is dan een combinatie van done-bits van de timers."
+],
+"tests": [
+"Rusttoestand is veilig",
+"Tijden van de hele cyclus"
+],
+"never": [
+"Oversteken stond aan terwijl auto’s groen hadden!",
+"Rood en groen tegelijk."
+]
+},
+{
+"id": "star-delta",
+"level": 3,
+"plant": "stardelta",
+"title": "Ster-driehoekstarter",
+"brief": "<b>START</b> houdt de hoofdcontactor KM (Q0.0) vast samen met de stercontactor KY (Q0.1). Na <b>4 s</b> valt KY af en trekt de driehoekcontactor KΔ (Q0.2) aan. STOP of overbelasting schakelt alles uit. KY en KΔ mogen nooit tegelijk aan zijn.",
+"hints": [
+"Houd een memory bit ‘draait’ M0.0 vast met START/STOP/OL.",
+"TON-timer vanaf M0.0. Ster = M0.0 AND NOT timer, driehoek = M0.0 AND timer, elk met een NC-interlock van de ander."
+],
+"tests": [
+"Start in ster",
+"Schakelt na 4 s om naar driehoek",
+"Stop en overbelasting"
+],
+"never": [
+"Ster en driehoek stonden tegelijk aan!"
+]
+},
+{
+"id": "stair-timer",
+"level": 3,
+"plant": "panel",
+"title": "Trappenhuisautomaat (retrigger)",
+"brief": "Een druk op <b>een van beide</b> etageknoppen laat de trapverlichting (L1) <b>5 s</b> branden nadat de knop is losgelaten. Opnieuw drukken terwijl het licht aan is, <b>herstart</b> de 5 s.",
+"hints": [
+"Een timer met uitschakelvertraging (TOF) herstart elke keer dat zijn ingang weer aangaat."
+],
+"tests": [
+"5 s aan",
+"Tweede druk herstart"
+],
+"tags": {
+"I0.0": "Knop etage 1",
+"I0.1": "Knop etage 2",
+"Q0.0": "Traplicht"
+}
+},
+{
+"id": "cascade",
+"level": 3,
+"plant": "panel",
+"title": "Cascadestart van drie transportbanden",
+"brief": "Drie grote motoren tegelijk starten laat de voeding uitvallen. <b>START</b> laat band 1 meteen draaien, band 2 <b>2 s later</b> en band 3 <b>4 s later</b>. <b>STOP</b> stopt alle drie meteen.",
+"hints": [
+"Eén run-latch M0.0 en twee TON-timers op M0.0 (2 s en 4 s)."
+],
+"tests": [
+"Gespreide start",
+"STOP stopt alles"
+],
+"tags": {
+"I0.0": "START",
+"Q0.0": "Band 1",
+"Q0.1": "Band 2",
+"Q0.2": "Band 3"
+}
+},
+{
+"id": "warning-horn",
+"level": 3,
+"plant": "conveyor",
+"title": "Waarschuwingshoorn vóór de start",
+"brief": "Voordat een lange transportband beweegt, moeten mensen in de buurt worden gewaarschuwd. <b>START</b> laat de hoorn (Q0.1) <b>3 s</b> klinken terwijl de band nog stilstaat. Daarna stopt de hoorn en gaat de band draaien (vastgehouden). <b>STOP</b> stopt hem en bij elke herstart wordt weer gewaarschuwd.",
+"hints": [
+"Houd een bit ‘startaanvraag’ vast. Een TON erop geeft de waarschuwing van 3 s.",
+"Hoorn = aanvraag AND NOT timer done. Band = timer done."
+],
+"tests": [
+"Waarschuwt, daarna draait hij",
+"Herstart waarschuwt opnieuw"
+],
+"tags": {
+"Q0.1": "Waarschuwingshoorn"
+}
+},
+{
+"id": "bug-flasher",
+"level": 3,
+"plant": "panel",
+"title": "Bug zoeken: zwaailamp flikkert nauwelijks",
+"brief": "De zwaailamp (L5) moet ongeveer <b>0.5 s aan, 0.5 s uit</b> knipperen zolang SW1 aan staat. Het huidige programma laat het maar één scan flikkeren. Zoek uit waarom en herstel het.",
+"hints": [
+"Een timer die zichzelf reset, is precies één scan lang done.",
+"Gebruik twee timers: een voor de uit-tijd, een voor de aan-tijd, en laat de tweede de eerste resetten."
+],
+"tests": [
+"Knippert ~1 Hz",
+"Lamp is ongeveer de helft van de tijd aan"
+],
+"tags": {
+"I0.4": "Alarm actief",
+"Q0.4": "Zwaailamp"
+}
+},
+{
+"id": "iv-reverse",
+"level": 3,
+"plant": "motor",
+"title": "Sollicitatiegesprek: omkeren met pauze",
+"brief": "<b>Klassieker bij sollicitatiegesprekken.</b> Motor rechtsom / linksom, maar de operator mag van richting veranderen <b>zonder op STOP te drukken</b>: REV indrukken tijdens rechtsom draaien schakelt K1 uit, wacht <b>2 s</b> tot de motor is uitgelopen en schakelt dan K2 in (en andersom hetzelfde). Vanuit stilstand start hij meteen. STOP en de overbelasting (I0.3) stoppen alles; de storingslamp (Q0.3) toont een afgevallen overbelasting; de looplamp (Q0.2) toont beide richtingen. K1 en K2 mogen nooit tegelijk aan zijn en beide knoppen indrukken doet niets.",
+"hints": [
+"Twee aanvraagbits (FWD-aanvraag, REV-aanvraag). De andere knop onderbreekt elke aanvraag: FWD-aanvraag = (FWD OR aanvraag) AND NOT REV AND STOP AND overbelasting OK.",
+"Een TOF op elke contactor blijft 2 s aan nadat hij is afgevallen: ‘deze richting loopt nog uit’.",
+"K1 = FWD-aanvraag AND NOT K2 AND NOT (linksom loopt nog uit). K2 andersom."
+],
+"tests": [
+"Rechtsom vanuit stilstand meteen",
+"REV tijdens rechtsom: uit, 2 s pauze, dan linksom",
+"En terug naar rechtsom op dezelfde manier",
+"STOP en overbelasting",
+"Beide knoppen samen: niets"
+],
+"never": [
+"K1 en K2 stonden tegelijk aan: kortsluiting!"
+]
+},
+{
+"id": "iv-seqstop",
+"level": 3,
+"plant": "panel",
+"title": "Sollicitatiegesprek: in volgorde starten, in omgekeerde volgorde stoppen",
+"brief": "<b>Klassieker bij sollicitatiegesprekken.</b> Drie motoren (L1, L2, L3). START (PB1): motor 1 meteen, motor 2 na <b>3 s</b>, motor 3 na nog eens <b>3 s</b>. STOP (I0.3, NC): motor 3 meteen uit, motor 2 <b>3 s</b> later, motor 1 weer <b>3 s</b> later (omgekeerde volgorde, zodat het materiaal wordt leeggemaakt). Een nieuwe START tijdens de stopvolgorde start alles weer.",
+"hints": [
+"Een run-bit (START / STOP seal-in).",
+"Starten: TON op het run-bit voor motor 2 (3 s) en op motor 2 voor motor 3 (3 s).",
+"Stoppen: motor 2 blijft aan zolang run OR (motor 3 korter dan 3 s uit is): een TOF op motor 3. Motor 1 net zo met een TOF op motor 2."
+],
+"tests": [
+"Start 1 → 2 → 3, 3 s tussenruimte",
+"Stop 3 → 2 → 1, 3 s tussenruimte",
+"STOP tijdens het starten"
+],
+"tags": {
+"Q0.0": "Motor 1",
+"Q0.1": "Motor 2",
+"Q0.2": "Motor 3"
+}
+},
+{
+"id": "iv-testbench",
+"level": 3,
+"plant": "panel",
+"title": "Sollicitatiegesprek: testbank met tijden",
+"brief": "<b>Klassieker bij sollicitatiegesprekken.</b> Een testbank voert drie tests achter elkaar uit. START (PB1): test 1 (L1) gedurende <b>10 s</b>, <b>5 s</b> pauze, test 2 (L2) gedurende 10 s, 5 s pauze, test 3 (L3) gedurende 10 s. Daarna brandt de lamp <b>Klaar</b> (L8) tot de volgende START. STOP (I0.3) breekt alles af. Er loopt steeds maar één test.",
+"hints": [
+"Stapbits zijn het overzichtelijkst: M10.1 test 1, M10.2 pauze, M10.3 test 2, M10.4 pauze, M10.5 test 3, M10.6 klaar.",
+"Eén timer per stap, gestart door het stapbit; zijn done-bit gaat naar de volgende stap (SET volgende, RST deze).",
+"Of één lange timer met compare-contacten op T0.ET (0–10 s test 1, 15–25 s test 2, …): ook goed als je het kunt uitleggen."
+],
+"tests": [
+"De hele run: 10 s, 5 s, 10 s, 5 s, 10 s, klaar",
+"Volgorde van de gebeurtenissen",
+"STOP breekt af; START begint opnieuw"
+],
+"tags": {
+"Q0.0": "Test 1",
+"Q0.1": "Test 2",
+"Q0.2": "Test 3",
+"Q0.7": "Klaar"
+}
+},
+{
+"id": "cio-1",
+"level": 3,
+"plant": "cylinders",
+"title": "Inbedrijfstelling: de I/O-check van een nieuw cilinderstation",
+"brief": "Eerste inschakeling van een nieuw station. Het programma is de geteste volgorde A+ B+ C+ C− B− A−, maar de elektricien is net klaar met de bedrading. Vóór de productie doet de inbedrijfsteller een <b>I/O-check</b>: elke sensor en elk ventiel één keer, aan de hand van de I/O-lijst. Druk op START en kijk: de volgorde klopt niet. Controleer dan de sensoren een voor een (beweeg een cilinder, kijk welke ingang in de I/O-tabel oplicht) en zoek de fout.",
+"hints": [
+"Druk op START. Welke cilinder beweegt als tweede? Welke ingang veroorzaakte dat?",
+"In de I/O-tabel: als alleen cilinder A uit is, welke ingang is dan aan? Volgens de I/O-lijst is A uit = A1 = I0.3.",
+"Het programma wacht op I0.3 voordat B beweegt en op I0.5 voordat C beweegt."
+],
+"tests": [
+"Juiste volgorde",
+"STOP breekt af"
+],
+"options": [
+{
+"t": "Ventiel B is defect",
+"why": "B krijgt de opdracht om te bewegen niet eens: Q0.1 gaat nooit aan, omdat het programma A1 (I0.3) nooit ziet."
+},
+{
+"t": "De kabels van sensor A1 en B1 zijn op de ingangsklemmen verwisseld",
+"why": "Met A uit gaat I0.5 (B1 in de I/O-lijst) aan in plaats van I0.3. Het programma denkt dan dat B uit is en laat C bewegen."
+},
+{
+"t": "In het programma klopt de volgorde niet",
+"why": "Het is het geteste programma en het werkt goed op een goed bedrade machine. De I/O-tabel toont de verkeerde ingang voor cilinder A."
+},
+{
+"t": "Cilinder C is aangesloten op de uitgang van ventiel B",
+"why": "C beweegt als Q0.2 aangaat, zoals de I/O-lijst zegt. Het probleem zit aan de ingangskant."
+}
+],
+"proof": "Cilinder A uit laat I0.5 oplichten, cilinder B uit zou I0.3 laten oplichten: de twee sensordraden zijn op de klemmenstrook verwisseld. Wissel ze terug (of corrigeer de tekening als de tekening fout was), vink beide regels op de I/O-checklijst af en laat de volgorde opnieuw lopen. Daarom wordt elke ingang vóór de eerste automatische run één keer gecontroleerd door het echte apparaat te bewegen."
+},
+{
+"id": "cio-2",
+"level": 3,
+"plant": "cylinders",
+"title": "Inbedrijfstelling: een ventiel dat de verkeerde cilinder laat bewegen",
+"brief": "Hetzelfde station, een andere dag: de ventielterminal is vervangen. Druk op START: cilinder A gaat uit, daarna beweegt de verkeerde cilinder en stopt de volgorde. Doe het uitgangsdeel van de I/O-check: schakel een uitgang tegelijk in (forceer hem, of bekijk de I/O-tabel tijdens de cyclus) en kijk wat er beweegt.",
+"hints": [
+"Welke uitgang schakelt het programma in na A1? Welke cilinder beweegt?",
+"Vergelijk de uitgang in de I/O-tabel (Q0.1 = ventiel B) met wat je op de machine ziet.",
+"Een uitgangscontrole doe je met lage luchtdruk en met niemand in de machine, een uitgang tegelijk."
+],
+"tests": [
+"Juiste volgorde",
+"STOP breekt af"
+],
+"options": [
+{
+"t": "Sensor B1 is defect",
+"why": "Cilinder B bewoog nooit, dus B1 kan niet aangaan. De vraag is waarom B niet bewoog toen Q0.1 aanging."
+},
+{
+"t": "De spoelen van ventiel B en C zijn op elkaars uitgangen aangesloten",
+"why": "Q0.1 (ventiel B in de I/O-lijst) is aan, maar cilinder C beweegt: de twee uitgangsdraden zijn verwisseld."
+},
+{
+"t": "Het programma schakelt de verkeerde uitgang",
+"why": "Het programma schakelt Q0.1 na A1, en dat is volgens de I/O-lijst ventiel B. De uitgang bereikt het verkeerde ventiel."
+},
+{
+"t": "Cilinder B zit vast",
+"why": "C beweegt op het moment dat B zou moeten bewegen: een vastloper van B zou C niet laten bewegen."
+}
+],
+"proof": "Q0.1 is aan in de I/O-tabel en cilinder C gaat uit: de spoeldraden van Y2 en Y3 zijn op de nieuwe ventielterminal verwisseld. Herstel de bedrading en controleer elke uitgang één keer: forceer hem, zie het juiste apparaat bewegen, vink de regel op de I/O-checklijst af."
+},
+{
+"id": "prod-1",
+"level": 3,
+"plant": "prodcell",
+"title": "Productiedata 1: stukteller en de andonlamp",
+"brief": "De ploegleider wil op de HMI zien hoeveel onderdelen er zijn gemaakt. Programmeer:<ul><li><b>START</b> (I0.0) / <b>STOP</b> (I0.1, NC) geven de productie vrij (Q0.0).</li><li>Tel bij elke <b>cyclus klaar</b> (I0.2, een puls van 200 ms) één onderdeel in <b>MW10</b>, en met <b>Onderdeel OK</b> (I0.3) een goed onderdeel in <b>MW12</b>, anders een afkeur in <b>MW14</b>. Tel elke cyclus <b>één keer</b>: gebruik de rising edge.</li><li><b>Nieuwe ploeg</b> (I0.6) zet de drie tellers op 0.</li><li><b>Andonlamp</b>: groen Q0.1 = produceert (vrijgegeven, geen storing I0.4, materiaal I0.5), oranje Q0.2 = vrijgegeven maar geen materiaal, rood Q0.3 = machinestoring.</li></ul>",
+"hints": [
+"P(I0.2) → een pulsbit, daarna drie ADD-rungs. Een gewoon NO(I0.2) zou bij elke scan van de puls van 200 ms 1 optellen.",
+"Goed: puls AND I0.3; afkeur: puls AND NOT I0.3.",
+"Eén rung met drie uitgangen voor de nieuwe ploeg: MOV(0,MW10), MOV(0,MW12), MOV(0,MW14)."
+],
+"tests": [
+"Elk onderdeel één keer geteld: 5 onderdelen in 10 s",
+"Afkeur apart geteld (versleten gereedschap)",
+"Niet tellen terwijl gestopt",
+"Nieuwe ploeg: tellers op 0, het tellen gaat door",
+"Andon: groen produceert, oranje wacht op materiaal, rood storing"
+],
+"tags": {
+"MW10": "Onderdelen totaal",
+"MW12": "Goede onderdelen",
+"MW14": "Afkeur",
+"M2.0": "Puls cyclus klaar",
+"MW20": "Looptijd (s)",
+"MW22": "Storingstijd (s)",
+"MW24": "Wachttijd op materiaal (s)",
+"MW26": "Laatste cyclustijd (ms)",
+"MW28": "Geplande tijd (s)",
+"MW30": "Beschikbaarheid %",
+"MW32": "Prestatie %",
+"MW34": "Kwaliteit %",
+"MW36": "OEE %",
+"MW38": "A × P / 100"
+}
+},
+{
+"id": "tod-1",
+"level": 3,
+"plant": "building",
+"title": "PLC-klok 1: de ploegenbel",
+"brief": "Elke PLC heeft een <b>real-time clock</b>. Hier is hij al uitgelezen in drie words: <b>AIW10</b> = uur (0–23), <b>AIW11</b> = minuut, <b>AIW12</b> = weekdag (1 = maandag … 7 = zondag). De klok loopt 60 × sneller: één klokminuut per seconde. Hij begint op maandag om 05:00.<br>Laat de <b>ploegenbel</b> Q0.3 <b>3 s</b> luiden om <b>06:00, 14:00 en 22:00</b>, alleen van <b>maandag tot en met vrijdag</b>, één keer per ploegwissel.",
+"hints": [
+"Minuut 0 op een werkdag: CMP(AIW11==0) CMP(AIW12<=5).",
+"Het uur: drie CMP’s parallel (==6, ==14, ==22), in serie met het bit ‘minuut 0’.",
+"De voorwaarde duurt een hele klokminuut: gebruik TP(T1,3s) om vanaf het begin één beltoon van 3 s te maken en NO(T1) voor de bel."
+],
+"tests": [
+"Maandag 06:00: de bel rinkelt 3 s",
+"Alleen bij de ploegwissel: één keer in twee uur",
+"Ook 14:00 en 22:00",
+"Geen bel op zaterdag en zondag"
+],
+"tags": {
+"M1.0": "Minuut 0 op een werkdag",
+"M1.1": "Ploegwissel nu",
+"MW10": "Minuten sinds middernacht",
+"M2.0": "Kantooruren en donker",
+"M2.1": "Verwarmingsvenster ma–vr",
+"M2.2": "Verwarmingsvenster zaterdag"
+}
+},
+{
+"id": "diag-el-ol",
+"level": 3,
+"plant": "motor",
+"title": "Storingzoeken: de motor start niet, maar het thermisch relais is in orde",
+"brief": "Nadat in de schakelkast een kabel is vervangen, <b>start FWD de motor niet meer</b> en brandt het rode <b>storingslamp</b>. De elektricien controleert het thermisch relais: het is <b>niet afgevallen</b> en de resetknop verandert niets. <i>Het programma is correct en niet gewijzigd. Laat de machine draaien, vergelijk het machinebeeld met de I/O-tabel en kies dan de oorzaak.</i>",
+"hints": [
+"Kijk in het machinebeeld naar het thermisch relais: staat er dat het is afgevallen?",
+"Kijk nu naar I0.3 in de I/O-tabel. Ziet de PLC hetzelfde als de machine toont?",
+"Als het relaiscontact gesloten is maar de ingang 0 leest, komt de 24 V niet aan. Met een meter: 24 V op klem 96, 0 V op de ingangsklem."
+],
+"tests": [
+"FWD start en de motor blijft draaien",
+"Een overbelasting stopt de motor en laat de storingslamp branden",
+"Geen herstart na de reset van de overbelasting",
+"Geen start zolang de overbelasting is afgevallen",
+"STOP stopt"
+],
+"options": [
+{
+"t": "De draad van contact 96 naar ingang I0.3 is gebroken",
+"why": "Het relais is niet afgevallen, dus 95–96 is gesloten, en toch ziet de PLC 0 op I0.3. De 24 V gaat onderweg verloren: een gebroken of losse draad. Door de NC-bedrading was dit veilig: de motor kan niet starten."
+},
+{
+"t": "Het thermisch relais is afgevallen en moet met de hand worden gereset",
+"why": "Het machinebeeld toont het relais als OK en de reset verandert niets."
+},
+{
+"t": "Het programma moet voortaan een NC-contact voor I0.3 gebruiken",
+"why": "Pas het programma nooit aan op een bedradingsfout. Met NC zou de motor draaien terwijl de overbelasting is afgevallen."
+},
+{
+"t": "De spoel van de motorcontactor K1 is doorgebrand",
+"why": "Q0.0 gaat nooit aan: de PLC probeert K1 niet eens te schakelen, omdat I0.3 0 leest."
+}
+],
+"proof": "Overbelasting niet afgevallen (contact 95–96 gesloten), maar I0.3 = 0 in de I/O-tabel. Met de meter, zwarte meetpen op 0 V: 24 V op klem 96, 0 V op de ingangsklem van de PLC. De draad ertussen is onderbroken: herstel hem, dan is I0.3 = 1 en start de motor."
+},
+{
+"id": "res-1",
+"level": 3,
+"plant": "resstart",
+"title": "Starter met statorweerstanden",
+"brief": "Een ventilatormotor start via <b>weerstanden</b>, zodat hij minder stroom opneemt. <ul><li><b>START</b> houdt de lijncontactor <b>KM1</b> (Q0.0) vast. De stroom loopt nu door de weerstanden.</li><li>Na <b>4 s</b> sluit de bypasscontactor <b>KM2</b> (Q0.1) en overbrugt de weerstanden.</li><li><b>STOP</b> of een afgevallen overbelasting (I0.2 = 0) schakelt alles uit.</li></ul>KM2 te vroeg is een directe start: de automaat valt uit.",
+"hints": [
+"Eerste rung: de normale seal-in voor Q0.0, met STOP (I0.1) en het overbelastingscontact (I0.2) in serie.",
+"NO(Q0.0) TON(T0,4s) meet de tijd over de weerstanden.",
+"Bypassrung: NO(Q0.0) NO(T0) COIL(Q0.1). Als Q0.0 afvalt, vallen de timer en KM2 ook af."
+],
+"tests": [
+"Start via de weerstanden",
+"Bypass na 4 s, vol toerental, geen storing",
+"STOP schakelt beide contactoren uit",
+"Afgevallen overbelasting schakelt alles uit",
+"De volgende start gaat weer via de weerstanden"
+],
+"tags": {
+"T0": "Weerstandstijd"
+}
+},
+{
+"id": "fx-hold-start",
+"level": 3,
+"plant": "conveyor",
+"title": "De band die een vinger nodig heeft",
+"brief": "Een korte druk op <b>START</b>: de <b>hoorn</b> (Q0.1) klinkt <b>3 s</b>, daarna draait de <b>band</b> (Q0.0) tot <b>STOP</b>. STOP tijdens de waarschuwing annuleert de start.",
+"hints": [
+"Druk kort op START en bekijk de timer T0 in de I/O-lijst: hoever komt hij?",
+"Wat voedt de timer? Een drukknop is maar een fractie van een seconde aan.",
+"Houd een aanvraagbit vast: NO(I0.0) | NO(I0.1) COIL(M0.0) met NO(M0.0) eronder. Voed de timer en de hoorn vanuit M0.0 en de band vanuit T0."
+],
+"tests": [
+"START 3 s ingedrukt: hoorn, daarna de band",
+"Een korte druk is genoeg",
+"STOP stopt de band, STOP tijdens de waarschuwing annuleert"
+],
+"fix": {
+"complaint": "De band start alleen als ik drie seconden mijn vinger op START houd. De oude machine startte met één korte druk.",
+"why": "De waarschuwingstimer werd door de START-knop zelf gevoed, dus hij liep alleen zolang de knop werd ingedrukt. Een timer heeft een signaal nodig dat blijft: een vastgehouden bit ‘start aangevraagd’.",
+"real": "Komt vaak voor na ‘voeg even een waarschuwing voor de start toe’: de nieuwe timer wordt op de knop gezet in plaats van op een memory bit."
+}
+},
+{
+"id": "fx-one-more",
+"level": 3,
+"plant": "conveyor",
+"title": "Eén doos te veel",
+"brief": "<b>START</b> laat de band (Q0.0) draaien. De fotocel (I0.2) telt de dozen. Bij de <b>3e doos</b> stopt de band en gaat <b>Batch klaar</b> (Q0.1) branden. De volgende START begint een nieuwe batch.",
+"hints": [
+"Voeg met de hand dozen toe (machinepaneel) en bekijk MW0 in de I/O-lijst. Bij welk getal stopt de band?",
+"Lees de vergelijking hardop: ‘MW0 is groter dan 3’. Wanneer is dat voor het eerst waar?"
+],
+"tests": [
+"De band start en vervoert dozen",
+"Stopt bij de 3e doos",
+"START begint een nieuwe batch"
+],
+"fix": {
+"complaint": "Op elke pallet moeten 3 dozen. Op elke pallet staan er 4. De klant telt ze na.",
+"why": "De vergelijking was ‘teller > 3’. Dat is waar bij 4, niet bij 3. Gebruik voor ‘als hij 3 bereikt’ >= (of ==).",
+"real": "De off-by-one: > in plaats van >=. Hij verstopt zich goed, want de machine werkt, alleen één onderdeel te laat."
+}
+},
+{
+"id": "tc-delay",
+"level": 3,
+"plant": "panel",
+"title": "Diagram: laat aan, meteen uit",
+"brief": "De lamp <b>L1</b> volgt de schakelaar <b>SW1</b>, maar gaat pas laat aan. Schrijf het programma dat deze diagrammen maakt. De tests spelen de ingangssignalen af en vergelijken je uitgangen met het diagram (een flank mag 0.15 s te vroeg of te laat zijn).",
+"hints": [
+"Meet in het diagram: hoe lang na SW1 gaat L1 aan? En hoe lang nadat SW1 uitgaat, gaat L1 uit?",
+"De eerste inschakeling is korter dan de vertraging: er gebeurt niets. Welke timer begint opnieuw bij 0 als zijn ingang valt?",
+"NO(I0.4) TON(T0,2s), daarna NO(T0) COIL(Q0.0)."
+],
+"tests": [
+"Diagram 1: een korte en een lange inschakeling",
+"Diagram 2: drie inschakelingen"
+],
+"charts": [
+{
+"title": "een korte en een lange inschakeling",
+"names": {
+"I0.4": "SW1",
+"Q0.0": "L1"
+}
+},
+{
+"title": "drie inschakelingen",
+"names": {
+"I0.4": "SW1",
+"Q0.0": "L1"
+}
+}
+]
+},
+{
+"id": "tc-after",
+"level": 3,
+"plant": "panel",
+"title": "Diagram: blijft nog even aan",
+"brief": "<b>L1</b> gaat aan met de knop <b>PB1</b> en blijft daarna nog een tijd aan. Schrijf het programma dat deze diagrammen maakt. De tests spelen de ingangssignalen af en vergelijken je uitgangen met het diagram (een flank mag 0.15 s te vroeg of te laat zijn).",
+"hints": [
+"Meet de tijd tussen de falling edge van PB1 en de falling edge van L1.",
+"Kijk naar diagram 2: een nieuwe druk tijdens de nalooptijd. Begint de tijd dan opnieuw?",
+"NO(I0.0) TOF(T0,2s), daarna NO(T0) COIL(Q0.0)."
+],
+"tests": [
+"Diagram 1: twee drukken",
+"Diagram 2: een nieuwe druk tijdens de nalooptijd"
+],
+"charts": [
+{
+"title": "twee drukken",
+"names": {
+"I0.0": "PB1",
+"Q0.0": "L1"
+}
+},
+{
+"title": "een nieuwe druk tijdens de nalooptijd",
+"names": {
+"I0.0": "PB1",
+"Q0.0": "L1"
+}
+}
+]
+},
+{
+"id": "tc-stretch",
+"level": 3,
+"plant": "panel",
+"title": "Diagram: altijd even lang",
+"brief": "Elke druk op <b>PB1</b> geeft dezelfde puls op <b>L1</b>, hoe lang de knop ook wordt ingedrukt. Schrijf het programma dat deze diagrammen maakt. De tests spelen de ingangssignalen af en vergelijken je uitgangen met het diagram (een flank mag 0.15 s te vroeg of te laat zijn).",
+"hints": [
+"Meet de lengte van L1 bij de korte druk en bij de lange druk.",
+"Diagram 2: een tweede druk tijdens de puls. Verandert dat iets?",
+"NO(I0.0) TP(T0,3s), daarna NO(T0) COIL(Q0.0)."
+],
+"tests": [
+"Diagram 1: een korte en een lange druk",
+"Diagram 2: een tweede druk tijdens de puls"
+],
+"charts": [
+{
+"title": "een korte en een lange druk",
+"names": {
+"I0.0": "PB1",
+"Q0.0": "L1"
+}
+},
+{
+"title": "een tweede druk tijdens de puls",
+"names": {
+"I0.0": "PB1",
+"Q0.0": "L1"
+}
+}
+]
+},
+{
+"id": "count-boxes",
+"level": 4,
+"plant": "conveyor",
+"title": "Batch van vijf dozen",
+"brief": "<b>START</b> laat de band draaien (seal-in, STOP stopt hem). Tel de dozen bij de fotocel. Na <b>5 dozen</b> stopt de band vanzelf en gaat <b>Batch klaar</b> (Q0.1) branden. Nogmaals op START drukken wist de telling en begint een nieuwe batch.",
+"hints": [
+"CTU(C0,5) telt de rising edges van de fotocel.",
+"Zet NC(C0) in de motorrung en RST(C0) op START."
+],
+"tests": [
+"Band start",
+"Stopt na 5",
+"START begint een nieuwe batch"
+]
+},
+{
+"id": "parking",
+"level": 4,
+"plant": "parking",
+"title": "Parkeerplaatsteller",
+"brief": "De parkeerplaats heeft <b>5 plaatsen</b>. Tel auto’s die binnenkomen (ingangssensor) en vertrekken (uitgangssensor) met <b>één counter</b>. Toon <b>VOL</b> (Q0.0) bij 5 auto’s, anders <b>VRIJ</b> (Q0.1). RESET wist de telling.",
+"hints": [
+"CTU en CTD kunnen hetzelfde counternummer delen: de een telt op, de ander telt af."
+],
+"tests": [
+"Lege parkeerplaats",
+"Loopt vol",
+"Auto vertrekt → plaats vrij",
+"Reset"
+]
+},
+{
+"id": "compare",
+"level": 4,
+"plant": "panel",
+"title": "Niveau-indicatoren (compare)",
+"brief": "Tel de drukken op PB1 in counter C1 (preset 100). L1 brandt bij <b>telling ≥ 3</b>, L2 bij <b>telling ≥ 6</b>, L3 als de telling <b>precies 4</b> is. PB2 wist de telling.",
+"hints": [
+"Een compare-contact leest een getal (zoals C1.CV) en laat stroom door als de vergelijking waar is."
+],
+"tests": [
+"Drempels",
+"Wissen"
+],
+"tags": {
+"I0.0": "Tellen",
+"I0.1": "Wissen",
+"Q0.0": "≥ 3",
+"Q0.1": "≥ 6",
+"Q0.2": "precies 4"
+}
+},
+{
+"id": "math",
+"level": 4,
+"plant": "panel",
+"title": "Scoreteller (MOV en ADD)",
+"brief": "Houd een score bij in <b>MW10</b>. Elke druk op PB1 telt er 1 bij op, elke druk op PB2 telt er 5 bij op, PB3 zet hem terug op 0. L1 brandt als de score 10 of meer is.",
+"hints": [
+"ADD wordt bij elke scan uitgevoerd zolang zijn rung stroom heeft, dus voed hem met een rising-edge-contact P(...).",
+"MOV(0,MW10) wist het word."
+],
+"tests": [
+"Telt er één per druk bij op",
+"Telt er vijf bij op",
+"Wist"
+],
+"tags": {
+"I0.0": "+1",
+"I0.1": "+5",
+"I0.2": "Wissen",
+"Q0.0": "≥ 10"
+}
+},
+{
+"id": "analog-scale",
+"level": 4,
+"plant": "atank",
+"title": "Een 4–20 mA-niveausignaal schalen",
+"brief": "De niveauzender geeft <b>AIW0</b>: 6400 bij 0 % (4 mA) tot 32000 bij 100 % (20 mA). Reken dit om naar <b>procent in MW0</b> (0–100). Laat dan het <b>alarm hoog</b> (Q0.0) branden bij ≥ 90 % en het <b>alarm laag</b> (Q0.1) bij ≤ 10 %.",
+"hints": [
+"Procent = (AIW0 − 6400) ÷ 256, want 25600 tellen ÷ 100 % = 256 tellen per procent.",
+"Gebruik een altijd-aan-contact SM0.0 met SUB(AIW0,6400,MW0), daarna DIV(MW0,256,MW0) op de volgende rung.",
+"De alarmen zijn compare-contacten op MW0."
+],
+"tests": [
+"Schaalt 20 % goed",
+"Alarm hoog bij 90 %",
+"Alarm laag bij 10 %"
+]
+},
+{
+"id": "ctd-batch",
+"level": 4,
+"plant": "conveyor",
+"title": "Batch aftellen (CTD)",
+"brief": "Gebruik een <b>down counter</b>. START laadt de counter opnieuw met <b>4</b> en laat de band draaien. Elke doos bij de fotocel telt <b>af</b>. Bij 0 stopt de band en gaat Batch klaar (Q0.1) branden.",
+"hints": [
+"CTD(C0,4) begint bij de preset en is done bij CV ≤ 0.",
+"Een RESET-coil op een down counter laadt de preset opnieuw."
+],
+"tests": [
+"Telt af tot 0",
+"START laadt opnieuw"
+]
+},
+{
+"id": "stages-cmp",
+"level": 4,
+"plant": "panel",
+"title": "Drie trappen uit één timer",
+"brief": "Zolang PB1 ingedrukt is, laat je L1 branden na <b>1 s</b>, L2 na <b>2 s</b> en L3 na <b>3 s</b>, met <b>één</b> TON en compares op zijn elapsed time (T0.ET is in ms). Loslaten van PB1 zet alles uit.",
+"hints": [
+"TON(T0, 10s) op PB1, daarna CMP(T0.ET>=1000) → L1, enzovoort."
+],
+"tests": [
+"Trappen",
+"Loslaten reset"
+],
+"tags": {
+"I0.0": "Ingedrukt houden",
+"Q0.0": "Na 1 s",
+"Q0.1": "Na 2 s",
+"Q0.2": "Na 3 s"
+}
+},
+{
+"id": "shift-chaser",
+"level": 4,
+"plant": "panel",
+"title": "Shift register 6/6: looplicht",
+"brief": "Maak kennis met <b>SHRB</b>, het bit shift register. Met <b>SW1</b> aan loopt één lamp van <b>L1 naar L8</b>, een stap per <b>0.5 s</b>, en begint daarna weer bij L1. Er brandt steeds precies één lamp. Met <b>SW2</b> aan loopt hij <b>achteruit</b> (L8 → L1, daarna weer naar L8). SW1 uit: alle lampen uit. Gebruik SHRB direct op de lampuitgangen Q0.0 … Q0.7.",
+"hints": [
+"SHRB(DATA, START, N): elke keer dat de rung waar is, schuiven Q0.0 … Q0.7 een plaats op en komt DATA in Q0.0. N = −8 schuift de andere kant op: DATA komt in Q0.7.",
+"SHRB schuift bij ELKE scan zolang zijn rung waar is. Voed hem met een puls van één scan: een TON die zichzelf reset (NO(SW1) NC(T0) TON(T0,500ms)) geeft elke 0.5 s één puls.",
+"DATA voor opschuiven = ‘L8 brandt’ (het licht komt rond) OR ‘alle lampen donker’ (start)."
+],
+"tests": [
+"Begint bij L1 en schuift elke 0.5 s op",
+"Steeds maar één lamp",
+"Gaat van L8 weer naar L1",
+"SW2 laat hem achteruit lopen, van L1 weer naar L8",
+"SW1 uit: alle lampen uit"
+]
+},
+{
+"id": "sr-hand",
+"level": 4,
+"plant": "panel",
+"title": "Shift register 1/6: met de hand schuiven",
+"brief": "Je eerste shift register, rustig met de hand. De acht lampen <b>L1 … L8</b> zijn de acht bits van het register. <b>SW1</b> is het DATA-bit (wat erin gaat). Elke <b>druk</b> op <b>PB1</b> is één shift: elk lamp geeft zijn toestand door aan het volgende lamp, L1 neemt de waarde van SW1 over en wat in L8 zat, valt eruit. PB1 ingedrukt houden mag maar <b>één</b> shift geven. Eén rung is genoeg!",
+"hints": [
+"De instructie is SHRB(DATA, START, LENGTH). Hier: DATA = I0.4 (SW1), START = Q0.0 (L1), LENGTH = 8.",
+"SHRB schuift elke keer dat zijn rung waar is. Zet een P-contact (rising edge) voor PB1 ervoor, zodat een druk = precies één shift.",
+"Probeer het eerst in het Lab: zet SW1 aan, druk drie keer op PB1, zet SW1 uit, druk weer… en kijk hoe de enen opschuiven."
+],
+"tests": [
+"SW1 aan, één druk: L1 brandt",
+"Elke druk schuift het patroon een lamp op",
+"PB1 ingedrukt houden schuift maar één keer",
+"Het laatste bit valt eruit na L8"
+]
+},
+{
+"id": "bug-sr-edge",
+"level": 4,
+"plant": "panel",
+"title": "Bug zoeken: het register loopt in een flits vol",
+"brief": "Een collega schreef het programma ‘met de hand schuiven’, maar als je met SW1 aan op PB1 drukt, gaan <b>alle acht lampen tegelijk aan</b> en met SW1 uit gaan ze allemaal tegelijk uit. Zoek uit waarom en herstel het. De opdracht is dezelfde als Shift register 1/6.",
+"hints": [
+"Hoeveel scans zijn er terwijl je een kwart seconde een knop ingedrukt houdt? (Eén scan duurt hier 10 ms.)",
+"Een gewoon NO-contact houdt de rung bij elke scan van de druk waar, dus het register schuift bij elke scan: 8 shifts duren maar 80 ms.",
+"Vervang het NO-contact door een P-contact (rising edge)."
+],
+"tests": [
+"SW1 aan, één druk: L1 brandt",
+"Elke druk schuift het patroon een lamp op",
+"PB1 ingedrukt houden schuift maar één keer",
+"Het laatste bit valt eruit na L8"
+]
+}
+]

@@ -66,6 +66,10 @@
   "BATCH COMPLETE": "LOT TERMINÉ",
   "ALARM PANEL": "ALARMES",
   "AIR OFF": "AIR COUPÉ",
-  "ERROR": "ERREUR"
+  "ERROR": "ERREUR",
+  " is": " est",
+  "{0} faults": "{0} défauts",
+  " has": " n’a",
+  "are {0}": "{0}"
  }
 }

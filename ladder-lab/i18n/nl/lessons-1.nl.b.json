@@ -1,0 +1,223 @@
+[
+ {
+  "id": "seal-in",
+  "title": "Vergrendelen: het seal-in-circuit (zelfhouding)",
+  "summary": "Een contact van de uitgang parallel aan START houdt hem aan nadat je loslaat.",
+  "body": "\n<h3>Het probleem</h3>\n<p>Drukknoppen zijn momentcontacten: ze maken alleen contact zolang ze zijn ingedrukt. Een motor moet blijven draaien nadat de operator START loslaat.</p>\n<h3>De oplossing: seal-in (houdcontact)</h3>\n<p>Zet een contact van de <b>uitgang zelf</b> parallel aan START. Zodra de coil aan is, houdt zijn eigen contact de rung onder spanning: hij ‘houdt zichzelf vast’. STOP staat in serie en onderbreekt het circuit.</p>\n<p><code>Motor := (Start OR Motor) AND Stop_ok AND OL_ok</code></p>\n[[sim:latch]]\n<p>Dit is precies de eerste rung van je video: <i>Stop · (Start ∥ M0.1) → M0.1</i>. M0.1 wordt het geheugen ‘systeem draait’ en de rest van het programma gebruikt het.</p>\n<h3>Waarom het de belangrijkste rung in de industrie is</h3>\n<ul>\n<li><b>Stop-dominant:</b> als START en STOP tegelijk worden ingedrukt, wint STOP, omdat STOP in serie staat met alles.</li>\n<li><b>Geen automatische herstart na spanningsuitval:</b> als de spanning terugkomt, is de coil uit, is de zelfhouding open en wacht de machine op een nieuwe START. Veiligheidsnormen eisen dit.</li>\n<li><b>Makkelijk te onderzoeken bij storingen:</b> de hele voorwaarde is zichtbaar op één rung.</li>\n</ul>\n<div class=\"callout where\"><b>Waar:</b> elke motorstarter, pomp, ventilator, transportband, ‘cyclus draait’-bit, alarmlatch.</div>",
+  "takeaways": [
+   "Seal-in = contact van de uitgang parallel aan START.",
+   "STOP in serie → stop-dominant.",
+   "Geen herstart na een spanningsuitval."
+  ],
+  "mistakes": [
+   "STOP in de tak plaatsen, waar hij maar één pad onderbreekt.",
+   "Vergrendelen met de START-knop in plaats van met de uitgang."
+  ],
+  "sims": {
+   "latch": {
+    "note": "Tik op START en laat los: het contact van Q0.0 in de tak houdt de rung onder spanning.",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "Motor"
+    }
+   }
+  }
+ },
+ {
+  "id": "set-reset",
+  "title": "Set- en reset-coils",
+  "summary": "(S) zet een bit aan en laat het zo. (R) zet het uit. De latere rung wint.",
+  "body": "\n<h3>Wat het is</h3>\n<p>Een gewone coil schrijft elke scan 1 <i>of</i> 0. Een <b>SET</b>-coil <code>-(S)-</code> schrijft alleen 1 (als hij stroom krijgt) en laat het bit verder met rust. Een <b>RESET</b>-coil <code>-(R)-</code> schrijft alleen 0. Samen vormen ze een latch over twee rungs.</p>\n[[sim:sr]]\n<h3>Wie wint?</h3>\n<p>Als de SET- en de RESET-voorwaarde in dezelfde scan allebei waar zijn, beslist de rung die als <b>laatste</b> wordt uitgevoerd. Zet RESET onder SET voor <b>reset-dominant</b> (de veilige keuze voor machines), of SET onder RESET voor set-dominant.</p>\n<h3>Seal-in of set/reset?</h3>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Seal-in-coil</th><th>Set / Reset</th></tr>\n<tr><td>Overzicht</td><td>Alle voorwaarden op één rung</td><td>Verspreid over veel rungs</td></tr>\n<tr><td>Spanningsuitval</td><td>Rockwell: uit na herstart. Andere merken: hangt af van het geheugengebied</td><td>Rockwell: blijft aan. Andere merken: blijft alleen aan als het bit retentive is</td></tr>\n<tr><td>Het best voor</td><td>Motoren, alles met een STOP</td><td>Stapbits, alarmen, modi, ‘onthoud dat…’</td></tr>\n</table></div>\n<div class=\"callout warn\"><b>Let op:</b> een bit dat op vijf plaatsen wordt gezet (SET) en op zeven plaatsen wordt gereset (RESET) is een nachtmerrie bij storingzoeken. Houd de sets en resets van één bit dicht bij elkaar.</div>",
+  "takeaways": [
+   "SET schrijft alleen 1, RESET schrijft alleen 0.",
+   "Beide waar in dezelfde scan → de onderste rung wint."
+  ],
+  "mistakes": [
+   "Een gewone coil en een SET-coil op hetzelfde bit gebruiken.",
+   "Vergeten dat gezette bits een spanningsuitval kunnen overleven."
+  ],
+  "sims": {
+   "sr": {
+    "note": "Houd beide knoppen ingedrukt: de lamp blijft uit, omdat de reset-rung later in de scan wordt uitgevoerd.",
+    "inputs": {
+     "I0.0": "AAN",
+     "I0.1": "UIT"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "memory-map",
+  "title": "De geheugenwand: waar elk adres woont",
+  "summary": "Wat een adres betekent bij Siemens, CODESYS, Schneider, Omron en Rockwell, welk geheugen het gebruikt, waarom twee adressen hetzelfde geheugen kunnen zijn en hoe je deze fout vermijdt. Met een wand van lampen om het uit te proberen.",
+  "body": "\n<p>Het geheugen van elke PLC is hetzelfde: een lange rij <b>bits</b>. 8 bits vormen een <b>byte</b>, 16 bits een <b>word</b>, 32 bits een <b>double word</b>. Een adres zegt maar twee dingen: <b>waar je begint</b> en <b>hoeveel je neemt</b>. De merken schrijven dat op verschillende manieren. Het geheugen eronder verandert niet.</p>\n<div class=\"tbl\"><table>\n<tr><th>Je neemt</th><th>Siemens</th><th>CODESYS</th><th>Schneider</th><th>Omron</th><th>Rockwell</th></tr>\n<tr><td>1 bit</td><td><code>M1.4</code></td><td><code>%MX1.4</code></td><td><code>%M5</code>, <code>%MW0.12</code></td><td><code>W0.12</code></td><td>een BOOL-tag</td></tr>\n<tr><td>1 word (16 bits)</td><td><code>MW4</code></td><td><code>%MW2</code></td><td><code>%MW2</code></td><td><code>W2</code>, <code>D2</code></td><td>een INT-tag</td></tr>\n<tr><td>1 double word (32 bits)</td><td><code>MD4</code></td><td><code>%MD1</code></td><td><code>%MD2</code></td><td><code>W2</code> + <code>W3</code></td><td>een DINT-tag</td></tr>\n<tr><td>Het nummer telt</td><td>bytes</td><td>de grootte van het type</td><td>words</td><td>words</td><td>niets: namen</td></tr>\n</table></div>\n<p>Alle vijf de kolommen van één regel zijn dezelfde <b>plaats</b> in het geheugen. Daarom is het nummer anders: Siemens telt bytes (word op byte 4), Schneider en Omron tellen words (word nummer 2), CODESYS telt in de grootte van het type (double word nummer 1).</p>\n<h3>1. De wand</h3>\n<p>Kies je merk. Tik op lampen, typ adressen, schrijf getallen. Onder elke tag zie je dezelfde plaats bij de andere merken. Doe daarna de missies: dat zijn de vragen uit een echt project.</p>\n[[hw:memwall]]\n<p>Hetzelfde gereedschap met meer onderdelen staat op een eigen pagina: <a href=\"#memory\">Geheugen en adressen</a> (variabelen declareren, de I/O-kaart, tagtabellen).</p>\n<h3>2. Drie regels die bij elk merk gelden</h3>\n<ol>\n<li><b>Een grote waarde neemt meer dan één plaats in.</b> Een double word is twee words, of vier bytes. Het adres toont alleen het begin. Het volgende vrije adres is dus niet ‘+1’.</li>\n<li><b>Twee adressen kunnen hetzelfde geheugen zijn.</b> Siemens: MW4 en MW5. Schneider: %MD2 en %MD3. Omron: een waarde van 32 bit op W2, en W3. CODESYS: %MD1 en %MW3. Schrijven naar het ene verandert het andere.</li>\n<li><b>Een bit kan in een getal wonen.</b> Siemens M4.0 in MW4, Omron W4.08 in W4, CODESYS %MX8.0 in %MW4. Een flag daar verandert het getal. Alleen de Schneider %M-bits en tags hebben een eigen geheugen.</li>\n</ol>\n<div class=\"tbl\"><table>\n<tr><th>Merk</th><th>De valkuil</th><th>Veilige stappen</th></tr>\n<tr><td>Siemens</td><td>MW10 en MW11 delen byte 11. MD20 omvat MW22. M10.0 is een bit van MW10. High byte eerst: MW4 = 1 schakelt M5.0 in</td><td>MW in stappen van 2, MD in stappen van 4</td></tr>\n<tr><td>CODESYS, TwinCAT, Schneider M241</td><td>%MD1 is %MW2 en %MW3: de nummers lijken ver uit elkaar te liggen. %MX4.0 is een bit van %MW2</td><td>Meng de gebieden %MD en %MW niet. Beter: variabelen zonder adres</td></tr>\n<tr><td>Schneider M221, M340, M580</td><td>%MD2 is %MW2 en %MW3, dus %MD2 en %MD3 overlappen</td><td>%MD in stappen van 2. %M-bits zijn veilig</td></tr>\n<tr><td>Omron CP / CJ</td><td>Een waarde van 32 bit op D100 gebruikt ook D101, en aan het adres is dat niet te zien. W10.05 is een bit van W10</td><td>Houd een lijst bij van de words van 32 bit. Flags en getallen in verschillende words</td></tr>\n<tr><td>Rockwell, Omron NJ / NX</td><td>Geen overlap. Het risico is een ander: een verkeerd type of een onduidelijke naam</td><td>Eén duidelijke naam en het juiste type voor elke tag</td></tr>\n</table></div>\n<h3>3. Waarom deze fout zo moeilijk te zien is</h3>\n<p>Elke rung klopt. Elke rung werkt als je hem alleen test. Het programma geeft geen fout en geen waarschuwing. Alleen samen gaan ze fout, en de waarden lijken willekeurig: 256, 257, een counter die dubbel telt, een motor die stopt als een alarm wordt gereset. Als getallen veranderen en geen enkele rung ze schrijft, denk dan eerst aan <b>overlap</b>.</p>\n<h3>4. Hoe professionals het vermijden</h3>\n<ul>\n<li><b>Gebruik helemaal geen adressen.</b> Geef elke waarde een naam en een type: een data block bij Siemens, een tag bij Rockwell, een variabele in CODESYS of Sysmac Studio. De software zoekt de plaats. Dit is tegenwoordig de normale werkwijze bij elk merk.</li>\n<li>Als je toch adressen moet gebruiken: houd <b>één lijst</b> bij, in blokken. Flags in één gebied, words in een ander, waarden van 32 bit in een derde, elk met zijn eigen stap.</li>\n<li>Gebruik het gereedschap dat het geheugen toont: de toewijzingslijst in TIA Portal, de geheugenweergave of het adresgebruik in CX-Programmer, de cross-reference van je software. In het Lab van PLC Start: <b>Cross-ref</b> en <b>Live memory</b>.</li>\n</ul>\n<div class=\"callout where\"><b>In het Lab van PLC Start</b> worden bits en words normaal gescheiden gehouden, zodat een beginner geen counter kan kapotmaken met een flag. Voor de echte situatie open je de I/O-lijst en zet je het M-geheugen op <b>Real S7</b>. Drie <b>Storingzoeken</b>-opdrachten draaien op echt S7-geheugen. <b>Live memory</b> in de I/O-lijst toont de lampen terwijl je programma draait.</div>\n<details class=\"callout tip\"><summary>Oefening (Siemens): is deze lijst vrij van overlap? M10.0, MW10, MW12, MD14, MW16</summary><p>Nee, tweemaal. <b>M10.0</b> zit in byte 10, en MW10 gebruikt byte 10 en 11. En <b>MD14</b> gebruikt byte 14, 15, 16, 17, dus <b>MW16</b> zit erin. Een schone lijst: M0.0, MW10, MW12, MD14, MW18.</p></details>\n<details class=\"callout tip\"><summary>Oefening (Schneider): is deze lijst vrij van overlap? %MW10, %MD11, %MD12, %M11</summary><p>Nee, eenmaal. <b>%MD11</b> is %MW11 en %MW12. <b>%MD12</b> is %MW12 en %MW13. Ze delen %MW12. %MW10 is met beide niet in conflict en %M11 is een bit met een eigen geheugen. Een schone lijst: %MW10, %MD11, %MD13, %M11.</p></details>\n<details class=\"callout tip\"><summary>Oefening (Omron): D100 bevat een totaal van 32 bit. Waar kan de volgende counter van 16 bit komen?</summary><p><b>D102.</b> Het totaal gebruikt D100 (het lage deel) en D101. D101 lijkt in het programma vrij, maar is de bovenste helft van het totaal.</p></details>",
+  "takeaways": [
+   "Een adres = waar het begint + hoeveel het neemt. Alleen de schrijfwijze verschilt per merk.",
+   "Een waarde van 32 bit neemt twee words of vier bytes in: de volgende vrije plaats is niet +1.",
+   "Siemens telt bytes, Schneider en Omron tellen words, CODESYS telt in de grootte van het type.",
+   "Een bit kan in een getal zitten (niet de Schneider %M-bits, niet de tags).",
+   "Het best bij elk merk: namen en types, door de software geplaatst."
+  ],
+  "mistakes": [
+   "Siemens: MW10 en MW11 als twee counters, of MW22 direct na MD20.",
+   "Schneider: %MD2 en %MD3 als twee totalen.",
+   "Omron: D101 gebruiken terwijl D100 een waarde van 32 bit bevat. Een flagbit in een counter-word.",
+   "CODESYS: %MD en %MW mengen in hetzelfde gebied.",
+   "8 flags wissen door een 0 naar een word te schrijven: er worden 16 bits gewist."
+  ]
+ },
+ {
+  "id": "memory-bits",
+  "title": "Interne memory bits (M)",
+  "summary": "Relais die alleen in de PLC bestaan, vrij te gebruiken, en de manier om logica te structureren.",
+  "body": "\n<h3>Wat het is</h3>\n<p><b>M-bits</b> (interne relais, merkers, flags, BOOL-variabelen) zijn bits zonder aangesloten klem. Gebruik ze overal als coil en als contact.</p>\n<h3>Waarom ze gebruiken</h3>\n<ul>\n<li><b>Een toestand een naam geven:</b> M0.1 ‘systeem draait’ is makkelijker te begrijpen dan overal de volledige start/stop-logica te herhalen (je video doet precies dit).</li>\n<li><b>Een resultaat hergebruiken:</b> reken ‘alle beveiligingen gesloten AND lucht OK AND geen storing’ één keer uit en gebruik het in twintig rungs.</li>\n<li><b>Beslissingen scheiden van uitgangen:</b> beslis in M-bits en stuur de uitgangen vanuit die beslissingen aan. Later makkelijker te wijzigen.</li>\n<li><b>Stappen en modi:</b> stapbits, auto/hand-modus, alarmflags.</li>\n</ul>\n[[sim:mem]]\n<div class=\"callout tip\"><b>Patroon van de profs:</b> ingangen → <i>voorwaarden</i> (M-bits) → <i>sequentie/stappen</i> (M-bits) → <i>uitgangen</i> (Q). Elke laag kijkt alleen naar de laag ervoor.</div>",
+  "takeaways": [
+   "M-bits zijn vrije interne relais.",
+   "Reken een voorwaarde één keer uit en gebruik hem vaak."
+  ],
+  "mistakes": [
+   "Hetzelfde M-bit vanuit twee coils aansturen (double coil)."
+  ],
+  "sims": {
+   "mem": {
+    "inputs": {
+     "I0.4": "Beveiliging 1",
+     "I0.5": "Beveiliging 2",
+     "I0.6": "Lucht OK",
+     "I0.0": "Tippen"
+    },
+    "outputs": {
+     "Q0.0": "Gereed",
+     "Q0.1": "Motor"
+    }
+   }
+  }
+ },
+ {
+  "id": "interlock",
+  "title": "Interlocking",
+  "summary": "Voorkom dat twee dingen tegelijk gebeuren die nooit samen mogen, zoals vooruit en achteruit.",
+  "body": "\n<h3>Wat het is</h3>\n<p>Een <b>interlock</b> blokkeert een actie zolang een tegenstrijdige actie actief is. Het klassieke geval: een omkeerbare motor heeft twee contactoren, K1 vooruit en K2 achteruit. Als beide sluiten, worden twee fasen kortgesloten. Knal.</p>\n<p>Zet een <b>NC-contact van K2 in de rung van K1</b>, en een <b>NC-contact van K1 in de rung van K2</b>.</p>\n[[sim:il]]\n<h3>Beveiligingslagen</h3>\n<ol>\n<li><b>Software-interlock</b> (deze les): NC-contacten in het programma.</li>\n<li><b>Hardware-interlock:</b> hulp-NC-contacten van K1/K2 in serie met de andere coil, zodat de PLC ze niet allebei kan sluiten, ook als zijn programma fout is.</li>\n<li><b>Mechanische interlock:</b> een hefboom tussen de twee contactoren.</li>\n</ol>\n<p>Echte machines gebruiken alle drie. Vertrouw nooit alleen op software voor iets wat apparatuur kan vernielen of mensen kan verwonden.</p>\n<div class=\"callout where\"><b>Waar:</b> vooruit/achteruit, ster/driehoek, hijsen omhoog/omlaag, kleppen open/dicht, twee cilinders die zouden botsen, een deur die dicht moet zijn voordat een pers draait.</div>",
+  "takeaways": [
+   "Interlock = NC-contact van de tegenstrijdige uitgang.",
+   "Software + hardware + mechanisch bij alles wat gevaarlijk is."
+  ],
+  "mistakes": [
+   "Maar één richting vergrendelen.",
+   "Voor de veiligheid alleen op het programma vertrouwen."
+  ],
+  "sims": {
+   "il": {
+    "note": "Start vooruit en druk dan op REV: er gebeurt niets totdat je op STOP drukt.",
+    "inputs": {
+     "I0.0": "FWD",
+     "I0.1": "REV",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "K1 vooruit",
+     "Q0.1": "K2 achteruit"
+    }
+   }
+  }
+ },
+ {
+  "id": "edges",
+  "title": "Edges en one-shots (triggers)",
+  "summary": "Doe iets één keer op het moment dat een signaal verandert, niet zolang het aan blijft. Rising en falling edges, hoe ze van binnen werken, edges op uitgangen en timers, en de klassieke valkuilen.",
+  "body": "\n<h3>Level of edge?</h3>\n<p>Een gewoon contact reageert op het <b>niveau</b> (level): waar bij elke scan dat het bit 1 is. Een <b>edge</b>-contact (een <b>trigger</b>, een <b>one-shot</b>) is precies <b>één scan</b> lang waar:</p>\n<ul>\n<li><code>-|P|-</code> <b>rising edge</b>: de scan waarin het bit van 0 → 1 gaat (het moment dat je indrukt).</li>\n<li><code>-|N|-</code> <b>falling edge</b>: de scan waarin het bit van 1 → 0 gaat (het moment dat je loslaat).</li>\n</ul>\n<div class=\"sfc-wrap\"><svg class=\"sfc\" viewBox=\"0 0 560 250\" width=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"Tijddiagram van NO-, P- en N-contacten\"><g font-family=\"IBM Plex Mono, monospace\" font-size=\"11\" fill=\"currentColor\"><line x1=\"120.0\" y1=\"14\" x2=\"120.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"146.2\" y1=\"14\" x2=\"146.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"172.5\" y1=\"14\" x2=\"172.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"198.8\" y1=\"14\" x2=\"198.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"225.0\" y1=\"14\" x2=\"225.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"251.2\" y1=\"14\" x2=\"251.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"277.5\" y1=\"14\" x2=\"277.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"303.8\" y1=\"14\" x2=\"303.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"330.0\" y1=\"14\" x2=\"330.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"356.2\" y1=\"14\" x2=\"356.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"382.5\" y1=\"14\" x2=\"382.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"408.8\" y1=\"14\" x2=\"408.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"435.0\" y1=\"14\" x2=\"435.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"461.2\" y1=\"14\" x2=\"461.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"487.5\" y1=\"14\" x2=\"487.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"513.8\" y1=\"14\" x2=\"513.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"540.0\" y1=\"14\" x2=\"540.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><text x=\"120\" y=\"236\" font-size=\"10\" fill-opacity=\".7\">elke kolom = één scan (10 ms)</text><text x=\"8\" y=\"48\" font-weight=\"700\">Knop I0.0</text><path d=\"M120.0 56.0 L146.2 56.0 L146.2 56.0 L172.5 56.0 L172.5 56.0 L198.8 56.0 L198.8 56.0 L198.8 30.0 L225.0 30.0 L225.0 30.0 L251.2 30.0 L251.2 30.0 L277.5 30.0 L277.5 30.0 L303.8 30.0 L303.8 30.0 L330.0 30.0 L330.0 30.0 L356.2 30.0 L356.2 30.0 L382.5 30.0 L382.5 30.0 L408.8 30.0 L408.8 30.0 L408.8 56.0 L435.0 56.0 L435.0 56.0 L461.2 56.0 L461.2 56.0 L487.5 56.0 L487.5 56.0 L513.8 56.0 L513.8 56.0 L540.0 56.0\" fill=\"none\" stroke=\"#1a9b4b\" stroke-width=\"2.5\"/><text x=\"8\" y=\"98\" font-weight=\"700\">NO(I0.0)</text><path d=\"M120.0 106.0 L146.2 106.0 L146.2 106.0 L172.5 106.0 L172.5 106.0 L198.8 106.0 L198.8 106.0 L198.8 80.0 L225.0 80.0 L225.0 80.0 L251.2 80.0 L251.2 80.0 L277.5 80.0 L277.5 80.0 L303.8 80.0 L303.8 80.0 L330.0 80.0 L330.0 80.0 L356.2 80.0 L356.2 80.0 L382.5 80.0 L382.5 80.0 L408.8 80.0 L408.8 80.0 L408.8 106.0 L435.0 106.0 L435.0 106.0 L461.2 106.0 L461.2 106.0 L487.5 106.0 L487.5 106.0 L513.8 106.0 L513.8 106.0 L540.0 106.0\" fill=\"none\" stroke=\"#1a9b4b\" stroke-width=\"2.5\"/><text x=\"8\" y=\"148\" font-weight=\"700\">P(I0.0)</text><path d=\"M120.0 156.0 L146.2 156.0 L146.2 156.0 L172.5 156.0 L172.5 156.0 L198.8 156.0 L198.8 156.0 L198.8 130.0 L225.0 130.0 L225.0 130.0 L225.0 156.0 L251.2 156.0 L251.2 156.0 L277.5 156.0 L277.5 156.0 L303.8 156.0 L303.8 156.0 L330.0 156.0 L330.0 156.0 L356.2 156.0 L356.2 156.0 L382.5 156.0 L382.5 156.0 L408.8 156.0 L408.8 156.0 L435.0 156.0 L435.0 156.0 L461.2 156.0 L461.2 156.0 L487.5 156.0 L487.5 156.0 L513.8 156.0 L513.8 156.0 L540.0 156.0\" fill=\"none\" stroke=\"#e9a100\" stroke-width=\"2.5\"/><text x=\"8\" y=\"198\" font-weight=\"700\">N(I0.0)</text><path d=\"M120.0 206.0 L146.2 206.0 L146.2 206.0 L172.5 206.0 L172.5 206.0 L198.8 206.0 L198.8 206.0 L225.0 206.0 L225.0 206.0 L251.2 206.0 L251.2 206.0 L277.5 206.0 L277.5 206.0 L303.8 206.0 L303.8 206.0 L330.0 206.0 L330.0 206.0 L356.2 206.0 L356.2 206.0 L382.5 206.0 L382.5 206.0 L408.8 206.0 L408.8 206.0 L408.8 180.0 L435.0 180.0 L435.0 180.0 L435.0 206.0 L461.2 206.0 L461.2 206.0 L487.5 206.0 L487.5 206.0 L513.8 206.0 L513.8 206.0 L540.0 206.0\" fill=\"none\" stroke=\"#2c6cc4\" stroke-width=\"2.5\"/><text x=\"229.0\" y=\"142\" font-size=\"10\">één scan bij 0 → 1</text><text x=\"439.0\" y=\"192\" font-size=\"10\">één scan bij 1 → 0</text></g></svg></div>\n<h3>Waarom het ertoe doet</h3>\n<p>Een druk op een knop duurt ongeveer 200 ms: 20 scans. Alles wat <i>optelt</i>, <i>omschakelt</i> (toggle), <i>schuift</i> of <i>naar de volgende stap gaat</i> zou 20 keer gebeuren. Met edges gebeurt het één keer.</p>\n[[sim:edge]]\n<h3>Wanneer de falling edge gebruiken</h3>\n<ul>\n<li><b>Starten bij loslaten</b>: een vastgetapete of klemmende START-knop kan de machine nooit starten.</li>\n<li><b>Een onderdeel heeft de sensor verlaten</b>: tel een doos pas als hij helemaal voorbij is, of geef de volgende pas vrij als de vorige weg is.</li>\n<li><b>Iets is gestopt</b>: N op de motoruitgang telt stops, ongeacht de oorzaak.</li>\n</ul>\n<h3>Hoe een P-contact van binnen werkt</h3>\n<p>De PLC bewaart de waarde van het signaal van de <b>vorige scan</b> in een memory bit. Rising edge = ‘nu 1 AND vorige scan 0’. Je kunt het zelf bouwen met twee rungs, en je moet het kunnen lezen: oudere programma’s staan er vol mee.</p>\n[[sim:own]]\n<p>De volgorde telt: de edge-rung moet <b>vóór</b> de rung komen die het signaal opslaat, anders vergelijkt hij het signaal met zichzelf en gaat hij nooit af. Voor een falling edge: NC(signaal) NO(vorige scan).</p>\n<h3>Edges werken op elk bit</h3>\n<p>Niet alleen op knoppen: ook op een uitgang (P op de motor = ‘de motor is net gestart’), op het done bit van een timer (‘de tijd is net verstreken’), op het done bit van een counter (‘de doos is net vol geworden’), op een stapbit (‘we zijn net in stap 3 gekomen’). De edge van een done bit van een timer of counter is een veelgebruikte manier om <b>één keer</b> iets te doen als hij klaar is.</p>\n<h3>De toggle-truc (één knop AAN/UIT)</h3>\n<p>Rung 1 maakt een puls van één scan. Rung 2 schakelt de lamp om bij die puls: <code>Lamp := Pulse XOR Lamp</code>.</p>\n[[sim:toggle]]\n<h3>Hetzelfde bij elk merk</h3>\n<div class=\"tbl\"><table>\n<tr><th>PLC Start</th><th>TIA Portal</th><th>Studio 5000</th><th>CODESYS</th></tr>\n<tr><td>P(I0.0)</td><td>-|P|- met een eigen edge-geheugenbit (onder het contact geschreven), of R_TRIG</td><td>XIC(I0.0)ONS(opslagbit), of OSR</td><td>-|P|- of een R_TRIG-instance</td></tr>\n<tr><td>N(I0.0)</td><td>-|N|- met een eigen edge-geheugenbit, of F_TRIG</td><td>XIO(I0.0)ONS(opslagbit), of OSF</td><td>-|N|- of een F_TRIG-instance</td></tr>\n</table></div>\n<h3>Valkuilen</h3>\n<ul>\n<li><b>Geen edge</b>: ADD, MOV, SHRB of een toggle op een niveaucontact wordt elke scan uitgevoerd zolang de knop wordt ingedrukt.</li>\n<li><b>Gedeeld edge-geheugen</b>: in TIA Portal en Studio 5000 heeft elke edge zijn eigen geheugenbit (opslagbit). Als je hetzelfde bit voor twee edges gebruikt, gaat één van de twee nooit af. PLC Start geeft elke edge automatisch een eigen bit.</li>\n<li><b>Een puls van één scan op een lamp</b>: 10 ms aan, niemand ziet het. Gebruik de puls om te SETten, te toggelen, te tellen of een timer te starten.</li>\n<li><b>Stuiterende contacten en storingsgevoelige signalen</b>: meerdere edges voor één druk. Filter eerst en neem dan pas de edge (zie ‘Triggers in de praktijk’).</li>\n</ul>\n<div class=\"callout where\"><b>Waar:</b> onderdelen tellen, totalen optellen, modi omschakelen met één knop, alarmen bevestigen, een sequentiestap precies één keer verder zetten, gebeurtenissen loggen, starten bij loslaten.</div>",
+  "takeaways": [
+   "P = één scan bij 0→1, N = één scan bij 1→0.",
+   "Gebruik edges voor tellen, optellen, toggelen, schuiven en stappen.",
+   "Van binnen vergelijkt een edge het signaal met zijn waarde in de vorige scan.",
+   "Edges werken op elk bit: uitgangen, timers, counters, stappen.",
+   "Elke edge heeft zijn eigen geheugen nodig."
+  ],
+  "mistakes": [
+   "ADD of MOV met een niveaucontact: wordt elke scan uitgevoerd.",
+   "Hetzelfde edge-geheugen op twee plaatsen gebruiken.",
+   "Zelfgemaakte edge met de ‘onthoud’-rung boven de edge-rung.",
+   "Een puls van één scan op een lamp zetten."
+  ],
+  "sims": {
+   "edge": {
+    "note": "Druk één keer en houd vast. MW0 loopt razendsnel op (+1 per scan), MW2 telt precies 1 op als je indrukt, MW4 telt 1 op als je loslaat.",
+    "inputs": {
+     "I0.0": "Drukknop"
+    },
+    "outputs": {}
+   },
+   "own": {
+    "note": "Gebruik Stap om één scan tegelijk uit te voeren terwijl je de knop ingedrukt houdt: M0.0 is alleen in de eerste scan 1, want daarna onthoudt M1.0 dat de knop al was ingedrukt.",
+    "inputs": {
+     "I0.0": "Drukknop"
+    },
+    "outputs": {}
+   },
+   "toggle": {
+    "inputs": {
+     "I0.0": "AAN/UIT"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "scan-traps",
+  "title": "Scan traps: volgorde van rungs en double coils",
+  "summary": "Waarom één uitgang één coil moet hebben, en waarom de volgorde van de rungs het gedrag verandert.",
+  "body": "\n<h3>Het double coil-syndroom</h3>\n<p>Twee gewone coils met hetzelfde adres in twee rungs: rung 1 zet Q0.0 = 1, rung 2 zet hem direct terug op 0, en alleen het antwoord van de <b>laatste</b> rung bereikt de klem. Het lijkt of PB1 indrukken niets doet.</p>\n[[sim:dbl]]\n<p>De oplossing: <b>één coil per uitgang</b>. Combineer alle voorwaarden in één rung met takken, of reken delen uit in M-bits en combineer die met OR.</p>\n<p>De checker van PLC Start meldt dit als <b>‘Double coil’</b>. Veel echte tools waarschuwen niet (TIA Portal en Studio 5000 staan het normaal stilzwijgend toe): gebruik de cross-reference-lijst.</p>\n<h3>Volgorde van de rungs</h3>\n<p>Omdat rungs van boven naar beneden worden uitgerekend, wordt een bit dat in rung 5 is geschreven in <i>dezelfde</i> scan door rung 6 gezien, maar door rung 4 pas in de <i>volgende</i> scan. Meestal onschuldig, maar het is van belang bij:</p>\n<ul>\n<li>De prioriteit van set/reset (de onderste wint).</li>\n<li>Pulsen van één scan: een puls die <i>onder</i> de rung wordt gemaakt die hem gebruikt, wordt nooit gezien.</li>\n<li>Sequenties die per scan maar één stap vooruit mogen.</li>\n</ul>\n<div class=\"callout tip\"><b>Truc:</b> gebruik <b>Stap</b> in de simulator om rung voor rung te gaan en zie het bit midden in de scan veranderen.</div>",
+  "takeaways": [
+   "Eén uitgang, één coil.",
+   "Latere rungs winnen; eerdere rungs zien wijzigingen pas in de volgende scan."
+  ],
+  "mistakes": [
+   "‘Nog één rung’ voor dezelfde uitgang toevoegen om een bug te verhelpen."
+  ],
+  "sims": {
+   "dbl": {
+    "note": "PB2 werkt, PB1 doet niets: rung 2 overschrijft het in elke scan.",
+    "inputs": {
+     "I0.0": "PB1",
+     "I0.1": "PB2"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "electrical-basics",
+  "title": "Elektrotechnische basis voor PLC-mensen",
+  "summary": "De wet van Ohm, 24 V DC en 400 V AC, zekeringen, de multimeter, ster en driehoek, typeplaatjes, het thermisch relais en aarding.",
+  "body": "<p>Een PLC-programmeur hoeft geen elektricien te zijn. Maar op een echte machine zijn veel ‘programmaproblemen’ elektrisch: een doorgebrande zekering, een gebroken draad, een verbrande spoel. Als je spanning, stroom en de multimeter begrijpt, vind je zulke storingen in minuten en praat je met de elektriciens in hun taal. Bij sollicitatiegesprekken wordt hier veel naar gevraagd.</p>\n\n<h3>Spanning, stroom en weerstand</h3>\n<ul>\n<li><b>Spanning</b> (U, in volt, V) is de druk. Zoals waterdruk in een leiding.</li>\n<li><b>Stroom</b> (I, in ampère, A) is hoeveel er stroomt. Zoals liters per seconde.</li>\n<li><b>Weerstand</b> (R, in ohm, Ω) is hoe moeilijk het stromen gaat. Zoals een smalle leiding.</li>\n</ul>\n<p>Ze zijn verbonden door de <b>wet van Ohm</b>: <code>U = I × R</code>. Als je twee waarden kent, kun je de derde berekenen.</p>\n<div class=\"tbl\"><table><thead><tr><th>Je wilt</th><th>Formule</th><th>Voorbeeld</th></tr></thead><tbody>\n<tr><td>Stroom</td><td><code>I = U / R</code></td><td>24 V / 600 Ω = 0.04 A = 40 mA</td></tr>\n<tr><td>Weerstand</td><td><code>R = U / I</code></td><td>24 V / 0.1 A = 240 Ω</td></tr>\n<tr><td>Spanning</td><td><code>U = I × R</code></td><td>2 A × 1.5 Ω = 3 V</td></tr>\n<tr><td>Vermogen</td><td><code>P = U × I</code></td><td>24 V × 0.04 A ≈ 1 W</td></tr>\n</tbody></table></div>\n<div class=\"callout tip\"><b>Uitgewerkt voorbeeld.</b> Een relaisspoel heeft 600 Ω. De PLC-uitgang geeft 24 V. Stroom: I = 24 V / 600 Ω = 0.04 A = <b>40 mA</b>. Een normale PLC-uitgang kan 0.5 A leveren, dus dat is prima. Nu een lange kabel: 100 m heen en 100 m terug, samen 1.5 Ω, en een klep die 2 A opneemt. De kabel verliest U = 2 A × 1.5 Ω = <b>3 V</b>. De klep krijgt maar 21 V. Daarom hebben lange kabels een grotere doorsnede nodig.</div>\n\n<h3>24 V DC en 230 / 400 V AC</h3>\n<div class=\"tbl\"><table><thead><tr><th></th><th>24 V DC</th><th>230 / 400 V AC</th></tr></thead><tbody>\n<tr><td>Wat het is</td><td>Gelijkstroom: stroomt altijd dezelfde kant op, van + naar −.</td><td>Wisselstroom: maakt 50 volledige perioden per seconde (50 Hz; 60 Hz in Amerika), dus de richting verandert 100 keer per seconde.</td></tr>\n<tr><td>Draden</td><td>L+ (+24 V) en M (0 V)</td><td>230 V tussen een fase L en N. 400 V tussen twee fasen L1, L2, L3.</td></tr>\n<tr><td>Gebruikt voor</td><td>PLC-ingangen en -uitgangen, sensoren, relais, kleppen, HMI</td><td>Motoren, verwarmingen, pompen en de ingang van de voeding van 24 V</td></tr>\n<tr><td>Gevaar</td><td>Veilig aan te raken</td><td>Dodelijk. Alleen opgeleide elektriciens werken eraan.</td></tr>\n</tbody></table></div>\n<p><b>Waarom 24 V voor besturing?</b> Het is veilig om aan te raken (geen elektrische schok), dus mensen kunnen er dichtbij werken. Het is toch sterk genoeg om relais en kleppen betrouwbaar te schakelen over lange draden en is ongevoelig voor storing. En elk merk gebruikt het: Siemens, Schneider, Beckhoff, Omron, Rockwell. Eén voeding voedt alles.</p>\n\n<h3>Zekeringen en installatieautomaten</h3>\n<p>Een <b>zekering</b> of een <b>installatieautomaat</b> (MCB, miniature circuit breaker) beschermt de <b>draden</b>. Als er te veel stroom loopt (kortsluiting of overbelasting), opent hij het circuit voordat de draad heet wordt en brand veroorzaakt. Een zekering smelt en moet worden vervangen. Een automaat valt uit en je schakelt hem weer in.</p>\n<ul>\n<li>Kies hem op basis van de draad: een dunne draad heeft een kleine zekering nodig.</li>\n<li>Een doorgebrande zekering ziet er hetzelfde uit als een goede. Meet hem!</li>\n<li>Zoek eerst uit <b>waarom</b> een zekering is doorgebrand voordat je hem vervangt. Anders brandt de nieuwe ook door.</li>\n<li>Een zekering beschermt <b>geen</b> mensen. Mensen worden beschermd door een <b>aardlekschakelaar</b> (RCD, 30 mA) en door aarding. Een motor wordt beschermd door zijn <b>thermisch relais</b>.</li>\n</ul>\n\n<h3>Meten als een elektricien</h3>\n<p>De multimeter heeft een draaiknop: <b>V DC</b> (circuits van 24 V), <b>V AC</b> (net), <b>Ω</b> (weerstand) en de <b>doorgangspieper</b>. De rode meetpen gaat in de V Ω-bus, de zwarte in COM.</p>\n<div class=\"callout where\"><b>De regel:</b> volt meten met de spanning <b>AAN</b>. Ohm en de pieper met de spanning <b>UIT</b>. De Ω-stand stuurt zelf een kleine stroom; de spanning van het circuit verpest de meting en kan de meter beschadigen. Voordat je iets aanraakt: uitschakelen, vergrendelen en met de meter <b>aantonen dat het spanningsloos is</b>.</div>\n<p>Het kernidee: in een werkend circuit van 24 V geldt,</p>\n<div class=\"tbl\"><table><thead><tr><th>Je meet over…</th><th>Je leest</th><th>Waarom</th></tr></thead><tbody>\n<tr><td>een <b>gesloten</b> contact of een goede draad</td><td>0 V</td><td>Beide kanten hebben dezelfde 24 V. Geen verschil.</td></tr>\n<tr><td>een <b>open</b> contact, een doorgebrande zekering of een gebroken draad</td><td>24 V</td><td>Een kant heeft 24 V; de belasting trekt de andere kant naar 0 V.</td></tr>\n<tr><td>een belasting (spoel, lamp) die spanning krijgt</td><td>24 V</td><td>De belasting gebruikt de hele spanning.</td></tr>\n</tbody></table></div>\n<p>De snelle methode is <b>de lijn aflopen</b>: houd de zwarte meetpen op 0 V (M) en verplaats de rode meetpen punt voor punt langs het circuit. Waar de 24 V ophoudt, zit de storing tussen dat punt en het vorige.</p>\n<p>Probeer het hier. Leer de goede metingen op het werkende circuit kennen en zoek dan de vier verborgen storingen. Twee ervan hebben hetzelfde symptoom: alleen meten laat ze uit elkaar houden.</p>\n[[hw:meter]]\n\n<h3>Draaistroommotoren: ster of driehoek?</h3>\n<p>Een draaistroommotor heeft 3 wikkelingen. De uiteinden zitten op 6 klemmen: U1–U2, V1–V2, W1–W2. Met kleine metalen bruggen sluit je ze op een van twee manieren aan:</p>\n<ul>\n<li><b>Ster (Y)</b>: één brug verbindt U2, V2 en W2. Elke wikkeling krijgt 400 V / √3 = <b>230 V</b>.</li>\n<li><b>Driehoek (Δ)</b>: drie bruggen, elke wikkeling tussen twee fasen. Elke wikkeling krijgt de volle <b>400 V</b>.</li>\n</ul>\n<div class=\"callout tip\"><b>De regel:</b> de <b>kleinere</b> spanning op het typeplaatje is de spanning van ÉÉN wikkeling. Komt je net overeen met de grotere spanning, sluit dan in ster aan. Komt je net overeen met de kleinere spanning, sluit dan in driehoek aan. Op een net van 400 V: een motor ‘230/400 V Δ/Y’ draait in <b>ster</b>; een motor ‘400/690 V Δ/Y’ draait in <b>driehoek</b> (en alleen zo’n motor kan een ster-driehoekstarter gebruiken, zie <a href=\"#lesson-motor-starters\">Motorstarters</a>).</div>\n<p>Sluit je hem verkeerd aan, dan kost dat geld: een motor van 230/400 V in driehoek op 400 V krijgt 1.73 × zijn spanning, neemt ongeveer 3 × de stroom op en brandt door. Een motor van 400/690 V in ster op 400 V heeft maar 1/3 van zijn koppel: onder belasting komt hij niet op toeren en raakt oververhit.</p>\n\n<h3>Een typeplaatje lezen</h3>\n<div class=\"tbl\"><table><thead><tr><th>Op het plaatje</th><th>Betekenis</th></tr></thead><tbody>\n<tr><td>230/400 V Δ/Y</td><td>Driehoek voor een net van 230 V, ster voor een net van 400 V</td></tr>\n<tr><td>13.6/7.9 A</td><td>Nominale stroom: 13.6 A in driehoek (230 V), 7.9 A in ster (400 V)</td></tr>\n<tr><td>4.0 kW</td><td>Mechanisch vermogen op de as (niet wat het net levert)</td></tr>\n<tr><td>cos φ 0.83</td><td>Arbeidsfactor: een deel van de stroom bouwt alleen het magnetische veld op</td></tr>\n<tr><td>1440 min⁻¹</td><td>Toerental bij vollast. 4 polen bij 50 Hz = 1500 rpm; het verschil is de slip</td></tr>\n<tr><td>IP55 · Ins.Cl. F · S1</td><td>Stof- en straalwaterbestendig · wikkelingen tot 155 °C · continubedrijf</td></tr>\n</tbody></table></div>\n<p>Controleer de getallen: √3 × 400 V × 7.9 A × 0.83 ≈ 4.5 kW elektrisch. Met een rendement van 88.6 % is dat 4.0 kW op de as. Dat klopt.</p>\n\n<h3>Het thermisch relais instellen</h3>\n<p>Het <b>thermisch relais</b> (of de motorbeveiligingsschakelaar) beschermt de motor tegen te veel stroom gedurende te lange tijd: een geblokkeerde pomp, een ontbrekende fase, een te zware belasting. Het is een thermisch model van de motor.</p>\n<ul>\n<li>Stel het in op de <b>nominale stroom op het typeplaatje</b> voor de schakeling die je gebruikt. Op 400 V in ster hierboven: <b>7.9 A</b>.</li>\n<li>Te hoog: de motor is niet beschermd. Te laag: hij valt op een warme dag voor niets uit.</li>\n<li>In een ster-driehoekstarter zit het relais vaak in de motorleidingen; dan wordt het ingesteld op 0.58 × de nominale stroom. Lees het schema.</li>\n<li>Het NC-contact <b>95–96</b> gaat naar een PLC-ingang (of in het contactorcircuit). Sluit het NC aan: een gebroken draad ziet er dan uit als een uitval, en dat is veilig.</li>\n<li>Na een uitval: laat de motor afkoelen, zoek de oorzaak en reset dan pas. Draai de instelling nooit hoger om uitvallen te ‘verhelpen’.</li>\n</ul>\n\n<h3>Aarding (PE)</h3>\n<p>De groen-gele draad is <b>PE</b>, de beschermingsaarde. Alle metalen delen (schakelkast, motorhuis, machineframe) zijn ermee verbonden. Als een draad onder spanning de behuizing raakt, loopt er meteen een grote stroom naar aarde en schakelt de zekering of aardlekschakelaar uit. Zonder PE zou de behuizing onder spanning blijven staan en krijgt de volgende die hem aanraakt een schok.</p>\n<ul>\n<li>PE wordt nooit geschakeld en nooit gezekerd, en is nooit een werkdraad: gebruik hem niet als 0 V.</li>\n<li>In veel schakelkasten is de 0 V (M) van de voeding van 24 V met PE verbonden. Een draad van 24 V die de kast raakt, laat dan direct de zekering doorbranden, in plaats van verborgen te blijven tot een tweede storing de machine uit zichzelf start.</li>\n</ul>\n<div class=\"callout where\"><b>Waar:</b> de PLC ziet alleen 1 of 0. Een elektrische storing toont zich als een ingang die nooit komt of een uitgang die niets doet. Je online-weergave (watch table in TIA Portal, online waarden in Machine Expert of CODESYS, TwinCAT online, I/O-map van Omron, tagmonitor in Studio 5000) toont wat de PLC ziet. De meter toont wat er echt op de draad staat. Gebruik beide.</div>",
+  "takeaways": [
+   "Wet van Ohm: U = I × R. Een spoel van 600 Ω op 24 V neemt 40 mA op.",
+   "Besturingscircuits gebruiken 24 V DC: veilig aan te raken, sterk genoeg, bij elk merk hetzelfde.",
+   "Volt meten met de spanning AAN; ohm en de pieper met de spanning UIT.",
+   "Over een gesloten contact of een goede draad lees je 0 V; over een open contact lees je 24 V.",
+   "Een zekering beschermt de draad, een aardlekschakelaar beschermt mensen, het thermisch relais beschermt de motor.",
+   "De kleinere spanning op het typeplaatje is de wikkelspanning: net = grotere spanning → ster, net = kleinere spanning → driehoek.",
+   "Stel het thermisch relais in op de stroom op het typeplaatje voor de schakeling die je gebruikt.",
+   "PE verbindt alle metalen delen met aarde, zodat een storing meteen uitschakelt."
+  ],
+  "mistakes": [
+   "Ohm meten met de spanning aan: de meting is onzin en de meter kan beschadigen.",
+   "0 V over een contact lezen en het gesloten noemen, terwijl er aan geen van beide kanten spanning staat.",
+   "Een circuit van 24 V DC meten met de draaiknop op V AC en bijna 0 V zien.",
+   "Een doorgebrande zekering vervangen zonder te zoeken naar de kortsluiting die hem liet doorbranden.",
+   "Een motor van 230/400 V in driehoek aansluiten op een net van 400 V: hij brandt door.",
+   "Het thermisch relais hoger zetten om uitvallen te stoppen in plaats van de oorzaak te zoeken.",
+   "De PE-draad gebruiken als 0 V-retour."
+  ]
+ }
+]

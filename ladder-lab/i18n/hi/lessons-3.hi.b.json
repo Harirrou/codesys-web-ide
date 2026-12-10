@@ -1,0 +1,134 @@
+[
+ {
+  "id": "safety",
+  "title": "Safety, E-stops, alarms और first scan",
+  "summary": "वह जो कभी आपके program पर निर्भर नहीं होना चाहिए, और faults को professional तरीके से कैसे संभालें।",
+  "body": "\n<h3>Emergency stop hardware है</h3>\n<p><b>E-stop</b> को <b>safety relay</b> या safety PLC के ज़रिए खतरनाक motion की power काटनी चाहिए, standard PLC program से स्वतंत्र रहकर। Standard PLC भी E-stop को (auxiliary contact से) पढ़ता है ताकि वह sequences reset करे और message दिखाए, पर मशीन को सुरक्षित वह <b>नहीं</b> बनाता। ISO 13849 और IEC 62061 जैसे standards बताते हैं कि यह कैसे किया जाए।</p>\n<h3>Fail-safe सिद्धांत</h3>\n<ul>\n<li>चलने की अनुमति देने वाले signals ऐसे wired होते हैं कि <b>1 = healthy</b> (NC stops, guards, overloads)।</li>\n<li>Safe state में outputs de-energised होते हैं (spring-return valves, बिना power के पकड़ने वाले brakes)।</li>\n<li>Stop, fault या power वापस आने के बाद अपने-आप restart नहीं। नया START ज़रूरी करें।</li>\n</ul>\n<h3>Alarm handling</h3>\n<p>Fault को <b>latch</b> होना चाहिए (ताकि छोटा glitch छूट न जाए), जो ज़रूरी हो उसे रोके, lamp जलाए, और तब तक बना रहे जब तक कारण खत्म न हो <b>और</b> operator acknowledge न करे:</p>\n[[sim:alarm]]\n<h3>First-scan initialisation</h3>\n<p><code>SM0.1</code> (CODESYS में FirstScan, AB में S:FS) power-up के बाद पहले scan में on रहता है। इसका उपयोग sequence को step 0 पर रखने, commands clear करने और default setpoints load करने के लिए करें।</p>\n<div class=\"callout warn\">परेशान करने वाले trip को software में safety input bypass करके कभी “ठीक” न करें। कारण खोजें।</div>",
+  "takeaways": [
+   "E-stop = hardware safety circuit।",
+   "Faults latch करें, acknowledge ज़रूरी करें, auto restart नहीं।",
+   "First scan पर initialise करें।"
+  ],
+  "mistakes": [
+   "E-stop को सिर्फ़ एक सामान्य PLC input बना देना।",
+   "ऐसे alarms जो किसी के देखने से पहले खुद clear हो जाते हैं।"
+  ],
+  "sims": {
+   "alarm": {
+    "note": "Overtemp को on और off करें: alarm latched रहता है। Ack से horn चुप होता है; alarm तभी clear होता है जब कारण खत्म हो जाए और आप फिर Ack दबाएँ।",
+    "inputs": {
+     "I0.5": "Overtemp",
+     "I0.0": "Ack / reset"
+    },
+    "outputs": {
+     "Q0.6": "Horn",
+     "Q0.4": "Fault lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "power-cut",
+  "title": "Power cut: PLC क्या याद रखता है",
+  "summary": "Cycle के बीच में power चली जाती है और वापस आती है। क्या खो जाता है, क्या बचता है, first scan किसलिए है, और चार classic bugs जो सिर्फ़ उसी दिन दिखते हैं।",
+  "body": "\n<p>PLC में दो तरह की memory होती है। <b>Normal memory</b> power जाने पर खो जाती है। <b>Retentive memory</b> बची रहती है (flash, या RAM के पीछे capacitor या battery)। हर value कहाँ रहे, यह आप चुनते हैं। यही चुनाव तय करता है कि power लौटने पर मशीन क्या करेगी।</p>\n<h3>1. आज़माएँ</h3>\n<p>Motor start करें, कुछ parts जोड़ें, फिर power काटें। फिर motor को retentive bit के पीछे चलने दें और दोबारा काटें।</p>\n[[hw:retain]]\n<h3>2. क्या खोता है, क्या बचता है</h3>\n<div class=\"tbl\"><table>\n<tr><th>Power cut में खो जाता है</th><th>बचा रहता है</th></tr>\n<tr><td>Outputs: सब off</td><td>Retentive bits और words</td></tr>\n<tr><td>Normal bits और words</td><td>Counters (ज़्यादातर PLC में)</td></tr>\n<tr><td>TON / TOF / TP times</td><td>RTO time (retentive timer)</td></tr>\n<tr><td>P और N contacts की edge memory</td><td>“retain” चिह्नित data blocks</td></tr>\n<tr><td>जिस step में थे, अगर वह normal memory में है</td><td>Program खुद</td></tr>\n</table></div>\n<div class=\"callout where\"><b>PLC Start में:</b> retentive = <code>M50.0</code> और उससे ऊपर, <code>MW50</code> / <code>MD50</code> और उससे ऊपर, counters, RTO times, data blocks। बाकी सब 0 से शुरू होता है। Structured Text में: <code>VAR RETAIN</code>।</div>\n<h3>3. असली PLC में</h3>\n<div class=\"tbl\"><table>\n<tr><th>Brand</th><th>क्या retentive है</th></tr>\n<tr><td>Siemens S7-1200 / 1500</td><td>कुछ नहीं, जब तक आप <b>Retain</b> tick न करें: tag table में M memory के लिए, data block में हर value के लिए</td></tr>\n<tr><td>Rockwell (Studio 5000)</td><td><b>हर tag</b> अपनी value रखता है। Start-up पर “prescan” normal coils (OTE) को off करता है और TON timers को reset करता है। Latches (OTL), counters और RTO बने रहते हैं</td></tr>\n<tr><td>CODESYS, TwinCAT, Schneider</td><td><code>VAR RETAIN</code> में variables (साथ में <code>PERSISTENT</code>: नए download के बाद भी बचता है)</td></tr>\n<tr><td>Omron</td><td>Holding area (HR / H), data memory (DM / D) और counters। CIO और work areas clear हो जाते हैं</td></tr>\n</table></div>\n<h3>4. तीन नियम</h3>\n<ol>\n<li><b>Data retentive होता है।</b> Part totals, run hours, recipes, setpoints: plant इन्हें वापस चाहता है।</li>\n<li><b>Commands नहीं।</b> “Motor चल रही है”, “cycle active”, “start requested” power के साथ खत्म हो जानी चाहिए। Power लौटने पर मशीन <b>अपने आप start नहीं</b> होनी चाहिए (EN 60204-1)। हो सकता है किसी का हाथ अंदर हो।</li>\n<li><b>First scan मशीन को known state में लाता है।</b> <code>SM0.1</code> power-up के बाद एक scan के लिए on रहता है। इससे चलते cycle को cancel करें, commands reset करें और start values load करें।</li>\n</ol>\n<pre class=\"code\">SM0.1                →  RST  M50.0        retentive run bit बचना नहीं चाहिए\nSM0.1  MW60 >= 1     →  MOV 6 → MW60      चलता cycle “retract” पर जाता है</pre>\n<h3>5. उस दिन के चार bugs</h3>\n<div class=\"tbl\"><table>\n<tr><th>Operator क्या देखता है</th><th>क्यों</th></tr>\n<tr><td>Total फिर 0 है</td><td>Count normal memory में है। या: backup है, पर first scan उस पर नया 0 copy कर देता है</td></tr>\n<tr><td>मशीन अपने आप start हो जाती है</td><td>Run command retentive bit पर SET है</td></tr>\n<tr><td>Cycle के बीच से चलती है और crash हो जाती है</td><td>Step number retentive है, पर power बंद रहते मशीन हिल गई: clamps खुल गए, cylinders वापस गिर गए</td></tr>\n<tr><td>Start हो जाती है, जबकि कोई retentive bit है ही नहीं</td><td>Edge memory खो जाती है। अभी भी ON switch पहले scan में नया edge जैसा दिखता है</td></tr>\n</table></div>\n<p>चारों <b>Fault खोजें</b> में हैं। Lab में toolbar का <b>Power cut</b> button PLC supply को off और on करता है। I/O list retentive values को चिह्नित करती है।</p>\n<div class=\"callout tip\"><b>Commissioning में:</b> power-cut test हमेशा करें। Cycle के बीच में main switch off करें, इंतज़ार करें, on करें। देखें क्या हिलता है। फिर totals जाँचें। इसे एक part को sensor के सामने रखकर फिर करें।</div>\n<details class=\"callout tip\"><summary>Warm restart, cold restart: फ़र्क़ क्या है?</summary><p><b>Warm restart</b>: power cut या STOP → RUN के बाद सामान्य start। Retentive memory बची रहती है, बाकी अपनी start value से शुरू होती है। <b>Cold restart</b>: सब कुछ अपनी start value पर लौट जाता है, retentive memory भी (memory reset, या ऐसा download जो data blocks को दोबारा initialise करे)। Cold restart के बाद totals और recipes चले जाते हैं: पहले उन्हें save करें।</p></details>",
+  "takeaways": [
+   "Data (totals, hours, recipes) retentive memory में रखें।",
+   "Commands (run, start, step) नहीं: अपने आप restart नहीं।",
+   "Known state तक पहुँचने के लिए first scan (SM0.1) इस्तेमाल करें।",
+   "Edge memory भी खो जाती है: अभी भी on signal पहले scan में edge बना देता है।",
+   "हर मशीन पर power-cut test करें।"
+  ],
+  "mistakes": [
+   "Motor के लिए retentive bit पर SET coil।",
+   "हर scan में retentive backup पर normal word copy करना।",
+   "ऐसी मशीन पर retentive step number जिसके valves बिना power के हिल जाते हैं।",
+   "यह सोचना कि “मैंने edge इस्तेमाल किया है, इसलिए यह restart नहीं हो सकती”।"
+  ]
+ },
+ {
+  "id": "modes",
+  "title": "Operating modes: OFF / MANUAL / AUTO और changeover",
+  "summary": "हर production machine में modes होते हैं। हर mode में क्या हो सकता है, सुरक्षित तरीके से switch कैसे करें, homing, और products के बीच automatic changeover।",
+  "body": "\n<h3>Modes क्यों?</h3>\n<p>मशीन अपना ज़्यादातर समय <b>AUTO</b> में बिताती है, पर लोगों को उसे set up करना, jam साफ़ करना, clamp test करना या tool बदलना भी पड़ता है। इन कामों के लिए अलग-अलग movements का <b>MANUAL</b> control चाहिए। दोनों को बिना नियमों के मिलाने से मशीनें crash होती हैं और लोग घायल होते हैं, इसलिए mode एक <b>सोचा-समझा चुनाव</b> है: key switch या selector, अक्सर HMI पर password levels के साथ।</p>\n<div class=\"tbl\"><table>\n<tr><th>Mode</th><th>क्या हो सकता है</th><th>आम नियम</th></tr>\n<tr><td><b>OFF</b></td><td>कुछ नहीं हिलता। Controls में power, outputs off।</td><td>किसी movement का command नहीं दिया जाता। मशीन में हाथ डालने के लिए यह सुरक्षित नहीं है: सफ़ाई या inspection के लिए isolate करें और lock out करें।</td></tr>\n<tr><td><b>MANUAL</b> (setup, jog)</td><td>हर button पर एक movement, <b>सिर्फ़ जब तक button दबा रहे</b> (hold-to-run), या HMI पर हर press पर एक toggle।</td><td>START कुछ नहीं करता। <b>Interlocks active रहते हैं</b>: “B तभी जब A बाहर हो”, “वह clamp नहीं जो tool में है ही नहीं”, “screw तभी जब clamp लगा हो”। अक्सर कम speed।</td></tr>\n<tr><td><b>AUTO</b></td><td>START के बाद sequence अपने आप चलता है।</td><td>Jog buttons कुछ नहीं करते। START सिर्फ़ <b>home position</b> से। AUTO छोड़ने पर cycle रुक जाता है या abort हो जाता है।</td></tr>\n</table></div>\n<h3>हर output के लिए एक coil, दो स्रोत</h3>\n<p>शुरुआती लोगों की classic गलती है हर valve को दो बार लिखना: एक बार sequence में और एक बार jogging के लिए (double coil, “Scan traps” देखें)। इसके बजाय sequence को “AUTO wants” bits set करने दें, और उन्हें मिलाएँ:</p>\n<pre class=\"code\">Valve A = (AUTO AND step wants A) OR (MANUAL AND Jog A)\nValve B = (AUTO AND step wants B) OR (MANUAL AND Jog B AND A is out)   ← interlock</pre>\n<h3>Modes सुरक्षित तरीके से बदलना</h3>\n<ul>\n<li><b>Cycle के दौरान AUTO → MANUAL</b>: sequence रोकें, पर सब कुछ आँख मूँदकर off <b>न</b> करें। Part पकड़े हुए clamp को बंद रहना चाहिए, वरना part गिर जाएगा। एक message दें (“Cycle के दौरान mode बदला”) ताकि operator को पता चले कि cycle बीच में रुका।</li>\n<li><b>MANUAL → AUTO</b>: sequence मानकर चलता है कि वह <b>home</b> से शुरू हो रहा है। मशीन home पर नहीं है तो START मना करें और एक <b>homing</b> function दें (“RESET = home जाओ”) जो सब कुछ सुरक्षित क्रम में उसकी rest position पर ले जाए।</li>\n<li><b>कोई भी → OFF</b>: step 0 पर, outputs अपनी safe state में।</li>\n<li>Mode बदलने से कभी अपने आप कोई movement <b>शुरू</b> न होने दें। Movement के लिए हमेशा operator की action चाहिए।</li>\n</ul>\n<h3>3-position selector पढ़ना</h3>\n<p>OFF / MAN / AUTO selector में आमतौर पर दो contacts होते हैं: एक MAN में close होता है, दूसरा AUTO में, OFF में कोई नहीं। Simulator में: cylinders I1.0 = MAN, I1.1 = AUTO; fixture I4.0 = MAN, I4.1 = AUTO। दोनों का एक साथ on होना wiring fault है: उसे OFF मानें।</p>\n<h3>Changeover (product बदलना)</h3>\n<p>Flexible lines <b>production orders</b> चलाती हैं: “200 × product A, फिर 50 × B”। Order पूरा होने पर मशीन को <b>बदलना</b> पड़ता है: नया tool, नई recipe, कभी-कभी नई settings। PLC का काम:</p>\n<ol>\n<li>हर order के good parts गिनना और “order complete” पहचानना।</li>\n<li>START लेना बंद करना और operator को बताना कि <b>कौन-सा tool लगाना है</b> (HMI message, amber lamp)।</li>\n<li>बदलाव के बाद <b>नए tool की पहचान</b> (barcode/RFID) करना और उसे <b>order से मिलाना</b>। गलत tool मना कर दिया जाता है: यही <b>poka-yoke</b> है।</li>\n<li>नए tool की recipe load करना और अपने आप आगे बढ़ना।</li>\n</ol>\n<p>इस समय को घटाना अपने आप में एक पूरा अनुशासन है: <b>SMED</b> (Single-Minute Exchange of Die)। Tool की automatic पहचान और recipe loading इसका बड़ा हिस्सा हैं।</p>\n<div class=\"callout tip\"><b>PackML:</b> packaging और कई दूसरे उद्योगों में modes और states standard <b>ISA-TR88 / PackML</b> model को follow करते हैं: modes <i>Production, Maintenance, Manual</i>, और states जैसे <i>Idle, Starting, Execute, Holding, Held, Stopping, Aborted, Clearing, Resetting</i>। यहाँ का pattern (mode selector + step number + alarm + reset) वही idea है, छोटे आकार में।</div>\n<div class=\"callout where\"><b>कहाँ:</b> हर assembly cell, press, packaging machine, palletizer, CNC loader और test bench। Car-body welding fixtures, moulds और press dies दिन में कई बार ठीक ऊपर बताई गई tool-check के साथ बदले जाते हैं।</div>",
+  "takeaways": [
+   "OFF = कुछ नहीं हिलता, MANUAL = दबे रहने तक एक movement, AUTO = START के बाद sequence।",
+   "हर output के लिए एक coil: (AUTO AND step) OR (MANUAL AND jog)।",
+   "MANUAL में भी interlocks active रहते हैं।",
+   "AUTO सिर्फ़ home से शुरू होता है; AUTO छोड़ने पर cycle part गिराए बिना रुकता है।",
+   "Changeover: order complete → tool माँगें → उसे verify करें → उसकी recipe load करें।"
+  ],
+  "mistakes": [
+   "हर output को दो बार लिखना (sequence और jog): double coil।",
+   "Manual में interlocks बंद कर देना “क्योंकि operator जानता है वह क्या कर रहा है”।",
+   "Manual में मशीन जहाँ छूटी वहीं से AUTO फिर शुरू करना।",
+   "Tool का code जाँचे बिना operator पर भरोसा करना कि उसने सही tool लगाया।"
+  ]
+ },
+ {
+  "id": "packml",
+  "title": "PackML: हर मशीन के लिए एक जैसे states",
+  "summary": "Standard machine state model: waiting और acting states, उनके बीच commands, Hold, Suspend, Stop और Abort का फ़र्क़, और इसे step sequence के रूप में कैसे program करें। एक state map के साथ जिसे आप चला सकते हैं।",
+  "body": "\n<h3>PackML किस समस्या को हल करता है</h3>\n<p>हर machine builder अपने शब्द गढ़ता है: “ready”, “auto”, “cycle on”, “paused”, “fault”। पाँच builders की मशीनों वाली line में operator और line PLC को पाँच भाषाएँ सीखनी पड़ती हैं। <b>PackML</b> (packaging industry से, standard ISA-TR88) हर मशीन को <b>वही states, वही नामों के साथ</b> देता है। आज यह packaging से कहीं आगे इस्तेमाल होता है।</p>\n\n<h3>आज़माएँ: मशीन को उसके states से चलाएँ</h3>\n[[hw:packml]]\n\n<h3>दो तरह के states</h3>\n<ul>\n<li><b>Waiting states</b> (चौकोर): Stopped, Idle, Held, Suspended, Complete, Aborted: कुल छह। मशीन command आने तक वहीं रहती है। Execute एक <b>acting</b> state है: वह order पूरा होने तक चलता रहता है।</li>\n<li><b>Acting states</b> (गोल, जो -ing पर खत्म होते हैं): Resetting, Starting, Holding… मशीन एक काम करती है, और काम पूरा होने पर <b>अपने आप</b> आगे बढ़ जाती है।</li>\n</ul>\n\n<h3>Hold, Suspend, Stop, Abort: production न करने के चार तरीके</h3>\n<div class=\"tbl\"><table>\n<tr><th>Command</th><th>कारण है…</th><th>उदाहरण</th><th>आगे कैसे चलता है</th></tr>\n<tr><td><b>Hold</b></td><td>इसी मशीन के अंदर</td><td>Caps खत्म, operator का pause</td><td>कोई व्यक्ति ठीक करके Unhold दबाता है</td></tr>\n<tr><td><b>Suspend</b></td><td>इस मशीन के बाहर</td><td>Upstream से bottles नहीं आ रहीं, downstream भरा है</td><td>Line फिर खाली होते ही अपने आप</td></tr>\n<tr><td><b>Stop</b></td><td>सामान्य, चाहा गया stop</td><td>Shift का अंत</td><td>Reset, फिर Start</td></tr>\n<tr><td><b>Abort</b></td><td>Fault या safety event</td><td>Guard door खुला, drive fault</td><td>ठीक करें, Clear, Reset, Start</td></tr>\n</table></div>\n<p>यह बँटवारा सबसे काम की चीज़ है। Line जानती है: <b>suspended</b> मशीन ठीक है और सिर्फ़ इंतज़ार कर रही है। <b>Held</b> मशीन को किसी व्यक्ति की ज़रूरत है। यह सीधे downtime report में जाता है: समय किसने गँवाया?</p>\n\n<h3>इसे program कैसे करें</h3>\n<p>यह वही step sequence है जो आप पहले से जानते हैं, बस step के नाम तय हैं:</p>\n<ol>\n<li>एक word में <b>state number</b> रहता है। कई builders PackML के numbers इस्तेमाल करते हैं: 2 Stopped, 4 Idle, 6 Execute, 9 Aborted, 11 Held, 5 Suspended, 17 Complete…</li>\n<li>एक block <b>transitions</b> तय करता है: state + command → अगला state। State को और कोई नहीं लिख सकता।</li>\n<li>हर acting state के लिए program का एक हिस्सा काम करता है और खत्म होने पर <b>“state complete”</b> set करता है।</li>\n<li>आपका सामान्य machine sequence सिर्फ़ <b>Execute</b> में चलता है।</li>\n<li>HMI state का नाम दिखाता है और सिर्फ़ वही buttons enable करता है जिनकी अनुमति है।</li>\n</ol>\n<p>PackML <b>modes</b> (Production, Maintenance, Manual) और commands, status और counters के लिए standard tags (PackTags) भी तय करता है, ताकि line system हर मशीन को एक ही तरह पढ़ सके।</p>\n<div class=\"callout where\"><b>कहाँ:</b> packaging, food and drink, pharma, और आम machine building में भी बढ़ता हुआ। Siemens, Rockwell, Beckhoff, B&amp;R और दूसरे तैयार PackML blocks देते हैं। Interviews में: “Held और Suspended में क्या फ़र्क़ है?”</div>",
+  "takeaways": [
+   "PackML हर मशीन को एक जैसे state names देता है।",
+   "-ing पर खत्म होने वाले states काम करते हैं और अपने आप आगे बढ़ते हैं।",
+   "Hold: अपनी समस्या। Suspend: line की। Stop: चाहा हुआ। Abort: fault या safety।",
+   "सामान्य sequence सिर्फ़ Execute में चलता है।",
+   "State सिर्फ़ एक ही block बदलता है।"
+  ],
+  "mistakes": [
+   "Upstream खाली होने पर Hold इस्तेमाल करना: downtime गलत मशीन के नाम चढ़ता है।",
+   "Program में कई जगहें जो state number लिखती हैं।",
+   "किसी व्यक्ति के Clear किए बिना Aborted से निकल जाना।",
+   "Production code जो Held या Stopped में भी चलता है।",
+   "HMI के ऐसे buttons जिनकी मौजूदा state में अनुमति नहीं है।"
+  ]
+ },
+ {
+  "id": "fb-intro",
+  "title": "FC और FB: क्या, कहाँ, कब",
+  "summary": "Function (FC) एक calculator है: वही inputs, वही जवाब, कोई memory नहीं। Function block (FB) अपनी memory drawer वाली छोटी मशीन है: हर CALL के लिए एक। एक बार लिखें, कई बार इस्तेमाल करें।",
+  "body": "\n<h3>Blocks क्यों?</h3>\n<p>दस conveyors एक ही तरह start और stop होते हैं। Rungs को दस बार copy करें तो हर सुधार दस बार करना पड़ेगा। Logic को <b>एक बार</b> block के रूप में लिखें, फिर अलग-अलग wires के साथ उसे दस बार <b>CALL</b> करें: inputs अंदर, outputs बाहर।</p>\n<h3>FC: calculator</h3>\n<ul>\n<li>कोई memory नहीं। हर call शून्य से शुरू होता है: वही inputs → वही outputs।</li>\n<li>इसे maths और सरल logic के लिए इस्तेमाल करें: scaling, limits, तीन में से सबसे बड़ा, lamp test।</li>\n<li>अंदर इसके अपने variables <b>temporary</b> होते हैं: call के बाद फेंक दिए जाते हैं।</li>\n</ul>\n<h3>FB: memory drawer वाली छोटी मशीन</h3>\n<ul>\n<li>उसके पास memory है जो scan से scan तक बनी रहती है: seal-ins, timers, edges, counters, steps।</li>\n<li>हर CALL को अपना <b>instance</b> (अपनी drawer) चाहिए: Conv1, Conv2, Conv3। TIA Portal में instance DB, Studio 5000 में AOI का tag, CODESYS में FB type का variable।</li>\n<li>इसे हर उस चीज़ के लिए इस्तेमाल करें जिसे याद रखना है: motor, timeout वाला valve, toggle, debounce, batch counter।</li>\n</ul>\n<p>Block को FB और FC के बीच बदलें, conveyors को एक-एक करके start करें, फिर classic bug आज़माएँ:</p>\n[[hw:blocks]]\n<h3>एक line में नियम</h3>\n<div class=\"callout tip\"><b>क्या इसे पिछले scan की कोई बात याद रखनी है</b> (latch, timer, edge, count)? <b>हाँ → FB।</b> <b>नहीं → FC।</b></div>\n<div class=\"tbl\"><table>\n<tr><th></th><th>FC (function)</th><th>FB (function block)</th></tr>\n<tr><td>Memory</td><td>नहीं (सिर्फ़ temporary)</td><td>हाँ, हर call का एक instance</td></tr>\n<tr><td>अंदर timers, edges, counters</td><td>नहीं</td><td>हाँ</td></tr>\n<tr><td>आम blocks</td><td>Scale, Limit, Max, Average, lamp logic</td><td>Motor, Valve, Toggle, Debounce, Alarm, Batch, PID</td></tr>\n<tr><td>TIA Portal</td><td>FC</td><td>FB + instance DB</td></tr>\n<tr><td>Studio 5000</td><td>routine (JSR)</td><td>Add-On Instruction (AOI)</td></tr>\n<tr><td>CODESYS / IEC 61131-3</td><td>FUNCTION</td><td>FUNCTION_BLOCK</td></tr>\n</table></div>\n<div class=\"callout where\"><b>कहाँ:</b> हर professional program में। Packaging line में एक FB_Motor 40 बार call होता है, एक FB_Valve 60 बार, और हर analog input के लिए एक FC_Scale।</div>\n",
+  "takeaways": [
+   "एक बार लिखें, अलग-अलग wires के साथ कई बार CALL करें।",
+   "कुछ याद रखना है (latch, timer, edge, count)? FB। वरना FC।",
+   "हर FB call का अपना instance होता है: अपनी memory।"
+  ],
+  "mistakes": [
+   "FC के अंदर seal-in या timer: वह हर scan भूल जाता है।",
+   "एक ही instance के साथ दो calls, या FB के अंदर global M bit: calls एक-दूसरे को overwrite करते हैं।"
+  ]
+ },
+ {
+  "id": "fb-design",
+  "title": "अच्छा block design करना (और interview में लिखना)",
+  "summary": "Interface (IN, OUT, IN_OUT), static और temporary variables, अच्छे block के पाँच नियम, असली दुनिया के blocks की एक छोटी library, और “मुझे एक function लिखकर दिखाओ” का जवाब कैसे दें।",
+  "body": "\n<h3>1. Interface: क्या अंदर आता है, क्या बाहर जाता है</h3>\n<ul>\n<li><b>IN</b>: सिर्फ़ पढ़ने के लिए (button, sensor, setpoint)।</li>\n<li><b>OUT</b>: block इसे लिखता है (contactor, alarm, result)।</li>\n<li><b>IN_OUT</b>: पढ़ा भी जाता है और लिखा भी (counter या बड़ी structure जिसे block बदलता है)।</li>\n<li>FB के अंदर: <b>static</b> variables (बने रहते हैं) और <b>temporary</b> (call के बाद खत्म)।</li>\n</ul>\n<h3>2. अच्छे block के पाँच नियम</h3>\n<ol>\n<li><b>सिर्फ़ अपने variables और parameters इस्तेमाल करें</b>, अंदर कभी global M bit या I/O address नहीं। वरना दो calls एक ही bit पर लड़ते हैं।</li>\n<li><b>हर call के लिए एक instance।</b></li>\n<li><b>हर call में हर output लिखें</b>, ताकि कोई output पुरानी value न रखे।</li>\n<li><b>साफ़ नाम और comment</b>: FB_Motor, FC_Scale, हर parameter का मतलब, units।</li>\n<li><b>छोटा और testable</b>: हर block का एक काम। बड़े blocks छोटे blocks से बनते हैं (FB के अंदर FB)।</li>\n</ol>\n<h3>3. असली दुनिया की एक छोटी library</h3>\n<div class=\"tbl\"><table>\n<tr><th>Block</th><th>Kind</th><th>किसलिए</th></tr>\n<tr><td>FC_Scale</td><td>FC</td><td>4–20 mA / 0–27648 से engineering units, हर analog input के लिए</td></tr>\n<tr><td>FC_Limit, FC_Max3</td><td>FC</td><td>HMI से आने वाले setpoints, कई sensors में सबसे गर्म वाला</td></tr>\n<tr><td>FB_Motor</td><td>FB</td><td>start / stop, feedback check, overload, run hours</td></tr>\n<tr><td>FB_Valve</td><td>FB</td><td>end switches पर timeout alarm के साथ open / close</td></tr>\n<tr><td>FB_Debounce, FB_Toggle</td><td>FB</td><td>chattering sensors, एक button से on / off</td></tr>\n<tr><td>FB_Alarm</td><td>FB</td><td>delay, latch, acknowledge, HMI text number</td></tr>\n<tr><td>FB_Batch, FB_Totalizer</td><td>FB</td><td>हर box में parts, हर दिन के litres</td></tr>\n</table></div>\n<h3>4. “मुझे एक function लिखकर दिखाओ”: interview में जवाब कैसे दें</h3>\n<ol>\n<li><b>FC या FB कहें, और क्यों</b> (“इसे पिछली state याद रखनी है, इसलिए FB”)।</li>\n<li><b>पहले interface लिखें</b>: IN, OUT, types, units।</li>\n<li><b>फिर logic</b>, कुछ lines में।</li>\n<li><b>Edge cases बताएँ</b>: minimum से नीचे की value, zero से division, दो buttons एक साथ, power-up।</li>\n<li><b>बताएँ कि आप इसे कैसे test करेंगे</b>, और इसे दो बार कैसे call करेंगे।</li>\n</ol>\n<pre class=\"code\">FUNCTION FC_Limit : INT\nVAR_INPUT  In, Min, Max : INT; END_VAR\n  FC_Limit := In;\n  IF In &lt; Min THEN FC_Limit := Min; END_IF\n  IF In &gt; Max THEN FC_Limit := Max; END_IF\nEND_FUNCTION</pre>\n<p>वही काम ladder में: <a href=\"#ch-fb-limit\">FC 4/5: value को limit करें</a>। फिर <a href=\"#ch-fb-toggle\">toggle</a> और <a href=\"#ch-bug-fb-global\">bug की खोज</a>: दोनों बार-बार पूछे जाते हैं।</p>\n",
+  "takeaways": [
+   "IN पढ़ा जाता है, OUT लिखा जाता है, IN_OUT दोनों; static बना रहता है, temporary call के बाद खत्म।",
+   "Block के अंदर global bits या I/O addresses नहीं; हर call के लिए एक instance; हर output लिखें।",
+   "Interview: FC या FB और क्यों, पहले interface, फिर logic, फिर edge cases और tests।"
+  ],
+  "mistakes": [
+   "FB के अंदर global M bit या fixed I/O address।",
+   "ऐसा output जो सिर्फ़ कुछ calls में लिखा जाता है (ELSE के बिना IF): वह पुरानी value रखता है।",
+   "एक विशाल block जो सब कुछ करता है।"
+  ]
+ },
+ {
+  "id": "standards",
+  "title": "Standards एक नक्शे में (IEC 61131-3 और साथी)",
+  "summary": "Job ads और drawings में दिखने वाले numbers: हर एक किसलिए है, कौन-से आपको अच्छी तरह आने चाहिए, और interview में कहने के लिए एक line।",
+  "body": "\n<p>Standard एक लिखित समझौता है, ताकि contactor, drawing या PLC program का मतलब हर देश में और हर brand के साथ एक ही हो। इन्हें रटना नहीं होता। आपको यह पता होना चाहिए कि <b>कौन-सा किसके लिए है</b>, और कुछ को <b>अच्छी तरह</b> जानना चाहिए।</p>\n[[hw:stdmap]]\n<h3>जिन्हें अच्छी तरह जानना चाहिए</h3>\n<ul>\n<li><b>IEC 61131-3</b>: PLC languages (LD, FBD, ST, SFC) और blocks (PROGRAM, FUNCTION, FUNCTION_BLOCK)। Languages <a href=\"#lesson-iec\">Ladder से आगे: IEC 61131-3</a> में हैं।</li>\n<li><b>IEC 60204-1</b>: मशीन की electrics (E-stop, colours, earth, control voltage)।</li>\n<li><b>ISO 13849-1</b> (PL a–e) और <b>IEC 62061</b> (SIL): safety function कितनी safe होनी चाहिए।</li>\n<li><b>IEC 81346</b> और <b>IEC 60617</b>: electrical drawings पर नाम (-K1, -S0) और symbols।</li>\n</ul>\n<div class=\"callout tip\"><b>Interview में:</b> बताएँ कि standard <b>किसलिए</b> है और आप उससे कहाँ मिले (“हमारी मशीनें IEC 60204-1 के अनुसार बनी थीं, safety functions ISO 13849 PL d के अनुसार”)। Clause numbers की उम्मीद कोई नहीं करता।</div>\n",
+  "takeaways": [
+   "IEC 61131 के 10 parts हैं; part 3 (languages और blocks) वह है जिसे programmers रोज़ इस्तेमाल करते हैं।",
+   "Safety: ISO 12100 (risk), ISO 13849 (PL) या IEC 62061 (SIL), IEC 60204-1 (electrics)।",
+   "जानें कि हर standard किसलिए है; clause numbers की उम्मीद कोई नहीं करता।"
+  ],
+  "mistakes": [
+   "जब आपका मतलब languages से हो तब “IEC 61131” कहना: वह part 3 है, IEC 61131-3।",
+   "PL (ISO 13849) और SIL (IEC 62061) को मिला देना।"
+  ]
+ }
+]

@@ -1,0 +1,374 @@
+[
+{
+"id": "res-2",
+"level": 4,
+"plant": "resstart",
+"title": "Hardware en PLC samen: bewaak de bypasscontactor",
+"brief": "Dezelfde weerstandsstarter (KM1 bij START, KM2 na <b>4 s</b>). Nu <b>bewaakt de PLC ook de hardware</b> via het hulpcontact van KM2 (I0.3 = 1 als KM2 echt gesloten is):<ul><li>KM2 wordt aangestuurd maar zijn terugmelding ontbreekt na <b>1 s</b> nog steeds (gebroken spoel): schakel alles uit. Anders branden de weerstanden door.</li><li>De terugmelding is <b>0.5 s</b> aan terwijl KM2 <b>niet</b> wordt aangestuurd (vastgelaste contacten): een start zou een directe start zijn. Sta dat niet toe.</li><li>Houd in beide gevallen het <b>storingslamp</b> (Q0.2) vast. Geen start zolang het brandt. <b>RESET</b> (I0.4) wist het.</li></ul>",
+"hints": [
+"Terugmelding ontbreekt: NO(Q0.1) NC(I0.3) TON(T1,1s). Vastgelast: NC(Q0.1) NO(I0.3) TON(T2,500ms).",
+"Elke timer zet een storingsbit: NO(T1) SET(M1.0), NO(T2) SET(M1.0). RESET: NO(I0.4) RST(M1.0).",
+"Zet NC(M1.0) in de latch-rung van KM1, na STOP en het overbelastingscontact. Storingslamp: NO(M1.0) COIL(Q0.2)."
+],
+"tests": [
+"Normale start: bypass na 4 s, geen storing",
+"KM2 sluit niet: alles uit na 1 s, weerstanden gered",
+"Geen start zolang de storing vastgehouden wordt; RESET wist hem",
+"Vastgelaste bypasscontacten: storing en geen start",
+"STOP en overbelasting"
+],
+"tags": {
+"T0": "Weerstandstijd",
+"T1": "Terugmelding KM2 ontbreekt",
+"T2": "KM2 gesloten zonder commando",
+"M1.0": "Starterstoring vastgehouden"
+}
+},
+{
+"id": "at-1",
+"level": 4,
+"plant": "autotrafo",
+"title": "Autotransformatorstarter",
+"brief": "Een grote compressormotor start op <b>65 % spanning</b> vanaf een autotransformator.<ul><li><b>START</b>: sluit het sterpunt <b>KM3</b> (Q0.2) en de transformatorcontactor <b>KM2</b> (Q0.1). De draaicontactor KM1 blijft open.</li><li>Na <b>5 s</b>: KM3 opent en de draaicontactor <b>KM1</b> (Q0.0) sluit. KM1 en KM3 mogen <b>nooit</b> tegelijk aan zijn.</li><li><b>0.5 s</b> na KM1: opent ook KM2. (De motor is nooit spanningsloos: een gesloten overgang.) De transformator brandt door als hij aan blijft.</li><li><b>STOP</b> of een afgevallen overbelasting (I0.2 = 0): alles uit.</li></ul>",
+"hints": [
+"Houd een draaibit M0.0 vast en dan NO(M0.0) TON(T0,5s).",
+"Sterpunt: NO(M0.0) NC(T0) NC(Q0.0) COIL(Q0.2). Draaien: NO(M0.0) NO(T0) NC(Q0.2) COIL(Q0.0). Elk heeft een NC-contact van de ander.",
+"NO(Q0.0) TON(T1,500ms), daarna de transformatorcontactor: NO(M0.0) NC(T1) COIL(Q0.1)."
+],
+"tests": [
+"Start op de transformator",
+"Na 5 s: sterpunt uit, draaicontactor aan",
+"De transformator blijft 0.5 s langer aan en opent dan",
+"Draait op vol toerental zonder storing",
+"STOP en overbelasting"
+],
+"tags": {
+"M0.0": "Draait",
+"T0": "Starttijd op de transformator",
+"T1": "Transformator uit na de draaicontactor"
+},
+"never": [
+"Draaicontactor en sterpunt stonden tegelijk aan: kortsluiting!"
+]
+},
+{
+"id": "rotor-1",
+"level": 4,
+"plant": "rotorres",
+"title": "Sleepringmotor: de rotorweerstand in drie stappen uitschakelen",
+"brief": "Een breker start <b>volledig belast</b>. Zijn sleepringmotor heeft drie weerstanden in het rotorcircuit: hoog koppel bij lage stroom.<ul><li><b>START</b> houdt de lijncontactor <b>KM1</b> (Q0.0) vast. Alle weerstand zit erin: K11, K12, K13 zijn open.</li><li>Elke <b>2 s</b> sluit er een stap bij en blijft gesloten: <b>K11</b> (Q0.1), dan <b>K12</b> (Q0.2), dan <b>K13</b> (Q0.3).</li><li><b>STOP</b> of een afgevallen overbelasting (I0.2 = 0): alles uit. De volgende start begint weer met alle weerstand erin.</li></ul>Een stap die te vroeg sluit, veroorzaakt een stroompiek en de automaat valt uit.",
+"hints": [
+"Eerste rung: de normale seal-in voor Q0.0 met STOP en het overbelastingscontact.",
+"Een keten: NO(Q0.0) TON(T1,2s), daarna NO(T1) COIL(Q0.1). De volgende timer start vanaf de stap ervoor: NO(Q0.1) TON(T2,2s).",
+"Omdat elke stap aan de vorige hangt, valt alles af als Q0.0 afvalt."
+],
+"tests": [
+"Start met alle weerstand erin",
+"Elke 2 s een stap erbij",
+"Schone start: geen stroompiek, vol toerental",
+"STOP opent elke stap; de volgende start heeft alle weerstand erin",
+"Afgevallen overbelasting schakelt alles uit"
+],
+"tags": {
+"T1": "Tijd tot stap 1",
+"T2": "Tijd tot stap 2",
+"T3": "Tijd tot stap 3"
+}
+},
+{
+"id": "fb-first",
+"level": 4,
+"plant": "panel",
+"title": "FC 1/5: je eerste function",
+"brief": "Schrijf de logica één keer, gebruik haar twee keer. Maak een <b>FC_And2</b> met <b>IN A</b>, <b>IN B</b>, <b>OUT Q</b> (Q = A AND B). Roep hem twee keer aan met CALL: <b>L1</b> = PB1 AND PB2, <b>L2</b> = SW1 AND SW2. Een FC heeft geen geheugen en geen instance.",
+"hints": [
+"+ Block → Kind FC → naam FC_And2 → voeg de drie parameters toe in de tabel.",
+"In de FC: NO(#A) NO(#B) COIL(#Q).",
+"Main: NO(SM0.0) CALL(FC_And2,,A=I0.0,B=I0.1,Q=Q0.0), en een tweede CALL voor SW1, SW2, L2."
+],
+"tests": [
+"L1 alleen met PB1 AND PB2",
+"L2 alleen met SW1 AND SW2"
+],
+"tags": {
+"Q0.0": "L1 = PB1 AND PB2",
+"Q0.1": "L2 = SW1 AND SW2"
+}
+},
+{
+"id": "fb-lamptest",
+"level": 4,
+"plant": "panel",
+"title": "FC 2/5: een lamptest voor elke lamp",
+"brief": "Echte panelen hebben een <b>lamptest</b>-knop: alle lampen aan, om een kapotte lamp te vinden. Maak <b>FC_Lamp</b> (IN Cmd, IN Test, OUT Lamp; Lamp = Cmd OR Test) en roep hem aan met CALL voor drie lampen: L1 met SW1, L2 met SW2, L3 met SW3. <b>PB3</b> is de lamptest voor alle drie.",
+"hints": [
+"Binnenin: NO(#Cmd) | COIL(#Lamp) op de eerste regel en NO(#Test) op de tak eronder: dat is OR.",
+"Drie CALLs, elk met Test=I0.2."
+],
+"tests": [
+"Elke lamp met zijn schakelaar",
+"Lamptest: alle drie aan, daarna weer terug"
+],
+"tags": {
+"I0.2": "PB3 lamptest",
+"Q0.0": "L1",
+"Q0.1": "L2",
+"Q0.2": "L3"
+}
+},
+{
+"id": "fb-scale",
+"level": 4,
+"plant": "panel",
+"title": "FC 3/5: een analoge waarde schalen (sollicitatiegesprek)",
+"brief": "‘Schrijf een function die de ruwe waarde van een analoge kaart omzet naar procent.’ Een 4–20 mA-kaart geeft <b>0 tot 27648</b>. Maak <b>FC_Scale</b> (IN Raw INT, OUT Pct INT) met Pct = Raw ÷ 276 (27648 ÷ 276 = 100). Roep hem aan met CALL voor twee sensoren: Raw MW10 → MW20, Raw MW12 → MW22. Test hem met de I/O-lijst (typ een waarde in MW10).",
+"hints": [
+"Parameters kunnen INT zijn: PARAM IN Raw INT, PARAM OUT Pct INT.",
+"Binnenin: NO(SM0.0) DIV(#Raw,276,#Pct).",
+"Waarom niet × 100 ÷ 27648? 27648 × 100 past niet in een INT (max 32767). Deel eerst, of gebruik een DINT of een REAL."
+],
+"tests": [
+"Volle schaal = 100 %, half = 50 %",
+"Tweede sensor apart"
+],
+"tags": {
+"MW10": "Raw 1",
+"MW20": "Procent 1",
+"MW12": "Raw 2",
+"MW22": "Procent 2"
+}
+},
+{
+"id": "fb-limit",
+"level": 4,
+"plant": "panel",
+"title": "FC 4/5: een waarde begrenzen (sollicitatiegesprek)",
+"brief": "Een klassieke sollicitatieopdracht: ‘schrijf een function die een waarde tussen een minimum en een maximum houdt’. Maak <b>FC_Limit</b> (IN In, IN Min, IN Max, OUT Out, allemaal INT). Out = In, maar nooit onder Min en nooit boven Max. Echt gebruik: een toerentalsetpoint van de HMI dat binnen de grenzen van de aandrijving moet blijven. Roep hem twee keer aan met CALL: MW10..MW16 en MW20..MW26.",
+"hints": [
+"Eerst kopiëren: NO(SM0.0) MOV(#In,#Out).",
+"Corrigeer dan: CMP(#In<#Min) MOV(#Min,#Out) en CMP(#In>#Max) MOV(#Max,#Out)."
+],
+"tests": [
+"Binnen, eronder, erboven",
+"De tweede aanroep heeft eigen grenzen"
+],
+"tags": {
+"MW10": "In 1",
+"MW12": "Min 1",
+"MW14": "Max 1",
+"MW16": "Out 1",
+"MW20": "In 2",
+"MW22": "Min 2",
+"MW24": "Max 2",
+"MW26": "Out 2"
+}
+},
+{
+"id": "fb-max3",
+"level": 4,
+"plant": "panel",
+"title": "FC 5/5: de grootste van drie (sollicitatiegesprek)",
+"brief": "‘Schrijf een function die de grootste van drie getallen teruggeeft.’ Echt gebruik: drie temperatuursensoren in een oven; de heetste beslist. Maak <b>FC_Max3</b> (IN A, B, C, OUT Max, allemaal INT), roep hem aan met CALL met MW10, MW12, MW14 → MW16 en laat <b>L5</b> branden als de heetste boven 80 is.",
+"hints": [
+"Begin met Max = A, dan: CMP(#B>#Max) MOV(#B,#Max), CMP(#C>#Max) MOV(#C,#Max).",
+"Main: CMP(MW16>80) COIL(Q0.4)."
+],
+"tests": [
+"Elk van de drie kan de grootste zijn",
+"Ook negatieve waarden"
+],
+"tags": {
+"MW10": "Temperatuur 1",
+"MW12": "Temperatuur 2",
+"MW14": "Temperatuur 3",
+"MW16": "Heetste",
+"Q0.4": "L5 te heet"
+}
+},
+{
+"id": "fx-door-car",
+"level": 4,
+"plant": "garage",
+"title": "De deur en de auto",
+"brief": "<b>OPEN</b> laat de deur omhoog gaan tot EL open, <b>CLOSE</b> omlaag tot EL dicht, <b>STOP</b> houdt hem tegen. De veiligheidsstraal (I0.5: 1 = vrij) moet de sluitende deur <b>op elk moment</b> stoppen, niet alleen bij de start.",
+"hints": [
+"Open de deur, druk op CLOSE en schakel op de machine ‘obstakel’ in terwijl de deur beweegt. Volg het groene pad in de OMLAAG-rung.",
+"Welk pad houdt Q0.1 aan nadat je CLOSE loslaat? Zit het straalcontact in dat pad?",
+"Verplaats NO(I0.5) naar rechts van de tak, naast STOP: in serie met zowel de knop als de seal-in."
+],
+"tests": [
+"Opent en sluit tot de eindschakelaars",
+"Straal onderbroken: CLOSE doet niets",
+"Een auto rijdt binnen terwijl de deur sluit: hij stopt"
+],
+"fix": {
+"complaint": "De deur kwam op mijn auto naar beneden. De veiligheidsstraal werkt: als de straal onderbroken is, doet de CLOSE-knop niets.",
+"why": "Het straalcontact stond alleen in de starttak. Zodra de motor zichzelf vasthield, zat de straal niet meer in het pad. Een veiligheidsvoorwaarde moet in serie staan met de hele rung, ook met de seal-in.",
+"real": "Een klassieker: de permissive wordt gecontroleerd om een beweging te starten, maar niet terwijl die loopt."
+}
+},
+{
+"id": "fx-pump-chatter",
+"level": 4,
+"plant": "tank",
+"title": "De pomp die nooit rust",
+"brief": "<b>START</b> schakelt automatisch in, <b>STOP</b> uit. In automatisch: als het niveau <b>onder Laag</b> is (I0.2 = 0), start de pomp (Q0.0) en loopt tot <b>Hoog</b> (I0.3 = 1). Daarna rust hij tot het niveau weer onder Laag is.",
+"hints": [
+"Schakel ‘Verbruik’ in en druk op START. Kijk 20 seconden naar het niveau en de pomp.",
+"De schakelaar Hoog (I0.3) staat helemaal niet in het programma.",
+"NO(M0.0) NC(I0.2) SET(Q0.0), daarna een rung die Q0.0 reset bij Hoog OR als automatisch uit staat."
+],
+"tests": [
+"START: de pomp vult een lege tank; STOP schakelt hem uit",
+"Vult tot Hoog en stopt dan",
+"Rust tot het niveau weer laag is: weinig starts"
+],
+"fix": {
+"complaint": "De vulpomp start en stopt de hele dag om de paar seconden. De contactor is na een maand versleten en de tank is nooit meer dan een kwart vol.",
+"why": "De pomp volgde de laagniveauschakelaar rechtstreeks: aan eronder, uit er net boven. Twee schakelaars hebben een geheugen ertussen nodig: SET bij laag, RESET bij hoog. Dat verschil is de hysteresis.",
+"real": "Kortcycleren maakt pompen, compressoren en contactoren kapot. Elke tweepuntsregeling heeft hysteresis nodig."
+}
+},
+{
+"id": "fx-pw-count",
+"level": 4,
+"plant": "conveyor",
+"title": "Het totaal dat het vergeet",
+"brief": "<b>START</b> laat de band (Q0.0) draaien, <b>STOP</b> stopt hem. Elke doos bij de fotocel (I0.2) telt 1 op bij het <b>ploegtotaal in MW50</b>. Het totaal moet een <b>stroomuitval overleven</b>. Retentive geheugen hier: M50.0 en hoger, MW50 en hoger. Probeer het: de knop <b>Stroomuitval</b> in de werkbalk.",
+"hints": [
+"Laat de band draaien, voeg twee dozen toe en druk dan twee keer op Stroomuitval (uit, aan). Bekijk MW10 en MW50 in de I/O-lijst.",
+"MW50 behield zijn waarde terwijl de stroom uit was. Welke rung schrijft MW50 in de eerste scan, en met wat?",
+"Tel direct in MW50: P(I0.2) ADD(MW50,1,MW50). Dan is de kopieerrung niet nodig."
+],
+"tests": [
+"Telt de dozen",
+"STOP en START: het totaal loopt door",
+"Het totaal overleeft een stroomuitval"
+],
+"fix": {
+"complaint": "Na elke stroomuitval is het ploegtotaal weer 0. De programmeur zei: ‘Onmogelijk, ik bewaar het bij elke scan in retentive geheugen.’",
+"why": "Het programma telde in MW10 (normaal geheugen) en kopieerde MW10 bij elke scan naar MW50. Na de uitval was MW10 0 en de allereerste scan kopieerde die 0 over het bewaarde totaal heen. Tel direct in het retentive word. Of herstel eerst: kopieer in de eerste scan (SM0.1) MW50 terug naar MW10, boven het tellen.",
+"real": "Een klassieker: de back-up is in orde, maar de eerste scan na het inschakelen overschrijft hem. Vraag altijd: wie schrijft dit word in de eerste scan?"
+}
+},
+{
+"id": "tc-toggle",
+"level": 4,
+"plant": "panel",
+"title": "Diagram: één knop, aan en uit",
+"brief": "Eén knop <b>PB1</b> schakelt <b>L1</b> aan en uit. Schrijf het programma dat deze diagrammen maakt. De tests spelen de ingangssignalen af en vergelijken je uitgangen met het diagram (een flank mag 0.15 s te vroeg of te laat zijn).",
+"hints": [
+"Welke flank van PB1 verandert L1: de rising of de falling? Maakt de lengte van de druk uit?",
+"Maak eerst een puls van één scan: P(I0.0) COIL(M0.0). Gebruik P niet twee keer op rungs die hetzelfde bit veranderen.",
+"Tweede rung: NO(M0.0) NC(Q0.0) in de bovenste rij, NC(M0.0) NO(Q0.0) in de tak, daarna COIL(Q0.0)."
+],
+"tests": [
+"Diagram 1: vier drukken",
+"Diagram 2: lange en korte drukken"
+],
+"charts": [
+{
+"title": "vier drukken",
+"names": {
+"I0.0": "PB1",
+"Q0.0": "L1"
+}
+},
+{
+"title": "lange en korte drukken",
+"names": {
+"I0.0": "PB1",
+"Q0.0": "L1"
+}
+}
+]
+},
+{
+"id": "tc-third",
+"level": 4,
+"plant": "panel",
+"title": "Diagram: de derde druk",
+"brief": "<b>L1</b> gaat aan bij de derde druk op <b>PB1</b>. <b>PB2</b> wist het. Schrijf het programma dat deze diagrammen maakt. De tests spelen de ingangssignalen af en vergelijken je uitgangen met het diagram (een flank mag 0.15 s te vroeg of te laat zijn).",
+"hints": [
+"Tel de rising edges van PB1 voordat L1 aangaat. Is het het begin of het einde van de derde druk?",
+"In diagram 2 komt PB2 na twee drukken. Hoeveel drukken zijn daarna nodig?",
+"NO(I0.0) CTU(C0,3), NO(I0.1) RST(C0), NO(C0) COIL(Q0.0)."
+],
+"tests": [
+"Diagram 1: drie drukken, daarna wissen",
+"Diagram 2: wissen na twee drukken"
+],
+"charts": [
+{
+"title": "drie drukken, daarna wissen",
+"names": {
+"I0.0": "PB1",
+"I0.1": "PB2",
+"Q0.0": "L1"
+}
+},
+{
+"title": "wissen na twee drukken",
+"names": {
+"I0.0": "PB1",
+"I0.1": "PB2",
+"Q0.0": "L1"
+}
+}
+]
+},
+{
+"id": "tc-blink",
+"level": 4,
+"plant": "panel",
+"title": "Diagram: de knipperaar die AAN begint",
+"brief": "Zolang de schakelaar <b>SW1</b> aan staat, knippert <b>L1</b>. Hij begint met <b>AAN</b>. Schrijf het programma dat deze diagrammen maakt. De tests spelen de ingangssignalen af en vergelijken je uitgangen met het diagram (een flank mag 0.15 s te vroeg of te laat zijn).",
+"hints": [
+"Meet de aan-tijd en de uit-tijd. Wat is L1 in de eerste seconde na SW1?",
+"Twee timers die elkaar resetten: NO(I0.4) NC(T1) TON(T0,1s) en NO(T0) TON(T1,1s).",
+"Voor ‘begint met AAN’: de lamp is aan zolang T0 nog telt: NO(I0.4) NC(T0) COIL(Q0.0)."
+],
+"tests": [
+"Diagram 1: één lange inschakeling",
+"Diagram 2: uitgeschakeld midden in een knippering"
+],
+"charts": [
+{
+"title": "één lange inschakeling",
+"names": {
+"I0.4": "SW1",
+"Q0.0": "L1"
+}
+},
+{
+"title": "uitgeschakeld midden in een knippering",
+"names": {
+"I0.4": "SW1",
+"Q0.0": "L1"
+}
+}
+]
+},
+{
+"id": "fx-mem-bit",
+"level": 4,
+"plant": "conveyor",
+"title": "Batch klaar, vóór de eerste doos",
+"brief": "<b>START</b> laat de band (Q0.0) draaien, <b>STOP</b> stopt hem. De fotocel (I0.2) telt de dozen in <b>MW10</b>: de HMI leest het getal daar. Bij <b>3 dozen</b> gaat de lamp ‘Batch klaar’ (Q0.1) branden. Deze PLC heeft <b>echt S7-geheugen</b>: de bits en de words van het M-gebied delen dezelfde bytes.",
+"hints": [
+"Druk op START en kijk naar MW10 in de I/O-lijst. Niemand heeft geteld. Welke rung schreef erin?",
+"Open Cross-ref: op deze PLC begint die met de toewijzingslijst, de bytes die elk adres gebruikt. In welke byte zit M10.0 en welke bytes zijn MW10?",
+"Verplaats het run-geheugen naar een byte die geen enkel word gebruikt, bijvoorbeeld M0.0 (drie plaatsen). Laat de teller in MW10."
+],
+"tests": [
+"START laat de band draaien, STOP stopt hem",
+"Geen doos: geen ‘Batch klaar’ en de teller is 0",
+"De derde doos laat ‘Batch klaar’ branden"
+],
+"fix": {
+"complaint": "Ik druk op START en ‘Batch klaar’ gaat meteen branden. Er is geen doos langsgekomen. En de teller op de HMI toont 256.",
+"why": "Het run-geheugen was M10.0 en de teller was MW10. Op een Siemens-PLC is MW10 byte 10 en byte 11, en M10.0 is een bit van byte 10: bit 8 van het word. Het bit inschakelen telde 256 bij de teller op. Zet de flag in een byte die geen enkel word gebruikt.",
+"real": "Flags en getallen van twee programmeurs, of gekopieerd uit twee oude projecten, komen op dezelfde bytes terecht. In TIA Portal laat de toewijzingslijst het zien. Beter: geef elke waarde een naam en laat de software hem plaatsen (tags, data blocks)."
+}
+}
+]

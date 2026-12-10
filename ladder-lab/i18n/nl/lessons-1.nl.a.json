@@ -1,0 +1,198 @@
+[
+ {
+  "id": "what-is-plc",
+  "title": "Wat een PLC is, en waarom ladder",
+  "summary": "Een robuuste computer die schakelaars uitleest, beslist en motoren en kleppen aanstuurt, steeds opnieuw.",
+  "body": "\n<h3>Wat het is</h3>\n<p>Een <b>PLC</b> (Programmable Logic Controller) is een industriële computer om machines te besturen. Bedrading van <b>ingangen</b> (drukknoppen, eindschakelaars, sensoren) komt erin, en bedrading naar <b>uitgangen</b> (contactoren, signaallampen, magneetventielen, zoemers) gaat eruit. Het programma ertussen bepaalt welke uitgangen worden ingeschakeld.</p>\n<p><b>Ladder logic</b> (LD) is de meest gebruikte manier om dat programma te schrijven. Het lijkt met opzet op een elektrisch schema: vóór de PLC werden machines bestuurd door schakelkasten vol onderling bedrade relais. Ladder hield dat beeld, zodat elektriciens de nieuwe besturingen vanaf dag één konden lezen.</p>\n<h3>Een ladder lezen</h3>\n<ul>\n<li>Twee verticale lijnen zijn de <b>power rails</b>. Stel je voor dat de linker onder spanning staat en de rechter de nul is.</li>\n<li>Elke horizontale lijn ertussen is een <b>rung</b>. Een rung is één regel: <i>‘als deze voorwaarden waar zijn, dan deze uitgang’</i>.</li>\n<li>De voorwaarden links zijn <b>contacten</b> <code>-| |-</code>. Het resultaat rechts is een <b>coil</b> <code>-( )-</code>.</li>\n<li>Als een ononderbroken pad van ‘gesloten’ contacten de linker rail met de coil verbindt, is de coil <b>bekrachtigd</b>. In PLC Start lichten draden met spanning groen op.</li>\n</ul>\n[[sim:first]]\n<div class=\"callout where\"><b>Waar je PLC’s tegenkomt:</b> verpakkingslijnen, waterzuivering, autofabrieken, liften, HVAC, kranen, de voedingsmiddelenindustrie, transportbanden op luchthavens en in magazijnen, olie- en gasinstallaties. Overal waar motoren, kleppen en sensoren dag en nacht moeten werken.</div>\n<h3>Waarom geen pc of Arduino?</h3>\n<ul>\n<li><b>Robuust:</b> gebouwd voor hitte, trillingen en elektrische storing; werkt tientallen jaren.</li>\n<li><b>Deterministisch:</b> hij herhaalt elke paar milliseconden dezelfde scan, dus de timing is voorspelbaar.</li>\n<li><b>Onderhoudbaar:</b> een monteur kan de ladder live volgen en om 3 uur ’s nachts precies zien welk contact een machine blokkeert.</li>\n<li><b>Standaard I/O:</b> 24 V DC-ingangen, relais- of transistoruitgangen, analoge kaarten, fieldbus.</li>\n</ul>",
+  "takeaways": [
+   "Ingangen → programma → uitgangen.",
+   "Een rung is een regel: voorwaarden links, resultaat rechts.",
+   "Groen pad van de linker rail naar de coil = uitgang AAN."
+  ],
+  "mistakes": [
+   "Denken dat de ladder de echte bedrading is. Het is een programma. De echte bedrading houdt op bij de PLC-klemmen."
+  ],
+  "sims": {
+   "first": {
+    "note": "Houd de knop ingedrukt. Het contact sluit, de rung geleidt en de coil (de lamp) gaat aan.",
+    "inputs": {
+     "I0.0": "Drukknop"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "scan-cycle",
+  "title": "De scan cycle",
+  "summary": "Alle ingangen lezen → rungs van boven naar beneden uitrekenen → alle uitgangen schrijven → herhalen.",
+  "body": "\n<h3>Wat het is</h3>\n<p>Een PLC ‘kijkt’ niet naar een knop zoals jij dat doet. Hij draait een strakke lus, de <b>scan</b>, meestal elke 1 tot 20 ms:</p>\n<ol>\n<li><b>Ingangen lezen:</b> kopieert elke ingangsklem naar het geheugen (het procesbeeld van de ingangen).</li>\n<li><b>Programma uitrekenen:</b> rekent rung 1 uit, dan rung 2, dan rung 3 … van boven naar beneden, van links naar rechts.</li>\n<li><b>Uitgangen schrijven:</b> kopieert de resultaatbits naar de uitgangsklemmen.</li>\n<li><b>Huishouding</b> (communicatie, diagnose), en dan weer van voren af aan.</li>\n</ol>\n<h3>Waarom het ertoe doet</h3>\n<p>Drie gevolgen verrassen beginners:</p>\n<ul>\n<li>Een rung kan alleen gebruiken wat eerdere rungs <b>in dezelfde scan</b> al hebben geschreven. De volgorde van de rungs telt.</li>\n<li>Als twee rungs dezelfde coil schrijven, <b>wint de laatste</b> (meer daarover bij ‘Scan traps’).</li>\n<li>Een signaal dat korter is dan één scan kan gemist worden. Daarom hebben snelle pulsen speciale ingangen nodig.</li>\n</ul>\n<h3>Stap voor stap bekijken</h3>\n<p>Druk in de simulator op <b>Stap</b> om één fase tegelijk uit te voeren: ingangen lezen → rung 1 → rung 2 → uitgangen schrijven. De rung die wordt uitgerekend is gemarkeerd. Probeer het met dit voorbeeld: rung 1 kopieert de knop naar memory bit M0.0, rung 2 kopieert M0.0 naar de lamp.</p>\n[[sim:scan]]\n<div class=\"callout tip\"><b>Truc:</b> als een programma ‘iets geks doet’, lees het dan zoals de PLC: één rung tegelijk, van boven naar beneden, met de waarden zoals ze <i>op dat moment</i> zijn.</div>",
+  "takeaways": [
+   "Scan = ingangen lezen, rungs in volgorde uitrekenen, uitgangen schrijven.",
+   "Latere rungs zien wat eerdere rungs in dezelfde scan hebben geschreven."
+  ],
+  "mistakes": [
+   "Verwachten dat uitgangen ‘halverwege’ een scan veranderen.",
+   "De volgorde van de rungs negeren als twee rungs van elkaar afhangen."
+  ],
+  "sims": {
+   "scan": {
+    "note": "Gebruik ‘Stap’ om één fase tegelijk uit te voeren en kijk naar de gemarkeerde rung.",
+    "inputs": {
+     "I0.0": "Drukknop"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "addresses",
+  "title": "Ingangen, uitgangen en adressen",
+  "summary": "I0.0 is ingang 0, bit 0. Q zijn uitgangen, M is geheugen. Geef alles een naam.",
+  "body": "\n<h3>Adressen</h3>\n<p>Elk signaal staat op een <b>adres</b> in het PLC-geheugen. PLC Start gebruikt adressen in Siemens-stijl, zoals in de video die je hebt gezien:</p>\n<div class=\"tbl\"><table>\n<tr><th>Adres</th><th>Betekenis</th><th>Voorbeeld</th></tr>\n<tr><td><code>I0.0 … I1.7</code></td><td>Digitale <b>ingangen</b> (byte.bit)</td><td>I0.1 = startknop</td></tr>\n<tr><td><code>Q0.0 … Q1.7</code></td><td>Digitale <b>uitgangen</b></td><td>Q0.0 = magneetventiel 1</td></tr>\n<tr><td><code>M0.0 … M9.7</code></td><td><b>Geheugen</b>bits (interne relais)</td><td>M0.1 = ‘systeem draait’</td></tr>\n<tr><td><code>T0 … T31</code></td><td><b>Timers</b>: T0 is het done bit; T0.ET is de elapsed time in ms</td><td>T1 = vertraging van 5 s klaar</td></tr>\n<tr><td><code>C0 … C31</code></td><td><b>Counters</b>: C0 is het done bit; C0.CV is de stand</td><td>C0.CV = getelde dozen</td></tr>\n<tr><td><code>MW0 …</code></td><td>Geheugen<b>words</b> (getallen van 16 bit)</td><td>MW0 = stapnummer</td></tr>\n<tr><td><code>SM0.0 / SM0.1 / SM0.5</code></td><td>Systeembits: altijd AAN / eerste scan / klok van 1 Hz</td><td>SM0.5 = knipperaar</td></tr>\n</table></div>\n<p><code>I0.3</code> betekent <b>byte 0, bit 3</b>. Acht bits vormen een byte, dus na I0.7 komt I1.0.</p>\n<h3>Hetzelfde idee, andere merken</h3>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Siemens</th><th>Allen-Bradley</th><th>IEC / CODESYS</th></tr>\n<tr><td>Ingang</td><td>I0.0</td><td>Local:1:I.Data.0</td><td>%IX0.0</td></tr>\n<tr><td>Uitgang</td><td>Q0.0</td><td>Local:2:O.Data.0</td><td>%QX0.0</td></tr>\n<tr><td>Memory bit</td><td>M0.0</td><td>B3:0/0 of een BOOL-tag</td><td>%MX0.0 of een BOOL-variabele</td></tr>\n<tr><td>On-delay timer</td><td>TON / S_ODT</td><td>TON (.DN .TT .EN)</td><td>TON (Q, ET)</td></tr>\n</table></div>\n<h3>Symbolen (tags)</h3>\n<p>Niemand onthoudt dat I0.5 ‘Sensor 4’ is. In echte projecten krijgt elk adres een <b>symbool</b>, zoals in de I/O-tabel onderaan je video. PLC Start toont het symbool boven elk contact en het adres eronder. Moderne PLC’s (CODESYS, TIA Portal, Studio 5000) laten je bijna volledig programmeren met symboolnamen.</p>\n<div class=\"callout tip\"><b>Een gewoonte om nu aan te leren:</b> maak de I/O-lijst voordat je ook maar één rung tekent. Adres, symbool, omschrijving en, bij ingangen, of het apparaat als NO of NC is aangesloten.</div>",
+  "takeaways": [
+   "I = ingangen, Q = uitgangen, M = geheugen, T = timers, C = counters, MW = words.",
+   "Werk altijd vanuit een I/O-lijst met namen."
+  ],
+  "mistakes": [
+   "Naar een ingangsadres schrijven. Ingangen worden door het veldapparaat geschreven, niet door het programma."
+  ]
+ },
+ {
+  "id": "data-sizes",
+  "title": "Bits, bytes en words: hoe het PLC-geheugen is ingedeeld",
+  "summary": "Wat bit memory, byte, word en double word betekenen, hoe groot ze zijn, wat je erin opslaat en hoe ze op elkaar liggen.",
+  "body": "\n<h3>De bit: één ja / nee</h3>\n<p>Het kleinste wat een PLC opslaat is een <b>bit</b>: 0 of 1, uit of aan, false of true (datatype <b>BOOL</b>). Een drukknop, een sensor, een lamp, een motorcontactor: elk is één bit. <code>I0.3</code> is een ingangsbit, <code>Q0.0</code> een uitgangsbit, <code>M0.1</code> een memory bit.</p>\n<h3>‘Bit memory’: het M-gebied</h3>\n<p><b>Bit memory</b> is de Engelse naam van Siemens voor het <b>M</b>-gebied (Duits: <i>Merker</i>, ‘markering’). Het is een blok bits in de PLC dat <b>niet is aangesloten</b> op iets: de eigen <b>hulprelais</b> van de PLC. Je programma schrijft en leest ze om dingen te onthouden: ‘de motor is gestart’, ‘stap 3 is actief’, ‘er was een alarm’. Andere merken noemen hetzelfde idee interne relais, interne bits (Rockwell B3 / BOOL-tags) of %MX (CODESYS).</p>\n<div class=\"tbl\"><table>\n<tr><th>Gebied</th><th>Letter</th><th>Wat erin staat</th><th>Wie schrijft het</th></tr>\n<tr><td>Ingangen</td><td>I</td><td>knoppen, schakelaars, sensoren (en analoge ingangen AIW / IW)</td><td>het veld, bij de start van elke scan gekopieerd</td></tr>\n<tr><td>Uitgangen</td><td>Q</td><td>lampen, contactoren, kleppen (en analoge uitgangen AQW / QW)</td><td>je programma, aan het eind van elke scan verzonden</td></tr>\n<tr><td><b>Bit memory</b></td><td><b>M</b></td><td>flags, latches, stappen, tussenresultaten; words MW voor getallen</td><td>alleen je programma</td></tr>\n<tr><td>Timers / counters</td><td>T / C</td><td>statusbits en waarden van timers en counters</td><td>de timer- en counterinstructies</td></tr>\n<tr><td>Data blocks</td><td>DB</td><td>grotere gestructureerde data (S7-300/1200/1500)</td><td>je programma</td></tr>\n</table></div>\n<h3>Byte, word, double word</h3>\n<div class=\"tbl\"><table>\n<tr><th>Grootte</th><th>Bits</th><th>Adresvoorbeeld</th><th>Bereik</th><th>Typisch gebruik</th></tr>\n<tr><td><b>Bit</b> (BOOL)</td><td>1</td><td>M10.3</td><td>0 / 1</td><td>knop, lamp, flag</td></tr>\n<tr><td><b>Byte</b> (BYTE)</td><td>8</td><td>MB10 = M10.0 … M10.7</td><td>0 … 255</td><td>8 ingangen tegelijk, een kleine code</td></tr>\n<tr><td><b>Word</b> (WORD / INT)</td><td>16</td><td>MW10 = MB10 + MB11</td><td>0 … 65535 / −32768 … 32767</td><td>analoge waarden, counters, stapnummers, setpoints</td></tr>\n<tr><td><b>Double word</b> (DWORD / DINT / REAL)</td><td>32</td><td>MD10 = MW10 + MW12</td><td>±2 147 483 647, of decimalen (REAL)</td><td>grote tellingen, debiettotalen, geschaalde waarden met decimalen</td></tr>\n</table></div>\n<p>Daarom zien adressen eruit als <code>I0.3</code>: <b>byte 0, bit 3</b>. Een byte heeft 8 bits (0 … 7), dus na I0.7 komt I1.0.</p>\n<h3>Getallen zijn ook bits</h3>\n<p>Elke bit van een byte of word heeft een <b>gewicht</b>: 1, 2, 4, 8, 16, 32, 64, 128 … De waarde is de som van de gewichten van de bits die 1 zijn. <code>0000 0101</code> = 4 + 1 = <b>5</b>. Programmeurs schrijven het vaak in <b>hex</b> (groepen van 4 bits): <code>16#05</code>. Schakel hieronder de bits om en kijk hoe de waarden van de byte en het word veranderen.</p>\n[[mem:explorer]]\n<h3>De valkuil bij echte PLC’s: adressen overlappen</h3>\n<div class=\"callout where\"><b>Probeer het:</b> in de les <a href=\"#lesson-memory-map\">De geheugenwand</a> zet je adressen op een wand van lampen en zie je de overlap.</div>\n<p>Bij een Siemens-PLC liggen de gebieden over elkaar: <b>MW10 is MB10 en MB11</b>, dat zijn <b>M10.0 … M11.7</b>. Schrijf je M10.0, dan verandert MW10 mee! En <b>MW10 en MW11 delen MB11</b>, dus twee words naast elkaar vernielen elkaar. Daarom gebruiken echte programma’s <b>even</b> word-nummers: MW10, MW12, MW14 (en MD10, MD14 voor double words). Bij Siemens is de <b>eerste</b> byte de <b>high</b> byte van het word (zie hierboven).</p>\n<div class=\"callout tip\"><b>In PLC Start</b> worden de bits (M10.0) en de words (MW10) gescheiden gehouden, zodat een beginner geen counter kapotmaakt door een bit te schrijven. Daarom gebruiken de projecten soms MW20, MW21, MW22 naast elkaar. Op een echte S7-PLC zou je ze MW20, MW22, MW24 noemen. CODESYS nummert %MW per word (%MW1 = byte 2 en 3) en Rockwell werkt met tags met een naam. Daar ziet de overlap er anders uit, maar het idee is hetzelfde.</div>\n<div class=\"callout where\"><b>Waar je dit tegenkomt:</b> in elke I/O-lijst (adressen met byte.bit), bij elke analoge waarde (een word), bij elke HMI-tag (BOOL, INT, REAL) en elke keer dat je de ‘memory map’ in een PLC-handleiding leest.</div>",
+  "takeaways": [
+   "Bit = 0/1; byte = 8 bits; word = 16 bits; double word = 32 bits.",
+   "Bit memory (M, Merker) = de interne relais van de PLC voor je eigen flags en waarden.",
+   "I0.3 = byte 0, bit 3. Na bit 7 komt de volgende byte.",
+   "Bits hebben de gewichten 1, 2, 4, 8 …; een getal is de som.",
+   "Bij echte Siemens-PLC’s is MW10 = MB10 + MB11 = M10.0 … M11.7: gebruik even word-nummers."
+  ],
+  "mistakes": [
+   "MW10 en MW11 samen gebruiken op een echte S7 (ze overlappen).",
+   "Een bit (M10.0) schrijven die deel uitmaakt van een word dat je ook gebruikt.",
+   "Verwachten dat een word meer dan 32767 kan bevatten (INT)."
+  ]
+ },
+ {
+  "id": "no-contact",
+  "title": "NO-contact en coil",
+  "summary": "-| |- laat stroom door als zijn bit 1 is. -( )- kopieert het rungresultaat naar een bit.",
+  "body": "\n<h3>Wat het is</h3>\n<p>Het <b>NO-contact</b> (normally open, maakcontact) <code>-| |-</code> stelt één vraag: <i>‘is dit bit 1?’</i> Zo ja, dan sluit het en gaat de stroom door. Zo nee, dan blijft het open.</p>\n<p>De <b>coil</b> <code>-( )-</code> schrijft het antwoord: als er stroom bij aankomt, wordt zijn bit 1, anders 0. Elke scan opnieuw.</p>\n[[sim:no]]\n<h3>Waarom ‘normally open’?</h3>\n<p>De naam komt van relais: een NO-contact is open in zijn normale (spanningsloze) toestand en sluit als de relaisspoel wordt bekrachtigd. In de PLC betekent ‘bekrachtigd’ dat het bit 1 is.</p>\n<h3>Waar het wordt gebruikt</h3>\n<p>Overal. Startknoppen, sensoren ‘deur dicht’, vrijgavevoorwaarden, contacten van andere uitgangen, done bits van timers. Het is de meest gebruikte instructie in elk programma.</p>\n<div class=\"callout tip\"><b>Lees het hardop:</b> ‘ALS PB1 DAN L1’. Eén contact met één coil is gewoon een kopie: <code>L1 := PB1</code>.</div>",
+  "takeaways": [
+   "NO-contact = ‘is het bit 1?’",
+   "Coil = ‘schrijf het rungresultaat naar het bit’."
+  ],
+  "mistakes": [
+   "Verwachten dat de coil aan blijft nadat de knop is losgelaten. Daarvoor heb je een latch nodig (niveau 2)."
+  ],
+  "sims": {
+   "no": {
+    "inputs": {
+     "I0.0": "PB1"
+    },
+    "outputs": {
+     "Q0.0": "L1"
+    }
+   }
+  }
+ },
+ {
+  "id": "nc-contact",
+  "title": "NC-contact (NOT)",
+  "summary": "-|/|- laat stroom door als zijn bit 0 is. Het is de NOT van de logica.",
+  "body": "\n<h3>Wat het is</h3>\n<p>Het <b>NC-contact</b> (normally closed, verbreekcontact) <code>-|/|-</code> stelt de omgekeerde vraag: <i>‘is dit bit 0?’</i> Het laat stroom door zolang het bit 0 is en gaat open als het bit 1 wordt.</p>\n[[sim:nc]]\n<h3>Waar het wordt gebruikt</h3>\n<ul>\n<li><b>‘Nog niet’:</b> laat de pomp draaien zolang de tank NIET vol is.</li>\n<li><b>Interlocks:</b> alleen vooruit als achteruit NIET aan is.</li>\n<li><b>Een latch doorbreken:</b> een stopvoorwaarde in serie.</li>\n<li><b>Een stap beëindigen:</b> stap 2 actief zolang stap 3 NIET actief is (zoals M0.3 in je video).</li>\n</ul>\n<div class=\"callout warn\"><b>Belangrijk:</b> een NC-contact in het programma heeft niets te maken met de vraag of de echte schakelaar NO of NC is. Dit is de verwarring nummer 1 in PLC-programmeren. Les 7 laat zien waarom.</div>",
+  "takeaways": [
+   "NC-contact = ‘is het bit 0?’ = NOT.",
+   "Een NC-contact sluit als zijn bit 0 is."
+  ],
+  "mistakes": [
+   "NC-contacten gebruiken voor stopknoppen die al NC zijn aangesloten (zie les 7)."
+  ],
+  "sims": {
+   "nc": {
+    "inputs": {
+     "I0.1": "PB2"
+    },
+    "outputs": {
+     "Q0.1": "Gereed"
+    }
+   }
+  }
+ },
+ {
+  "id": "and-or",
+  "title": "Serie = AND, parallel = OR",
+  "summary": "Contacten achter elkaar moeten allemaal gesloten zijn. Takken geven alternatieve paden.",
+  "body": "\n<h3>Serie = AND</h3>\n<p>Contacten achter elkaar vormen een keten. De stroom komt er alleen doorheen als <b>elk</b> contact gesloten is: <code>Press := PB1 AND PB2</code>.</p>\n[[sim:and]]\n<h3>Parallel = OR</h3>\n<p>Een <b>tak</b> geeft de stroom een tweede pad om een contact heen. Als <b>één</b> pad gesloten is, komt de stroom erdoor: <code>Light := SW1 OR SW2</code>.</p>\n[[sim:or]]\n<h3>Combineren</h3>\n<p>Echte rungs mengen beide. Teken de tak alleen om het deel dat met OR wordt gecombineerd:</p>\n<p><code>Pump := Auto AND (Local OR Remote)</code></p>\n[[sim:combo]]\n<h3>Waarheidstabellen</h3>\n<div class=\"tbl\"><table>\n<tr><th>A</th><th>B</th><th>A AND B (serie)</th><th>A OR B (parallel)</th></tr>\n<tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>\n<tr><td>0</td><td>1</td><td>0</td><td>1</td></tr>\n<tr><td>1</td><td>0</td><td>0</td><td>1</td></tr>\n<tr><td>1</td><td>1</td><td>1</td><td>1</td></tr>\n</table></div>\n<div class=\"callout where\"><b>Waar:</b> tweehandenbediening bij een pers (AND; de echte veiligheidsfunctie heeft ook een veiligheidsrelais nodig), ‘starten vanaf het paneel OF vanaf de HMI’ (OR), vrijgaven zoals ‘beveiliging gesloten AND luchtdruk OK AND geen storing’.</div>\n<div class=\"callout tip\"><b>Truc:</b> druk in de simulator op elk moment op <b>ST</b> om je rungs als Booleaanse tekst te zien. Als je <code>A AND (B OR C)</code> naast het plaatje leest, train je je oog snel.</div>",
+  "takeaways": [
+   "Serie = AND, parallelle tak = OR.",
+   "Teken de tak alleen om het deel dat met OR wordt gecombineerd."
+  ],
+  "mistakes": [
+   "Een tak op de verkeerde plaats sluiten, waardoor er meer met OR wordt gecombineerd dan de bedoeling was.",
+   "Vergeten dat de tak vóór de coil weer samen moet komen."
+  ],
+  "sims": {
+   "and": {
+    "inputs": {
+     "I0.0": "Linkerhand",
+     "I0.1": "Rechterhand"
+    },
+    "outputs": {
+     "Q0.0": "Pers"
+    }
+   },
+   "or": {
+    "inputs": {
+     "I0.4": "Deurschakelaar",
+     "I0.5": "Trapschakelaar"
+    },
+    "outputs": {
+     "Q0.2": "Gangverlichting"
+    }
+   },
+   "combo": {
+    "inputs": {
+     "I0.4": "Auto",
+     "I0.0": "Lokaal",
+     "I0.5": "Op afstand"
+    },
+    "outputs": {
+     "Q0.0": "Pomp"
+    }
+   }
+  }
+ },
+ {
+  "id": "field-vs-program",
+  "title": "Echte NO/NC-bedrading versus contacten in het programma",
+  "summary": "Stopknoppen worden NC aangesloten voor de veiligheid, dus in het programma gebruik je een NO-contact. Dit is waarom.",
+  "body": "\n<h3>Twee verschillende werelden</h3>\n<p>Er zijn <b>twee</b> onafhankelijke ‘NO / NC’-keuzes:</p>\n<ol>\n<li><b>Veldbedrading:</b> is de fysieke schakelaar met zijn NO- of zijn NC-contact aangesloten? Dit bepaalt of het <b>ingangsbit</b> in rust 1 of 0 is.</li>\n<li><b>Programmacontact:</b> test je dat bit op 1 (NO-contact) of op 0 (NC-contact)?</li>\n</ol>\n<div class=\"tbl\"><table>\n<tr><th>Apparaat</th><th>Aangesloten</th><th>In rust, ingang =</th><th>Ingedrukt, ingang =</th><th>Om te handelen als het is <i>ingedrukt</i>, gebruik</th></tr>\n<tr><td>Startknop</td><td>NO</td><td>0</td><td>1</td><td><code>-| |-</code> NO-contact</td></tr>\n<tr><td>Stopknop</td><td>NC</td><td>1</td><td>0</td><td><code>-|/|-</code> NC-contact</td></tr>\n<tr><td colspan=\"4\">…maar de taak van een stopknop is <b>draaien toestaan zolang hij NIET is ingedrukt</b>. In de motorrung heb je dus ‘laat stroom door zolang ingang = 1’ nodig:</td><td><code>-| |-</code> NO-contact</td></tr>\n</table></div>\n<h3>Waarom stops NC aansluiten? Fail-safe.</h3>\n<p>Als de draad naar een NC-stopknop breekt of een klem losraakt, zakt de ingang naar 0, precies alsof je op STOP drukt, en de machine <b>stopt</b>. Bij een NO-stopknop blijft een gebroken draad onopgemerkt tot de dag dat iemand op STOP drukt en er niets gebeurt.</p>\n<p>Hetzelfde geldt voor thermische relais, beveiligingsschakelaars, drukschakelaars en de meeste veiligheidsgerelateerde signalen: ze worden zo aangesloten dat <b>een gezond signaal = 1</b>.</p>\n[[sim:stop]]\n<div class=\"callout warn\"><b>Klassieke fout:</b> het schema toont de stopknop als NC, dus de programmeur gebruikt ook een NC-contact. Gevolg: de stopingang is in rust 1, het NC-contact is open en de motor <b>start nooit</b>. Probeer de opdracht ‘Bug hunt: de motor start niet’.</div>\n<div class=\"callout tip\"><b>Vuistregel:</b> denk in het programma aan het <b>bit</b>, niet aan de knop. Vraag jezelf af: ‘is dit bit 1 of 0 als alles in orde is?’ Kies dan het contact dat in die toestand stroom doorlaat.</div>",
+  "takeaways": [
+   "NO/NC in het veld bepaalt de bitwaarde; NO/NC in het programma test het bit.",
+   "Stops, thermische relais en beveiligingen worden NC aangesloten (fail-safe), dus gebruik je er NO-contacten voor in de run-rungs."
+  ],
+  "mistakes": [
+   "Het symbool uit het bedradingsschema overnemen in het programma zonder na te denken over de bitwaarde."
+  ],
+  "sims": {
+   "stop": {
+    "note": "Kijk naar I0.3: die staat op 1 zolang niemand STOP aanraakt. Daarom gebruikt het programma er een NO-contact voor.",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP (NC aangesloten)"
+    },
+    "outputs": {
+     "Q0.0": "Motor"
+    }
+   }
+  }
+ }
+]

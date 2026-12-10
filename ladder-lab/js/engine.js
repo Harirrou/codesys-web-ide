@@ -1027,7 +1027,7 @@
         }
       })));
       jmps.forEach(([a, n]) => { if (!lbl[a]) issues.push({ level: 'error', rung: n, msg: `${LL.tf('JMP {0}: there is no rung with LBL {1}.', a, a)}` }); else if (lbl[a] <= n) issues.push({ level: 'error', rung: n, msg: `${LL.tf('JMP {0} jumps backwards (the label is in rung {1}). A loop that never ends stops a real PLC: put the label below the jump.', a, lbl[a])}` }); });
-      if (mcr % 2) issues.push({ level: 'error', rung: mcrAt, msg: `${LL.tf('An MCR zone needs two MCR instructions: one starts the zone (with its condition), one ends it. There {0}.', mcr === 1 ? LL.t('is 1') : 'are ' + mcr)}` });
+      if (mcr % 2) issues.push({ level: 'error', rung: mcrAt, msg: `${LL.tf('An MCR zone needs two MCR instructions: one starts the zone (with its condition), one ends it. There {0}.', mcr === 1 ? LL.t('is 1') : LL.tf('are {0}', mcr))}` });
     }
     rungs.forEach((rung, i) => {
       const n = i + 1;

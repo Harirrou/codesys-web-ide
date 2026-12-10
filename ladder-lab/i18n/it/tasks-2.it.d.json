@@ -1,0 +1,406 @@
+[
+ {
+  "id": "bcr-1",
+  "level": 5,
+  "plant": "labeler",
+  "title": "Codice a barre 1: leggi il codice e stampalo",
+  "brief": "Una scatola passa davanti al <b>lettore di codici a barre</b> (BCR). Il PLC attiva una lettura (Q0.1) mentre la scatola è davanti; il lettore risponde <b>Lettura OK</b> (I0.3) e mette il testo in <b>ISTR0</b> (una stringa proveniente dal dispositivo). Alla <b>stampante</b>, ferma il nastro, invia il testo alla stampante (<b>QSTR0</b>) e dai il comando <b>Print & apply</b> (Q0.2, sul suo rising edge); quando la stampante segnala <b>Etichetta applicata</b> (I0.7), riparti. Ogni scatola deve uscire con un’etichetta che riporta il proprio codice. START / STOP, spia di marcia Q0.4.",
+  "hints": [
+   "Stringhe: STR0 … STR31 sono la memoria delle stringhe; SMOV(ISTR0,STR1) copia il codice. Fallo sul rising edge di Lettura OK.",
+   "Un bit «stampa in corso»: SET quando la scatola arriva alla stampante (P(I0.5)), RST con NO(I0.7). Il nastro gira solo quando non si sta stampando. Metti il rung RST sopra il rung SET: I0.7 è ancora attivo dall’etichetta precedente finché non parte la nuova stampa.",
+   "Durante la stampa: SMOV(STR1,QSTR0) e COIL(Q0.2). La stampante prende i dati sul rising edge."
+  ],
+  "tests": [
+   "Ogni scatola riceve un’etichetta con il proprio codice",
+   "Il nastro attende mentre l’etichetta viene applicata",
+   "STOP"
+  ],
+  "tags": {
+   "STR1": "Codice letto",
+   "STR2": "Testo seriale",
+   "STR3": "Codice + trattino",
+   "STR4": "Ultimo stampato",
+   "MW10": "Numero di serie",
+   "MW50": "N. messaggio HMI",
+   "M0.0": "Linea in marcia",
+   "M0.1": "Stampa in corso"
+  }
+ },
+ {
+  "id": "bcr-2",
+  "level": 5,
+  "plant": "labeler",
+  "title": "Codice a barre 2: un seriale progressivo di 4 cifre su ogni etichetta",
+  "brief": "Ora ogni etichetta deve essere unica: <b>codice prodotto + «-» + un numero seriale di 4 cifre</b>, per esempio <code>A100-0001</code>, <code>B205-0002</code>, … Il seriale (MW10) parte da <b>0001</b> all’accensione, aumenta di uno dopo ogni etichetta applicata e dopo <b>9999</b> torna a <b>0001</b>. Gli zeri iniziali contano: l’etichetta deve avere sempre 4 cifre.",
+  "hints": [
+   "ITOS(MW10,4,STR2) trasforma 7 in 0007 (4 cifre con zeri iniziali). In TIA Portal è S_CONV o VAL_STRG più il riempimento, in Studio 5000 DTOS, in CODESYS INT_TO_STRING.",
+   "CONCAT(STR1,'-',STR3) poi CONCAT(STR3,STR2,QSTR0): codice, trattino, seriale.",
+   "P(I0.7) ADD(MW10,1,MW10) dopo ogni etichetta, e CMP(MW10>9999) MOV(1,MW10)."
+  ],
+  "tests": [
+   "Codice + seriale di 4 cifre, in aumento",
+   "Dopo 9999 torna 0001"
+  ],
+  "tags": {
+   "STR1": "Codice letto",
+   "STR2": "Testo seriale",
+   "STR3": "Codice + trattino",
+   "STR4": "Ultimo stampato",
+   "MW10": "Numero di serie",
+   "MW50": "N. messaggio HMI",
+   "M0.0": "Linea in marcia",
+   "M0.1": "Stampa in corso"
+  }
+ },
+ {
+  "id": "diag-relay",
+  "level": 5,
+  "plant": "safecell",
+  "title": "Ricerca guasti: il relè di sicurezza non si resetta",
+  "brief": "Lunedì mattina dopo una mancanza di corrente nel weekend: il fungo di emergenza è sbloccato, la porta di protezione è chiusa, ma la macchina non si riesce ad avviare. La <b>spia di reset continua a lampeggiare</b> e premere <b>RESET non fa nulla</b>: il LED di uscita del relè di sicurezza resta spento. Il programma del PLC non è stato modificato. Osserva la macchina e la tabella I/O, prova il RESET e trova la causa.",
+  "hints": [
+   "Guarda il disegno del relè: quale dei suoi circuiti di ingresso non è chiuso?",
+   "Il RESET funziona solo quando l’anello di reset S33–S34 è chiuso: il pulsante RESET in serie con i contatti ausiliari NC di K1 e K2.",
+   "Confronta gli ingressi di retroazione di K1 e K2 (I0.5, I0.6) mentre non è acceso nulla. Un contattore diseccitato legge 1."
+  ],
+  "tests": [
+   "Dopo l’accensione: RESET del relè, poi START",
+   "Emergenza: si ferma, spia di guasto, spia di reset lampeggiante",
+   "Rilasciata e RESET: la macchina resta spenta fino a START",
+   "Porta di protezione: uguale, nessun riavvio quando viene richiusa",
+   "STOP"
+  ],
+  "options": [
+   {
+    "t": "Il fungo di emergenza è rotto",
+    "why": "Entrambi i canali di emergenza leggono 1 (I0.0, I0.1) e il relè mostra i canali 1 e 2 chiusi."
+   },
+   {
+    "t": "Il pulsante RESET è rotto",
+    "why": "I0.7 cambia nella tabella I/O quando premi RESET: il pulsante funziona. Il reset viene rifiutato per un altro motivo."
+   },
+   {
+    "t": "Il contattore K1 è incollato (o il suo contatto di retroazione è aperto): l’anello di reset è aperto",
+    "why": "I0.5 legge 0 anche se K1 non è eccitato: K1 è ancora chiuso. Il relè vede aperto il suo anello di retroazione e rifiuta il reset, di proposito."
+   },
+   {
+    "t": "Il programma del PLC blocca il relè",
+    "why": "Il PLC non può accendere un relè di sicurezza: il LED di uscita del relè resta spento e le sue uscite sono indipendenti dal programma."
+   }
+  ],
+  "proof": "Con tutto spento, I0.5 (retroazione di K1) legge 0 mentre I0.6 legge 1: K1 non è ricaduto. Il relè di sicurezza controlla questo anello (S33–S34) prima di ogni reset e rifiuta, così un contattore incollato non può mai passare inosservato. Sostituisci K1 (prima togli tensione e metti il lucchetto), verifica che I0.5 legga 1, poi RESET e START. Non ponticellare mai l’anello di retroazione."
+ },
+ {
+  "id": "lc-1",
+  "level": 5,
+  "plant": "curtain",
+  "title": "Barriera ottica 1: arresto e nessun riavvio senza RESET",
+  "brief": "Una <b>barriera ottica di sicurezza</b> protegge l’apertura di una cella con pallettizzatore. Ha due uscite di sicurezza, <b>OSSD1</b> e <b>OSSD2</b> (I0.0, I0.1): entrambe 1 = nessuno nel campo protetto. Si autotesta e disattiva entrambe insieme quando un raggio viene interrotto. In questa parte gira solo il pallettizzatore (Q0.0, il nastro di uscita resta spento):<ul><li>START (I0.5) / STOP (I0.6) lo comandano, ma solo quando il campo è libero.</li><li>Qualcosa nella barriera: <b>arresto immediato</b>.</li><li><b>Interblocco di riavvio</b>: quando la persona se n’è andata, niente riparte finché non premi <b>RESET</b> (I0.4) e poi START. Anche dopo l’accensione. La spia di reset Q0.3 lampeggia finché è necessario un reset.</li></ul>Prova «Una persona entra nell’apertura», anche con «Filo OSSD1 in corto con +24 V»: ecco perché ci sono due OSSD.",
+  "hints": [
+   "Campo libero = NO(I0.0) NO(I0.1). Usa entrambi gli OSSD, mai uno solo.",
+   "Interblocco di riavvio: NOT campo libero (o la prima scansione) → SET «reset richiesto»; P(RESET) con il campo libero → RST; consenso = campo libero AND NOT reset richiesto.",
+   "Sia il seal-in di marcia sia l’uscita del pallettizzatore richiedono il consenso."
+  ],
+  "tests": [
+   "Dopo l’accensione: RESET, poi START",
+   "Una persona nella barriera: arresto immediato",
+   "Persona uscita: nessun riavvio finché non premi RESET e START",
+   "Filo OSSD1 in corto: OSSD2 ferma comunque la cella",
+   "RESET con la persona ancora presente non fa nulla"
+  ],
+  "tags": {
+   "M1.0": "Barriera libera",
+   "M1.1": "Campo OK (libero o con muting)",
+   "M2.0": "A è arrivato per primo",
+   "M2.1": "Muting attivo",
+   "M3.1": "Reset richiesto",
+   "M3.3": "Consenso",
+   "M0.0": "Marcia"
+  }
+ },
+ {
+  "id": "hyd-2",
+  "level": 5,
+  "plant": "hpress",
+  "title": "Oleodinamica 2: il ciclo della pressa (rapido, lento, pressatura, decompressione)",
+  "brief": "Ora la pressa lavora. Un <b>START ciclo</b> (I0.2), con il pistone in alto (B1, I0.4) e la pompa pronta:<ol><li><b>Avvicinamento rapido</b>: Y1 giù (Q0.2) + Y3 rapido (Q0.4).</li><li>Al <b>punto di rallentamento</b> B2 (I0.5): lento (Y3 spenta). Il pistone deve toccare il pezzo lentamente.</li><li>Pressatura fino al <b>pressostato</b> (I0.6, 150 bar): una pressa si ferma sulla <b>forza</b>, non su una posizione.</li><li><b>Permanenza</b>: mantieni 1 s a piena pressione.</li><li><b>Decompressione</b>: valvola al <b>centro</b> (Y1 e Y2 spente) per 0.3 s, così la pressione dell’olio scende prima che il cilindro venga commutato su. Altrimenti: colpo di pressione.</li><li><b>Su</b> (Y2, Q0.3) fino in alto, poi <b>tutto spento</b>.</li></ol>La valvola Y0 (Q0.1) <b>carica</b> la pompa solo mentre il pistone si muove o preme. A riposo con Y0 attiva, tutto l’olio passa sulla valvola limitatrice a 200 bar e si trasforma in calore. STOP pompa ferma la sequenza e il pistone <b>resta</b> dov’è (valvola a centri chiusi); il START successivo lo riporta prima in alto.",
+  "hints": [
+   "Passi con SET / RST: rapido (M1.1) → lento (M1.2) a B2 → pressatura (M1.3) al pressostato → TON 1 s → decompressione (M1.4) → TON 300 ms → su (M1.5) → B1 lo azzera.",
+   "Uscite dai passi: Y1 = rapido OR lento OR pressatura; Y3 = rapido; Y2 = su. Y0 = Y1 OR Y2 (con la pompa pronta), così la pompa è scarica ogni volta che la valvola è centrata.",
+   "Un impulso di start P(I0.2): in alto → passo rapido; non in alto (dopo uno stop) → passo su. NC(pronta) azzera tutti i passi."
+  ],
+  "tests": [
+   "Un ciclo di pressatura: rapido, lento, pressatura, permanenza, decompressione, ritorno su",
+   "Rapido solo sopra il punto di rallentamento",
+   "Permanenza 1 s, poi 0.3 s con la valvola centrata, poi su",
+   "A riposo in alto: valvole spente e pompa scarica (nessun calore)",
+   "Nessun START prima che la pompa sia pronta (parte scarica)",
+   "STOP pompa durante la corsa: il pistone si ferma e resta; START lo riporta su"
+  ],
+  "tags": {
+   "M0.0": "Marcia pompa",
+   "M0.1": "Pompa pronta (si può usare la pressione)",
+   "M3.0": "Guasto memorizzato",
+   "M1.0": "Ciclo in corso",
+   "M1.1": "Passo discesa rapida",
+   "M1.2": "Passo discesa lenta",
+   "M1.3": "Passo pressatura (permanenza)",
+   "M1.4": "Passo decompressione",
+   "M1.5": "Passo ritorno su",
+   "M1.6": "Impulso di start",
+   "M1.7": "Corsa di chiusura",
+   "M5.0": "Entrambe le mani premute",
+   "M5.1": "Comando a due mani OK"
+  }
+ },
+ {
+  "id": "bug-hyd",
+  "level": 5,
+  "plant": "hpress",
+  "title": "Caccia al bug: la pressa scatta, batte e si surriscalda",
+  "brief": "Un collega ha scritto questo programma della pressa come se fosse pneumatico. Sulla macchina: il <b>motore della pompa scatta</b> a ogni avviamento, quando gira si sente un forte <b>colpo</b> ogni volta che il pistone sale, e dopo qualche minuto l’<b>olio è troppo caldo</b> per toccarlo. Tre errori idraulici. Trovali e correggili.",
+  "hints": [
+   "Guarda Y0 (Q0.1): quando la pompa riceve pressione? Una pompa deve partire scarica e girare scarica quando non si muove nulla.",
+   "Cosa succede tra la permanenza e la corsa in salita? Il cilindro è ancora a 200 bar.",
+   "Cosa spegne Y2 in alto? Una valvola pneumatica può restare attiva a fine corsa; una idraulica manda l’olio sulla valvola limitatrice."
+  ],
+  "tests": [
+   "Un ciclo di pressatura: rapido, lento, pressatura, permanenza, decompressione, ritorno su",
+   "Rapido solo sopra il punto di rallentamento",
+   "Permanenza 1 s, poi 0.3 s con la valvola centrata, poi su",
+   "A riposo in alto: valvole spente e pompa scarica (nessun calore)",
+   "Nessun START prima che la pompa sia pronta (parte scarica)",
+   "STOP pompa durante la corsa: il pistone si ferma e resta; START lo riporta su"
+  ],
+  "tags": {
+   "M0.0": "Marcia pompa",
+   "M0.1": "Pompa pronta (si può usare la pressione)",
+   "M3.0": "Guasto memorizzato",
+   "M1.0": "Ciclo in corso",
+   "M1.1": "Passo discesa rapida",
+   "M1.2": "Passo discesa lenta",
+   "M1.3": "Passo pressatura (permanenza)",
+   "M1.4": "Passo decompressione",
+   "M1.5": "Passo ritorno su",
+   "M1.6": "Impulso di start",
+   "M1.7": "Corsa di chiusura",
+   "M5.0": "Entrambe le mani premute",
+   "M5.1": "Comando a due mani OK"
+  }
+ },
+ {
+  "id": "hyd-acc",
+  "level": 5,
+  "plant": "accu",
+  "title": "Colloquio: carica dell’accumulatore idraulico (140 / 160 bar)",
+  "brief": "Un classico esercizio da colloquio di oleodinamica. Una pompa carica un <b>accumulatore</b> che mantiene la pressione dell’olio per i bloccaggi di un’attrezzatura di lavorazione. Il trasduttore di pressione AIW0 dà 0–250 bar = 0–27648 (1 bar ≈ 110.6).<ul><li>START / STOP pompa (I0.0, I0.1 NC). Parte <b>scarica</b>; la carica (Y0 = Q0.1) è consentita dopo <b>2 s</b>.</li><li><b>Carica</b> quando la pressione scende a <b>140 bar</b> (15483), <b>smetti di caricare</b> a <b>160 bar</b> (17695). Nel mezzo la pompa gira scarica. Un solo set-point farebbe vibrare la valvola.</li><li>Spia <b>Pressione OK</b> Q0.3 da 130 bar (14377). La valvola di bloccaggio Y1 (Q0.2) segue il selettore di bloccaggio I0.2, ma <b>blocca</b> solo con pressione OK; una volta bloccato resta così finché il selettore non viene aperto.</li><li>Pressione sotto <b>100 bar</b> (11059) per 0.5 s mentre è bloccato, livello olio basso (I0.3) o sovraccarico motore (I0.4): <b>guasto</b> (spia Q0.4, con latch), pompa spenta. RESET (I0.6) con il selettore di bloccaggio aperto e le cause sparite.</li><li>La <b>valvola di scarico</b> Y9 (Q0.5, 1 = chiusa) è eccitata solo mentre la pompa gira: STOP o un guasto <b>svuotano l’accumulatore</b>, così nessuno apre un tubo a 160 bar.</li></ul>",
+  "hints": [
+   "Isteresi con due confronti: NO(T0) CMP(AIW0<=15483) SET(Q0.1) e CMP(AIW0>=17695) RST(Q0.1). Aggiungi NC(T0) RST(Q0.1) così non carica mai nei primi 2 s né con la pompa spenta.",
+   "Valvola di scarico: NO(M0.0) COIL(Q0.5). Seal-in della pompa con NC(M3.0) NO(I0.3) NO(I0.4).",
+   "Bassa pressione con bloccaggio: NO(Q0.2) CMP(AIW0<11059) TON(T3,500ms) → SET(M3.0). Bloccaggio: (Q0.3 OR Q0.2) AND I0.2."
+  ],
+  "tests": [
+   "START: scarica per 2 s, poi carica fino a 160 bar e scarica",
+   "Ricarica a 140 bar, non prima (isteresi)",
+   "Bloccaggio solo con pressione; i bloccaggi consumano olio e la pompa ricarica",
+   "Tubo scoppiato con bloccaggio: guasto, pompa spenta, accumulatore svuotato; RESET",
+   "STOP: l’accumulatore si svuota (sicuro per la manutenzione)",
+   "Livello olio basso: la pompa si ferma subito"
+  ],
+  "tags": {
+   "M0.0": "Marcia pompa",
+   "M3.0": "Guasto memorizzato",
+   "T0": "Avviamento a vuoto"
+  }
+ },
+ {
+  "id": "prod-2",
+  "level": 5,
+  "plant": "prodcell",
+  "title": "Dati di produzione 2: tempo di marcia, fermo e tempo ciclo",
+  "brief": "Contare i pezzi non basta: la fabbrica vuole sapere <b>dove va il tempo</b>. Aggiungi:<ul><li>Contatori di tempo in secondi: <b>tempo di marcia</b> MW20 (andon verde), <b>tempo di guasto</b> MW22 (rosso), <b>tempo di mancanza materiale</b> MW24 (ambra). Genera un impulso di 1 s con un timer.</li><li><b>Tempo ciclo</b>: il tempo tra due impulsi di «ciclo finito», in ms, in <b>MW26</b> (l’ideale è 2000 ms).</li><li>Spia di <b>ciclo lento</b> Q0.4 quando l’ultimo ciclo ha richiesto più di 2500 ms.</li><li>Un nuovo turno azzera anche i tre tempi.</li></ul>Prova un inceppamento, un alimentatore vuoto e «La macchina va lenta».",
+  "hints": [
+   "Impulso da 1 s: NC(T10) TON(T10,1s): il timer si riavvia da solo, T10 è attivo per una scansione al secondo. NO(T10) NO(Q0.1) ADD(MW20,1,MW20).",
+   "Tempo ciclo: un timer T11 che gira mentre la produzione è abilitata e riparte a ogni impulso di ciclo: NC(impulso) NO(Q0.0) TON(T11,30s). Prima di quel rung: impulso → MOV(T11.ET,MW26).",
+   "CMP(MW26>2500) COIL(Q0.4)."
+  ],
+  "tests": [
+   "Tempo di marcia in secondi",
+   "Tempo di guasto e di mancanza materiale",
+   "Tempo ciclo 2.0 s",
+   "Macchina lenta: 3 s per ciclo e spia di ciclo lento",
+   "Un nuovo turno azzera anche i tempi",
+   "I pezzi vengono ancora contati"
+  ],
+  "tags": {
+   "MW10": "Pezzi totali",
+   "MW12": "Pezzi buoni",
+   "MW14": "Scarti",
+   "M2.0": "Impulso ciclo finito",
+   "MW20": "Tempo di marcia (s)",
+   "MW22": "Tempo di guasto (s)",
+   "MW24": "Tempo di mancanza materiale (s)",
+   "MW26": "Ultimo tempo ciclo (ms)",
+   "MW28": "Tempo pianificato (s)",
+   "MW30": "Disponibilità %",
+   "MW32": "Prestazione %",
+   "MW34": "Qualità %",
+   "MW36": "OEE %",
+   "MW38": "A × P / 100"
+  }
+ },
+ {
+  "id": "prop-1",
+  "level": 5,
+  "plant": "propaxis",
+  "title": "Valvola proporzionale 1: jog con rampe",
+  "brief": "Una <b>valvola proporzionale</b> regola la portata d’olio con un segnale analogico: qui AQW0 = −27648 … +27648 = −100 … +100 % (±10 V), 100 % = 200 mm/s. Passare da 0 a 50 % in una sola scansione provoca un <b>picco di pressione</b> (e la macchina trema). Programma:<ul><li>Tieni premuto <b>AVANTI</b> (I0.0): setpoint di velocità <b>+50 %</b> (13824). Tieni premuto <b>INDIETRO</b> (I0.1): <b>−50 %</b>. Entrambi, nessuno o STOP (I0.3, NC): 0.</li><li>L’uscita fa una <b>rampa</b> verso il setpoint: al massimo <b>10 % (2765) ogni 100 ms</b>, in salita e in discesa.</li><li><b>Limiti software</b>: niente avanti oltre 450.0 mm, niente indietro sotto 50.0 mm (AIW0 è la posizione in 0.1 mm), così la rampa di discesa termina prima del fine corsa del cilindro.</li><li>Abilitazione dell’amplificatore della valvola Q0.0 finché l’uscita o il setpoint non sono 0.</li></ul>",
+  "hints": [
+   "Un impulso da 100 ms: NC(T1) TON(T1,100ms). Setpoint: MOV(0,MW10) in un rung, poi i rung dei pulsanti lo sovrascrivono.",
+   "Rampa: differenza = setpoint − uscita. Sull’impulso: se differenza > 2765 → ADD 2765; se < −2765 → SUB 2765; altrimenti uscita = setpoint.",
+   "Poi MOV(uscita, AQW0). Abilitazione: CMP(MW12<>0) OR CMP(MW10<>0)."
+  ],
+  "tests": [
+   "AVANTI sale in rampa a +50 % e si muove in avanti",
+   "INDIETRO: −50 %",
+   "Inversione senza salti (nessun picco di pressione)",
+   "Limite software: AVANTI tenuto, si ferma prima della fine",
+   "STOP: scende in rampa a 0"
+  ],
+  "tags": {
+   "MW10": "Setpoint di velocità",
+   "MW12": "Uscita valvola (con rampa)",
+   "MW14": "Setpoint − uscita",
+   "MW16": "Errore di posizione (limitato)",
+   "MW20": "Posizione target (0.1 mm)",
+   "M1.0": "Posizionamento",
+   "M1.1": "In posizione"
+  }
+ },
+ {
+  "id": "mb-1",
+  "level": 5,
+  "plant": "modbus",
+  "title": "Modbus 1: leggere un regolatore di temperatura",
+  "brief": "Un regolatore di temperatura (slave 1) si trova su una linea Modbus RTU. Il suo <b>holding register 0</b> (40001 nel manuale) è la temperatura misurata in 0.1 °C. Leggilo in <b>MW10</b> una volta al secondo tramite il modulo master Modbus:<ul><li>Compila la richiesta: <b>AQW0</b> = slave 1, <b>AQW1</b> = funzione 3 (lettura degli holding register), <b>AQW2</b> = registro 0, <b>AQW3</b> = 1 registro. Poi attiva <b>REQ</b> (Q0.0).</li><li><b>DONE</b> (I0.0): il valore è in <b>AIW1</b>. Copialo e abbassa REQ.</li><li><b>ERROR</b> (I0.2): contalo in <b>MW12</b> e abbassa REQ. L’impulso successivo riprova.</li><li><b>Tre errori di fila</b>: allarme di comunicazione Q0.1. Una risposta corretta azzera il conteggio e l’allarme.</li></ul>Osserva i frame in alto: <code>01 03 00 00 00 01</code> + CRC esce, <code>01 03 02 00 D7</code> + CRC torna indietro (0x00D7 = 215 = 21.5 °C).",
+  "hints": [
+   "Un impulso da 1 s: NC(T1) TON(T1,1s). Rung di richiesta: NO(T1) NC(Q0.0) → quattro MOV e SET(Q0.0), come uscite di un solo rung.",
+   "NO(Q0.0) NO(I0.0) → MOV(AIW1,MW10), MOV(0,MW12), RST(Q0.1), RST(Q0.0). REQ deve andare a 0 prima che il modulo accetti la richiesta successiva.",
+   "NO(Q0.0) NO(I0.2) → ADD(MW12,1,MW12), RST(Q0.0). Poi CMP(MW12>=3) SET(Q0.1)."
+  ],
+  "tests": [
+   "Legge la temperatura circa una volta al secondo",
+   "La richiesta giusta: slave 1, funzione 3, registro 0, 1 registro",
+   "Il valore segue il regolatore",
+   "Regolatore scollegato: errori contati, allarme dopo 3, continua a riprovare; ricollegato: l’allarme si azzera",
+   "Disturbo: una singola risposta errata non genera l’allarme"
+  ],
+  "tags": {
+   "MW10": "Temperatura PV (0.1 °C)",
+   "MW12": "Errori di fila (slave 1)",
+   "MW14": "Errori di fila (slave 1)",
+   "MW20": "Potenza (0.1 kW)",
+   "MD22": "Energia (kWh, 32 bit)",
+   "MW24": "Errori di fila (slave 2)",
+   "MW30": "Setpoint dall’HMI (0.1 °C)",
+   "MW32": "Ultimo setpoint scritto",
+   "MW34": "Setpoint in scrittura",
+   "MW40": "Passo di polling"
+  }
+ },
+ {
+  "id": "stw-1",
+  "level": 5,
+  "plant": "busdrive",
+  "title": "Azionamento in rete 1: start e stop con la control word",
+  "brief": "Questo azionamento del nastro non ha un filo di start. Gli parli con delle word via rete.<ul><li>Da fermo, invia la control word <b>16#047E</b> ad AQW30 (pronto: tutti i consensi attivi, bit ON 0 = 0).</li><li><b>START</b> fa il latch di una richiesta di marcia (STOP la annulla). Finché è attiva, invia <b>16#047F</b> (la stessa word con il bit ON).</li><li>Setpoint di velocità AQW31 = <b>8192</b> (50 %; 16384 = 100 %).</li><li><b>Spia di marcia</b> (Q0.0) = bit 2 della <b>status word</b> AIW30. Deve venire dall’azionamento, non dalla tua richiesta di marcia.</li></ul>L’azionamento parte solo quando vede il bit ON passare da 0 a 1.",
+  "hints": [
+   "Due rung per la control word: NC(M0.0) MOV(16#047E,AQW30) e NO(M0.0) MOV(16#047F,AQW30).",
+   "Sempre attivo: NO(SM0.0) MOV(8192,AQW31). SM0.0 è un bit sempre a 1.",
+   "Copia la status word, poi usa un solo bit: NO(SM0.0) MOV(AIW30,MW100), poi NO(MW100.2) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Fermo: la word di pronto 16#047E, l’azionamento si prepara",
+   "START: la word di marcia 16#047F e velocità 50 %",
+   "STOP: di nuovo 16#047E, l’azionamento rallenta fino a fermarsi",
+   "La spia di marcia segue l’azionamento, non il pulsante"
+  ],
+  "tags": {
+   "M0.0": "Richiesta di marcia",
+   "MW100": "Copia della status word"
+  }
+ },
+ {
+  "id": "robot-1",
+  "level": 5,
+  "plant": "robotcell",
+  "title": "Handshake con il robot 1: carica un pezzo",
+  "brief": "Il robot ha un proprio programma. Il tuo PLC gli dice solo <b>quando</b>, con un handshake. Premi <b>START</b> (I0.0) per caricare un pezzo nella macchina:<ol><li>Solo se un pezzo attende all’ingresso (I0.2) e il robot è <b>READY</b> (I1.0) e a <b>HOME</b> (I1.1).</li><li>Apri la porta della macchina (Q0.0) e attendi che sia aperta (I0.3).</li><li>Dai al robot <b>START</b> (Q1.0). Il bit di job Q1.1 resta 0 = LOAD.</li><li>Quando il robot risponde <b>DONE</b> (I1.3): togli START. Il robot allora abbassa DONE.</li><li>Quando DONE è spento e il robot è <b>CLEAR</b> dalla macchina (I1.4): chiudi la porta.</li></ol>Spia di marcia (Q0.2) per tutto il tempo. Una porta che si chiude sul braccio è una collisione.",
+  "hints": [
+   "Usa un numero di passo in MW0: 10 apri la porta, 20 START al robot, 30 attendi la fine dell’handshake, 40 chiudi la porta.",
+   "Ogni passo avanza con un rung: CMP(MW0==10) NO(I0.3) MOV(20,MW0).",
+   "Le uscite leggono il passo: LIM(10,MW0,30) COIL(Q0.0) tiene la porta aperta nei passi da 10 a 30. CMP(MW0==20) COIL(Q1.0)."
+  ],
+  "tests": [
+   "START apre prima la porta; il robot attende",
+   "Porta aperta: START al robot, job LOAD",
+   "DONE: START cade, poi la porta si chiude, il pezzo è nella macchina",
+   "Nessun avvio quando il robot non è pronto"
+  ],
+  "tags": {
+   "MW0": "Numero di passo"
+  }
+ },
+ {
+  "id": "jmp-1",
+  "level": 5,
+  "plant": "panel",
+  "title": "Salto: saltare il codice di un’opzione",
+  "brief": "Questa macchina viene venduta con un solo nastro, e con un secondo nastro come <b>opzione</b>. Si usa un solo programma per entrambe. L’interruttore <b>Opzione montata</b> (SW1) dice al PLC di quale macchina si tratta.<ul><li>Il <b>nastro 1</b> (L1) gira finché RUN 1 (PB1) è tenuto premuto. Sempre.</li><li>Il <b>nastro 2</b> (L2) gira finché RUN 2 (PB2) è tenuto premuto, ma solo su una macchina con l’opzione.</li><li>Senza l’opzione, il codice del nastro 2 deve essere <b>saltato</b> con JMP e LBL.</li><li>La trappola: un rung saltato mantiene la sua uscita. Se l’opzione viene disattivata mentre il nastro 2 gira, deve comunque fermarsi.</li></ul>",
+  "hints": [
+   "Metti il JMP su un rung con un contatto NC dell’interruttore dell’opzione: niente opzione, salta. Metti l’LBL su un rung a sé sotto il codice del nastro 2.",
+   "Il rung del nastro 1 va sotto l’etichetta, così viene sempre eseguito.",
+   "Una bobina saltata resta congelata. Sopra il salto, aggiungi un rung che spegne il nastro 2 quando l’opzione non è montata: NC(opzione) poi un reset (R) di L2."
+  ],
+  "tests": [
+   "Con l’opzione: entrambi i nastri seguono i loro pulsanti",
+   "Senza l’opzione: il nastro 2 non gira mai, il nastro 1 funziona ancora",
+   "Opzione disattivata mentre il nastro 2 gira: si ferma"
+  ],
+  "tags": {
+   "I0.0": "RUN 1",
+   "I0.1": "RUN 2",
+   "I0.4": "Opzione montata",
+   "Q0.0": "Nastro 1",
+   "Q0.1": "Nastro 2"
+  }
+ },
+ {
+  "id": "mcr-1",
+  "level": 5,
+  "plant": "panel",
+  "title": "Zona MCR: un interruttore per un’intera stazione",
+  "brief": "Una stazione con un motore e un clamp. L’interruttore <b>Stazione attiva</b> (SW1) la abilita. Usa una <b>zona MCR</b> per i rung della stazione.<ul><li>Nella zona: il <b>Motore</b> (L1) gira finché JOG (PB1) è tenuto premuto. CLAMP (PB2) fa il <b>set</b> del Clamp (L2), UNCLAMP (PB3) lo <b>resetta</b>.</li><li>Fuori dalla zona: la <b>Luce di lavoro</b> (L3) segue l’interruttore della luce (SW2), anche con la stazione spenta.</li><li>Stazione spenta: il motore si ferma, anche con JOG tenuto premuto.</li><li>La trappola: un bit con latch <b>non</b> viene azzerato da una zona spenta. Quando la stazione viene spenta, anche il Clamp deve aprirsi.</li></ul>",
+  "hints": [
+   "Primo rung: il contatto Stazione attiva, poi MCR. Ultimo rung della zona: MCR da solo.",
+   "Tra i due rung MCR: JOG alla bobina del motore, CLAMP a un set (S) del clamp, UNCLAMP a un reset (R).",
+   "Dopo la zona, aggiungi: NC(Stazione attiva) poi il reset (R) del clamp. Un rung SET falso non fa nulla, quindi la sola zona lascia il clamp chiuso."
+  ],
+  "tests": [
+   "Stazione attiva: jog, clamp e unclamp funzionano",
+   "Stazione spenta: niente nella zona si muove",
+   "Spenta durante la marcia: il motore si ferma e il clamp si apre",
+   "La luce di lavoro funziona con la stazione attiva o spenta"
+  ],
+  "tags": {
+   "I0.0": "JOG",
+   "I0.1": "CLAMP",
+   "I0.2": "UNCLAMP",
+   "I0.4": "Stazione attiva",
+   "I0.5": "Interruttore luce",
+   "Q0.0": "Motore",
+   "Q0.1": "Clamp",
+   "Q0.2": "Luce di lavoro"
+  }
+ }
+]

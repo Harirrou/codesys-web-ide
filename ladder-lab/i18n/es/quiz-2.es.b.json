@@ -1,0 +1,842 @@
+[
+{
+"bank": "QUIZ_IV",
+"i": 14,
+"q": "Un bit se activa en el rung 10 y se lee en el rung 5. ¿Cuándo ve el rung 5 el nuevo valor?",
+"a": [
+"En el mismo scan, porque un bit cambia de inmediato",
+"En el siguiente scan",
+"Después de 1 s",
+"Nunca"
+],
+"why": "El scan va de arriba hacia abajo. El rung 5 ya se ejecutó, así que ve el valor un scan después. El orden de los rungs puede importar."
+},
+{
+"bank": "QUIZ_IV",
+"i": 15,
+"q": "¿Cómo construyes una secuencia de máquina fácil de depurar?",
+"a": [
+"Un rung largo por cada salida, con todas las condiciones de todo el ciclo",
+"Un número de paso: las transiciones cambian el paso, las salidas solo miran el paso",
+"Muchos coils SET y RST, colocados donde ocurre cada movimiento",
+"Solo timers: cada movimiento tiene un tiempo fijo"
+],
+"why": "Una word guarda el paso. Puedes verla online y ver de inmediato dónde espera la máquina y qué condición falta."
+},
+{
+"bank": "QUIZ_IV",
+"i": 16,
+"q": "¿Cuándo usas un contacto de rising edge (P)?",
+"a": [
+"Cuando algo debe ocurrir una vez por pulsación: contar, alternar, siguiente paso",
+"En todas las entradas, por seguridad: un flanco filtra el ruido y los contactos con rebote",
+"Para el paro de emergencia, para que reaccione en el primer scan",
+"Nunca: un flanco es demasiado corto para que lo vean las salidas"
+],
+"why": "Un flanco es verdadero durante un scan. Sin él, un ADD o un counter se ejecutaría en cada scan mientras se mantiene el botón."
+},
+{
+"bank": "QUIZ_IV",
+"i": 17,
+"q": "¿Qué significa «stop dominante»?",
+"a": [
+"La entrada STOP se lee primero en cada scan, antes que todas las demás entradas",
+"Cuando START y STOP se pulsan juntos, gana STOP",
+"STOP es un botón más grande",
+"STOP está cableado a la primera entrada"
+],
+"why": "En un seal-in el contacto STOP está en serie con todo. Con SET y RST, el rung de reset va el último."
+},
+{
+"bank": "QUIZ_IV",
+"i": 18,
+"q": "Un INT de 16 bits contiene 30 000. El programa suma 5 000. ¿Cuál es el riesgo?",
+"a": [
+"Ninguno: el PLC cambia la variable a un número de 32 bits por sí solo cuando hace falta",
+"Pasa de 32 767: da la vuelta, se satura o detiene el PLC, según la marca",
+"El PLC lo redondea a 32 000",
+"Se convierte en un REAL"
+],
+"why": "Un INT va de -32 768 a 32 767. Los totales, los pulsos y los tiempos en ms necesitan un DINT de 32 bits."
+},
+{
+"bank": "QUIZ_IV",
+"i": 19,
+"q": "Un sensor de presión da 4 a 20 mA para 0 a 10 bar. El PLC lee 12 mA. ¿Cuál es la presión?",
+"a": [
+"6 bar",
+"5 bar",
+"7.5 bar",
+"12 bar"
+],
+"why": "12 mA está justo a la mitad entre 4 y 20 (8 de 16 mA). La mitad de 10 bar son 5 bar."
+},
+{
+"bank": "QUIZ_IV",
+"i": 20,
+"q": "Debes cambiar un rung en una máquina del cliente que está funcionando. ¿Qué haces primero?",
+"a": [
+"Ir online y cambiarlo de inmediato: un online change mantiene la máquina en marcha, así que no puede pasar nada",
+"Guardar el programa que está ahora en el PLC y compararlo con tu copia",
+"Reiniciar la memoria del PLC",
+"Apagar la alimentación"
+],
+"why": "Sin una copia de seguridad del estado real no puedes volver atrás. Luego: avisar al operador, cambiar, probar, comentar, guardar la nueva versión."
+},
+{
+"bank": "QUIZ_IV",
+"i": 21,
+"q": "Los contactores de avance y retroceso nunca deben cerrarse juntos. ¿Dónde pones el interlock?",
+"a": [
+"Solo en el programa: los interlocks de software se prueban y no se desgastan como los contactos",
+"Solo en la HMI, como un botón bloqueado",
+"En el programa Y en el cableado (contactos NC o un bloqueo mecánico)",
+"En ninguna parte: el operador se encarga"
+],
+"why": "El programa puede estar mal, un contactor puede quedarse pegado. El interlock de hardware funciona cuando el software no."
+},
+{
+"bank": "QUIZ_IV",
+"i": 22,
+"q": "¿Por qué en algunos diseños se copia una entrada a un bit de memoria al inicio del programa?",
+"a": [
+"Es más rápido: el PLC lee un bit de memoria diez veces más rápido que una entrada de una tarjeta",
+"Un solo lugar asigna la dirección real a un nombre: un cable cambiado necesita un solo cambio",
+"Las entradas no se pueden usar directamente en ladder",
+"Para ahorrar memoria"
+],
+"why": "Una capa de mapeo de I/O mantiene la lógica libre de direcciones de hardware. También da un solo lugar para filtrar y para hacer forcing en las pruebas."
+},
+{
+"bank": "QUIZ_IV",
+"i": 23,
+"q": "¿Cuál es la diferencia entre un seal-in y un coil SET tras un corte de energía?",
+"a": [
+"Ninguna: ambos son bits, y todos los bits se ponen a 0 cuando el PLC arranca de nuevo tras un corte",
+"El seal-in está apagado tras el corte. Un bit SET en memoria retentive sigue encendido",
+"El seal-in sigue encendido, el bit SET está apagado",
+"SET siempre está apagado tras un corte"
+],
+"why": "Esto decide si la máquina arranca sola cuando vuelve la energía. Las órdenes de marcha no deben ser retentive."
+},
+{
+"bank": "QUIZ_IV",
+"i": 24,
+"q": "¿Qué escribes en un comentario de rung?",
+"a": [
+"Los nombres de las instrucciones y las direcciones del rung, escritos otra vez con palabras",
+"Por qué existe el rung y qué significa para la máquina",
+"Tu nombre",
+"Nada: el código se explica solo"
+],
+"why": "«NO I0.3 AND NC M5.1» ya se ve. «La pinza debe estar abierta antes del eyector» es lo que necesita la siguiente persona."
+},
+{
+"bank": "QUIZ_IV",
+"i": 25,
+"q": "El LED de salida del PLC está en ON, pero la válvula no conmuta. ¿Cuál es tu siguiente paso?",
+"a": [
+"Cambiar el programa para que la salida se active por segunda vez un poco más tarde",
+"Medir la tensión en la bobina de la válvula y luego seguirla hacia atrás",
+"Reemplazar el PLC",
+"Reiniciar el PLC"
+],
+"why": "El LED demuestra que el programa y la tarjeta hicieron su parte. La falla está en el campo: mide dónde se pierden los 24 V."
+},
+{
+"bank": "QUIZ_IV",
+"i": 26,
+"q": "El LED del sensor está encendido (ve la pieza), pero el LED de la entrada del PLC sigue apagado. ¿Qué es probable?",
+"a": [
+"El programa está mal: la entrada se usa con el tipo de contacto equivocado en el primer rung",
+"Un cable roto, un borne equivocado o el tipo de sensor equivocado (PNP / NPN)",
+"El scan es demasiado lento",
+"La tarjeta de salida está averiada"
+],
+"why": "La señal se pierde entre el sensor y la tarjeta. Mide en el borne de la entrada."
+},
+{
+"bank": "QUIZ_IV",
+"i": 27,
+"q": "Una máquina se detiene «sola» más o menos una vez al día. ¿Cómo empiezas?",
+"a": [
+"Reescribir la secuencia de forma más limpia: las paradas aleatorias vienen de programas que han crecido con los años",
+"Leer el historial de alarmas y el buffer de diagnóstico, y luego atrapar la primera causa",
+"Cambiar el PLC",
+"Esperar a que empeore"
+],
+"why": "Reúne primero los hechos. Una parada aleatoria necesita una trampa: guarda con latch qué condición cayó primero. No cambies el código a ciegas."
+},
+{
+"bank": "QUIZ_IV",
+"i": 28,
+"q": "Una secuencia se queda colgada en el paso 4. ¿Cómo encuentras rápido el motivo?",
+"a": [
+"Leer todo el programa desde el primer rung, para entenderlo todo antes de tocar nada",
+"Ir online y encontrar el contacto que no es verdadero en la transición del paso 4",
+"Reiniciar la máquina",
+"Forzar el siguiente paso"
+],
+"why": "El número de paso te dice dónde espera, la transición te dice qué espera. Luego comprueba ese sensor en la máquina."
+},
+{
+"bank": "QUIZ_IV",
+"i": 29,
+"q": "Has forzado una entrada para probar algo. ¿Qué debes hacer antes de irte?",
+"a": [
+"Nada: los forces se borran solos al cerrar el software de programación",
+"Quitar TODOS los forces y comprobar que no queda ninguno",
+"Volver a hacer el download del programa",
+"Pasar a STOP"
+],
+"why": "Un force olvidado es un bypass oculto: el programa ya no ve la máquina real. La mayoría de los PLC tienen un LED de force."
+},
+{
+"bank": "QUIZ_IV",
+"i": 30,
+"q": "Un motor dispara su relé térmico tras diez minutos de funcionamiento. ¿Programa o campo?",
+"a": [
+"Programa: un timer o un counter en el rung del motor activa la salida demasiadas veces",
+"Campo: mide la corriente, comprueba la carga y el ajuste del relé",
+"Red",
+"La HMI"
+],
+"why": "Un programa no puede hacer que un motor consuma demasiada corriente mientras funciona. Busca una carga mecánica, una fase que falta, un ajuste equivocado."
+},
+{
+"bank": "QUIZ_IV",
+"i": 31,
+"q": "Tras un download la máquina usa setpoints equivocados, pero solo cambiaste un rung. ¿Por qué puede pasar?",
+"a": [
+"El rung cambiado estaba mal y ahora escribe en las words de los setpoints",
+"El download devolvió los data blocks a sus valores iniciales",
+"El PLC es demasiado viejo",
+"La HMI es lenta"
+],
+"why": "Los setpoints ajustados en obra viven en la memoria del PLC, no en tu archivo offline. Haz un upload de los valores actuales antes de un download completo."
+},
+{
+"bank": "QUIZ_IV",
+"i": 32,
+"q": "Un transmisor de 4 a 20 mA lee 0 mA. ¿Qué significa?",
+"a": [
+"El valor está en su mínimo: 0 mA es el inicio del rango, así que el tanque está vacío",
+"Un cable roto o un transmisor muerto: una señal sana es de al menos 4 mA",
+"El valor es negativo",
+"El escalado está mal"
+],
+"why": "Esta es la razón del «cero vivo» (live zero). El programa debe vigilar un valor por debajo de unos 3.6 mA y generar una falla."
+},
+{
+"bank": "QUIZ_IV",
+"i": 33,
+"q": "Una entrada parpadea entre ON y OFF sin motivo. ¿Qué buscas?",
+"a": [
+"Un error de programa: dos rungs que escriben la misma entrada en scans distintos",
+"Un borne flojo, un cable dañado o ruido de un cable de motor",
+"Una CPU lenta",
+"Una dirección IP equivocada"
+],
+"why": "El parpadeo es eléctrico. Revisa los bornes y el recorrido del cable. Un filtro de entrada corto lo oculta pero no lo repara."
+},
+{
+"bank": "QUIZ_IV",
+"i": 34,
+"q": "¿Basta con cablear el paro de emergencia a una entrada normal del PLC y detener la máquina en el programa?",
+"a": [
+"Sí, si el programa está probado y el paro de emergencia está en el primer rung del programa",
+"No: debe cortar la energía peligrosa mediante un relé de seguridad o un PLC de seguridad",
+"Sí, con dos entradas",
+"Solo para máquinas pequeñas"
+],
+"why": "Un PLC estándar puede fallar con la salida activa. El programa estándar solo recibe una copia de la señal, para reiniciar la secuencia y mostrar un mensaje."
+},
+{
+"bank": "QUIZ_IV",
+"i": 35,
+"q": "¿Por qué un botón de paro se cablea como contacto normalmente cerrado?",
+"a": [
+"Es más rápido: el PLC ve antes un contacto que se abre que uno que se cierra",
+"Un cable roto actúa entonces como un paro pulsado: la máquina se detiene",
+"Es más barato",
+"Para que el piloto esté encendido"
+],
+"why": "Seguridad positiva (fail-safe): la señal que permite funcionar debe ser 1. Cada falla en el cable lleva al lado seguro."
+},
+{
+"bank": "QUIZ_IV",
+"i": 36,
+"q": "¿Para qué sirve un circuito de seguridad de dos canales?",
+"a": [
+"Dos operadores pueden detener la máquina desde dos lugares al mismo tiempo",
+"Un solo fallo no puede anular la función de seguridad, y se detecta",
+"Más velocidad",
+"Dos tensiones"
+],
+"why": "Los dos canales deben coincidir. Si difieren, el relé de seguridad se niega a rearmarse."
+},
+{
+"bank": "QUIZ_IV",
+"i": 37,
+"q": "La puerta de protección se abrió y se ha vuelto a cerrar. ¿Puede continuar la máquina por sí sola?",
+"a": [
+"Sí: al cerrarse la puerta el peligro ha pasado, y esperar cuesta producción",
+"No: la puerta cerrada solo permite un arranque. Alguien debe hacer reset y arrancar",
+"Sí, después de 5 s",
+"Solo de noche"
+],
+"why": "Sin reinicio automático. Una persona aún podría estar dentro de una protección grande."
+},
+{
+"bank": "QUIZ_IV",
+"i": 38,
+"q": "¿Qué es el bloqueo y etiquetado (LOTO, lock-out / tag-out)?",
+"a": [
+"Una contraseña y un bloqueo de escritura del PLC, para que nadie cambie el programa mientras trabajas",
+"Cortar la energía, bloquearla con tu propio candado y colocar una etiqueta",
+"Una prueba de red",
+"Un tipo de fusible"
+],
+"why": "Tu candado, tu llave. Nadie puede conectar la máquina mientras tienes las manos dentro. Libera también la energía almacenada: aire, hidráulica, resortes."
+},
+{
+"bank": "QUIZ_IV",
+"i": 39,
+"q": "Un sensor DC de 3 hilos tiene un hilo marrón, uno azul y uno negro. ¿Cuál es cuál?",
+"a": [
+"Marrón = señal, azul = +24 V, negro = 0 V",
+"Marrón = +24 V, azul = 0 V, negro = señal",
+"Marrón = 0 V, azul = señal, negro = +24 V",
+"Depende del fabricante del sensor y del PLC"
+],
+"why": "Este código de colores es el estándar para sensores DC. Un cuarto hilo, blanco, es una segunda salida."
+},
+{
+"bank": "QUIZ_IV",
+"i": 40,
+"q": "¿Por qué se coloca un diodo en una bobina DC de relé o de válvula?",
+"a": [
+"Para que la bobina se active más rápido, porque el diodo deja pasar más corriente al principio",
+"Para eliminar el pico de tensión cuando se desconecta la bobina",
+"Para mostrar la polaridad",
+"Para ahorrar energía"
+],
+"why": "Una bobina se opone a la pérdida de corriente con un pico de alta tensión. El diodo de rueda libre da un camino a la corriente y protege la salida."
+},
+{
+"bank": "QUIZ_IV",
+"i": 41,
+"q": "Salida a relé o salida a transistor: ¿cuál para una señal que conmuta muchas veces por segundo?",
+"a": [
+"Relé: el contacto es más robusto, así que puede conmutar mucho más a menudo que un transistor",
+"Transistor: sin partes móviles, rápido, sin desgaste",
+"Las dos son iguales",
+"Ninguna"
+],
+"why": "Una salida a relé puede conmutar AC y DC y corrientes mayores, pero es lenta y se desgasta. Las salidas a transistor son para 24 V DC."
+},
+{
+"bank": "QUIZ_IV",
+"i": 42,
+"q": "¿Para qué se usa el contacto auxiliar de un contactor en un sistema con PLC?",
+"a": [
+"Para llevar la corriente del motor cuando los contactos principales están gastados y se calientan",
+"Como realimentación: el PLC ve que el contactor realmente se cerró",
+"Para enfriar la bobina",
+"Como fusible"
+],
+"why": "Se comparan la orden y la realimentación. Sin realimentación tras un tiempo corto hay una falla: bobina, fusible o un magnetotérmico disparado."
+},
+{
+"bank": "QUIZ_IV",
+"i": 43,
+"q": "Un sensor PNP da +24 V en su hilo de señal cuando está activo. ¿Qué tarjeta de entrada necesita?",
+"a": [
+"Una entrada sinking (el común es 0 V)",
+"Una entrada sourcing (el común es +24 V)",
+"Una entrada analógica",
+"Una entrada a relé"
+],
+"why": "El PNP entrega corriente (source), así que la entrada debe absorberla (sink). Los sensores NPN conmutan a 0 V y necesitan el otro tipo."
+},
+{
+"bank": "QUIZ_IV",
+"i": 44,
+"q": "¿Por qué el campo (sensores y válvulas) tiene su propio fusible o magnetotérmico, aparte de la alimentación del PLC?",
+"a": [
+"Los sensores necesitan otra tensión que el PLC, así que no pueden compartir fusible",
+"Un cortocircuito en un cable de la máquina no apaga el PLC",
+"Es más barato",
+"Para la HMI"
+],
+"why": "Así el PLC sigue vivo, puede informar de la falla y la encuentras más rápido."
+},
+{
+"bank": "QUIZ_IV",
+"i": 45,
+"q": "¿Cuál es la diferencia entre upload y download?",
+"a": [
+"Download: del PLC al PC, como una descarga de internet. Upload: del PC al PLC",
+"Download: del PC al PLC. Upload: del PLC al PC",
+"Upload es más rápido",
+"Download es solo para el firmware"
+],
+"why": "Confundirlos sobrescribe el lado equivocado. Lee el cuadro de diálogo antes de hacer clic."
+},
+{
+"bank": "QUIZ_IV",
+"i": 46,
+"q": "Te conectas a un PLC que no conoces. ¿Qué compruebas antes de cambiar nada?",
+"a": [
+"Nada: siempre puedes ir online primero y mirar, el PLC se protege de proyectos equivocados",
+"Que tu proyecto coincide con el PLC, que tienes una copia de seguridad y el estado de la máquina",
+"El color del cable",
+"El idioma de la HMI"
+],
+"why": "Compara primero online y offline. Un proyecto equivocado o viejo cargado en una máquina en marcha es el desastre clásico."
+},
+{
+"bank": "QUIZ_IV",
+"i": 47,
+"q": "El PLC está en STOP y un LED rojo de falla está encendido. ¿Dónde miras primero?",
+"a": [
+"En el programa, rung por rung desde arriba, hasta encontrar el que parece mal",
+"En el buffer de diagnóstico: dice qué detuvo la CPU",
+"En la HMI",
+"En el fusible del motor"
+],
+"why": "El buffer nombra la causa: una división por cero, un índice fuera de un array, un módulo que falta. Sobrevive a un corte de energía, así que léelo antes de reiniciar."
+},
+{
+"bank": "QUIZ_IV",
+"i": 48,
+"q": "¿Por qué se usa remote I/O?",
+"a": [
+"Es más preciso, porque las señales se miden dos veces y se comparan",
+"El I/O está cerca de la máquina: cables de sensor cortos, un cable de bus",
+"No necesita alimentación",
+"Reemplaza al PLC"
+],
+"why": "Menos cableado, más rápido de montar, y las estaciones se pueden probar una por una."
+},
+{
+"bank": "QUIZ_IV",
+"i": 49,
+"q": "Te dan una máquina nueva para programar. ¿Qué pides primero?",
+"a": [
+"El programa de una máquina parecida, para copiarlo y cambiar los nombres",
+"La descripción funcional, la lista de I/O, los planos y el concepto de seguridad",
+"El precio",
+"Las pantallas de la HMI"
+],
+"why": "Sin la descripción funcional adivinas. Sin la lista de I/O y los planos no puedes probar."
+},
+{
+"bank": "QUIZ_IV",
+"i": 50,
+"q": "¿Cuál es la diferencia entre un FAT y un SAT?",
+"a": [
+"FAT es la prueba del software por el programador, SAT es la prueba del hardware por el electricista",
+"FAT: prueba en el fabricante antes de la entrega. SAT: prueba en el cliente tras la instalación",
+"La misma prueba, con dos nombres",
+"SAT va primero"
+],
+"why": "Los problemas encontrados en el FAT cuestan una fracción de los que se encuentran en obra."
+},
+{
+"bank": "QUIZ_IV",
+"i": 51,
+"q": "Has cambiado el programa en obra. ¿Cómo lo dejas?",
+"a": [
+"Tal como está: el programa del PLC es la documentación, y cualquiera puede hacer un upload cuando haga falta",
+"Comentado, guardado como nueva versión, con una copia de seguridad en el cliente y el cliente informado",
+"Borrado de tu portátil",
+"Con una contraseña que solo tú conoces"
+],
+"why": "La siguiente persona, quizá tú dentro de un año, debe ver qué cambió y por qué."
+},
+{
+"bank": "QUIZ_IV",
+"i": 52,
+"q": "¿Qué nombre de tag es el mejor?",
+"a": [
+"M12.3",
+"Memory_Bit_Number_12",
+"Clamp_Closed_LS",
+"Temp"
+],
+"why": "Un buen nombre dice el dispositivo y el estado. La dirección puede cambiar; el significado se queda."
+},
+{
+"bank": "QUIZ_IV",
+"i": 53,
+"q": "¿Qué regla vale para el modo manual?",
+"a": [
+"Todos los interlocks están desactivados, para que el técnico pueda mover todo y liberar una pieza atascada",
+"Los interlocks de seguridad y de colisión siguen activos; un movimiento a la vez",
+"Es solo para el programador",
+"La secuencia continúa"
+],
+"why": "El modo manual es donde las personas están cerca de la máquina. Necesita más cuidado, no menos."
+},
+{
+"bank": "QUIZ_IV",
+"i": 54,
+"q": "Se corta la energía. ¿Qué hace una válvula 5/2 con una bobina y un resorte, y qué hace una válvula con dos bobinas?",
+"a": [
+"Las dos se quedan donde están: una válvula necesita aire y una señal para cambiar de posición",
+"Con resorte: vuelve a la posición de reposo. Con dos bobinas: se queda",
+"Las dos vuelven",
+"Las dos van a la posición central"
+],
+"why": "Esto decide qué hace el cilindro en un corte de energía. Elígelo a propósito para cada eje."
+},
+{
+"bank": "QUIZ_IV",
+"i": 55,
+"q": "¿Por qué la velocidad de un cilindro neumático se regula con un estrangulador en el aire de ESCAPE?",
+"a": [
+"Ahorra aire comprimido, porque el aire que sale del cilindro se usa por segunda vez",
+"El pistón queda sujeto entre dos colchones de aire: el movimiento es suave",
+"Es más ruidoso",
+"Es más barato"
+],
+"why": "La regulación a la salida (meter-out) es la forma normal. Estrangular el aire de alimentación da un movimiento a tirones."
+},
+{
+"bank": "QUIZ_IV",
+"i": 56,
+"q": "Un cilindro es más lento que la semana pasada. ¿Qué compruebas primero?",
+"a": [
+"El programa del PLC: seguramente alguien cambió un timer de la secuencia",
+"La presión de alimentación, luego las fugas, el estrangulador y el silenciador",
+"La red",
+"El color del sensor"
+],
+"why": "Empieza por el manómetro. Un silenciador de escape obstruido es una causa común y barata."
+},
+{
+"bank": "QUIZ_IV",
+"i": 57,
+"q": "En una frase cada uno: ¿qué hacen P, I y D en un controlador PID?",
+"a": [
+"P es la potencia de la resistencia, I es la entrada del sensor, D es el retardo de la válvula",
+"P: el error ahora. I: el error que persiste. D: la rapidez con que cambia",
+"Son tres sensores",
+"P e I son lo mismo"
+],
+"why": "La mayoría de los lazos funcionan bien como PI. D ayuda en lazos lentos como la temperatura y perjudica con señales ruidosas."
+},
+{
+"bank": "QUIZ_IV",
+"i": 58,
+"q": "¿Por qué 4 a 20 mA y no 0 a 10 V para un sensor lejano?",
+"a": [
+"Es el estándar más nuevo, y las tarjetas de entrada nuevas ya no pueden leer señales de tensión",
+"La longitud del cable no la afecta, hay menos ruido y menos de 4 mA indica un cable roto",
+"No necesita cable",
+"Es más barato"
+],
+"why": "La tensión cae a lo largo de un cable largo. La corriente es la misma en todo el lazo."
+},
+{
+"bank": "QUIZ_IV",
+"i": 59,
+"q": "Un lazo de control oscila arriba y abajo alrededor del setpoint. ¿Qué cambias primero?",
+"a": [
+"Más ganancia, para que el controlador corrija cada oscilación con más fuerza",
+"Menos ganancia (P), luego un tiempo integral más largo",
+"Un scan más rápido",
+"Un sensor nuevo"
+],
+"why": "Demasiada ganancia o una acción integral demasiado rápida hace oscilar el lazo. Cambia un valor a la vez y observa una tendencia."
+},
+{
+"bank": "QUIZ_IV",
+"i": 60,
+"q": "¿Cómo cambia un variador de frecuencia (VFD) la velocidad de un motor AC?",
+"a": [
+"Cambia solo la tensión: con menos tensión el motor gira más despacio",
+"Cambia la frecuencia de la alimentación, y la tensión con ella",
+"Conmuta los polos",
+"Con una caja reductora"
+],
+"why": "La velocidad sigue a la frecuencia. La tensión se reduce junto con ella, para mantener bien el flujo del motor."
+},
+{
+"bank": "QUIZ_IV",
+"i": 61,
+"q": "¿Por qué se ajustan los tiempos de rampa en un variador?",
+"a": [
+"Para dar al PLC tiempo de leer la velocidad antes de que el motor empiece a girar",
+"Para limitar la corriente y el choque mecánico al arrancar y al parar",
+"Para la pantalla",
+"No hacen falta"
+],
+"why": "Una rampa de deceleración demasiado corta dispara el variador con una falla de sobretensión: el motor devuelve energía."
+},
+{
+"bank": "QUIZ_IV",
+"i": 62,
+"q": "¿Para qué sirve un arranque estrella-triángulo?",
+"a": [
+"Una velocidad final más alta, porque el triángulo da al motor más tensión que la red",
+"Una corriente de arranque más baja: aproximadamente un tercio",
+"Para invertir el motor",
+"Para ahorrar un contactor"
+],
+"why": "En estrella cada devanado recibe menos tensión. El par también baja a un tercio, así que solo sirve para arranques ligeros."
+},
+{
+"bank": "QUIZ_IV",
+"i": 63,
+"q": "¿Qué hace el watchdog de un PLC?",
+"a": [
+"Protege el programa contra cambios de personas que no tienen la contraseña",
+"Vigila el scan time: si es demasiado largo, la CPU pasa a STOP",
+"Cuenta las entradas",
+"Comprueba la contraseña"
+],
+"why": "Un bucle sin fin o un scan demasiado largo dejaría las salidas congeladas. El watchdog lo convierte en una parada clara."
+},
+{
+"bank": "QUIZ_IV",
+"i": 64,
+"q": "¿Cuántos bits hay en un byte, una word y una double word?",
+"a": [
+"4, 8, 16",
+"8, 16, 32",
+"8, 32, 64",
+"10, 100, 1000"
+],
+"why": "Así que MW10 son dos bytes, y un DINT o un REAL necesita cuatro."
+},
+{
+"bank": "QUIZ_IV",
+"i": 65,
+"q": "¿Qué es la memoria retentive y qué pones en ella?",
+"a": [
+"Memoria que conserva su valor tras un corte de energía. Van datos: totales, horas de funcionamiento, recetas. Las órdenes de marcha no",
+"Memoria más rápida para timers",
+"Memoria que solo la HMI puede escribir",
+"Memoria para el programa de seguridad"
+],
+"why": "Añade después el motivo: una orden de marcha retentive reiniciaría la máquina al volver la energía, y eso no está permitido."
+},
+{
+"bank": "QUIZ_IV",
+"i": 66,
+"q": "El cliente dice: «Tras un corte de energía la máquina arrancó sola». ¿Dónde miras primero?",
+"a": [
+"En los ajustes de red",
+"En la memoria de marcha y de pasos que es retentive (bits SET / latch), y en los flancos de señales que se mantienen activas",
+"En el escalado analógico",
+"En el scan time"
+],
+"why": "Dos causas: una orden en memoria retentive (en Rockwell cada latch OTL), o una señal mantenida que genera un flanco en el first scan. Solución: memoria normal o un reset en el first scan."
+},
+{
+"bank": "QUIZ_IV",
+"i": 67,
+"q": "¿Cómo pruebas qué hace una máquina tras un corte de energía?",
+"a": [
+"Leer el programa con atención",
+"Apagar el interruptor principal en mitad de un ciclo, esperar, volver a encender: observar qué se mueve y luego comprobar los totales",
+"Poner el PLC en STOP y volver a RUN una vez",
+"Desenchufar la HMI"
+],
+"why": "Solo la prueba real muestra válvulas que caen, pinzas que se abren y valores que se pierden. Hazla en varios pasos del ciclo."
+},
+{
+"bank": "QUIZ_IV",
+"i": 68,
+"q": "¿Cuál es la diferencia entre un FC y un FB?",
+"a": [
+"Un FC no tiene memoria propia; un FB guarda datos estáticos en una instancia para cada llamada",
+"Un FC se escribe en ladder y un FB solo en Structured Text",
+"Un FB es más rápido porque no tiene parámetros",
+"Un FC puede llamar a bloques; un FB no"
+],
+"why": "FC: mismas entradas, mismas salidas, solo variables temporales. FB: las variables estáticas, los timers y los flancos viven en su instancia."
+},
+{
+"bank": "QUIZ_IV",
+"i": 69,
+"q": "Necesitas un bloque para un motor con latch de marcha/paro y un timeout de realimentación. ¿FC o FB?",
+"a": [
+"FC, porque se llama muchas veces",
+"FB: el latch y el timer deben recordar su estado entre scans",
+"Cualquiera: la memoria no importa en los bloques",
+"Ninguno: los latches no pueden ir en bloques"
+],
+"why": "Todo lo que recuerda (latch, timer, flanco, counter) necesita la memoria estática de una instancia de FB."
+},
+{
+"bank": "QUIZ_IV",
+"i": 70,
+"q": "Dos motores usan el mismo FB, y al arrancar uno arranca también el otro. ¿La razón más probable?",
+"a": [
+"El scan del PLC es demasiado lento",
+"El bloque usa un bit M global, o las dos llamadas comparten una instancia",
+"El FB necesita un parámetro IN_OUT",
+"Los FB no pueden manejar dos motores"
+],
+"why": "La memoria dentro de un FB debe ser #static (una por instancia), y cada llamada necesita su propia instancia."
+},
+{
+"bank": "QUIZ_IV",
+"i": 71,
+"q": "¿Qué es un DB de instancia (datos de instancia)?",
+"a": [
+"La memoria de una llamada a un FB: sus parámetros y variables estáticas",
+"Una lista de todos los bloques del proyecto",
+"Las variables temporales de un FC",
+"Una copia de seguridad del programa del PLC"
+],
+"why": "Cada llamada a un FB recibe su propia instancia; así un solo bloque puede manejar diez motores de forma independiente."
+},
+{
+"bank": "QUIZ_IV",
+"i": 72,
+"q": "¿Qué son los parámetros IN, OUT e IN_OUT?",
+"a": [
+"IN lo lee el bloque, OUT lo escribe, IN_OUT se lee y se escribe",
+"IN son digitales, OUT analógicos, IN_OUT ambos",
+"IN se ejecutan primero, OUT al final, IN_OUT en medio",
+"Son solo comentarios para el lector"
+],
+"why": "La interfaz dice qué entra y qué sale; IN_OUT pasa algo que el bloque modifica."
+},
+{
+"bank": "QUIZ_IV",
+"i": 73,
+"q": "¿Qué define IEC 61131-3?",
+"a": [
+"Los lenguajes del PLC (LD, FBD, ST, SFC) y unidades de programa como FUNCTION y FUNCTION_BLOCK",
+"Los colores de los pulsadores",
+"El nivel de seguridad de una máquina",
+"Los colores de los cables en un tablero"
+],
+"why": "La parte 3 de IEC 61131 es la parte de programación, que siguen todas las grandes marcas de PLC."
+},
+{
+"bank": "QUIZ_IV",
+"i": 74,
+"q": "Nombra una norma de seguridad de máquinas y di qué mide.",
+"a": [
+"ISO 13849-1: el Performance Level (PL a a e) de una función de seguridad",
+"IEC 61131-3: el nivel de seguridad de un programa de PLC",
+"IEC 60617: el nivel de seguridad de un símbolo",
+"ISA-95: la seguridad de una red"
+],
+"why": "ISO 13849-1 da PL a–e; IEC 62061 hace el mismo trabajo con SIL 1–3."
+},
+{
+"bank": "QUIZ_IV",
+"i": 75,
+"q": "Explica el scan cycle del PLC.",
+"a": [
+"Lee todas las entradas en la imagen, ejecuta el programa de arriba abajo, escribe las salidas",
+"Reacciona a cada entrada en el momento en que cambia, un rung a la vez, sin orden fijo",
+"Escribe primero las salidas, luego lee las entradas y ejecuta el programa desde abajo",
+"Ejecuta todos los rungs a la vez y actualiza una salida en cuanto termina su rung"
+],
+"why": "Las entradas quedan congeladas durante todo el scan; las salidas cambian solo al final. Por eso importa el orden de los rungs."
+},
+{
+"bank": "QUIZ_IV",
+"i": 76,
+"q": "¿Por qué un pulsador STOP se cablea con un contacto NC?",
+"a": [
+"Un cable roto o un contacto averiado detiene entonces la máquina",
+"Los pulsadores NC son más baratos y duran más que los NO",
+"La tarjeta de entrada del PLC solo puede leer contactos NC, no NO",
+"Para que el piloto rojo de paro se encienda mientras la máquina funciona"
+],
+"why": "Seguridad positiva (fail-safe): un circuito de paro roto debe verse como «paro pulsado». En el programa usas entonces un contacto NO (examine-if-closed)."
+},
+{
+"bank": "QUIZ_IV",
+"i": 77,
+"q": "Un sensor PNP (sourcing) da +24 V cuando está activo. ¿Qué tarjeta de entrada necesita?",
+"a": [
+"Una tarjeta de entrada sinking (la corriente fluye hacia la entrada y a 0 V)",
+"Una tarjeta de entrada sourcing (la tarjeta también entrega +24 V)",
+"Cualquier tarjeta digital: la polaridad de las señales DC no importa",
+"Una tarjeta de entrada analógica 0–10 V, porque el sensor da una tensión"
+],
+"why": "Dispositivo sourcing → entrada sinking. Los sensores PNP son el estándar en Europa, los NPN en partes de Asia."
+},
+{
+"bank": "QUIZ_IV",
+"i": 78,
+"q": "¿Qué significa «retentive» para un bit de memoria o un counter?",
+"a": [
+"Conserva su valor tras un corte de energía o un paso STOP → RUN",
+"Se pone a cero al inicio de cada scan cycle",
+"Solo lo puede escribir la HMI, nunca el programa",
+"Es de solo lectura, así que el programa no puede cambiarlo en absoluto"
+],
+"why": "Los counters, los totales y los estados de máquina a menudo deben sobrevivir a un corte de energía: ponlos en memoria retentive."
+},
+{
+"bank": "QUIZ_IV",
+"i": 79,
+"q": "¿Para qué se usa el bit de first scan?",
+"a": [
+"Para poner valores iniciales una sola vez al arrancar (setpoints, reset de pasos)",
+"Para contar cuántos scans ha hecho la CPU desde que se conectó",
+"Para detectar en cualquier momento una falla de hardware en una tarjeta de entrada",
+"Para generar un pulso de reloj de 1 Hz para todos los pilotos intermitentes y luces de alarma"
+],
+"why": "Siemens: OB100 o el flag de first scan; Rockwell: S:FS; CODESYS: un flag INIT."
+},
+{
+"bank": "QUIZ_IV",
+"i": 80,
+"q": "Un pulso de entrada dura 5 ms y el scan time es de 20 ms. ¿Qué puede pasar?",
+"a": [
+"El PLC puede perder el pulso por completo",
+"Nada: el PLC siempre ve todos los pulsos",
+"El PLC ve el mismo pulso cuatro veces",
+"La CPU se detiene con una falla de tiempo de ciclo"
+],
+"why": "Las entradas se leen una vez por scan. Usa un high-speed counter, una entrada de interrupción o una tarjeta de entrada que alargue los pulsos."
+},
+{
+"bank": "QUIZ_IV",
+"i": 81,
+"q": "¿Qué es el watchdog de la CPU (tiempo de ciclo máximo)?",
+"a": [
+"Si un scan tarda demasiado, la CPU pasa a STOP o llama a una rutina de error",
+"Una función que reinicia la HMI cuando su pantalla deja de actualizarse",
+"Una comprobación de la batería de respaldo que la CPU hace cada hora",
+"Un timer que apaga todas las salidas tras una hora entera sin cambios en las entradas"
+],
+"why": "Un programa atascado en un bucle no debe congelar las salidas. Siemens llama a OB80, Rockwell genera una major fault."
+},
+{
+"bank": "QUIZ_IV",
+"i": 82,
+"q": "PLC o DCS: ¿cuál es la diferencia habitual?",
+"a": [
+"PLC: máquinas y lógica rápida. DCS: un sistema integrado para una planta de proceso grande",
+"Un DCS es solo un PLC pequeño, usado para un solo motor o una sola válvula de una máquina",
+"Un PLC no puede hacer ningún control analógico, así que cada lazo analógico necesita un DCS",
+"No hay diferencia: los dos nombres significan exactamente el mismo producto"
+],
+"why": "Hoy la línea es difusa, pero esa es la respuesta clásica: máquinas → PLC, refinería o central eléctrica → DCS."
+},
+{
+"bank": "QUIZ_IV",
+"i": 83,
+"q": "¿HMI o SCADA?",
+"a": [
+"HMI: el panel de operador de una máquina. SCADA: la supervisión de toda una planta",
+"Son lo mismo: dos nombres para un panel de operador de una máquina",
+"SCADA es un lenguaje de programación de PLC; HMI es la pantalla que lo muestra",
+"La HMI corre dentro de la CPU del PLC; SCADA corre dentro de cada sensor de toda la planta"
+],
+"why": "Ejemplos de SCADA: WinCC, Ignition, FactoryTalk View SE, AVEVA."
+}
+]

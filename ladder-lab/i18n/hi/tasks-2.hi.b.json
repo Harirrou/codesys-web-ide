@@ -1,0 +1,471 @@
+[
+ {
+  "id": "blk-motors",
+  "level": 5,
+  "plant": "panel",
+  "title": "Reusable blocks 1/3: दो motors, एक block",
+  "brief": "आपका पहला <b>block</b>। दो motors एक ही तरह start होते हैं: START दबाएँ, <b>1 s</b> के लिए <b>warning lamp</b> जलता है, फिर <b>STOP</b> तक motor चलता है (seal-in)। यह logic <b>एक बार</b> block <b>FB_Motor</b> के रूप में लिखें, parameters <code>IN Start</code>, <code>IN Stop</code>, <code>OUT Run</code>, <code>OUT Warn</code> के साथ, और इसे दो बार <b>CALL</b> करें: <b>Motor1</b> (PB1, run lamp L1, warning L5) और <b>Motor2</b> (PB2, run lamp L2, warning L6)। STOP (NC wired) दोनों को रोकता है। हर call की अपनी memory रहती है: एक motor तब start करें जब दूसरा अभी अपने warning time में हो।",
+  "hints": [
+   "Ladder के ऊपर “+ Block” दबाएँ, नाम FB_Motor रखें, और interface table में चारों parameters set करें। Block के अंदर addresses की जगह #Start, #Stop, #Run, #Warn लिखें।",
+   "Memory के लिए block के अपने variables इस्तेमाल करें: #Req (start request) और #Delay (एक TON)। हर instance को अपने #Req और #Delay अपने आप मिलते हैं।",
+   "Main program में: एक CALL box, block FB_Motor, instance Motor1, और जोड़ें Start=I0.0, Stop=I0.3, Run=Q0.0, Warn=Q0.4। फिर instance Motor2 के साथ दूसरा CALL।"
+  ],
+  "tests": [
+   "PB1: 1 s warning, फिर motor 1 चलता है",
+   "Motor 2 उसी तरह, अपने आप चलता है",
+   "हर instance का अपना timer है",
+   "STOP दोनों को रोकता है"
+  ]
+ },
+ {
+  "id": "drive-1",
+  "level": 5,
+  "plant": "vfdline",
+  "title": "Reusable blocks 2/3: एक drive (VFD) commission करें",
+  "brief": "Line बनाने से पहले एक technician की तरह <b>एक</b> drive, यानी outfeed (drive 3), commission करें। START / STOP इसे चलाते हैं। <b>Run command</b> (Q3.0) तभी निकलता है जब drive <b>Ready</b> (I3.0) बताए। <b>Speed reference</b> AQW6 knob से आता है, लेकिन <b>20 %</b> (5530) से कम कभी नहीं। <b>Feedback देखें</b>: अगर run command के 2 s के अंदर drive <b>Running</b> नहीं बताती (टूटा run wire, local mode में drive…), तो alarm दें। Drive <b>fault</b> (I3.2) भी alarm है। Alarm पर: run command बंद, fault lamp flash करता है। <b>RESET</b> alarm clear करता है और drive को <b>fault-reset pulse</b> (Q3.1, 0.5 s) देता है।",
+  "hints": [
+   "Minimum speed: knob को एक word में MOV करें, फिर CMP(MW10<5530) MOV(5530,MW10), फिर उसे AQW6 में MOV करें।",
+   "Feedback watchdog: NO(run command) NC(running feedback) TON(T0,2s)। जवाब के बिना command हमेशा alarm है।",
+   "Drives rising edge पर reset होती हैं: TP timer RESET button से साफ 0.5 s का pulse बनाता है।"
+  ],
+  "tests": [
+   "START: drive 3 knob की speed पर चलती है",
+   "Minimum speed 20 %",
+   "Overload: run बंद, fault lamp, RESET से drive reset होती है",
+   "Drive से कोई जवाब नहीं: 2 s बाद alarm",
+   "STOP"
+  ]
+ },
+ {
+  "id": "sfc-1",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "GRAFCET से ladder: simultaneous branch",
+  "brief": "यह sequence <b>GRAFCET / SFC</b> chart के रूप में दिया गया है, जैसे कई machine builders sequences document करते हैं। इसे ladder में बदलें, <b>हर step के लिए एक memory bit</b> (M20.0 … M20.6) के साथ। A+ के बाद cylinders <b>B और C एक साथ काम करते हैं</b> (double line = simultaneous branch); A तभी वापस जाता है जब <b>दोनों</b> branches पूरी हो जाएँ। हर START पर एक cycle (initial step से, सब कुछ home पर)। STOP: सभी steps बंद, initial step ON।<div class=\"sfc-wrap\"><svg class=\"sfc\" viewBox=\"0 0 330 440\" width=\"280\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"GRAFCET chart\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" font-family=\"IBM Plex Mono, monospace\" font-size=\"11\"><rect x=\"148\" y=\"12\" width=\"34\" height=\"28\" rx=\"2\"/><rect x=\"152\" y=\"16\" width=\"26\" height=\"20\" rx=\"1\"/><text x=\"165\" y=\"30\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">0</text><line x1=\"182\" y1=\"26\" x2=\"192\" y2=\"26\"/><rect x=\"192\" y=\"15\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"223\" y=\"30\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">(home)</text><line x1=\"165\" y1=\"40\" x2=\"165\" y2=\"70\"/><line x1=\"154\" y1=\"56\" x2=\"176\" y2=\"56\" stroke-width=\"3\"/><text x=\"181\" y=\"60\" fill=\"currentColor\" stroke=\"none\">START·A0·B0·C0</text><rect x=\"148\" y=\"70\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"165\" y=\"88\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">1</text><line x1=\"182\" y1=\"84\" x2=\"192\" y2=\"84\"/><rect x=\"192\" y=\"73\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"223\" y=\"88\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">Y1: A+</text><line x1=\"165\" y1=\"98\" x2=\"165\" y2=\"128\"/><line x1=\"154\" y1=\"113\" x2=\"176\" y2=\"113\" stroke-width=\"3\"/><text x=\"181\" y=\"117\" fill=\"currentColor\" stroke=\"none\">A1</text><line x1=\"85\" y1=\"128\" x2=\"245\" y2=\"128\"/><line x1=\"85\" y1=\"132\" x2=\"245\" y2=\"132\"/><line x1=\"105\" y1=\"132\" x2=\"105\" y2=\"146\"/><line x1=\"225\" y1=\"132\" x2=\"225\" y2=\"146\"/><rect x=\"88\" y=\"146\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"105\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">2</text><line x1=\"88\" y1=\"160\" x2=\"78\" y2=\"160\"/><rect x=\"16\" y=\"149\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"47\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">Y2: B+</text><rect x=\"208\" y=\"146\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"225\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">4</text><line x1=\"242\" y1=\"160\" x2=\"252\" y2=\"160\"/><rect x=\"252\" y=\"149\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"283\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">Y3: C+</text><line x1=\"105\" y1=\"174\" x2=\"105\" y2=\"206\"/><line x1=\"94\" y1=\"190\" x2=\"116\" y2=\"190\" stroke-width=\"3\"/><text x=\"89\" y=\"194\" text-anchor=\"end\" fill=\"currentColor\" stroke=\"none\">B1</text><line x1=\"225\" y1=\"174\" x2=\"225\" y2=\"206\"/><line x1=\"214\" y1=\"190\" x2=\"236\" y2=\"190\" stroke-width=\"3\"/><text x=\"241\" y=\"194\" fill=\"currentColor\" stroke=\"none\">C1</text><rect x=\"88\" y=\"206\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"105\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">3</text><line x1=\"88\" y1=\"220\" x2=\"78\" y2=\"220\"/><rect x=\"16\" y=\"209\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"47\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">B वापस</text><rect x=\"208\" y=\"206\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"225\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">5</text><line x1=\"242\" y1=\"220\" x2=\"252\" y2=\"220\"/><rect x=\"252\" y=\"209\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"283\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">C वापस</text><line x1=\"105\" y1=\"234\" x2=\"105\" y2=\"252\"/><line x1=\"225\" y1=\"234\" x2=\"225\" y2=\"252\"/><line x1=\"85\" y1=\"252\" x2=\"245\" y2=\"252\"/><line x1=\"85\" y1=\"256\" x2=\"245\" y2=\"256\"/><line x1=\"165\" y1=\"256\" x2=\"165\" y2=\"290\"/><line x1=\"154\" y1=\"273\" x2=\"176\" y2=\"273\" stroke-width=\"3\"/><text x=\"181\" y=\"277\" fill=\"currentColor\" stroke=\"none\">B0·C0</text><rect x=\"148\" y=\"290\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"165\" y=\"308\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">6</text><line x1=\"182\" y1=\"304\" x2=\"192\" y2=\"304\"/><rect x=\"192\" y=\"293\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"223\" y=\"308\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">A वापस</text><line x1=\"165\" y1=\"318\" x2=\"165\" y2=\"350\"/><line x1=\"154\" y1=\"334\" x2=\"176\" y2=\"334\" stroke-width=\"3\"/><text x=\"181\" y=\"338\" fill=\"currentColor\" stroke=\"none\">A0</text><path d=\"M165 350 V 366 H 22 V 26 H 148\"/><path d=\"M140 22 L 148 26 L 140 30\" /></g><g font-family=\"IBM Plex Sans, sans-serif\" font-size=\"10\" fill=\"currentColor\"><text x=\"10\" y=\"400\">□ step (▣ = initial step) · ▬ transition + condition</text><text x=\"10\" y=\"416\">═ double line = simultaneous branch (AND): दोनों paths चलते हैं</text><text x=\"10\" y=\"432\">Y1 steps 1 … 5 में ON रहता है (spring-return valve)</text></g></svg></div>",
+  "hints": [
+   "Initial step: NO(SM0.1) SET(M20.0)। हर transition एक rung है: (उसका upstream step) AND (उसकी condition) → अगले step(s) को SET, upstream step(s) को RST। एक contact और कई outputs parallel में इस्तेमाल करें।",
+   "Split: step 1 · A1 → SET M20.2 AND SET M20.4। Join: M20.3 · M20.5 · B0 · C0 → SET M20.6, दोनों को RST।",
+   "Steps से actions: Y1 = M20.1 OR … OR M20.5 (spring-return valve), Y2 = M20.2, Y3 = M20.4। Join को इंतज़ार करते देखने के लिए “Cylinder C को throttle करें” आज़माएँ।"
+  ],
+  "tests": [
+   "A+, फिर B+ और C+ एक साथ",
+   "धीमे C के साथ: A दोनों branches का इंतज़ार करता है",
+   "B अपने आप वापस जाता है, C का इंतज़ार किए बिना",
+   "हर START पर एक cycle",
+   "STOP: valves बंद, अगला START फिर step 1 से शुरू होता है"
+  ]
+ },
+ {
+  "id": "diag-reed",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Fault finding: cylinder A बाहर ही रहता है",
+  "brief": "Cylinder station महीनों से ठीक चल रहा था। आज START के बाद cylinder <b>A बाहर जाता है और बाहर ही रहता है</b>। और कुछ नहीं होता और कोई alarm भी नहीं है। <i>Program सही है और उसमें कोई बदलाव नहीं हुआ है। Machine चलाएँ, I/O table देखें, चाहें तो signals force करें, फिर कारण चुनें।</i>",
+  "hints": [
+   "Machine को देखें: सबसे आखिरी चीज़ क्या हुई, और उसके बाद क्या होना चाहिए?",
+   "जो आप machine पर देखते हैं उसकी तुलना उससे करें जो PLC को I/O table (live values) में दिखता है। अगर दोनों में फर्क है तो गलती field में है।",
+   "जिस signal पर शक है उसे force करें (I/O table में F): अगर इसके बाद machine ठीक चलती है, तो program सही है और खराब हिस्सा मिल गया।"
+  ],
+  "tests": [
+   "सही sequence",
+   "सिर्फ एक cycle",
+   "STOP से abort"
+  ],
+  "options": [
+   {
+    "t": "Program गलत है: “A out” के बाद का step गायब है",
+    "why": "Program महीनों चला और किसी ने नहीं बदला। Program के bugs रातों-रात नहीं आते: पहले field पर शक करें।"
+   },
+   {
+    "t": "Cylinder B का valve खराब है",
+    "why": "B को तो command ही नहीं मिलती: I/O table में Q0.1 = 0 रहता है। PLC अभी B से पहले किसी चीज़ का इंतज़ार कर रहा है।"
+   },
+   {
+    "t": "A1 reed switch (I0.3) signal नहीं देता: खिसक गया, खराब है, या उसकी cable कटी है",
+    "why": "A साफ बाहर है, लेकिन I0.3 = 0 रहता है। PLC उस signal का हमेशा इंतज़ार करता रहता है।"
+   },
+   {
+    "t": "START button खराब है",
+    "why": "START काम कर गया: A बाहर गया। गड़बड़ी उसके बाद की है।"
+   }
+  ],
+  "proof": "I/O table में A बाहर है लेकिन I0.3 = 0 है। I0.3 को ON force करें: sequence तुरंत आगे बढ़ती है, यानी program और outputs ठीक हैं। फिर sensor की LED, cylinder पर उसकी position और cable जाँचें।"
+ },
+ {
+  "id": "diag-vacuum",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Fault finding: part उठाया नहीं जाता",
+  "brief": "Pick & place station पर <b>gripper pickup तक नीचे जाता है और वहीं रुका रहता है</b>। Part उठाया नहीं जाता। कोई crash नहीं, कोई alarm नहीं। <i>Program सही है और उसमें कोई बदलाव नहीं हुआ है। Machine चलाएँ, I/O table देखें, चाहें तो signals force करें, फिर कारण चुनें।</i>",
+  "hints": [
+   "Machine को देखें: सबसे आखिरी चीज़ क्या हुई, और उसके बाद क्या होना चाहिए?",
+   "जो आप machine पर देखते हैं उसकी तुलना उससे करें जो PLC को I/O table (live values) में दिखता है। अगर दोनों में फर्क है तो गलती field में है।",
+   "जिस signal पर शक है उसे force करें (I/O table में F): अगर इसके बाद machine ठीक चलती है, तो program सही है और खराब हिस्सा मिल गया।"
+  ],
+  "tests": [
+   "Conveyor पर एक part पहुँचाता है",
+   "सही क्रम में चलता है",
+   "Conveyor पर जगह खाली होने का इंतज़ार करता है",
+   "पहले से इंतज़ार कर रहा part बिना feed किए उठाया जाता है",
+   "Parts न हों तो कुछ नहीं करता"
+  ],
+  "options": [
+   {
+    "t": "Vacuum switch I1.5 खराब है",
+    "why": "सिर्फ switch खराब होता तो suction cup फिर भी खींचता (drawing में हवा मिलने पर यह लाल हो जाता है) और part पकड़ा रहता। यहाँ vacuum बनता ही नहीं।"
+   },
+   {
+    "t": "Vacuum valve को signal नहीं मिलता: output Q0.5 की coil या wire टूटी है",
+    "why": "PLC Q0.5 = 1 कर देता है, लेकिन suction cup कभी काम नहीं करता: output valve तक नहीं पहुँचता।"
+   },
+   {
+    "t": "Z-down sensor I1.4 की adjustment गलत है",
+    "why": "I1.4 = 1: PLC जानता है कि gripper नीचे है, और वह vacuum पहले ही ON कर चुका है (Q0.5 = 1)।"
+   },
+   {
+    "t": "Pickup पर कोई part नहीं है",
+    "why": "Part present (I0.5) = 1 है, और part आपको दिख भी रहा है।"
+   }
+  ],
+  "proof": "I/O table में Q0.5 = 1 है, लेकिन suction cup कुछ नहीं करता। Q0.5 को ON force करने से भी कुछ नहीं बदलता, इसलिए program कारण नहीं है। Valve coil पर 24 V नापें: मौजूद है → coil खराब है; नहीं है → wire, terminal और output fuse जाँचें।"
+ },
+ {
+  "id": "diag-tank",
+  "level": 5,
+  "plant": "tank",
+  "title": "Fault finding: tank कभी नहीं भरता",
+  "brief": "Level switches की maintenance के बाद <b>pump लगभग 20 % पर बार-बार ON-OFF होता रहता है</b> और tank कभी नहीं भरता। <i>Program सही है और उसमें कोई बदलाव नहीं हुआ है। Machine चलाएँ, I/O table देखें, चाहें तो signals force करें, फिर कारण चुनें।</i>",
+  "hints": [
+   "Machine को देखें: सबसे आखिरी चीज़ क्या हुई, और उसके बाद क्या होना चाहिए?",
+   "जो आप machine पर देखते हैं उसकी तुलना उससे करें जो PLC को I/O table (live values) में दिखता है। अगर दोनों में फर्क है तो गलती field में है।",
+   "जिस signal पर शक है उसे force करें (I/O table में F): अगर इसके बाद machine ठीक चलती है, तो program सही है और खराब हिस्सा मिल गया।"
+  ],
+  "tests": [
+   "High तक भरता है",
+   "रुकता है, फिर दोबारा भरता है (hysteresis)",
+   "Stop से auto बंद होता है"
+  ],
+  "options": [
+   {
+    "t": "Pump contactor अपने आप chatter करता है",
+    "why": "Contactor Q0.0 को follow करता है, और Q0.0 सच में ON-OFF होता है: PLC ही उसे ऐसा करने को कह रहा है।"
+   },
+   {
+    "t": "LOW और HIGH level-switch के wires आपस में बदल गए हैं",
+    "why": "लगभग 20 % पर HIGH input switch हो जाता है, इसलिए program समझता है कि tank भर गया और pump रोक देता है।"
+   },
+   {
+    "t": "HIGH level switch अटक गया है",
+    "why": "अटका हुआ HIGH switch या तो pump को कभी रुकने नहीं देता या कभी start नहीं होने देता। यहाँ वह switch होता है, बस गलत level पर।"
+   },
+   {
+    "t": "Program में hysteresis गलत है",
+    "why": "Maintenance से पहले program ठीक चलता था। और लगभग 50 % पर I/O table देखें: LOW = 0 और HIGH = 1। यह physically असंभव है।"
+   }
+  ],
+  "proof": "20 % और 80 % के बीच level पर LOW = 1 और HIGH = 0 होना चाहिए। I/O table उल्टा दिखाता है: “80 % से ऊपर लेकिन 20 % से ऊपर नहीं”, जो हो ही नहीं सकता। Terminal box में दो wires आपस में बदल गए थे। Wire numbers को drawing से मिलाएँ।"
+ },
+ {
+  "id": "diag-eye",
+  "level": 5,
+  "plant": "conveyor",
+  "title": "Fault finding: batch कभी खत्म नहीं होता",
+  "brief": "Boxes photo-eye के सामने से गुज़रते हैं, लेकिन <b>batch counter गिनता ही नहीं</b> और belt हमेशा चलती रहती है। <i>Program सही है और उसमें कोई बदलाव नहीं हुआ है। Machine चलाएँ, I/O table देखें, चाहें तो signals force करें, फिर कारण चुनें।</i>",
+  "hints": [
+   "Machine को देखें: सबसे आखिरी चीज़ क्या हुई, और उसके बाद क्या होना चाहिए?",
+   "जो आप machine पर देखते हैं उसकी तुलना उससे करें जो PLC को I/O table (live values) में दिखता है। अगर दोनों में फर्क है तो गलती field में है।",
+   "जिस signal पर शक है उसे force करें (I/O table में F): अगर इसके बाद machine ठीक चलती है, तो program सही है और खराब हिस्सा मिल गया।"
+  ],
+  "tests": [
+   "Belt start होती है",
+   "5 के बाद रुकती है",
+   "START नया batch शुरू करता है"
+  ],
+  "options": [
+   {
+    "t": "Counter का preset गलत है",
+    "why": "Counter तो 1 भी नहीं गिनता: preset कुछ भी हो, उसकी value 0 ही रहती है।"
+   },
+   {
+    "t": "Photo-eye को हमेशा कुछ दिखता है: lens गंदा है, या reflector खिसक गया है",
+    "why": "सामने कोई box न होने पर भी I0.2 = 1 रहता है। Counter बदलाव गिनता है, और जो signal कभी बदलता ही नहीं वह कभी नहीं गिना जाता।"
+   },
+   {
+    "t": "Photo-eye की cable टूटी है",
+    "why": "टूटी cable 0 देती है, कभी 1 नहीं। I/O table में कोई box न होने पर भी I0.2 = 1 है।"
+   },
+   {
+    "t": "Conveyor sensor के लिए बहुत तेज़ चलता है",
+    "why": "तब कुछ boxes छूटते, सारे नहीं, और boxes के बीच I0.2 फिर भी 0 होता।"
+   }
+  ],
+  "proof": "sensor के सामने कुछ न होने पर भी I0.2 = 1 रहता है। Lens साफ करें, reflector फिर से align करें, फिर देखें कि boxes के बीच I0.2 = 0 होता है। Tip: कई sensors में stability LED होती है जो इस हालत से पहले चेतावनी देती है।"
+ },
+ {
+  "id": "diag-door",
+  "level": 5,
+  "plant": "lift",
+  "title": "Fault finding: lift चलती ही नहीं",
+  "brief": "Call के बाद <b>lift का door पूरा बंद हो जाता है, लेकिन car कभी नहीं चलती</b>, और door motor closing direction में चलती ही रहती है। <i>Program सही है और उसमें कोई बदलाव नहीं हुआ है। Machine चलाएँ, I/O table देखें, चाहें तो signals force करें, फिर कारण चुनें।</i>",
+  "hints": [
+   "Machine को देखें: सबसे आखिरी चीज़ क्या हुई, और उसके बाद क्या होना चाहिए?",
+   "जो आप machine पर देखते हैं उसकी तुलना उससे करें जो PLC को I/O table (live values) में दिखता है। अगर दोनों में फर्क है तो गलती field में है।",
+   "जिस signal पर शक है उसे force करें (I/O table में F): अगर इसके बाद machine ठीक चलती है, तो program सही है और खराब हिस्सा मिल गया।"
+  ],
+  "tests": [
+   "पहुँचती है, खुलती है, 3 s रुकती है, बंद होती है",
+   "Door खुला हो तो कभी नहीं चलती",
+   "इस floor का button door खोलता है",
+   "Photo-eye बंद होते door को फिर खोल देता है",
+   "Close button इंतज़ार कम करता है",
+   "Open button door को खुला रखता है"
+  ],
+  "options": [
+   {
+    "t": "Hoist contactor खराब है",
+    "why": "Hoist को तो command ही नहीं मिलती: Q0.0 और Q0.1 = 0 रहते हैं। PLC पहले किसी और चीज़ का इंतज़ार कर रहा है।"
+   },
+   {
+    "t": "Door-closed limit switch I3.5 बना नहीं (adjustment गलत या खराब)",
+    "why": "Door साफ बंद है, लेकिन I3.5 = 0 रहता है, इसलिए PLC समझता है कि door अभी बंद हो रहा है और car को चलने नहीं देता।"
+   },
+   {
+    "t": "Car में overload है",
+    "why": "Overload (I3.2) = 0 है, और overload होने पर door खुला रहता, बंद नहीं होता।"
+   },
+   {
+    "t": "Photo-eye blocked है",
+    "why": "Blocked photo-eye door को फिर खोल देता है। यहाँ door बंद हो रहा है।"
+   }
+  ],
+  "proof": "Drawing में door बंद है, I/O table में I3.5 = 0, Q0.4 (close motor) अभी भी ON। I3.5 को ON force करने पर car चल पड़ती है: limit switch या उसके cam की adjustment चाहिए। असली lift में door contacts hard-wired safety chain का हिस्सा होते हैं: उन्हें कभी bridge या force न करें, test के लिए भी नहीं। यहाँ force सिर्फ यह साबित करता है कि कौन सा signal गायब है।"
+ },
+ {
+  "id": "diag-stop",
+  "level": 5,
+  "plant": "motor",
+  "title": "Fault finding: motor सिर्फ STOP दबाए रखने पर चलती है",
+  "brief": "Electrician के STOP button बदलने के बाद <b>START से motor start नहीं होती</b>। अजीब बात यह है कि <b>STOP दबाए रखकर</b> START दबाने पर यह start होती है, और STOP छोड़ने पर रुक जाती है। <i>Program सही है और उसमें कोई बदलाव नहीं हुआ है। Machine चलाएँ, I/O table देखें, चाहें तो signals force करें, फिर कारण चुनें।</i>",
+  "hints": [
+   "Machine को देखें: सबसे आखिरी चीज़ क्या हुई, और उसके बाद क्या होना चाहिए?",
+   "जो आप machine पर देखते हैं उसकी तुलना उससे करें जो PLC को I/O table (live values) में दिखता है। अगर दोनों में फर्क है तो गलती field में है।",
+   "जिस signal पर शक है उसे force करें (I/O table में F): अगर इसके बाद machine ठीक चलती है, तो program सही है और खराब हिस्सा मिल गया।"
+  ],
+  "tests": [
+   "Start latch होता है",
+   "Stop unlatch करता है",
+   "Overload से रुकती है, अपने आप restart नहीं",
+   "Stop dominant है"
+  ],
+  "options": [
+   {
+    "t": "START button खराब है",
+    "why": "START काम करता है: STOP दबाए रखने पर START से motor start हो जाती है।"
+   },
+   {
+    "t": "नया STOP button normally-closed की जगह normally-open contact की तरह wired है",
+    "why": "Program मानता है कि दबाया न जाने पर STOP = 1 होता है (NC)। NO contact के साथ वह हर समय 0 पढ़ता है और दबाने पर ही 1।"
+   },
+   {
+    "t": "Overload relay trip हो गया है",
+    "why": "तब STOP दबाए रखने पर भी motor नहीं चलती।"
+   },
+   {
+    "t": "अब program में STOP के लिए NO contact इस्तेमाल करना चाहिए",
+    "why": "Wiring की गलती के हिसाब से program कभी न बदलें: NO wired STOP का wire टूटने पर motor को रोक नहीं पाएगा। इसे फिर से NC (fail-safe) wire करें।"
+   }
+  ],
+  "proof": "STOP को किसी के छुए बिना I0.2 = 1 होना चाहिए (NC contact से current बहता है)। I/O table 0 दिखाता है, और STOP दबाने पर 1 हो जाता है। Contact का type गलत है। Button के NC terminals (आमतौर पर 11–12) पर फिर से wire करें।"
+ },
+ {
+  "id": "port-rk",
+  "level": 5,
+  "plant": "panel",
+  "title": "Studio 5000 program पढ़ना",
+  "brief": "एक साथी आपको यह <b>Rockwell Studio 5000</b> routine rung text के रूप में भेजता है (Logix Designer में rung को text की तरह edit करने पर यही दिखता है)। PLC Start में <b>वही program</b> बनाएँ।<div class=\"tbl\"><table><tr><th>Rung</th><th>Studio 5000 rung text</th></tr><tr><td>0</td><td><code>[XIC(Start),XIC(Motor)]XIC(Stop)OTE(Motor);</code></td></tr><tr><td>1</td><td><code>XIC(Motor)TON(RunDelay,3000,0);</code></td></tr><tr><td>2</td><td><code>XIC(RunDelay.DN)OTE(Fan);</code></td></tr><tr><td>3</td><td><code>XIC(Count_PB)CTU(Parts,5,0);</code></td></tr><tr><td>4</td><td><code>XIC(Count_PB)ONS(Ons_1)ADD(Presses,1,Presses);</code></td></tr><tr><td>5</td><td><code>GEQ(Parts.ACC,3)OTE(Almost);</code></td></tr><tr><td>6</td><td><code>XIC(Parts.DN)OTL(Full);</code></td></tr><tr><td>7</td><td><code>XIC(Reset_SW)[RES(Parts),OTU(Full)];</code></td></tr></table></div><div class=\"tbl\"><table><tr><th>Tag</th><th>PLC Start</th><th>Tag</th><th>PLC Start</th></tr><tr><td>Start</td><td>I0.0 (PB1)</td><td>Motor</td><td>Q0.0 (L1)</td></tr><tr><td>Stop</td><td>I0.3 (STOP, NC wired)</td><td>Fan</td><td>Q0.1 (L2)</td></tr><tr><td>Count_PB</td><td>I0.2 (PB3)</td><td>Almost</td><td>Q0.2 (L3)</td></tr><tr><td>Reset_SW</td><td>I0.4 (SW1)</td><td>Full</td><td>Q0.3 (L4)</td></tr><tr><td>RunDelay (TIMER)</td><td>T0</td><td>Parts (COUNTER)</td><td>C0</td></tr><tr><td>Presses (INT)</td><td>MW10</td><td></td><td></td></tr></table></div>",
+  "hints": [
+   "XIC = examine if closed = NO contact। XIO = NC contact। OTE = coil, OTL / OTU = SET / RESET। Square brackets [ A ,B ] एक parallel branch हैं।",
+   "TON(RunDelay,3000,0): timer tag, preset ms में, accumulated value। RunDelay.DN = done bit (PLC Start में T0), .ACC = elapsed (T0.ET)।",
+   "CTU अपनी rung के rising edge पर गिनता है, PLC Start की तरह। ONS (one-shot) दबाए रखे button को एक scan का बना देता है: PLC Start में यही P contact है। GEQ(a,b) = compare a ≥ b।"
+  ],
+  "tests": [
+   "Rung 0: Motor start और stop होती है",
+   "Rungs 1–2: motor के 3 s बाद Fan",
+   "Rungs 3–6: parts की गिनती",
+   "Rung 4: Presses हर press पर एक बार गिनता है (ONS)",
+   "Rung 7: Reset_SW count और Full को reset करता है"
+  ],
+  "tags": {
+   "I0.0": "Start",
+   "I0.3": "Stop",
+   "I0.2": "Count_PB",
+   "I0.4": "Reset_SW",
+   "Q0.0": "Motor",
+   "Q0.1": "Fan",
+   "Q0.2": "Almost",
+   "Q0.3": "Full",
+   "MW10": "Presses"
+  }
+ },
+ {
+  "id": "alarm-1",
+  "level": 5,
+  "plant": "alarms",
+  "title": "Alarms 1/3: एक alarm सही तरीके से",
+  "brief": "Pump START / STOP से चलता है (Q0.4)। <b>Oil pressure alarm</b> वैसे बनाएँ जैसे हर असली plant में बनता है:<ul><li>Signal को alarm बनने से पहले <b>1 s</b> टिकना चाहिए (छोटे dips को ignore किया जाता है)।</li><li>नया alarm: <b>pump trip</b> होता है, <b>horn</b> (Q0.5) बजता है, lamp Q0.0 <b>flash</b> करता है।</li><li><b>ACK</b> (I0.5): horn बंद, जब तक problem है lamp <b>स्थिर</b> जलता है।</li><li>Lamp तभी <b>बंद</b> होता है जब problem चला गया हो <b>और</b> ACK हो चुका हो। जो fault अपने आप गायब हो गया वह ACK तक flash करता रहता है, ताकि कोई उसे miss न करे।</li><li>Alarm active रहने पर pump start नहीं हो सकता।</li></ul>",
+  "hints": [
+   "हर alarm के लिए दो memory bits: M1.0 “active” (latched) और M1.1 “not acknowledged”। दोनों filtered alarm के rising edge पर SET होते हैं (timer bit पर P contact)।",
+   "ACK “not acknowledged” को reset करता है। “Active” तभी reset होता है जब timer bit बंद हो AND ACK हो चुका हो।",
+   "Lamp = (not acknowledged AND clock SM0.5) OR (active AND acknowledged)। Horn = not acknowledged।"
+  ],
+  "tests": [
+   "छोटा dip alarm नहीं है",
+   "Alarm: pump trip, horn, lamp flash करता है",
+   "ACK: horn बंद, fault रहने तक lamp स्थिर",
+   "Fault चला गया और ACK हुआ: lamp बंद, pump फिर start हो सकता है",
+   "जो fault अपने आप गया वह ACK तक flash करता है",
+   "Fault रहने तक restart नहीं"
+  ]
+ },
+ {
+  "id": "trig-click",
+  "level": 5,
+  "plant": "panel",
+  "title": "Triggers advanced 1: short, long और double click",
+  "brief": "एक button, तीन commands, जैसे phone या car key में। PB1:<ul><li><b>Short click</b>: L1 (Q0.0) को toggle करता है।</li><li><b>Long press</b> (1 s दबाए रखना): 1 s पूरा होते ही L2 (Q0.1) को toggle करता है; बाद में छोड़ने पर कुछ और नहीं होता।</li><li><b>Double click</b> (पहला press छोड़ने के 0.4 s के अंदर दूसरा press): सिर्फ L3 (Q0.2) को toggle करता है, L1 को <b>नहीं</b>।</li></ul>Single click तभी पहचाना जा सकता है जब 0.4 s बिना दूसरे press के गुज़र जाएँ।",
+  "hints": [
+   "आपको दोनों edges चाहिए: “press शुरू” के लिए P(I0.0), “press खत्म” के लिए N(I0.0), और 1 s hold timer पर P(T0)।",
+   "Short release के बाद “waiting” bit SET करें और उसे time करें (TON 400 ms)। Waiting के दौरान press = double click। Waiting timer पूरा होना = single click।",
+   "Long press और double click के दूसरे press को memory bits से mark करें, ताकि उनका release नया wait शुरू न करे। एक-scan के pulses बनाएँ (edge rung में M bit पर COIL) और हर lamp को उसके pulse पर toggle करें।"
+  ],
+  "tests": [
+   "Short click L1 को toggle करता है (double-click window के बाद)",
+   "Double click सिर्फ L3 को toggle करता है",
+   "Long press 1 s पर L2 को toggle करता है; release पर कुछ और नहीं",
+   "3 s दबाए रखने पर L2 एक बार toggle होता है",
+   "दो धीमे clicks दो single clicks हैं"
+  ],
+  "tags": {
+   "Q0.0": "Click",
+   "Q0.1": "Long",
+   "Q0.2": "Double"
+  }
+ },
+ {
+  "id": "trig-bounce",
+  "level": 5,
+  "plant": "oldpanel",
+  "title": "Triggers advanced 2: bounce करने वाले buttons",
+  "brief": "यह असली machine का घिसा हुआ panel है। Mechanical contact साफ तरीके से बंद नहीं होता: यह लगभग 60 ms तक <b>bounce</b> करता है, on, off, on, off, और छोड़ते समय भी। PLC हर 10 ms में scan करता है, इसलिए उसे हर press पर कई edges दिखते हैं। Drawing पर PB2 का trace देखें।<ul><li>PB2 के presses <b>MW0</b> में गिनें: हर press पर ठीक एक।</li><li>PB1 L1 (Q0.0) को toggle करता है: हर press पर ठीक एक बार।</li></ul>साफ contacts से तुलना के लिए “नए buttons लगाएँ” इस्तेमाल करें।",
+  "hints": [
+   "पहले सीधा तरीका आज़माएँ: P(I0.1) ADD(MW0,1,MW0)। एक press 4 या 5 गिना जाता है।",
+   "पहले debounce करें, फिर edge लें: NO(I0.1) TON(T1,50ms) तभी done होता है जब contact 50 ms तक स्थिर रहा हो। फिर P(T1)।",
+   "Debounce time सबसे लंबे single bounce से ज़्यादा होना चाहिए (यहाँ 20 ms तक), और इतना छोटा कि इंसान को पता न चले: 50 ms अच्छी value है।"
+  ],
+  "tests": [
+   "PB2 का हर press एक बार गिना जाता है",
+   "जल्दी-जल्दी press भी गिने जाते हैं",
+   "दबाए रखने पर एक बार गिना जाता है",
+   "PB1 L1 को भरोसेमंद तरीके से toggle करता है",
+   "नए buttons के साथ भी सही"
+  ],
+  "tags": {
+   "MW0": "Presses"
+  }
+ },
+ {
+  "id": "trig-change",
+  "level": 5,
+  "plant": "oldpanel",
+  "title": "Triggers advanced 3: value बदलने पर react करें",
+  "brief": "हर trigger bit नहीं होता। Quality चाहती है कि operator जब भी <b>speed knob</b> (AIW0) घुमाए, उसका record बने: बदलावों को <b>MW20</b> में गिनें और हर बदलाव के बाद <b>2 s</b> के लिए L4 (Q0.3) जलाएँ। Knob की cable में थोड़ा electrical <b>noise</b> आता है, इसलिए AIW0 हमेशा कुछ counts हिलता रहता है। बदलाव तभी गिना जाए जब knob आखिरी logged value से <b>200 से ज़्यादा</b> counts दूर गया हो, ऊपर या नीचे (deadband)। आखिरी logged value MW12 में रखें।",
+  "hints": [
+   "Word का बदलाव = उसकी stored copy से तुलना। AIW0 <> MW12 noise पर हर समय trigger हो जाएगा, इसलिए फर्क इस्तेमाल करें: SUB(AIW0,MW12,MW14), फिर CMP(MW14>200) OR CMP(MW14<-200)।",
+   "बदलाव मिलने पर उसी rung में MOV(AIW0,MW12) करें: फर्क फिर छोटा हो जाता है, इसलिए trigger ठीक एक scan रहता है।",
+   "Reference को power-up पर SM0.1 से शुरू करें। Lamp के लिए उसी एक-scan trigger पर TP(T0,2s)।"
+  ],
+  "tests": [
+   "Noise बदलाव नहीं है",
+   "असली बदलाव एक बार log होता है, lamp 2 s",
+   "छोटे moves ignore, असली दोनों दिशाओं में गिने गए"
+  ],
+  "tags": {
+   "MW20": "Changes",
+   "MW12": "Logged value",
+   "Q0.3": "Changed"
+  }
+ },
+ {
+  "id": "blk-fc",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Blocks: तीन cylinders के लिए एक FC",
+  "brief": "तीन cylinders, हर बार वही काम: command से valve चलाना, और “अंत पर पहुँचा” और “home पर पहुँचा” बताना। इसके लिए <b>memory नहीं चाहिए</b>: हर scan में outputs inputs से तय होते हैं। इसलिए यह एक <b>FC</b> है (TIA Portal में FC, Studio 5000 में JSR वाली routine, CODESYS में FUNCTION)। <b>FC_Cyl</b> बनाएँ (IN Cmd, Home, End; OUT Valve, AtEnd, AtHome) और इसे <b>तीन बार CALL करें</b>, बिना instance के। Main program: START (सब home पर) → A बाहर → A पहुँचने पर B बाहर → B पहुँचने पर C बाहर → तीनों एक साथ वापस। हर START पर एक cycle; STOP सबको वापस भेजता है। Block को अपने brand के शब्दों में देखने के लिए ladder के ऊपर वाला “Names as” selector इस्तेमाल करें।",
+  "hints": [
+   "+ Block → Kind: FC। Parameters: IN Cmd, IN Home, IN End, OUT Valve, OUT AtEnd, OUT AtHome। अंदर: NO(#Cmd) COIL(#Valve); NO(#Cmd) NO(#End) COIL(#AtEnd); NC(#Cmd) NO(#Home) COIL(#AtHome)।",
+   "A / B / C के लिए command bits M20.0 / M20.1 / M20.2। हर CALL एक cylinder जोड़ता है: CALL(FC_Cyl,,Cmd=M20.0,Home=I0.2,End=I0.3,Valve=Q0.0,AtEnd=M21.1,AtHome=M21.0)।",
+   "Command bits पर SET / RST से sequence बनाएँ, calls के AtEnd outputs को conditions की तरह इस्तेमाल करें।"
+  ],
+  "tests": [
+   "A, फिर B, फिर C, फिर सब वापस",
+   "हर START पर एक cycle",
+   "STOP: सब वापस"
+  ]
+ },
+ {
+  "id": "blk-fb-timeout",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Blocks: जब FC काफी नहीं (timeout वाला FB)",
+  "brief": "Maintenance को <b>move timeout</b> चाहिए: अगर कोई cylinder अपने command (बाहर या home) के <b>2 s</b> बाद भी नहीं पहुँचा, तो alarm दें: सब cylinders वापस, alarm lamp Q0.3 ON, STOP दबाने तक नया cycle नहीं। Timeout के लिए <b>timer</b> चाहिए, और timer को अपना समय एक scan से दूसरे scan तक याद रखना होता है। FC यह नहीं कर सकता। Block को <b>FB</b> (<b>FB_Cyl</b>) में बदलें, जिसमें OUT <b>Alarm</b> और अंदर दो timers हों, और हर call को अपना <b>instance</b> दें (CylA, CylB, CylC): TIA Portal में हर एक का instance DB, Studio 5000 में हर एक का backing tag, CODESYS में हर एक का instance। “Cylinder B jam” आज़माएँ।",
+  "hints": [
+   "Block tab खोलें, Kind को FB करें और नाम FB_Cyl रखें। अब हर CALL को instance name चाहिए: CylA, CylB, CylC।",
+   "अंदर: NO(#Cmd) NC(#End) TON(#TOut,2s) और NC(#Cmd) NC(#Home) TON(#THome,2s)। Alarm = #TOut OR #THome। #TOut और #THome static हैं: हर instance के अपने दो timers हैं।",
+   "Main: कोई भी Alarm output → alarm bit SET करें; alarm bit सारे commands reset करता है और Q0.3 जलाता है; STOP alarm bit reset करता है; START सिर्फ बिना alarm के।"
+  ],
+  "tests": [
+   "A, फिर B, फिर C, फिर सब वापस",
+   "हर START पर एक cycle",
+   "STOP: सब वापस",
+   "B jam: 2.5 s के अंदर alarm, सब वापस",
+   "Alarm रहते नया cycle नहीं; STOP उसे clear करता है"
+  ]
+ },
+ {
+  "id": "mo-1",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 1: servo ON करें और jog करें",
+  "brief": "<b>Servo</b> एक motor है जिसमें position sensor और अपना drive होता है: PLC उसे बताता है कि कहाँ जाना है और कितनी तेज़, और drive उसे सटीक तरीके से करता है। Ladder में <b>motion instructions</b> इस्तेमाल होते हैं (TIA Portal और CODESYS में PLCopen MC_…, Studio 5000 में MSO / MAJ / MAM …)।<ul><li><b>SERVO ON</b> (I1.0) axis X को ON करता है: switch ON रहने तक <b>MC_Power(AX0)</b>। Ready lamp Q0.1 = AX0.ON।</li><li><b>JOG X+</b> (I1.1) दबाए रखने तक X को दाएँ <b>100 mm/s</b> पर चलाता है, <b>JOG X−</b> (I1.2) बाएँ। छोड़ने पर रुक जाता है। दोनों एक साथ: कुछ नहीं।</li></ul>",
+  "hints": [
+   "MC_POWER level से चलता है: rung true रहने तक drive ON। Axis लगभग 0.1 s बाद AX0.ON बताता है।",
+   "MC_JOG(AX0,100) rung true रहने तक चलता है और false होते ही रुक जाता है। दूसरी दिशा के लिए -100 इस्तेमाल करें।",
+   "Jog buttons को एक-दूसरे से interlock करें (दूसरे button का NC)।"
+  ],
+  "tests": [
+   "Servo ON: ready lamp",
+   "JOG X+ दबाए रखने तक दाएँ चलता है, फिर रुकता है",
+   "JOG X− बाएँ चलता है",
+   "Servo OFF: lamp नहीं, movement नहीं",
+   "दोनों jog buttons: कुछ नहीं"
+  ]
+ },
+ {
+  "id": "mo-2",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 2: homing (मैं कहाँ हूँ?)",
+  "brief": "Power-up के बाद incremental encoder वाले servo को नहीं पता कि वह कहाँ है: AX0.POS बस 0 से शुरू होता है। <b>Homing</b> इसे ठीक करती है: axis धीरे-धीरे <b>reference switch</b> तक जाता है और उस बिंदु को 0 mm मान लेता है। तब तक position पर moves मना किए जाते हैं।<ul><li>SERVO ON (I1.0) <b>दोनों</b> axes को ON करता है (X = AX0, Z = AX1)।</li><li><b>START</b> उन्हें home करता है: <b>पहले Z</b> (switch I0.1, gripper ऊपर), <b>फिर X</b> (switch I0.0)। जब gripper नीचे हो सकता हो तब X कभी नहीं चलना चाहिए।</li><li>दोनों home होने पर ready lamp Q0.1; homing के दौरान running lamp Q0.3।</li></ul>START से पहले action “Power cut, Z नीचे रह गया” आज़माएँ।",
+  "hints": [
+   "MC_HOME(MC1,AX1,I0.1) अपनी rung के rising edge पर शुरू होता है; MC1.DONE / MC1.BUSY / MC1.ERR बताते हैं कि क्या हुआ। AX1.HOMED बाद में ON रहता है।",
+   "एक “homing requested” bit रखें: START से SET, दोनों home होने पर RST। Z rung: NO(request) MC_HOME(…AX1…)। X rung: NO(request) NO(AX1.HOMED) MC_HOME(…AX0…): Z के home होते ही X शुरू होता है।",
+   "हर motion instruction को अपना command tag चाहिए (MC0, MC1, …)।"
+  ],
+  "tests": [
+   "START दोनों axes को home करता है",
+   "Gripper नीचे रह गया: X चलने से पहले Z ऊपर जाता है",
+   "Homing के दौरान running lamp",
+   "SERVO ON के बिना START कुछ नहीं करता"
+  ]
+ }
+]

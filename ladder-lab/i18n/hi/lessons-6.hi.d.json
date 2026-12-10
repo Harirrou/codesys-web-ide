@@ -1,0 +1,146 @@
+[
+ {
+  "id": "lift-control",
+  "title": "Elevator control: असली lifts कैसे सोचती हैं",
+  "summary": "Floor position, door operator, call memory, collective selective control, two-speed levelling, safety chain, inspection और fire service: passenger lift का पूरा logic।",
+  "body": "\n<h3>Elevator classic PLC project क्यों है</h3>\n<p>Lift सरल दिखती है (किसी floor पर जाओ, door खोलो) लेकिन उसमें लगभग सब कुछ मिलता है: memory (calls), position tracking, direction का फ़ैसला, door का sequence, timers, speed control, और ऐसे safety rules जो कभी नहीं टूटने चाहिए। इमारतों में lift controllers ठीक यही करते हैं, अक्सर PLC में या उसी logic वाले dedicated controller में।</p>\n<h3>1. Car कहाँ है?</h3>\n<p>हर floor पर एक <b>door-zone</b> sensor (shaft में magnet या vane) होता है जो सिर्फ़ तब ON होता है जब car level पर हो। PLC <b>आखिरी देखा गया floor</b> एक word (MW0) में याद रखता है। Floors के बीच car “floor MW0 के बाद” होती है। बड़ी lifts इसकी जगह absolute encoder उपयोग करती हैं, पर विचार वही है।</p>\n<h3>2. Door operator</h3>\n<p>OPEN और CLOSE वाला door motor और दो limit switches, जिन्हें छोटी state machine के रूप में program किया जाता है: closed → opening → open (dwell) → closing → closed। <b>Photo-eye</b> (light curtain) और open button बंद होते door को दोबारा खोल देते हैं। Car <b>सिर्फ़</b> बंद door के साथ चल सकती है: असली lifts में door contacts hard-wired <b>safety chain</b> का हिस्सा होते हैं।</p>\n<h3>3. Calls और direction</h3>\n<div class=\"tbl\"><table>\n<tr><th>शब्द</th><th>मतलब</th></tr>\n<tr><td>Car call</td><td>Car के अंदर का button: “मुझे floor k पर ले चलो”। किसी भी direction में रुकें।</td></tr>\n<tr><td>Hall call</td><td>Landing पर UP या DOWN button: “मुझे यहाँ से ऊपर/नीचे जाना है”।</td></tr>\n<tr><td>Registered</td><td>Memory में store और जब तक serve न हो button lamp से दिखाया जाता है।</td></tr>\n<tr><td>Collective selective</td><td>ऊपर जाते समय car calls और UP hall calls पर रुकें; नीचे आते समय car calls और DOWN hall calls पर। सबसे ऊँची DOWN call ऊपर जाते समय serve होती है (car वहीं मुड़ती है), सबसे नीची UP call नीचे आते समय।</td></tr>\n</table></div>\n<p>Direction एक latch है: जब तक calls आगे हैं चलते रहें, फिर पलटें। <b>Door खुला होने पर direction बनाए रखें</b>, नहीं तो car भूल जाती है कि वह क्यों रुकी थी। Start तभी दें जब उस direction में calls हों।</p>\n<h3>4. दो speeds और levelling</h3>\n<p>तेज़ travel, फिर रुकने वाले floor से पहले <b>slow-down point</b>, फिर धीमा approach और door-zone sensor पर stop। PLC slow-down vane पर फ़ैसला करता है: “क्या अगले floor को stop चाहिए?” उस point के बाद आई call बहुत देर से है: car आगे निकल जाती है और उसे बाद में serve करती है। आधुनिक lifts यही variable-frequency drive और speed profile से करती हैं।</p>\n<h3>5. Special operations</h3>\n<ul>\n<li><b>Overload:</b> weighing device car को निकलने से रोकता है; door खुला रहता है और buzzer बजता है।</li>\n<li><b>Car stop switch / safety chain:</b> program logic से स्वतंत्र, तुरंत stop।</li>\n<li><b>Inspection:</b> car की छत पर maintenance के लिए: धीमी speed पर hold-to-run, कोई calls नहीं, automatic doors नहीं।</li>\n<li><b>Fire service recall (Phase I):</b> सारी calls cancel करें, बिना रुके main floor पर लौटें, fire brigade के लिए door खुला रखकर park करें।</li>\n</ul>\n<div class=\"callout tip\"><b>इन projects को कैसे test किया गया:</b> normal tests के अलावा, reference program को सैकड़ों random passengers के सामने चलाया गया जो random buttons दबाते थे, overloads, अटके doors, car-stop presses और fire alarms के साथ। उस stress testing ने असली bugs खोजे, जैसे ऐसी car जो DOWN call भूल गई क्योंकि door खुलने से पहले उसकी direction बदल गई। Commissioning engineers भी यही करते हैं: अजीब cases test करें, सिर्फ़ happy path नहीं।</div>\n<div class=\"callout where\"><b>कहाँ:</b> passenger और goods lifts, car-park lifts, warehouses में stacker cranes और shuttles (वही “calls और direction” logic), और कोई भी machine जिसे कई जगहों से आई requests serve करनी हों।</div>",
+  "takeaways": [
+   "Door-zone sensors + “आखिरी देखा गया floor” position देते हैं।",
+   "Door अपनी state machine है; सिर्फ़ बंद door और कोई pending न होने पर travel करें।",
+   "Calls lamps वाले latched bits हैं; वहाँ door खुलने पर serve होती हैं।",
+   "Collective selective: जब तक calls आगे हैं direction रखें, फिर पलटें।",
+   "Stop से पहले vane पर slow down करें; देर से आई call बाद में serve होती है।",
+   "Overload, safety chain, inspection और fire service normal operation को override करते हैं।"
+  ],
+  "mistakes": [
+   "Door खुलने से पहले direction बदलना, जिससे stop कराने वाली call भूल जाती है।",
+   "“Last call” का फ़ैसला उस floor से करने की जगह car की position से करना।",
+   "Full speed से stop करना क्योंकि slow-down का फ़ैसला देर से आया।",
+   "Floors के बीच door खोलना या खुले door के साथ चलना।"
+  ]
+ },
+ {
+  "id": "st-basics",
+  "title": "Structured Text की basics: VAR, :=, IF",
+  "summary": "ladder जैसा ही logic, text के रूप में। Variables, addresses, assignments और IF।",
+  "body": "\n<h3>ST क्यों?</h3>\n<p>Structured Text IEC 61131-3 की text language है (CODESYS, TIA Portal का SCL, Studio 5000 ST)। Ladder interlocks और तेज़ troubleshooting के लिए बढ़िया है। ST maths, loops, data और लंबे sequences के लिए बेहतर है। ज़्यादातर असली projects दोनों मिलाते हैं।</p>\n<h3>Program layout</h3>\n<pre class=\"code\">PROGRAM PLC_PRG\nVAR\n  Start  AT %IX0.0 : BOOL;   (* असली input *)\n  StopOK AT %IX0.3 : BOOL;   (* NC wired *)\n  Motor  AT %QX0.0 : BOOL;   (* असली output *)\n  Speed  : INT := 0;         (* start value वाला internal variable *)\nEND_VAR\n\nMotor := (Start OR Motor) AND StopOK;   (* seal-in rung! *)\nEND_PROGRAM</pre>\n<ul>\n<li><code>VAR … END_VAR</code> हर variable को <b>type</b> के साथ declare करता है: BOOL, INT, DINT, REAL, TIME, BYTE, WORD, ARRAY, या TON जैसा function block।</li>\n<li><code>AT %IX0.0</code> variable को address से bind करता है। <code>%IX</code> = input bit, <code>%QX</code> = output bit, <code>%MX</code> = memory bit, <code>%IW/%QW/%MW</code> = words, <code>%IB/%QB</code> = bytes। (PLC Start I0.0 / Q0.0 भी स्वीकार करता है।)</li>\n<li><code>:=</code> assign करता है। <code>=</code> सिर्फ़ compare करता है। हर statement <code>;</code> पर खत्म होता है।</li>\n<li>Comments: <code>(* … *)</code> या <code>// …</code></li>\n</ul>\n<h3>Ladder ↔ ST</h3>\n<div class=\"tbl\"><table>\n<tr><th>Ladder</th><th>ST</th></tr>\n<tr><td>Series contacts</td><td><code>A AND B</code></td></tr>\n<tr><td>Parallel branch</td><td><code>A OR B</code></td></tr>\n<tr><td>NC contact</td><td><code>NOT A</code></td></tr>\n<tr><td>Coil</td><td><code>Q := …;</code></td></tr>\n<tr><td>SET / RESET coil</td><td><code>IF S THEN Q := TRUE; END_IF</code></td></tr>\n</table></div>\n<h3>IF / ELSIF / ELSE</h3>\n[[sim:latch]]\n<div class=\"callout warn\"><b>Classic ST bug:</b> ELSE के बिना IF के अंदर का assignment, condition false होने पर भी अपनी value <b>रखता</b> है। यह normal coil की तरह नहीं, SET coil की तरह behave करता है। या तो ELSE जोड़ें, या सीधा assignment <code>Lamp := Motor;</code> लिखें।</div>\n<div class=\"callout tip\">Lab में toolbar को <b>ST</b> पर करें ताकि किसी भी machine के लिए अपने programs लिख सकें। <b>File → Insert I/O declarations</b> आपके लिए VAR block लिख देता है।</div>",
+  "takeaways": [
+   "VAR … END_VAR, हर चीज़ के लिए type के साथ।",
+   ":= assign करता है, = compare करता है, ; statement खत्म करता है।",
+   "AND/OR/NOT series, parallel और NC contacts हैं।"
+  ],
+  "mistakes": [
+   ":= की जगह = लिखना।",
+   "ELSE के बिना IF जो गलती से output को latch कर देता है।"
+  ],
+  "sims": {
+   "latch": {
+    "note": "ladder seal-in जैसा ही behaviour: START दबाएँ, फिर STOP। Values में Speed देखें।",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "Motor",
+     "Q0.1": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-fb",
+  "title": "ST में timers, counters और edges",
+  "summary": "Function blocks objects हैं: instance declare करें, हर scan में call करें, .Q और .ET पढ़ें।",
+  "body": "\n<h3>Function block instances</h3>\n<pre class=\"code\">VAR\n  Delay : TON;        (* एक instance = एक timer *)\n  Count : CTU;\n  Edge  : R_TRIG;\nEND_VAR\n\nDelay(IN := Switch, PT := T#3s);   (* इसे हर scan में call करें *)\nLamp := Delay.Q;                   (* outputs dot से पढ़ें *)\n\nEdge(CLK := Button);\nIF Edge.Q THEN Presses := Presses + 1; END_IF   (* हर press पर एक बार *)</pre>\n<ul>\n<li>हर instance की अपनी memory होती है, इसलिए हर timer के लिए नया instance चाहिए।</li>\n<li>Block को <b>हर scan में बिना शर्त</b> call करें। जो timer IF के अंदर call होता है और IF false हो जाए, उसका update होना बंद हो जाता है।</li>\n<li>Time literals: <code>T#500ms</code>, <code>T#3s</code>, <code>T#1m30s</code>.</li>\n<li>Outputs: TON/TOF/TP में <code>.Q .ET</code>, CTU/CTD में <code>.Q .CV</code>, R_TRIG/F_TRIG में <code>.Q</code>, और RS/SR में <code>.Q1</code> होता है।</li>\n</ul>\n[[sim:fb]]\n<div class=\"callout tip\"><b>Pulse generator की तरकीब:</b> <code>Blink(IN := NOT Blink.Q, PT := T#500ms);</code> खुद को restart करता है और हर 0.5 s में एक scan का pulse देता है। उस pulse पर lamp को toggle करने से वह flash करता है।</div>",
+  "takeaways": [
+   "Instance declare करें, हर scan में call करें, .Q / .ET / .CV पढ़ें।",
+   "R_TRIG हर press पर एक scan देता है।"
+  ],
+  "mistakes": [
+   "Timer को सिर्फ़ IF के अंदर call करना।",
+   "एक timer instance को दो कामों में साझा करना।"
+  ],
+  "sims": {
+   "fb": {
+    "inputs": {
+     "I0.0": "Count",
+     "I0.4": "Switch"
+    },
+    "outputs": {
+     "Q0.0": "Delayed",
+     "Q0.1": "Flasher"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-case",
+  "title": "CASE: ST में state machines",
+  "summary": "Sequence लिखने का सबसे साफ़ तरीका: हर step के लिए एक CASE branch।",
+  "body": "\n<h3>Syntax</h3>\n<pre class=\"code\">CASE Step OF\n  0:      (* idle *)\n          IF Start THEN Step := 10; END_IF\n  10:     IF A_out THEN Step := 20; END_IF\n  20, 30: Lamp := TRUE;            (* कई values *)\n  40..49: Alarm := TRUE;           (* एक range *)\nELSE\n  Step := 0;                       (* कुछ भी अनपेक्षित *)\nEND_CASE</pre>\n<p>सिर्फ़ वही branch चलती है जो मौजूदा value से मेल खाती है, हर scan में एक बार। CASE खुद कभी इंतज़ार नहीं करता: step तब तक <code>Step</code> को न बदलकर “इंतज़ार” करता है जब तक उसकी condition scan-दर-scan true न हो जाए।</p>\n<h3>Pros का pattern</h3>\n<ol>\n<li>एक INT step variable, दहाइयों में numbered (10, 20, 30…) ताकि बाद में steps बीच में जोड़ सकें।</li>\n<li>हर branch के अंदर सिर्फ़ <b>transitions</b>: <code>IF condition THEN Step := next; END_IF</code></li>\n<li>CASE के बाद step से <b>outputs decode</b> करें: <code>Y1 := Step &gt;= 10 AND Step &lt;= 50;</code> हर output के लिए एक assignment, इसलिए कोई output ON नहीं अटक सकता।</li>\n<li>Stop / fault handling CASE के बाद: <code>IF NOT StopOK THEN Step := 0; END_IF</code></li>\n</ol>\n[[sim:traffic]]\n<h3>आपके video का circuit, ST में</h3>\n<p>Video का 3-cylinder circuit (A+ B+ C+, फिर सब retract, दोहराओ), CASE से लिखा हुआ। इसकी तुलना level 5 के ladder version से करें: वही machine, बढ़ाना कहीं आसान।</p>\n<div class=\"open-row\" data-open=\"st-video\"></div>",
+  "takeaways": [
+   "CASE हर scan में एक branch चलाता है; steps Step को न बदलकर इंतज़ार करते हैं।",
+   "Transitions CASE के अंदर, outputs उसके बाद decode।",
+   "Steps को 10, 20, 30… number दें।"
+  ],
+  "mistakes": [
+   "Step के अंदर WHILE NOT sensor DO लिखना (अगला पाठ देखें)।",
+   "Branches के अंदर outputs set करना और उन्हें reset करना भूल जाना।"
+  ],
+  "sims": {
+   "traffic": {
+    "note": "एक timer, हर state में दोबारा उपयोग। RUN ON करें और values में State देखें।",
+    "inputs": {
+     "I0.4": "RUN"
+    },
+    "outputs": {
+     "Q0.4": "Red",
+     "Q0.2": "Yellow",
+     "Q0.0": "Green"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-loops",
+  "title": "FOR, WHILE, REPEAT और arrays",
+  "summary": "Loops पूरी तरह एक scan के अंदर चलते हैं। इन्हें data के लिए उपयोग करें, इंतज़ार के लिए कभी नहीं।",
+  "body": "\n<h3>Arrays</h3>\n<pre class=\"code\">VAR\n  Levels : ARRAY[1..10] OF INT;\n  Occ    : ARRAY[0..3] OF BOOL := [FALSE, TRUE, FALSE, FALSE];\nEND_VAR\nLevels[3] := 42;</pre>\n<p>Bounds के बाहर का index <b>runtime fault</b> है। कुछ PLCs रुक जाते हैं (S7-1500, Studio 5000), और PLC Start इसे वैसे ही दिखाता है। बाकी (CODESYS, bounds checking के बिना TwinCAT) चलते रहते हैं और चुपचाप दूसरा data overwrite कर देते हैं, जो बदतर है।</p>\n<h3>FOR: पहले से ज्ञात बार</h3>\n<pre class=\"code\">Sum := 0;\nFOR i := 1 TO 10 DO\n  Sum := Sum + Levels[i];\nEND_FOR\nAverage := Sum / 10;\n\nFOR i := 10 TO 1 BY -1 DO … END_FOR   (* उल्टी गिनती *)</pre>\n[[sim:for]]\n<h3>WHILE: जब तक condition सही है</h3>\n<pre class=\"code\">i := 0;\nWHILE i &lt; 4 DO\n  IF NOT Occ[i] THEN EXIT; END_IF   (* EXIT loop छोड़ देता है *)\n  i := i + 1;\nEND_WHILE\n(* i = पहला खाली slot, या 4 अगर सब भरे हैं *)</pre>\n<h3>REPEAT: कम से कम एक बार</h3>\n<pre class=\"code\">REPEAT\n  n := n * 2;\nUNTIL n &gt; 1000\nEND_REPEAT</pre>\n<h3>सबसे ज़रूरी नियम</h3>\n<p>Loop <b>पूरी तरह एक scan के अंदर</b> चलता है। चलते समय PLC न नए inputs पढ़ता है, न outputs लिखता है, इसलिए <code>WHILE NOT Sensor DO … END_WHILE</code> sensor का बदलना कभी नहीं देख सकता। Loop तब तक चलता रहता है जब तक <b>watchdog</b> CPU को रोक न दे। आज़माएँ:</p>\n[[sim:wd]]\n<div class=\"callout warn\"><b>Loop में कभी इंतज़ार न करें।</b> किसी चीज़ का इंतज़ार करने के लिए CASE step (या timer) उपयोग करें जो condition को हर scan में एक बार check करे।</div>\n<div class=\"callout where\"><b>Loops कहाँ सही हैं:</b> samples का sum या average निकालना, recipe table में खोजना, conveyor के साथ tracking data को shift करना, data के blocks copy करना, array में सारे alarms check करना।</div>",
+  "takeaways": [
+   "FOR = ज्ञात गिनती, WHILE = पहले condition, REPEAT = कम से कम एक बार, EXIT = छोड़ना।",
+   "Loops एक scan के अंदर खत्म होते हैं, इसलिए loop में inputs का इंतज़ार कभी न करें।",
+   "Array index range से बाहर = PLC fault।"
+  ],
+  "mistakes": [
+   "WHILE i < 4 AND Occ[i] … Occ[4] पढ़ता है, क्योंकि ST AND के दोनों तरफ़ evaluate करता है।",
+   "WHILE में sensor का इंतज़ार: watchdog stop।"
+  ],
+  "sims": {
+   "for": {
+    "note": "कोई भी दो ON करें: दो lamps जलती हैं। पहला FOR गिनता है, दूसरा bar pattern बनाता है।",
+    "inputs": {
+     "I0.4": "S1",
+     "I0.5": "S2",
+     "I0.6": "S3",
+     "I0.7": "S4"
+    },
+    "outputs": {
+     "Q0.0": "L1",
+     "Q0.1": "L2",
+     "Q0.2": "L3",
+     "Q0.3": "L4"
+    }
+   },
+   "wd": {
+    "note": "Sensor OFF के साथ Go दबाएँ: watchdog PLC को रोक देता है। उसे दोबारा चलाने के लिए reset (↺) दबाएँ।",
+    "inputs": {
+     "I0.0": "Go",
+     "I0.4": "Sensor"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ }
+]

@@ -1022,7 +1022,7 @@ ${rowsHTML(true)}</section>`;
       if (!has()) return say(`${LL.tf('Online, but the PLC is empty: there is nothing to watch yet. <b>{0}</b> first.', dlName())}`, 'info', { show: 'plc' });
       const d = diffs();
       if (!d.length) return say(`${LL.t('Online: the laptop now shows what the PLC really runs, and all blocks are equal ✓.')} ${st.mode === 'run' ? LL.t('Green lines show where power flows: press <b>START</b> under the rungs.') : `${LL.tf('The {0} is in {1}, so no power flows.', B.cpu, B.stopW)}`}`, 'ok', { show: st.mode === 'run' ? 'prog' : 'duo' });
-      say(`${LL.tf('Online, but {0} block{1} different (orange ≠): the PLC does not run exactly your project. Click <b>{2}</b> to see what.', d.length, d.length > 1 ? LL.t('s are') : ' is', B.cmp)}`, 'warn',
+      say(`${LL.tf('Online, but {0} block{1} different (orange ≠): the PLC does not run exactly your project. Click <b>{2}</b> to see what.', d.length, d.length > 1 ? LL.t('s are') : LL.t(' is'), B.cmp)}`, 'warn',
         { show: 'duo', more: st.brand === 'rock' ? LL.t('Real Studio 5000 asks right away: Upload or Download?') : st.brand === 'cds' ? LL.t('Real CODESYS asks right away: login with online change, with download, or without change?') : '' });
     }
     function diffTxt(k) {

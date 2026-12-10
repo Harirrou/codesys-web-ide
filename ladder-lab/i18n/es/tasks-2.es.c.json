@@ -1,0 +1,217 @@
+[
+ {
+  "id": "hyd-acc",
+  "level": 5,
+  "plant": "accu",
+  "title": "Entrevista: carga de un acumulador hidráulico (140 / 160 bar)",
+  "brief": "Un ejercicio hidráulico clásico de entrevista. Una bomba carga un <b>acumulador</b> que mantiene la presión del aceite para las mordazas de un útil de mecanizado. El transductor de presión AIW0 da 0–250 bar = 0–27648 (1 bar ≈ 110.6).<ul><li>START / STOP de bomba (I0.0, I0.1 NC). Arranca en <b>descarga</b>; la carga (Y0 = Q0.1) se permite tras <b>2 s</b>.</li><li><b>Cargar</b> cuando la presión baja a <b>140 bar</b> (15483), <b>dejar de cargar</b> a <b>160 bar</b> (17695). Entre medias la bomba funciona en descarga. Una sola consigna haría vibrar la válvula.</li><li>Piloto de <b>presión OK</b> Q0.3 desde 130 bar (14377). La válvula de mordazas Y1 (Q0.2) sigue al interruptor de mordazas I0.2, pero solo <b>sujeta</b> con presión OK; una vez sujeta, se mantiene hasta que se abre el interruptor.</li><li>Presión por debajo de <b>100 bar</b> (11059) durante 0.5 s con las mordazas cerradas, nivel de aceite bajo (I0.3) o sobrecarga del motor (I0.4): <b>falla</b> (piloto Q0.4, enclavada), bomba apagada. RESET (I0.6) con el interruptor de mordazas abierto y las causas resueltas.</li><li>La <b>válvula de purga</b> Y9 (Q0.5, 1 = cerrada) se excita solo mientras la bomba funciona: STOP o una falla <b>vacía el acumulador</b>, para que nadie abra una tubería a 160 bar.</li></ul>",
+  "hints": [
+   "Histéresis con dos comparaciones: NO(T0) CMP(AIW0<=15483) SET(Q0.1) y CMP(AIW0>=17695) RST(Q0.1). Añade NC(T0) RST(Q0.1) para que nunca cargue en los primeros 2 s ni con la bomba apagada.",
+   "Válvula de purga: NO(M0.0) COIL(Q0.5). Seal-in de la bomba con NC(M3.0) NO(I0.3) NO(I0.4).",
+   "Presión baja con mordazas cerradas: NO(Q0.2) CMP(AIW0<11059) TON(T3,500ms) → SET(M3.0). Mordazas: (Q0.3 OR Q0.2) AND I0.2."
+  ],
+  "tests": [
+   "START: descarga 2 s, después carga hasta 160 bar y descarga",
+   "Vuelve a cargar a 140 bar, no antes (histéresis)",
+   "Mordazas solo con presión; las mordazas consumen aceite y la bomba recarga",
+   "Rotura de manguera con mordazas cerradas: falla, bomba apagada, acumulador vaciado; RESET",
+   "STOP: el acumulador se vacía (seguro para mantenimiento)",
+   "Nivel de aceite bajo: la bomba se detiene al instante"
+  ],
+  "tags": {
+   "M0.0": "Bomba en marcha",
+   "M3.0": "Falla enclavada",
+   "T0": "Arranque en descarga"
+  }
+ },
+ {
+  "id": "prod-2",
+  "level": 5,
+  "plant": "prodcell",
+  "title": "Datos de producción 2: tiempo de marcha, de parada y de ciclo",
+  "brief": "Contar piezas no basta: la fábrica quiere saber <b>adónde se va el tiempo</b>. Añade:<ul><li>Counters de tiempo en segundos: <b>tiempo de marcha</b> MW20 (andon verde), <b>tiempo de falla</b> MW22 (rojo), <b>tiempo de falta de material</b> MW24 (ámbar). Genera un impulso de 1 s con un timer.</li><li><b>Tiempo de ciclo</b>: el tiempo entre dos impulsos de «ciclo terminado», en ms, en <b>MW26</b> (el ideal es 2000 ms).</li><li>Piloto de <b>ciclo lento</b> Q0.4 cuando el último ciclo tardó más de 2500 ms.</li><li>Un turno nuevo también borra los tres tiempos.</li></ul>Prueba un atasco, un alimentador vacío y «La máquina va lenta».",
+  "hints": [
+   "Impulso de 1 s: NC(T10) TON(T10,1s): el timer se reinicia solo, T10 está activo durante un scan por segundo. NO(T10) NO(Q0.1) ADD(MW20,1,MW20).",
+   "Tiempo de ciclo: un timer T11 que funciona mientras la producción está habilitada y se reinicia con cada impulso de ciclo: NC(impulso) NO(Q0.0) TON(T11,30s). Antes de ese rung: impulso → MOV(T11.ET,MW26).",
+   "CMP(MW26>2500) COIL(Q0.4)."
+  ],
+  "tests": [
+   "Tiempo de marcha en segundos",
+   "Tiempo de falla y de falta de material",
+   "Tiempo de ciclo 2.0 s",
+   "Máquina lenta: 3 s por ciclo y el piloto de lento",
+   "Un turno nuevo también borra los tiempos",
+   "Las piezas se siguen contando"
+  ],
+  "tags": {
+   "MW10": "Piezas totales",
+   "MW12": "Piezas buenas",
+   "MW14": "Rechazos",
+   "M2.0": "Impulso de ciclo terminado",
+   "MW20": "Tiempo de marcha (s)",
+   "MW22": "Tiempo de falla (s)",
+   "MW24": "Tiempo sin material (s)",
+   "MW26": "Último tiempo de ciclo (ms)",
+   "MW28": "Tiempo planificado (s)",
+   "MW30": "Disponibilidad %",
+   "MW32": "Rendimiento %",
+   "MW34": "Calidad %",
+   "MW36": "OEE %",
+   "MW38": "A × P / 100"
+  }
+ },
+ {
+  "id": "prop-1",
+  "level": 5,
+  "plant": "propaxis",
+  "title": "Válvula proporcional 1: jog con rampas",
+  "brief": "Una <b>válvula proporcional</b> regula el caudal de aceite con una señal analógica: aquí AQW0 = −27648 … +27648 = −100 … +100 % (±10 V), 100 % = 200 mm/s. Pasar de 0 a 50 % en un solo scan genera un <b>pico de presión</b> (y la máquina vibra). Programa:<ul><li>Mantén <b>FORWARD</b> (I0.0): consigna de velocidad <b>+50 %</b> (13824). Mantén <b>BACKWARD</b> (I0.1): <b>−50 %</b>. Los dos, ninguno o STOP (I0.3, NC): 0.</li><li>La salida sigue la consigna con una <b>rampa</b>: como máximo <b>10 % (2765) cada 100 ms</b>, al subir y al bajar.</li><li><b>Límites por software</b>: no avanzar más allá de 450.0 mm, no retroceder por debajo de 50.0 mm (AIW0 es la posición en 0.1 mm), de modo que la rampa de bajada termine antes del final del cilindro.</li><li>Habilitación del amplificador de válvula Q0.0 mientras la salida o la consigna no sea 0.</li></ul>",
+  "hints": [
+   "Un impulso de 100 ms: NC(T1) TON(T1,100ms). Consigna: MOV(0,MW10) en un rung y después los rungs de los pulsadores la sobrescriben.",
+   "Rampa: diferencia = consigna − salida. Con el impulso: si diferencia > 2765 → ADD 2765; si < −2765 → SUB 2765; si no, salida = consigna.",
+   "Después MOV(salida, AQW0). Habilitación: CMP(MW12<>0) OR CMP(MW10<>0)."
+  ],
+  "tests": [
+   "FORWARD sube en rampa hasta +50 % y avanza",
+   "BACKWARD: −50 %",
+   "Inversión sin salto (sin pico de presión)",
+   "Límite por software: con FORWARD mantenido, se detiene antes del final",
+   "STOP: baja en rampa hasta 0"
+  ],
+  "tags": {
+   "MW10": "Consigna de velocidad",
+   "MW12": "Salida a la válvula (con rampa)",
+   "MW14": "Consigna − salida",
+   "MW16": "Error de posición (limitado)",
+   "MW20": "Posición objetivo (0.1 mm)",
+   "M1.0": "Posicionando",
+   "M1.1": "En posición"
+  }
+ },
+ {
+  "id": "mb-1",
+  "level": 5,
+  "plant": "modbus",
+  "title": "Modbus 1: leer un controlador de temperatura",
+  "brief": "Un controlador de temperatura (esclavo 1) está en una línea Modbus RTU. Su <b>holding register 0</b> (40001 en el manual) es la temperatura medida en 0.1 °C. Léelo en <b>MW10</b> una vez por segundo con el módulo maestro Modbus:<ul><li>Rellena la petición: <b>AQW0</b> = esclavo 1, <b>AQW1</b> = función 3 (leer holding registers), <b>AQW2</b> = registro 0, <b>AQW3</b> = 1 registro. Después activa <b>REQ</b> (Q0.0).</li><li><b>DONE</b> (I0.0): el valor está en <b>AIW1</b>. Cópialo y baja REQ.</li><li><b>ERROR</b> (I0.2): cuéntalo en <b>MW12</b> y baja REQ. El siguiente impulso lo reintenta.</li><li><b>Tres errores seguidos</b>: alarma de comunicación Q0.1. Una respuesta buena borra el conteo y la alarma.</li></ul>Observa las tramas arriba: sale <code>01 03 00 00 00 01</code> + CRC y vuelve <code>01 03 02 00 D7</code> + CRC (0x00D7 = 215 = 21.5 °C).",
+  "hints": [
+   "Un impulso de 1 s: NC(T1) TON(T1,1s). Rung de petición: NO(T1) NC(Q0.0) → cuatro MOV y SET(Q0.0), como salidas de un mismo rung.",
+   "NO(Q0.0) NO(I0.0) → MOV(AIW1,MW10), MOV(0,MW12), RST(Q0.1), RST(Q0.0). REQ debe pasar a 0 antes de que el módulo acepte la siguiente petición.",
+   "NO(Q0.0) NO(I0.2) → ADD(MW12,1,MW12), RST(Q0.0). Después CMP(MW12>=3) SET(Q0.1)."
+  ],
+  "tests": [
+   "Lee la temperatura aproximadamente una vez por segundo",
+   "La petición correcta: esclavo 1, función 3, registro 0, 1 registro",
+   "El valor sigue al controlador",
+   "Controlador desconectado: errores contados, alarma tras 3, sigue intentándolo; al volver: la alarma se borra",
+   "Ruido: una sola respuesta mala no activa la alarma"
+  ],
+  "tags": {
+   "MW10": "Temperatura PV (0.1 °C)",
+   "MW12": "Errores seguidos (esclavo 1)",
+   "MW14": "Errores seguidos (esclavo 1)",
+   "MW20": "Potencia (0.1 kW)",
+   "MD22": "Energía (kWh, 32 bits)",
+   "MW24": "Errores seguidos (esclavo 2)",
+   "MW30": "Consigna desde la HMI (0.1 °C)",
+   "MW32": "Última consigna escrita",
+   "MW34": "Consigna en escritura",
+   "MW40": "Paso de sondeo"
+  }
+ },
+ {
+  "id": "stw-1",
+  "level": 5,
+  "plant": "busdrive",
+  "title": "Accionamiento en la red 1: arranque y parada con la control word",
+  "brief": "Este accionamiento de cinta no tiene cable de arranque. Te comunicas con él mediante words por la red.<ul><li>Parado, envía la control word <b>16#047E</b> a AQW30 (listo: todas las habilitaciones activas, bit ON 0 = 0).</li><li><b>START</b> enclava una petición de marcha (STOP la desenclava). Mientras está activa, envía <b>16#047F</b> (la misma word con el bit ON).</li><li>Consigna de velocidad AQW31 = <b>8192</b> (50 %; 16384 = 100 %).</li><li>El <b>piloto de marcha</b> (Q0.0) = bit 2 de la <b>status word</b> AIW30. Debe venir del accionamiento, no de tu petición de marcha.</li></ul>El accionamiento solo arranca cuando ve el bit ON pasar de 0 a 1.",
+  "hints": [
+   "Dos rungs para la control word: NC(M0.0) MOV(16#047E,AQW30) y NO(M0.0) MOV(16#047F,AQW30).",
+   "Siempre activo: NO(SM0.0) MOV(8192,AQW31). SM0.0 es un bit que vale siempre 1.",
+   "Copia la status word y usa después un bit: NO(SM0.0) MOV(AIW30,MW100), y luego NO(MW100.2) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Parado: la word de listo 16#047E, el accionamiento se prepara",
+   "START: la word de marcha 16#047F y 50 % de velocidad",
+   "STOP: vuelve a 16#047E, el accionamiento frena en rampa",
+   "El piloto de marcha sigue al accionamiento, no al pulsador"
+  ],
+  "tags": {
+   "M0.0": "Petición de marcha",
+   "MW100": "Copia de la status word"
+  }
+ },
+ {
+  "id": "robot-1",
+  "level": 5,
+  "plant": "robotcell",
+  "title": "Handshake con robot 1: cargar una pieza",
+  "brief": "El robot tiene su propio programa. Tu PLC solo le dice <b>cuándo</b>, mediante un handshake. Pulsa <b>START</b> (I0.0) para cargar una pieza en la máquina:<ol><li>Solo si hay una pieza esperando en la entrada (I0.2) y el robot está <b>READY</b> (I1.0) y en <b>HOME</b> (I1.1).</li><li>Abre la puerta de la máquina (Q0.0) y espera a que esté abierta (I0.3).</li><li>Da <b>START</b> al robot (Q1.0). El bit de job Q1.1 sigue en 0 = CARGA.</li><li>Cuando el robot responde <b>DONE</b> (I1.3): quita START. El robot baja entonces DONE.</li><li>Cuando DONE está apagado y el robot está <b>CLEAR</b> de la máquina (I1.4): cierra la puerta.</li></ol>Piloto de marcha (Q0.2) durante todo el proceso. Una puerta que se cierra sobre el brazo es una colisión.",
+  "hints": [
+   "Usa un número de paso en MW0: 10 abrir la puerta, 20 START al robot, 30 esperar el fin del handshake, 40 cerrar la puerta.",
+   "Cada paso avanza con un rung: CMP(MW0==10) NO(I0.3) MOV(20,MW0).",
+   "Las salidas leen el paso: LIM(10,MW0,30) COIL(Q0.0) mantiene la puerta abierta en los pasos 10 a 30. CMP(MW0==20) COIL(Q1.0)."
+  ],
+  "tests": [
+   "START abre primero la puerta; el robot espera",
+   "Puerta abierta: START al robot, job CARGA",
+   "DONE: START se retira, después se cierra la puerta, la pieza está en la máquina",
+   "Sin arranque cuando el robot no está listo"
+  ],
+  "tags": {
+   "MW0": "Número de paso"
+  }
+ },
+ {
+  "id": "jmp-1",
+  "level": 5,
+  "plant": "panel",
+  "title": "Salto: omitir el código de una opción",
+  "brief": "Esta máquina se vende con una cinta, y con una segunda cinta como <b>opción</b>. Se usa un mismo programa para las dos. El interruptor <b>Opción instalada</b> (SW1) le dice al PLC de qué máquina se trata.<ul><li>La <b>cinta 1</b> (L1) funciona mientras se mantiene pulsado RUN 1 (PB1). Siempre.</li><li>La <b>cinta 2</b> (L2) funciona mientras se mantiene pulsado RUN 2 (PB2), pero solo en una máquina con la opción.</li><li>Sin la opción, el código de la cinta 2 debe <b>saltarse</b> con JMP y LBL.</li><li>La trampa: un rung que se salta conserva su salida. Si la opción se desactiva mientras la cinta 2 funciona, debe detenerse igualmente.</li></ul>",
+  "hints": [
+   "Pon el JMP en un rung con un contacto NC del interruptor de opción: sin opción, salta. Pon el LBL en su propio rung debajo del código de la cinta 2.",
+   "El rung de la cinta 1 va debajo de la etiqueta, así que siempre se ejecuta.",
+   "Un coil omitido queda congelado. Encima del salto, añade un rung que apague la cinta 2 cuando la opción no está instalada: NC(opción) y después un reset (R) de L2."
+  ],
+  "tests": [
+   "Con la opción: las dos cintas siguen sus pulsadores",
+   "Sin la opción: la cinta 2 nunca funciona, la cinta 1 sigue funcionando",
+   "Opción desactivada con la cinta 2 en marcha: se detiene"
+  ],
+  "tags": {
+   "I0.0": "RUN 1",
+   "I0.1": "RUN 2",
+   "I0.4": "Opción instalada",
+   "Q0.0": "Cinta 1",
+   "Q0.1": "Cinta 2"
+  }
+ },
+ {
+  "id": "mcr-1",
+  "level": 5,
+  "plant": "panel",
+  "title": "Zona MCR: un interruptor para toda una estación",
+  "brief": "Una estación con un motor y una mordaza. El interruptor <b>Estación activa</b> (SW1) la habilita. Usa una <b>zona MCR</b> para los rungs de la estación.<ul><li>En la zona: el <b>motor</b> (L1) funciona mientras se mantiene pulsado JOG (PB1). CLAMP (PB2) <b>activa con SET</b> la mordaza (L2), UNCLAMP (PB3) la <b>desactiva con RESET</b>.</li><li>Fuera de la zona: la <b>luz de trabajo</b> (L3) sigue al interruptor de luz (SW2), también con la estación apagada.</li><li>Estación apagada: el motor se detiene, incluso con JOG mantenido.</li><li>La trampa: un bit enclavado <b>no</b> se borra por una zona apagada. Cuando se apaga la estación, la mordaza también debe abrirse.</li></ul>",
+  "hints": [
+   "Primer rung: el contacto Estación activa y después MCR. Último rung de la zona: MCR solo.",
+   "Entre los dos rungs MCR: JOG al coil del motor, CLAMP a un set (S) de la mordaza, UNCLAMP a un reset (R).",
+   "Después de la zona, añade: NC(Estación activa) y luego reset (R) de la mordaza. Un rung SET falso no hace nada, así que la zona sola deja la mordaza cerrada."
+  ],
+  "tests": [
+   "Estación activa: funcionan jog, clamp y unclamp",
+   "Estación apagada: nada se mueve en la zona",
+   "Apagada en marcha: el motor se detiene y la mordaza se abre",
+   "La luz de trabajo funciona con la estación activa o apagada"
+  ],
+  "tags": {
+   "I0.0": "JOG",
+   "I0.1": "CLAMP",
+   "I0.2": "UNCLAMP",
+   "I0.4": "Estación activa",
+   "I0.5": "Interruptor de luz",
+   "Q0.0": "Motor",
+   "Q0.1": "Mordaza",
+   "Q0.2": "Luz de trabajo"
+  }
+ }
+]

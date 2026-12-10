@@ -270,7 +270,7 @@
     });
     return n;
   }
-  const faultsTxt = (n) => (n === 1 ? LL.t('1 fault') : n + ' faults');
+  const faultsTxt = (n) => (n === 1 ? LL.t('1 fault') : LL.tf('{0} faults', n));
   // Colour of the cable from a device to the switch.
   function cable(ev, k) {
     const s = ev.status[k];

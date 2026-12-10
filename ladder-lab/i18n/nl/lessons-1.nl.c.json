@@ -1,0 +1,205 @@
+[
+ {
+  "id": "control-circuits",
+  "title": "Bedrade besturingscircuits: eerst lezen, dan bouwen",
+  "summary": "Hoofdstroomkring en stuurstroomkring, stroompaden lezen van L naar N, de onderdelen en hun klemnummers, de vijf patronen achter elk circuit en hoe een circuit ladder wordt. Met de sectie Schakelingen om ze te bouwen en te testen.",
+  "body": "\n<h3>Twee circuits in elke starter</h3>\n<p>Open een willekeurige motorstarter en je vindt twee circuits:</p>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Hoofdstroomkring</th><th>Stuurstroomkring</th></tr>\n<tr><td>Voert</td><td>De motorstroom (dikke draden, 400 V)</td><td>Alleen de stroom van spoelen en lampen (dunne draden, 24 V of 230 V)</td></tr>\n<tr><td>Onderdelen</td><td>Hoofdschakelaar, hoofdcontacten van de contactor, thermisch relais, motor</td><td>Drukknoppen, contactorspoelen, hulpcontacten, timers, lampen</td></tr>\n<tr><td>Taak</td><td>De motor van stroom voorzien</td><td>Beslissen <b>wanneer</b> elke contactor sluit</td></tr>\n</table></div>\n<p>De stuurstroomkring is het brein. Vóór de PLC was het het hele brein. Tegenwoordig doet vaak een PLC het beslissen, maar elke veiligheidsfunctie en elke eenvoudige starter is nog steeds zo bedraad, en je moet dit kunnen lezen.</p>\n<div class=\"callout tip\"><b>Bouw ze zelf:</b> de sectie <a href=\"#circuits\">Schakelingen</a> geeft je de onderdelen, een live circuit met groene draden waar spanning staat, de motor erachter en tests. Begin met <a href=\"#circuit-c-lamp\">een schakelaar en een lamp</a>.</div>\n\n<h3>Hoe lees je een stuurstroomkring</h3>\n<ol>\n<li><b>Van boven naar beneden.</b> De voedingslijn <b>L</b> staat boven, <b>N</b> onder. Elke verticale lijn is één <b>stroompad</b>.</li>\n<li><b>De belasting komt laatst.</b> Elk pad eindigt in één belasting vlak boven N: een spoel, een lamp, een timer. Alles erboven zijn contacten.</li>\n<li><b>Contacten worden in rusttoestand getekend:</b> geen spanning, niets ingedrukt. Een NO-contact wordt open getekend, een NC-contact gesloten.</li>\n<li><b>Eén apparaat, meerdere plaatsen.</b> De spoel van K1 zit in het ene pad, zijn contacten in andere. Dezelfde aanduiding (K1) laat zien dat ze bij elkaar horen.</li>\n<li><b>Geen belasting, geen pad.</b> Een pad van L naar N met alleen contacten is een kortsluiting.</li>\n</ol>\n\n<h3>De onderdelen en hun aanduidingen</h3>\n<div class=\"tbl\"><table>\n<tr><th>Aanduiding</th><th>Onderdeel</th><th>Klemmen</th><th>Onthoud</th></tr>\n<tr><td><b>S</b></td><td>Drukknop, keuzeschakelaar, noodstop</td><td>NO 13-14, NC 11-12</td><td>STOP en noodstop zijn NC: een gebroken draad stopt de machine</td></tr>\n<tr><td><b>K</b> (KM, KA)</td><td>Contactor of relais</td><td>Spoel A1-A2, NO 13-14, NC 21-22</td><td>Eén spoel beweegt al zijn contacten</td></tr>\n<tr><td><b>F</b></td><td>Thermisch relais (automaten en zekeringen hebben andere nummers, of geen contact)</td><td>NC 95-96, NO 97-98</td><td>95-96 gaat in het spoelpad, 97-98 naar de TRIP-lamp</td></tr>\n<tr><td><b>KT</b></td><td>Tijdrelais</td><td>NO 17-18, NC 15-16</td><td>Inschakelvertraging: de contacten schakelen na de tijd</td></tr>\n<tr><td><b>B</b></td><td>Schakelaar die de machine beweegt: eindschakelaar, vlotter, druk</td><td>NO 13-14, NC 11-12</td><td>‘Bediend’ betekent dat de machine hem indrukt</td></tr>\n<tr><td><b>H</b></td><td>Lamp, hoorn</td><td>X1-X2</td><td>Een belasting, zoals een spoel</td></tr>\n</table></div>\n\n<h3>Vijf patronen vormen elk circuit</h3>\n<div class=\"tbl\"><table>\n<tr><th>Patroon</th><th>Hoe het wordt getekend</th><th>Probeer het</th></tr>\n<tr><td><b>Serie = AND</b></td><td>Contacten onder elkaar. Alle moeten gesloten zijn</td><td><a href=\"#circuit-c-series\">Serie en parallel</a></td></tr>\n<tr><td><b>Parallel = OR</b></td><td>Contacten naast elkaar, boven en onder verbonden. Eén is genoeg</td><td><a href=\"#circuit-c-two\">Twee bedieningsplaatsen</a></td></tr>\n<tr><td><b>Seal-in</b></td><td>Een NO-contact van de contactor naast zijn eigen START-knop</td><td><a href=\"#circuit-c-seal\">Directe starter</a></td></tr>\n<tr><td><b>Interlock</b></td><td>Een NC-contact van de andere contactor boven elke spoel</td><td><a href=\"#circuit-c-rev\">Vooruit / achteruit</a></td></tr>\n<tr><td><b>Timer</b></td><td>Een timerspoel naast de contactor, zijn contacten in andere paden</td><td><a href=\"#circuit-c-sd\">Ster-driehoek</a></td></tr>\n</table></div>\n\n<h3>Van circuit naar ladder</h3>\n<p>Draai het schema een kwartslag en je hebt ladder: L wordt de linker rail, N de rechter rail, elk stroompad wordt een rung, de belasting wordt de coil aan het eind. Daar komt ladder logic vandaan: het is gemaakt zodat elektriciens PLC-programma’s konden lezen.</p>\n<div class=\"tbl\"><table>\n<tr><th>Bedraad</th><th>Ladder</th></tr>\n<tr><td>Contact van een drukknop</td><td>Contact met een ingangsadres (I0.0)</td></tr>\n<tr><td>Contactorspoel</td><td>Coil met een uitgangsadres (Q0.0)</td></tr>\n<tr><td>Hulprelais (KA)</td><td>Memory bit (M0.0)</td></tr>\n<tr><td>Tijdrelais</td><td>TON / TOF</td></tr>\n<tr><td>De logica wijzigen</td><td>Het paneel herbedraden → een rung bewerken</td></tr>\n</table></div>\n<p>Eén valkuil als je een circuit naar een PLC overzet: een STOP-knop die NC is aangesloten, geeft de ingang een <b>1</b> zolang hij niet is ingedrukt. In het programma gebruik je er dan een gewoon (NO) contact voor. Zie <a href=\"#lesson-field-vs-program\">veldbedrading en het programma</a>.</p>\n<div class=\"callout where\"><b>Waar:</b> elke motorstarter, elk veiligheidscircuit, elke oude machine. In sollicitatiegesprekken zijn ‘Teken een directe starter’ en ‘Teken ster-driehoek met zijn interlock’ standaardvragen. Oefen ze allebei in de <a href=\"#circuits\">Schakelingen</a> tot je ze uit je hoofd kunt tekenen.</div>",
+  "takeaways": [
+   "Hoofdstroomkring: de motorstroom. Stuurstroomkring: beslist wanneer de contactoren sluiten.",
+   "Lees van L (boven) naar N (onder). De belasting is het laatste onderdeel van elk pad.",
+   "Contacten worden in rust getekend: NO open, NC gesloten.",
+   "Serie is AND, parallel is OR, een NO-contact naast START is de seal-in.",
+   "Ladder is hetzelfde schema, een kwartslag gedraaid."
+  ],
+  "mistakes": [
+   "Het seal-in-contact naast de STOP-knop zetten en niet naast START.",
+   "Twee spoelen of lampen in serie: elk krijgt de halve spanning.",
+   "Het contact van het thermisch relais weglaten uit het spoelpad: de motor brandt door na een uitval.",
+   "Interlock vergeten tussen twee contactoren die nooit samen mogen sluiten.",
+   "Een pad van L naar N zonder belasting: een kortsluiting."
+  ]
+ },
+ {
+  "id": "ton",
+  "title": "Timer met inschakelvertraging (TON)",
+  "summary": "De uitgang komt aan nadat de ingang de preset-tijd onafgebroken aan is geweest.",
+  "body": "\n<h3>Wat het is</h3>\n<p>Een <b>TON</b> telt tijd zolang zijn rung onder spanning staat. Als de elapsed time (<b>ET</b>) de preset (<b>PT</b>) bereikt, gaat zijn <b>done bit</b> (T0, ook Q of .DN genoemd) aan. Als de rung zijn spanning verliest, gaat ET direct terug naar 0.</p>\n[[sim:ton]]\n<div class=\"tbl\"><table>\n<tr><th>Signaal</th><th>PLC Start</th><th>Allen-Bradley</th><th>CODESYS</th></tr>\n<tr><td>Done</td><td>T0 (= T0.Q)</td><td>T0.DN</td><td>T0.Q</td></tr>\n<tr><td>Timing</td><td>T0.TT</td><td>T0.TT</td><td>T0.IN AND NOT T0.Q</td></tr>\n<tr><td>Elapsed</td><td>T0.ET (ms)</td><td>T0.ACC</td><td>T0.ET</td></tr>\n</table></div>\n<h3>Waar het wordt gebruikt</h3>\n<ul>\n<li>Het starten van een tweede motor vertragen, zodat inschakelstromen niet worden opgeteld.</li>\n<li>‘Houd de knop 3 s ingedrukt’ om een gevaarlijke handeling te bevestigen.</li>\n<li>Een stuiterende sensor <b>debouncen</b>: geloof hem pas als hij 50 ms aan blijft.</li>\n<li>Alleen alarm geven als het hoge niveau 10 s aanhoudt.</li>\n<li>Omschakelen van ster naar driehoek, een waarschuwingshoorn voordat een transportband start.</li>\n</ul>\n<div class=\"callout tip\"><b>Patroon:</b> de timer op één rung, zijn done bit op andere rungs. Houd timers op een eigen rung. Dat leest makkelijker en je kunt het done bit overal gebruiken.</div>",
+  "takeaways": [
+   "TON: aan na PT onafgebroken ingang; reset direct.",
+   "Gebruik T0 (done)-contacten elders."
+  ],
+  "mistakes": [
+   "Verwachten dat een TON de tijd onthoudt over onderbrekingen heen (dat is een RTO)."
+  ],
+  "sims": {
+   "ton": {
+    "note": "Schakel in en kijk hoe ET oploopt. Schakel te vroeg uit en ET springt terug naar 0.",
+    "inputs": {
+     "I0.4": "Schakelaar"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "tof-tp-rto",
+  "title": "Timers met uitschakelvertraging, puls en retentive timers",
+  "summary": "TOF blijft doorlopen nadat de ingang is gevallen. TP maakt een vaste puls. RTO telt op.",
+  "body": "\n<h3>TOF: uitschakelvertraging</h3>\n<p>De uitgang gaat <b>direct</b> met de ingang aan en blijft PT <b>nadat</b> de ingang is uitgegaan aan. Gebruik het voor het nalopen van een ventilator, een koelpomp na het uitschakelen, een transportband die blijft lopen om het laatste onderdeel weg te krijgen, of verlichting die aan blijft.</p>\n[[sim:tof]]\n<h3>TP: puls</h3>\n<p>Bij een rising edge is de uitgang precies PT aan, hoe lang of kort de ingang ook is. Gebruik het voor stoten van vaste lengte: een magneetventiel van een invoerder, een stoot van de hoorn, een smeerpuls.</p>\n[[sim:tp]]\n<h3>RTO / TONR: retentive timer met inschakelvertraging</h3>\n<p>Zoals TON, maar hij <b>houdt</b> zijn elapsed time vast als de ingang valt. Alleen een <b>RESET</b>-coil wist hem. Gebruik het voor bedrijfsurenmeters, onderhoudsintervallen en de totale verwarmingstijd in een batch die door een pauze wordt onderbroken.</p>\n[[sim:rto]]\n<div class=\"tbl\"><table>\n<tr><th>Timer</th><th>Uitgang gaat AAN</th><th>Uitgang gaat UIT</th><th>Tijd reset</th></tr>\n<tr><td>TON</td><td>PT nadat de ingang aan is gegaan</td><td>met de ingang</td><td>ingang uit</td></tr>\n<tr><td>TOF</td><td>met de ingang</td><td>PT nadat de ingang uit is gegaan</td><td>ingang aan</td></tr>\n<tr><td>TP</td><td>bij de rising edge van de ingang</td><td>na PT</td><td>na de puls, ingang uit</td></tr>\n<tr><td>RTO</td><td>als de opgetelde tijd ≥ PT</td><td>bij RESET</td><td>alleen RESET</td></tr>\n</table></div>",
+  "takeaways": [
+   "TOF = het UIT vertragen.",
+   "TP = vaste puls.",
+   "RTO = onthoudt tijd; heeft RESET nodig."
+  ],
+  "mistakes": [
+   "De RESET van een retentive timer vergeten, waardoor hij voor altijd ‘klaar’ is."
+  ],
+  "sims": {
+   "tof": {
+    "inputs": {
+     "I0.4": "Lichtschakelaar"
+    },
+    "outputs": {
+     "Q0.1": "Ventilator"
+    }
+   },
+   "tp": {
+    "inputs": {
+     "I0.0": "Invoer"
+    },
+    "outputs": {
+     "Q0.0": "Invoerder"
+    }
+   },
+   "rto": {
+    "inputs": {
+     "I0.4": "In bedrijf",
+     "I0.2": "Onderhoud gedaan"
+    },
+    "outputs": {
+     "Q0.7": "Onderhoud nodig"
+    }
+   }
+  }
+ },
+ {
+  "id": "timer-patterns",
+  "title": "Timertrucs: knipperaars, debounce, timeouts",
+  "summary": "Oscillatoren, het filteren van storingsgevoelige sensoren en watchdogs die vastgelopen machines opsporen.",
+  "body": "\n<h3>Knipperaar (oscillator)</h3>\n<p>Twee timers die elkaar resetten maken een knipperaar: T1 telt de UIT-fase, dan telt T2 de AAN-fase en T2 reset T1.</p>\n[[sim:flash]]\n<p>Sneltoets: de meeste PLC’s hebben klokbits. Bij Siemens is dat SM0.5 of een klokgeheugenbyte, bij AB gebruik je een vrij lopende timer, in CODESYS BLINK. <code>Alarm AND SM0.5 → beacon</code>.</p>\n<h3>Debounce</h3>\n<p>Mechanische contacten stuiteren en sensoren flikkeren. Geloof een signaal pas als het stabiel is: <code>Sensor → TON(50ms) → gebruik het done bit</code>.</p>\n<h3>Watchdog / timeout</h3>\n<p>Start een timer als je een beweging commandeert en stop hem als de sensor ‘aangekomen’ dat bevestigt. Als de timer eerder afloopt, zit er iets vast: geef een alarm en stop.</p>\n[[sim:wd]]\n<div class=\"callout where\"><b>Waar:</b> elke professionele sequentie heeft een timeout op elke beweging. ‘Cilinder A is niet binnen 3 s uitgeschoven’ is veel beter dan een machine die gewoon blijft hangen.</div>",
+  "takeaways": [
+   "Twee timers die elkaar resetten = oscillator.",
+   "TON op een sensor = debounce.",
+   "Timeouts veranderen stil vastlopen in duidelijke alarmen."
+  ],
+  "mistakes": [
+   "Knippertimers die nooit resetten omdat het resetcontact op de verkeerde timer zit."
+  ],
+  "sims": {
+   "flash": {
+    "inputs": {
+     "I0.4": "Alarm"
+    },
+    "outputs": {
+     "Q0.4": "Zwaailamp"
+    }
+   },
+   "wd": {
+    "note": "Commandeer de klep maar schakel ‘Aangekomen’ niet in: na 3 s wordt de storing vergrendeld. RESET wist hem.",
+    "inputs": {
+     "I0.4": "Commando uit",
+     "I0.5": "Sensor aangekomen",
+     "I0.3": "Reset"
+    },
+    "outputs": {
+     "Q0.0": "Klep",
+     "Q0.5": "Storing"
+    }
+   }
+  }
+ },
+ {
+  "id": "timing-charts",
+  "title": "Tijddiagrammen: signalen in de tijd",
+  "summary": "Hoe je een tijddiagram leest, hoe je er een tekent uit een programma en hoe je de instructie achter een diagram vindt. Engineers en interviewers gebruiken ze voortdurend.",
+  "body": "\n<p>Een <b>tijddiagram</b> (timing chart) toont signalen als lijnen. Elk signaal heeft een eigen rij. <b>Omhoog is 1, omlaag is 0.</b> De tijd loopt van links naar rechts, voor alle rijen hetzelfde. Je leest het dus in kolommen: ‘welke signalen zijn op dit moment 1?’</p>\n<h3>1. Lees het in drie stappen</h3>\n<ol>\n<li><b>Zoek de edges.</b> Een uitgang verandert op een moment. Ga recht omhoog vanaf dat moment: welke ingang is daar veranderd? Zo niet, dan zit er een timer of counter achter.</li>\n<li><b>Meet.</b> Hoe lang na de edge van de ingang verandert de uitgang? Is die tijd altijd gelijk?</li>\n<li><b>Zoek naar geheugen.</b> Is de uitgang nog 1 als alle ingangen weer 0 zijn? Dan onthoudt iets het: een seal-in, een SET, een timer of een counter.</li>\n</ol>\n<h3>2. Elke instructie heeft een vingerafdruk</h3>\n<p>Hetzelfde ingangssignaal gaat door zeven instructies. Kies er één en kijk naar de uitgang. Leer deze vormen kennen: dan vertelt een diagram je welke instructie je nodig hebt.</p>\n[[hw:tchart]]\n<div class=\"tbl\"><table>\n<tr><th>Wat je in het diagram ziet</th><th>Denk aan</th></tr>\n<tr><td>Uitgang = ingang, maar het begin is laat</td><td>TON</td></tr>\n<tr><td>Uitgang = ingang, maar het einde is laat</td><td>TOF</td></tr>\n<tr><td>Altijd even lang, ook bij een lange of een korte ingang</td><td>TP</td></tr>\n<tr><td>Blijft aan na een korte druk, een tweede signaal beëindigt het</td><td>Seal-in, of SET en RST</td></tr>\n<tr><td>Verandert bij elke druk op één knop</td><td>Edge (P) en een flip</td></tr>\n<tr><td>Komt aan bij de n-de puls</td><td>Counter (CTU)</td></tr>\n<tr><td>Aan, uit, aan, uit met vaste tijden</td><td>Twee timers die elkaar resetten</td></tr>\n</table></div>\n<h3>3. Van programma naar diagram</h3>\n<p>Ga van links naar rechts. Stop bij elke edge van een ingang en reken de rungs van boven naar beneden uit, zoals de PLC dat doet. Tussen twee edges verandert er niets, behalve lopende timers: markeer waar elke timer afloopt.</p>\n<div class=\"callout tip\"><b>In een sollicitatiegesprek:</b> teken eerst de ingangen en dan één uitgang tegelijk. Zeg hardop wat er bij elke edge gebeurt. Een diagram met de edges op de juiste plaats laat meer zien dan een pagina tekst.</div>\n<div class=\"callout where\"><b>Oefenen:</b> <a href=\"#timing\">Tijddiagrammen</a> heeft diagrammen om te tekenen en programma’s om uit een diagram te schrijven.</div>",
+  "takeaways": [
+   "Omhoog is 1, omlaag is 0, de tijd loopt naar rechts.",
+   "Lees in kolommen: ga omhoog vanaf elke edge van een uitgang en zoek de oorzaak.",
+   "Laat begin: TON. Laat einde: TOF. Vaste lengte: TP.",
+   "Een uitgang die blijft zonder ingang betekent geheugen."
+  ],
+  "mistakes": [
+   "Eén rij alleen lezen en niet de kolom.",
+   "Vergeten dat een TON na een kort signaal opnieuw vanaf 0 begint.",
+   "De uitgang van een counter aan het eind van de puls tekenen: hij verandert bij de rising edge."
+  ]
+ },
+ {
+  "id": "timed-sequences",
+  "title": "Tijdgestuurde sequenties: verkeerslicht en ster-driehoek",
+  "summary": "Ketting timers aan elkaar zodat elke fase start als de vorige klaar is.",
+  "body": "\n<h3>Timerketens</h3>\n<p>Voor puur tijdgebaseerde sequenties koppel je timers aan elkaar: T1 telt fase 1, dan start het done bit van T1 T2, T2 start T3 en T3 reset T1 om te herhalen. De uitgangen worden uit de done bits afgeleid:</p>\n<div class=\"tbl\"><table>\n<tr><th>Fase</th><th>Voorwaarde</th><th>Lamp</th></tr>\n<tr><td>Groen</td><td>Run AND NOT T1</td><td>Q0.2</td></tr>\n<tr><td>Geel</td><td>T1 AND NOT T2</td><td>Q0.1</td></tr>\n<tr><td>Rood</td><td>T2 (of niet in bedrijf)</td><td>Q0.0</td></tr>\n</table></div>\n<p>Bouw het in de opdracht ‘Traffic light cycle’, met de kruising geanimeerd.</p>\n<h3>Starten in ster-driehoek</h3>\n<p>Grote motoren nemen bij direct starten 6 tot 8 × hun nominale stroom op. Een <b>ster-driehoekstarter</b> start de wikkelingen in ster (≈⅓ stroom) en schakelt na een paar seconden om naar driehoek voor het volle koppel. Drie contactoren: hoofdcontactor KM, ster KY en driehoek KΔ. KY en KΔ mogen <b>nooit</b> tegelijk gesloten zijn, dus ze zijn vergrendeld.</p>\n<div class=\"callout tip\"><b>Waar timers niet genoeg zijn:</b> als een stap moet eindigen doordat een sensor iets bevestigt en niet na een vaste tijd, heb je een <i>sequentie</i> nodig (niveau 5). Sequenties met alleen tijd zijn blind: als een cilinder blijft hangen, gaat het programma gewoon door.</div>",
+  "takeaways": [
+   "Timerketen: elk done bit start de volgende timer; de laatste reset de eerste.",
+   "Vergrendel contactoren die nooit samen mogen sluiten."
+  ],
+  "mistakes": [
+   "Timers gebruiken waar een bevestiging door een sensor nodig is."
+  ]
+ },
+ {
+  "id": "counters",
+  "title": "Counters: CTU en CTD",
+  "summary": "Tel rising edges; done bit bij de preset; reset met een RESET-coil.",
+  "body": "\n<h3>Wat het is</h3>\n<p>Een <b>CTU</b> (count up) telt bij elke rising edge van zijn rung 1 op bij zijn current value <b>CV</b>. Als CV ≥ PV (preset), gaat zijn done bit C0 aan. Een <b>CTD</b> trekt per edge 1 af. Gebruik een <b>RESET</b>-coil op C0 om hem te wissen.</p>\n[[sim:ctu]]\n<p>Counters tellen <b>edges</b>, geen scans: de knop ingedrukt houden telt maar 1 op. Die edge-detectie zit er al in.</p>\n<h3>Op en neer op één counter</h3>\n<p>Richt een CTU en een CTD op <b>hetzelfde</b> counternummer: binnenkomsten tellen op, uitgangen trekken af. (Dat is de werkwijze van deze simulator en van Rockwell. In TIA Portal, CODESYS en TwinCAT gebruik je één <b>CTUD</b>-block met een CU- en een CD-ingang.) Zo krijg je een live telling van ‘hoeveel er binnen zijn’ voor parkeerplaatsen, buffers en accumulatiebanden.</p>\n<div class=\"callout where\"><b>Waar:</b> batches tellen (5 dozen per doos), productietotalen, cycli tot het onderhoud, pogingen voor een storing, mensen/auto’s binnen.</div>\n<div class=\"callout warn\"><b>Let op:</b> een counter telt alleen als zijn ingang echt van 0 → 1 gaat. Twee dozen die elkaar raken onder een fotocel lijken op één lange doos. Mechanische ruimte of een tijdspleet lost het op.</div>",
+  "takeaways": [
+   "CTU/CTD tellen rising edges.",
+   "Done bit bij de preset; RESET wist.",
+   "Deel een nummer voor op- en aftellen."
+  ],
+  "mistakes": [
+   "De reset vergeten, waardoor de batch voor altijd ‘klaar’ is.",
+   "Resetten met een niveausignaal dat aan blijft en het tellen blokkeert."
+  ],
+  "sims": {
+   "ctu": {
+    "inputs": {
+     "I0.0": "Tellen",
+     "I0.1": "Reset"
+    },
+    "outputs": {
+     "Q0.0": "5 bereikt"
+    }
+   }
+  }
+ },
+ {
+  "id": "compare-math",
+  "title": "Words, vergelijken, MOV en rekenen",
+  "summary": "Getallen in ladder: vergelijkingscontacten, MOV om waarden te kopiëren, ADD/SUB/MUL/DIV.",
+  "body": "\n<h3>Words</h3>\n<p>Een <b>word</b> (MW0, MW2 …) bevat een geheel getal van 16 bit (-32768 … 32767). Elapsed times van timers (T0.ET) en waarden van counters (C0.CV) zijn ook getallen.</p>\n<h3>Vergelijkingscontacten</h3>\n<p>Een vergelijkingsblok staat op de rung als een contact en laat stroom door als de vergelijking waar is: <code>==  &lt;&gt;  &gt;  &gt;=  &lt;  &lt;=</code>.</p>\n[[sim:cmp]]\n<h3>MOV en rekenen</h3>\n<p>Uitgangsblokken worden <b>bij elke scan</b> uitgevoerd zolang hun rung onder spanning staat:</p>\n<ul>\n<li><code>MOV 5 → MW0</code> kopieert een waarde.</li>\n<li><code>ADD MW0 + 1 → MW0</code>, plus SUB, MUL en DIV (geheel getal: 7 / 2 = 3).</li>\n</ul>\n<div class=\"callout warn\"><b>De rekenfout nummer 1:</b> <code>NO(button) → ADD MW0+1</code> telt <b>elke scan</b> 1 op (100× per seconde). Gebruik een edge-contact <code>P</code> om één keer per druk op te tellen.</div>\n<div class=\"callout where\"><b>Waar:</b> recepten (MOV van setpoints), stapnummers (state machines), analoge waarden schalen, productietotalen, de ET van een timer vergelijken om met één timer op meerdere momenten dingen te schakelen.</div>",
+  "takeaways": [
+   "Vergelijkingscontacten testen getallen.",
+   "MOV/ADD worden elke scan uitgevoerd zolang ze onder spanning staan: gebruik edges."
+  ],
+  "mistakes": [
+   "ms (T0.ET) vergelijken met seconden.",
+   "Verrassingen bij het delen van gehele getallen."
+  ],
+  "sims": {
+   "cmp": {
+    "inputs": {
+     "I0.0": "Tellen",
+     "I0.1": "Wissen"
+    },
+    "outputs": {
+     "Q0.0": "≥ 3",
+     "Q0.1": "≥ 6"
+    }
+   }
+  }
+ }
+]

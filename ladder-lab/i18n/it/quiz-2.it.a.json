@@ -1,0 +1,602 @@
+[
+ {
+  "bank": "QUIZ",
+  "i": 274,
+  "q": "Quale scheda di uscita può comandare una lampada da 230 V AC?",
+  "a": [
+   "Un’uscita a relè o un’uscita a triac",
+   "Solo un’uscita a transistor PNP",
+   "Solo un’uscita a transistor NPN",
+   "Una qualsiasi: la tensione non conta"
+  ],
+  "why": "Le uscite a transistor sono per 24 V DC. I contatti del relè e i triac possono commutare l’AC."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 275,
+  "q": "Un sensore a 2 fili è spento, ma l’ingresso legge ancora 1. Che cosa aiuta?",
+  "a": [
+   "Una resistenza di drenaggio dall’ingresso a 0 V",
+   "Un diodo di ricircolo sui fili del sensore",
+   "Un fusibile più grande sull’alimentazione del sensore",
+   "Un cavo più lungo verso la scheda di ingresso"
+  ],
+  "why": "Da spento il sensore ha una corrente di dispersione di circa 1.5 mA. La resistenza devia questa corrente fuori dall’ingresso."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 276,
+  "q": "Il PLC deve comandare una resistenza da 10 A. La scheda di uscita dà 2 A al massimo. Che cosa fai?",
+  "a": [
+   "Fai comandare un contattore dall’uscita",
+   "Colleghi due uscite in parallelo",
+   "Usi un cavo più grosso verso la resistenza",
+   "Dai all’uscita impulsi molto veloci"
+  ],
+  "why": "Un contattore di interfaccia: il PLC commuta 0.1 A, il contattore commuta i 10 A dal suo fusibile."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 277,
+  "q": "Su un HMI, quale tipo di pulsante va bene per START?",
+  "a": [
+   "A impulso: vale 1 solo finché è premuto",
+   "Set: diventa 1 e poi resta 1",
+   "Toggle: cambia stato a ogni tocco",
+   "Uno qualsiasi: ci pensa il PLC"
+  ],
+  "why": "Un bit che resta a 1 può riavviare la macchina da solo dopo un arresto o una mancanza di tensione."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 278,
+  "q": "La spia «pompa in marcia» sull’HMI deve essere collegata a quale tag?",
+  "a": [
+   "All’uscita della pompa del PLC",
+   "Al bit del pulsante START dell’HMI",
+   "Al bit del pulsante STOP",
+   "Al bit di allarme della pompa"
+  ],
+  "why": "La spia deve mostrare che cosa fa davvero la pompa, non che cosa ha chiesto l’operatore."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 279,
+  "q": "Perché le buone pagine HMI usano uno sfondo grigio?",
+  "a": [
+   "Perché gli allarmi a colori risaltino",
+   "Perché lo schermo consuma meno",
+   "Perché il pannello costa meno",
+   "Perché lo schermo si aggiorna più in fretta"
+  ],
+  "why": "Se tutto è colorato, l’occhio non trova l’unico allarme rosso. Il colore si riserva agli stati anomali."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 280,
+  "q": "Quali bit valgono 1 nel numero esadecimale 16#000A?",
+  "a": [
+   "I bit 1 e 3",
+   "I bit 0 e 2",
+   "I bit 2 e 4",
+   "I bit 1 e 2"
+  ],
+  "why": "A vale 10 = 8 + 2 = binario 1010. Contando da 0 a destra: bit 1 e bit 3."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 281,
+  "q": "MW10 contiene 16#12AB. Qual è il risultato di WAND(MW10,16#00FF,MW12)?",
+  "a": [
+   "16#00AB",
+   "16#1200",
+   "16#12FF",
+   "16#FFAB"
+  ],
+  "why": "L’AND mantiene solo i bit dove la maschera ha 1: qui il byte basso."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 282,
+  "q": "Vuoi portare a 1 il bit 7 di una word lasciando invariati gli altri. Quale operazione usi?",
+  "a": [
+   "OR con 16#0080",
+   "AND con 16#0080",
+   "XOR con 16#FF7F",
+   "AND con 16#FF7F"
+  ],
+  "why": "L’OR porta a 1 i bit che nella maschera valgono 1 e non tocca gli altri."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 283,
+  "q": "Un drive PROFIdrive riceve 16#047F dal primo scan del PLC e non parte. Perché?",
+  "a": [
+   "Deve prima vedere il bit ON a 0",
+   "La word è troppo grande per questo drive",
+   "Per partire il bit 10 deve essere 0",
+   "Per partire serve 16#FFFF"
+  ],
+  "why": "Il drive vuole prima 16#047E, poi 16#047F: un fronte sul bit 0. Non deve partire da solo all’accensione."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 284,
+  "q": "Un contraves mostra 1234 in BCD. Che cosa leggi se prendi la word come numero normale?",
+  "a": [
+   "4660",
+   "1234",
+   "4321",
+   "0"
+  ],
+  "why": "Il BCD 1234 è lo schema di bit 16#1234, e 16#1234 come numero vale 4660. Si converte con BCD_I."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 285,
+  "q": "NORM_X(0,AIW0,27648,MR0) e AIW0 vale 13824. Che valore c’è in MR0?",
+  "a": [
+   "0.5",
+   "50.0",
+   "13824.0",
+   "2.0"
+  ],
+  "why": "NORM_X risponde dove si trova il valore tra minimo e massimo, come 0.0 … 1.0. A metà è 0.5."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 286,
+  "q": "MR0 vale 2.9. Che cosa scrive TRUNC(MR0,MW0)?",
+  "a": [
+   "2",
+   "3",
+   "2.9",
+   "29"
+  ],
+  "why": "TRUNC taglia i decimali. ROUND darebbe 3."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 287,
+  "q": "Perché non si dovrebbe provare un REAL con «uguale»?",
+  "a": [
+   "Piccoli errori di arrotondamento lo fanno fallire",
+   "I numeri REAL non si possono confrontare affatto",
+   "Il PLC si ferma con un errore di tipo",
+   "L’uguale è più lento del minore"
+  ],
+  "why": "0.1 sommato dieci volte dà 1.0000001 in virgola mobile, non 1.0. Usa dei limiti o una finestra."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 288,
+  "q": "Il tempo di ciclo del PLC è 40 ms. Un sensore dà un impulso di 5 ms. Che cosa vede il programma principale?",
+  "a": [
+   "A volte l’impulso, per lo più niente",
+   "Ogni singolo impulso, solo un po’ in ritardo",
+   "Ogni impulso, ma due volte ciascuno",
+   "Un impulso di esattamente 40 ms"
+  ],
+  "why": "Gli ingressi sono letti una volta per ciclo. Un impulso di 5 ms si vede solo se in quell’istante è presente."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 289,
+  "q": "Dove va chiamato un blocco PID?",
+  "a": [
+   "In un task periodico con tempo fisso",
+   "Nel programma principale, a ogni singolo ciclo",
+   "In un interrupt hardware di un sensore",
+   "Nel codice di avvio, una volta sola"
+  ],
+  "why": "I calcoli del PID usano il tempo tra una chiamata e l’altra. Solo un task periodico rende esatto quel tempo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 290,
+  "q": "Un programma ha un ciclo che aspetta che un sensore si attivi. Il sensore è guasto. Che cosa succede?",
+  "a": [
+   "Il watchdog ferma la CPU",
+   "Il ciclo termina dopo dieci tentativi",
+   "La CPU salta quel rung",
+   "L’ingresso del sensore viene forzato a 1"
+  ],
+  "why": "Lo scan non finisce mai, il limite del tempo di ciclo viene superato e la CPU va in STOP con tutte le uscite spente."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 291,
+  "q": "Che cosa fa un interrupt al programma principale?",
+  "a": [
+   "Lo mette in pausa, si esegue, poi lo lascia proseguire",
+   "Lo termina e poi avvia un ciclo completamente nuovo",
+   "Aspetta che il ciclo sia finito",
+   "Gira in parallelo su una seconda CPU"
+  ],
+  "why": "Un programma a priorità più alta prende subito la CPU. Il programma principale riprende da dove si era fermato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 292,
+  "q": "Nel grafo del rischio, che cosa indicano S, F e P?",
+  "a": [
+   "Severità, frequenza, possibilità di evitare",
+   "Sicurezza, funzione e performance level",
+   "Velocità, forza, posizione del pericolo",
+   "Sensore, feedback, contattore di potenza"
+  ],
+  "why": "Quanto è grave il danno, quanto spesso c’è qualcuno e se la persona può evitarlo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 293,
+  "q": "Lesione grave, operatore presente spesso, nessuna possibilità di evitarla. Quale performance level serve?",
+  "a": [
+   "PL e",
+   "PL c",
+   "PL a",
+   "PL b"
+  ],
+  "why": "S2, F2, P2 è il percorso peggiore del grafo: il livello più alto, e."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 294,
+  "q": "Qual è la differenza principale tra un circuito di sicurezza di Categoria 1 e uno di Categoria 3?",
+  "a": [
+   "La Categoria 3 ha due canali",
+   "La Categoria 3 usa un PLC normale",
+   "La Categoria 3 non richiede l’arresto di emergenza",
+   "La Categoria 3 funziona senza alimentazione"
+  ],
+  "why": "Con due canali un singolo guasto non ferma la funzione di sicurezza. La Categoria 1 ha un solo canale di provata affidabilità."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 295,
+  "q": "Che cos’è una categoria di arresto 1?",
+  "a": [
+   "Un arresto controllato, poi tolta l’alimentazione",
+   "Alimentazione tolta subito, il motore gira per inerzia",
+   "Un arresto controllato, l’alimentazione resta",
+   "Un arresto con il pulsante di stop dell’operatore"
+  ],
+  "why": "La categoria 0 toglie subito l’alimentazione. La categoria 1 frena prima. La categoria 2 mantiene l’alimentazione a macchina ferma."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 296,
+  "q": "Che cosa imposti per prima cosa in un drive nuovo?",
+  "a": [
+   "I dati del motore dalla targa",
+   "I colori del display della tastiera",
+   "L’indirizzo del PLC sulla rete",
+   "La password dei parametri"
+  ],
+  "why": "Tensione, corrente, frequenza e velocità. Tutto il resto nel drive si calcola a partire da questi."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 297,
+  "q": "Un drive va in allarme per sovratensione ogni volta che si ferma un ventilatore pesante. Che cosa aiuta?",
+  "a": [
+   "Una rampa di discesa più lunga",
+   "Una rampa di discesa più corta",
+   "Una frequenza massima più alta",
+   "Una corrente nominale del motore più bassa"
+  ],
+  "why": "Il ventilatore trascina il motore, che restituisce energia. Una rampa più lunga o una resistenza di frenatura risolve il problema."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 298,
+  "q": "La corrente nominale impostata nel drive è molto più alta di quella della targa del motore. Qual è il rischio?",
+  "a": [
+   "Il motore non è protetto e può bruciare",
+   "Il drive scatta a ogni singolo avviamento",
+   "Il motore ora gira nel verso sbagliato",
+   "Il motore gira oltre il suo limite di velocità"
+  ],
+  "why": "La protezione del motore nel drive lavora su questo valore. Se è troppo alto, per questo motore non scatta mai."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 299,
+  "q": "In PackML, a monte il prodotto è finito. Quale stato è giusto per la tua macchina?",
+  "a": [
+   "Suspended",
+   "Held da un operatore",
+   "Aborted",
+   "Complete"
+  ],
+  "why": "Suspended significa: io sto bene, il motivo è fuori. Held significa che il motivo è dentro questa macchina."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 300,
+  "q": "Che cosa hanno di particolare gli stati PackML che finiscono in -ing?",
+  "a": [
+   "Finiscono da soli",
+   "Richiedono un comando dell’operatore",
+   "Si lasciano solo con Abort",
+   "Si usano solo in modo manuale"
+  ],
+  "why": "Gli stati attivi eseguono un lavoro e poi passano avanti quando è completo. Gli stati di attesa richiedono un comando."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 301,
+  "q": "Dopo un Abort, che cosa deve succedere prima che la macchina possa produrre di nuovo?",
+  "a": [
+   "Clear, poi Reset, poi Start",
+   "Start, poi Clear, poi Reset",
+   "Unhold, poi di nuovo Start",
+   "Solo Start: l’Abort si resetta da solo"
+  ],
+  "why": "Aborted → Clear → Stopped → Reset → Idle → Start. Una persona deve confermare che il guasto è sparito."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 302,
+  "q": "In un P&ID, che cos’è LIC-101?",
+  "a": [
+   "Un controllore di livello nell’anello 101",
+   "Un interruttore di livello, molto basso",
+   "Un trasmettitore di portata, anello 101",
+   "Una luce per un allarme, numero 101"
+  ],
+  "why": "L = level, I = indicating, C = controller. Di solito è un PID nel PLC, mostrato sull’HMI."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 303,
+  "q": "Una matrice causa-effetto ha tre X nella colonna «Stop pompa». Com’è fatto il rung?",
+  "a": [
+   "Tre condizioni in parallelo fermano la pompa",
+   "Tre condizioni in serie fermano il motore della pompa",
+   "Tre pompe sono fermate da una sola condizione",
+   "Tre timer partono uno dopo l’altro"
+  ],
+  "why": "Ogni X è una causa per quell’effetto. Una qualsiasi di esse deve fermare la pompa: OR."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 304,
+  "q": "Qual è l’ultimo passo del lock-out prima di iniziare a lavorare?",
+  "a": [
+   "Verificare che sia morto: provare l’avviamento, misurare",
+   "Dire all’operatore che il lavoro è finito",
+   "Togliere di nuovo il lucchetto dall’interruttore generale",
+   "Premere altre due volte l’arresto di emergenza"
+  ],
+  "why": "Non fidarti mai del solo interruttore. Prova un avviamento e misura con un tester che hai appena controllato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 305,
+  "q": "Perché l’arresto di emergenza non basta per i lavori di riparazione?",
+  "a": [
+   "Ferma la macchina ma non isola l’energia",
+   "Funziona solo mentre il PLC è in modo RUN",
+   "È troppo lontano dalla maggior parte delle parti della macchina",
+   "Si consuma se viene premuto troppo spesso"
+  ],
+  "why": "Qualcuno può sbloccarlo, e aria, olio o un carico sollevato restano accumulati. Solo l’isolamento con il lucchetto è sicuro."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 306,
+  "q": "A che cosa serve una STRUCT (UDT)?",
+  "a": [
+   "A tenere insieme i dati di un dispositivo",
+   "A far girare un programma molto più in fretta",
+   "A dare un nome chiaro al numero di un passo",
+   "A chiamare un blocco a un tempo fisso"
+  ],
+  "why": "Start, feedback, guasto e ore di un motore sotto un unico nome, e lo stesso tipo per ogni motore."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 307,
+  "q": "Qual è la differenza tra una function e un function block?",
+  "a": [
+   "Un function block mantiene i suoi valori tra le chiamate",
+   "Un function block si può chiamare una sola volta",
+   "Una function può usare timer, un blocco no",
+   "Una function è scritta in ladder, un blocco solo in ST"
+  ],
+  "why": "Una function non ha memoria: stessi ingressi, stesso risultato. Un function block ha un’istanza con i propri dati."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 308,
+  "q": "Nell’handshake tra PLC e robot, che cosa fa il PLC quando vede DONE?",
+  "a": [
+   "Toglie START",
+   "Imposta di nuovo START",
+   "Cambia il numero del job",
+   "Spegne il robot"
+  ],
+  "why": "START a 0 dice al robot che DONE è stato visto. Il robot allora abbassa DONE ed è pronto per il job successivo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 309,
+  "q": "Quando può chiudersi la porta della macchina in una cella robot?",
+  "a": [
+   "Quando il robot segnala CLEAR",
+   "Quando il robot segnala BUSY",
+   "Appena viene dato START",
+   "Quando il pezzo è all’ingresso"
+  ],
+  "why": "CLEAR significa che il braccio è fuori dalla macchina. Senza di esso la porta colpirebbe il braccio."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 310,
+  "q": "Perché impostare il numero del job prima di START e non insieme?",
+  "a": [
+   "Il robot legge il numero quando arriva START",
+   "Il robot ha bisogno del numero solo per accendersi",
+   "Il PLC può scrivere un solo bit per scan",
+   "Il numero del job è un segnale di sicurezza"
+  ],
+  "why": "Se cambiano insieme, il robot può leggere un numero vecchio o a metà cambiato ed eseguire il job sbagliato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 311,
+  "q": "Una coil del motore è a 1. Poi il programma salta quel rung a ogni scan. Che cosa fa il motore?",
+  "a": [
+   "Resta acceso",
+   "Si spegne subito",
+   "Lampeggia a ogni scan",
+   "Si spegne dopo uno scan"
+  ],
+  "why": "I rung saltati non vengono eseguiti, quindi le loro uscite mantengono l’ultimo stato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 312,
+  "q": "Una zona MCR è disattivata. Al suo interno ci sono una coil normale e un bit con latch (SET), entrambi a 1. Che cosa succede?",
+  "a": [
+   "La coil si spegne, il bit con latch resta",
+   "Si spengono entrambi esattamente nello stesso momento",
+   "Restano accesi entrambi, proprio come prima",
+   "Il bit con latch si spegne, la coil normale resta accesa"
+  ],
+  "why": "I rung vengono risolti come falsi. Un rung falso spegne una coil normale ma non esegue né un SET né un RESET."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 313,
+  "q": "Tre pezzi sono caricati in una FIFO: 1, 2, 3. Quale esce per primo?",
+  "a": [
+   "Il pezzo 1",
+   "Il pezzo 3",
+   "Il pezzo 2",
+   "Nessuno: è piena"
+  ],
+  "why": "First in, first out: esce per primo il valore più vecchio. Una LIFO darebbe il pezzo 3."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 314,
+  "q": "Che cosa deve controllare il programma prima di caricare un valore in una coda?",
+  "a": [
+   "Che la coda non sia PIENA",
+   "Che la coda sia completamente VUOTA",
+   "Che l’ultimo valore fosse un pezzo buono",
+   "Che il PLC sia al primo scan"
+  ],
+  "why": "Un valore caricato in una coda piena va perso, e tutti i risultati successivi risultano spostati sul pezzo sbagliato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 315,
+  "q": "Che cos’è un sequencer (SQO, drum)?",
+  "a": [
+   "Una tabella di combinazioni di uscite con un puntatore",
+   "Un blocco timer che conta tutti i cicli macchina",
+   "Un elenco che tiene gli ultimi venti allarmi di una linea",
+   "Un blocco che ordina una tabella di numeri per grandezza"
+  ],
+  "why": "Ogni impulso sposta il puntatore di una riga e copia quella riga sulle uscite."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 316,
+  "q": "Su un relè di sicurezza è accesso solo il LED di alimentazione. Qual è la causa più probabile?",
+  "a": [
+   "Un arresto di emergenza o una porta è aperta",
+   "Il relè stesso è guasto e va sostituito",
+   "Il motore ha un sovraccarico ed è scattato",
+   "Il programma PLC ha fermato il relè"
+  ],
+  "why": "Alimentazione presente e i due LED di ingresso spenti significa che i due canali sono aperti: un dispositivo è azionato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 317,
+  "q": "Perché i contatti NC dei due contattori sono collegati nel circuito di avviamento di un relè di sicurezza?",
+  "a": [
+   "Un contattore incollato blocca così il successivo avviamento",
+   "Perché i contattori si chiudano un po’ più in fretta",
+   "Perché il relè possa comandare un motore molto più grande",
+   "Perché il pulsante di reset richieda meno corrente"
+  ],
+  "why": "È il circuito di retroazione. Un contattore che non è ricaduto tiene aperto il suo contatto NC, e il relè non può essere resettato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 318,
+  "q": "Un arresto di emergenza a due canali ha un contatto incollato. Che cosa fa il relè di sicurezza?",
+  "a": [
+   "Si ferma, poi rifiuta di ripartire",
+   "Non si accorge di nulla e continua come prima",
+   "Si ferma solo dopo aver premuto due volte il reset",
+   "Passa all’avviamento automatico per salvare la macchina"
+  ],
+  "why": "Il secondo canale si apre comunque, quindi la macchina si ferma. Il relè vede poi che un canale non si è mai aperto e blocca il riavvio."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 319,
+  "q": "Che cosa richiede un reset monitorato (avviamento monitorato)?",
+  "a": [
+   "Una nuova pressione del pulsante di reset",
+   "Il pulsante di reset tenuto premuto di continuo",
+   "Un segnale di reset dall’arresto di emergenza stesso",
+   "Nessun pulsante: il relè parte da solo"
+  ],
+  "why": "Il relè cerca una variazione del segnale del pulsante. Un pulsante bloccato o ponticellato non avvia la macchina."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 0,
+  "q": "Spiega l’indirizzo MW4 su un PLC Siemens.",
+  "a": [
+   "Memory word numero 4, la quarta word del PLC, con i suoi 16 bit",
+   "Una memory word che parte dal byte 4: usa i byte 4 e 5",
+   "Un memory bit grande quanto una word",
+   "Modulo 4, filo W"
+  ],
+  "why": "M = area memoria, W = word (16 bit), 4 = il byte da cui parte. Poi di’ che cosa ne segue: MW5 si sovrapporrebbe, la prossima word libera è MW6."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 1,
+  "q": "Due valori in un programma Siemens si modificano a vicenda, ma ogni rung è corretto se lo provi da solo. Che cosa controlli?",
+  "a": [
+   "Lo scan time del PLC e l’ordine dei rung nel blocco",
+   "Gli indirizzi: usano gli stessi byte (MW10 e MW11, MD20 e MW22, un bit dentro una word)",
+   "La rete",
+   "L’alimentatore"
+  ],
+  "why": "La sovrapposizione non dà errori né avvisi. La lista di assegnazione nel software mostra ogni byte e chi lo usa."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 2,
+  "q": "Come eviti indirizzi di memoria sovrapposti in un nuovo progetto?",
+  "a": [
+   "Lasci dieci byte liberi tra tutti gli indirizzi e scrivi l’elenco su carta",
+   "Non usi indirizzi: variabili con nome in data block o tag, assegnati dal software",
+   "Usi solo bit",
+   "Usi solo double word"
+  ],
+  "why": "Oggi la programmazione simbolica è lo standard. Se servono indirizzi M: un solo elenco, word a passi di 2, double word a passi di 4."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 3,
+  "q": "Un TON è impostato a 2 s. Il suo ingresso resta a 1 per 1.5 s, va a 0, poi resta a 1 per 4 s. Che cosa fa l’uscita?",
+  "a": [
+   "Si attiva due volte: ogni volta 2 s dopo l’ingresso e si spegne con esso",
+   "Non si attiva mai, perché il primo segnale era troppo breve",
+   "Solo la seconda volta: si attiva dopo 2 s, si spegne con l’ingresso",
+   "Resta attiva esattamente 2 s dopo ogni rising edge"
+  ],
+  "why": "Un TON richiede l’ingresso per tutto il tempo. Un segnale più breve riporta il tempo a 0. Quando l’ingresso cade, l’uscita cade subito."
+ }
+]

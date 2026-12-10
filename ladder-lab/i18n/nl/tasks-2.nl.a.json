@@ -1,0 +1,553 @@
+[
+ {
+  "id": "tank",
+  "level": 5,
+  "plant": "tank",
+  "title": "Tankniveauregeling (hysterese)",
+  "brief": "START zet de automatische modus aan, STOP zet hem uit. In auto <b>start de pomp (Q0.0) zodra het niveau onder de schakelaar Laag niveau zakt</b> en <b>stopt hij bij de schakelaar Hoog niveau</b>. Daarna wacht hij tot het niveau weer laag is. De pomp mag nooit draaien als auto uit staat.",
+  "hints": [
+   "Pomp = ‘set’ bij laag niveau, ‘reset’ bij hoog niveau. Dit is hysterese en het voorkomt dat de pomp te vaak aan en uit schakelt.",
+   "Houd een geheugenbit Auto (M0.0) vast met START/STOP."
+  ],
+  "tests": [
+   "Vult tot hoog niveau",
+   "Wacht, vult daarna opnieuw (hysterese)",
+   "STOP schakelt auto uit"
+  ]
+ },
+ {
+  "id": "cylinders-abc",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilindervolgorde A+ B+ C+ C− B− A−",
+  "brief": "Zijn alle cilinders thuis en wordt <b>START</b> ingedrukt, dan loop je één cyclus: A uit, dan B uit, dan C uit, dan C terug, B terug, A terug. Elke beweging start pas nadat de sensor de vorige bevestigt. <b>STOP</b> breekt af: alle ventielen uit. De machine start niet uit zichzelf opnieuw.",
+  "hints": [
+   "Gebruik geheugenbits: M0.0 = cyclus loopt, M0.1 = terugfase (gezet als C het einde bereikt).",
+   "Y1 = M0.0 AND NOT(terugfase AND B thuis). Werk achterwaarts voor Y2 en Y3."
+  ],
+  "tests": [
+   "Juiste volgorde",
+   "Slechts één cyclus",
+   "STOP breekt af"
+  ]
+ },
+ {
+  "id": "step-machine",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "State machine met stapnummer",
+  "brief": "Bouw <b>A+ B+ A− B−</b> als state machine met het stapnummer in <b>MW0</b>: 0 = rust, 1 = A uit, 2 = B uit, 3 = A terug, 4 = B terug, daarna weer 0. START (met A en B thuis) brengt 0 → 1. STOP dwingt stap 0 af. De uitgangen worden afgeleid uit het stapnummer.",
+  "hints": [
+   "Eén rung per transitie: CMP(MW0==n) AND voorwaarde → MOV(n+1,MW0).",
+   "Daarna één rung per uitgang: Y1 aan in stap 1 en 2, Y2 aan in stap 2 en 3."
+  ],
+  "tests": [
+   "Gebruikt het stapregister",
+   "Volgorde A+ B+ A− B−",
+   "STOP reset"
+  ]
+ },
+ {
+  "id": "garage",
+  "level": 5,
+  "plant": "garage",
+  "title": "Project garagedeur",
+  "brief": "OPEN laat de motor OMHOOG lopen tot de bovenste eindschakelaar. CLOSE laat hem OMLAAG lopen tot de onderste eindschakelaar. STOP stopt hem. Het waarschuwingslamp knippert terwijl de deur beweegt. Wordt de <b>veiligheidsstraal</b> onderbroken tijdens het sluiten, dan moet de deur stoppen en <b>terug naar volledig open</b>. OMHOOG en OMLAAG mogen nooit tegelijk aan zijn.",
+  "hints": [
+   "Twee zelfhoudende rungs met eindschakelaars en interlocks, zoals bij de omkeermotor.",
+   "Onthoud het verzoek ‘omkeren’ in een geheugenbit, want de spoel OMLAAG is in de volgende scan al uit.",
+   "Knipperen: SM0.5 AND (OMHOOG OR OMLAAG)."
+  ],
+  "tests": [
+   "Opent tot de eindschakelaar",
+   "Sluit tot de eindschakelaar",
+   "STOP stopt de deur",
+   "Veiligheidsstraal keert de deur om",
+   "Waarschuwingslamp knippert",
+   "Waarschuwingslamp knippert ook tijdens het sluiten"
+  ],
+  "never": [
+   "OMHOOG en OMLAAG waren tegelijk aan."
+  ]
+ },
+ {
+  "id": "cyl-cycle-stop",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilinders: continu cyclus met cycle stop",
+  "brief": "START begint het <b>continu</b> doorlopen van <b>A+ B+ A− B−</b>. <b>STOP</b> (NC bedraad) is hier een <b>cycle stop</b>: de machine maakt de lopende cyclus af en stopt met beide cilinders thuis. Hij mag niet midden in een slag stoppen.",
+  "hints": [
+   "Houd een bit ‘run-verzoek’ vast met START/STOP. STOP wist alleen het verzoek.",
+   "Gebruik een stapnummer MW0. Stap 0 → 1 vraagt het run-verzoek AND beide cilinders thuis. De laatste stap gaat altijd terug naar 0, dus een nieuwe cyclus start alleen als het verzoek nog aan is."
+  ],
+  "tests": [
+   "Draait continu",
+   "STOP maakt de cyclus af"
+  ]
+ },
+ {
+  "id": "cyl-dwell",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilinders: klemmen, stempelen en verblijftijd",
+  "brief": "Een perswerkstation: <b>A+</b> klemt het onderdeel, <b>B+</b> stempelt het en <b>houdt 2 s vast</b> (verblijftijd), daarna <b>B−</b>, dan <b>A−</b> laat los. Eén cyclus per druk op START, alleen vanuit thuis. STOP breekt af (beide ventielen uit).",
+  "hints": [
+   "Zes stappen: 0 rust, 1 klemmen, 2 stempelen, 3 verblijftijd (TON 2 s), 4 stempel terug, 5 loslaten.",
+   "Y1 blijft aan in stap 1–4: CMP(MW0>=1) CMP(MW0<=4) in serie. Y2 in stap 2–3."
+  ],
+  "tests": [
+   "Volgorde A+ B+ B− A−",
+   "Houdt de stempel 2 s vast",
+   "STOP breekt af"
+  ]
+ },
+ {
+  "id": "cyl-parallel",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilinders: gelijktijdige bewegingen",
+  "brief": "<b>A en C schuiven samen uit</b>. Pas als <b>beide</b> uit zijn, schuift <b>B</b> uit. Is B uit, dan gaan <b>alle drie samen terug</b>. De cyclus eindigt als alle cilinders thuis zijn. Eén cyclus per START; STOP breekt af.",
+  "hints": [
+   "Een stap kan op twee sensoren tegelijk wachten: NO(A1) NO(C1) in serie.",
+   "Ga pas terug naar rust als A0, B0 en C0 alle drie aan zijn."
+  ],
+  "tests": [
+   "A en C samen, daarna B",
+   "Alles gaat samen terug"
+  ]
+ },
+ {
+  "id": "drill-station",
+  "level": 5,
+  "plant": "drill",
+  "title": "Volgorde boorstation",
+  "brief": "START (onderdeel aanwezig, boor boven, Clamp open): ① <b>Clamp</b> sluiten tot geklemd ② <b>spindel aan + voeding omlaag</b> tot de onderste eindstand ③ <b>voeding omhoog</b> (spindel nog aan) tot de bovenste eindstand ④ <b>Clamp openen</b>, 0.6 s wachten ⑤ <b>uitstoten</b> gedurende 1 s, klaar. Het Cyclus-lamp brandt tijdens de cyclus. <b>STOP</b> tijdens een cyclus: spindel en voeding omlaag uit, de boor gaat omhoog, Clamp open. Voor de volgende cyclus is een nieuw onderdeel nodig.",
+  "hints": [
+   "Stapnummer MW0 van 0–5, plus stap 6 = ‘terugtrekken na STOP’.",
+   "Clamp in stap 1–3, spindel in 2–3, voeding omlaag in 2, voeding omhoog in 3 en 6, uitstoter in 5.",
+   "Vergrendel voeding omlaag en voeding omhoog met NC-contacten van elkaar (interlock)."
+  ],
+  "tests": [
+   "Boort en stoot een onderdeel uit",
+   "Heeft een nieuw onderdeel nodig",
+   "STOP trekt de boor terug"
+  ],
+  "never": [
+   "Voeding omlaag en omhoog tegelijk."
+  ]
+ },
+ {
+  "id": "oven",
+  "level": 5,
+  "plant": "oven",
+  "title": "Bakcyclus industriële oven",
+  "brief": "START (deur dicht): ① <b>voorverwarmen</b> tot 180 °C ② <b>10 s bakken</b> en 170–180 °C aanhouden (verwarming aan onder 170, uit bij 180) ③ verwarming uit, <b>zoemer</b> tot de deur wordt geopend. De <b>ventilator</b> draait zolang er wordt verwarmd en nog <b>5 s daarna</b>. Deur openen of STOP tijdens het verwarmen breekt af (verwarming meteen uit). Baklamp aan tijdens ①–②.",
+  "hints": [
+   "Stappen: 0 rust, 1 voorverwarmen, 2 bakken (TON 10 s), 3 klaar.",
+   "Hysteresebit: SET onder 170 °C, RESET bij 180 °C. Verwarming = dat bit AND deur dicht (interlock in de rung van de verwarming).",
+   "Ventilator: een TOF van 5 s, gevoed door ‘stap 1 of 2’."
+  ],
+  "tests": [
+   "Bakt een goede bakplaat",
+   "Ventilator draait 5 s na",
+   "Deurinterlock",
+   "Geen start met open deur"
+  ]
+ },
+ {
+  "id": "cyl-abba-c",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilinders: A+ B+ B− A− C+ C−",
+  "brief": "Eén cyclus per START (vanuit thuis): <b>A uit, B uit, B terug, A terug, C uit, C terug</b>. Elke beweging wacht op zijn sensor. STOP breekt af.",
+  "hints": [
+   "Zes bewegingsstappen in MW0. Y1 is aan in stap 1–3, Y2 in stap 2, Y3 in stap 5."
+  ],
+  "tests": [
+   "Volgorde",
+   "STOP"
+  ]
+ },
+ {
+  "id": "cyl-modes",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilinders: standen UIT / HANDMATIG / AUTO",
+  "brief": "Echte machines hebben een <b>keuzeschakelaar</b>. Hier is het een schakelaar met 3 standen: <b>UIT</b> (I1.0 = 0, I1.1 = 0), <b>HANDMATIG</b> (I1.0 = 1) en <b>AUTO</b> (I1.1 = 1). <b>UIT</b>: er beweegt niets. <b>HANDMATIG</b>: de jog-knoppen A, B, C (I1.2 … I1.4) sturen elk één cilinder aan zolang ze ingedrukt zijn (hold-to-run). De interlock blijft actief: <b>B mag alleen uitschuiven terwijl A uit is</b>. START doet niets. <b>AUTO</b>: de jog-knoppen doen niets; START vanuit thuis draait één cyclus <b>A+ B+ C+ C− B− A−</b>. Verlaat je AUTO midden in een cyclus, dan wordt die <b>afgebroken</b> (stap terug naar 0) en voor de volgende cyclus is een nieuwe START vanuit thuis nodig. STOP breekt ook af.",
+  "hints": [
+   "Schrijf de AUTO-volgorde zoals gebruikelijk met een stapnummer in MW0. Alleen de transitie 0 → 1 heeft het AUTO-bit (I1.1) nodig; één extra rung NC(I1.1) MOV(0,MW0) breekt de cyclus af als de keuzeschakelaar AUTO verlaat.",
+   "Schrijf elk ventiel niet twee keer! Laat de stappen de bits ‘AUTO wil A’ zetten (M1.0 … M1.2), en maak dan één rung per ventiel: (AUTO AND stapbit) OR (HANDMATIG AND jog-knop).",
+   "Zet het interlockcontact (A uit, I0.3) in de HANDMATIG-tak van ventiel B. De AUTO-volgorde garandeert het al."
+  ],
+  "tests": [
+   "UIT: er beweegt niets",
+   "HANDMATIG: jog A is hold-to-run",
+   "HANDMATIG: B alleen terwijl A uit is",
+   "HANDMATIG: START wordt genegeerd",
+   "AUTO: jog-knoppen genegeerd",
+   "AUTO: één cyclus A+ B+ C+ C− B− A−",
+   "AUTO verlaten breekt af, geen herstart uit zichzelf"
+  ]
+ },
+ {
+  "id": "cyl-once",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilinders: één slag op sensoren",
+  "brief": "Je eerste sequence met sensoren. Druk op <b>START</b> met A thuis (A0): cilinder <b>A schuift uit tot A1</b> is bereikt en <b>gaat daarna uit zichzelf terug</b>. Eén slag per druk: START ingedrukt houden mag de slag niet herhalen. <b>STOP</b> stuurt A meteen terug. Geen timers: de reedcontacten vertellen waar de cilinder is.",
+  "hints": [
+   "Onthoud ‘ga uit’ in een geheugenbit: SET het bij START in de thuispositie, RST het als A1 is bereikt. Het ventiel volgt het bit.",
+   "Gebruik een edge-contact P(I0.0) voor START, anders zet een ingedrukte knop het bit opnieuw zodra A thuis is."
+  ],
+  "tests": [
+   "Eén slag: uit tot A1, uit zichzelf terug",
+   "START ingedrukt houden geeft maar één slag",
+   "Elke nieuwe druk geeft een nieuwe slag",
+   "STOP stuurt A terug"
+  ]
+ },
+ {
+  "id": "cyl-repeat",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilinders: 3 slagen, dan uitstoten",
+  "brief": "Een klinknagelkop (cilinder A) moet <b>3 keer</b> slaan, daarna <b>stoot cilinder B</b> het onderdeel uit (B+ B−). Eén START = één onderdeel. Tel de slagen met counter <b>C0</b>; na de derde slag vertakt de sequence naar de uitstootstap in plaats van opnieuw te slaan. De volgende START moet weer 3 slagen geven. STOP breekt af.",
+  "hints": [
+   "Stappen: 0 rust, 1 A uit, 2 A terug, 3 B uit, 4 B terug. Stap 2 heeft TWEE uitgangen: terug naar 1 (minder dan 3) of door naar 3 (klaar).",
+   "CTU(C0,3) op de rung ‘stap 2 AND A thuis’ telt één keer per slag, omdat de stap in dezelfde scan verandert.",
+   "Reset de counter in stap 0, anders krijgt het tweede onderdeel maar één slag."
+  ],
+  "tests": [
+   "3 slagen van A, daarna stoot B uit",
+   "De volgende START geeft weer 3 slagen",
+   "STOP breekt af"
+  ]
+ },
+ {
+  "id": "pp-feed",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Pick-and-place 1/8: een onderdeel uit het magazijn aanvoeren",
+  "brief": "Maak kennis met het pick-and-place-station. Eerste opdracht: de <b>uitstoter</b> (cilinder met veerretour, Q0.0). Druk op <b>START</b>: als het magazijn onderdelen heeft, het oppakpunt vrij is en de uitstoter thuis staat, duw je één onderdeel naar buiten: <b>uitschuiven tot A1, daarna terug tot A0</b>. Eén onderdeel per START. Duw nooit als er nog een onderdeel bij het oppakpunt ligt (dat is een vastloper). <b>Oranje lamp</b> Q1.1 als het magazijn leeg is. STOP breekt af.",
+  "hints": [
+   "Stappen: 0 rust, 1 uitstoter uit (wacht op A1), 2 uitstoter terug (wacht op A0).",
+   "Alle voorwaarden voor ‘mag ik starten?’ komen in serie op de rung 0 → 1: P(START), onderdelen in het magazijn (I0.6), NC onderdeel bij oppakpunt (I0.5), uitstoter thuis (I0.3)."
+  ],
+  "tests": [
+   "Eén onderdeel per START",
+   "Geen aanvoer zolang het oppakpunt bezet is",
+   "Voert weer aan zodra het onderdeel is weggenomen",
+   "Leeg magazijn: oranje lamp, geen aanvoer"
+  ]
+ },
+ {
+  "id": "pp-axis",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Pick-and-place 2/8: bewegen tot de sensor",
+  "brief": "De X-as is een staafloze cilinder op een <b>5/3-ventiel met gesloten midden</b>: Q0.1 = naar rechts, Q0.2 = naar links, <b>beide uit = stopt precies waar hij is</b>. De as heeft geen vaste slag: hij stopt waar <b>jij</b> hem uitschakelt, dus stop je hem met de <b>stationssensor</b>. Druk op <b>START</b> (as bij het oppakpunt, Z boven): beweeg naar rechts en <b>stop bij de sensor bij de goot</b> (I1.1), wacht 1 s, ga door naar de <b>sensor bij de band</b> (I1.2), wacht 1 s en keer terug naar het <b>oppakpunt</b> (I1.0). <b>STOP</b> stopt de as meteen (beide spoelen uit). <b>RESET</b> brengt de as naar huis als hij gestopt is buiten het oppakpunt.",
+  "hints": [
+   "Elke beweging is één stap die eindigt op zijn sensor: stap 1 ‘rechts tot goot’, stap 3 ‘rechts tot band’, stap 5 ‘links tot oppakpunt’.",
+   "Schakel nooit beide spoelen tegelijk in. Eén rung per spoel, afgeleid uit de stappen: X rechts in stap 1 en 3, X links in stap 5 en 9 (homing).",
+   "Homingstap 9: CMP(MW0==0) NO(RESET) NC(bij oppakpunt) → 9; stap 9 → 0 als hij bij het oppakpunt is."
+  ],
+  "tests": [
+   "Stopt precies bij de sensor bij de goot, wacht 1 s",
+   "Hele rit: goot, band, terug naar het oppakpunt",
+   "STOP houdt de as vast, RESET brengt hem naar huis"
+  ]
+ },
+ {
+  "id": "pp-pick",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Pick-and-place 3/8: bistabiel ventiel en vacuüm",
+  "brief": "De grijper (Z) beweegt op een <b>bistabiel 5/2-ventiel</b>: één spoel voor OMLAAG (Q0.3), één voor OMHOOG (Q0.4). Een korte puls is genoeg: <b>het ventiel onthoudt</b> de laatste spoel, ook met beide spoelen uit of na een spanningsuitval. Bekrachtig nooit beide spoelen tegelijk. Test de grijper: <b>START</b> met een onderdeel bij het oppakpunt (‘Plaats een metalen onderdeel bij het oppakpunt’): Z omlaag tot Z onder, <b>vacuüm aan</b> (Q0.5), wacht op <b>Vacuüm OK</b> (I1.5), Z omhoog, toon het onderdeel <b>1 s</b>, Z omlaag, <b>vacuüm uit</b>, wacht tot Vacuüm OK weg is, Z omhoog.",
+  "hints": [
+   "Stuur elke spoel alleen aan in de stap waarin hij beweegt: spoel Z omlaag in stap 1 en 5, spoel Z omhoog in stap 3 en 7. In stap 2 (grijpen) staat geen spoel aan en de grijper blijft omlaag: dat is het bistabiele ventiel.",
+   "Het vacuüm moet over meerdere stappen aan blijven: leid het af als een bereik, CMP(MW0>=2) CMP(MW0<=5).",
+   "Wacht op de vacuümschakelaar, niet op een timer: ‘Vacuüm OK’ bewijst dat het onderdeel echt vastzit."
+  ],
+  "tests": [
+   "Tilt het onderdeel op; het ventiel blijft omlaag zonder spoel",
+   "Zet het terug en gaat omhoog",
+   "Zonder onderdeel gebeurt er niets"
+  ]
+ },
+ {
+  "id": "track-1",
+  "level": 5,
+  "plant": "tracking",
+  "title": "Onderdelen volgen 1/3: slechte onderdelen afkeuren",
+  "brief": "Onderdelen rijden in vakken. De <b>camera</b> beoordeelt elk vak bij het inspectiestation; de <b>luchtstraal</b> zit <b>6 vakken verder</b>, dus er zitten tot zes andere onderdelen tussen. START/STOP laten de band lopen. Elke keer dat een nieuw vak arriveert (<b>rising edge van de vaknok</b> I0.2), schuif je een bitregister één plaats op en zet je ‘slecht onderdeel hier’ in het eerste bit. Terwijl een vak uitgelijnd is (nok aan), geef je de luchtstraal als het bit voor positie 6 gezet is. Goede onderdelen en lege vakken mogen nooit worden weggeblazen. Het volgen moet kloppen als de band wordt gestopt en weer gestart.",
+  "hints": [
+   "‘Slecht hier’ = Onderdeel aanwezig AND NOT Onderdeel OK (beide geldig terwijl de nok aan is).",
+   "P(I0.2) SHRB(M0.1,M10.0,8): na elke verschuiving is M10.0 het vak bij de camera, M10.1 het vak ervoor … M10.6 het vak bij de luchtstraal.",
+   "Schuif op de vaknok, nooit op tijd: als de band stopt, stopt het register ook."
+  ],
+  "tests": [
+   "Elk slecht onderdeel wordt weggeblazen, geen goed onderdeel",
+   "STOP en weer START: het volgen blijft kloppen",
+   "Ook een slechte reeks wordt afgekeurd"
+  ]
+ },
+ {
+  "id": "furn-2",
+  "level": 5,
+  "plant": "furnace",
+  "title": "Oven 2/4: setpoint van een knop (schalen)",
+  "brief": "De operator stelt de temperatuur in met een <b>potentiometer</b>: 0–10 V geeft <b>AIW6 = 0 … 27648</b> (het standaardbereik van Siemens) voor <b>0 … 300 °C</b>. Reken het om naar °C in <b>MW20</b> en gebruik het: verwarming AAN onder <b>setpoint − 5</b>, UIT bij <b>setpoint + 5</b>, gereedlamp bij <b>setpoint ± 10</b>. Pas op: een word bevat maximaal <b>32767</b>, dus AIW6 × 300 past niet!",
+  "hints": [
+   "Schalen: °C = AIW6 × 300 / 27648. 27648 × 300 is veel groter dan 32767, dus als je eerst vermenigvuldigt is het resultaat onzin (overflow).",
+   "Deel liever: 27648 / 300 = 92.16, dus °C ≈ AIW6 / 92. Echte PLC’s gebruiken 32-bits of REAL-rekenwerk (NORM_X / SCALE_X in TIA Portal, SCP in Rockwell).",
+   "Zet de schakelpunten in words: SUB(MW20,5,MW21), ADD(MW20,5,MW22), en vergelijk MW10 ermee: CMP(MW10<MW21)."
+  ],
+  "tests": [
+   "Setpointknop gelezen in °C (MW20)",
+   "Houdt 100 °C aan",
+   "Volgt een nieuw setpoint",
+   "Gereedlamp bij het setpoint van de knop"
+  ]
+ },
+ {
+  "id": "furn-3",
+  "level": 5,
+  "plant": "furnace",
+  "title": "Oven 3/4: sensorstoringen en veiligheidsuitschakeling",
+  "brief": "Analoge sensoren vallen uit en een oven moet <b>veilig</b> uitvallen. <b>Sensorstoring</b>: een draadbreuk leest <b>32767</b>, een kortsluiting leest <b>−32768</b> (dat lijkt extreem <i>koud</i>, dus een naïef programma blijft eeuwig verwarmen!). <b>Overtemperatuur</b>: 30 °C boven het setpoint. Bij elk alarm: verwarming uit, oven stopt, alarmlamp <b>knippert</b> en de <b>veiligheidsuitschakeling</b> (Q0.4) onderbreekt het verwarmingsvermogen onafhankelijk, zodat zelfs een <b>vastgelaste verwarmingscontactor</b> de oven niet kan laten oververhitten. <b>RESET</b> wist een alarm pas als de oorzaak weg is. <b>Deur open</b>: verwarming en ventilator uit zolang hij open is, geen alarm.",
+  "hints": [
+   "Onmogelijke waarden: CMP(AIW4>=32000) OR CMP(AIW4<=-500) → SET een bit sensorstoring. Controleer de ruwe waarde, vóór het schalen.",
+   "Overtemperatuur betekent alleen iets bij een gezonde sensor: NC(sensorstoring) CMP(MW10>=setpoint+30) SET(overtemp).",
+   "Waarom een aparte uitschakeling? Als de verwarmingscontactor vastlast, doet Q0.0 uitschakelen niets. Een tweede, onafhankelijk apparaat moet de spanning onderbreken. Zo werken echte veiligheidsbegrenzers."
+  ],
+  "tests": [
+   "Draadbreuk: verwarming uit, uitschakeling, alarm knippert",
+   "Ook kortsluiting wordt herkend (het lijkt koud!)",
+   "RESET pas nadat de sensor is gerepareerd",
+   "Vastgelaste contactor: overtemperatuur schakelt het vermogen uit",
+   "Deur open: verwarming en ventilator uit, geen alarm",
+   "Houdt 100 °C aan"
+  ]
+ },
+ {
+  "id": "weigh-1",
+  "level": 5,
+  "plant": "weigher",
+  "title": "Zakken vullen 1/2: tarra, grof en fijn",
+  "brief": "Een weegcel weegt de zak. De wegmodule geeft het <b>brutogewicht</b> in <b>eenheden van 10 g</b> (AIW8 = 2534 betekent 25.34 kg), inclusief zak. Elke lege zak weegt een beetje anders, dus <b>tarreer</b>: onthoud het gewicht op het moment dat de zak aankomt en toon het <b>nettogewicht</b> in <b>MW10</b>. START vult één zak tot <b>25.00 kg ± 0.05</b>: <b>grove</b> en fijne schuif open tot 23.00 kg, daarna alleen <b>fijn</b>, wacht dan tot de meetwaarde <b>tot rust komt</b> (1 s) en <b>geef de zak vrij</b>. Materiaal dat nog <b>in de lucht</b> is als een schuif sluit, valt er daarna bij: de fijne stroom heeft <b>0.12 kg</b> in de lucht.",
+  "hints": [
+   "Tarra: P(zak aanwezig) MOV(AIW8,MW11). Netto: SUB(AIW8,MW11,MW10).",
+   "Sluit de fijne schuif eerder, bij 25.00 − 0.12 = 24.88 kg (2488). Het vallende materiaal maakt de zak vol. Echte weegschalen noemen dit ‘nastroom’ of ‘preact’.",
+   "De grove stroom laat de meetwaarde heen en weer springen (impact): daarom worden de eindbeslissingen alleen met de fijne stroom genomen en wordt het resultaat beoordeeld nadat de waarde tot rust is gekomen."
+  ],
+  "tests": [
+   "Toont het nettogewicht (lege zak = 0)",
+   "Eerst grof, dan fijn",
+   "Eén zak gevuld tot 25.00 kg ± 0.05",
+   "Een zwaardere lege zak: tarra maakt het goed",
+   "STOP sluit de schuiven"
+  ]
+ },
+ {
+  "id": "blk-motors",
+  "level": 5,
+  "plant": "panel",
+  "title": "Herbruikbare blocks 1/3: twee motoren, één block",
+  "brief": "Je eerste <b>block</b>. Twee motoren starten op dezelfde manier: druk op START, een <b>waarschuwingslamp</b> brandt <b>1 s</b>, daarna draait de motor (seal-in) tot <b>STOP</b>. Schrijf die logica <b>één keer</b> als block <b>FB_Motor</b> met de parameters <code>IN Start</code>, <code>IN Stop</code>, <code>OUT Run</code>, <code>OUT Warn</code>, en <b>roep hem twee keer aan met CALL</b>: <b>Motor1</b> (PB1, looplamp L1, waarschuwing L5) en <b>Motor2</b> (PB2, looplamp L2, waarschuwing L6). STOP (NC bedraad) stopt beide. Elke aanroep houdt zijn eigen geheugen: start één motor terwijl de andere nog in zijn waarschuwingstijd zit.",
+  "hints": [
+   "Druk op ‘+ Block’ boven de ladder, noem hem FB_Motor en stel de vier parameters in in de interfacetabel. Schrijf in het block #Start, #Stop, #Run, #Warn in plaats van adressen.",
+   "Gebruik eigen blockvariabelen voor het geheugen: #Req (startverzoek) en #Delay (een TON). Elke instance krijgt automatisch zijn eigen #Req en #Delay.",
+   "In het hoofdprogramma: een CALL-box, block FB_Motor, instance Motor1, en verbind Start=I0.0, Stop=I0.3, Run=Q0.0, Warn=Q0.4. Maak daarna een tweede CALL met instance Motor2."
+  ],
+  "tests": [
+   "PB1: waarschuwing 1 s, daarna draait motor 1",
+   "Motor 2 werkt hetzelfde, onafhankelijk",
+   "Elke instance heeft zijn eigen timer",
+   "STOP stopt beide"
+  ]
+ },
+ {
+  "id": "drive-1",
+  "level": 5,
+  "plant": "vfdline",
+  "title": "Herbruikbare blocks 2/3: één aandrijving (VFD) in bedrijf stellen",
+  "brief": "Voordat je de lijn bouwt, stel je <b>één</b> aandrijving in bedrijf, de uitvoerband (drive 3), zoals een technicus dat doet. START / STOP laten hem lopen. Het <b>run-commando</b> (Q3.0) gaat er alleen uit als de aandrijving <b>Ready</b> meldt (I3.0). De <b>snelheidsreferentie</b> AQW6 komt van de knop, maar nooit lager dan <b>20 %</b> (5530). <b>Bewaak de terugmelding</b>: meldt de aandrijving niet <b>Running</b> binnen 2 s na het run-commando (een gebroken runkabel, een aandrijving in lokale modus…), geef dan een alarm. Een <b>storing</b> van de aandrijving (I3.2) is ook een alarm. Bij een alarm: run-commando uit, storingslamp knippert. <b>RESET</b> wist het alarm en geeft de aandrijving een <b>fault-resetpuls</b> (Q3.1, 0.5 s).",
+  "hints": [
+   "Minimumsnelheid: MOV de knop naar een word, dan CMP(MW10<5530) MOV(5530,MW10), en MOV het daarna naar AQW6.",
+   "Terugmeld-watchdog: NO(run-commando) NC(terugmelding running) TON(T0,2s). Een commando zonder antwoord is altijd een alarm.",
+   "Aandrijvingen resetten op een rising edge: een TP-timer maakt van de RESET-knop een nette puls van 0.5 s."
+  ],
+  "tests": [
+   "START: drive 3 draait op de snelheid van de knop",
+   "Minimumsnelheid 20 %",
+   "Overbelasting: run uit, storingslamp, RESET reset de aandrijving",
+   "Geen antwoord van de aandrijving: alarm na 2 s",
+   "STOP"
+  ]
+ },
+ {
+  "id": "sfc-1",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "GRAFCET naar ladder: een simultane tak",
+  "brief": "Deze sequence is gegeven als <b>GRAFCET / SFC</b>-schema, zoals veel machinebouwers sequences documenteren. Zet hem om naar ladder met <b>één geheugenbit per stap</b> (M20.0 … M20.6). Na A+ werken de cilinders <b>B en C tegelijk</b> (dubbele lijn = simultane tak); A gaat pas terug als <b>beide</b> takken klaar zijn. Eén cyclus per START (vanuit de beginstap, met alles thuis). STOP: alle stappen uit, beginstap aan.<div class=\"sfc-wrap\"><svg class=\"sfc\" viewBox=\"0 0 330 440\" width=\"280\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"GRAFCET-schema\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" font-family=\"IBM Plex Mono, monospace\" font-size=\"11\"><rect x=\"148\" y=\"12\" width=\"34\" height=\"28\" rx=\"2\"/><rect x=\"152\" y=\"16\" width=\"26\" height=\"20\" rx=\"1\"/><text x=\"165\" y=\"30\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">0</text><line x1=\"182\" y1=\"26\" x2=\"192\" y2=\"26\"/><rect x=\"192\" y=\"15\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"223\" y=\"30\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">(thuis)</text><line x1=\"165\" y1=\"40\" x2=\"165\" y2=\"70\"/><line x1=\"154\" y1=\"56\" x2=\"176\" y2=\"56\" stroke-width=\"3\"/><text x=\"181\" y=\"60\" fill=\"currentColor\" stroke=\"none\">START·A0·B0·C0</text><rect x=\"148\" y=\"70\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"165\" y=\"88\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">1</text><line x1=\"182\" y1=\"84\" x2=\"192\" y2=\"84\"/><rect x=\"192\" y=\"73\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"223\" y=\"88\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">Y1: A+</text><line x1=\"165\" y1=\"98\" x2=\"165\" y2=\"128\"/><line x1=\"154\" y1=\"113\" x2=\"176\" y2=\"113\" stroke-width=\"3\"/><text x=\"181\" y=\"117\" fill=\"currentColor\" stroke=\"none\">A1</text><line x1=\"85\" y1=\"128\" x2=\"245\" y2=\"128\"/><line x1=\"85\" y1=\"132\" x2=\"245\" y2=\"132\"/><line x1=\"105\" y1=\"132\" x2=\"105\" y2=\"146\"/><line x1=\"225\" y1=\"132\" x2=\"225\" y2=\"146\"/><rect x=\"88\" y=\"146\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"105\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">2</text><line x1=\"88\" y1=\"160\" x2=\"78\" y2=\"160\"/><rect x=\"16\" y=\"149\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"47\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">Y2: B+</text><rect x=\"208\" y=\"146\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"225\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">4</text><line x1=\"242\" y1=\"160\" x2=\"252\" y2=\"160\"/><rect x=\"252\" y=\"149\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"283\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">Y3: C+</text><line x1=\"105\" y1=\"174\" x2=\"105\" y2=\"206\"/><line x1=\"94\" y1=\"190\" x2=\"116\" y2=\"190\" stroke-width=\"3\"/><text x=\"89\" y=\"194\" text-anchor=\"end\" fill=\"currentColor\" stroke=\"none\">B1</text><line x1=\"225\" y1=\"174\" x2=\"225\" y2=\"206\"/><line x1=\"214\" y1=\"190\" x2=\"236\" y2=\"190\" stroke-width=\"3\"/><text x=\"241\" y=\"194\" fill=\"currentColor\" stroke=\"none\">C1</text><rect x=\"88\" y=\"206\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"105\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">3</text><line x1=\"88\" y1=\"220\" x2=\"78\" y2=\"220\"/><rect x=\"16\" y=\"209\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"47\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">B terug</text><rect x=\"208\" y=\"206\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"225\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">5</text><line x1=\"242\" y1=\"220\" x2=\"252\" y2=\"220\"/><rect x=\"252\" y=\"209\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"283\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">C terug</text><line x1=\"105\" y1=\"234\" x2=\"105\" y2=\"252\"/><line x1=\"225\" y1=\"234\" x2=\"225\" y2=\"252\"/><line x1=\"85\" y1=\"252\" x2=\"245\" y2=\"252\"/><line x1=\"85\" y1=\"256\" x2=\"245\" y2=\"256\"/><line x1=\"165\" y1=\"256\" x2=\"165\" y2=\"290\"/><line x1=\"154\" y1=\"273\" x2=\"176\" y2=\"273\" stroke-width=\"3\"/><text x=\"181\" y=\"277\" fill=\"currentColor\" stroke=\"none\">B0·C0</text><rect x=\"148\" y=\"290\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"165\" y=\"308\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">6</text><line x1=\"182\" y1=\"304\" x2=\"192\" y2=\"304\"/><rect x=\"192\" y=\"293\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"223\" y=\"308\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">A terug</text><line x1=\"165\" y1=\"318\" x2=\"165\" y2=\"350\"/><line x1=\"154\" y1=\"334\" x2=\"176\" y2=\"334\" stroke-width=\"3\"/><text x=\"181\" y=\"338\" fill=\"currentColor\" stroke=\"none\">A0</text><path d=\"M165 350 V 366 H 22 V 26 H 148\"/><path d=\"M140 22 L 148 26 L 140 30\" /></g><g font-family=\"IBM Plex Sans, sans-serif\" font-size=\"10\" fill=\"currentColor\"><text x=\"10\" y=\"400\">□ stap (▣ = beginstap) · ▬ transitie + voorwaarde</text><text x=\"10\" y=\"416\">═ dubbele lijn = simultane tak (AND): beide paden lopen</text><text x=\"10\" y=\"432\">Y1 blijft aan in stap 1 … 5 (ventiel met veerretour)</text></g></svg></div>",
+  "hints": [
+   "Beginstap: NO(SM0.1) SET(M20.0). Elke transitie is één rung: (zijn stap ervoor) AND (zijn voorwaarde) → SET de volgende stap(pen), RST de stap(pen) ervoor. Gebruik één contact en meerdere uitgangen parallel.",
+   "De splitsing: stap 1 · A1 → SET M20.2 AND SET M20.4. De samenvoeging: M20.3 · M20.5 · B0 · C0 → SET M20.6, RST beide.",
+   "Acties uit de stappen: Y1 = M20.1 OR … OR M20.5 (ventiel met veerretour), Y2 = M20.2, Y3 = M20.4. Probeer ‘Cilinder C smoren’ om te zien hoe de samenvoeging wacht."
+  ],
+  "tests": [
+   "A+, daarna B+ en C+ tegelijk",
+   "Met een trage C: A wacht op BEIDE takken",
+   "B gaat uit zichzelf terug, zonder op C te wachten",
+   "Eén cyclus per START",
+   "STOP: ventielen uit, volgende START begint weer bij stap 1"
+  ]
+ },
+ {
+  "id": "diag-reed",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Storingzoeken: cilinder A blijft uit",
+  "brief": "Het cilinderstation werkte maandenlang. Vandaag <b>schuift cilinder A uit en blijft uit</b> na START. Er gebeurt verder niets en er is geen alarm. <i>Het programma is correct en niet gewijzigd. Laat de machine draaien, bekijk de I/O-tabel, forceer signalen als je wilt en kies dan de oorzaak.</i>",
+  "hints": [
+   "Kijk naar de machine: wat was het LAATSTE dat gebeurde en wat moet er daarna komen?",
+   "Vergelijk wat je op de machine ZIET met wat de PLC ZIET in de I/O-tabel (live waarden). Een verschil wijst naar het veld.",
+   "Forceer het signaal dat je verdenkt (F in de I/O-tabel): werkt de machine dan, dan is het programma goed en heb je het defecte onderdeel gevonden."
+  ],
+  "tests": [
+   "Juiste volgorde",
+   "Slechts één cyclus",
+   "STOP breekt af"
+  ],
+  "options": [
+   {
+    "t": "Het programma is fout: de stap na ‘A uit’ ontbreekt",
+    "why": "Het programma draaide maandenlang en niemand heeft het gewijzigd. Programmafouten verschijnen niet van de ene op de andere dag: verdenk eerst het veld."
+   },
+   {
+    "t": "Het ventiel van cilinder B is defect",
+    "why": "B krijgt zijn commando niet eens: Q0.1 blijft 0 in de I/O-tabel. De PLC wacht nog ergens op vóór B."
+   },
+   {
+    "t": "Het reedcontact A1 (I0.3) geeft geen signaal: verschoven, defect of de kabel is doorgesneden",
+    "why": "A is zichtbaar uit, maar I0.3 blijft 0. De PLC wacht eeuwig op dat signaal."
+   },
+   {
+    "t": "De START-knop is defect",
+    "why": "START werkte: A schoof uit. Het probleem komt daarna."
+   }
+  ],
+  "proof": "In de I/O-tabel is A uit maar I0.3 = 0. Forceer I0.3 AAN: de sequence gaat meteen verder, dus programma en uitgangen zijn in orde. Controleer daarna de led van de sensor, zijn positie op de cilinder en de kabel."
+ },
+ {
+  "id": "diag-vacuum",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Storingzoeken: het onderdeel wordt niet opgepakt",
+  "brief": "Bij het pick-and-place-station <b>gaat de grijper omlaag naar het oppakpunt en blijft daar</b>. Het onderdeel wordt niet opgetild. Geen botsing, geen alarm. <i>Het programma is correct en niet gewijzigd. Laat de machine draaien, bekijk de I/O-tabel, forceer signalen als je wilt en kies dan de oorzaak.</i>",
+  "hints": [
+   "Kijk naar de machine: wat was het LAATSTE dat gebeurde en wat moet er daarna komen?",
+   "Vergelijk wat je op de machine ZIET met wat de PLC ZIET in de I/O-tabel (live waarden). Een verschil wijst naar het veld.",
+   "Forceer het signaal dat je verdenkt (F in de I/O-tabel): werkt de machine dan, dan is het programma goed en heb je het defecte onderdeel gevonden."
+  ],
+  "tests": [
+   "Levert één onderdeel af op de band",
+   "Beweegt in de juiste volgorde",
+   "Wacht op een vrije plaats op de band",
+   "Een al wachtend onderdeel wordt opgepakt zonder aanvoer",
+   "Niets te doen zonder onderdelen"
+  ],
+  "options": [
+   {
+    "t": "De vacuümschakelaar I1.5 is defect",
+    "why": "Als alleen de schakelaar defect was, zou de zuignap nog steeds zuigen (hij wordt rood op de tekening zodra hij lucht krijgt) en zou het onderdeel vastzitten. Hier wordt helemaal geen vacuüm gemaakt."
+   },
+   {
+    "t": "Het vacuümventiel krijgt zijn signaal nooit: spoel of draad van uitgang Q0.5 is defect",
+    "why": "De PLC zet Q0.5 = 1, maar de zuignap werkt nooit: de uitgang bereikt het ventiel niet."
+   },
+   {
+    "t": "De sensor Z onder I1.4 is verkeerd afgesteld",
+    "why": "I1.4 = 1: de PLC weet dat de grijper omlaag is en heeft het vacuüm al ingeschakeld (Q0.5 = 1)."
+   },
+   {
+    "t": "Er ligt geen onderdeel bij het oppakpunt",
+    "why": "Onderdeel bij oppakpunt (I0.5) is 1 en je ziet het onderdeel."
+   }
+  ],
+  "proof": "Q0.5 = 1 in de I/O-tabel, maar de zuignap doet niets. Ook Q0.5 AAN forceren verandert niets, dus het programma is niet de oorzaak. Meet 24 V op de ventielspoel: aanwezig → de spoel is defect; afwezig → controleer draad, klem en uitgangszekering."
+ },
+ {
+  "id": "diag-tank",
+  "level": 5,
+  "plant": "tank",
+  "title": "Storingzoeken: de tank loopt nooit vol",
+  "brief": "Na onderhoud aan de niveauschakelaars <b>schakelt de pomp rond 20 % steeds aan en uit</b> en de tank loopt nooit vol. <i>Het programma is correct en niet gewijzigd. Laat de machine draaien, bekijk de I/O-tabel, forceer signalen als je wilt en kies dan de oorzaak.</i>",
+  "hints": [
+   "Kijk naar de machine: wat was het LAATSTE dat gebeurde en wat moet er daarna komen?",
+   "Vergelijk wat je op de machine ZIET met wat de PLC ZIET in de I/O-tabel (live waarden). Een verschil wijst naar het veld.",
+   "Forceer het signaal dat je verdenkt (F in de I/O-tabel): werkt de machine dan, dan is het programma goed en heb je het defecte onderdeel gevonden."
+  ],
+  "tests": [
+   "Vult tot hoog niveau",
+   "Wacht, vult daarna opnieuw (hysterese)",
+   "STOP schakelt auto uit"
+  ],
+  "options": [
+   {
+    "t": "De pompcontactor klappert uit zichzelf",
+    "why": "De contactor volgt Q0.0 en Q0.0 schakelt echt aan en uit: de PLC krijgt die opdracht."
+   },
+   {
+    "t": "De draden van de niveauschakelaars Laag niveau en Hoog niveau zijn verwisseld",
+    "why": "Rond 20 % schakelt de ingang Hoog niveau, dus het programma denkt dat de tank vol is en stopt de pomp."
+   },
+   {
+    "t": "De schakelaar Hoog niveau zit vast",
+    "why": "Een vastzittende schakelaar Hoog niveau zou de pomp nooit laten stoppen of nooit laten starten. Hier schakelt hij wel, alleen op het verkeerde niveau."
+   },
+   {
+    "t": "De hysterese in het programma is fout",
+    "why": "Het programma werkte vóór het onderhoud. En kijk naar de I/O-tabel bij ongeveer 50 %: Laag niveau = 0 en Hoog niveau = 1. Dat is fysiek onmogelijk."
+   }
+  ],
+  "proof": "Bij een niveau tussen 20 % en 80 % moet Laag niveau 1 zijn en Hoog niveau 0. De I/O-tabel toont het tegenovergestelde: ‘boven 80 % maar niet boven 20 %’, en dat kan niet. In de aansluitkast zijn twee draden verwisseld. Controleer de draadnummers aan de hand van de tekening."
+ },
+ {
+  "id": "diag-eye",
+  "level": 5,
+  "plant": "conveyor",
+  "title": "Storingzoeken: de batch eindigt nooit",
+  "brief": "Dozen passeren de fotocel, maar de <b>batchteller telt nooit</b> en de band blijft eeuwig lopen. <i>Het programma is correct en niet gewijzigd. Laat de machine draaien, bekijk de I/O-tabel, forceer signalen als je wilt en kies dan de oorzaak.</i>",
+  "hints": [
+   "Kijk naar de machine: wat was het LAATSTE dat gebeurde en wat moet er daarna komen?",
+   "Vergelijk wat je op de machine ZIET met wat de PLC ZIET in de I/O-tabel (live waarden). Een verschil wijst naar het veld.",
+   "Forceer het signaal dat je verdenkt (F in de I/O-tabel): werkt de machine dan, dan is het programma goed en heb je het defecte onderdeel gevonden."
+  ],
+  "tests": [
+   "Band start",
+   "Stopt na 5",
+   "START begint een nieuwe batch"
+  ],
+  "options": [
+   {
+    "t": "De preset van de counter is fout",
+    "why": "De counter telt niet eens 1: zijn waarde blijft 0, wat de preset ook is."
+   },
+   {
+    "t": "De fotocel ziet altijd iets: vuile lens of een reflector die uit lijn is geraakt",
+    "why": "I0.2 blijft 1, ook zonder doos ervoor. Een counter telt veranderingen, en een signaal dat nooit verandert, wordt nooit geteld."
+   },
+   {
+    "t": "De kabel van de fotocel is gebroken",
+    "why": "Een gebroken kabel geeft 0, nooit 1. De I/O-tabel toont I0.2 = 1 terwijl er geen doos is."
+   },
+   {
+    "t": "De band loopt te snel voor de sensor",
+    "why": "Dan zouden sommige dozen gemist worden, niet alle, en I0.2 zou tussen de dozen nog steeds 0 worden."
+   }
+  ],
+  "proof": "I0.2 blijft 1 als er niets voor de sensor staat. Maak de lens schoon, lijn de reflector opnieuw uit en kijk dan hoe I0.2 tussen de dozen 0 wordt. Tip: veel sensoren hebben een stabiliteitsled die waarschuwt voordat dit gebeurt."
+ }
+]

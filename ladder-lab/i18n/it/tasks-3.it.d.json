@@ -1,0 +1,251 @@
+[
+{
+"id": "lift-1",
+"level": 6,
+"plant": "lift",
+"title": "Ascensore di un edificio 1/7: vai a un piano",
+"brief": "Conosci l’ascensore di un edificio a 5 piani (piani G, 1, 2, 3, 4). Parti semplice: un pulsante di cabina manda la cabina a quel piano. Ricorda il <b>piano di destinazione</b> in MW1 e l’<b>ultimo piano visto dalla cabina</b> in MW0 (dai sensori di zona porta I2.0 … I2.4). Fai girare l’argano SU finché la destinazione è sopra, GIÙ finché è sotto, e fermati <b>esattamente quando si accende il sensore del piano di destinazione</b>. Mostra il piano sul display di cabina: <b>MW20</b> = MW0. Viaggia solo con la porta chiusa (I3.5); in questo esercizio la porta resta chiusa. Solo velocità lenta (lascia FAST spento).",
+"hints": [
+"Cinque rung NO(I2.k) MOV(k,MW0) mantengono la posizione. Cinque rung NO(I0.k) MOV(k,MW1) memorizzano la destinazione.",
+"SU = CMP(MW1>MW0) AND porta chiusa AND NOT argano GIÙ. Quando la cabina raggiunge il sensore di destinazione, MW0 diventa MW1 e il confronto va a falso: la cabina si ferma da sola.",
+"Display: NO(SM0.0) MOV(MW0,MW20) (SM0.0 è sempre attivo)."
+],
+"tests": [
+"Sale al piano 3 e si ferma a livello",
+"Torna giù a G",
+"Il display conta i piani lungo il percorso",
+"Una nuova destinazione durante il viaggio viene accolta"
+]
+},
+{
+"id": "lift-2",
+"level": 6,
+"plant": "lift",
+"title": "Ascensore di un edificio 2/7: l’operatore porta",
+"brief": "Aggiungi la <b>porta</b>. Ha un motore con due direzioni (APRE Q0.3, CHIUDE Q0.4) e due finecorsa (aperta I3.4, chiusa I3.5): fai girare ogni direzione <b>fino al suo finecorsa</b>. Scrivilo come una piccola state machine in <b>MW2</b>: 0 chiusa, 1 in apertura, 2 aperta, 3 in chiusura. Quando la cabina <b>arriva</b> alla destinazione, apri la porta, tienila aperta <b>3 s</b>, poi chiudila. Anche un pulsante di cabina per il piano in cui si trova la cabina apre la porta. Il <b>pulsante apertura porta</b> (I0.5) la tiene aperta; il <b>pulsante chiusura porta</b> (I0.6) la chiude subito. Se la <b>fotocellula</b> (I3.3) viene interrotta o si preme il pulsante di apertura durante la chiusura, <b>riapri</b>. La cabina può viaggiare solo con la porta chiusa e nessuna richiesta pendente; un breve <b>gong</b> (Q0.5) mentre la porta si apre.",
+"hints": [
+"Un bit di richiesta apertura M0.2: SET all’arrivo, a un pulsante di cabina per il piano in cui si trova la cabina, oppure al pulsante di apertura. Porta 0 → 1 prende la richiesta e la azzera.",
+"«Arrivata» non deve scattare all’accensione: ricorda che la cabina ha viaggiato (SET di un bit mentre un’uscita dell’argano è attiva) e apri solo quando si è fermata a livello alla destinazione DOPO aver viaggiato.",
+"Il timer di sosta TON(T0,3s) gira nello stato 2 con NC(pulsante apertura) in serie: tenendo premuto il pulsante il timer resta a zero.",
+"Pronta a viaggiare = stato porta 0 AND finecorsa chiusa AND nessuna richiesta. Mettilo in serie a entrambi i rung dell’argano."
+],
+"tests": [
+"Arriva, apre, aspetta 3 s, chiude",
+"Non si muove mai con la porta aperta",
+"Il pulsante di questo piano apre la porta",
+"La fotocellula riapre la porta in chiusura",
+"Il pulsante di chiusura accorcia l’attesa",
+"Il pulsante di apertura tiene la porta aperta"
+]
+},
+{
+"id": "lift-3",
+"level": 6,
+"plant": "lift",
+"title": "Ascensore di un edificio 3/7: ricorda le chiamate",
+"brief": "Un vero ascensore ricorda <b>ogni</b> chiamata e le serve in un ordine sensato. Sostituisci la singola destinazione con una <b>memoria delle chiamate</b>: ogni pulsante di cabina imposta un bit e accende la sua <b>spia di chiamata</b> (Q2.0 … Q2.4). La cabina mantiene una <b>direzione di viaggio</b> (SU o GIÙ): continua in quella direzione finché ci sono chiamate davanti, fermandosi a ogni piano con una chiamata, e solo allora inverte. Una chiamata è <b>servita</b> (bit e spia off) quando la porta si apre a quel piano. Mantieni tutte le regole della porta della parte 2.",
+"hints": [
+"Due bit di riepilogo: «chiamate sopra la cabina» = OR di (chiamata k AND MW0 < k), «chiamate sotto» = OR di (chiamata k AND MW0 > k).",
+"Latch di direzione: SET SU quando ci sono chiamate sopra e non si va giù; SET GIÙ quando ci sono chiamate sotto e non si va su. Azzera una direzione quando non resta più nulla in quel senso e la cabina si è fermata con la porta chiusa. Mantienila mentre la porta è aperta, altrimenti la cabina dimentica perché si è fermata.",
+"«Fermati qui» = a livello del piano k AND chiamata k. Toglilo dai rung dell’argano e usalo per richiedere la porta.",
+"Consenti la partenza solo se ci sono davvero chiamate in quel senso (o la cabina è già in marcia), altrimenti la cabina può partire in una vecchia direzione."
+],
+"tests": [
+"Le chiamate sono ricordate, accese e servite in ordine",
+"Mantiene la direzione: prima le chiamate in salita, poi in discesa",
+"Il pulsante di questo piano apre la porta",
+"La fotocellula riapre la porta in chiusura"
+]
+},
+{
+"id": "lift-4",
+"level": 6,
+"plant": "lift",
+"title": "Ascensore di un edificio 4/7: chiamate ai piani, collettiva selettiva",
+"brief": "Ora i <b>pulsanti ai piani</b>: SU a G … 3, GIÙ a 1 … 4, ciascuno con la sua spia (Q3.0 … Q3.7). È la manovra <b>collettiva selettiva</b>, lo standard degli ascensori per persone: in salita la cabina si ferma per le chiamate di cabina e per le chiamate <b>SU</b>; salta le chiamate GIÙ e le serve al ritorno. Una chiamata GIÙ viene servita in salita solo se è la <b>più alta</b> (niente sopra quel piano), e una chiamata SU in discesa solo se è la più bassa. Una chiamata ai piani è servita quando la porta si apre lì nella sua direzione. Le <b>lanterne ai piani</b> (Q1.0 ▲, Q1.1 ▼) mostrano la direzione di viaggio.",
+"hints": [
+"Per ogni piano, un bit «qualsiasi chiamata qui» (cabina OR piano su OR piano giù) semplifica «chiamate sopra/sotto la cabina».",
+"Crea anche i bit «chiamate sopra il piano k» e «chiamate sotto il piano k». Una chiamata GIÙ al piano k vuole una fermata se NOT in salita, oppure se non ci sono chiamate sopra il piano k (non sopra la cabina!). Usare «sopra la cabina» fa accorgere troppo tardi una cabina veloce.",
+"Cancella la chiamata ai piani con la stessa condizione che hai usato per fermarti."
+],
+"tests": [
+"Una chiamata ai piani chiama la cabina",
+"In salita si ferma solo per le chiamate SU, la chiamata GIÙ dopo",
+"Salta una chiamata GIÙ in salita verso una chiamata più alta",
+"Le lanterne mostrano la direzione",
+"Mantiene la direzione: prima le chiamate in salita, poi in discesa"
+]
+},
+{
+"id": "lift-5",
+"level": 6,
+"plant": "lift",
+"title": "Ascensore di un edificio 5/7: due velocità e rallentamento",
+"brief": "I passeggeri vogliono velocità. Viaggia a velocità <b>ALTA</b> (Q0.2 insieme all’uscita dell’argano, 4 volte più veloce) e passa alla velocità lenta alla <b>bandiera di rallentamento</b> prima del piano in cui la cabina si fermerà: I3.0 è on nell’ultimo 0.35 di piano <b>sotto</b> ogni piano (in salita), I3.1 nell’ultimo 0.35 di piano <b>sopra</b> ogni piano (in discesa). Fermarsi a piena velocità è un <b>arresto brusco</b> (contato sulla macchina): non ce ne devono essere. Una chiamata che arriva quando la cabina ha già superato il punto di rallentamento non viene servita ora: la cabina passa e torna a servirla.",
+"hints": [
+"Prossima fermata in salita = il piano sopra MW0 vuole una fermata: OR di (MW0 = k−1 AND il piano k vuole una fermata). Lo stesso in discesa.",
+"Fai il latch di «lento» (SET) sul rising edge della bandiera quando il piano successivo vuole una fermata. Azzera il latch solo quando la cabina è a livello di un piano.",
+"La cabina può anche partire da ferma dentro una bandiera (dopo un car-stop o un’ispezione): in quel caso parte lenta.",
+"Metti NC(FAST) dentro «fermati qui»: una chiamata che arriva troppo tardi viene saltata a piena velocità invece di un arresto brusco."
+],
+"tests": [
+"Viaggia in ALTA e si ferma dolcemente al piano 4",
+"Passa a lenta alla bandiera di rallentamento",
+"Giù con due fermate, nessun arresto brusco",
+"Una chiamata troppo tardiva viene servita dopo",
+"In salita si ferma solo per le chiamate SU, la chiamata GIÙ dopo"
+]
+},
+{
+"id": "lift-6",
+"level": 6,
+"plant": "lift",
+"title": "Ascensore di un edificio 6/7: sovraccarico, stop di cabina, ispezione",
+"brief": "Funzioni di sicurezza e manutenzione. <b>Sovraccarico</b> (I3.2): la porta resta aperta (e si riapre se si stava chiudendo), suona il <b>cicalino</b> Q0.6, la cabina non parte. <b>Stop di cabina</b> (I0.7, NC, parte della catena di sicurezza): premuto = l’argano si ferma subito; rilasciato = la cabina prosegue. <b>Modo ispezione</b> (I3.7) per il tecnico di manutenzione: il servizio normale si ferma, non si accettano nuove chiamate, le porte non si aprono automaticamente e la cabina si muove solo finché si tiene premuto <b>Ispezione SU</b> (I4.0) o <b>GIÙ</b> (I4.1), a velocità lenta, con la porta chiusa, mai oltre il piano 4 né sotto G.",
+"hints": [
+"Aggiungi NC(sovraccarico) al timer di sosta, a «pronta a viaggiare» e al pulsante di chiusura; aggiungi un ramo di sovraccarico a «riapri».",
+"Lo stop di cabina va in serie a entrambe le uscite dell’argano, come ultimo contatto di ciascun rung. In un vero ascensore questo interruttore sta nella catena di sicurezza cablata e il PLC si limita a leggerlo.",
+"Ispezione: un ramo in più in ogni rung dell’argano: NO(I3.7) NO(I4.0) NC(livello a 4) NO(porta chiusa). Aggiungi NC(I3.7) a «pronta», a FAST, alla registrazione delle chiamate e all’apertura automatica della porta."
+],
+"tests": [
+"Sovraccarico: la porta resta aperta, cicalino, nessun viaggio",
+"Il sovraccarico riapre una porta in chiusura",
+"Lo stop di cabina ferma la cabina",
+"Ispezione: tieni premuto per muovere, lento, nessuna chiamata",
+"Servizio normale di nuovo dopo l’ispezione",
+"Viaggia in ALTA e si ferma dolcemente al piano 4"
+]
+},
+{
+"id": "lift-7",
+"level": 6,
+"plant": "lift",
+"title": "Ascensore di un edificio 7/7: servizio antincendio, l’ascensore completo",
+"brief": "Ultimo passo: il <b>richiamo del servizio antincendio</b> (Fase I, come richiesto dalle norme sugli ascensori come EN 81-73 / ASME A17.1). Quando si attiva la chiave del servizio antincendio (I3.6): la spia antincendio Q0.7 si accende, <b>tutte le chiamate sono cancellate</b> e le nuove sono ignorate, e la cabina torna <b>senza fermate a G</b>. Una cabina in salita si ferma al prossimo piano possibile <b>senza aprire la porta</b> e inverte. Una cabina ferma con la porta aperta la chiude e parte. A G la porta si apre e <b>resta aperta</b> (la cabina è parcheggiata per i vigili del fuoco). Quando la chiave viene disattivata, il servizio normale riprende. Questo è l’ascensore completo dell’edificio.",
+"hints": [
+"Il servizio antincendio fa di G «la chiamata»: «chiamate sotto» riceve un ramo NO(I3.6) NC(livello a G), e il piano G vuole sempre una fermata nel servizio antincendio.",
+"Una cabina in salita mantiene la direzione finché è in marcia; fai in modo che ogni piano voglia una fermata nel servizio antincendio AND in salita, così si ferma al piano successivo (lentamente, con la logica delle bandiere).",
+"Due bit di supporto: antincendio AND non a G → nessuna apertura automatica della porta; antincendio AND a G → tieni la porta aperta (in serie al timer di sosta e al pulsante di chiusura).",
+"Un rung può azzerare tutti i 13 bit di chiamata: più uscite RST in parallelo."
+],
+"tests": [
+"Richiamo antincendio: la porta si chiude, senza fermate fino a G, parcheggia aperta",
+"Le chiamate sono cancellate e ignorate",
+"In salita: si ferma al piano successivo senza aprire, torna indietro",
+"A G con la porta chiusa: apre e parcheggia",
+"Servizio normale dopo la disattivazione della chiave",
+"Sovraccarico: la porta resta aperta, cicalino, nessun viaggio",
+"In salita si ferma solo per le chiamate SU, la chiamata GIÙ dopo"
+]
+},
+{
+"id": "track-2",
+"level": 6,
+"plant": "tracking",
+"title": "Tracciamento pezzi 2/3: etichetta i buoni, scarta i cattivi, conta",
+"brief": "Aggiungi la <b>stampante etichette</b> a <b>ispezione + 3</b>: stampa (Q0.1) su ogni pezzo <b>buono</b> mentre la sua tasca è allineata, mai sui pezzi cattivi o sulle tasche vuote. Conta i pezzi buoni in <b>MW10</b> e i pezzi cattivi in <b>MW11</b> (una volta per tasca). Mantieni il getto degli scarti della parte 1.",
+"hints": [
+"Usa un secondo registro per i pezzi BUONI (presente AND ok), per esempio SHRB(M0.3,M12.0,8). La stampante usa M12.3, il getto M10.6.",
+"Conta sul fronte della camma: P(I0.2) NO(buono) ADD(MW10,1,MW10). Senza il fronte il counter sommerebbe a ogni scan.",
+"Un registro per ogni informazione è il progetto più semplice. Le linee vere tracciano anche ID dei pezzi o misure in word (un FIFO)."
+],
+"tests": [
+"Pezzi buoni etichettati, pezzi cattivi soffiati via",
+"Le tasche vuote non ricevono etichetta",
+"Conta i pezzi buoni in MW10",
+"Conta i pezzi cattivi in MW11",
+"Sopravvive a STOP / START"
+]
+},
+{
+"id": "track-3",
+"level": 6,
+"plant": "tracking",
+"title": "Tracciamento pezzi 3/3: allarme qualità",
+"brief": "Il controllo qualità vuole sapere subito quando la produzione va male: <b>tre pezzi cattivi di fila</b> alla telecamera devono <b>fermare il nastro</b> e far <b>lampeggiare la spia di allarme</b> (Q0.4). START è rifiutato finché non si preme <b>RESET</b> (I0.5). Dopo RESET e START, i pezzi cattivi già sul nastro devono comunque essere scartati correttamente. Il registro contiene la storia: usa tre dei suoi bit insieme.",
+"hints": [
+"Tre di fila = i tre bit più recenti del registro dei cattivi: M10.0, M10.1 e M10.2 tutti accesi.",
+"Controllalo sul fronte della camma, dopo il rung di shift. Se lo controlli a ogni scan, l’allarme ritorna subito dopo RESET, perché i tre bit dei cattivi sono ancora nel registro.",
+"Metti NC(allarme) nel latch di marcia così il nastro si ferma e START non può riavviarlo."
+],
+"tests": [
+"Tre cattivi di fila: il nastro si ferma, l’allarme lampeggia",
+"RESET, START: il lotto viene comunque scartato correttamente",
+"La produzione normale non genera allarme"
+]
+},
+{
+"id": "furn-4",
+"level": 6,
+"plant": "furnace",
+"title": "Forno 4/4: ciclo di trattamento termico con ventilatore (uscita analogica)",
+"brief": "Un ciclo di trattamento termico completo. <b>START</b>: riscalda fino al setpoint, <b>mantieni 20 s</b> quando la temperatura ha raggiunto setpoint − 5, poi <b>raffredda</b> con il ventilatore di raffreddamento su un azionamento a velocità variabile. L’azionamento prende la velocità dall’<b>uscita analogica AQW4</b> (0 … 27648 = 0 … 100 %): <b>100 %</b> a 150 °C e oltre, in discesa lineare fino al <b>20 % a 50 °C</b>. Sotto i 50 °C il ciclo è finito: ventilatore off, spia pronto accesa. STOP o qualsiasi allarme interrompe. Mantieni tutti gli allarmi della parte 3.",
+"hints": [
+"Word del passo: 0 riposo, 1 riscaldamento, 2 mantenimento (TON 20 s), 3 raffreddamento. Il termostato lavora ai passi 1 e 2.",
+"Retta per (50 °C, 5530) e (150 °C, 27648): velocità = (T − 50) × 221 + 5530. Controlla l’intervallo: (150 − 50) × 221 = 22100, sta in una word.",
+"Calcola in una word (MW31) al passo 3, mettila a 0 fuori dal passo 3, e copiala in AQW4 a ogni scan."
+],
+"tests": [
+"Riscalda, mantiene 20 s, poi il ventilatore gira al 100 %",
+"Il ventilatore rallenta mentre il forno si raffredda",
+"Sotto i 50 °C: finito, ventilatore off, spia pronto",
+"STOP interrompe il ciclo e ferma il ventilatore",
+"Filo interrotto: riscaldatore off, scatto, l’allarme lampeggia"
+]
+},
+{
+"id": "weigh-2",
+"level": 6,
+"plant": "weigher",
+"title": "Insacco 2/2: automatico, controllo tolleranza, autoapprendimento",
+"brief": "Rendilo automatico: dopo START ogni nuovo sacco viene riempito da solo fino a STOP. Dopo l’assestamento, <b>controlla</b> il peso netto: entro 25.00 ± 0.05 kg → <b>spia OK</b>, conteggio in <b>MW12</b>; altrimenti → <b>spia fuori tolleranza</b>, conteggio in <b>MW13</b>. Poi fai in modo che la bilancia <b>impari</b>: la quantità in volo cambia quando il materiale diventa più umido (prova l’azione). Dopo ogni sacco, correggi il margine in volo con l’errore che hai misurato, così il sacco successivo torna giusto.",
+"hints": [
+"Tieni il margine in volo in una word (inizio 12, cioè 0.12 kg, impostato al primo scan con SM0.1) e il punto di taglio fine = 2500 − margine.",
+"Errore = netto − 2500 dopo l’assestamento. Nuovo margine = margine + errore. Se un sacco è uscito più pesante di 0.06 kg, la volta dopo chiudi 0.06 kg prima.",
+"Ignora gli errori assurdi (un sacco rovesciato): impara solo quando l’errore è piccolo. I veri controllori di dosaggio fanno proprio così, spesso con solo metà dell’errore per essere dolci."
+],
+"tests": [
+"Sacco dopo sacco, tutti buoni",
+"Materiale più umido: si corregge da solo dopo un sacco",
+"Sacco fuori tolleranza: spia rossa, contato",
+"STOP chiude le serrande"
+]
+},
+{
+"id": "drive-line",
+"level": 6,
+"plant": "vfdline",
+"title": "Blocchi riutilizzabili 3/3: una linea di nastri con un solo blocco azionamento",
+"brief": "Ora tutti e tre i nastri. La logica dell’azionamento della parte 2 è la stessa per ogni azionamento, quindi mettila in un blocco <b>FB_Drive</b> (comando di marcia con Ready, velocità minima 20 %, watchdog di retroazione, allarme, impulso di reset guasto) e <b>fai CALL tre volte</b>. Il programma principale fa solo la <b>logica di linea</b>: <b>avvia prima a valle</b> (nastro 3, poi 2 dopo che il 3 gira da 1 s, poi 1 dopo che il 2 gira da 1 s), e se un nastro si ferma o va in guasto, <b>tutto ciò che sta a monte si ferma subito</b>, altrimenti le scatole si accumulano al trasferimento. STOP ferma la linea; qualsiasi allarme azionamento la ferma e fa lampeggiare la spia di guasto; RESET azzera.",
+"hints": [
+"Parametri di FB_Drive: IN Run, Speed (INT), Reset, Ready, Running, Fault; OUT Cmd, ResetCmd, SpeedRef (INT), Alarm. Collegali a I1.x / Q1.x / AQW2 per l’azionamento 1, I2.x / Q2.x / AQW4 per l’azionamento 2, I3.x / Q3.x / AQW6 per l’azionamento 3.",
+"Catena di avvio: richiesta 3 = linea in marcia; richiesta 2 = linea AND azionamento 3 in marcia da 1 s; richiesta 1 = richiesta 2 AND azionamento 2 in marcia da 1 s. Un nastro a valle che si ferma toglie automaticamente le richieste a monte.",
+"Un’istanza per azionamento (Drive1, Drive2, Drive3). Se correggi un bug in FB_Drive, tutti e tre gli azionamenti ricevono la correzione: è questo lo scopo dei blocchi."
+],
+"tests": [
+"Parte prima a valle: 3, poi 2, poi 1",
+"Le scatole percorrono tutta la linea",
+"Velocità dalla manopola, minimo 20 %, su tutti e tre gli azionamenti",
+"Inceppamento sul nastro 2: tutto ciò che sta a monte si ferma subito",
+"L’azionamento 2 non risponde: allarme, il nastro 1 non parte mai",
+"STOP ferma la linea senza accumuli"
+]
+},
+{
+"id": "pid-1",
+"level": 6,
+"plant": "booster",
+"title": "PID 1/2: pressione con un regolatore P",
+"brief": "Una pompa di pressurizzazione mantiene la pressione dell’acqua in un edificio. Il sensore di pressione (IO-Link) legge in <b>0.01 bar</b> (AIW0 = 400 significa 4.00 bar). START / STOP avviano l’azionamento della pompa (Q0.0, solo se l’azionamento è pronto). Usa l’istruzione <b>PID</b>: PV = AIW0, SP = <b>400</b> (mettilo in MW20), OUT = il riferimento di velocità della pompa AQW0. Provalo prima come puro <b>regolatore P</b>: Ti = 0, Td = 0, Kp = 1. Mantieni la pressione tra 3.0 e 4.2 bar e guarda il trend: dove si stabilizza?",
+"hints": [
+"Un rung: NO(pompa in marcia) PID(AIW0,MW20,AQW0,1,0,0). Quando il rung è falso, il PID si spegne e la sua uscita va a 0.",
+"Un regolatore P ha bisogno di un errore per produrre un’uscita: per far girare la pompa all’80 % con Kp = 1 % ogni 0.01 bar, la pressione deve essere di 0.8 bar troppo bassa. Quell’errore residuo è l’«offset».",
+"Prova un Kp più grande nel Lab: l’offset si riduce, ma la pressione comincia a oscillare. La parte 2 elimina l’offset nel modo giusto."
+],
+"tests": [
+"Fa salire la pressione (tra 3.0 e 4.2 bar)",
+"Resta nella banda quando si aprono più rubinetti",
+"STOP: pompa off, riferimento di velocità 0"
+]
+}
+]

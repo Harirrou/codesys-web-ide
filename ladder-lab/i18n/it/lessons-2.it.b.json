@@ -1,0 +1,124 @@
+[
+ {
+  "id": "io-wiring",
+  "title": "Cablaggio di ingressi e uscite: PNP, NPN, relè e transistor",
+  "summary": "Dove scorre la corrente in un circuito di ingresso e di uscita: sink e source, sensori a 2 fili, i quattro tipi di scheda di uscita, diodi di ricircolo e relè di interfaccia. Con un simulatore di cablaggio dove ogni errore è gratis.",
+  "body": "\n<h3>Perché il cablaggio conta per un programmatore</h3>\n<p>Il tuo programma può essere perfetto e la macchina non fare niente, perché un sensore è collegato al tipo sbagliato di scheda. In un colloquio di lavoro, e alla tua prima messa in servizio, devi saper dire <b>dove scorre la corrente</b> per ogni ingresso e ogni uscita.</p>\n<div class=\"callout tip\"><b>L’idea fondamentale:</b> la corrente ha bisogno di un anello chiuso: dai +24 V, attraverso i dispositivi, fino agli 0 V. Senza anello, niente segnale. In ogni anello un dispositivo <b>dà</b> corrente (source) e l’altro la <b>prende</b> (sink).</div>\n\n<h3>Provalo: cabla, dai tensione, guarda la corrente</h3>\n<p>Scegli una scheda e un dispositivo, poi premi <b>Power on</b>. I trattini verdi mostrano la corrente. Qui ogni scelta sbagliata è sicura, e il simulatore ti dice che cosa brucerebbe su una macchina vera. Le otto missioni ti guidano attraverso gli errori classici.</p>\n[[hw:wiring]]\n\n<h3>Ingressi: PNP e NPN, sink e source</h3>\n<div class=\"tbl\"><table>\n<tr><th>Sensore</th><th>Che cosa collega</th><th>Scheda necessaria</th><th>Il comune della scheda va a</th><th>Dove lo incontri</th></tr>\n<tr><td><b>PNP</b> (source)</td><td>+24 V all’ingresso</td><td>Ingresso <b>sink</b></td><td>0 V</td><td>Europa: Siemens, Schneider, Beckhoff</td></tr>\n<tr><td><b>NPN</b> (sink)</td><td>0 V all’ingresso</td><td>Ingresso <b>source</b></td><td>+24 V</td><td>Asia: Omron, Mitsubishi, macchine più vecchie</td></tr>\n</table></div>\n<p>Ricordalo così: <b>uno dà, uno prende</b>. Un sensore PNP dà, quindi la scheda deve prendere. Due che danno, o due che prendono, non fanno circolare corrente.</p>\n<p>Colori dei fili di un sensore a 3 fili: <b>marrone</b> = +24 V, <b>blu</b> = 0 V, <b>nero</b> = segnale.</p>\n\n<h3>Il sensore a 2 fili e la sua corrente di dispersione</h3>\n<p>Un sensore a 2 fili non ha un filo di alimentazione proprio. Assorbe una piccola corrente <b>attraverso l’ingresso</b>, anche quando è spento: circa 1.5 mA. Alcune schede di ingresso la leggono come un 1. Allora l’ingresso non va mai a zero.</p>\n<p>La soluzione è una <b>resistenza di drenaggio (bleeder)</b> dall’ingresso a 0 V. La piccola corrente passa nella resistenza e non nell’ingresso.</p>\n\n<h3>Uscite: quattro tipi di scheda</h3>\n<div class=\"tbl\"><table>\n<tr><th>Uscita</th><th>Commuta</th><th>Pregi</th><th>Difetti</th><th>La usi per</th></tr>\n<tr><td><b>Relè</b></td><td>AC o DC, circa 2 A</td><td>Qualsiasi tensione, carichi misti</td><td>Lento (10 ms), si usura</td><td>Spie, piccoli contattori, tensioni miste</td></tr>\n<tr><td><b>Transistor PNP</b></td><td>+24 V DC, 0.5 A</td><td>Veloce, nessuna usura</td><td>Solo DC, si guasta con il picco di una bobina</td><td>Valvole, spie, impulsi. Lo standard in Europa</td></tr>\n<tr><td><b>Transistor NPN</b></td><td>0 V (24 V DC), 0.5 A</td><td>Veloce, nessuna usura</td><td>Il carico deve andare ai +24 V</td><td>Macchine asiatiche, ingressi di azionamenti</td></tr>\n<tr><td><b>Triac</b></td><td>Solo AC, 0.5 A</td><td>Nessuna usura</td><td>Ha una piccola dispersione da spento</td><td>Valvole e spie AC che commutano spesso</td></tr>\n</table></div>\n<p>L’altro capo del carico: un’uscita <b>PNP</b> dà +24 V, quindi il carico va a <b>0 V</b>. Un’uscita <b>NPN</b> dà 0 V, quindi il carico va ai <b>+24 V</b>. Se il LED sulla scheda è acceso ma il carico è morto, controlla prima questo.</p>\n\n<h3>Tre protezioni che devi conoscere</h3>\n<ul>\n<li><b>Diodo di ricircolo (flyback)</b> su ogni bobina DC (valvola, relè, contattore). Una bobina genera un picco di tensione di centinaia di volt quando viene spenta. Il diodo offre a quella corrente un percorso sicuro. Senza, il transistor si guasta, oggi o tra un mese.</li>\n<li><b>Relè o contattore di interfaccia</b> quando il carico richiede più corrente o un’altra tensione di quelle che la scheda può commutare. Il PLC commuta solo la piccola bobina. Il contatto commuta la resistenza o il motore dalla sua alimentazione e dal suo fusibile.</li>\n<li><b>Un fusibile per ogni gruppo</b> di uscite, e i comuni collegati come dice lo schema. Un comune mancante è il guasto di cablaggio più frequente su un quadro nuovo.</li>\n</ul>\n\n<h3>Ricerca guasti con il multimetro</h3>\n<ol>\n<li><b>L’ingresso non si attiva:</b> misura tra il morsetto di ingresso e il comune. Sensore PNP attivo: 24 V. Se sono 0 V, torna al sensore: alimentazione (marrone-blu = 24 V?), poi il filo del segnale.</li>\n<li><b>LED di uscita acceso, carico morto:</b> misura ai capi del carico. 24 V ai suoi capi e non fa nulla: il carico è guasto. 0 V ai suoi capi: un filo, il fusibile o il ritorno sbagliato (0 V / +24 V).</li>\n<li><b>L’ingresso non si disattiva mai:</b> un sensore a 2 fili senza bleeder, oppure un’uscita a triac collegata a un ingresso.</li>\n</ol>\n<div class=\"callout where\"><b>Dove:</b> ogni quadro. Il cablaggio lo fa l’elettricista, ma il programmatore è quello che viene chiamato quando «il PLC non vede il sensore». L’I/O check nella <a href=\"#lesson-commissioning\">Messa in servizio</a> trova questi guasti uno per uno.</div>",
+  "takeaways": [
+   "La corrente ha bisogno di un anello chiuso dai +24 V agli 0 V.",
+   "Uno dà, uno prende: un sensore PNP richiede un ingresso sink, un sensore NPN un ingresso source.",
+   "Uscita PNP: carico a 0 V. Uscita NPN: carico a +24 V.",
+   "Un diodo di ricircolo su ogni bobina DC.",
+   "Carichi grandi o AC: il PLC comanda un relè, il relè comanda il carico."
+  ],
+  "mistakes": [
+   "Un sensore NPN su una scheda sink: il LED del sensore è acceso, l’ingresso resta off.",
+   "Una bobina di valvola su un’uscita a transistor senza diodo.",
+   "230 V AC su un’uscita a transistor.",
+   "Una resistenza da 10 A direttamente su un’uscita a relè da 2 A: il contatto si salda.",
+   "Un’uscita a relè per impulsi veloci."
+  ]
+ },
+ {
+  "id": "analog",
+  "title": "Segnali analogici e scalatura (4–20 mA)",
+  "summary": "Livelli, pressioni e temperature arrivano come numeri. Trasforma i conteggi grezzi in unità ingegneristiche.",
+  "body": "\n<h3>Che cos’è</h3>\n<p>Un interruttore è acceso o spento. Un <b>trasmettitore</b> misura una grandezza (livello, pressione, temperatura, portata) e invia un segnale continuo, più spesso <b>4–20 mA</b> (a volte 0–10 V). La scheda di ingresso analogico lo converte in un numero, il <b>valore raw</b>. Nello stile Siemens S7-200: <code>AIW0</code> = 0…32000 per 0…20 mA, quindi <b>4 mA = 6400</b> e <b>20 mA = 32000</b>.</p>\n<h3>Perché 4 mA e non 0?</h3>\n<p>Lo «zero vivo» (live zero). Un trasmettitore sano allo 0 % invia comunque 4 mA. Se un filo si rompe, la corrente scende a <b>0 mA</b>, chiaramente sotto i 4 mA. Il PLC può distinguere «livello 0 %» da «cavo rotto» e segnalare un guasto invece di fidarsi di una lettura falsa. Ancora fail-safe.</p>\n<h3>Scalatura</h3>\n<p>Converti i conteggi in unità ingegneristiche con una retta:</p>\n<pre class=\"code\">value = (raw − raw_min) × (span) ÷ (raw_max − raw_min) + eng_min\nlevel % = (AIW0 − 6400) × 100 ÷ 25600\n        = (AIW0 − 6400) ÷ 256          ← adatto agli interi</pre>\n<p>Il calcolo con interi in word a 16 bit va in overflow sopra 32767, quindi fare prima <code>× 100</code> non funzionerebbe (25600 × 100). Dividere per 256 lo evita. I progetti reali usano interi a 32 bit o calcoli REAL (virgola mobile), oppure un blocco di scalatura già pronto (SCALE_X/NORM_X in TIA Portal, LIN_TRAFO in CODESYS, SCP in Allen-Bradley).</p>\n[[sim:scale]]\n<h3>Uscite analogiche</h3>\n<p>Le uscite analogiche funzionano al contrario: scrivi 0…32000 in <code>AQW0</code> e la scheda pilota 0…20 mA (o 4…20 mA) verso il posizionatore di una <b>valvola di regolazione</b> o un riferimento di velocità di un VFD.</p>\n<h3>Allarmi sui valori analogici</h3>\n<ul>\n<li>Allarmi di massimo / minimo con le istruzioni di confronto (<code>MW0 ≥ 90</code>).</li>\n<li>Aggiungi una <b>banda morta</b> o un timer di ritardo, così un valore che oscilla intorno a 90.0 % non fa lampeggiare l’allarme.</li>\n<li>Valori raw fuori range (sotto circa 3.6 mA) indicano un guasto del sensore, non una lettura.</li>\n</ul>\n<div class=\"callout where\"><b>Dove:</b> livelli dei serbatoi, pressione di linea, temperatura dei forni, totalizzatori di portata, riferimenti di velocità dei motori. Praticamente ogni impianto di processo.</div>",
+  "takeaways": [
+   "4–20 mA → 6400…32000 conteggi; 4 mA = 0 %.",
+   "Scala con (raw − 6400) ÷ 256 per avere la percentuale.",
+   "Sotto 4 mA c’è un guasto del sensore o del filo."
+  ],
+  "mistakes": [
+   "Moltiplicare prima di dividere e andare in overflow sui 16 bit.",
+   "Considerare 0 mA come «vuoto» invece che «rotto»."
+  ],
+  "sims": {
+   "scale": {
+    "note": "Trascina il cursore: 19200 = 12 mA = 50 %. Scendi sotto 4 mA per vedere il guasto di filo rotto.",
+    "inputs": {
+     "AIW0": "Trasmettitore di livello"
+    },
+    "outputs": {
+     "Q0.0": "Allarme alto",
+     "Q0.1": "Guasto sensore"
+    }
+   }
+  }
+ },
+ {
+  "id": "control-loops",
+  "title": "Regolazione ad anello chiuso: on/off, P, PI, PID",
+  "summary": "Misura, confronta con un setpoint, correggi, in continuazione. L’idea alla base di ogni blocco PID.",
+  "body": "\n<h3>Anello aperto e anello chiuso</h3>\n<p><b>Anello aperto:</b> «apri la valvola al 40 %» e spera. <b>Anello chiuso:</b> misura il risultato (il <b>valore di processo</b>, PV), confrontalo con l’obiettivo (il <b>setpoint</b>, SP) e correggi di continuo l’uscita (l’<b>uscita del regolatore</b>, CV). La differenza SP − PV è l’<b>errore</b>.</p>\n<h3>1. Regolazione on/off (a due punti)</h3>\n<p>Pompa accesa sotto LOW, spenta sopra HIGH: il progetto del serbatoio del livello 5. Semplice e robusta, ma il valore oscilla tra i due limiti. Lo spazio tra i due, l’<b>isteresi</b>, evita che la pompa si accenda e spenga di continuo.</p>\n<h3>2. Proporzionale (P)</h3>\n<p><code>output = Kp × error</code>. Un errore maggiore apre di più la valvola. Regolare, ma lascia sempre un piccolo <b>offset</b>: serve un po’ di errore per tenere aperta la valvola contro il flusso in uscita. Nel progetto del serbatoio analogico con Kp = 10, il livello si assesta intorno al 46 % invece che al 50 %. Più richiesta dà più offset; un Kp più alto dà meno offset ma più rischio di oscillazione.</p>\n<h3>3. Integrale (I): elimina l’offset</h3>\n<p>La parte I somma l’errore nel tempo: <code>output += error × Kp × dt ÷ Ti</code>. Finché rimane un errore, l’uscita continua a salire lentamente finché l’errore è zero. Il PI è il cavallo di battaglia per livelli, portate, pressioni e temperature.</p>\n<h3>4. Derivativo (D): smorzamento</h3>\n<p>La parte D reagisce a quanto velocemente cambia l’errore e frena la sovraelongazione. È utile per processi lenti e pesanti come le temperature, e di solito si esclude per segnali rumorosi come la portata.</p>\n<h3>Nei PLC reali</h3>\n<div class=\"tbl\"><table>\n<tr><th>Piattaforma</th><th>Blocco PID</th></tr>\n<tr><td>Siemens S7-200 / 1200 / 1500</td><td>Wizard PID / PID_Compact</td></tr>\n<tr><td>CODESYS</td><td>PID (libreria Util), PID_FIXCYCLE</td></tr>\n<tr><td>Allen-Bradley</td><td>PID, PIDE</td></tr>\n</table></div>\n<p>Gli dai SP, PV e la taratura (Kp, Ti, Td), e lui scrive l’uscita. Gira a un ciclo fisso (interrupt ciclico), non a uno scan time casuale.</p>\n<h3>La taratura in un paragrafo</h3>\n<p>Parti solo con P e aumenta Kp finché il valore inizia a oscillare, poi dimezzalo. Aggiungi I (parti con un Ti lungo) e accorcia Ti finché l’offset sparisce in fretta senza grande sovraelongazione. Aggiungi D solo se serve. Limita sempre l’uscita a 0…100 % e impedisci all’integrale di accumulare mentre l’uscita è limitata (<b>anti-windup</b>).</p>\n<div class=\"callout tip\">Costruisci il regolatore P nel progetto <b>«Analog level control»</b> e osserva il trend: il livello si assesta sotto il setpoint tratteggiato. Quella distanza è esattamente ciò che il termine I eliminerebbe.</div>",
+  "takeaways": [
+   "Errore = SP − PV.",
+   "P lascia un offset, I lo elimina, D smorza.",
+   "Limita l’uscita e usa l’anti-windup."
+  ],
+  "mistakes": [
+   "Aspettarsi che un regolatore P raggiunga esattamente il setpoint.",
+   "Far girare il PID nello scan normale con un tempo di ciclo variabile."
+  ]
+ },
+ {
+  "id": "analog-practice",
+  "title": "Sensori analogici in pratica: temperatura, peso, manopole e azionamenti",
+  "summary": "Sensori diversi forniscono i valori in modo diverso. Come scalarli senza overflow, calmare i valori rumorosi, individuare i guasti dei sensori e pilotare le uscite analogiche.",
+  "body": "\n<h3>Non tutti i valori analogici sono uguali</h3>\n<div class=\"tbl\"><table>\n<tr><th>Segnale</th><th>Che cosa legge il PLC</th><th>Esempio nel Lab</th></tr>\n<tr><td>Trasmettitore 4–20 mA (livello, pressione, portata)</td><td>conteggi raw, per es. 0 … 27648 (S7-1200) o 6400 … 32000 (stile S7-200)</td><td>serbatoio analogico AIW0</td></tr>\n<tr><td>0–10 V (potenziometro, feedback dell’azionamento)</td><td>0 … 27648</td><td>manopola setpoint AIW6</td></tr>\n<tr><td>PT100 / termocoppia su un modulo di temperatura</td><td>direttamente la temperatura, in 0.1 °C</td><td>forno AIW4</td></tr>\n<tr><td>Cella di carico su un modulo di pesatura</td><td>direttamente il peso (qui in unità da 10 g), lordo</td><td>bilancia AIW8</td></tr>\n<tr><td>Uscita analogica verso un azionamento / una valvola</td><td>scrivi 0 … 27648 = 0 … 100 %</td><td>soffiante AQW4, valvola del serbatoio AQW0</td></tr>\n</table></div>\n<p>Prima domanda per ogni segnale analogico: <b>che cosa significa il numero raw?</b> Te lo dice il manuale del modulo.</p>\n<h3>Scalatura senza overflow</h3>\n<p>Retta: <code>value = raw × (max − min) / raw_span + min</code>. Con word a 16 bit la trappola è la moltiplicazione: 27648 × 300 è molto sopra 32767 e il risultato è spazzatura. Dividi prima (27648 / 300 ≈ 92), oppure usa calcoli a 32 bit / REAL (<b>NORM_X + SCALE_X</b> in TIA Portal, <b>SCP</b> in Rockwell, REAL in ST di CODESYS).</p>\n<h3>Valori rumorosi: isteresi, tempo di assestamento, filtro</h3>\n<ul>\n<li><b>Isteresi</b>: attiva e disattiva a due valori diversi, così il rumore intorno a un valore non fa sbattere l’uscita (termostato 195 / 205 °C).</li>\n<li><b>Tempo di assestamento</b>: giudica un valore solo quando è calmo (una bilancia dopo che la porta si è chiusa).</li>\n<li><b>Filtro</b>: media di più letture (il progetto ST con la media mobile).</li>\n</ul>\n<h3>Guasti dei sensori: fail-safe</h3>\n<p>Un filo rotto o un cortocircuito dà un valore impossibile (Siemens: 32767 e −32768; 4–20 mA: sotto 3.6 mA). Controlla il valore <b>raw</b> e trattalo come un guasto. Pensa in che direzione si guasta: un sensore di temperatura in cortocircuito sembra <b>freddo</b>, quindi un programma che non lo controlla scalda all’infinito. I limiti importanti hanno uno spegnimento <b>indipendente</b> (intervento di sicurezza / limitatore di temperatura), perché anche l’uscita normale può guastarsi (un contattore incollato).</p>\n<h3>Parole della pesatura</h3>\n<ul>\n<li><b>Lordo</b> = tutto ciò che c’è sulla bilancia, <b>tara</b> = il contenitore vuoto, <b>netto</b> = lordo − tara.</li>\n<li><b>Grosso / fine</b>: riempi veloce, finisci piano per la precisione.</li>\n<li><b>Materiale in volo (preact)</b>: materiale ancora in caduta quando la porta si chiude. Chiudi in anticipo di quella quantità e lascia che il regolatore la <b>impari</b> dall’errore di ogni riempimento.</li>\n</ul>\n<h3>Uscite analogiche</h3>\n<p>Riferimenti di velocità per gli azionamenti, posizioni delle valvole, potenza dei riscaldatori. Calcola il valore in una word, <b>limitalo</b> a 0 … 27648 e scrivilo sull’uscita a ogni scan. Una retta tra due punti (qui 20 % a 50 °C, 100 % a 150 °C) copre la maggior parte dei casi.</p>\n<div class=\"callout where\"><b>Dove:</b> forni e fornaci, macchine per la plastica (temperature delle zone), linee di riempimento e insacco, impianti di dosaggio, pompe dosatrici, ventilatori e pompe HVAC con azionamento.</div>",
+  "takeaways": [
+   "Sapere che cosa significa il valore raw: conteggi, 0.1 °C, 10 g …",
+   "Scala senza overflow: dividi prima o usa 32 bit / REAL.",
+   "Isteresi e tempo di assestamento calmano i valori rumorosi.",
+   "Controlla i valori raw impossibili (filo rotto / cortocircuito); fail-safe; aggiungi un intervento indipendente.",
+   "Netto = lordo − tara; grosso/fine; impara il materiale in volo.",
+   "Uscite analogiche: calcola, limita, scrivi a ogni scan."
+  ],
+  "mistakes": [
+   "Moltiplicare un valore raw prima di dividere (overflow).",
+   "Usare un solo punto di commutazione su un valore rumoroso (sbattimento).",
+   "Fidarsi del sensore: un cortocircuito può sembrare «freddo» o «vuoto».",
+   "Giudicare un peso mentre il materiale sta ancora cadendo."
+  ]
+ },
+ {
+  "id": "video-circuit",
+  "title": "Il tuo video, decodificato: sequenza a 3 cilindri",
+  "summary": "Il circuito del video che hai condiviso, ricostruito rung per rung, più quello che non ti dice.",
+  "body": "\n<p>Questo è il ladder del video «3 Cylinder Sequential», ricostruito sulla macchina a cilindri di PLC Start. I loro nomi corrispondono ai nostri così:</p>\n<div class=\"tbl\"><table>\n<tr><th>Video</th><th>Qui</th><th>Significato</th></tr>\n<tr><td>Stop I0.0, Start I0.1</td><td>STOP I0.1 (NC), START I0.0</td><td>Pulsanti dell’operatore</td></tr>\n<tr><td>Sensore 1 / 2 / 3</td><td>A1 I0.3, B1 I0.5, C1 I0.7</td><td>Cilindro completamente fuori</td></tr>\n<tr><td>Sensore 4</td><td>C0 I0.6</td><td>Cilindro C tornato a casa</td></tr>\n<tr><td>Elettrovalvola 1/2/3</td><td>Y1/Y2/Y3 Q0.0–Q0.2</td><td>Estrai A / B / C</td></tr>\n<tr><td>M0.1, M0.2, M0.3</td><td>uguali</td><td>In marcia, rientro totale, rientro completato</td></tr>\n</table></div>\n<h3>Rung per rung</h3>\n<ol>\n<li><b>Latch di marcia:</b> Stop · (Start ∥ M0.1) → M0.1. Il seal-in del livello 2.</li>\n<li><b>Valvola 1:</b> M0.1 · NOT M0.2 → Y1. A esce non appena il sistema è in marcia.</li>\n<li><b>Valvola 2:</b> Sensore 1 · M0.1 · NOT M0.2 → Y2. B aspetta che A sia completamente fuori.</li>\n<li><b>Valvola 3:</b> Sensore 2 · M0.1 · NOT M0.2 → Y3. C aspetta B.</li>\n<li><b>Rientro totale:</b> (Sensore 3 · M0.1 ∥ M0.2) · NOT M0.3 → M0.2. Quando C è fuori, M0.2 si autotiene e i suoi contatti NC nei rung 2–4 fanno cadere tutte e tre le valvole, quindi tutto rientra insieme.</li>\n<li><b>Rientro completato:</b> Sensore 4 · M0.2 → M0.3. Quando C è a casa, M0.3 interrompe il latch di M0.2 e, poiché M0.1 è ancora attivo, A esce di nuovo: <b>il ciclo si ripete all’infinito</b>.</li>\n</ol>\n<p><b>Aprilo nel simulatore</b>, premi START e osserva il flusso di potenza:</p>\n<div class=\"open-row\" data-open=\"video\"></div>\n<h3>Che cosa aggiungerebbe un professionista</h3>\n<ul>\n<li><b>Controllo di home:</b> START dovrebbe funzionare solo con tutti i cilindri rientrati. Così com’è scritto, parte da qualsiasi posizione.</li>\n<li><b>Arresto a fine ciclo:</b> STOP fa cadere M0.1 a metà di una corsa. Spesso si vuole «finire il ciclo, poi fermarsi», più un arresto di emergenza separato.</li>\n<li><b>Timeout:</b> se A non raggiunge mai il Sensore 1, la macchina aspetta in silenzio all’infinito.</li>\n<li><b>Solo il sensore 4 conferma il rientro:</b> A e B si presumono a casa. Un B bloccato potrebbe andare a sbattere nel ciclo successivo.</li>\n<li><b>La logica dei passi è implicita</b>, nascosta negli stati dei sensori. Per sequenze più lunghe, una state machine con numero di passo (lezione successiva) è molto più facile da estendere e da diagnosticare.</li>\n</ul>\n<div class=\"callout tip\">Prova l’esercizio <b>«Cylinder sequence A+ B+ C+ C− B− A−»</b>: una versione che controlla le posizioni di home e rientra in ordine inverso.</div>",
+  "takeaways": [
+   "Le sequenze avanzano grazie alla conferma dei sensori.",
+   "I memory bit tengono traccia di «in quale fase siamo».",
+   "Aggiungi sempre controlli di home, comportamento allo stop e timeout."
+  ],
+  "mistakes": [
+   "Presumere che un cilindro sia arrivato perché è passato del tempo."
+  ]
+ },
+ {
+  "id": "state-machine",
+  "title": "State machine con numero di passo",
+  "summary": "Una word contiene il passo corrente. Le transizioni lo spostano; le uscite si decodificano da esso.",
+  "body": "\n<h3>L’idea</h3>\n<p>Tieni il passo corrente in una sola word, <b>MW0</b>. C’è un solo passo attivo alla volta. Due tipi di rung:</p>\n<ul>\n<li><b>Transizioni:</b> <code>CMP(MW0 == 2) AND B_out → MOV 3 → MW0</code>. «Nel passo 2, quando B è fuori, vai al passo 3.»</li>\n<li><b>Azioni:</b> <code>CMP(MW0 == 1) OR CMP(MW0 == 2) → Y1</code>. «La valvola A è accesa nei passi 1 e 2.»</li>\n</ul>\n[[sim:sm]]\n<h3>Perché i professionisti la preferiscono</h3>\n<ul>\n<li><b>Diagnosi:</b> «la macchina è ferma al passo 7» ti dice esattamente che cosa sta aspettando.</li>\n<li><b>Estensione:</b> inserire un passo significa aggiungere rung, non sbrogliare dei latch.</li>\n<li><b>Sicurezza:</b> può essere attivo un solo passo, quindi nessun latch si sovrappone.</li>\n<li><b>HMI:</b> mostra all’operatore il numero del passo e un testo per ogni passo.</li>\n<li>Corrisponde 1:1 all’<b>SFC</b> (Sequential Function Chart) e a un’istruzione <code>CASE</code> in Structured Text.</li>\n</ul>\n<pre class=\"code\">CASE Step OF\n  0: IF Start AND A_home AND B_home THEN Step := 1; END_IF\n  1: Y1 := TRUE;  IF A_out THEN Step := 2; END_IF\n  2: Y2 := TRUE;  IF B_out THEN Step := 3; END_IF\n  …\nEND_CASE</pre>\n<div class=\"callout tip\"><b>Numera i passi di 10 in 10</b> (0, 10, 20, 30 …) nei progetti reali. Così puoi inserire il passo 15 più tardi senza rinumerare tutto.</div>",
+  "takeaways": [
+   "Una word di passo, rung di transizione (CMP + MOV), rung di azione (CMP → coil).",
+   "Stessa struttura dell’SFC e di un’istruzione CASE."
+  ],
+  "mistakes": [
+   "Comandare le uscite dentro i rung di transizione.",
+   "Più transizioni in uscita da un passo senza priorità."
+  ],
+  "sims": {
+   "sm": {
+    "note": "Osserva MW0 nel pannello dei valori: 0 → 1 → 2 → 0.",
+    "inputs": {
+     "I0.0": "START"
+    },
+    "outputs": {
+     "Q0.0": "Passo 1",
+     "Q0.1": "Passo 2"
+    }
+   }
+  }
+ }
+]

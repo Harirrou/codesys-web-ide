@@ -1,0 +1,213 @@
+{
+ "remote": {
+  "how": [
+   "Il tuo PLC invia una life word su AQW30; il dispositivo remoto la rimanda indietro su AIW30 dopo circa 60 ms. Il canale 2 fa lo stesso su AQW31 / AIW31.",
+   "I guasti: il remoto si blocca (l’eco smette di cambiare), risponde solo ogni 2 s oppure il cavo è tagliato (l’eco legge 0). Il canale 2 può bloccarsi da solo.",
+   "Un buon watchdog controlla che l’eco continui a CAMBIARE, non che sia uguale alla life word: l’eco è sempre un po’ in ritardo."
+  ]
+ },
+ "valvebench": {
+  "how": [
+   "Il cilindro A è su una valvola 5/2 bistabile: Y1 avanti, Y2 indietro. La valvola ricorda la posizione, quindi basta un impulso.",
+   "Il cilindro B è su una valvola 5/3 a centri chiusi: Y3 avanti, Y4 indietro, entrambe spente = si ferma e tiene in qualsiasi punto.",
+   "Il sollevatore C regge un carico su una valvola 5/3 a centri chiusi: Y5 su, Y6 giù, entrambe spente = il carico è tenuto. Prova il guasto «la valvola C perde»: il carico scende piano piano.",
+   "Attivare insieme le due bobine della stessa valvola è sempre un errore di programma: il disegno lo segna in rosso."
+  ]
+ },
+ "panel": {
+  "how": [
+   "Un banco prova per piccole logiche: pulsanti PB1–PB3 (cablati NO), un pulsante STOP cablato NC (legge 1 finché non lo premi), selettori con mantenimento SW1–SW4 e spie L1–L8.",
+   "Qui non si può rompere nulla, quindi usalo per provare qualsiasi rung delle lezioni."
+  ]
+ },
+ "motor": {
+  "how": [
+   "Due contattori alimentano il motore: K1 avanti, K2 indietro (K2 scambia due fasi). Averli chiusi insieme è un corto circuito, un guasto.",
+   "Il contatto del relè termico (I0.3) legge 1 finché è tutto a posto. «Fai scattare il termico» lo apre, come un motore surriscaldato.",
+   "Programma tipico: due rung di seal-in con STOP e termico in serie, ciascuno con un contatto NC di interlock dell’altro contattore."
+  ]
+ },
+ "conveyor": {
+  "how": [
+   "Il nastro si muove finché Q0.0 è attiva e impiega 4 s da un capo all’altro. Le scatole cadono nel cassone in fondo.",
+   "La fotocellula I0.2 vale 1 mentre una scatola interrompe il raggio. Q0.2 comanda un alimentatore che lascia cadere una scatola ogni 1.5 s, oppure premi «Lascia cadere una scatola».",
+   "Programma tipico: latch di start/stop più un CTU che conta la fotocellula."
+  ]
+ },
+ "tank": {
+  "how": [
+   "La pompa di riempimento alza il livello del 10 %/s. La valvola di scarico e la «richiesta dell’utenza» lo abbassano.",
+   "Interruttori di livello: I0.2 = sopra il 20 %, I0.3 = sopra l’80 %. Far girare la pompa al 100 % è un guasto di troppopieno.",
+   "Programma tipico: un latch per l’automatico, SET della pompa sotto il livello BASSO e RESET al livello ALTO (isteresi)."
+  ]
+ },
+ "traffic": {
+  "how": [
+   "Semaforo per i veicoli: Q0.0 rosso, Q0.1 giallo, Q0.2 verde. Pedoni: Q0.3 via libera, Q0.4 fermarsi. Le auto si fermano alla linea se non c’è il verde.",
+   "Via libera ai pedoni insieme al verde o al giallo è un guasto.",
+   "Programma tipico: tre timer TON concatenati, oppure un CASE con un solo timer in ST."
+  ]
+ },
+ "cylinders": {
+  "how": [
+   "Tre cilindri pneumatici a ritorno a molla. Valvola attiva = esce (1 s), valvola spenta = rientra.",
+   "Sensori reed a entrambe le estremità: A0 = A rientrato, A1 = A avanti, e lo stesso per B e C.",
+   "Programma tipico: una sequenza a passi in cui ogni movimento aspetta il sensore di fine corsa. Come esempio è caricato il circuito del tuo video.",
+   "Selettore di modo OFF / MAN / AUTO su I1.0 (MAN) e I1.1 (AUTO), più i pulsanti jog A, B, C (I1.2 … I1.4) per i movimenti manuali. I programmi che non li leggono girano in qualsiasi posizione. Vedi il progetto «Modi di funzionamento»."
+  ]
+ },
+ "garage": {
+  "how": [
+   "Motore SU / GIÙ muovono la porta in 4 s. I finecorsa I0.3 (aperto) e I0.4 (chiuso) dicono dove si trova. Andare contro un fine corsa meccanico è un guasto di stallo.",
+   "La barriera di sicurezza I0.5 vale 1 quando è libera e 0 quando c’è qualcosa nel passaggio. Chiudere sull’ostacolo è un guasto.",
+   "Programma tipico: latch del motore reversibile + finecorsa + «inverti se la barriera è interrotta durante la chiusura»."
+  ]
+ },
+ "parking": {
+  "how": [
+   "«Entra un’auto» / «Esce un’auto» danno un impulso di 0.3 s al sensore di ingresso / uscita e fanno entrare o uscire un’auto.",
+   "Cartelli: Q0.0 COMPLETO, Q0.1 POSTI LIBERI.",
+   "Programma tipico: CTU all’ingresso e CTD all’uscita con lo stesso numero di counter."
+  ]
+ },
+ "stardelta": {
+  "how": [
+   "KM linea + KY stella avviano il motore con circa un terzo della corrente; dopo alcuni secondi KY cade e KΔ si chiude per la piena potenza.",
+   "KY e KΔ insieme sono un corto circuito. Avviare direttamente in triangolo fa scattare l’interruttore. L’amperometro mostra la corrente.",
+   "Programma tipico: latch di marcia, TON per il tempo in stella, rung di stella e triangolo con interlock."
+  ]
+ },
+ "bottling": {
+  "how": [
+   "Le bottiglie si muovono sul nastro. I0.2 = bottiglia in posizione sotto il riempitore, I0.3 = quella bottiglia è piena.",
+   "Aprire la valvola senza bottiglia versa il prodotto; muoversi durante il riempimento spruzza; riempire troppo fa traboccare.",
+   "Programma tipico: avvia il riempimento sul RISING EDGE di «in posizione». Dopo il riempimento la bottiglia è ancora lì."
+  ]
+ },
+ "mixer": {
+  "how": [
+   "Le valvole A e B riempiono il recipiente, l’agitatore mescola, il riscaldatore aggiunge 10 °C/s (solo con del liquido dentro!), lo scarico lo svuota.",
+   "Sensori: livello 40 %, livello 80 %, non vuoto, temperatura ≥ 60 °C.",
+   "Ogni lotto scaricato viene valutato: ricetta 50/50, miscelato almeno 4 s, riscaldato a 60 °C."
+  ]
+ },
+ "elevator": {
+  "how": [
+   "La cabina si muove di mezzo piano al secondo. I sensori di piano I0.3–I0.5 sono attivi a ogni piano. La porta si apre in 1 s; I0.6 = porta chiusa.",
+   "Muoversi con la porta aperta, o oltre il piano 1 o 3, è un guasto.",
+   "Programma tipico: chiamate memorizzate, ultimo piano in una word, «chiamata sopra / sotto» decide la direzione."
+  ]
+ },
+ "lift": {
+  "how": [
+   "Cinque piani: G, 1, 2, 3, 4. I sensori di zona porta I2.0 … I2.4 sono attivi solo mentre la cabina è a livello con un piano. Alette di rallentamento: I3.0 negli ultimi 0.35 piani sotto ogni piano, I3.1 sopra ogni piano.",
+   "Argano: SU Q0.0 / GIÙ Q0.1, lento (0.25 piani/s) oppure con ALTA Q0.2 (1 piano/s, accelera e decelera). Spegnere l’argano a piena velocità è un arresto brusco (viene contato). Superare G o 4 fa intervenire il finecorsa finale.",
+   "Operatore porta: APRE Q0.3 / CHIUDE Q0.4 con finecorsa I3.4 aperto e I3.5 chiuso. Aprire tra due piani, viaggiare con la porta aperta e chiudere su un passeggero (fotocellula I3.3) sono guasti.",
+   "Pulsanti: pulsantiera di cabina I0.0 … I0.4 (G … 4), apri porta I0.5, chiudi porta I0.6; chiamate di piano SU I1.0 … I1.3 (G … 3), GIÙ I1.4 … I1.7 (1 … 4). Puoi toccarli anche sul disegno. Spie di chiamata Q2.x (cabina) e Q3.x (piano), lanterne Q1.0/Q1.1, display MW20.",
+   "Stop di cabina I0.7 (NC), sovraccarico I3.2, chiave servizio antincendio I3.6, ispezione I3.7 con marcia ad azione mantenuta I4.0 / I4.1."
+  ]
+ },
+ "tracking": {
+  "how": [
+   "Alveoli a un passo di distanza; il nastro avanza di un passo ogni 0.6 s. La camma di passo I0.2 è attiva mentre un alveolo è allineato con le stazioni: un rising edge per alveolo.",
+   "Telecamera alla stazione di ispezione: Pezzo presente I0.3 e Pezzo OK I0.4, validi mentre la camma è attiva. Alcuni alveoli sono vuoti.",
+   "La stampante etichette Q0.1 a ispezione + 3 e il getto d’aria scarti Q0.2 a ispezione + 6 agiscono sull’alveolo allineato davanti a loro mentre la camma è attiva.",
+   "Valutazione a fine nastro: un pezzo difettoso con etichetta, un’etichetta in un alveolo vuoto, un pezzo buono scartato o un pezzo difettoso che passa contano come errore. I pezzi buoni senza etichetta sono contati a parte.",
+   "Programma tipico: uno shift register (SHRB) comandato dalla camma di passo porta il risultato dell’ispezione alle stazioni più avanti."
+  ]
+ },
+ "furnace": {
+  "how": [
+   "Forno elettrico. Il contattore del riscaldatore Q0.0 scalda di circa 12 °C/s; il calore si disperde nell’ambiente, più in fretta con la porta aperta. Il sensore PT100 è in ritardo di circa 1 s rispetto alla temperatura reale.",
+   "AIW4 = temperatura in 0.1 °C (2003 = 200.3 °C). Rottura filo legge 32767, corto circuito −32768.",
+   "Manopola setpoint AIW6: 0–10 V = 0 … 27648 (= 0 … 300 °C nei progetti).",
+   "Lo scatto di sicurezza Q0.4 attivo toglie l’alimentazione al riscaldatore indipendentemente da Q0.0 (prova l’azione del contattore incollato). Velocità del ventilatore di raffreddamento da AQW4 (0 … 27648 = 0 … 100 %). Sopra i 400 °C i pezzi sono rovinati."
+  ]
+ },
+ "weigher": {
+  "how": [
+   "Cella di carico sotto il sacco: AIW8 = peso lordo in unità da 10 g (2500 = 25.00 kg), compreso il sacco vuoto (0.70 … 1.00 kg).",
+   "La serranda grossa Q0.0 alimenta 3 kg/s, la serranda fine Q0.1 0.4 kg/s. Il materiale impiega 0.3 s a cadere: ciò che esce dalla serranda arriva 0.3 s dopo (in volo).",
+   "Il flusso grosso fa oscillare la lettura; con il solo flusso fine è stabile.",
+   "Il rilascio Q0.2 (0.3 s) toglie il sacco e lo valuta: 25.00 ± 0.05 kg netti è buono. Un nuovo sacco vuoto arriva 1.5 s dopo."
+  ]
+ },
+ "vfdline": {
+  "how": [
+   "Tre nastri in fila, ciascuno con un azionamento a velocità variabile. Flusso delle scatole: nastro 1 → 2 → 3.",
+   "Per ogni azionamento k: I k.0 pronto, I k.1 in marcia (ha ricevuto il comando di marcia), I k.2 guasto; Q k.0 marcia, Q k.1 reset guasto (rising edge); riferimento di velocità AQW 2k (0 … 27648 = 0 … 50 Hz). Il motore accelera e rallenta con rampa (2 s da 0 al massimo).",
+   "Un nastro inceppato sovraccarica il suo azionamento: scatta dopo 0.8 s e richiede un reset guasto dopo che l’inceppamento è stato eliminato. Un filo di marcia interrotto: l’azionamento non risponde mai.",
+   "Un nastro in marcia mentre quello successivo è fermo accumula scatole al passaggio (guasto dopo 1.5 s)."
+  ]
+ },
+ "alarms": {
+  "how": [
+   "Tre segnali di protezione dal campo: pressione olio bassa (I0.0), sovraccarico motore (I0.1), cuscinetto caldo (I0.2). 1 = guasto. Usa le azioni per creare i guasti; «La pressione dell’olio cala» è un breve calo di 0.3 s che NON deve diventare un allarme.",
+   "«La pompa dell’olio si rompe» crea una catena: prima la pressione dell’olio, poi il cuscinetto si scalda (0.6 s dopo), poi il motore va in sovraccarico (1.2 s dopo). «Ripara la pompa dell’olio» la termina.",
+   "La pompa deve fermarsi in caso di allarme: 2.5 s di marcia senza olio grippano i cuscinetti. La riga HMI mostra MW20 come allarme di primo intervento (first-out)."
+  ]
+ },
+ "feeder": {
+  "how": [
+   "Q0.0 avanza veloce (400 mm/s), Q0.1 in strisciamento (40 mm/s). Il rullo ha bisogno di circa 18 mm per fermarsi dalla velocità piena e di quasi niente dallo strisciamento.",
+   "HC0 = high-speed counter: 10 impulsi per mm dall’ultimo reset (Q0.3). I0.0 mostra la traccia grezza dell’encoder: troppo veloce per un ingresso normale a piena velocità.",
+   "Lama: Q0.2 giù, I0.1 su, I0.2 giù. La lunghezza tagliata è la striscia passata sotto la lama dall’ultimo taglio; buono = entro ±1.5 mm da MW10 (500 mm se MW10 è 0). Non avanzare mai con la lama giù."
+  ]
+ },
+ "handover": {
+  "how": [
+   "La macchina A (un altro PLC) produce un pezzo ogni 2.5 s. I suoi segnali arrivano in rete: I8.0 heartbeat, I8.1 pezzo pronto, AIW20 tipo di pezzo. I tuoi Q8.0 heartbeat, Q8.1 pronto a ricevere, Q8.2 pezzo ricevuto e AQW20 vanno ad A.",
+   "A spinge solo dopo «pronto a ricevere», aspetta fino a 5 s «pezzo ricevuto», toglie «pezzo pronto» e aspetta che «pezzo ricevuto» si spenga. A smette di offrire se il tuo heartbeat si ferma per 2 s.",
+   "«Scollega il cavo di rete»: ogni segnale da A legge 0 e A non vede nulla da te. Il nastro B porta un pezzo all’uscita; il robot lo prende dopo che è rimasto lì 1 s."
+  ]
+ },
+ "oldpanel": {
+  "how": [
+   "Lo stesso schema del pannello didattico, ma usurato: PB1 … PB3 rimbalzano per circa 60 ms alla pressione e al rilascio (acceso, spento, acceso, spento). La traccia mostra PB2 come lo vede il PLC, scan per scan.",
+   "AIW0 è una manopola di velocità (0 … 27648) con un po’ di rumore sul cavo: il valore si sposta continuamente di qualche conteggio.",
+   "«Monta pulsanti nuovi» e «Cavo manopola schermato» eliminano i problemi, così puoi confrontare."
+  ]
+ },
+ "gantry": {
+  "how": [
+   "Due assi servo comandati da istruzioni di movimento: AX0 = X (0 … 600 mm, sinistra / destra), AX1 = Z (0 = in alto … 200 mm in basso). Il disegno mostra dove il PLC pensa che sia ogni asse e dove si trova davvero: coincidono solo dopo l’homing.",
+   "Stazione di prelievo a X = 100 (parte alta del pezzo a Z = 170), cassa A a X = 350, cassa B a X = 550 (rilascio a Z ≥ 100). X non deve mai muoversi con Z sotto i 40 mm e Z non deve mai scendere sotto i 185 mm.",
+   "Azioni: «Cinghia X bloccata» fa scattare l’azionamento X quando si muove (AX0.ERR); «Mancanza di tensione con Z giù» porta la pinza a 80 mm prima dell’homing; «Perdita di vuoto» fa cadere i pezzi."
+  ]
+ },
+ "servohmi": {
+  "how": [
+   "Un asse servo: una slitta da 0 a 500 mm con un finecorsa home all’estremità sinistra (I0.0). La stazione CARICO è a 120 mm, la stazione LAVORO a 380 mm (posizioni reali sul telaio).",
+   "Il pannello touch a destra scrive bit M (pulsanti: M30.0 … M31.5, attivi finché li tocchi) e word (tocca un campo numerico: MW20 velocità di jog, MW22 velocità di movimento, MW24 / MW28 posizioni, MW26 valore di home). Mostra M40.0 (AUTO), M40.1 (abilitato), M40.2 (ciclo in corso), lo stato dell’asse e l’ultimo messaggio di errore.",
+   "«Slitta bloccata» fa scattare l’azionamento per sovraccarico appena la slitta si muove."
+  ]
+ },
+ "safecell": {
+  "how": [
+   "Arresto di emergenza a due canali (I0.0, I0.1) e porta di protezione (I0.2, I0.3), 1 = sicuro. Vanno al relè di sicurezza, che commuta in hardware l’alimentazione di K1 e K2 e richiede il suo RESET (I0.7) dopo ogni intervento. Il PLC vede lo stato del relè su I0.4.",
+   "La lama gira solo quando K1 E K2 sono chiusi. I contatti di retroazione I0.5 / I0.6 leggono 1 quando un contattore è aperto.",
+   "La macchina interrompe il test con «PERICOLO» se la lama è alimentata mentre l’arresto di emergenza è premuto o la porta è aperta, oppure se riparte senza RESET e START."
+  ]
+ },
+ "safeplc": {
+  "how": [
+   "La stessa macchina, ma senza relè di sicurezza: K1 (Q0.0) e K2 (Q0.1) sono comandati dalle uscite del PLC di sicurezza, quindi la logica di sicurezza è nel tuo programma. Su una macchina reale questa logica sta in blocchi certificati del programma di sicurezza, non nel ladder normale.",
+   "Azioni: premere l’arresto di emergenza, aprire la porta, interrompere un filo del canale A, incollare il canale A in chiusura, incollare K1. Un buon programma di sicurezza si ferma in ogni caso e rifiuta di ripartire finché il guasto non è risolto e non è stato premuto RESET.",
+   "La lama gira solo quando K1 E K2 sono chiusi; con un contattore incollato l’altro toglie comunque l’alimentazione."
+  ]
+ },
+ "labeler": {
+  "how": [
+   "Le scatole arrivano ogni 3 s. Il lettore (BCR) a sinistra legge il codice prodotto quando lo attivi (Q0.1): dopo 150 ms I0.3 (OK, testo in ISTR0) oppure I0.4 (nessuna lettura). Il lettore di controllo funziona allo stesso modo con Q0.6, I1.1 / I1.3 e ISTR1.",
+   "La stampante prende il testo in QSTR0 sul rising edge di Q0.2, stampa e applica l’etichetta in 0.6 s (la scatola deve stare ferma), poi I0.7 = etichetta applicata. I0.6 = stampante pronta.",
+   "La riga HMI mostra il testo per il numero in MW50 dalla sua lista testi: 1 fermo, 2 in marcia, 3 attesa della stampante, 4 nessuna lettura, 5 controllo etichetta fallito, 6 stampante non pronta. Un numero senza testo appare in rosso."
+  ]
+ },
+ "curtain": {
+  "how": [
+   "Un pallettizzatore (Q0.0) produce un pallet completo ogni pochi secondi; il nastro di uscita (Q0.1) lo porta fuori attraverso l’apertura. La barriera ottica dà OSSD1 / OSSD2 (I0.0, I0.1) = 1 finché il suo campo è libero.",
+   "I sensori di muting A (I0.2) e B (I0.3) sono davanti alla barriera: un pallet copre A, poi A + B, poi la barriera. Una persona ferma nell’apertura interrompe la barriera e viene vista solo dal sensore B.",
+   "La macchina interrompe il test con PERICOLO se il pallettizzatore o il nastro continuano a girare mentre una persona è nella barriera."
+  ]
+ }
+}

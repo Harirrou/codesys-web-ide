@@ -1199,7 +1199,7 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
       let txt = `${LL.tf('You removed {0} from slot {1}.', T.label, s)}`;
       if (m.t === 'PS' && !r.C.supply) txt += ' ' + LL.t('No power supply now: the backplane has no power, the CPU and the cards go dark.') + '';
       else if (m.t === 'CPU') txt += ' ' + LL.t('No CPU now: no program runs and nobody reads or writes the cards.') + '';
-      else if (T.g) { const lost = r.C.missing[T.g] - before.missing[T.g]; if (lost > 0) txt += ` ${lost} ${LL.tf('signal{0} no channel now (red in the I/O list).', lost > 1 ? LL.t('s have') : ' has')}`; }
+      else if (T.g) { const lost = r.C.missing[T.g] - before.missing[T.g]; if (lost > 0) txt += ` ${lost} ${LL.tf('signal{0} no channel now (red in the I/O list).', lost > 1 ? LL.t('s have') : LL.t(' has'))}`; }
       say(txt + stopNews(before.stopped, r.C), 'warn');
     }
     function setStart(val, auto) {

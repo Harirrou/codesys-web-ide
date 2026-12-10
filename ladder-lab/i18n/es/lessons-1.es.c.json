@@ -1,0 +1,205 @@
+[
+ {
+  "id": "control-circuits",
+  "title": "Circuitos de control cableados: aprende a leerlos y luego a construirlos",
+  "summary": "Circuito de potencia y circuito de control, cómo leer los caminos de corriente de L a N, los componentes y la numeración de sus bornes, los cinco patrones que hay detrás de todo circuito y cómo un circuito se convierte en ladder. Con la sección Circuitos para construirlos y probarlos.",
+  "body": "\n<h3>Dos circuitos en cada arrancador</h3>\n<p>Abre cualquier arrancador de motor y encontrarás dos circuitos:</p>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Circuito de potencia</th><th>Circuito de control</th></tr>\n<tr><td>Transporta</td><td>La corriente del motor (cables gruesos, 400 V)</td><td>Solo la corriente de las bobinas y los pilotos (cables delgados, 24 V o 230 V)</td></tr>\n<tr><td>Componentes</td><td>Interruptor general, contactos principales del contactor, relé térmico, motor</td><td>Pulsadores, bobinas de contactores, contactos auxiliares, temporizadores, pilotos</td></tr>\n<tr><td>Su función</td><td>Dar potencia al motor</td><td>Decidir <b>cuándo</b> se cierra cada contactor</td></tr>\n</table></div>\n<p>El circuito de control es el cerebro. Antes de los PLC era todo el cerebro. Hoy suele decidir un PLC, pero toda función de seguridad y todo arrancador sencillo se siguen cableando así, y debes saber leerlo.</p>\n<div class=\"callout tip\"><b>Constrúyelos tú mismo:</b> los <a href=\"#circuits\">Circuitos</a> te dan los componentes, un circuito en vivo con cables verdes donde hay tensión, el motor detrás y pruebas. Empieza con <a href=\"#circuit-c-lamp\">un interruptor y un piloto</a>.</div>\n\n<h3>Cómo leer un circuito de control</h3>\n<ol>\n<li><b>De arriba abajo.</b> La línea de alimentación <b>L</b> está arriba y <b>N</b> abajo. Cada línea vertical es un <b>camino de corriente</b>.</li>\n<li><b>La carga va al final.</b> Cada camino termina en una carga justo encima de N: una bobina, un piloto, un temporizador. Todo lo que hay encima son contactos.</li>\n<li><b>Los contactos se dibujan en reposo:</b> sin tensión y sin pulsar nada. Un contacto NO se dibuja abierto y uno NC cerrado.</li>\n<li><b>Un dispositivo, varios lugares.</b> La bobina de K1 está en un camino y sus contactos en otros. La misma referencia (K1) indica que van juntos.</li>\n<li><b>Sin carga no hay camino.</b> Un camino de L a N con solo contactos es un cortocircuito.</li>\n</ol>\n\n<h3>Los componentes y sus referencias</h3>\n<div class=\"tbl\"><table>\n<tr><th>Ref.</th><th>Componente</th><th>Bornes</th><th>Recuerda</th></tr>\n<tr><td><b>S</b></td><td>Pulsador, selector, paro de emergencia</td><td>NO 13-14, NC 11-12</td><td>STOP y el paro de emergencia son NC: un cable roto detiene la máquina</td></tr>\n<tr><td><b>K</b> (KM, KA)</td><td>Contactor o relé</td><td>Bobina A1-A2, NO 13-14, NC 21-22</td><td>Una bobina mueve todos sus contactos</td></tr>\n<tr><td><b>F</b></td><td>Relé térmico (los magnetotérmicos y fusibles tienen otros números, o no tienen contacto)</td><td>NC 95-96, NO 97-98</td><td>95-96 va en el camino de la bobina, 97-98 al piloto de TRIP</td></tr>\n<tr><td><b>KT</b></td><td>Relé temporizador</td><td>NO 17-18, NC 15-16</td><td>Con retardo a la conexión: los contactos conmutan después del tiempo</td></tr>\n<tr><td><b>B</b></td><td>Interruptor accionado por la máquina: final de carrera, flotador, presostato</td><td>NO 13-14, NC 11-12</td><td>«Accionado» significa que la máquina lo empuja</td></tr>\n<tr><td><b>H</b></td><td>Piloto, sirena</td><td>X1-X2</td><td>Una carga, como una bobina</td></tr>\n</table></div>\n\n<h3>Cinco patrones forman todos los circuitos</h3>\n<div class=\"tbl\"><table>\n<tr><th>Patrón</th><th>Cómo se dibuja</th><th>Pruébalo</th></tr>\n<tr><td><b>Serie = AND</b></td><td>Contactos uno debajo de otro. Todos deben estar cerrados</td><td><a href=\"#circuit-c-series\">Serie y paralelo</a></td></tr>\n<tr><td><b>Paralelo = OR</b></td><td>Contactos uno al lado de otro, unidos arriba y abajo. Basta con uno</td><td><a href=\"#circuit-c-two\">Dos puestos</a></td></tr>\n<tr><td><b>Seal-in</b></td><td>Un contacto NO del contactor junto a su propio pulsador START</td><td><a href=\"#circuit-c-seal\">Arrancador directo</a></td></tr>\n<tr><td><b>Interlock</b></td><td>Un contacto NC del otro contactor encima de cada bobina</td><td><a href=\"#circuit-c-rev\">Avance / retroceso</a></td></tr>\n<tr><td><b>Timer</b></td><td>Una bobina de timer junto al contactor, con sus contactos en otros caminos</td><td><a href=\"#circuit-c-sd\">Estrella-triángulo</a></td></tr>\n</table></div>\n\n<h3>Del circuito al ladder</h3>\n<p>Gira el dibujo un cuarto de vuelta y tienes un ladder: L pasa a ser el riel izquierdo, N el riel derecho, cada camino de corriente pasa a ser un rung y la carga pasa a ser el coil del final. De ahí viene el ladder: se creó para que los electricistas pudieran leer los programas de PLC.</p>\n<div class=\"tbl\"><table>\n<tr><th>Cableado</th><th>Ladder</th></tr>\n<tr><td>Contacto de pulsador</td><td>Contacto con una dirección de entrada (I0.0)</td></tr>\n<tr><td>Bobina de contactor</td><td>Coil con una dirección de salida (Q0.0)</td></tr>\n<tr><td>Relé auxiliar (KA)</td><td>Bit de memoria (M0.0)</td></tr>\n<tr><td>Relé temporizador</td><td>TON / TOF</td></tr>\n<tr><td>Cambiar la lógica</td><td>Recablear el tablero → editar un rung</td></tr>\n</table></div>\n<p>Una trampa al pasar un circuito a un PLC: un pulsador STOP cableado NC da un <b>1</b> a la entrada mientras no está pulsado. En el programa usas entonces un contacto normal (NO) para él. Ver <a href=\"#lesson-field-vs-program\">el cableado de campo y el programa</a>.</p>\n<div class=\"callout where\"><b>Dónde:</b> en cada arrancador de motor, cada circuito de seguridad, cada máquina antigua. En las entrevistas: «Dibuja un arrancador directo» y «Dibuja un estrella-triángulo con su interlock» son preguntas habituales. Practica ambos en los <a href=\"#circuits\">Circuitos</a> hasta que puedas dibujarlos de memoria.</div>",
+  "takeaways": [
+   "Circuito de potencia: la corriente del motor. Circuito de control: decide cuándo se cierran los contactores.",
+   "Se lee de L (arriba) a N (abajo). La carga es la última parte de cada camino.",
+   "Los contactos se dibujan en reposo: NO abierto, NC cerrado.",
+   "Serie es AND, paralelo es OR, un contacto NO junto a START es el seal-in.",
+   "El ladder es el mismo dibujo girado un cuarto de vuelta."
+  ],
+  "mistakes": [
+   "Poner el contacto de seal-in junto al pulsador STOP y no junto a START.",
+   "Dos bobinas o pilotos en serie: cada uno recibe la mitad de la tensión.",
+   "Dejar el contacto del relé térmico fuera del camino de la bobina: el motor se quema tras un disparo.",
+   "Olvidar el interlock entre dos contactores que nunca deben cerrarse a la vez.",
+   "Un camino de L a N sin carga: un cortocircuito."
+  ]
+ },
+ {
+  "id": "ton",
+  "title": "Timer con retardo a la conexión (TON)",
+  "summary": "La salida se activa cuando la entrada ha estado activa sin interrupción durante el tiempo preset.",
+  "body": "\n<h3>Qué es</h3>\n<p>Un <b>TON</b> cuenta tiempo mientras su rung tiene corriente. Cuando el tiempo transcurrido (<b>ET</b>) alcanza el preset (<b>PT</b>), su <b>bit de hecho</b> (T0, llamado Q o .DN) se activa. Si el rung pierde la corriente, ET vuelve a 0 al instante.</p>\n[[sim:ton]]\n<div class=\"tbl\"><table>\n<tr><th>Señal</th><th>PLC Start</th><th>Allen-Bradley</th><th>CODESYS</th></tr>\n<tr><td>Hecho</td><td>T0 (= T0.Q)</td><td>T0.DN</td><td>T0.Q</td></tr>\n<tr><td>Contando</td><td>T0.TT</td><td>T0.TT</td><td>T0.IN AND NOT T0.Q</td></tr>\n<tr><td>Transcurrido</td><td>T0.ET (ms)</td><td>T0.ACC</td><td>T0.ET</td></tr>\n</table></div>\n<h3>Dónde se usa</h3>\n<ul>\n<li>Retrasar el arranque de un segundo motor para que no se sumen las corrientes de arranque.</li>\n<li>«Mantén el pulsador 3 s» para confirmar una acción peligrosa.</li>\n<li><b>Antirrebote</b> de un sensor ruidoso: solo te fías de él si permanece activo 50 ms.</li>\n<li>Alarma solo si el nivel alto persiste 10 s.</li>\n<li>Cambio de estrella a triángulo, sirena de aviso antes de que arranque una cinta.</li>\n</ul>\n<div class=\"callout tip\"><b>Patrón:</b> el timer en un rung y su bit de hecho usado en otros rungs. Mantén los timers en su propio rung. Se lee mejor y puedes usar el bit de hecho donde quieras.</div>",
+  "takeaways": [
+   "TON: se activa tras PT de entrada continua; se reinicia al instante.",
+   "Usa contactos T0 (hecho) en otros rungs."
+  ],
+  "mistakes": [
+   "Esperar que un TON recuerde el tiempo tras las interrupciones (eso es un RTO)."
+  ],
+  "sims": {
+   "ton": {
+    "note": "Conecta el interruptor y observa cómo sube ET. Desconéctalo antes de tiempo y ET vuelve a 0.",
+    "inputs": {
+     "I0.4": "Interruptor"
+    },
+    "outputs": {
+     "Q0.0": "Piloto"
+    }
+   }
+  }
+ },
+ {
+  "id": "tof-tp-rto",
+  "title": "Timers con retardo a la desconexión, de pulso y retentive",
+  "summary": "El TOF sigue activo cuando cae la entrada. El TP genera un pulso fijo. El RTO acumula.",
+  "body": "\n<h3>TOF: retardo a la desconexión</h3>\n<p>La salida se activa <b>inmediatamente</b> con la entrada y permanece activa PT <b>después</b> de que la entrada se desactive. Úsalo para la inercia de un ventilador, una bomba de refrigeración tras la parada, mantener una cinta en marcha para despejar la última pieza o una iluminación que se queda encendida.</p>\n[[sim:tof]]\n<h3>TP: pulso</h3>\n<p>Con un rising edge, la salida está activa exactamente PT, sin importar si la entrada dura mucho o poco. Úsalo para impulsos de duración fija: la electroválvula de un alimentador, un toque de sirena, una inyección de lubricante.</p>\n[[sim:tp]]\n<h3>RTO / TONR: retardo a la conexión retentive</h3>\n<p>Como el TON, pero <b>conserva</b> el tiempo transcurrido cuando cae la entrada. Solo lo borra un coil <b>RESET</b>. Úsalo para contadores de horas de marcha, intervalos de mantenimiento y el tiempo total de calentamiento en un lote interrumpido por una pausa.</p>\n[[sim:rto]]\n<div class=\"tbl\"><table>\n<tr><th>Timer</th><th>La salida se activa</th><th>La salida se desactiva</th><th>El tiempo se reinicia</th></tr>\n<tr><td>TON</td><td>PT después de activarse la entrada</td><td>con la entrada</td><td>al desactivarse la entrada</td></tr>\n<tr><td>TOF</td><td>con la entrada</td><td>PT después de desactivarse la entrada</td><td>al activarse la entrada</td></tr>\n<tr><td>TP</td><td>con el rising edge de la entrada</td><td>tras PT</td><td>tras el pulso, con la entrada desactivada</td></tr>\n<tr><td>RTO</td><td>cuando lo acumulado ≥ PT</td><td>con RESET</td><td>solo con RESET</td></tr>\n</table></div>",
+  "takeaways": [
+   "TOF = retrasa el OFF.",
+   "TP = pulso fijo.",
+   "RTO = recuerda el tiempo; necesita RESET."
+  ],
+  "mistakes": [
+   "Olvidar el RESET de un timer retentive, de modo que queda «hecho» para siempre."
+  ],
+  "sims": {
+   "tof": {
+    "inputs": {
+     "I0.4": "Interruptor de luz"
+    },
+    "outputs": {
+     "Q0.1": "Ventilador"
+    }
+   },
+   "tp": {
+    "inputs": {
+     "I0.0": "Alimentación"
+    },
+    "outputs": {
+     "Q0.0": "Alimentador"
+    }
+   },
+   "rto": {
+    "inputs": {
+     "I0.4": "En marcha",
+     "I0.2": "Servicio hecho"
+    },
+    "outputs": {
+     "Q0.7": "Servicio pendiente"
+    }
+   }
+  }
+ },
+ {
+  "id": "timer-patterns",
+  "title": "Trucos con timers: intermitentes, antirrebote y timeouts",
+  "summary": "Osciladores, filtrado de sensores ruidosos y watchdogs que detectan máquinas bloqueadas.",
+  "body": "\n<h3>Intermitente (oscilador)</h3>\n<p>Dos timers que se reinician mutuamente forman un intermitente: T1 mide la fase OFF, luego T2 mide la fase ON y T2 reinicia T1.</p>\n[[sim:flash]]\n<p>Atajo: la mayoría de los PLC tienen bits de reloj. En Siemens es SM0.5 o un byte de memoria de reloj, en AB usarías un timer de funcionamiento libre, en CODESYS BLINK. <code>Alarm AND SM0.5 → beacon</code>.</p>\n<h3>Antirrebote</h3>\n<p>Los contactos mecánicos rebotan y los sensores parpadean. Fíate de una señal solo cuando sea estable: <code>Sensor → TON(50ms) → use the done bit</code>.</p>\n<h3>Watchdog / timeout</h3>\n<p>Arranca un timer cuando ordenas un movimiento y páralo cuando el sensor de «llegada» lo confirma. Si el timer termina primero, algo está bloqueado: activa una alarma y detén la máquina.</p>\n[[sim:wd]]\n<div class=\"callout where\"><b>Dónde:</b> toda secuencia profesional tiene un timeout en cada movimiento. «El cilindro A no se extendió en 3 s» es mucho mejor que una máquina que simplemente se cuelga.</div>",
+  "takeaways": [
+   "Dos timers con reinicio cruzado = oscilador.",
+   "TON sobre un sensor = antirrebote.",
+   "Los timeouts convierten los bloqueos silenciosos en alarmas claras."
+  ],
+  "mistakes": [
+   "Timers del intermitente que nunca se reinician porque el contacto de reinicio está en el timer equivocado."
+  ],
+  "sims": {
+   "flash": {
+    "inputs": {
+     "I0.4": "Alarma"
+    },
+    "outputs": {
+     "Q0.4": "Baliza"
+    }
+   },
+   "wd": {
+    "note": "Ordena la válvula pero no actives «Llegada»: tras 3 s se enclava el fallo. RESET lo borra.",
+    "inputs": {
+     "I0.4": "Orden de extender",
+     "I0.5": "Sensor de llegada",
+     "I0.3": "Reset"
+    },
+    "outputs": {
+     "Q0.0": "Válvula",
+     "Q0.5": "Fallo"
+    }
+   }
+  }
+ },
+ {
+  "id": "timing-charts",
+  "title": "Diagramas de tiempo: señales a lo largo del tiempo",
+  "summary": "Cómo leer un diagrama de tiempo, cómo dibujar uno a partir de un programa y cómo encontrar la instrucción que hay detrás de un diagrama. Ingenieros y entrevistadores los usan constantemente.",
+  "body": "\n<p>Un <b>diagrama de tiempo</b> muestra las señales como líneas. Cada señal tiene su propia fila. <b>Arriba es 1, abajo es 0.</b> El tiempo avanza de izquierda a derecha, igual para todas las filas. Por eso se lee por columnas: «en este instante, ¿qué señales valen 1?»</p>\n<h3>1. Léelo en tres pasos</h3>\n<ol>\n<li><b>Busca los flancos.</b> Una salida cambia en un instante. Sube en línea recta desde ese instante: ¿qué entrada cambió ahí? Si no cambió ninguna, detrás hay un timer o un counter.</li>\n<li><b>Mide.</b> ¿Cuánto tiempo después del flanco de la entrada cambia la salida? ¿Ese tiempo es siempre el mismo?</li>\n<li><b>Busca memoria.</b> ¿La salida sigue en 1 cuando todas las entradas vuelven a 0? Entonces algo recuerda: un seal-in, un SET, un timer o un counter.</li>\n</ol>\n<h3>2. Cada instrucción tiene una huella</h3>\n<p>La misma entrada pasa por siete instrucciones. Elige una y observa la salida. Aprende estas formas: así un diagrama te dice qué instrucción usar.</p>\n[[hw:tchart]]\n<div class=\"tbl\"><table>\n<tr><th>Lo que ves en el diagrama</th><th>Piensa en</th></tr>\n<tr><td>Salida = entrada, pero el inicio llega tarde</td><td>TON</td></tr>\n<tr><td>Salida = entrada, pero el final llega tarde</td><td>TOF</td></tr>\n<tr><td>Siempre la misma duración, tanto con una entrada larga como corta</td><td>TP</td></tr>\n<tr><td>Se mantiene tras una pulsación corta, una segunda señal la termina</td><td>Seal-in, o SET y RST</td></tr>\n<tr><td>Cambia con cada pulsación de un botón</td><td>Flanco (P) y una inversión</td></tr>\n<tr><td>Se activa en el n-ésimo pulso</td><td>Counter (CTU)</td></tr>\n<tr><td>Encendido, apagado, encendido, apagado con tiempos fijos</td><td>Dos timers que se reinician mutuamente</td></tr>\n</table></div>\n<h3>3. De un programa a un diagrama</h3>\n<p>Avanza de izquierda a derecha. En cada flanco de una entrada, detente y resuelve los rungs de arriba abajo, como hace el PLC. Entre dos flancos no cambia nada, salvo los timers en marcha: marca dónde termina cada timer.</p>\n<div class=\"callout tip\"><b>En una entrevista:</b> dibuja primero las entradas y luego una salida cada vez. Di en voz alta qué ocurre en cada flanco. Un diagrama con los flancos en su sitio dice más que una página de texto.</div>\n<div class=\"callout where\"><b>Practica:</b> <a href=\"#timing\">Diagramas de tiempo</a> tiene diagramas para dibujar y programas para escribir a partir de un diagrama.</div>",
+  "takeaways": [
+   "Arriba es 1, abajo es 0, el tiempo avanza hacia la derecha.",
+   "Léelo por columnas: sube desde cada flanco de salida y encuentra su causa.",
+   "Inicio tardío: TON. Final tardío: TOF. Duración fija: TP.",
+   "Una salida que se mantiene sin entrada significa memoria."
+  ],
+  "mistakes": [
+   "Leer una fila sola y no la columna.",
+   "Olvidar que un TON vuelve a empezar desde 0 tras una señal corta.",
+   "Dibujar la salida de un counter al final del pulso: cambia en el rising edge."
+  ]
+ },
+ {
+  "id": "timed-sequences",
+  "title": "Secuencias temporizadas: semáforo y estrella-triángulo",
+  "summary": "Encadena timers para que cada fase empiece cuando termina la anterior.",
+  "body": "\n<h3>Cadenas de timers</h3>\n<p>Para secuencias puramente temporales, encadena timers: T1 mide la fase 1, luego el bit de hecho de T1 arranca T2, T2 arranca T3 y T3 reinicia T1 para repetir el ciclo. Las salidas se decodifican a partir de los bits de hecho:</p>\n<div class=\"tbl\"><table>\n<tr><th>Fase</th><th>Condición</th><th>Piloto</th></tr>\n<tr><td>Verde</td><td>Run AND NOT T1</td><td>Q0.2</td></tr>\n<tr><td>Amarillo</td><td>T1 AND NOT T2</td><td>Q0.1</td></tr>\n<tr><td>Rojo</td><td>T2 (o no está en marcha)</td><td>Q0.0</td></tr>\n</table></div>\n<p>Constrúyelo en el ejercicio «Ciclo del semáforo», con el cruce animado.</p>\n<h3>Arranque estrella-triángulo</h3>\n<p>Los motores grandes consumen de 6 a 8 veces su corriente nominal al arrancar directamente. Un arrancador <b>estrella-triángulo</b> arranca los devanados en estrella (≈⅓ de la corriente) y, pasados unos segundos, cambia a triángulo para tener el par completo. Tres contactores: principal KM, estrella KY y triángulo KΔ. KY y KΔ no deben estar cerrados <b>nunca</b> a la vez, así que llevan un interlock.</p>\n<div class=\"callout tip\"><b>Dónde no bastan los timers:</b> si un paso debe terminar cuando un sensor confirma algo y no tras un tiempo fijo, necesitas una <i>secuencia</i> (nivel 5). Las secuencias solo temporizadas son ciegas: si un cilindro se atasca, el programa sigue adelante igualmente.</div>",
+  "takeaways": [
+   "Cadena de timers: cada bit de hecho arranca el siguiente timer; el último reinicia el primero.",
+   "Haz interlock de los contactores que nunca deben cerrarse a la vez."
+  ],
+  "mistakes": [
+   "Usar timers cuando hace falta la confirmación de un sensor."
+  ]
+ },
+ {
+  "id": "counters",
+  "title": "Counters: CTU y CTD",
+  "summary": "Cuentan rising edges; bit de hecho al llegar al preset; se reinician con un coil RESET.",
+  "body": "\n<h3>Qué es</h3>\n<p>Un <b>CTU</b> (count up) suma 1 a su valor actual <b>CV</b> en cada rising edge de su rung. Cuando CV ≥ PV (preset), su bit de hecho C0 se activa. Un <b>CTD</b> resta 1 por flanco. Usa un coil <b>RESET</b> sobre C0 para borrarlo.</p>\n[[sim:ctu]]\n<p>Los counters cuentan <b>flancos</b>, no scans: mantener pulsado el botón suma solo 1. Esa detección de flancos viene incluida.</p>\n<h3>Subir/bajar con un solo counter</h3>\n<p>Apunta un CTU y un CTD al <b>mismo</b> número de counter: las entradas suman y las salidas restan. (Así funciona este simulador y Rockwell. En TIA Portal, CODESYS y TwinCAT usas un único bloque <b>CTUD</b> con una entrada CU y otra CD.) Así obtienes una cuenta en vivo de «cuántos hay dentro» para aparcamientos, buffers y cintas de acumulación.</p>\n<div class=\"callout where\"><b>Dónde:</b> conteo de lotes (5 cajas por cartón), totales de producción, ciclos hasta el mantenimiento, reintentos antes de un fallo, personas o coches dentro.</div>\n<div class=\"callout warn\"><b>Cuidado:</b> un counter solo cuenta si su entrada pasa realmente de 0 → 1. Dos cajas pegadas bajo una fotocélula parecen una sola caja larga. Se arregla con una separación mecánica o con un hueco de timer.</div>",
+  "takeaways": [
+   "CTU/CTD cuentan rising edges.",
+   "Bit de hecho al llegar al preset; RESET lo borra.",
+   "Comparte un número para contar hacia arriba y hacia abajo."
+  ],
+  "mistakes": [
+   "Olvidar el reset, de modo que el lote queda «hecho» para siempre.",
+   "Reiniciar con una señal de nivel que se mantiene activa y bloquea la cuenta."
+  ],
+  "sims": {
+   "ctu": {
+    "inputs": {
+     "I0.0": "Contar",
+     "I0.1": "Reset"
+    },
+    "outputs": {
+     "Q0.0": "5 alcanzado"
+    }
+   }
+  }
+ },
+ {
+  "id": "compare-math",
+  "title": "Words, comparación, MOV y operaciones",
+  "summary": "Números en ladder: contactos de comparación, MOV para copiar valores, ADD/SUB/MUL/DIV.",
+  "body": "\n<h3>Words</h3>\n<p>Una <b>word</b> (MW0, MW2 …) guarda un entero de 16 bits (-32768 … 32767). Los tiempos transcurridos de los timers (T0.ET) y los valores de los counters (C0.CV) también son números.</p>\n<h3>Contactos de comparación</h3>\n<p>Un bloque de comparación se coloca en el rung como un contacto y deja pasar la corriente cuando la comparación es verdadera: <code>==  &lt;&gt;  &gt;  &gt;=  &lt;  &lt;=</code>.</p>\n[[sim:cmp]]\n<h3>MOV y operaciones</h3>\n<p>Los bloques de salida se ejecutan en <b>cada scan</b> mientras su rung tiene corriente:</p>\n<ul>\n<li><code>MOV 5 → MW0</code> copia un valor.</li>\n<li><code>ADD MW0 + 1 → MW0</code>, y también SUB, MUL y DIV (enteras: 7 / 2 = 3).</li>\n</ul>\n<div class=\"callout warn\"><b>El error n.º 1 en las operaciones:</b> <code>NO(button) → ADD MW0+1</code> suma 1 <b>en cada scan</b> (100 veces por segundo). Usa un contacto de flanco <code>P</code> para sumar una vez por pulsación.</div>\n<div class=\"callout where\"><b>Dónde:</b> recetas (MOV de setpoints), números de paso (state machines), escalado de valores analógicos, totales de producción, comparar el ET de un timer para conmutar cosas en varios instantes con un solo timer.</div>",
+  "takeaways": [
+   "Los contactos de comparación comprueban números.",
+   "MOV/ADD se ejecutan en cada scan mientras tienen corriente: usa flancos."
+  ],
+  "mistakes": [
+   "Comparar ms (T0.ET) con segundos.",
+   "Sorpresas con la división entera."
+  ],
+  "sims": {
+   "cmp": {
+    "inputs": {
+     "I0.0": "Contar",
+     "I0.1": "Borrar"
+    },
+    "outputs": {
+     "Q0.0": "≥ 3",
+     "Q0.1": "≥ 6"
+    }
+   }
+  }
+ }
+]

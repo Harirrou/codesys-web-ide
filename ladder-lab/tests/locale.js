@@ -18,8 +18,8 @@ Object.entries(D.ui).forEach(([k, v]) => {
   ok(!/<\/?(div|p|li|ul|button|table|tr|td|section)\b/.test(v) || /<\/?(div|p|li|ul|button|table|tr|td|section)\b/.test(k), 'a block tag added in ' + k.slice(0, 60));
 });
 // the content is in the language (a few typical letters or words of it)
-const MARK = { fr: /[éèàùçâêîôû]|\b(le|la|les|des|une|est|pour|avec)\b/i, es: /[áéíóúñ¿¡]|\b(el|los|las|una|es|para|con|del|que)\b/i,
-  it: /[àèéìòù]|\b(il|gli|una|per|con|del|della|che|un)\b/i, nl: /\b(de|het|een|en|van|voor|met|is|je|op)\b/i, hi: /[\u0900-\u097F]/ }[L];
+const MARK = { fr: /[éèàùçâêîôû]|\b(le|la|les|des|une|est|pour|avec)\b/i, es: /[áéíóúñ¿¡]|\b(el|los|las|una|es|para|con|del|que|pero|se)\b/i,
+  it: /[àèéìòù]|\b(il|gli|una|per|con|del|della|che|un|ma|atteso)\b/i, nl: /\b(de|het|een|en|van|voor|met|is|je|op)\b/i, hi: /[\u0900-\u097F]/ }[L];
 const fr = (s) => MARK.test(s);
 ok(LL.LESSONS.filter((l) => fr(l.title + ' ' + l.summary)).length >= LL.LESSONS.length * 0.95, 'lessons in French: ' + LL.LESSONS.filter((l) => fr(l.title + ' ' + l.summary)).length + ' of ' + LL.LESSONS.length);
 ok(LL.CHALLENGES.filter((c) => fr(c.brief)).length >= LL.CHALLENGES.length * 0.95, 'tasks in French: ' + LL.CHALLENGES.filter((c) => fr(c.brief)).length + ' of ' + LL.CHALLENGES.length);

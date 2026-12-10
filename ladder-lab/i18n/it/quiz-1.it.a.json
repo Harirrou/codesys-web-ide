@@ -1,0 +1,1202 @@
+[
+ {
+  "bank": "QUIZ",
+  "i": 0,
+  "q": "Su un PLC Siemens: quali byte usa MW4?",
+  "a": [
+   "Solo il byte 4",
+   "I byte 4 e 5",
+   "I byte 3 e 4",
+   "I byte 8 e 9"
+  ],
+  "why": "Il numero è il byte da cui parte la word. Una word è di 2 byte: 4 e 5."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 1,
+  "q": "Siemens: un programma usa MW10 e MW11 come due counter. Cosa succede?",
+  "a": [
+   "Niente: sono due word diverse",
+   "Condividono il byte 11: contare in uno modifica l’altro",
+   "Il PLC si ferma con un errore di indirizzo",
+   "MW11 viene arrotondato a MW12 dal software"
+  ],
+  "why": "MW10 = byte 10 e 11. MW11 = byte 11 e 12. Le word devono distare 2 byte."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 2,
+  "q": "Siemens: MD20 è un counter. Qual è la prossima word libera?",
+  "a": [
+   "MW21",
+   "MW22",
+   "MW24",
+   "MW28"
+  ],
+  "why": "Una double word occupa 4 byte: 20, 21, 22, 23. Il prossimo byte libero è il 24."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 3,
+  "q": "Siemens: scrivi 1 in MW4. Quale bit si attiva?",
+  "a": [
+   "M4.0",
+   "M4.7",
+   "M5.0",
+   "M5.7"
+  ],
+  "why": "Il byte alto viene per primo, quindi il byte basso di MW4 è il byte 5. Il valore 1 è il bit 0 del byte basso: M5.0."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 4,
+  "q": "Un counter in MW10 salta di 256 quando parte un motore. Nessun rung scrive MW10 in quel momento. Cosa sospetti?",
+  "a": [
+   "Una scheda di ingresso guasta",
+   "Un bit di flag nel byte 10, come M10.0: è il bit 8 della word",
+   "Uno scan troppo lento",
+   "Un timer sbagliato"
+  ],
+  "why": "256 è il bit 8. In MW10 corrisponde a M10.0. Un valore che cambia senza una scrittura indica una sovrapposizione."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 5,
+  "q": "In un diagramma temporale l’uscita è una copia dell’ingresso, ma parte con 2 s di ritardo. La fine coincide. Quale istruzione?",
+  "a": [
+   "TOF da 2 s",
+   "TON da 2 s",
+   "TP da 2 s",
+   "Un counter"
+  ],
+  "why": "Partenza ritardata e fine immediata: un on-delay. Un TOF è il contrario: partenza immediata, fine ritardata."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 6,
+  "q": "In un diagramma temporale l’uscita resta attiva esattamente 3 s dopo ogni rising edge dell’ingresso, sia con ingresso breve sia lungo. Quale istruzione?",
+  "a": [
+   "TON",
+   "TOF",
+   "TP",
+   "SET"
+  ],
+  "why": "Una durata fissa che non dipende dall’ingresso è un pulse timer."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 7,
+  "q": "Come si legge un diagramma temporale?",
+  "a": [
+   "Una riga dopo l’altra, dall’alto in basso",
+   "Per colonne: a ogni fronte di un’uscita, sali e cerca il segnale che è cambiato in quel momento",
+   "Da destra a sinistra",
+   "Conta solo il primo secondo"
+  ],
+  "why": "Tutte le righe condividono lo stesso asse dei tempi. Causa ed effetto stanno una sopra l’altra. Se nessun ingresso cambia al fronte di un’uscita, dietro c’è un timer o un counter."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 8,
+  "q": "Un motore viene acceso con SET M50.0 (memoria retentive). L’alimentazione manca e poi torna. Cosa succede?",
+  "a": [
+   "Il motore resta spento fino a START",
+   "Il motore parte da solo",
+   "Il PLC va in STOP",
+   "M50.0 diventa 0 al first scan"
+  ],
+  "why": "Un bit retentive mantiene il suo valore. Era ON, quindi torna ON: il motore parte senza nessuno al pulsante. I comandi di marcia vanno in memoria normale, oppure vanno azzerati al first scan."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 9,
+  "q": "Quale di questi dati deve stare in memoria retentive?",
+  "a": [
+   "Il comando di marcia di un nastro",
+   "Il totale dei pezzi prodotti in questo turno",
+   "La memoria di fronte di un pulsante START",
+   "Il bit «start richiesto»"
+  ],
+  "why": "Dati come totali, ore di funzionamento e ricette devono sopravvivere. I comandi no: la macchina non deve partire da sola al ritorno dell’alimentazione."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 10,
+  "q": "Il programma ha P(I0.4) SET(M0.0). I0.4 è un selettore che è su ON. Niente è retentive. L’alimentazione torna. Cosa fa M0.0?",
+  "a": [
+   "Resta 0: nessun fronte, il selettore non si è mosso",
+   "Diventa 1: la memoria di fronte è andata persa, quindi il first scan vede un fronte",
+   "Diventa 1 solo dopo un secondo",
+   "Il PLC segnala un errore"
+  ],
+  "why": "Un contatto di fronte confronta con lo scan precedente. Dopo un’interruzione quella memoria è 0. Era 0, ora è 1: un fronte. Bloccalo con NC(SM0.1)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 11,
+  "q": "Il numero di passo di una sequenza di bloccaggio e foratura è retentive. Il bloccaggio ha una valvola a ritorno a molla. L’alimentazione manca nel passo di foratura. Qual è il pericolo?",
+  "a": [
+   "Nessuno: la macchina continua da dove si era fermata",
+   "All’avvio il PLC è nel passo di foratura, ma il bloccaggio si è aperto",
+   "Il numero di passo va perso",
+   "Il counter viene azzerato"
+  ],
+  "why": "La memoria retentive conserva i numeri, non la macchina. La valvola è ricaduta, il bloccaggio si è aperto. Al first scan annulla il ciclo e vai in uno stato sicuro."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 12,
+  "q": "A cosa serve SM0.1 (bit di first scan) dopo una mancanza di alimentazione?",
+  "a": [
+   "Mantiene le uscite attive durante l’interruzione",
+   "È attivo per uno scan dopo l’accensione: azzera i comandi, annulla un ciclo in corso, carica i valori iniziali",
+   "Rende retentive tutta la memoria",
+   "Indica che la batteria è scarica"
+  ],
+  "why": "Il first scan è il momento per portare il programma in uno stato noto prima che qualsiasi altro rung agisca su valori vecchi."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 13,
+  "q": "Il cavo di un trasmettitore di livello remoto viene tagliato e il livello ora legge 0. Cosa può andare storto?",
+  "a": [
+   "Niente: 0 è un valore sicuro",
+   "Il controllo livello crede che il serbatoio sia vuoto e avvia la pompa: tracimazione",
+   "Il PLC va in STOP",
+   "Il livello mostra 100 %"
+  ],
+  "why": "Un collegamento morto spesso sembra un valore reale. Solo il watchdog sa distinguere dati vecchi o mancanti da uno 0 vero."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 14,
+  "q": "Quanto deve durare un watchdog di comunicazione?",
+  "a": [
+   "Il più breve possibile, 10 ms",
+   "Circa 3 o 5 volte il normale tempo di risposta",
+   "Sempre esattamente 1 s",
+   "Il più lungo possibile, 1 minuto"
+  ],
+  "why": "Abbastanza breve da reagire prima del danno, abbastanza lungo da non dare allarme per una normale risposta in ritardo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 15,
+  "q": "Perché un watchdog di comunicazione controlla che l’eco CAMBI, e non che eco = life word?",
+  "a": [
+   "L’eco arriva un po’ in ritardo, quindi è quasi mai uguale, anche con un collegamento buono",
+   "Confrontare due word non è permesso in ladder",
+   "Con un collegamento buono l’eco è sempre 0",
+   "L’uguaglianza richiederebbe un REAL"
+  ],
+  "why": "Il ritardo di trasporto e lo scan dell’altro lato rendono l’eco in ritardo. Un’eco che cambia prova che l’altro lato è attivo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 16,
+  "q": "Il lato remoto risponde solo ogni 2 s. Il tempo del watchdog è 1 s. Cosa fa CommError?",
+  "a": [
+   "Resta spento",
+   "Resta acceso",
+   "Lampeggia: si accende dopo 1 s di silenzio, si spegne a ogni risposta",
+   "Si accende una volta e richiede un reset"
+  ],
+  "why": "1 s senza variazioni lo attiva, la risposta successiva lo azzera: un allarme di comunicazione lampeggiante indica un collegamento lento."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 17,
+  "q": "Un life word conta +1 ogni 0.1 s da 0 a 599. Dopo quanto si ripete?",
+  "a": [
+   "6 s",
+   "1 minuto",
+   "10 minuti",
+   "600 s"
+  ],
+  "why": "600 × 0.1 s = 60 s."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 18,
+  "q": "Quando può il PLC sollevare un pezzo trattenuto da ventose?",
+  "a": [
+   "Dopo 0.5 s fissi con il vuoto attivo",
+   "Quando il vacuostato indica che il vuoto è raggiunto",
+   "Appena la valvola del vuoto viene accesa",
+   "Quando il sensore del pezzo sotto la ventosa si spegne"
+  ],
+  "why": "Solo il vacuostato prova che il pezzo è trattenuto. Un timer solleva anche con una ventosa strappata o senza aria."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 19,
+  "q": "Qual è la forza di tenuta di una ventosa?",
+  "a": [
+   "Vuoto × area della ventosa",
+   "Pressione dell’aria × lunghezza del tubo",
+   "Peso del pezzo × 2",
+   "Diametro della ventosa × vuoto"
+  ],
+  "why": "Forza = differenza di pressione × area. Poi si divide per un coefficiente di sicurezza da 2 a 4 per i movimenti."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 20,
+  "q": "In uno schema pneumatico, cos’è 1B2?",
+  "a": [
+   "La seconda valvola del circuito 1",
+   "Il secondo sensore del circuito 1",
+   "La bobina della valvola 1V1",
+   "Il cilindro 2 del circuito 1"
+  ],
+  "why": "Il numero davanti è il circuito, la lettera il tipo di componente (B = sensore), l’ultimo numero quale."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 21,
+  "q": "Il LED sulla valvola 1V1 è acceso ma il cilindro 1A1 non si muove. Il comando manuale lo muove. Dov’è il guasto?",
+  "a": [
+   "Nel programma del PLC",
+   "La valvola non commuta elettricamente: bobina, connettore o pilota",
+   "Il cilindro è bloccato",
+   "L’alimentazione dell’aria è chiusa"
+  ],
+  "why": "Il comando manuale prova che aria, cursore della valvola e cilindro sono a posto; resta la commutazione elettrica della valvola."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 22,
+  "q": "Cosa significa 5/2 su una valvola?",
+  "a": [
+   "5 bar e 2 bobine",
+   "5 vie e 2 posizioni",
+   "5 mm di alesaggio e 2 uscite",
+   "5 posizioni e 2 vie"
+  ],
+  "why": "Prima le vie, poi le posizioni: 1 alimentazione, 2 e 4 al cilindro, 3 e 5 scarico; due posizioni."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 23,
+  "q": "Una valvola 5/2 monostabile tiene un cilindro in uscita. L’alimentazione manca. Cosa succede?",
+  "a": [
+   "Il cilindro resta fuori",
+   "Il cilindro si ferma a metà corsa",
+   "La molla riporta la valvola indietro e il cilindro rientra",
+   "Il cilindro diventa libero di muoversi a mano"
+  ],
+  "why": "Monostabile = una sola posizione stabile. Senza bobina la molla riporta la valvola, quindi il cilindro torna indietro."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 24,
+  "q": "Una pinza NON deve lasciar cadere il pezzo se manca l’alimentazione. Quale valvola?",
+  "a": [
+   "5/2 monostabile",
+   "5/2 bistabile",
+   "5/3 a centro scarico",
+   "3/2 normalmente chiusa"
+  ],
+  "why": "Una valvola bistabile mantiene l’ultima posizione senza alimentazione, quindi la pinza conserva l’aria e tiene il pezzo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 25,
+  "q": "Quale valvola può fermare un cilindro a metà corsa?",
+  "a": [
+   "3/2 NC",
+   "5/2 monostabile",
+   "5/2 bistabile",
+   "5/3 a centro chiuso"
+  ],
+  "why": "Solo una 5/3 ha una posizione centrale. Il centro chiuso blocca entrambe le vie e il cilindro si ferma dove si trova."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 26,
+  "q": "Perché una 5/3 a centro scarico è pericolosa su un carico verticale?",
+  "a": [
+   "Commuta troppo lentamente",
+   "Al centro entrambi i lati sono scaricati, quindi niente tiene il carico e cade",
+   "Richiede due alimentazioni",
+   "Blocca l’aria di alimentazione"
+  ],
+  "why": "Il centro scarico elimina ogni forza. Va bene per muovere un cilindro a mano, male quando la gravità tira."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 27,
+  "q": "Come si regola di solito la velocità di un cilindro pneumatico?",
+  "a": [
+   "Abbassando la pressione di alimentazione",
+   "Con un regolatore di flusso unidirezionale che strozza l’aria di scarico (meter-out)",
+   "Accendendo e spegnendo la bobina velocemente",
+   "Usando una valvola più grande"
+  ],
+  "why": "Il meter-out strozza l’aria che esce dal cilindro: movimento dolce e costante anche quando il carico cambia."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 28,
+  "q": "Una valvola selettrice di circuito (shuttle) funziona come quale funzione logica?",
+  "a": [
+   "AND",
+   "OR",
+   "NOT",
+   "XOR"
+  ],
+  "why": "Aria in X o in Y dà aria in uscita. La valvola a due pressioni è l’AND."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 29,
+  "q": "Perché mettere la logica di 20 motori identici in un blocco invece di copiare i rung?",
+  "a": [
+   "Un blocco gira più veloce degli stessi rung copiati",
+   "Si collauda una volta sola; una correzione raggiunge tutti i 20 motori",
+   "Un blocco non usa memoria, i rung copiati ne usano molta",
+   "I rung copiati non sono permessi dallo standard IEC 61131"
+  ],
+  "why": "Un blocco collaudato, molte chiamate."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 30,
+  "q": "Dentro un blocco scrivi #Start. Cos’è?",
+  "a": [
+   "Un indirizzo di ingresso fisso, uguale in ogni chiamata",
+   "Un parametro o una variabile locale, collegata a ogni chiamata",
+   "Un marcatore di commento; il PLC ignora il testo dopo #",
+   "Un bit di sistema che vale 1 solo al first scan"
+  ],
+  "why": "La chiamata collega #Start a un indirizzo reale."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 31,
+  "q": "Due CALL di FB_Motor usano lo stesso nome di istanza. Cosa succede?",
+  "a": [
+   "Il compilatore dà comunque a ogni chiamata la sua copia",
+   "Condividono una sola memoria e si sovrascrivono timer e latch",
+   "Il PLC va in STOP con un errore di doppia istanza",
+   "La seconda chiamata viene saltata e gira solo la prima"
+  ],
+  "why": "Istanza = memoria. Ogni dispositivo ha bisogno della sua istanza."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 32,
+  "q": "Un azionamento riceve un comando di marcia ma non segnala mai «in marcia». Cosa deve fare il programma?",
+  "a": [
+   "Continuare ad aspettare; l’azionamento prima o poi segnalerà la marcia",
+   "Generare un allarme dopo qualche secondo (watchdog di feedback)",
+   "Inviare reset di guasto in loop finché non segnala la marcia",
+   "Alzare il riferimento di velocità finché arriva il bit di marcia"
+  ],
+  "why": "Un comando senza risposta è sempre un allarme."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 33,
+  "q": "Tre nastri in fila: in quale ordine li avvii?",
+  "a": [
+   "Prima l’ingresso, poi gli altri lungo la linea",
+   "Tutti e tre insieme, con un unico comando di avvio",
+   "Prima quello a valle (uscita), poi quelli a monte",
+   "Prima il nastro centrale, poi i due estremi insieme"
+  ],
+  "why": "Il nastro che riceve il prodotto deve già girare."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 34,
+  "q": "Un regolatore P (Ti = 0) si assesta 0.4 bar sotto il setpoint. Cosa risolve?",
+  "a": [
+   "Aggiungere più D (azione derivativa)",
+   "Aggiungere la parte I (azione integrale)",
+   "Abbassare Kp per rendere l’anello più calmo",
+   "Montare un trasmettitore di pressione più veloce"
+  ],
+  "why": "L’integrale continua a spingere finché l’errore è zero."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 35,
+  "q": "Alzi Kp e la pressione inizia a oscillare. È una buona pratica di taratura?",
+  "a": [
+   "Tienilo; oscillare significa che l’anello è veloce",
+   "Usa circa metà di quel Kp, poi aggiungi I",
+   "Porta D al massimo per fermare l’oscillazione",
+   "Imposta Ti a 0.1 s per calmare l’anello"
+  ],
+  "why": "Metà del guadagno che oscilla è un punto di partenza sicuro."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 36,
+  "q": "In un GRAFCET, una doppia linea orizzontale significa…",
+  "a": [
+   "una diramazione alternativa (OR)",
+   "una diramazione simultanea (AND)",
+   "la fine dell’intero programma",
+   "un arresto di emergenza per tutte le fasi"
+  ],
+  "why": "Tutti i percorsi girano insieme e devono finire tutti prima che il diagramma continui."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 37,
+  "q": "Quando scatta una transizione GRAFCET?",
+  "a": [
+   "Appena la sua condizione è vera, qualunque cosa facciano le fasi",
+   "Le fasi sopra di essa sono attive E la sua condizione è vera",
+   "Una volta per scan, dopo che tutte le fasi sono state risolte",
+   "Quando la fase sotto è già attiva e pronta"
+  ],
+  "why": "Valgono entrambe le regole insieme."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 38,
+  "q": "Un cilindro è visibilmente fuori, ma il suo ingresso sensore resta 0. Dov’è il guasto?",
+  "a": [
+   "Nel programma: il rung per questo ingresso è sbagliato",
+   "Sul lato ingresso: posizione del sensore, sensore o cavo",
+   "Nella scheda di uscita che pilota la valvola del cilindro",
+   "Nella valvola, perché spinge il cilindro troppo in là"
+  ],
+  "why": "Ciò che vedi e ciò che vede il PLC differiscono sull’ingresso."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 39,
+  "q": "Un’uscita è 1 nel PLC, ma la valvola non si muove. Prossimo controllo?",
+  "a": [
+   "Riscrivere il rung, perché la logica dell’uscita è sbagliata",
+   "Fusibile, cavo, tensione della bobina alla valvola, alimentazione dell’aria",
+   "I sensori di ingresso che dicono al PLC che la valvola si è mossa",
+   "Riavviare il PLC così la scheda di uscita si resetta da sola"
+  ],
+  "why": "Il comando esce dal PLC; seguilo fino all’attuatore."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 40,
+  "q": "Una macchina gira solo finché STOP è premuto. Causa più probabile?",
+  "a": [
+   "Il pulsante START è rotto",
+   "STOP è cablato NO invece di NC",
+   "Il relè termico del motore è scattato",
+   "La CPU del PLC ha un guasto interno"
+  ],
+  "why": "NC/NO è sbagliato: ricabla il pulsante STOP, non modificare il programma."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 41,
+  "q": "Cos’è la «bit memory» (M) in un PLC Siemens?",
+  "a": [
+   "La memoria che contiene il codice del programma stesso",
+   "Bit interni che il programma usa per ricordare cose",
+   "L’immagine degli ingressi copiata all’inizio di ogni scan",
+   "La memory card che contiene il progetto"
+  ],
+  "why": "M = Merker = bit memory: flag interni, non collegati a nulla."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 42,
+  "q": "Quanti bit ci sono in una word?",
+  "a": [
+   "8",
+   "16",
+   "32",
+   "4"
+  ],
+  "why": "Byte = 8, word = 16, double word = 32."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 43,
+  "q": "Il byte 0000 0101 ha valore…",
+  "a": [
+   "5",
+   "101",
+   "10",
+   "3"
+  ],
+  "why": "Pesi dei bit 4 + 1 = 5."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 44,
+  "q": "Su un vero PLC Siemens, perché i programmi usano MW10, MW12, MW14 e non MW10, MW11?",
+  "a": [
+   "I numeri di word dispari non sono permessi dalla CPU",
+   "MW10 e MW11 si sovrappongono: entrambe contengono il byte MB11",
+   "Gli indirizzi pari sono letti più velocemente dalla CPU",
+   "È solo un’abitudine; MW11 funzionerebbe uguale"
+  ],
+  "why": "MW10 = MB10 + MB11 e MW11 = MB11 + MB12."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 45,
+  "q": "Il valore massimo che può contenere un INT (word a 16 bit con segno) è…",
+  "a": [
+   "255",
+   "65535",
+   "32767",
+   "2147483647"
+  ],
+  "why": "Da −32768 a 32767."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 46,
+  "q": "Un modulo PT100 restituisce AIW4 = 1875. La temperatura è…",
+  "a": [
+   "1875 °C",
+   "187.5 °C",
+   "18.75 °C",
+   "0.1875 °C"
+  ],
+  "why": "I moduli di temperatura danno unità da 0.1 °C."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 47,
+  "q": "Perché AIW6 × 300 / 27648 è una cattiva idea con word a 16 bit?",
+  "a": [
+   "I PLC non possono dividere per un numero così grande",
+   "AIW6 × 300 va in overflow (oltre 32767)",
+   "La moltiplicazione richiede troppo tempo in uno scan",
+   "Il risultato arrotonda sempre di una unità per eccesso"
+  ],
+  "why": "In 16 bit, dividi per una costante calcolata prima (AIW6 / 92). Meglio: usa calcoli a 32 bit o REAL."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 48,
+  "q": "Un sensore di temperatura è in cortocircuito e legge −32768. Un programma che non controlla questo caso…",
+  "a": [
+   "smette di scaldare, perché il valore è troppo basso",
+   "scalda all’infinito, perché sembra freddo",
+   "mostra 0 °C e tiene spenta la resistenza",
+   "va subito in STOP con un errore di range"
+  ],
+  "why": "Controlla sempre i valori grezzi impossibili e vai in sicurezza."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 49,
+  "q": "Lordo 26.10 kg, sacco vuoto 0.85 kg. Peso netto?",
+  "a": [
+   "26.95 kg",
+   "25.25 kg",
+   "26.10 kg",
+   "22.185 kg"
+  ],
+  "why": "Netto = lordo − tara."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 50,
+  "q": "Cos’è l’«in-flight» (preact) su una bilancia di dosaggio?",
+  "a": [
+   "Un sacco ancora in movimento sul nastro",
+   "Il materiale ancora in caduta quando la serranda si chiude",
+   "Il peso del sacco vuoto sulla bilancia",
+   "La vibrazione della bilancia con la serranda aperta"
+  ],
+  "why": "Chiudi la serranda in anticipo della quantità in-flight; i buoni controllori la imparano."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 51,
+  "q": "Perché un termostato si accende a 195 °C e si spegne a 205 °C invece di fare entrambe le cose a 200 °C?",
+  "a": [
+   "Per risparmiare energia scaldando a minuti alterni",
+   "Isteresi: un solo punto di commutazione farebbe oscillare l’uscita",
+   "La legge richiede due punti di commutazione su ogni riscaldatore elettrico",
+   "Il sensore non può dare una lettura esatta a 200 °C"
+  ],
+  "why": "Due punti di commutazione = commutazione calma."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 52,
+  "q": "Uno shift register (SHRB) di lunghezza 8 riceve un impulso di clock. Cosa succede?",
+  "a": [
+   "Tutti gli otto bit prendono il valore DATA nello stesso momento",
+   "Ogni bit si sposta di un posto; DATA entra nel primo bit",
+   "L’intero registro viene azzerato e DATA va al bit 7",
+   "Cambia solo il primo bit; gli altri restano uguali"
+  ],
+  "why": "Un impulso = uno spostamento: tutto avanza di un posto."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 53,
+  "q": "Perché SHRB quasi sempre viene temporizzato tramite un contatto P (di fronte)?",
+  "a": [
+   "La sintassi di SHRB dà errore senza un contatto di fronte",
+   "Altrimenti sposta a ogni scan finché il rung è vero",
+   "Un contatto di fronte rende lo spostamento più veloce per il PLC",
+   "Il contatto di fronte inverte il bit DATA prima dello spostamento"
+  ],
+  "why": "Un pulsante tenuto 200 ms sono circa 20 scan: 20 spostamenti invece di uno."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 54,
+  "q": "Un controllo mette «scarto» nel bit 0 di un registro temporizzato una volta per bottiglia. Lo scartatore è 5 bottiglie più avanti. Quale bit lo comanda?",
+  "a": [
+   "bit 0",
+   "bit 4",
+   "bit 5",
+   "bit 6"
+  ],
+  "why": "Il bit k contiene il dato di k impulsi fa: 5 bottiglie dopo = bit 5."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 55,
+  "q": "Cosa deve temporizzare un registro di tracciamento su un nastro?",
+  "a": [
+   "Un impulso di clock da 1 secondo di un timer libero",
+   "Un impulso per ogni alloggiamento da una camma o da un encoder del nastro",
+   "Il risultato della telecamera a ogni bottiglia controllata",
+   "L’uscita di scarto a ogni pezzo cattivo espulso"
+  ],
+  "why": "Così il registro si ferma quando si ferma il nastro e il tracciamento resta corretto."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 56,
+  "q": "Quando uno shift register NON è lo strumento giusto?",
+  "a": [
+   "Più pezzi stanno tra il sensore e il braccio di scarto",
+   "Devi tenere gli ultimi tre risultati di collaudo di fila",
+   "I pezzi arrivano a distanze casuali senza un impulso per pezzo",
+   "Vuoi una luce scorrevole su otto spie"
+  ],
+  "why": "Uno shift register ha bisogno di un impulso per passo. Con distanze casuali servono posizioni (encoder) e una lista (FIFO)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 57,
+  "q": "Un contatto PB2 comanda otto uscite RST disegnate in parallelo in un rung. Premendo PB2…",
+  "a": [
+   "resetta solo il primo bit, nel ramo in alto",
+   "resetta tutti gli otto bit nello stesso scan",
+   "resetta un bit per scan, quindi otto scan in tutto",
+   "è un errore di doppio coil e non resetta nulla"
+  ],
+  "why": "Le uscite in parallelo ricevono tutte la stessa alimentazione: una condizione, molte uscite."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 58,
+  "q": "SHL della word 3 (0000 0011) di un posto dà…",
+  "a": [
+   "1",
+   "6",
+   "4",
+   "12"
+  ],
+  "why": "Spostare a sinistra di un posto raddoppia il valore: 0000 0110 = 6."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 59,
+  "q": "SHRB con lunghezza negativa…",
+  "a": [
+   "è un errore di compilazione, quindi non si può nemmeno scaricare",
+   "sposta nell’altro verso: DATA entra nell’ultimo bit",
+   "azzera l’intero registro a ogni impulso di clock",
+   "sposta di due posti per impulso invece di uno"
+  ],
+  "why": "Una lunghezza negativa inverte il verso (convenzione Siemens)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 60,
+  "q": "In che ordine lavora lo scan di un PLC?",
+  "a": [
+   "Scrive le uscite → risolve i rung dall’alto in basso → legge gli ingressi",
+   "Legge gli ingressi → risolve i rung dall’alto in basso → scrive le uscite",
+   "Risolve un rung subito ogni volta che cambia uno dei suoi ingressi",
+   "Legge gli ingressi → scrive le uscite → poi risolve i rung in ordine"
+  ],
+  "why": "Gli ingressi vengono copiati per primi, i rung risolti in ordine, le uscite scritte alla fine."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 61,
+  "q": "Un contatto normalmente aperto -| |- lascia passare la corrente quando il suo bit è…",
+  "a": [
+   "0",
+   "1",
+   "in cambiamento",
+   "forzato"
+  ],
+  "why": "Contatto NO = «il bit è 1?»."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 62,
+  "q": "Due contatti in serie rappresentano…",
+  "a": [
+   "OR",
+   "AND",
+   "XOR",
+   "NAND"
+  ],
+  "why": "La corrente deve passare attraverso entrambi."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 63,
+  "q": "Due contatti in parallelo rappresentano…",
+  "a": [
+   "AND",
+   "OR",
+   "NAND",
+   "un latch"
+  ],
+  "why": "Ognuno dei due percorsi lascia passare la corrente."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 64,
+  "q": "I0.3 significa…",
+  "a": [
+   "Ingresso con segnale a 0.3 V",
+   "Ingresso, byte 0, bit 3",
+   "Uscita, byte 0, bit 3",
+   "Word di ingresso 0, valore 3"
+  ],
+  "why": "Indirizzamento Siemens: byte.bit."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 65,
+  "q": "Un pulsante STOP è cablato NC. Nessuno lo tocca. Il suo bit di ingresso è…",
+  "a": [
+   "0",
+   "1",
+   "indefinito",
+   "dipende dal programma"
+  ],
+  "why": "Il contatto NC a riposo è chiuso, quindi i 24 V arrivano all’ingresso."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 66,
+  "q": "Nel rung di marcia del motore, un pulsante STOP cablato NC va programmato come…",
+  "a": [
+   "contatto NC -|/|-",
+   "contatto NO -| |-",
+   "bobina SET -(S)-",
+   "contatto di fronte P -|P|-"
+  ],
+  "why": "Vuoi lasciar passare la corrente finché il bit è 1 (non premuto)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 67,
+  "q": "Perché i pulsanti di stop si cablano NC?",
+  "a": [
+   "I pulsanti NC costano meno e sono più facili da trovare",
+   "Un cavo interrotto agisce allora come uno stop: sicurezza intrinseca (fail-safe)",
+   "La maggior parte delle schede di ingresso legge solo contatti NC",
+   "I contatti NC accorciano il rung di stop nel programma"
+  ],
+  "why": "Perdita del segnale = stop."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 68,
+  "q": "Cosa fa una coil -( )- quando il suo rung perde la corrente?",
+  "a": [
+   "Mantiene l’ultimo valore",
+   "Scrive 0 nel suo bit",
+   "Inverte il suo bit",
+   "Resta a 1 fino a un reset"
+  ],
+  "why": "Una coil normale scrive il risultato del rung a ogni scan."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 69,
+  "q": "Quale indirizzo IEC equivale a Q0.0 di Siemens?",
+  "a": [
+   "%IX0.0",
+   "%QX0.0",
+   "%MX0.0",
+   "Q:0/0"
+  ],
+  "why": "Q = uscita, X = bit."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 70,
+  "q": "Il contatto di autoritenuta (seal-in) in un rung start/stop è…",
+  "a": [
+   "il contatto del pulsante STOP in serie con START",
+   "un contatto dell’uscita in parallelo con START",
+   "un breve timer che tiene il rung per un po’",
+   "un contatto di fronte P su START perché giri una volta sola"
+  ],
+  "why": "L’uscita mantiene attivo il proprio rung."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 71,
+  "q": "START e STOP vengono premuti insieme su un normale rung con seal-in. Il motore…",
+  "a": [
+   "parte: START vince sul rung",
+   "resta spento: STOP è dominante",
+   "commuta a ogni scan",
+   "va in uno stato di guasto"
+  ],
+  "why": "STOP è in serie con tutto."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 72,
+  "q": "Dopo una mancanza di alimentazione, un circuito motore con seal-in…",
+  "a": [
+   "riparte da solo quando torna l’alimentazione",
+   "resta spento finché START non viene premuto di nuovo",
+   "gira al contrario per uno scan, poi si ferma",
+   "riparte solo se lo scan time è breve"
+  ],
+  "why": "All’accensione la coil è spenta, quindi il seal-in è aperto."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 73,
+  "q": "SET è nel rung 4, RESET per lo stesso bit nel rung 9, ed entrambi sono veri. Il bit finisce a…",
+  "a": [
+   "1",
+   "0",
+   "lampeggiante",
+   "indefinito"
+  ],
+  "why": "Vince il rung successivo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 74,
+  "q": "Come si fa l’interlock tra avanti K1 e indietro K2?",
+  "a": [
+   "NO di K2 nel rung di K1 e NO di K1 nel rung di K2",
+   "NC di K2 nel rung di K1 e NC di K1 nel rung di K2",
+   "Un breve timer tra i due rung di direzione",
+   "Coil SET per K1 e K2 al posto di coil normali"
+  ],
+  "why": "Ognuno blocca l’altro."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 75,
+  "q": "Un interlock software basta a evitare un pericoloso cortocircuito.",
+  "a": [
+   "Vero: il programma blocca sempre entrambi i contattori",
+   "Falso: aggiungi interblocchi hardware e meccanici",
+   "Vero, se lo scan time del PLC è abbastanza breve",
+   "Vero, se usi per questo coil SET e RESET"
+  ],
+  "why": "I programmi possono essere sbagliati o forzati. La protezione hardware funziona da sola."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 76,
+  "q": "Un contatto di rising edge -|P|- è vero per…",
+  "a": [
+   "tutto il tempo in cui il bit resta a 1",
+   "esattamente uno scan quando il bit passa da 0 a 1",
+   "esattamente un secondo dopo che il bit passa da 0 a 1",
+   "finché una coil RESET non lo riporta a 0"
+  ],
+  "why": "One-shot."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 77,
+  "q": "Due rung hanno entrambi COIL(Q0.0). Cosa succede?",
+  "a": [
+   "I due risultati dei rung vengono messi in OR sull’uscita",
+   "All’uscita arriva solo il risultato del rung più in basso",
+   "Il PLC vede un errore e va in STOP",
+   "All’uscita arriva solo il risultato del primo rung (quello in alto)"
+  ],
+  "why": "Doppio coil: vince l’ultima scrittura."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 78,
+  "q": "Perché usare i bit di memoria (M)?",
+  "a": [
+   "I bit M si leggono molto più in fretta degli ingressi reali",
+   "Per memorizzare stati e riutilizzare risultati intermedi",
+   "Perché un PLC ha solo otto uscite reali",
+   "Tutti i bit M mantengono sempre il valore dopo una mancanza di alimentazione"
+  ],
+  "why": "I relè interni danno struttura alla logica."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 79,
+  "q": "Un comando ON/OFF a un solo pulsante (toggle) richiede…",
+  "a": [
+   "un contatto normale e una coil, nient’altro",
+   "un impulso di fronte più uno XOR con l’uscita",
+   "un timer TOF che tiene acceso l’uscita",
+   "due coil che scrivono lo stesso bit di uscita"
+  ],
+  "why": "Altrimenti commuta a ogni scan finché il pulsante è tenuto."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 80,
+  "q": "TON con PT = 5 s. Ingresso attivo per 3 s, spento, di nuovo attivo per 3 s. Uscita?",
+  "a": [
+   "Si attiva dopo 2 s",
+   "Non si attiva mai",
+   "Attiva solo per 1 s",
+   "Attiva subito"
+  ],
+  "why": "Il TON si azzera quando l’ingresso cade."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 81,
+  "q": "Quale timer tiene in funzione una ventola per un po’ dopo che l’interruttore della luce è spento?",
+  "a": [
+   "TON",
+   "TOF",
+   "TP",
+   "TONR"
+  ],
+  "why": "Ritardo alla diseccitazione (off-delay)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 82,
+  "q": "Quale timer conserva il tempo accumulato dopo che il suo ingresso cade?",
+  "a": [
+   "TON",
+   "TOF",
+   "RTO / TONR",
+   "TP (pulse)"
+  ],
+  "why": "Retentive; richiede un RESET."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 83,
+  "q": "Ti serve un impulso fisso di 2 s per un’elettrovalvola, qualunque sia la durata della pressione del pulsante. Usa…",
+  "a": [
+   "TON",
+   "TP",
+   "TOF",
+   "CTD"
+  ],
+  "why": "Pulse timer."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 84,
+  "q": "T0.ET è…",
+  "a": [
+   "il bit done (uscita)",
+   "il tempo trascorso (elapsed time)",
+   "il tempo preimpostato (preset)",
+   "l’ingresso di abilitazione"
+  ],
+  "why": "ET = elapsed time (ACC in Allen-Bradley)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 85,
+  "q": "Un modo economico per far lampeggiare una spia a 1 Hz su Siemens S7-200 è…",
+  "a": [
+   "SM0.0",
+   "SM0.1",
+   "SM0.5",
+   "I0.0"
+  ],
+  "why": "SM0.5 commuta ogni 0.5 s."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 86,
+  "q": "Perché esiste un avviatore stella-triangolo?",
+  "a": [
+   "Per invertire il motore senza un secondo contattore",
+   "Per ridurre la corrente di avviamento dei motori grandi",
+   "Per frenare rapidamente il motore quando si ferma",
+   "Per contare i giri del motore all’avvio"
+  ],
+  "why": "Avviamento a stella ≈ ⅓ della corrente."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 87,
+  "q": "L’antirimbalzo (debounce) di un sensore che sfarfalla si fa di solito con…",
+  "a": [
+   "un breve TON sul segnale del sensore",
+   "un CTU che conta gli sfarfallii",
+   "una coil SET che blocca il segnale",
+   "due coil per lo stesso bit di uscita"
+  ],
+  "why": "Ci si fida del segnale solo quando è stabile per qualche ms."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 88,
+  "q": "Un timer di timeout sul movimento di un cilindro serve a…",
+  "a": [
+   "far muovere il cilindro più in fretta",
+   "rilevare quando non arriva a fine corsa",
+   "contare le corse del cilindro",
+   "risparmiare aria chiudendo prima la valvola"
+  ],
+  "why": "Trasforma un blocco silenzioso in un allarme."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 89,
+  "q": "Un CTU conta…",
+  "a": [
+   "a ogni scan in cui il suo ingresso è attivo",
+   "i rising edge del suo ingresso",
+   "i secondi in cui il suo ingresso è attivo",
+   "solo i falling edge del suo ingresso"
+  ],
+  "why": "Il rilevamento del fronte è integrato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 90,
+  "q": "CTU con PV 5 e CV 5. Il bit done è…",
+  "a": [
+   "0: CV deve superare PV",
+   "1: CV ha raggiunto PV",
+   "0 fino al prossimo impulso",
+   "1 per uno scan, poi 0"
+  ],
+  "why": "Done quando CV ≥ PV."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 91,
+  "q": "Come si contano le auto dentro un parcheggio con un solo counter?",
+  "a": [
+   "CTU all’ingresso e RESET a ogni uscita",
+   "CTU all’ingresso, CTD all’uscita, stesso counter",
+   "Due timer TON, uno per ogni barriera",
+   "Non è possibile con un solo counter"
+  ],
+  "why": "Conteggio avanti/indietro."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 92,
+  "q": "NO(button) → ADD MW0 + 1 → MW0. Una pressione di 0.3 s aggiunge…",
+  "a": [
+   "esattamente 1, una volta per pressione",
+   "circa 1 per scan, quindi decine",
+   "0, perché ADD gira solo su un fronte",
+   "0.3, il tempo di pressione"
+  ],
+  "why": "I blocchi matematici girano a ogni scan finché sono alimentati. Usa un contatto di fronte."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 93,
+  "q": "Un contatto di confronto CMP(C0.CV >= 3) lascia passare la corrente quando…",
+  "a": [
+   "C0 è done, qualunque sia il suo valore",
+   "il valore del counter è 3 o più",
+   "C0 è stato appena azzerato a 0",
+   "sempre, è un contatto fisso"
+  ],
+  "why": "Confronta numeri."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 94,
+  "q": "Un sensore PNP va collegato a…",
+  "a": [
+   "una scheda di ingresso sinking",
+   "una scheda di ingresso sourcing",
+   "una scheda di uscita sourcing",
+   "qualsiasi tipo di scheda di ingresso"
+  ],
+  "why": "Il PNP eroga corrente (source); l’ingresso deve assorbirla (sink)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 95,
+  "q": "Una elettrovalvola monostabile a ritorno a molla, quando l’uscita del PLC si spegne…",
+  "a": [
+   "resta nell’ultima posizione",
+   "torna nella posizione di riposo",
+   "si blocca finché non si toglie l’aria",
+   "va nella posizione centrale"
+  ],
+  "why": "La molla la spinge indietro."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 96,
+  "q": "Quale sensore rileva il magnete del pistone di un cilindro?",
+  "a": [
+   "Fotocellula",
+   "Contatto reed",
+   "Termocoppia",
+   "Encoder"
+  ],
+  "why": "I contatti reed sul corpo del cilindro vedono il magnete."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 97,
+  "q": "Un trasmettitore 4–20 mA legge 0 mA. Molto probabilmente…",
+  "a": [
+   "il serbatoio è vuoto, quindi il livello è 0 %",
+   "c’è un cavo interrotto o il trasmettitore è guasto",
+   "il valore è negativo, sotto lo 0 %",
+   "il livello è al 50 % del campo"
+  ],
+  "why": "Lo 0 % è 4 mA (zero vivo), quindi 0 mA indica un guasto."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 98,
+  "q": "AIW0 = 19200 su un ingresso 6400…32000 (4–20 mA). Il livello è…",
+  "a": [
+   "25 %",
+   "50 %",
+   "60 %",
+   "40 %"
+  ],
+  "why": "(19200 − 6400) ÷ 256 = 50."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 99,
+  "q": "Perché calcolare (AIW0 − 6400) ÷ 256 invece di (AIW0 − 6400) × 100 ÷ 25600 con calcoli a 16 bit?",
+  "a": [
+   "Dividere prima dà un risultato più esatto",
+   "Il ×100 andrebbe in overflow in una word a 16 bit",
+   "Lo standard IEC dice di dividere prima di moltiplicare",
+   "Nessun motivo; in 16 bit danno lo stesso risultato"
+  ],
+  "why": "25600 × 100 è molto sopra 32767."
+ }
+]

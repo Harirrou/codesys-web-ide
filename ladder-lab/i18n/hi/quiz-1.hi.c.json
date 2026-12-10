@@ -1,0 +1,602 @@
+[
+{
+"bank": "QUIZ",
+"i": 170,
+"q": "WHILE i < 4 AND Occ[i] DO … में i के 4 पर पहुँचते ही fault आता है, क्योंकि…",
+"a": [
+"ST, AND के दोनों तरफ़ evaluate करता है, इसलिए Occ[4] पढ़ता है",
+"WHILE conditions में AND की अनुमति नहीं है",
+"i, 3 पार करते ही INT की तरह overflow हो जाता है",
+"Arrays 1 से शुरू होते हैं, इसलिए Occ[0] है ही नहीं"
+],
+"why": "CODESYS और TwinCAT में AND के दोनों तरफ़ पढ़े जाते हैं, इसलिए Occ[4] range से बाहर है (दूसरे brands जल्दी रुक सकते हैं: उस पर भरोसा न करें, पहले index जाँचें)।"
+},
+{
+"bank": "QUIZ",
+"i": 171,
+"q": "Literal T#3s कौन-सा type रखता है?",
+"a": [
+"TIME",
+"DINT",
+"STRING",
+"TOD"
+],
+"why": "T#3s जैसी अवधियाँ TIME होती हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 172,
+"q": "Tool fixture पर लगे barcode scanner को PLC trigger करता है। PLC को code word कब evaluate करना चाहिए?",
+"a": [
+"जब “read OK” status bit ON हो",
+"Trigger bit set करते ही तुरंत",
+"कभी भी, code word हमेशा valid रहता है",
+"सिर्फ एक बार, power-up के ठीक बाद"
+],
+"why": "Data तभी valid है जब उसका status bit साथ हो।"
+},
+{
+"bank": "QUIZ",
+"i": 173,
+"q": "Scanner code 3003 पढ़ता है, जो tool table में नहीं है। PLC को…",
+"a": [
+"“unknown tool” alarm देना चाहिए और start नहीं करना चाहिए",
+"safe default मानकर Tool A का sequence चलाना चाहिए",
+"code अनदेखा करके नए scan का इंतज़ार करना चाहिए",
+"आख़िरी जाने-पहचाने tool का sequence फिर चलाना चाहिए"
+],
+"why": "Poka-yoke: अनजान का मतलब रुकना और operator को बताना।"
+},
+{
+"bank": "QUIZ",
+"i": 174,
+"q": "Tool बदलने के बाद PLC को…",
+"a": [
+"किसी भी cycle से पहले tool की पहचान फिर से पढ़नी चाहिए",
+"power-off होने तक पुराना tool number रखना चाहिए",
+"समय बचाने के लिए अगली cycle तुरंत शुरू कर देनी चाहिए",
+"सभी part counters reset करके start करना चाहिए"
+],
+"why": "यह कभी न मानें कि tool नहीं बदला।"
+},
+{
+"bank": "QUIZ",
+"i": 175,
+"q": "Recipe-driven programming का मतलब है…",
+"a": [
+"एक sequence; tools के अंतर data tables में रहते हैं",
+"हर नए tool के लिए पूरे program की अलग copy",
+"Sequence PLC की जगह HMI चलाता है",
+"सिर्फ timers use करना, इसलिए sensors नहीं चाहिए"
+],
+"why": "नया tool जोड़ना = data जोड़ना, नया sequence नहीं।"
+},
+{
+"bank": "QUIZ",
+"i": 176,
+"q": "HMI “Tool B ready” दिखाता है। यह text आम तौर पर कहाँ से आता है?",
+"a": [
+"PLC एक number भेजता है; HMI की text list शब्द दिखाती है",
+"PLC हर scan में पूरा text अक्षर-अक्षर भेजता है",
+"Scanner इसे सीधे HMI screen पर भेजता है",
+"HMI camera image से खुद तय करता है"
+],
+"why": "Status words + text lists।"
+},
+{
+"bank": "QUIZ",
+"i": 177,
+"q": "Touch HMI वाली machine पर भी STOP को hard-wired बटन क्यों रखें?",
+"a": [
+"Safety functions किसी screen या network पर निर्भर नहीं होने चाहिए",
+"Touch screens बड़ा लाल बटन दिखा नहीं सकतीं",
+"Hard-wired बटन HMI page से सस्ता है",
+"HMIs read-only होते हैं और कोई command नहीं भेज सकते"
+],
+"why": "Hard-wired स्वतंत्र है और हमेशा उपलब्ध रहता है।"
+},
+{
+"bank": "QUIZ",
+"i": 178,
+"q": "Tool A में 3 clamps हैं, Tool B में 6। Tool A के गायब clamp ports की रक्षा क्या करता है?",
+"a": [
+"एक “fitted” mask, ताकि सिर्फ मौजूद clamps चलें",
+"कुछ नहीं, क्योंकि unused valve outputs से नुकसान नहीं होता",
+"Tool A लगा होने पर धीमा scan time",
+"HMI message जो operator को start न करने की चेतावनी दे"
+],
+"why": "सिर्फ वही चलाएँ जो tool में सच में है।"
+},
+{
+"bank": "QUIZ",
+"i": 179,
+"q": "CASE state machine में बटन दबाने से एक scan में दो states क्यों नहीं कूद सकते?",
+"a": [
+"CASE एक scan में सिर्फ एक branch चलाता है",
+"बटन एक scan में बदलने के लिए बहुत धीमे हैं",
+"CASE states के बीच छोटी देरी जोड़ देता है",
+"कूद सकते हैं: दबाने पर हमेशा दो states कूदते हैं"
+],
+"why": "एक branch, फिर scan END_CASE के बाद आगे चलता है।"
+},
+{
+"bank": "QUIZ",
+"i": 180,
+"q": "Studio 5000 में XIC(Start) है…",
+"a": [
+"Start पर normally-open contact",
+"Start नाम का output coil",
+"Start पर timer instruction",
+"normally closed contact"
+],
+"why": "XIC = examine if closed: bit 1 होने पर true।"
+},
+{
+"bank": "QUIZ",
+"i": 181,
+"q": "Rockwell का T1.DN बराबर है…",
+"a": [
+"TIA Portal / CODESYS में T1.Q के",
+"TIA Portal / CODESYS में T1.ET के",
+"TIA Portal / CODESYS में T1.PT के",
+"TIA Portal / CODESYS में T1.IN के"
+],
+"why": "DN done bit है, Q के समान।"
+},
+{
+"bank": "QUIZ",
+"i": 182,
+"q": "Siemens PLC पर आप total के लिए MD20 use करते हैं। MD20 लिखने पर और क्या बदलता है?",
+"a": [
+"MW20 और MW22",
+"कुछ भी नहीं",
+"MW24 और MW26",
+"सिर्फ MD24"
+],
+"why": "MD20 = MW20 + MW22 (bytes MB20 … MB23)।"
+},
+{
+"bank": "QUIZ",
+"i": 183,
+"q": "Alarm lamp को कब FLASH करना चाहिए?",
+"a": [
+"जब alarm अभी acknowledge नहीं हुआ",
+"जब alarm acknowledge हो चुका है और अब भी मौजूद है",
+"जब machine पर सब सामान्य है",
+"जब horn बंद कर दिया गया है"
+],
+"why": "Flashing = नया; steady = acknowledged।"
+},
+{
+"bank": "QUIZ",
+"i": 184,
+"q": "एक fault 0.5 s रहा और किसी के देखने से पहले गायब हो गया। अच्छा alarm…",
+"a": [
+"ACK तक flash करता रहता है",
+"तुरंत अपने आप बंद हो जाता है",
+"false alarm मानकर छिपा दिया जाता है",
+"उसे हटाने के लिए PLC reset करता है"
+],
+"why": "Acknowledge होने तक latched, ताकि कोई उसे चूके नहीं।"
+},
+{
+"bank": "QUIZ",
+"i": 185,
+"q": "Pressure switch alarm पर 1 s का filter (TON) क्यों लगाएँ?",
+"a": [
+"ताकि छोटे dips से plant न रुके",
+"ताकि alarm जल्दी react करे",
+"alarm list की memory बचाने के लिए",
+"क्योंकि कानून 1 s filter माँगता है"
+],
+"why": "Noise छानें; लेकिन उन trips पर नहीं जो तुरंत होने वाले नुकसान से बचाते हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 186,
+"q": "2 s के अंदर तीन alarms आते हैं। कारण सबसे संभावित कौन-सा है?",
+"a": [
+"पहला (first-out)",
+"आख़िरी (सबसे नया)",
+"सबसे कम number वाला",
+"तीनों बराबर संभावित हैं"
+],
+"why": "बाद के alarms अक्सर नतीजे होते हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 187,
+"q": "16-bit integers में (AIW0 − 6400) × 5000 ÷ 25600 बेतुका result देता है क्योंकि…",
+"a": [
+"गुणनफल 32 767 से overflow हो जाता है",
+"integer division की अनुमति नहीं है",
+"AIW0 REAL है, INT नहीं",
+"maths के लिए scan बहुत धीमा है"
+],
+"why": "बीच के result के लिए 32-bit DINT use करें।"
+},
+{
+"bank": "QUIZ",
+"i": 188,
+"q": "32-bit बीच के result के साथ integer maths में सबसे अच्छा क्रम है…",
+"a": [
+"पहले गुणा, आख़िर में भाग",
+"पहले भाग, आख़िर में गुणा",
+"क्रम से फ़र्क नहीं पड़ता",
+"पहले जोड़, फिर गुणा"
+],
+"why": "पहले भाग देने से fraction खो जाता है।"
+},
+{
+"bank": "QUIZ",
+"i": 189,
+"q": "35 100 MOD 1000 =",
+"a": [
+"100",
+"351",
+"350",
+"35.1"
+],
+"why": "35100 / 1000 = 35, शेषफल 100। MOD शेषफल देता है।"
+},
+{
+"bank": "QUIZ",
+"i": 190,
+"q": "REAL की तुलना = 0.3 से क्यों न करें?",
+"a": [
+"floating-point results शायद ही exact होते हैं",
+"= contact सिर्फ BOOL values पर चलता है",
+"REAL की तुलना में बहुत scans लगते हैं",
+"REAL की तुलना से accumulator overflow हो जाता है"
+],
+"why": "REAL में 0.1 को दस बार जोड़ें तो 1.0000001 मिलता है, 1.0 नहीं। Band या >= / <= use करें।"
+},
+{
+"bank": "QUIZ",
+"i": 191,
+"q": "Encoder 4000 pulses/s देता है। उसे सामान्य input और CTU से गिनने पर…",
+"a": [
+"ज़्यादातर pulses छूट जाते हैं",
+"हर pulse गिना जाता है",
+"हर pulse दो बार गिना जाता है",
+"यह HSC से तेज़ है"
+],
+"why": "सामान्य input हर scan में एक बार पढ़ा जाता है। High-speed counter use करें।"
+},
+{
+"bank": "QUIZ",
+"i": 192,
+"q": "Target length से पहले creep speed पर क्यों धीमा करें?",
+"a": [
+"पूरी speed से रुकने में कई mm लगते हैं",
+"creep speed हर cut पर कम energy लेती है",
+"Encoder पूरी speed पर गिन नहीं सकता",
+"Knife को तैयार होने में समय चाहिए"
+],
+"why": "Creep speed से stop लगभग तुरंत और हमेशा एक जैसा होता है।"
+},
+{
+"bank": "QUIZ",
+"i": 193,
+"q": "A/B (quadrature) encoder, single track की तुलना में देता है…",
+"a": [
+"direction, और 4× तक resolution",
+"power-up के बाद absolute position",
+"दोगुनी speed range, direction नहीं",
+"एक wire टूटने पर backup track"
+],
+"why": "A और B edges का क्रम direction बताता है।"
+},
+{
+"bank": "QUIZ",
+"i": 194,
+"q": "Partner PLC की network cable निकाल दी गई। आपके PLC में उसके inputs आम तौर पर…",
+"a": [
+"0 हो जाते हैं या freeze रहते हैं: सिर्फ heartbeat बताता है",
+"1 हो जाते हैं ताकि partner machine safely रुके",
+"अपने आख़िरी pattern के साथ toggle करते रहते हैं",
+"maximum value पर कूद जाते हैं, ताकि fault दिखे"
+],
+"why": "Heartbeat के बिना आप “करने को कुछ नहीं” और “link मरा हुआ” में फ़र्क नहीं कर सकते।"
+},
+{
+"bank": "QUIZ",
+"i": 195,
+"q": "Hand-over handshake में B “part received” कब set करता है?",
+"a": [
+"जब part सच में B तक पहुँच गया हो",
+"A के “part ready” कहने के fixed समय बाद",
+"जैसे ही A “part ready” set करे",
+"power-up पर एक बार, cycle शुरू करने के लिए"
+],
+"why": "हर पक्ष सिर्फ वही जवाब देता है जो उसने सच में देखा है।"
+},
+{
+"bank": "QUIZ",
+"i": 196,
+"q": "B को A से part data (जैसे part type) कब पढ़ना चाहिए?",
+"a": [
+"जब A कहे कि data valid है, और उसे रख लेना चाहिए",
+"जब part पहुँचे, चाहे A ने “valid” हटा लिया हो",
+"power-up पर एक बार, फिर सभी parts के लिए वही use करे",
+"हर scan में, तब भी जब A कहे data valid नहीं है"
+],
+"why": "Data तभी valid है जब A उसे दे रहा हो। तभी copy करें और रख लें।"
+},
+{
+"bank": "QUIZ",
+"i": 197,
+"q": "दो machines के बीच emergency stop किस रास्ते जाना चाहिए?",
+"a": [
+"PROFIsafe / CIP Safety, या hard wiring",
+"सामान्य PROFINET या EtherNet/IP bit",
+"Modbus TCP register, हर scan में पढ़ा हुआ",
+"HMI बटन जो PLC bit लिखता है"
+],
+"why": "सामान्य bits safety rated नहीं होते।"
+},
+{
+"bank": "QUIZ",
+"i": 198,
+"q": "Falling-edge contact N(I0.0) true होता है…",
+"a": [
+"एक scan के लिए जब I0.0, 1 से 0 होता है",
+"पूरे समय जब I0.0, 0 पर रहता है",
+"एक scan के लिए जब I0.0, 0 से 1 होता है",
+"I0.0 के 1 से 0 होने के एक second बाद तक"
+],
+"why": "N = signal गिरने का क्षण। यह सिर्फ एक scan के लिए true होता है।"
+},
+{
+"bank": "QUIZ",
+"i": 199,
+"q": "Machine को START छोड़ने पर क्यों start करें?",
+"a": [
+"अटका या tape लगा बटन उसे कभी start नहीं कर सकता",
+"छोड़ना दबाने से तेज़ पकड़ में आता है",
+"इस तरह बटन के contacts कम घिसते हैं",
+"इसे rising edge से एक input कम चाहिए"
+],
+"why": "Falling edge के लिए बटन का छोड़ा जाना ज़रूरी है।"
+},
+{
+"bank": "QUIZ",
+"i": 200,
+"q": "हाथ से बनाया rising edge है NO(I0.0) NC(M1.0) COIL(M0.0) और NO(I0.0) COIL(M1.0)। दूसरा rung कहाँ होना चाहिए?",
+"a": [
+"पहले के बाद",
+"पहले से पहले",
+"program में कहीं भी",
+"अलग block (FC) में"
+],
+"why": "अगर वह पहले आए, तो M1.0 में इसी scan की value पहले से होती है और edge कभी fire नहीं होता।"
+},
+{
+"bank": "QUIZ",
+"i": 201,
+"q": "आप गिनना चाहते हैं कि motor कितनी बार सच में start हुई। P contact कहाँ लगाएँ?",
+"a": [
+"motor output पर",
+"START push-button पर",
+"STOP बटन पर",
+"first-scan bit पर"
+],
+"why": "Motor चलते समय START दबाना नया start नहीं है।"
+},
+{
+"bank": "QUIZ",
+"i": 202,
+"q": "घिसा बटन एक दबाने पर 4 edges देता है। Program में सबसे अच्छा fix?",
+"a": [
+"50 ms का TON filter, फिर timer का edge",
+"P edge की जगह falling edge (N contact) use करना",
+"बटन के हर चौथे edge को ही गिनना",
+"scan तेज़ करना ताकि कोई bounce न छूटे"
+],
+"why": "पहले signal filter करें, फिर edge लें।"
+},
+{
+"bank": "QUIZ",
+"i": 203,
+"q": "Knob के बदलाव log करते समय deadband से तुलना क्यों करें?",
+"a": [
+"analog noise हर समय trigger कर देगा",
+"deadband log में कम memory लेता है",
+"इससे scan में तुलना तेज़ होती है",
+"log हर second सिर्फ एक value रख सकता है"
+],
+"why": "सिर्फ knob की असली हरकत गिनी जानी चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 204,
+"q": "एक बटन पर short, long और double click हों, तो single click थोड़ी देर से क्यों पहचाना जाता है?",
+"a": [
+"उसे देखना होता है कि दूसरा click आता है या नहीं",
+"छोटे दबाव को देखने के लिए scan बहुत धीमा है",
+"बटन को debounce होने में 1 s चाहिए",
+"PLC बटन सिर्फ हर 100 ms के आसपास पढ़ता है"
+],
+"why": "पहले double-click की window गुज़रनी चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 205,
+"q": "क्या PLC ladder से servo motor control कर सकता है?",
+"a": [
+"हाँ: motion instructions, pulse outputs या drive से",
+"नहीं, servo motion को हमेशा अलग robot controller चाहिए",
+"सिर्फ Structured Text से, ladder से कभी नहीं",
+"सिर्फ fixed speed steps वाले VFD से"
+],
+"why": "सभी बड़े brands में ladder में motion instructions हैं (IEC में MC_…, Rockwell में MAM…)।"
+},
+{
+"bank": "QUIZ",
+"i": 206,
+"q": "MC_MoveAbsolute से पहले axis को home क्यों करना ज़रूरी है?",
+"a": [
+"incremental encoder power-off पर zero भूल जाता है",
+"homing motor और gearbox को गर्म करता है",
+"homing के बाद move तेज़ चलती है",
+"MC_MoveAbsolute तभी चलता है जब axis position 0 पर हो"
+],
+"why": "Homing reference point फिर से ढूँढता है।"
+},
+{
+"bank": "QUIZ",
+"i": 207,
+"q": "Move instruction शुरू होता है…",
+"a": [
+"अपने rung के rising edge पर (Execute)",
+"हर scan में जब Execute input true हो",
+"जब पिछली move का DONE bit ON हो",
+"power-up पर एक बार, जब axis enable हो"
+],
+"why": "फिर से शुरू करने के लिए rung को false और फिर true होना होगा।"
+},
+{
+"bank": "QUIZ",
+"i": 208,
+"q": "दो motion instructions एक ही command tag MC1 use करते हैं। क्या गलत होता है?",
+"a": [
+"उनके DONE / BUSY / ERR bits आपस में मिल जाते हैं",
+"कुछ नहीं, एक tag कई instructions के काम आ सकता है",
+"Axis set से दोगुनी तेज़ चलता है",
+"PLC tag error के साथ STOP में चला जाता है"
+],
+"why": "हर instruction के लिए एक command tag use करें।"
+},
+{
+"bank": "QUIZ",
+"i": 209,
+"q": "Absolute move के लिए Rockwell का instruction है…",
+"a": [
+"MAM",
+"MSO",
+"MAH",
+"MAFR"
+],
+"why": "MAM = Motion Axis Move (absolute या incremental)। MSO = servo on, MAH = home, MAFR = fault reset।"
+},
+{
+"bank": "QUIZ",
+"i": 210,
+"q": "X और Z एक ही step में start होते हैं और gripper डिब्बे से टकराता है। Fix:",
+"a": [
+"X को तभी चलाएँ जब Z safe height पर DONE बताए",
+"X को धीमा करें ताकि Z को हमेशा पहले ऊपर जाने का समय मिले",
+"Z axis की software limit थोड़ी ऊपर करें",
+"Z और X के start के बीच 1 s का timer जोड़ें"
+],
+"why": "असली position का इंतज़ार करें, समय का नहीं।"
+},
+{
+"bank": "QUIZ",
+"i": 211,
+"q": "Gripper के part पकड़े रहने के दौरान drive fault से X रुक जाता है। अच्छी practice:",
+"a": [
+"sequence रोकें, vacuum ON रखें, reset करें और आगे बढ़ें",
+"vacuum समेत सब कुछ तुरंत बंद कर दें",
+"part को reject bin में गिराएँ और फिर शुरू करें",
+"fault हटाने के लिए PLC restart करें, फिर हर axis को home करें"
+],
+"why": "Part कभी न गिराएँ। रोकें, ठीक करें, आगे बढ़ें।"
+},
+{
+"bank": "QUIZ",
+"i": 212,
+"q": "Servo machine का emergency stop किस पर काम करे?",
+"a": [
+"Safety device के ज़रिए drive के STO input पर",
+"main program में पहले call किए गए MC_Stop block पर",
+"MC_Power पर, drive enable बंद करने के लिए",
+"HMI बटन पर जो stop bit लिखता है"
+],
+"why": "Safety hardware है, motion command नहीं।"
+},
+{
+"bank": "QUIZ",
+"i": 213,
+"q": "किसी block को scan दर scan timer value याद रखनी है। वह होना चाहिए…",
+"a": [
+"FB (instance के साथ)",
+"FC, जो हर scan में call हो",
+"retentive bit वाला coil",
+"सिर्फ main program OB1"
+],
+"why": "FC की अपनी कोई memory नहीं होती। FB अपना data instance में रखता है।"
+},
+{
+"bank": "QUIZ",
+"i": 214,
+"q": "Studio 5000 में, instance DB वाले Siemens FB के बराबर है…",
+"a": [
+"backing tag वाला Add-On Instruction",
+"parameters सहित subroutine का JSR",
+"storage bit वाला ONS instruction",
+"controller-scoped DINT tag में MOV"
+],
+"why": "AOI + backing tag = FB + instance DB।"
+},
+{
+"bank": "QUIZ",
+"i": 215,
+"q": "HMI का JOG बटन आम तौर पर होता है…",
+"a": [
+"momentary bit जिसे HMI, PLC memory में लिखता है",
+"HMI से PLC input card तक hard-wired cable",
+"0 से 100 प्रतिशत तक की analog value",
+"PROFIsafe पर safety-rated signal"
+],
+"why": "छूने पर 1 और छोड़ने पर 0।"
+},
+{
+"bank": "QUIZ",
+"i": 216,
+"q": "Setter frame पर 250 mm के निशान तक jog करता है और SET HOME दबाता है। Home value क्या होनी चाहिए?",
+"a": [
+"250",
+"0",
+"-250",
+"125"
+],
+"why": "Home value वह position है जो axis की उस बिंदु पर होनी चाहिए: निशान 250 mm पर है।"
+},
+{
+"bank": "QUIZ",
+"i": 217,
+"q": "TEACH की अनुमति सिर्फ homed axis पर क्यों दें?",
+"a": [
+"बिना home किए axis की position का कोई मतलब नहीं",
+"homing पूरी होने से पहले teaching बहुत धीमी है",
+"HMI homing से पहले position दिखा नहीं सकता",
+"teach values हर power-up पर खो जाती हैं"
+],
+"why": "Homing के बाद संख्याएँ machine से मेल खाती हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 218,
+"q": "किस homing में हर power-up पर हरकत नहीं चाहिए?",
+"a": [
+"absolute encoder, एक बार adjust किया हुआ",
+"reference switch search (MC_Home)",
+"निशान तक jog करके SET HOME",
+"encoder zero pulse की खोज"
+],
+"why": "Absolute encoder को हमेशा पता होता है कि वह कहाँ है।"
+},
+{
+"bank": "QUIZ",
+"i": 219,
+"q": "Interview में आपसे start / stop लिखने को कहा जाता है। आप सबसे पहले क्या जाँचते हैं?",
+"a": [
+"STOP NC wire है, ताकि टूटा wire उसे रोक दे",
+"START बटन लाल है, इसलिए आसानी से दिखता है",
+"scan time काफ़ी छोटा है, 10 ms से कम",
+"HMI चलती motor को हरे रंग में दिखाता है"
+],
+"why": "पहले fail-safe stop।"
+}
+]

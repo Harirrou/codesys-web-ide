@@ -1,0 +1,420 @@
+{
+ "remote": {
+  "how": [
+   "Je PLC stuurt een life word op AQW30; het externe apparaat kopieert het ongeveer 60 ms later terug naar AIW30. Kanaal 2 doet hetzelfde op AQW31 / AIW31.",
+   "De storingen: het externe apparaat loopt vast (het echo verandert niet meer), antwoordt maar om de 2 s, of de kabel is doorgesneden (het echo leest 0). Kanaal 2 kan zelfstandig vastlopen.",
+   "Een goede watchdog controleert of het echo blijft VERANDEREN, niet of het gelijk is aan het life word: het echo loopt altijd een beetje achter."
+  ]
+ },
+ "valvebench": {
+  "how": [
+   "Cilinder A zit op een 5/2 bistabiel ventiel: Y1 uit, Y2 terug. Het ventiel onthoudt zijn stand, dus een puls is genoeg.",
+   "Cilinder B zit op een 5/3 ventiel met gesloten middenstand: Y3 uit, Y4 terug, beide uit = stoppen en vasthouden op elke plek.",
+   "Lift C hangt een last aan een 5/3 ventiel met gesloten middenstand: Y5 omhoog, Y6 omlaag, beide uit = de last blijft hangen. Probeer de storing ‘ventiel C lekt’: de last zakt langzaam.",
+   "Beide spoelen van één ventiel tegelijk inschakelen is altijd een programmafout: de tekening markeert dit rood."
+  ]
+ },
+ "panel": {
+  "how": [
+   "Een testbank voor kleine logica: drukknoppen PB1–PB3 (aangesloten als NO), een STOP-knop aangesloten als NC (leest 1 tot je hem indrukt), vergrendelende schakelaars SW1–SW4 en lampen L1–L8.",
+   "Hier kan niets stuk, dus gebruik het om elke rung uit de lessen uit te proberen."
+  ]
+ },
+ "motor": {
+  "how": [
+   "Twee contactors voeden de motor: K1 rechtsom, K2 linksom (K2 verwisselt twee fasen). Beide tegelijk aan is een kortsluiting, dus een storing.",
+   "Het contact van het thermisch relais (I0.3) leest 1 zolang alles in orde is. ‘Thermisch relais laten afvallen’ opent het, zoals bij een oververhitte motor.",
+   "Gebruikelijk programma: twee seal-in rungs met STOP en het thermisch relais in serie, elk met een NC interlock-contact van de andere contactor."
+  ]
+ },
+ "conveyor": {
+  "how": [
+   "De band loopt zolang Q0.0 aan is en doet er 4 s over van begin tot eind. Dozen vallen aan het einde in de bak.",
+   "Fotocel I0.2 is 1 zolang een doos de straal onderbreekt. Q0.2 laat een invoer draaien die om de 1.5 s een doos laat vallen, of druk op ‘Doos laten vallen’.",
+   "Gebruikelijk programma: start/stop-latch plus een CTU die de fotocel telt."
+  ]
+ },
+ "tank": {
+  "how": [
+   "De vulpomp laat het niveau met 10 %/s stijgen. De aftapklep en ‘Waterverbruik’ laten het dalen.",
+   "Niveauschakelaars: I0.2 = boven 20 %, I0.3 = boven 80 %. De pomp op 100 % laten draaien is een overloopstoring.",
+   "Gebruikelijk programma: een auto-latch, de pomp SET onder LAAG en RESET bij HOOG (hysterese)."
+  ]
+ },
+ "traffic": {
+  "how": [
+   "Autosignaal: Q0.0 rood, Q0.1 geel, Q0.2 groen. Voetgangers: Q0.3 oversteken, Q0.4 wachten. Auto’s stoppen bij de lijn, behalve bij groen.",
+   "Oversteken tegelijk met groen of geel is een storing.",
+   "Gebruikelijk programma: drie achter elkaar geschakelde TON-timers, of een CASE met één timer in ST."
+  ]
+ },
+ "cylinders": {
+  "how": [
+   "Drie pneumatische cilinders met veerterugslag. Ventiel aan = uitschuiven (1 s), ventiel uit = terugtrekken.",
+   "Reedcontacten aan beide einden: A0 = A in, A1 = A uit, en hetzelfde voor B en C.",
+   "Gebruikelijk programma: een stapsequence waarin elke beweging wacht op de eindsensor. Het circuit uit je video staat als voorbeeld geladen.",
+   "Keuzeschakelaar UIT / HAND / AUTO op I1.0 (HAND) en I1.1 (AUTO), plus jogknoppen A, B, C (I1.2 … I1.4) voor handbewegingen. Programma’s die ze niet lezen, werken in elke stand. Zie het project ‘Bedrijfsmodi’."
+  ]
+ },
+ "garage": {
+  "how": [
+   "Motor OMHOOG / OMLAAG verplaatst de deur in 4 s. Eindschakelaars I0.3 (open) en I0.4 (dicht) geven de positie aan. Tegen een eind aan rijden is een blokkeerstoring.",
+   "Veiligheidsstraal I0.5 is 1 als de doorgang vrij is en 0 als er iets in de deuropening staat. Sluiten op een obstakel is een storing.",
+   "Gebruikelijk programma: latches van een omkeerbare motor + eindschakelaars + ‘terugkeren als de straal tijdens het sluiten wordt onderbroken’."
+  ]
+ },
+ "parking": {
+  "how": [
+   "‘Auto rijdt in’ en ‘Auto rijdt uit’ geven de ingangs- of uitgangssensor 0.3 s een puls en laten een auto in- of uitrijden.",
+   "Borden: Q0.0 VOL, Q0.1 VRIJ.",
+   "Gebruikelijk programma: CTU bij de ingang en CTD bij de uitgang met hetzelfde counternummer."
+  ]
+ },
+ "stardelta": {
+  "how": [
+   "KM hoofd + KY ster starten de motor met ongeveer een derde van de stroom; na enkele seconden valt KY af en trekt KΔ aan voor vol vermogen.",
+   "KY en KΔ tegelijk is een kortsluiting. Direct in driehoek starten laat de automaat afvallen. De ampèremeter toont de stroom.",
+   "Gebruikelijk programma: run-latch, TON voor de sterttijd, en ster- en driehoekrungs met interlock."
+  ]
+ },
+ "bottling": {
+  "how": [
+   "Flessen lopen over de band. I0.2 = fles op positie onder de vuller, I0.3 = die fles is vol.",
+   "De klep openen zonder fles geeft knoeien; bewegen tijdens het vullen geeft spuiten; te veel vullen geeft overlopen.",
+   "Gebruikelijk programma: begin met vullen op de RISING EDGE van ‘op positie’. De fles staat na het vullen nog steeds op zijn plek."
+  ]
+ },
+ "mixer": {
+  "how": [
+   "Kleppen A en B vullen het vat, de mixer roert, de verwarming levert 10 °C/s (alleen met vloeistof erin!) en de aftapklep maakt het leeg.",
+   "Sensoren: niveau 40 %, niveau 80 %, niet leeg, temperatuur ≥ 60 °C.",
+   "Elke afgetapte batch wordt beoordeeld: recept 50/50, minstens 4 s gemengd, verwarmd tot 60 °C."
+  ]
+ },
+ "elevator": {
+  "how": [
+   "De kooi beweegt een halve verdieping per seconde. De etagesensoren I0.3–I0.5 zijn aan op elke etage. De deur opent in 1 s; I0.6 = deur dicht.",
+   "Bewegen met open deur, of voorbij etage 1 of 3, is een storing.",
+   "Gebruikelijk programma: onthouden oproepen, de laatste etage in een word, en ‘oproep boven / onder’ bepaalt de richting."
+  ]
+ },
+ "lift": {
+  "how": [
+   "Vijf etages: G, 1, 2, 3, 4. De deurzonesensoren I2.0 … I2.4 zijn alleen aan als de kooi gelijk staat met een etage. Vertraagvanen: I3.0 in de laatste 0.35 etage onder elke etage, I3.1 erboven.",
+   "Hijsmotor: OMHOOG Q0.0 / OMLAAG Q0.1, langzaam (0.25 etage/s) of met SNEL Q0.2 (1 etage/s, met optrekken en afremmen). De hijsmotor op volle snelheid uitschakelen is een harde stop (wordt geteld). Voorbij G of 4 rijden raakt de eindschakelaar.",
+   "Deuraandrijving: OPEN Q0.3 / DICHT Q0.4 met eindschakelaars I3.4 open en I3.5 dicht. Openen tussen twee etages, rijden met open deur en sluiten op een passagier (fotocel I3.3) zijn storingen.",
+   "Knoppen: kooipaneel I0.0 … I0.4 (G … 4), deur open I0.5, deur dicht I0.6; etageknoppen OMHOOG I1.0 … I1.3 (G … 3), OMLAAG I1.4 … I1.7 (1 … 4). Je kunt ze ook op de tekening aantikken. Oproeplampen Q2.x (kooi) en Q3.x (etage), lantaarns Q1.0/Q1.1, display MW20.",
+   "Stopschakelaar kooi I0.7 (NC), overbelasting I3.2, brandweersleutel I3.6, inspectie I3.7 met dodemansbediening I4.0 / I4.1."
+  ]
+ },
+ "tracking": {
+  "how": [
+   "Vakken staan één steek uit elkaar; de band beweegt elke 0.6 s één steek. De steeknok I0.2 is aan zolang een vak op één lijn staat met de stations: één rising edge per vak.",
+   "Camera bij het inspectiestation: Onderdeel aanwezig I0.3 en Onderdeel OK I0.4, geldig zolang de nok aan is. Sommige vakken zijn leeg.",
+   "Labelprinter Q0.1 op inspectie + 3 en afkeur-luchtstraal Q0.2 op inspectie + 6 werken op het vak dat er voor staat zolang de nok aan is.",
+   "Aan het einde van de band beoordeeld: een slecht onderdeel met label, een label in een leeg vak, een goed onderdeel dat wordt weggeblazen of een slecht onderdeel dat ontsnapt telt als fout. Goede onderdelen zonder label worden apart geteld.",
+   "Gebruikelijk programma: een schuifregister (SHRB), geklokt door de steeknok, brengt het inspectieresultaat naar de stations verderop."
+  ]
+ },
+ "furnace": {
+  "how": [
+   "Elektrische oven. Verwarmingscontactor Q0.0 verwarmt ongeveer 12 °C/s; warmte gaat verloren naar de ruimte, sneller met open deur. De PT100-sensor loopt ongeveer 1 s achter op de werkelijke temperatuur.",
+   "AIW4 = temperatuur in 0.1 °C (2003 = 200.3 °C). Draadbreuk leest 32767, kortsluiting −32768.",
+   "Setpointknop AIW6: 0–10 V = 0 … 27648 (= 0 … 300 °C in de projecten).",
+   "Veiligheidsuitschakeling Q0.4 AAN schakelt de voeding van de verwarming uit, onafhankelijk van Q0.0 (probeer de actie vastgelaste contactor). Snelheid van de koelventilator via AQW4 (0 … 27648 = 0 … 100 %). Boven 400 °C zijn de onderdelen verloren."
+  ]
+ },
+ "weigher": {
+  "how": [
+   "Weegcel onder de zak: AIW8 = brutogewicht in eenheden van 10 g (2500 = 25.00 kg), inclusief lege zak (0.70 … 1.00 kg).",
+   "Grove schuif Q0.0 voert 3 kg/s toe, fijne schuif Q0.1 0.4 kg/s. Het materiaal doet 0.3 s over het vallen: wat de schuif verlaat, landt 0.3 s later (in de lucht).",
+   "De grove stroom laat de meting schudden; met alleen fijne stroom is hij stabiel.",
+   "Vrijgeven Q0.2 (0.3 s) verwijdert de zak en beoordeelt hem: 25.00 ± 0.05 kg netto is goed. Een nieuwe lege zak komt 1.5 s later."
+  ]
+ },
+ "vfdline": {
+  "how": [
+   "Drie transportbanden achter elkaar, elk op een frequentieregelaar (VFD). Doosstroom: band 1 → 2 → 3.",
+   "Per aandrijving k: I k.0 gereed, I k.1 draait (het runcommando is ontvangen), I k.2 storing; Q k.0 run, Q k.1 storing resetten (rising edge); snelheidsreferentie AQW 2k (0 … 27648 = 0 … 50 Hz). De motor loopt op en af (2 s van 0 tot vol).",
+   "Een vastgelopen band overbelast zijn aandrijving: die valt na 0.8 s uit en heeft een storingsreset nodig nadat de verstopping is opgeheven. Een gebroken runkabel: de aandrijving antwoordt nooit.",
+   "Een band die draait terwijl de volgende stilstaat, stapelt dozen op bij de overgang (storing na 1.5 s)."
+  ]
+ },
+ "alarms": {
+  "how": [
+   "Drie beveiligingssignalen uit het veld: oliedruk laag (I0.0), motoroverbelasting (I0.1), lager te heet (I0.2). 1 = storing. Maak storingen met de acties; ‘Oliedruk zakt weg’ is een kortstondige dip van 0.3 s die GEEN alarm mag zijn.",
+   "‘Oliepomp defect’ veroorzaakt een reeks: eerst de oliedruk, daarna wordt het lager heet (0.6 s later) en dan raakt de motor overbelast (1.2 s later). ‘Oliepomp repareren’ maakt er een einde aan.",
+   "De pomp moet stoppen bij een alarm: 2.5 s draaien zonder olie laat de lagers vastlopen. De HMI-regel toont MW20 als first-out-alarm."
+  ]
+ },
+ "feeder": {
+  "how": [
+   "Q0.0 voert snel toe (400 mm/s), Q0.1 kruipt (40 mm/s). De rol heeft ongeveer 18 mm nodig om vanaf volle snelheid te stoppen, en bijna niets vanaf kruipsnelheid.",
+   "HC0 = high-speed counter: 10 pulsen per mm sinds de laatste reset (Q0.3). I0.0 toont het ruwe encodersignaal: bij volle snelheid veel te snel voor een gewone ingang.",
+   "Mes: Q0.2 omlaag, I0.1 omhoog, I0.2 omlaag. De afgesneden lengte is de strook die het mes sinds de vorige snede is gepasseerd; goed = binnen ±1.5 mm van MW10 (500 mm als MW10 gelijk is aan 0). Nooit invoeren met het mes omlaag."
+  ]
+ },
+ "handover": {
+  "how": [
+   "Machine A (een andere PLC) maakt elke 2.5 s een onderdeel. De signalen komen binnen via het netwerk: I8.0 heartbeat, I8.1 onderdeel klaar, AIW20 onderdeeltype. Jouw Q8.0 heartbeat, Q8.1 klaar voor ontvangst, Q8.2 onderdeel ontvangen en AQW20 gaan naar A.",
+   "A duwt pas na ‘klaar voor ontvangst’, wacht maximaal 5 s op ‘onderdeel ontvangen’, haalt ‘onderdeel klaar’ weg en wacht tot ‘onderdeel ontvangen’ uitgaat. A stopt met aanbieden als je heartbeat 2 s wegblijft.",
+   "‘Netwerkkabel eruit trekken’: alle signalen van A lezen 0 en A ziet niets van jou. Band B voert een onderdeel naar de uitvoer; de robot pakt het als het daar 1 s heeft gestaan."
+  ]
+ },
+ "oldpanel": {
+  "how": [
+   "Dezelfde indeling als het trainingspaneel, maar versleten: PB1 … PB3 denderen ongeveer 60 ms bij indrukken en loslaten (aan, uit, aan, uit). De trace toont PB2 zoals de PLC hem ziet, scan voor scan.",
+   "AIW0 is een snelheidsknop (0 … 27648) met wat ruis op de kabel: de waarde schommelt voortdurend een paar counts.",
+   "‘Nieuwe knoppen monteren’ en ‘Afgeschermde knopkabel’ verhelpen de problemen, zodat je kunt vergelijken."
+  ]
+ },
+ "gantry": {
+  "how": [
+   "Twee servoassen, aangestuurd met motion-instructies: AX0 = X (0 … 600 mm, links / rechts), AX1 = Z (0 = boven … 200 mm omlaag). De tekening toont waar de PLC denkt dat elke as is en waar hij werkelijk is: die komen pas overeen na homing.",
+   "Oppakstation op X = 100 (bovenkant onderdeel op Z = 170), bak A op X = 350, bak B op X = 550 (loslaten bij Z ≥ 100). X mag nooit bewegen met Z onder 40 mm, en Z mag nooit onder 185 mm komen.",
+   "Acties: ‘X-riem geblokkeerd’ laat de X-aandrijving uitvallen zodra hij beweegt (AX0.ERR); ‘Spanningsuitval, Z naar beneden’ zet de grijper vóór de homing op 80 mm; ‘Vacuümlek’ laat onderdelen vallen."
+  ]
+ },
+ "servohmi": {
+  "how": [
+   "Eén servoas: een slede van 0 tot 500 mm met een home-schakelaar aan het linkereinde (I0.0). Het LAADstation ligt op 120 mm, het WERKstation op 380 mm (echte posities op het frame).",
+   "Het touchpanel rechts schrijft M-bits (knoppen: M30.0 … M31.5, aan zolang je ze aanraakt) en words (tik op een getalveld: MW20 jogsnelheid, MW22 verplaatsingssnelheid, MW24 / MW28 posities, MW26 homewaarde). Het toont M40.0 (AUTO), M40.1 (vrijgegeven), M40.2 (cyclus loopt), de asstatus en de laatste foutmelding.",
+   "‘Slede geblokkeerd’ laat de aandrijving met een overbelasting uitvallen zodra de slede beweegt."
+  ]
+ },
+ "safecell": {
+  "how": [
+   "Tweekanaals noodstop (I0.0, I0.1) en veiligheidsdeur (I0.2, I0.3), 1 = veilig. Ze gaan naar het veiligheidsrelais, dat de voeding van K1 en K2 in hardware schakelt en na elke uitschakeling zijn RESET (I0.7) nodig heeft. De PLC ziet de relaisstatus op I0.4.",
+   "Het zaagblad draait alleen als K1 EN K2 gesloten zijn. De terugmeldcontacten I0.5 / I0.6 lezen 1 als een contactor open is.",
+   "De machine stopt de test met ‘GEVAAR’ als het zaagblad onder spanning staat terwijl de noodstop is ingedrukt of de deur open is, of als het opnieuw start zonder RESET en START."
+  ]
+ },
+ "safeplc": {
+  "how": [
+   "Dezelfde machine, maar zonder veiligheidsrelais: K1 (Q0.0) en K2 (Q0.1) worden geschakeld door de uitgangen van de veiligheids-PLC, dus de veiligheidslogica zit in jouw programma. Op een echte machine zit die logica in gecertificeerde blocks van het veiligheidsprogramma, niet in gewone ladder.",
+   "Acties: de noodstop indrukken, de deur openen, een draad van kanaal A verbreken, kanaal A vastlassen, K1 vastlassen. Een goed veiligheidsprogramma stopt in elk geval en weigert opnieuw te starten tot de storing is verholpen en RESET is ingedrukt.",
+   "Het zaagblad draait alleen als K1 EN K2 gesloten zijn; met één vastgelaste contactor onderbreekt de andere nog steeds de voeding."
+  ]
+ },
+ "labeler": {
+  "how": [
+   "Dozen komen om de 3 s aan. De lezer (BCR) links leest de productcode als je hem triggert (Q0.1): na 150 ms komt I0.3 (OK, tekst in ISTR0) of I0.4 (geen lezing). De controlescanner werkt hetzelfde met Q0.6, I1.1 / I1.3 en ISTR1.",
+   "De printer neemt de tekst in QSTR0 over bij de rising edge van Q0.2, print en brengt het label in 0.6 s aan (de doos moet stilstaan), daarna I0.7 = label aangebracht. I0.6 = printer gereed.",
+   "De HMI-regel toont de tekst bij het nummer in MW50 uit zijn tekstlijst: 1 gestopt, 2 draait, 3 wacht op de printer, 4 geen lezing, 5 labelcontrole mislukt, 6 printer niet gereed. Een nummer zonder tekst wordt rood getoond."
+  ]
+ },
+ "curtain": {
+  "how": [
+   "Een palletiseerder (Q0.0) maakt om de paar seconden een volle pallet; de uitvoerband (Q0.1) voert hem door de opening naar buiten. Het lichtgordijn geeft OSSD1 / OSSD2 (I0.0, I0.1) = 1 zolang zijn veld vrij is.",
+   "Mutingsensoren A (I0.2) en B (I0.3) staan voor het gordijn: een pallet bedekt eerst A, dan A + B, dan het gordijn. Een persoon in de opening onderbreekt het gordijn en wordt alleen door sensor B gezien.",
+   "De machine stopt de test met GEVAAR als de palletiseerder of de band blijft draaien terwijl er een persoon in het gordijn staat."
+  ]
+ },
+ "hpress": {
+  "how": [
+   "Het aggregaat: pompmotor Q0.0, ontlastklep Y0 (Q0.1): uit = de pompstroom gaat bij ~5 bar terug naar de tank; aan = druk voor de pers. Met Y0 aan en niets in beweging gaat de olie over het overstortventiel bij 200 bar en wordt warm.",
+   "Het 4/3 ventiel heeft een gesloten middenstand: Y1 (Q0.2) omlaag, Y2 (Q0.3) omhoog, beide uit = de ram stopt en houdt vast. Y3 (Q0.4) = snelle nadering. B1 (I0.4) boven, B2 (I0.5) vertraagpunt, drukschakelaar (I0.6) bij 150 bar, drukopnemer AIW2.",
+   "De machine geeft een storing bij: een pompstart onder belasting, Y1 + Y2 tegelijk, hoge snelheid tegen het werkstuk, Y2 die opent bij hoge druk (geen decompressie), de pomp die zonder olie draait, olie boven 70 °C. Een onderdeel is goed na 1 s bij ≥ 150 bar."
+  ]
+ },
+ "accu": {
+  "how": [
+   "Pompmotor Q0.0 met ontlastklep Y0 (Q0.1): aan = de pomp laadt de accumulator (30 bar/s, tijdversneld), uit = hij draait onbelast. De accumulator verliest ongeveer 1 bar/s door lekkage.",
+   "Elke klemslag (Y1 aan of uit) kost ongeveer 20 bar olie. De klemmen bewegen alleen bij minstens 60 bar. Y9 (Q0.5) = afblaasklep: uit = de accumulator loopt leeg naar de tank.",
+   "Storingen van de machine: laden in de eerste 0.8 s na de motorstart, 3 s laden bij de overstortdruk (200 bar), de pomp die zonder olie draait."
+  ]
+ },
+ "prodcell": {
+  "how": [
+   "Zolang ‘productie vrijgegeven’ (Q0.0) aan is en de machine materiaal heeft en geen storing, maakt hij elke 2 s een onderdeel (3 s bij ‘Machine loopt traag’).",
+   "Aan het einde van elke cyclus: ‘cyclus klaar’ I0.2 gedurende 200 ms, met ‘onderdeel OK’ I0.3 (0 bij afkeur; ‘Versleten gereedschap’ maakt van elk 4e onderdeel afkeur).",
+   "Storing → I0.4 = 1 en de machine stopt; lege invoer → I0.5 = 0. De machine telt onderaan zijn eigen run-, storings- en tekortseconden, zodat je kunt vergelijken."
+  ]
+ },
+ "propaxis": {
+  "how": [
+   "AQW0 = −27648 … +27648 stelt het ventiel in van −100 tot +100 % debiet; 100 % = 200 mm/s. Q0.0 geeft de ventielversterker vrij (zonder blijft het ventiel dicht).",
+   "AIW0 = positie in 0.1 mm (0 … 5000). De cilinder begint op 100 mm.",
+   "Storingen: het ventielcommando dat binnen 0.1 s meer dan 25 % verandert (drukpiek), met meer dan 30 mm/s tegen een uiteinde van de cilinder botsen."
+  ]
+ },
+ "building": {
+  "how": [
+   "De PLC-klok wordt gelezen in AIW10 (uur), AIW11 (minuut), AIW12 (weekdag, 1 = maandag). Hij loopt 60 × sneller: één kloktminuut per seconde, beginnend op maandag 05:00.",
+   "De schemersensor I0.2 meldt donker vóór 06:30 en vanaf 18:00, of bij ‘Donkere wolken’.",
+   "De machine telt de beltonen van de ploegen en de verwarmingsuren; hij geeft een storing als de bel langer dan 10 s overgaat."
+  ]
+ },
+ "softstart": {
+  "how": [
+   "KM1 (Q0.0) voedt de softstarter; RUN (Q0.1) start zijn rampup van 3 s; als de motor op volle snelheid is, sluit de starter zijn relais ‘einde rampup’ (I0.2). KM2 (Q0.2) overbrugt de starter.",
+   "RUN weghalen met KM1 aan geeft de uitloop van 3 s. De contacten van KM2 openen ongeveer 60 ms na zijn spoel.",
+   "Storingen: KM2 vóór het einde van de rampup, RUN weggehaald terwijl KM2 gesloten is, KM1 geopend terwijl de motor nog draait (geen uitloop), de starter die de stroom langer dan 8 s voert."
+  ]
+ },
+ "modbus": {
+  "how": [
+   "De PLC schrijft de aanvraag in AQW0–AQW3 (slave, functie, register, aantal of waarde) en zet REQ (Q0.0). De module verstuurt hem met 19200 baud, wacht op het antwoord en zet DONE (data in AIW1–AIW3) of ERROR (reden in AIW0). Beide blijven aan tot REQ 0 wordt; een nieuwe aanvraag heeft een nieuwe rising edge van REQ nodig.",
+   "Slave 1 (temperatuurregelaar): register 0 = temperatuur, 1 = setpoint (schrijfbaar met functie 6), 2 = uitgang %, 3 = verwarming. Slave 2 (energiemeter): register 0 = vermogen in 0.1 kW, 1 = energie low word, 2 = energie high word. Andere registers geven exception 2 (ongeldig adres).",
+   "Acties: een slave loskoppelen (timeout na 300 ms), ruis (elk 3e antwoord heeft een foute CRC). Bovenaan de tekening staan de laatste frames in hex: de CRC is amber."
+  ]
+ },
+ "resstart": {
+  "how": [
+   "KM1 (Q0.0) voedt de ventilatormotor via drie weerstanden, zodat hij met minder spanning en ongeveer 4 × stroom start. Na enkele seconden overbrugt KM2 (Q0.1) de weerstanden. I0.3 is het hulpcontact van KM2: 1 = echt gesloten.",
+   "De weerstanden zijn gemaakt voor een korte start. Als KM2 niet sluit, branden ze na enkele seconden door. KM2 sluiten terwijl de motor nog langzaam draait is een directe start: de automaat valt af.",
+   "Gebruikelijk programma: seal-in voor KM1, een TON voor de weerstandstijd, KM2 = KM1 EN timer. Beter: vergelijk het KM2-commando met zijn terugmelding en stop met een alarm als ze verschillen."
+  ]
+ },
+ "autotrafo": {
+  "how": [
+   "KM3 (Q0.2) sluit het sterpunt van de autotransformator en KM2 (Q0.1) verbindt hem met het net: de motor krijgt 65 % spanning van de aftakking, en het net ziet slechts 42 % van de directe startstroom.",
+   "Omschakeling: KM3 opent, de runcontactor KM1 (Q0.0) sluit, daarna opent KM2. De motor is nooit spanningsloos (gesloten overgang). KM1 en KM3 samen sluiten een deel van de wikkeling kort. De transformator oververhit als KM2 aan blijft.",
+   "Gebruikelijk programma: run-latch, een TON voor de starttijd, sterpunt en runcontactor met NC-contacten op interlock, een korte TON na KM1 om KM2 te laten afvallen."
+  ]
+ },
+ "rotorres": {
+  "how": [
+   "Een sleepringmotor heeft zijn rotorwikkeling op drie ringen. Weerstanden in dat circuit geven een hoog koppel bij een lage stroom: de breker start volbelast met minder dan 2 × nominale stroom.",
+   "KM1 (Q0.0) start de motor met alle weerstand erin. K11, K12 en K13 (Q0.1 tot Q0.3) overbruggen daarna de weerstanden stap voor stap. Een stap die te vroeg sluit geeft een stroompiek boven de limiet van de automaat (rode lijn).",
+   "Gebruikelijk programma: seal-in voor KM1 en een keten van timers, waarbij elke stap de timer van de volgende start. Weerstanden die in het circuit blijven, worden te heet en de motor blijft langzaam."
+  ]
+ },
+ "busdrive": {
+  "how": [
+   "De PLC stuurt twee words naar de aandrijving: het control word AQW30 en het snelheidssetpoint AQW31 (16384 = 100 % = 1500 rpm). De aandrijving stuurt het status word AIW30 en de actuele snelheid AIW31 terug. De tekening toont beide words bit voor bit.",
+   "De aandrijving volgt een vaste volgorde: 16#047E maakt hem gereed (statusbit 0), 16#047F laat hem draaien (statusbit 2). Na een storing (statusbit 3) heeft hij een rising edge op bit 7 nodig, bijvoorbeeld 16#04FE, en moet de oorzaak weg zijn. Zonder bit 10 negeert hij de PLC.",
+   "Gebruikelijk programma: kopieer het status word naar een geheugenword en gebruik de bits ervan; één MOV-rung voor elk control word; schaal het setpoint met NORM_X en SCALE_X."
+  ]
+ },
+ "robotcell": {
+  "how": [
+   "De robot heeft zijn eigen besturing en twee taken: LOAD (aanvoer naar machine) en UNLOAD (machine naar uitvoer). De PLC kiest de taak met Q1.1 en geeft START (Q1.0). De robot antwoordt BUSY, daarna DONE. De PLC haalt START weg, de robot laat DONE vallen: dat is de handshake.",
+   "De PLC beheert de machinedeur (Q0.0) en de machinecyclus (Q0.1). CLEAR (I1.4) meldt dat de arm buiten de machine is. Een deur die niet helemaal open is als de arm naar binnen gaat, of een machinestart met open deur of de robot erin, is een crash.",
+   "Gebruikelijk programma: één stapword. Stappen voor openen, robottaak, einde handshake, sluiten, machinecyclus, en hetzelfde opnieuw voor unload. De uitgangen lezen alleen het stapnummer."
+  ]
+ },
+ "booster": {
+  "how": [
+   "Pomp op een frequentieregelaar (Q0.0 run, AQW0 snelheid 0 … 27648). Hogere snelheid = meer druk en debiet.",
+   "AIW0 = druk in 0.01 bar (IO-Link-sensor, 400 = 4.00 bar). De trend in de tekening toont de laatste 24 s; de stippellijn is 4 bar.",
+   "Kranen gaan open en dicht (acties) en een klein lek tapt altijd wat water af. Een leidingbreuk laat de druk dalen. Boven 6.5 bar blaast het veiligheidsventiel af."
+  ]
+ },
+ "sorter": {
+  "how": [
+   "Dozen komen binnen in een patroon hoog / laag. Het controlestation heeft een laag oog (elke doos) en een hoog oog (alleen hoge dozen).",
+   "Hoge dozen moeten bij de duwer worden weggeduwd (slag van 0.5 s). De band moet stilstaan tijdens het duwen.",
+   "Gebruikelijk programma: onthoud ‘hoog’ bij het controlestation (tracking), duw als die doos de duwer bereikt."
+  ]
+ },
+ "carwash": {
+  "how": [
+   "Rijd de auto in en uit met de actieknoppen. Het portaal rijdt 4 s heen en 4 s terug met zeep, borstels of spoelwater; daarna de droger.",
+   "Water zonder auto, of uitrijden tijdens het wassen, is een storing.",
+   "Elke auto die vertrekt wordt beoordeeld op zeep, borstel, spoeling en droogtijd."
+  ]
+ },
+ "pumps": {
+  "how": [
+   "Afvalwater stroomt binnen met 6 %/s (storm: 16 %/s). Elke pomp voert 10 %/s af.",
+   "Niveauschakelaars 20 / 70 / 85 %. De ingangen ‘Pomp OK’ vallen naar 0 als een pomp uitvalt. Overlopen of een droogdraaiende pomp is een storing.",
+   "Gebruikelijk programma: vraaglatch 70 → 20 %, wisseling bedrijfs- en reservepomp aan het eind van elke cyclus, de reservepomp helpt boven 85 %."
+  ]
+ },
+ "atank": {
+  "how": [
+   "Een 4–20 mA niveauzender leest op AIW0 (6400 = 0 %, 32000 = 100 %). Een regelklep opent 0–100 % vanaf AQW0 (0–32000).",
+   "Er wordt voortdurend water afgenomen. De trend toont het niveau ten opzichte van het setpoint van 50 %.",
+   "Gebruikelijk programma: schalen naar %, alarmen met vergelijkingen, daarna een P-regelaar (fout × versterking, begrensd)."
+  ]
+ },
+ "drill": {
+  "how": [
+   "Klem, spindel, voedingsslede (omlaag in 4 s, omhoog in 2 s) met eindschakelaars boven en onder, en een uitstoter.",
+   "Boren vraagt een draaiende spindel EN een geklemd onderdeel. Uitstoten vraagt een open klem en een boor die boven staat.",
+   "Gebruikelijk programma: een stapsequence; STOP trekt de boor terug naar een veilige positie."
+  ]
+ },
+ "oven": {
+  "how": [
+   "De verwarming levert ongeveer 25 °C/s; de oven koelt langzaam af, veel sneller met open deur. Thermostaten schakelen bij 170 en 180 °C.",
+   "Verwarming met open deur, of zonder ventilator, is een storing.",
+   "Elke bakplaat wordt beoordeeld als de deur opent: ongeveer 10 s op baktemperatuur, nooit boven 205 °C."
+  ]
+ },
+ "washer": {
+  "how": [
+   "Deurslot, waterklep (12 %/s), verwarming (heeft water nodig), trommel links/rechts, afvoerpomp (20 %/s) en snel centrifugeren.",
+   "Water of trommel met een ontgrendelde deur, centrifugeren met water, of ontgrendelen terwijl hij vol is, zijn storingen.",
+   "Elke lading wordt beoordeeld als de deur opent: ≥ 8 s warm gewassen met een omkerende trommel, ≥ 3 s gecentrifugeerd."
+  ]
+ },
+ "crane": {
+  "how": [
+   "De brug rijdt tussen de stations A, B en C (sensoren op de rijbaan). De hijs laat de haak zakken en omhoog gaan; een magneet pakt de last.",
+   "Rijden met de haak omlaag, de magneet loslaten in de lucht, of tegen de eindaanslagen botsen zijn storingen.",
+   "Gebruikelijk programma: sequence van negen stappen; STOP pauzeert de beweging maar de magneet blijft vasthouden."
+  ]
+ },
+ "indexer": {
+  "how": [
+   "Een draaitafel met 3 vakken: LADEN → PERS → UITWERPEN. ‘In positie’ is aan als de vakken op één lijn staan met de stations.",
+   "Draaien met de pers omlaag of de uitstoter uit is een crash. Een onderdeel uitwerpen dat niet is geperst telt als slecht.",
+   "Gebruikelijk programma: werk de stations af terwijl ‘in positie’ aan is en index daarna één steek (rising edge van ‘in positie’)."
+  ]
+ },
+ "greenhouse": {
+  "how": [
+   "Temperatuur op AIW0 (0–50 °C, 512 counts per °C). Verwarming, motor voor het dakluik met eindschakelaars open/dicht, ventilator, druppelirrigatie.",
+   "‘Zonnige dag’ verwarmt de kas, ‘Koude nacht’ koelt hem af. De grond droogt na verloop van tijd uit; te veel water laat de bedden onderlopen.",
+   "Gebruikelijk programma (ST): schalen, hysterese 20/22 °C voor de verwarming en 26/23 °C voor het luik, irrigatiepulsen, alarm."
+  ]
+ },
+ "gate": {
+  "how": [
+   "De poort schuift in 5 s helemaal open. Eindschakelaars: I0.2 open, I0.3 dicht. Fotocel I0.4 = 0 als de doorgang is geblokkeerd; veiligheidslijst I0.5 = 0 als de poort iets raakt.",
+   "Sluiten op de auto is een storing.",
+   "Gebruikelijk programma: één afstandsbedieningsknop die cyclisch open → stop → dicht → terug schakelt, automatisch sluiten, veiligheidsomkering."
+  ]
+ },
+ "compressor": {
+  "how": [
+   "De belastklep laat de compressor druk opbouwen (+0.6 bar/s); onbelast draait hij alleen stationair. Er wordt voortdurend lucht gebruikt.",
+   "Belast starten blokkeert de motor; meer dan 3 starts per minuut laat hem oververhitten; bij 10.6 bar blaast het veiligheidsventiel af.",
+   "Gebruikelijk programma: hysterese 6/8 bar, onbelast starten, 15 s nalooptijd, storingslatch."
+  ]
+ },
+ "capline": {
+  "how": [
+   "Flessen bewegen telkens één steek. Als een fles bij de vuller staat, staat de fles ervoor bij de sluiter.",
+   "Bewegen tijdens het vullen of met de sluiter omlaag, en een lege fles sluiten, zijn storingen. Elke fles die vertrekt moet vol EN gesloten zijn.",
+   "Gebruikelijk programma: wachttijd na aankomst, beide stations werken parallel, verder als beide klaar zijn."
+  ]
+ },
+ "pickplace": {
+  "how": [
+   "Uitstoter A (veerterugslag, Q0.0) duwt het onderste onderdeel uit het magazijn naar de oppakpositie. A0/A1 geven aan waar hij is. Duwen naar een bezette oppakpositie is een vastloper.",
+   "X-as: stangloze cilinder op een 5/3 ventiel met gesloten middenstand. Q0.1 rechts, Q0.2 links, beide uit = hij stopt waar hij is. Stationssensoren: I1.0 oppakpunt, I1.1 afkeurgoot, I1.2 band. X bewegen met de grijper omlaag is een crash.",
+   "Z-as: bistabiel 5/2 ventiel, Q0.3 spoel OMLAAG, Q0.4 spoel OMHOOG. Het ventiel onthoudt de laatste spoel. Z boven I1.3, Z onder I1.4. Beide spoelen tegelijk is een storing.",
+   "Vacuümgrijper Q0.5, vacuümschakelaar I1.5 = onderdeel vastgehouden. Het vacuüm in de lucht uitschakelen laat het onderdeel vallen. Metaalsensor I0.7 ziet het onderdeel alleen bij het oppakpunt.",
+   "Band Q0.6 voert geplaatste onderdelen af; I1.6 = plaatspositie vrij. Metalen onderdelen horen op de band, kunststof onderdelen in de goot (tellers goed / fout)."
+  ]
+ },
+ "fixture": {
+  "how": [
+   "Eén station, drie gereedschappen. Elk gereedschap draagt een barcode: 1001 = gereedschap A (3 klemmen), 2002 = gereedschap B (6 klemmen), 4004 = gereedschap C (4 klemmen: 1+2, 3, 4, 1.5 s, samen loslaten). ‘Onbekend gereedschap’ heeft code 3003; een ‘beschadigd label’ kan niet gelezen worden.",
+   "Scanner: zet Q0.7 aan; na 0.3 s antwoordt hij ‘lezing OK’ (I0.5) met de code in AIW2 (%IW2), of ‘geen lezing’ (I0.6).",
+   "Elke klem heeft een gesloten (I1.x) en een open (I2.x) sensor. Een klem aansturen die het gereedschap niet heeft, het gereedschap verwijderen terwijl het geklemd is, of bewerken met een open klem zijn storingen.",
+   "De HMI toont wat je programma schrijft: MW20 melding, MW21 gereedschap, MW22 stap, MW24/MW25 aantallen onderdelen, MW26 alarm. Elk onderdeel wordt beoordeeld op klemvolgorde, bewerkingstijd en losmaakvolgorde.",
+   "Keuzeschakelaar UIT / HAND / AUTO op I4.0 (HAND) en I4.1 (AUTO). HMI-toetsen: klem 1 … 6 (I3.0 … I3.5), schroef (I3.6, vasthouden), C/O (I3.7). De klemtoetsen verschijnen op het HMI-scherm in HAND. Productieorders: MW30 benodigd gereedschap, MW31 klaar, MW32 aantal; MW27 telt gereedschap C. Het geladen ladder-voorbeeld is de versie met 2 gereedschappen met UIT / HAND / AUTO; de projecten Opspanstation 1/5 … 5/5 bouwen het stap voor stap op."
+  ]
+ },
+ "palletizer": {
+  "how": [
+   "De aanvoer brengt dozen; de dozenduwer vormt rijen van 3 op de tafel; de rijenduwer schuift een rij op de pallet; de heftafel zakt één laag per 2 rijen.",
+   "Te volle rijen of lagen en duwers die elkaar raken zijn storingen. Volle pallets (3 × 2 × 3) vertrekken op de palletband.",
+   "Gebruikelijk programma: stapsequence + drie geneste counters."
+  ]
+ }
+}

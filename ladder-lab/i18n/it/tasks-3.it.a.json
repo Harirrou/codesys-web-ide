@@ -1,0 +1,696 @@
+[
+{
+"id": "vlv-bistable",
+"level": 5,
+"plant": "valvebench",
+"title": "Valvola bistabile: basta un impulso",
+"brief": "Il cilindro A ha una valvola <b>5/2 bistabile</b>: <b>Y1</b> (Q0.0) lo porta avanti, <b>Y2</b> (Q0.1) indietro, e la valvola <b>ricorda</b> la posizione. <b>START</b> con A indietro porta A avanti; il <b>START</b> successivo lo riporta indietro. Dai a ogni coil solo un <b>impulso</b>: spegnilo appena il sensore di fine corsa è raggiunto. <b>Mai</b> Y1 e Y2 accese insieme. STOP spegne entrambi i coil.",
+"hints": [
+"Ricava un bit di fronte da START (P(I0.0) COIL(M2.0)) e usalo due volte: con A indietro (A0) significa «vai avanti», con A avanti (A1) significa «torna indietro».",
+"Due bit di memoria: M0.0 «in uscita» (reset a A1), M0.1 «in rientro» (reset a A0). Y1 = M0.0 AND NOT M0.1, Y2 = M0.1 AND NOT M0.0."
+],
+"tests": [
+"START: A avanti, poi il coil si spegne e A resta avanti",
+"START successivo: A indietro, poi il coil si spegne"
+],
+"never": [
+"Y1 e Y2 erano ON insieme: la valvola non sa dove andare."
+]
+},
+{
+"id": "vlv-midstop",
+"level": 5,
+"plant": "valvebench",
+"title": "Valvola 5/3: STOP a metà corsa",
+"brief": "Il cilindro B ha una valvola <b>5/3 a centri chiusi</b>: <b>Y3</b> (Q0.2) avanti, <b>Y4</b> (Q0.3) indietro, <b>entrambe spente = stop e tenuta</b>. <b>START</b> con B indietro: B va avanti fino a B1 e torna da solo a B0. <b>STOP</b> in qualsiasi momento: entrambi i coil spenti, B si ferma <b>dove si trova</b>. Un START dopo uno stop riporta B a casa. Mai entrambi i coil accesi.",
+"hints": [
+"Due bit di memoria: M1.0 «in uscita», M1.1 «in rientro». A B1: SET rientro, poi RST uscita (in questo ordine).",
+"STOP fa il reset di entrambi i bit. START quando B non è a casa e non è in uscita: SET rientro."
+],
+"tests": [
+"Va avanti e torna da solo",
+"STOP: B si ferma a metà e tiene la posizione",
+"START dopo uno stop riporta B a casa"
+],
+"never": [
+"Y3 e Y4 erano ON insieme."
+]
+},
+{
+"id": "vlv-lift",
+"level": 5,
+"plant": "valvebench",
+"title": "Sollevatore verticale: non deve cadere",
+"brief": "Il sollevatore <b>C</b> regge un carico con una valvola <b>5/3 a centri chiusi</b>: <b>Y5</b> (Q0.4) su, <b>Y6</b> (Q0.5) giù. Lo muovi in jog con pulsanti a uomo presente: <b>Jog SU</b> (I1.0) e <b>Jog GIÙ</b> (I1.1). Rilascio = <b>entrambi i coil spenti</b>, quindi la valvola blocca l’aria e il carico resta dov’è. Fermati ai sensori di fine corsa C0 (su) e C1 (giù). Con entrambi i pulsanti, o con STOP premuto: nessun movimento.",
+"hints": [
+"Un rung per ogni coil: il pulsante jog, NOT l’altro pulsante jog, NOT il suo sensore di fine corsa, AND STOP non premuto (STOP è cablato NC: un contatto NO di I0.1 è chiuso quando STOP è libero)."
+],
+"tests": [
+"Giù e su finché tieni premuto, stop ai fine corsa",
+"Rilascio: il carico si ferma e tiene",
+"Entrambi i pulsanti: nessun movimento",
+"STOP premuto: niente jog"
+],
+"never": [
+"Y5 e Y6 erano ON insieme."
+]
+},
+{
+"id": "bug-vlv-both",
+"level": 5,
+"plant": "valvebench",
+"title": "Caccia al bug: il cilindro A non torna mai indietro",
+"brief": "Un collega ha scritto questo programma come se il cilindro A avesse una valvola <b>monostabile</b>: il coil di uscita <b>Y1</b> resta acceso. Ma A ha una valvola <b>5/2 bistabile</b>. START: A va avanti, poi dovrebbe tornare da solo con <b>Y2</b>. Non succede mai. Scopri perché e correggi, senza mai accendere Y1 e Y2 insieme.",
+"hints": [
+"Osserva Q0.0 e Q0.1 quando A raggiunge A1: che cosa fa una valvola bistabile con due coil accesi?",
+"Y1 deve spegnersi prima che Y2 si accenda: fai il reset di M0.0 quando A1 è raggiunto."
+],
+"tests": [
+"Va avanti e torna da solo",
+"Funziona anche un secondo ciclo"
+],
+"never": [
+"Y1 e Y2 erano ON insieme: una valvola bistabile allora resta dov’è."
+]
+},
+{
+"id": "fb-startstop",
+"level": 5,
+"plant": "panel",
+"title": "FB 1/5: start / stop con memoria",
+"brief": "Tre nastri, ciascuno con il proprio START (PB1, PB2, PB3); STOP li ferma tutti. Il blocco deve <b>ricordare</b> che il suo nastro è in marcia: serve memoria, quindi un <b>FB</b>. Crea <b>FB_StartStop</b> (IN Start, IN Stop, OUT Run) con una <b>#Mem</b> statica all’interno, e tre istanze: Conv1 → L1, Conv2 → L2, Conv3 → L3.",
+"hints": [
+"+ Blocco → Tipo FB. #Mem non è un parametro: ogni #nome che usi dentro diventa memoria propria del blocco, una per istanza.",
+"Seal-in su #Mem: NO(#Start) | NO(#Stop) COIL(#Mem) con NO(#Mem) sul ramo.",
+"Ogni CALL vuole il suo nome di istanza: CALL(FB_StartStop,Conv1,Start=I0.0,Stop=I0.3,Run=Q0.0)."
+],
+"tests": [
+"Ogni START avvia il suo nastro, che continua a girare",
+"STOP ferma tutti e tre"
+],
+"tags": {
+"Q0.0": "Nastro 1",
+"Q0.1": "Nastro 2",
+"Q0.2": "Nastro 3"
+}
+},
+{
+"id": "fb-toggle",
+"level": 5,
+"plant": "panel",
+"title": "FB 2/5: toggle, un pulsante per accendere e spegnere (colloquio)",
+"brief": "«Scrivi un blocco: una pressione = ON, un’altra pressione = OFF.» Lo chiede ogni selezionatore. Servono un <b>fronte</b> e uno <b>stato</b> che resta: memoria, quindi un FB. Crea <b>FB_Toggle</b> (IN Btn, OUT Q) e usalo per due luci: PB1 → L1, PB2 → L2. Tenendo premuto il pulsante non deve lampeggiare.",
+"hints": [
+"Prima il fronte: P(#Btn) COIL(#E).",
+"Decidi prima di cambiare: NO(#E) NC(#S) COIL(#Up) e NO(#E) NO(#S) COIL(#Dn). Poi NO(#Up) SET(#S), NO(#Dn) RST(#S), NO(#S) COIL(#Q)."
+],
+"tests": [
+"Premi: acceso. Premi di nuovo: spento",
+"Pulsante tenuto premuto: nessun lampeggio",
+"Due luci, due memorie"
+],
+"tags": {
+"I0.0": "PB1 luce 1",
+"I0.1": "PB2 luce 2",
+"Q0.0": "Luce 1",
+"Q0.1": "Luce 2"
+}
+},
+{
+"id": "fb-debounce",
+"level": 5,
+"plant": "panel",
+"title": "FB 3/5: antirimbalzo di un sensore",
+"brief": "Un galleggiante in un serbatoio in movimento va a scatti tra on e off. Crea <b>FB_Debounce</b> (IN In, OUT Q): Q segue In solo dopo che In è rimasto <b>stabile ON per 0.5 s</b>; Q si spegne subito quando In si spegne. Un timer ha bisogno di memoria: FB. Due istanze: SW1 → L1, SW2 → L2.",
+"hints": [
+"NO(#In) TON(#T,500ms) e NO(#T) COIL(#Q). #T è il timer proprio del blocco: uno per istanza."
+],
+"tests": [
+"On solo dopo 0.5 s, off subito",
+"I rimbalzi non passano",
+"Due sensori, due timer"
+],
+"tags": {
+"I0.4": "SW1 sensore 1",
+"I0.5": "SW2 sensore 2",
+"Q0.0": "Sensore 1 pulito",
+"Q0.1": "Sensore 2 pulito"
+}
+},
+{
+"id": "fb-batch",
+"level": 5,
+"plant": "panel",
+"title": "FB 4/5: un contatore di lotto con dimensione",
+"brief": "Due linee di imballaggio mettono i pezzi in scatole. Crea <b>FB_Batch</b> (IN Part, IN Reset, IN Size INT, OUT Count INT, OUT Full): +1 per ogni pezzo (un conteggio per pressione), Full quando Count = Size, poi non si conta più fino al Reset. Linea A: PB1, dimensione MW30, conteggio MW40, L1. Linea B: PB2, dimensione MW32, conteggio MW42, L2. PB3 azzera entrambe.",
+"hints": [
+"P(#Part) NC(#Full) ADD(#Count,1,#Count) conta una volta per pressione e si ferma quando è pieno.",
+"CMP(#Count>=#Size) COIL(#Full) e NO(#Reset) MOV(0,#Count)."
+],
+"tests": [
+"Linea A: 3 pezzi riempiono la scatola, poi non conta più",
+"La linea B conta per conto suo, PB3 azzera"
+],
+"tags": {
+"I0.0": "PB1 pezzo linea A",
+"I0.1": "PB2 pezzo linea B",
+"I0.2": "PB3 reset",
+"MW30": "Dimensione A",
+"MW32": "Dimensione B",
+"MW40": "Conteggio A",
+"MW42": "Conteggio B",
+"Q0.0": "Scatola A piena",
+"Q0.1": "Scatola B piena"
+}
+},
+{
+"id": "bug-fb-global",
+"level": 5,
+"plant": "panel",
+"title": "Caccia al bug: un nastro avvia l’altro",
+"brief": "Un collega ha scritto FB_StartStop e l’ha usato per due nastri. Premi PB1: <b>entrambi</b> i nastri partono. Scopri perché e correggi il blocco. (Dritta per i colloqui: è l’errore più comune con gli FB.)",
+"hints": [
+"M10.0 è UN solo bit per tutto il PLC. Entrambe le istanze lo scrivono e lo leggono.",
+"Dentro un FB tieni la memoria nel blocco: usa #Mem al posto di M10.0. Ogni istanza ha così la sua #Mem."
+],
+"tests": [
+"PB1 avvia solo il nastro 1",
+"PB2 avvia solo il nastro 2, STOP li ferma entrambi"
+],
+"tags": {
+"Q0.0": "Nastro 1",
+"Q0.1": "Nastro 2"
+}
+},
+{
+"id": "bug-fc-forgets",
+"level": 5,
+"plant": "panel",
+"title": "Caccia al bug: la funzione che dimentica",
+"brief": "Le pompe 1 e 2 devono partire con PB1 / PB2 e restare in marcia fino a STOP. Con questo programma una pompa gira solo <b>finché il pulsante è tenuto premuto</b>. La logica sembra giusta. Perché dimentica, e come si corregge nel modo giusto?",
+"hints": [
+"In una FC, #Mem è una variabile temporanea: viene scartata a ogni chiamata, quindi il seal-in si perde allo scan successivo.",
+"Trasformala in un FB (Tipo: FB, nome FB_StartStop) e dai a ogni CALL un’istanza: Pump1, Pump2. Ora #Mem è statica: resta."
+],
+"tests": [
+"Una pompa continua a girare dopo il rilascio del pulsante",
+"STOP ferma entrambe"
+],
+"tags": {
+"Q0.0": "Pompa 1",
+"Q0.1": "Pompa 2"
+}
+},
+{
+"id": "fx-next-dead",
+"level": 5,
+"plant": "panel",
+"title": "Il pulsante NEXT che non fa niente",
+"brief": "<b>PB1</b> = NEXT. Quattro programmi, mostrati su <b>L1…L4</b>: una pressione = un programma avanti, dopo il 4 si torna all’1. Si parte dal programma 1.",
+"hints": [
+"Elimina per un momento il rung «4 → 1» e premi NEXT. Dove arriva?",
+"Usa Passo-passo (uno scan alla volta) tenendo premuto PB1: guarda MW0 cambiare dentro UNO scan, rung dopo rung.",
+"Fai una sola transizione per scan: sostituisci i quattro rung con NO(M1.0) ADD(MW0,1,MW0) e CMP(MW0>3) MOV(0,MW0)."
+],
+"tests": [
+"Parte dal programma 1; quattro pressioni tornano a 1",
+"Una pressione: programma 2",
+"Tre pressioni: programma 4. Tenendo premuto: nessun altro passo"
+],
+"fix": {
+"complaint": "NEXT dovrebbe scorrere i programmi 1, 2, 3, 4. Lo premo e non succede niente: la spia 1 resta accesa. Il pulsante e l’ingresso vanno bene, li ho misurati.",
+"why": "Non faceva niente? In realtà passava da 1 → 2 → 3 → 4 → 1 in un solo scan. Ogni rung cambiava il passo, e il rung dopo vedeva il nuovo passo con lo stesso impulso ancora attivo.",
+"real": "Ordine di scansione. Una catena di passi deve fare UNA transizione per scan: somma 1 in un solo rung, usa CASE in ST, oppure azzera l’impulso dopo la prima transizione."
+}
+},
+{
+"id": "fx-ghost-fault",
+"level": 5,
+"plant": "motor",
+"title": "Il guasto che nessuno vede",
+"brief": "<b>FWD</b> avvia il motore (K1, Q0.0) fino a <b>STOP</b>. Uno scatto del termico (I0.3 = 0) lo ferma e accende la <b>Spia di guasto</b> (Q0.3) finché è scattato. <b>MW10</b> conta i guasti: +1 per ogni guasto vero, e nient’altro.",
+"hints": [
+"Avvia il motore tre volte e guarda MW10. Poi usa Passo-passo: uno scan alla volta, tenendo premuto FWD.",
+"Nel primo scan dopo FWD: M0.0 è accesa? Q0.0 è già accesa quando viene risolto il rung del guasto?",
+"Sposta il rung «Contattore K1» sopra il rung del guasto. Così Q0.0 è già scritta quando il controllo viene eseguito."
+],
+"tests": [
+"FWD avvia il motore, STOP lo ferma",
+"Tre avviamenti puliti: il contatore guasti resta 0",
+"Un vero scatto del termico: motore spento, spia accesa, contatore + 1"
+],
+"fix": {
+"complaint": "Il contatore guasti sull’HMI sale di uno a ogni avviamento. Nessuno vede mai un guasto e il motore gira bene. La direzione chiede perché abbiamo 300 guasti motore a settimana.",
+"why": "Il controllo «comandato ma contattore non chiuso» stava SOPRA il rung che aziona il contattore. Nel primo scan di ogni avviamento il comando era attivo e l’uscita non ancora: un guasto per 10 ms.",
+"real": "Ancora ordine di scansione. Calcola un valore prima del rung che lo usa, e dai alla retroazione reale un breve ritardo."
+}
+},
+{
+"id": "fx-stop-restart",
+"level": 5,
+"plant": "cylinders",
+"title": "STOP, e poi si è mosso",
+"brief": "<b>START</b> con A e B a casa: A avanti, poi B avanti, poi entrambi indietro. Un ciclo per ogni START. <b>STOP</b>: entrambi i cilindri tornano subito a casa e il ciclo è <b>finito</b>: niente si muove più finché non c’è un nuovo START.",
+"hints": [
+"START, poi premi e TIENI premuto STOP a metà ciclo. Guarda MW0 nella lista I/O. Ora rilascia STOP.",
+"Le valvole sono spente mentre STOP è premuto. Che cosa ricorda a che punto era la sequenza?",
+"Aggiungi un ultimo rung: NC(I0.1) MOV(0,MW0). STOP è cablato NC, quindi NC(I0.1) è vero mentre è premuto."
+],
+"tests": [
+"Un ciclo normale: A avanti, B avanti, entrambi indietro",
+"STOP premuto: entrambe le valvole spente",
+"STOP rilasciato: niente si muove fino a START",
+"Un nuovo START dopo STOP dà un ciclo completo"
+],
+"fix": {
+"complaint": "Si è inceppato un pezzo. Ho premuto STOP e ho messo dentro la mano. Quando ho lasciato il pulsante, il cilindro A è schizzato fuori di nuovo. Nessuno aveva premuto START.",
+"why": "STOP spegneva le valvole solo finché era premuto. Il numero del passo era rimasto dov’era, quindi al rilascio la sequenza è semplicemente proseguita. STOP deve anche terminare la sequenza: passo := 0.",
+"real": "Un classico pericoloso. Uno stop deve azzerare lo stato, e una ripartenza deve richiedere un nuovo START."
+}
+},
+{
+"id": "fx-truck",
+"level": 5,
+"plant": "panel",
+"title": "Il camion che non è mai pieno",
+"brief": "<b>PB1</b> = un sacco riempito: +1 in <b>MW10</b>. Un sacco pesa 25.0 kg = 250 (in 0.1 kg). <b>MD20</b> = peso totale = sacchi × 250. <b>L5</b> (Q0.4) si accende quando il totale raggiunge 5 t = <b>50000</b>. PB3 = nuovo camion (conteggio 0).",
+"hints": [
+"Scrivi 100 in MW10 nella lista I/O, poi 150, poi 200. Guarda MW12 e MD20.",
+"Qual è il numero più grande che una word MW può contenere?",
+"Moltiplica direttamente nella word a 32 bit: MUL(MW10,250,MD20), ed elimina la copia."
+],
+"tests": [
+"Due sacchi: 50.0 kg",
+"100 sacchi: 2.5 t, non pieno",
+"200 sacchi: 5 t, camion pieno"
+],
+"fix": {
+"complaint": "La spia «camion pieno» dovrebbe accendersi a 5 tonnellate. Non si accende mai. Gli autisti partono in sovraccarico e paghiamo le multe. Con pochi sacchi il peso sull’HMI è giusto.",
+"why": "Il prodotto conteggio × 250 finiva in una word a 16 bit (INT), che non può contenere più di 32767. Su un PLC reale salterebbe addirittura a un numero negativo; questo simulatore lo ferma a 32767. I risultati grandi richiedono una word a 32 bit (MD / DINT).",
+"real": "Overflow degli interi: totali, contatori × peso, posizioni di encoder. Funziona in tutti i test con numeri piccoli."
+}
+},
+{
+"id": "fx-service",
+"level": 5,
+"plant": "panel",
+"title": "La spia di manutenzione che ritorna",
+"brief": "<b>SW1</b> = la macchina è in marcia. Dopo <b>5 s</b> di marcia in totale (anche in più riprese) la spia <b>L8</b> «Manutenzione richiesta» (Q0.7) si accende e resta accesa. <b>PB3</b> = manutenzione fatta: spia spenta, e i 5 s ripartono da zero.",
+"hints": [
+"Lascia arrivare a 5 s, premi PB3 e guarda T0 nella lista I/O.",
+"Che cosa riattiva M0.0 subito dopo il reset?",
+"Aggiungi NO(I0.2) RST(T0): PB3 deve fare il reset anche del timer."
+],
+"tests": [
+"Manutenzione richiesta dopo 5 s in totale, in due riprese",
+"RESET: la spia si spegne e resta spenta",
+"Dopo RESET i 5 s ripartono da zero"
+],
+"fix": {
+"complaint": "Dopo la manutenzione premo RESET. La spia si spegne mentre tengo premuto il pulsante e torna appena lo lascio.",
+"why": "RESET azzerava la memoria della spia, ma il timer retentive (RTO) manteneva il suo tempo. Un timer retentive non si azzera mai da solo: ha bisogno del suo RESET.",
+"real": "Contaore di funzionamento, promemoria cambio filtro e ingrassaggio. Azzerare il messaggio non vuol dire azzerare la causa."
+}
+},
+{
+"id": "fx-monday",
+"level": 5,
+"plant": "panel",
+"title": "STOP in certe mattine",
+"brief": "<b>PB1</b> = pezzo finito: pezzi (MW12) + 1 e il tempo ciclo (MW16, secondi) viene sommato al tempo totale (MW10). <b>SW1</b> = mostra la media sull’HMI: <b>MW14</b> = MW10 ÷ MW12. <b>PB3</b> = nuovo turno: tempo e pezzi a 0. Il PLC non deve mai fermarsi; senza pezzi la media è 0.",
+"hints": [
+"Fai quello che fanno i due operatori: A fa un pezzo e poi attiva SW1. B attiva prima SW1.",
+"Leggi il messaggio rosso del PLC. Quale valore è 0 all’inizio del turno?",
+"Metti CMP(MW12>0) davanti al DIV, e aggiungi un rung NO(I0.4) CMP(MW12==0) MOV(0,MW14)."
+],
+"tests": [
+"Operatore A: tre pezzi da 20 s, poi il display: 20",
+"Operatore B: prima il display. Il PLC continua a girare",
+"Nuovo turno con il display acceso"
+],
+"fix": {
+"complaint": "Certe mattine il PLC è in STOP all’inizio del turno, altre no. Sembra dipendere da chi avvia il turno. Dopo un riavvio gira tutto il giorno.",
+"why": "Media = tempo ÷ pezzi. Con il display acceso prima del primo pezzo, pezzi = 0: una divisione per zero ferma il PLC. Un operatore attiva prima il display, l’altro no.",
+"real": "Dividi solo quando il divisore non è 0. Stessa trappola: medie, velocità (÷ tempo), percentuali (÷ totale), a inizio turno e dopo un reset del counter."
+}
+},
+{
+"id": "fx-pw-restart",
+"level": 5,
+"plant": "motor",
+"title": "La sega che si è svegliata",
+"brief": "<b>START</b> (I0.0) avvia la sega (Q0.0) con la spia di marcia (Q0.2). <b>STOP</b> (I0.2) o un sovraccarico (I0.3 off) la ferma. <b>MW50</b> conta gli avviamenti e deve sopravvivere a un blackout. Dopo un blackout la sega deve <b>restare spenta</b> finché non si preme START.",
+"hints": [
+"Avvia la sega, poi premi Mancanza rete due volte (off, on). Quale memoria è ancora ON dopo il blackout?",
+"M50.0 e oltre è retentive. «La sega è in marcia» è qualcosa che il PLC deve ricordare dopo un blackout? E il numero degli avviamenti?",
+"Usa M0.0 per la memoria di marcia (tre punti). Oppure tieni M50.0 e aggiungi un primo rung: NO(SM0.1) RST(M50.0). Lascia MW50 dov’è."
+],
+"tests": [
+"START avvia, STOP ferma",
+"Un sovraccarico ferma la sega",
+"Dopo un blackout la sega resta spenta",
+"START funziona di nuovo, il conteggio continua"
+],
+"fix": {
+"complaint": "È andata via la corrente nella notte. Quando è tornata, la sega è partita da sola. La donna delle pulizie era vicino alla lama. Nessuno aveva premuto START.",
+"why": "La memoria di marcia era M50.0: retentive. Era ON prima del blackout, quindi era ancora ON dopo. Un comando di marcia deve morire con l’alimentazione: usa memoria normale (M0.0), oppure fai il reset del bit al primo scan (SM0.1). Tieni la memoria retentive per i dati: totali, ore, ricette.",
+"real": "EN 60204-1: una macchina non deve ripartire da sola al ritorno della tensione. Un circuito a relè lo garantisce gratis: il contattore ricade. In un PLC un SET su un bit retentive lo toglie. Nei PLC Rockwell ogni latch (OTL) è retentive."
+}
+},
+{
+"id": "tc-chain",
+"level": 5,
+"plant": "panel",
+"title": "Diagramma: tre spie, una dopo l’altra",
+"brief": "<b>PB1</b> avvia una catena: <b>L1</b>, <b>L2</b>, <b>L3</b>. <b>PB2</b> la ferma. Scrivi il programma che produce questi diagrammi. I test riproducono i segnali d’ingresso e confrontano le tue uscite con il diagramma (un fronte può essere in anticipo o in ritardo di 0.15 s).",
+"hints": [
+"PB1 è una pressione breve, ma le spie restano accese. Che cosa ti serve per prima cosa?",
+"Fai il latch di una memoria di marcia M0.0 con PB1 e interrompila con PB2. Misura il ritardo di L2 e di L3 dalla pressione.",
+"NO(M0.0) TON(T0,1s) e NO(M0.0) TON(T1,2s). L1 da M0.0, L2 da T0, L3 da T1."
+],
+"tests": [
+"Diagramma 1: start, tutto acceso, stop",
+"Diagramma 2: fermata prima di L3"
+],
+"charts": [
+{
+"title": "start, tutto acceso, stop",
+"names": {
+"I0.0": "PB1",
+"I0.1": "PB2",
+"Q0.0": "L1",
+"Q0.1": "L2",
+"Q0.2": "L3"
+}
+},
+{
+"title": "fermata prima di L3",
+"names": {
+"I0.0": "PB1",
+"I0.1": "PB2",
+"Q0.0": "L1",
+"Q0.1": "L2",
+"Q0.2": "L3"
+}
+}
+]
+},
+{
+"id": "tc-onoff",
+"level": 5,
+"plant": "panel",
+"title": "Diagramma: acceso in ritardo e spento in ritardo",
+"brief": "<b>L1</b> segue il selettore <b>SW1</b>, in ritardo a entrambe le estremità. I segnali brevi non passano. Scrivi il programma che produce questi diagrammi. I test riproducono i segnali d’ingresso e confrontano le tue uscite con il diagramma (un fronte può essere in anticipo o in ritardo di 0.15 s).",
+"hints": [
+"Misura due tempi: da SW1 on a L1 on, e da SW1 off a L1 off.",
+"Un solo timer non basta per entrambi. Quale tipo di timer ritarda l’accensione e quale lo spegnimento?",
+"NO(I0.4) TON(T0,1s), NO(T0) TOF(T1,2s), NO(T1) COIL(Q0.0)."
+],
+"tests": [
+"Diagramma 1: un segnale lungo e uno breve",
+"Diagramma 2: un nuovo segnale durante il ritardo allo spegnimento"
+],
+"charts": [
+{
+"title": "un segnale lungo e uno breve",
+"names": {
+"I0.4": "SW1",
+"Q0.0": "L1"
+}
+},
+{
+"title": "un nuovo segnale durante il ritardo allo spegnimento",
+"names": {
+"I0.4": "SW1",
+"Q0.0": "L1"
+}
+}
+]
+},
+{
+"id": "tc-first",
+"level": 5,
+"plant": "panel",
+"title": "Diagramma: chi ha premuto per primo",
+"brief": "Un quiz: <b>PB1</b> accende <b>L1</b>, <b>PB2</b> accende <b>L2</b>. Vince solo il primo. <b>PB3</b> azzera. Scrivi il programma che produce questi diagrammi. I test riproducono i segnali d’ingresso e confrontano le tue uscite con il diagramma (un fronte può essere in anticipo o in ritardo di 0.15 s).",
+"hints": [
+"La spia resta accesa dopo il rilascio del pulsante: un seal-in per ogni giocatore.",
+"Che cosa deve fermare il giocatore 2 quando il giocatore 1 è già acceso? E viceversa?",
+"Rung 1: NO(I0.0) con NO(Q0.0) nel ramo, poi NC(I0.2) NC(Q0.1) COIL(Q0.0). Rung 2 uguale, speculare."
+],
+"tests": [
+"Diagramma 1: prima il giocatore 1, poi prima il giocatore 2",
+"Diagramma 2: il giocatore 2 tiene premuto il pulsante"
+],
+"charts": [
+{
+"title": "prima il giocatore 1, poi prima il giocatore 2",
+"names": {
+"I0.0": "PB1",
+"I0.1": "PB2",
+"I0.2": "PB3",
+"Q0.0": "L1",
+"Q0.1": "L2"
+}
+},
+{
+"title": "il giocatore 2 tiene premuto il pulsante",
+"names": {
+"I0.0": "PB1",
+"I0.1": "PB2",
+"I0.2": "PB3",
+"Q0.0": "L1",
+"Q0.1": "L2"
+}
+}
+]
+},
+{
+"id": "day-io-in",
+"level": 5,
+"plant": "drill",
+"title": "L’I/O check: un sensore è muto",
+"brief": "Prima del primo START fai l’<b>I/O check</b>: ogni uscita una volta, ogni sensore una volta, confrontando con la lista I/O. <b>Non</b> premere START. Apri la lista I/O sotto la macchina e forza un’uscita alla volta (tocca <b>F</b>). Guarda l’immagine e gli ingressi. Una cosa non risponde.",
+"hints": [
+"Tocca F accanto a Q0.0 (Clamp) per forzarla ON. Guarda il clamp nell’immagine e l’ingresso I0.3. Tocca di nuovo F finché torna normale.",
+"Per ogni uscita, quale sensore deve rispondere? Clamp: «Bloccato» (I0.3). Avanzamento giù: «Punta su» (I0.4) si spegne.",
+"Dai all’avanzamento solo un breve tocco: una punta che entra nel pezzo senza mandrino si rompe. Reset ti dà una macchina nuova."
+],
+"tests": [
+"Il clamp si chiude e il sensore risponde"
+],
+"options": [
+{
+"t": "La valvola del clamp non commuta",
+"why": "Forza Q0.0: il clamp si chiude nell’immagine. La valvola funziona."
+},
+{
+"t": "Il sensore «Bloccato» (I0.3) o il suo cavo è morto",
+"why": "Il clamp si chiude, ma I0.3 resta 0. Gli altri sensori cambiano quando si muove la loro parte di macchina."
+},
+{
+"t": "Il sensore «Punta su» (I0.4) è morto",
+"why": "I0.4 è 1 con la punta in alto e passa a 0 quando l’avanzamento scende: funziona."
+},
+{
+"t": "Nella stazione non c’è nessun pezzo",
+"why": "I0.2 (Pezzo presente) è 1."
+}
+],
+"proof": "Q0.0 forzata ON: il clamp si chiude e I0.3 resta 0. Un filo allentato al morsetto. L’elettricista lo sistema e spunti la riga sul foglio dell’I/O check. Con questo guasto il ciclo si bloccherebbe per sempre al passo 1, e cercheresti nel programma per un’ora.",
+"day": {
+"who": "L’elettricista dice",
+"say": "Il cablaggio è finito. Tutti gli ingressi e le uscite sono vostri. Io vado a prendere un caffè."
+}
+},
+{
+"id": "day-io-out",
+"level": 5,
+"plant": "drill",
+"title": "L’I/O check: qualcosa si muove al contrario",
+"brief": "Concludi l’I/O check con le uscite. Forza un’uscita alla volta, solo per un attimo, e guarda che cosa si muove. Inizia con le due valvole di avanzamento.",
+"hints": [
+"Forza per un momento Q0.3 (Avanzamento su). La punta è già in alto, quindi non dovrebbe muoversi niente. Che cosa succede?",
+"Confronta l’uscita nella lista I/O con quello che vedi sulla macchina. I sensori I0.4 e I0.5: corrispondono all’immagine?",
+"Il controllo delle uscite si fa un’uscita alla volta, per un attimo, con nessuno vicino alla macchina."
+],
+"tests": [
+"Avanzamento giù porta la punta in basso"
+],
+"options": [
+{
+"t": "Le bobine di «Avanzamento giù» (Q0.2) e «Avanzamento su» (Q0.3) sono collegate alle uscite scambiate",
+"why": "Q0.3 forzata: la punta scende. Q0.2 forzata: sale. I due cavi delle valvole sono scambiati."
+},
+{
+"t": "I sensori «Punta su» e «Drill down» sono scambiati",
+"why": "Con la punta in alto I0.4 è 1 e I0.5 è 0. I sensori dicono la verità: la punta si muove nel verso sbagliato."
+},
+{
+"t": "La valvola di avanzamento è bloccata",
+"why": "La punta si muove, solo sull’uscita sbagliata."
+},
+{
+"t": "Il programma attiva l’uscita sbagliata",
+"why": "Hai forzato tu l’uscita. Il programma non c’entra."
+}
+],
+"proof": "Forza Q0.3 (Avanzamento su): la punta scende. I due cavi delle valvole sono scambiati ai morsetti. In automatico la punta avrebbe spinto verso l’alto al passo 2 e aspettato «Drill down» per sempre. Ora l’I/O è a posto, e da qui ogni problema è nel programma.",
+"day": {
+"who": "L’elettricista dice",
+"say": "Il filo del sensore del clamp è sistemato. Già che ero nel quadro, ho anche messo in ordine i cavi delle valvole."
+}
+},
+{
+"id": "day-start",
+"level": 5,
+"plant": "drill",
+"title": "Primo START: niente",
+"brief": "<b>START</b> con un pezzo nella stazione, la punta su e il clamp <b>aperto</b>: il ciclo parte. Il clamp si chiude (Q0.0) e la spia ciclo è accesa (Q0.5).",
+"hints": [
+"Premi START e guarda il primo rung (da 0 a 1). Quale contatto non ha tensione?",
+"I0.3 è «Bloccato». Che cosa è prima che il ciclo parta? Che cosa serve per partire: bloccato o non bloccato?",
+"Cambia NO(I0.3) in NC(I0.3) nel primo rung."
+],
+"tests": [
+"Niente si muove prima di START",
+"START blocca il pezzo"
+],
+"fix": {
+"complaint": "Premo START e non succede niente. Il pezzo c’è, la punta è su. Nessuna spia, nessun blocco.",
+"why": "Il rung di start chiedeva «Bloccato» = 1. Ma prima dell’avvio il clamp è aperto: quel sensore è 0. Il rung non poteva mai diventare vero. La condizione deve essere «clamp aperto»: un contatto NC.",
+"real": "Quando «non succede niente», segui il rung di start e trova il primo contatto senza tensione. Basta un solo tipo di contatto sbagliato.",
+"who": "L’operatore dice"
+},
+"day": {},
+"never": [
+"Avanzamento giù e su insieme."
+]
+},
+{
+"id": "day-spindle",
+"level": 5,
+"plant": "drill",
+"title": "La punta rotta",
+"brief": "Al passo 2 la punta scende. Il <b>mandrino (Q0.1) deve girare</b> prima che la punta tocchi il pezzo, e restare acceso finché la punta non è tornata su.",
+"hints": [
+"Usa la velocità lenta o Passo-passo. In quale passo si accende il mandrino? In quale passo scende la punta?",
+"Leggi ad alta voce il rung del mandrino: «passo maggiore di 2, e passo minore o uguale a 3». Quali passi sono?",
+"Cambia CMP(MW0>2) in CMP(MW0>=2)."
+],
+"tests": [
+"START blocca il pezzo",
+"Il mandrino gira prima che la punta tocchi il pezzo"
+],
+"fix": {
+"complaint": "Adesso parte. Il clamp si chiude, la punta scende e la punta si rompe. È la seconda di oggi.",
+"why": "Il rung del mandrino diceva «passo > 2». Il passo 2 è quello in cui la punta scende. Quindi il mandrino partiva al passo 3, in risalita. Deve essere «passo >= 2».",
+"real": "L’errore di uno nel confronto. Prova una sequenza nuova a passi singoli e senza pezzo: così un errore come questo non costa niente.",
+"who": "L’operatore dice"
+},
+"day": {},
+"never": [
+"Avanzamento giù e su insieme."
+]
+},
+{
+"id": "day-eject",
+"level": 5,
+"plant": "drill",
+"title": "L’espulsore e il clamp",
+"brief": "Dopo che la punta è tornata su: apri il clamp, aspetta che sia <b>davvero aperto</b> (0.6 s), poi espelli (Q0.4) per 1 s. Il ciclo finisce e il pezzo è buono.",
+"hints": [
+"Rallenta la simulazione e guarda il clamp nell’immagine nel momento in cui scatta l’espulsore. È aperto?",
+"Il rung «4 a 5» usa NC(I0.3). Quando passa a 0 I0.3: quando il clamp è aperto, o quando comincia ad aprirsi?",
+"Aggiungi un rung: CMP(MW0==4) TON(T0,600ms). Nel rung «4 a 5» usa NO(T0) al posto di NC(I0.3)."
+],
+"tests": [
+"Il mandrino gira prima che la punta tocchi il pezzo",
+"Sblocco, attesa, espulsione: un pezzo buono",
+"Il ciclo successivo richiede un nuovo pezzo"
+],
+"fix": {
+"complaint": "Il foro è buono. Poi l’espulsore colpisce il pezzo mentre il clamp lo tiene ancora. Bang.",
+"why": "Il passo proseguiva quando «Bloccato» andava a 0. Quel sensore dice solo «completamente bloccato». Cade al primo millimetro, molto prima che il clamp sia aperto. Non c’è un sensore «clamp aperto», quindi il programma deve aspettare un tempo: 0.6 s.",
+"real": "Un sensore a 0 non prova la posizione opposta. Senza un sensore «aperto» usa un tempo e scrivilo, oppure chiedi un secondo sensore.",
+"who": "L’operatore dice"
+},
+"day": {},
+"never": [
+"Avanzamento giù e su insieme."
+]
+},
+{
+"id": "day-count",
+"level": 5,
+"plant": "drill",
+"title": "Il direttore di stabilimento vuole un numero",
+"brief": "Conta ogni pezzo <b>finito</b> in <b>MW50</b> (memoria retentive: da MW50 in su). Un ciclo interrotto non conta.",
+"hints": [
+"Quale momento dice «questo pezzo è finito»? Guarda il rung che esce dal passo 5.",
+"Un ADD in un rung vero per molti scan conta molte volte. Il tuo rung deve essere vero per un solo scan.",
+"Sopra il rung «5 a 0» aggiungi: CMP(MW0==5) NO(T1) ADD(MW50,1,MW50). Il rung successivo cambia il passo, quindi conta una volta sola."
+],
+"tests": [
+"Sblocco, attesa, espulsione: un pezzo buono",
+"Un conteggio per ogni pezzo finito",
+"Un ciclo interrotto non conta"
+],
+"fix": {
+"complaint": "Gira. Bene. Dove vedo quanti pezzi ha fatto? Voglio quel numero sul mio schermo, e deve esserci ancora dopo un’interruzione di corrente.",
+"why": "Basta un rung: al passo 5, quando il tempo di espulsione è finito, somma 1 a MW50. Sta sopra il rung che esce dal passo 5, quindi è vero per un solo scan: un conteggio per un pezzo. MW50 è memoria retentive.",
+"real": "Un nuovo desiderio nel pomeriggio è normale. Conta alla fine del ciclo, su un evento chiaro. Così un ciclo interrotto non viene contato.",
+"who": "Il direttore di stabilimento dice"
+},
+"day": {},
+"never": [
+"Avanzamento giù e su insieme."
+]
+},
+{
+"id": "fx-mem-dword",
+"level": 5,
+"plant": "conveyor",
+"title": "Lotti da due, totali per due",
+"brief": "<b>START</b> avvia il nastro, <b>STOP</b> lo ferma. Ogni scatola somma 1 al <b>totale di turno in MD20</b> (32 bit, l’HMI lo legge lì). Un secondo counter conta il lotto: a <b>3 scatole</b> si accende la spia «Lotto completato» (Q0.1), e il START successivo inizia un nuovo lotto. Il counter del lotto può stare dove vuoi. Questo PLC ha una <b>vera memoria S7</b>: i bit e le word dell’area M condividono gli stessi byte.",
+"hints": [
+"Lascia passare una scatola e guarda MD20 e MW22 nella lista I/O. Ogni rung somma 1. Che cosa leggi?",
+"Apri Cross-ref e leggi la lista delle assegnazioni: i byte di MD20, poi i byte di MW22. Quanti byte è una double word?",
+"Sposta il conteggio del lotto in MW24 (tre punti). MD20 usa i byte 20, 21, 22 e 23."
+],
+"tests": [
+"START avvia il nastro, STOP lo ferma",
+"Una scatola vale uno nel totale",
+"La terza scatola accende «Lotto completato»",
+"Un nuovo lotto mantiene il totale di turno"
+],
+"fix": {
+"complaint": "Ogni lotto ha 2 scatole, non 3. E il totale di turno conta il doppio: 2, 4, 6. Ho provato ogni rung da solo, e ognuno è giusto.",
+"why": "Il totale è MD20: una double word, 4 byte, da 20 a 23. Il conteggio del lotto era stato messo in MW22, «il successivo». Ma MW22 sono i byte 22 e 23: la metà bassa di MD20. Entrambi i rung sommavano 1 agli stessi byte. Dopo una double word il prossimo indirizzo libero è +4: MW24.",
+"real": "Si conta «MD20, poi MW22» perché una word occupa due byte. Una double word ne occupa quattro. L’abitudine sicura: MD a passi di 4, MW a passi di 2, e un elenco unico di tutti gli indirizzi in uso."
+}
+},
+{
+"id": "fx-mem-clear",
+"level": 5,
+"plant": "panel",
+"title": "Il reset allarmi ferma il motore",
+"brief": "<b>PB1</b> avvia il motore <b>L1</b> (Q0.0), <b>STOP</b> (I0.3) lo ferma. Un guasto da <b>SW2</b> (I0.5) viene memorizzato come allarme: la spia <b>L8</b> (Q0.7) resta accesa finché si preme <b>PB3</b> «reset allarmi» e il guasto è sparito. Il reset allarmi <b>non</b> deve fermare il motore. Questo PLC ha una <b>vera memoria S7</b>: i bit e le word dell’area M condividono gli stessi byte.",
+"hints": [
+"Avvia il motore, poi premi PB3 senza nessun allarme. Guarda M31.0 nella lista I/O.",
+"Il reset scrive 0 in MW30. Apri Cross-ref e leggi la lista delle assegnazioni: quali byte sono MW30, e chi altro vive lì?",
+"Cambia il rung di reset in P(I0.2) NC(I0.5) RST(M30.0). Oppure sposta la memoria di marcia in un byte fuori da MW30, per esempio M32.0."
+],
+"tests": [
+"PB1 avvia il motore, STOP lo ferma",
+"L’allarme resta fino al reset",
+"Nessun reset finché il guasto c’è ancora",
+"Il reset allarmi non ferma il motore"
+],
+"fix": {
+"complaint": "Quando premo «reset allarmi», il motore si ferma. Anche quando non c’è nessun allarme. Il rung di reset non ha niente a che fare con il motore.",
+"why": "Il reset scriveva 0 in MW30 per cancellare i bit di allarme da M30.0 a M30.7 in un colpo solo. Ma una word è di 16 bit: MW30 sono il byte 30 e il byte 31. La memoria di marcia M31.0 vive nel byte 31 ed è stata cancellata anche lei. Azzera i bit di allarme uno per uno, oppure tieni gli altri bit fuori da quella word.",
+"real": "Cancellare un’intera word di flag è un trucco diffuso, e va bene finché sei il padrone di tutti i 16 bit. Poi qualcuno «prende il prossimo bit libero» e il trucco diventa un bug."
+}
+}
+]

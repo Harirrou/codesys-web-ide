@@ -1,0 +1,650 @@
+[
+{
+"bank": "QUIZ",
+"i": 220,
+"q": "तीन motors 3 s के अंतर पर start होती हैं। कौन-सा timer motor 3 के रुकने के बाद motor 2 को 3 s तक चालू रखता है?",
+"a": [
+"TOF",
+"TON",
+"TP",
+"TONR"
+],
+"why": "Off-delay: input बंद होने के बाद output set समय तक ON रहता है।"
+},
+{
+"bank": "QUIZ",
+"i": 221,
+"q": "1 s pulse से बनी 24-hour clock drift करती है। असली machine क्या use करती है?",
+"a": [
+"PLC की real-time clock",
+"तेज़ 1 s pulse timer",
+"off-delay TOF की श्रृंखला",
+"scan cycles का counter"
+],
+"why": "Timer clocks drift करती हैं और power-off पर समय भूल जाती हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 222,
+"q": "Quiz buzzer: player बटनों के लिए P contacts क्यों use करें?",
+"a": [
+"ताकि reset के दौरान दबा रहा बटन जीत न सके",
+"ताकि PLC दबाव को एक scan जल्दी देख ले",
+"क्योंकि player बटन NO नहीं, NC wire हैं",
+"ताकि दो players एक साथ जीत सकें"
+],
+"why": "सिर्फ नया दबाव गिना जाता है।"
+},
+{
+"bank": "QUIZ",
+"i": 223,
+"q": "कौन-सा brand memory वाले block को Add-On Instruction कहता है?",
+"a": [
+"Rockwell Studio 5000",
+"Siemens TIA Portal",
+"Schneider Machine Expert",
+"Omron Sysmac Studio"
+],
+"why": "TIA: FB। CODESYS / TwinCAT / Machine Expert: FUNCTION_BLOCK। Sysmac: FB।"
+},
+{
+"bank": "QUIZ",
+"i": 224,
+"q": "Omron CP1 पर counter CNT…",
+"a": [
+"अपनी set value से नीचे गिनता है",
+"0 से अपनी set value तक ऊपर गिनता है",
+"timer है, counter नहीं",
+"उसे reset input बिल्कुल नहीं चाहिए"
+],
+"why": "CNT नीचे गिनता है। CNTR दोनों तरफ़ गिनता है।"
+},
+{
+"bank": "QUIZ",
+"i": 225,
+"q": "TwinCAT 3 और Schneider Machine Expert दोनों आधारित हैं…",
+"a": [
+"CODESYS पर",
+"TIA Portal पर",
+"Studio 5000 पर",
+"CX-Programmer पर"
+],
+"why": "इसलिए IEC ST और FBs लगभग बिना बदले चल जाते हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 226,
+"q": "E-stop में दो contacts दो inputs से क्यों wire होते हैं?",
+"a": [
+"एक contact weld हो जाए तो दूसरा फिर भी रोक देता है",
+"ताकि stop signal PLC तक दोगुनी तेज़ी से पहुँचे",
+"एक contact HMI के लिए, एक PLC के लिए",
+"एक contact HMI को जाता है, एक alarm lamp को"
+],
+"why": "Redundancy: एक fault से safety function नहीं रुकना चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 227,
+"q": "E-stop छोड़ने के बाद machine को…",
+"a": [
+"RESET और फिर START तक बंद रहना चाहिए",
+"5 seconds बाद अपने आप restart होना चाहिए",
+"सिर्फ तभी restart हो जब पहले चल रही थी",
+"बटन बाहर आते ही अपने आप restart हो"
+],
+"why": "Automatic restart नहीं।"
+},
+{
+"bank": "QUIZ",
+"i": 228,
+"q": "EDM (feedback monitoring) क्या पकड़ता है?",
+"a": [
+"weld हुआ contactor, अगले start से पहले",
+"खराब PLC output card, run के दौरान",
+"बहुत धीमा PLC scan, watchdog trip होने से पहले",
+"HMI error, operator के देखने से पहले"
+],
+"why": "ON करने से पहले NC auxiliary contact को “खुला” दिखाना चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 229,
+"q": "Safety relay या safety PLC? 8 guard doors, 4 E-stops और 3 drives पर safe speed वाली machine:",
+"a": [
+"safety PLC",
+"एक safety relay",
+"सामान्य PLC",
+"timer relay"
+],
+"why": "कई functions और drives: safety controller। Safety relay एक या दो सरल functions के लिए है।"
+},
+{
+"bank": "QUIZ",
+"i": 230,
+"q": "Safety relay वाली machine में सामान्य PLC program को…",
+"a": [
+"relay trip होने पर अपने run commands हटा लेने चाहिए",
+"safety relay को खुद ON-OFF करना चाहिए",
+"setter के jog करते समय safety relay को bypass करना चाहिए",
+"कुछ नहीं करना चाहिए, relay सब कर देता है"
+],
+"why": "ताकि reset के बाद कुछ भी अपने आप restart न हो।"
+},
+{
+"bank": "QUIZ",
+"i": 231,
+"q": "Label पर serial हमेशा 4 digits का होना चाहिए। Number 7 बनता है…",
+"a": [
+"0007",
+"7",
+"00007",
+"07"
+],
+"why": "4 digits, आगे zeros के साथ: ITOS(MW10,4,…)।"
+},
+{
+"bank": "QUIZ",
+"i": 232,
+"q": "Barcode reader “no read” बताता है। Line को क्या करना चाहिए?",
+"a": [
+"product को label न करे, और reject करे",
+"खाली label print करके उसे जाने दे",
+"उस पर आख़िरी सही code फिर print करे",
+"अनदेखा करके product को ठीक गिन ले"
+],
+"why": "बिना valid code का product कभी बिना जाँचे नहीं गुज़रना चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 233,
+"q": "PLC, HMI को text की जगह message NUMBER क्यों भेजता है?",
+"a": [
+"texts HMI पर रहते हैं: बदलना और अनुवाद करना आसान",
+"PLC को HMI को कोई STRING data भेजने की अनुमति नहीं",
+"operator के लिए numbers type करना तेज़ है",
+"फ़र्क नहीं पड़ता, दोनों तरीके एक जैसे हैं"
+],
+"why": "HMI की text lists PLC download के बिना बदली जा सकती हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 234,
+"q": "Label printer का serial counter कहाँ रखना चाहिए?",
+"a": [
+"retentive memory में, ताकि power cut से बचे",
+"सामान्य M word में, हर restart पर साफ़ हो",
+"सिर्फ printer के अंदर, PLC में कभी नहीं",
+"timer preset में, ताकि वह अपने आप ऊपर गिने"
+],
+"why": "Unique numbers power cut के बाद कभी दोहराए नहीं जाने चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 235,
+"q": "Operator recipe 7 type करता है, लेकिन array Length[1..3] है। Length[MW30] पढ़ना…",
+"a": [
+"PLC को रोक सकता है (index out of range): पहले जाँचें",
+"बस 0 पढ़ता है, इसलिए जाँचने की ज़रूरत नहीं",
+"इसके बजाय आख़िरी element Length[3] पढ़ता है",
+"ठीक है: PLC 7 को घुमाकर element 1 बना देता है"
+],
+"why": "Index use करने से पहले हमेशा जाँचें।"
+},
+{
+"bank": "QUIZ",
+"i": 236,
+"q": "Rockwell data blocks की जगह क्या use करता है?",
+"a": [
+"tags, UDTs और arrays के साथ",
+"क्रमांकित DBs, जैसे DB10",
+"सिर्फ M bits और M words",
+"HMI में रखी tables"
+],
+"why": "Controller-scoped या program-scoped tags।"
+},
+{
+"bank": "QUIZ",
+"i": 237,
+"q": "आप data block का structure बदलकर download करते हैं, इसलिए वह फिर initialise होता है। HMI पर operator की बदली values का क्या होता है?",
+"a": [
+"वे start values पर reset हो जाती हैं (जब तक रखी न गई हों)",
+"कुछ नहीं, DB सभी HMI values रखता है",
+"वे दोगुनी होकर HMI में वापस लिखी जाती हैं",
+"अगले stop तक वे M memory में चली जाती हैं"
+],
+"why": "जो values retentive नहीं रखी गईं, वे फिर initialise होती हैं। Download सावधानी से करें।"
+},
+{
+"bank": "QUIZ",
+"i": 238,
+"q": "Light curtain में OSSD1 और OSSD2 हैं। Safety program को…",
+"a": [
+"दोनों use करने चाहिए: दोनों ON हों तभी चले",
+"सिर्फ OSSD1 use करना चाहिए, OSSD2 spare है",
+"सिर्फ OSSD2 use करना चाहिए, वही safe है",
+"उन्हें beam breaks के counter की तरह use करना चाहिए"
+],
+"why": "एक shorted wire stop को बेकार नहीं कर सकता।"
+},
+{
+"bank": "QUIZ",
+"i": 239,
+"q": "Muting में पहले sensor A, फिर कुछ seconds के भीतर B क्यों चाहिए?",
+"a": [
+"ताकि सिर्फ चलता हुआ material muting शुरू करे",
+"ताकि sensors standby में कम energy लें",
+"ताकि PLC गुज़रने वाला हर pallet गिन सके",
+"ज़रूरत नहीं: A और B किसी भी क्रम में ठीक हैं"
+],
+"why": "क्रम और समय material को पहचानते हैं, किसी व्यक्ति को नहीं।"
+},
+{
+"bank": "QUIZ",
+"i": 240,
+"q": "Safety distance S = K × T + C। अगर machine धीरे रुकती है (T बड़ा), तो curtain को होना चाहिए…",
+"a": [
+"खतरे से और दूर",
+"खतरे वाले zone के और पास",
+"अभी जितनी ही दूरी पर",
+"हटाकर उसकी जगह door लगा दें"
+],
+"why": "ज़्यादा रुकने का समय, ज़्यादा दूरी माँगता है।"
+},
+{
+"bank": "QUIZ",
+"i": 241,
+"q": "कोई व्यक्ति light curtain से हट जाने के बाद machine…",
+"a": [
+"RESET और START तक रुकी रहती है",
+"तुरंत restart होती है, क्योंकि beam साफ़ है",
+"2 seconds बाद अपने आप restart होती है",
+"सिर्फ तब restart होती है जब पहले चल रही थी"
+],
+"why": "Restart interlock।"
+},
+{
+"bank": "QUIZ",
+"i": 242,
+"q": "Hydraulic press pump चलते हुए ऊपर प्रतीक्षा करती है। PLC को unloading valve का क्या करना चाहिए?",
+"a": [
+"उसे ON करें: pump unloaded चलता है, गर्मी नहीं बनती",
+"पूरा pressure बनाए रखें, ताकि press हमेशा तैयार रहे",
+"हर cycle में pump motor को ON-OFF करें",
+"कुछ नहीं, relief valve ठीक संभाल लेता है"
+],
+"why": "Relief valve से गुज़रता oil motor की सारी power को गर्मी में बदल देता है।"
+},
+{
+"bank": "QUIZ",
+"i": 243,
+"q": "Hydraulic unit का pump unloaded क्यों start होता है?",
+"a": [
+"पूरे pressure पर start करने से बहुत current खिंचता है",
+"pump की speed बनने तक oil बचाने के लिए",
+"पहली cycle से पहले valves को गर्म होने देने के लिए",
+"ऐसा नहीं होता: pump हमेशा loaded start होता है"
+],
+"why": "Unloaded start करें, फिर लगभग 2 s बाद load दें।"
+},
+{
+"bank": "QUIZ",
+"i": 244,
+"q": "Press का 4/3 valve spring-centred है और closed centre वाला। दोनों solenoids बंद होने का मतलब है…",
+"a": [
+"cylinder रुक जाता है और अपनी position रखता है",
+"cylinder अपनी home position पर लौट जाता है",
+"cylinder तैरता है और हाथ से धकेला जा सकता है",
+"pump रुक जाता है क्योंकि oil बह नहीं सकता"
+],
+"why": "Oil दबता नहीं, इसलिए ram जहाँ है वहीं रहता है।"
+},
+{
+"bank": "QUIZ",
+"i": 245,
+"q": "Ram ने 200 bar पर दबाया। ऊपर जाने से पहले valve को centre में रखकर 0.3 s क्यों रुकें?",
+"a": [
+"decompression: pressure shock (धमाके) से बचने के लिए",
+"अगले stroke से पहले गर्म oil को ठंडा होने देने के लिए",
+"counter को part गिनने का समय देने के लिए",
+"कोई कारण नहीं, यह सिर्फ cycle time बर्बाद करता है"
+],
+"why": "पहले pressure गिरने दें, फिर up पर switch करें।"
+},
+{
+"bank": "QUIZ",
+"i": 246,
+"q": "Pneumatic cylinder का valve end stop पर ON रहता है। Hydraulic वाले को…",
+"a": [
+"बंद होना चाहिए, वरना oil relief valve से जाकर गर्म होता है",
+"भी ON रहना चाहिए: hydraulics, pneumatics की तरह काम करता है",
+"cylinder को दबाए रखने के लिए लगातार ON-OFF pulse करना चाहिए",
+"cylinder को वहीं lock करने के लिए दोनों solenoids ON करने चाहिए"
+],
+"why": "Hydraulics, pneumatics नहीं है।"
+},
+{
+"bank": "QUIZ",
+"i": 247,
+"q": "Two-hand control: एक बटन tape से दबा हुआ है, दूसरा 2 s बाद दबाया जाता है। Press…",
+"a": [
+"start नहीं होती: दोनों 0.5 s के भीतर आने चाहिए",
+"start होती है, क्योंकि अब दोनों बटन दबे हैं",
+"धीरे, safe creep speed पर start होती है",
+"दूसरे बटन के 0.5 s बाद start होती है"
+],
+"why": "Synchronous actuation बाँधकर रखने की चालें रोकता है।"
+},
+{
+"bank": "QUIZ",
+"i": 248,
+"q": "Accumulator एक ही set-point से charge होता है: 150 bar से नीचे charge करो, 150 bar पर रुको। क्या होता है?",
+"a": [
+"unloading valve लगातार ON-OFF होता रहता है",
+"यह बिल्कुल ठीक चलता है और दिनभर ठीक 150 bar रखता है",
+"pump कभी नहीं चलता, इसलिए pressure 0 हो जाता है",
+"accumulator ज़्यादा भरकर तुरंत फट जाता है"
+],
+"why": "यह chatter है। दो set-points use करें: 140 पर charge, 160 पर stop।"
+},
+{
+"bank": "QUIZ",
+"i": 249,
+"q": "Hydraulic unit में accumulator पर dump valve क्यों होता है?",
+"a": [
+"stop पर जमा pressure छोड़ने के लिए, pipes खोलने से पहले",
+"oil को accumulator से tank में भेजकर ठंडा करने के लिए",
+"start पर accumulator से tank को फिर भरने के लिए",
+"हर power-up पर pump को unloaded start होने देने के लिए"
+],
+"why": "Pump रुकने के बाद भी जमा energy accumulator में रहती है।"
+},
+{
+"bank": "QUIZ",
+"i": 250,
+"q": "4/3 valve पर Jog बटन: DOWN और UP एक साथ दबे हैं। Program को…",
+"a": [
+"दोनों solenoids बंद कर देने चाहिए",
+"दोनों solenoids ON कर देने चाहिए",
+"जो पहले दबा उसे रखना चाहिए",
+"pump motor तुरंत रोक देनी चाहिए"
+],
+"why": "Y1 और Y2 कभी साथ नहीं।"
+},
+{
+"bank": "QUIZ",
+"i": 251,
+"q": "Press अपने pressure switch तक 2 s की जगह 9 s में पहुँचता है। 6 s का pressing watchdog…",
+"a": [
+"रुकेगा, alarm देगा और ऊपर लौटेगा: pump घिसा, leak या part नहीं",
+"कुछ नहीं करेगा, क्योंकि pressure switch आख़िर में ON हो गया",
+"pressure set-point बढ़ाकर और ज़ोर से दबाएगा",
+"pump फिर चालू करके press stroke दोबारा आज़माएगा"
+],
+"why": "Watchdog धीमी या गायब घटनाओं को पकड़ता है।"
+},
+{
+"bank": "QUIZ",
+"i": 252,
+"q": "नई machine wire हो चुकी है। पहली AUTO cycle से पहले आप क्या करते हैं?",
+"a": [
+"I/O check: हर input और output को I/O list से मिलाना",
+"AUTO को धीमी speed पर चलाकर ध्यान से देखना",
+"कुछ नहीं, program offline पहले ही test हो चुका है",
+"सिर्फ E-stop test करना, बाकी AUTO में जाँचा जाएगा"
+],
+"why": "नई wiring में गलतियाँ होती हैं। Machine के खुद चलने से पहले उन्हें ढूँढें।"
+},
+{
+"bank": "QUIZ",
+"i": 253,
+"q": "I/O check में Q0.1 (valve B) को force करने से cylinder C हिलता है। सबसे संभावित…",
+"a": [
+"B और C की coil wires आपस में बदल गई हैं",
+"valve B की program logic गलत है",
+"sensor B1 टूटा है और false पढ़ता है",
+"PLC output card Q0.1 खराब है"
+],
+"why": "Force program को छोड़ देता है। Output गलत device तक पहुँचता है।"
+},
+{
+"bank": "QUIZ",
+"i": 254,
+"q": "Cylinder का home sensor और out sensor दोनों ON हैं। Program को…",
+"a": [
+"sensor alarm देना चाहिए (plausibility check)",
+"अगली cycle शुरू होने तक अनदेखा करना चाहिए",
+"out sensor पर भरोसा करके sequence चलाते रहना चाहिए",
+"मान लेना चाहिए कि cylinder home पर है और आगे बढ़ना चाहिए"
+],
+"why": "Cylinder एक साथ दो जगह नहीं हो सकता।"
+},
+{
+"bank": "QUIZ",
+"i": 255,
+"q": "“Cycle done” 200 ms रहता है। NO(I0.2) ADD(MW10,1,MW10) गिनता है…",
+"a": [
+"ON रहने तक हर scan में: बहुत ज़्यादा",
+"प्रति part ठीक एक बार, जैसा होना चाहिए",
+"signal ON रहने तक प्रति second एक बार",
+"कुछ नहीं, क्योंकि ADD सिर्फ edge पर चलता है"
+],
+"why": "Rising edge गिनें: P(I0.2)।"
+},
+{
+"bank": "QUIZ",
+"i": 256,
+"q": "Availability 90 %, performance 80 %, quality 95 %। OEE लगभग है…",
+"a": [
+"68 %",
+"90 %",
+"80 %",
+"265 %"
+],
+"why": "OEE = A × P × Q = 0.9 × 0.8 × 0.95 = 0.684।"
+},
+{
+"bank": "QUIZ",
+"i": 257,
+"q": "Run time 500 s × 100, 16-bit INT में देता है…",
+"a": [
+"overflow: 50 000 नहीं समाता (max 32 767)",
+"ठीक 50 000, क्योंकि INT की range काफ़ी बड़ी है",
+"5 000, क्योंकि INT आख़िरी digit गिरा देता है",
+"सिर्फ HMI में error, PLC ठीक है"
+],
+"why": "32-bit DINT / MD use करें।"
+},
+{
+"bank": "QUIZ",
+"i": 258,
+"q": "Proportional valve के output को ramp क्यों करना चाहिए?",
+"a": [
+"flow में अचानक कूद से pressure peak और shock बनता है",
+"valve अपनी analog value में तेज़ बदलाव को follow नहीं कर सकता",
+"ramp oil बचाता है और tank level बनाए रखता है",
+"ज़रूरी नहीं, कूद काफ़ी सुरक्षित है"
+],
+"why": "Oil दबता नहीं, इसलिए कूद से shock लगता है।"
+},
+{
+"bank": "QUIZ",
+"i": 259,
+"q": "P control positioning: speed = error × gain। Target के पास speed…",
+"a": [
+"छोटी और छोटी होती जाती है",
+"अंत तक पूरी speed पर रहती है",
+"दिशा उलट देती है",
+"शुरू से ही शून्य है"
+],
+"why": "Error छोटा होता है, इसलिए speed छोटी होती है। इसी वजह से overshoot नहीं होता।"
+},
+{
+"bank": "QUIZ",
+"i": 260,
+"q": "05:30 से 18:00 तक की heating window, midnight से मिनटों में है…",
+"a": [
+"t >= 330 AND t < 1080",
+"t >= 5.30 AND t < 18.00",
+"t > 530 AND t < 1800",
+"t >= 330 OR t < 1080"
+],
+"why": "Minutes = hour × 60 + minute: 5×60+30 = 330, 18×60 = 1080।"
+},
+{
+"bank": "QUIZ",
+"i": 261,
+"q": "“Minute = 0 और hour = 6” पूरे एक minute तक true रहता है। घंटी को 3 s बजाने के लिए आप use करते हैं…",
+"a": [
+"condition से शुरू होने वाला TP (या edge)",
+"condition से सीधे चलने वाला coil",
+"3 s का TON timer, जिसके input पर condition हो",
+"counter जो condition को ऊपर गिनता है"
+],
+"why": "हर घटना पर एक pulse।"
+},
+{
+"bank": "QUIZ",
+"i": 262,
+"q": "Soft starter: bypass contactor कब बंद करें?",
+"a": [
+"“top of ramp” पर, जब motor पूरी speed पर हो",
+"START पर, ताकि soft starter ramp up शुरू कर सके",
+"STOP के ठीक बाद, motor को जल्दी brake करने के लिए",
+"कभी नहीं, यह सिर्फ maintenance के लिए है"
+],
+"why": "इसे पहले बंद करना direct-on-line start है।"
+},
+{
+"bank": "QUIZ",
+"i": 263,
+"q": "कौन-सा starter operation के दौरान motor की speed बदल सकता है?",
+"a": [
+"VFD (inverter drive)",
+"soft starter",
+"star-delta starter",
+"direct-on-line starter"
+],
+"why": "सिर्फ drive frequency बदलता है, और इसलिए speed।"
+},
+{
+"bank": "QUIZ",
+"i": 264,
+"q": "Motor direct on line start होती है। पहले क्षण में वह लगभग कितना current लेती है?",
+"a": [
+"rated current का 6 से 8 गुना",
+"rated current का 1 से 2 गुना",
+"ठीक rated current, 1 ×",
+"rated current का आधा"
+],
+"why": "Standstill पर motor लगभग short circuit होती है। Current तभी गिरता है जब वह पूरी speed के पास आती है।"
+},
+{
+"bank": "QUIZ",
+"i": 265,
+"q": "Start के दौरान motor पर voltage आधा कर दिया जाता है। Torque का क्या होता है?",
+"a": [
+"चौथाई रह जाता है",
+"लगभग आधा रह जाता है",
+"लगभग वही रहता है",
+"थोड़ी देर के लिए दोगुना हो जाता है"
+],
+"why": "Torque voltage के वर्ग के साथ चलता है। इसीलिए reduced-voltage starters start पर कमज़ोर होते हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 266,
+"q": "PLC के साथ star-delta starter में ladder program क्या करता है?",
+"a": [
+"तय करता है कि हर contactor कब बंद हो",
+"खुद motor current घटाता है",
+"star में motor current वहन करता है",
+"overload relay की जगह पूरी तरह ले लेता है"
+],
+"why": "Star connection current घटाता है। Program सिर्फ sequence और timing संभालता है।"
+},
+{
+"bank": "QUIZ",
+"i": 267,
+"q": "जब PLC में program interlock पहले से है, तो star / delta interlock NC contacts से भी क्यों wire होता है?",
+"a": [
+"weld हुआ contact या PLC fault अब भी दोनों को बंद कर सकता है",
+"PLC outputs दो coils को अकेले चलाने के लिए बहुत कमज़ोर हैं",
+"wiring से changeover थोड़ा तेज़ हो जाता है",
+"PLC standard program interlock की अनुमति नहीं देता"
+],
+"why": "Hardware interlock program के बिना काम करता है और command पर नहीं, असली contactor पर react करता है।"
+},
+{
+"bank": "QUIZ",
+"i": 268,
+"q": "कौन-सा पुराना starting method LOW current के साथ HIGH torque देता है?",
+"a": [
+"slip-ring motor पर rotor resistance",
+"तीनों line wires में stator resistance",
+"लंबे star time वाला star-delta",
+"50 % tap पर autotransformer"
+],
+"why": "Rotor में resistance torque peak को standstill पर ले आता है। Stator-side के सभी methods voltage के साथ torque खोते हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 269,
+"q": "Stator resistance starter: KM1 बंद होता है, timer चलता है, लेकिन bypass KM2 कभी बंद नहीं होता। क्या होता है?",
+"a": [
+"start resistors ज़्यादा गर्म हो जाते हैं",
+"motor rated से तेज़ चलती है",
+"breaker तुरंत trip हो जाता है",
+"motor की दिशा बदल जाती है"
+],
+"why": "Resistors सिर्फ कुछ seconds के लिए बने होते हैं। PLC में feedback monitoring motor को समय पर रोक देती है।"
+},
+{
+"bank": "QUIZ",
+"i": 270,
+"q": "Rotor resistance starter में सही क्रम क्या है?",
+"a": [
+"पहले line contactor, फिर step दर step",
+"पहले सभी step contactors, फिर line",
+"line और सभी steps एक साथ बंद",
+"पहले आख़िरी step, फिर पहले तक वापस"
+],
+"why": "Motor को पूरे resistance के साथ start होना चाहिए। हर step तभी bridge होता है जब speed बढ़ चुकी हो।"
+},
+{
+"bank": "QUIZ",
+"i": 271,
+"q": "PLC contactor को command देता है, लेकिन उसका auxiliary contact 1 s के भीतर वापस नहीं आता। Program को क्या करना चाहिए?",
+"a": [
+"starter रोके और alarm दे",
+"एक minute और रुके, फिर दोबारा कोशिश करे",
+"अनदेखा करके start जारी रखे",
+"PLC को खुद STOP में डाल दे"
+],
+"why": "Feedback के बिना command का मतलब टूटी coil, wire या contactor है। आगे बढ़ने पर resistors या transformer जल सकता है।"
+},
+{
+"bank": "QUIZ",
+"i": 272,
+"q": "NPN sensor sinking input card से wire है। Sensor की LED जलती है, लेकिन input 0 रहता है। क्यों?",
+"a": [
+"input के दोनों तरफ़ 0 V है",
+"sensor बहुत ज़्यादा current देता है",
+"input card STOP mode में है",
+"input के दोनों तरफ़ +24 V है"
+],
+"why": "NPN sensor 0 V switch करता है, और sinking card का common भी 0 V होता है। Voltage का अंतर नहीं, तो current नहीं।"
+},
+{
+"bank": "QUIZ",
+"i": 273,
+"q": "PNP transistor output एक lamp चलाता है। Lamp का दूसरा सिरा कहाँ जाता है?",
+"a": [
+"0 V पर",
+"+24 V पर",
+"अगले output पर",
+"input common पर"
+],
+"why": "PNP output +24 V देता है। Loop load से होकर 0 V पर बंद होता है।"
+}
+]

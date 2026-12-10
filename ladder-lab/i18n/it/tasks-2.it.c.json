@@ -1,0 +1,329 @@
+[
+ {
+  "id": "diag-stop",
+  "level": 5,
+  "plant": "motor",
+  "title": "Ricerca guasti: il motore gira solo tenendo premuto STOP",
+  "brief": "Dopo che l’elettricista ha sostituito il pulsante STOP, <b>START non avvia più il motore</b>. Stranamente, parte se <b>tieni premuto STOP</b> e premi START, e si ferma quando rilasci STOP. <i>Il programma è corretto e non è stato modificato. Avvia la macchina, osserva la tabella I/O, forza dei segnali se vuoi, poi scegli la causa.</i>",
+  "hints": [
+   "Osserva la macchina: qual è l’ULTIMA cosa che è successa e cosa dovrebbe succedere dopo?",
+   "Confronta ciò che VEDI sulla macchina con ciò che il PLC VEDE nella tabella I/O (valori in tempo reale). Una differenza indica il campo.",
+   "Forza il segnale che sospetti (F nella tabella I/O): se la macchina poi funziona, il programma è a posto e hai trovato il componente guasto."
+  ],
+  "tests": [
+   "Lo start si autoritiene",
+   "Lo stop annulla l’autoritenuta",
+   "Il termico ferma, nessun riavvio automatico",
+   "Lo stop è prioritario"
+  ],
+  "options": [
+   {
+    "t": "Il pulsante START è rotto",
+    "why": "START funziona: tenendo premuto STOP, START avvia il motore."
+   },
+   {
+    "t": "Il nuovo pulsante STOP è cablato come contatto normalmente aperto invece che normalmente chiuso",
+    "why": "Il programma si aspetta STOP = 1 quando non è premuto (NC). Con un contatto NO legge sempre 0 e 1 solo quando è premuto."
+   },
+   {
+    "t": "Il relè termico è scattato",
+    "why": "Allora il motore non girerebbe nemmeno tenendo premuto STOP."
+   },
+   {
+    "t": "Ora il programma deve usare un contatto NO per STOP",
+    "why": "Non adattare mai il programma a un errore di cablaggio: uno STOP cablato NO non fermerebbe il motore se il suo filo si staccasse. Ricablalo NC (a sicurezza intrinseca)."
+   }
+  ],
+  "proof": "Con nessuno che tocca STOP, I0.2 dovrebbe essere 1 (la corrente passa nel contatto NC). La tabella I/O mostra 0, e premendo STOP diventa 1. Il tipo di contatto è sbagliato. Ricabla sui morsetti NC (di solito 11–12) del pulsante."
+ },
+ {
+  "id": "port-rk",
+  "level": 5,
+  "plant": "panel",
+  "title": "Leggere un programma Studio 5000",
+  "brief": "Un collega ti invia questa routine <b>Rockwell Studio 5000</b> come testo dei rung (ciò che Logix Designer mostra quando modifichi un rung come testo). Realizza lo <b>stesso programma</b> in PLC Start.<div class=\"tbl\"><table><tr><th>Rung</th><th>Testo del rung Studio 5000</th></tr><tr><td>0</td><td><code>[XIC(Start),XIC(Motor)]XIC(Stop)OTE(Motor);</code></td></tr><tr><td>1</td><td><code>XIC(Motor)TON(RunDelay,3000,0);</code></td></tr><tr><td>2</td><td><code>XIC(RunDelay.DN)OTE(Fan);</code></td></tr><tr><td>3</td><td><code>XIC(Count_PB)CTU(Parts,5,0);</code></td></tr><tr><td>4</td><td><code>XIC(Count_PB)ONS(Ons_1)ADD(Presses,1,Presses);</code></td></tr><tr><td>5</td><td><code>GEQ(Parts.ACC,3)OTE(Almost);</code></td></tr><tr><td>6</td><td><code>XIC(Parts.DN)OTL(Full);</code></td></tr><tr><td>7</td><td><code>XIC(Reset_SW)[RES(Parts),OTU(Full)];</code></td></tr></table></div><div class=\"tbl\"><table><tr><th>Tag</th><th>PLC Start</th><th>Tag</th><th>PLC Start</th></tr><tr><td>Start</td><td>I0.0 (PB1)</td><td>Motor</td><td>Q0.0 (L1)</td></tr><tr><td>Stop</td><td>I0.3 (STOP, cablato NC)</td><td>Fan</td><td>Q0.1 (L2)</td></tr><tr><td>Count_PB</td><td>I0.2 (PB3)</td><td>Almost</td><td>Q0.2 (L3)</td></tr><tr><td>Reset_SW</td><td>I0.4 (SW1)</td><td>Full</td><td>Q0.3 (L4)</td></tr><tr><td>RunDelay (TIMER)</td><td>T0</td><td>Parts (COUNTER)</td><td>C0</td></tr><tr><td>Presses (INT)</td><td>MW10</td><td></td><td></td></tr></table></div>",
+  "hints": [
+   "XIC = examine if closed = contatto NO. XIO = contatto NC. OTE = coil, OTL / OTU = SET / RESET. Le parentesi quadre [ A ,B ] sono un ramo in parallelo.",
+   "TON(RunDelay,3000,0): tag del timer, preset in ms, valore accumulato. RunDelay.DN = il bit done (T0 in PLC Start), .ACC = tempo trascorso (T0.ET).",
+   "CTU conta sul rising edge del suo rung, come in PLC Start. ONS (one-shot) trasforma un pulsante tenuto premuto in una sola scansione: in PLC Start è un contatto P. GEQ(a,b) = confronto a ≥ b."
+  ],
+  "tests": [
+   "Rung 0: il motore parte e si ferma",
+   "Rung 1–2: Fan 3 s dopo il motore",
+   "Rung 3–6: conteggio dei pezzi",
+   "Rung 4: Presses conta una volta per pressione (ONS)",
+   "Rung 7: Reset_SW azzera il conteggio e Full"
+  ],
+  "tags": {
+   "I0.0": "Start",
+   "I0.3": "Stop",
+   "I0.2": "Count_PB",
+   "I0.4": "Reset_SW",
+   "Q0.0": "Motor",
+   "Q0.1": "Fan",
+   "Q0.2": "Almost",
+   "Q0.3": "Full",
+   "MW10": "Presses"
+  }
+ },
+ {
+  "id": "alarm-1",
+  "level": 5,
+  "plant": "alarms",
+  "title": "Allarmi 1/3: un allarme fatto bene",
+  "brief": "La pompa gira con START / STOP (Q0.4). Realizza l’<b>allarme di pressione olio</b> come lo fa ogni impianto reale:<ul><li>Il segnale deve durare <b>1 s</b> prima di diventare un allarme (i brevi cali vengono ignorati).</li><li>Un nuovo allarme: la <b>pompa scatta</b>, il <b>Horn</b> (Q0.5) suona, la spia Q0.0 <b>lampeggia</b>.</li><li><b>ACK</b> (I0.5): Horn spento, spia <b>fissa</b> finché il problema è ancora presente.</li><li>La spia si <b>spegne</b> solo quando il problema è sparito <b>e</b> l’allarme è stato riconosciuto. Un guasto sparito da solo continua a lampeggiare fino all’ACK, così nessuno lo perde.</li><li>La pompa non può partire mentre l’allarme è attivo.</li></ul>",
+  "hints": [
+   "Due bit di memoria per allarme: M1.0 «attivo» (con latch) e M1.1 «non riconosciuto». Entrambi vanno in SET sul rising edge dell’allarme filtrato (contatto P sul bit del timer).",
+   "ACK azzera «non riconosciuto». «Attivo» si azzera solo quando il bit del timer è spento E l’allarme è riconosciuto.",
+   "Spia = (non riconosciuto AND clock SM0.5) OR (attivo AND riconosciuto). Horn = non riconosciuto."
+  ],
+  "tests": [
+   "Un breve calo non è un allarme",
+   "Allarme: la pompa scatta, Horn, spia lampeggiante",
+   "ACK: Horn spento, spia fissa finché il guasto è ancora presente",
+   "Guasto sparito e riconosciuto: spia spenta, la pompa può ripartire",
+   "Un guasto sparito da solo lampeggia fino all’ACK",
+   "Nessun riavvio finché il guasto è presente"
+  ]
+ },
+ {
+  "id": "trig-click",
+  "level": 5,
+  "plant": "panel",
+  "title": "Trigger avanzati 1: clic breve, lungo e doppio",
+  "brief": "Un pulsante, tre comandi, come su un telefono o su una chiave dell’auto. PB1:<ul><li><b>Clic breve</b>: commuta L1 (Q0.0).</li><li><b>Pressione lunga</b> (tenuto 1 s): commuta L2 (Q0.1) nel momento in cui si raggiunge 1 s; rilasciare dopo non fa più nulla.</li><li><b>Doppio clic</b> (seconda pressione entro 0.4 s dal rilascio della prima): commuta solo L3 (Q0.2), <b>non</b> L1.</li></ul>Un clic singolo può essere riconosciuto solo quando sono passati 0.4 s senza una seconda pressione.",
+  "hints": [
+   "Ti servono entrambi i fronti: P(I0.0) per «una pressione inizia», N(I0.0) per «una pressione finisce», più P(T0) sul timer di tenuta da 1 s.",
+   "Dopo un rilascio breve, fai SET di un bit «in attesa» e temporizzalo (TON 400 ms). Una pressione durante l’attesa = doppio clic. Il timer di attesa che scade = clic singolo.",
+   "Segna con dei bit di memoria la pressione lunga e la seconda pressione di un doppio clic, così il loro rilascio non avvia una nuova attesa. Genera impulsi di una scansione (COIL su un bit M nel rung del fronte) e commuta ogni spia sul proprio impulso."
+  ],
+  "tests": [
+   "Il clic breve commuta L1 (dopo la finestra del doppio clic)",
+   "Il doppio clic commuta solo L3",
+   "La pressione lunga commuta L2 a 1 s; il rilascio non fa più nulla",
+   "Tenere premuto 3 s commuta L2 una sola volta",
+   "Due clic lenti sono due clic singoli"
+  ],
+  "tags": {
+   "Q0.0": "Clic",
+   "Q0.1": "Lungo",
+   "Q0.2": "Doppio"
+  }
+ },
+ {
+  "id": "trig-bounce",
+  "level": 5,
+  "plant": "oldpanel",
+  "title": "Trigger avanzati 2: pulsanti con rimbalzi",
+  "brief": "Questo è un pannello usurato di una macchina reale. Un contatto meccanico non si chiude in modo pulito: <b>rimbalza</b> per circa 60 ms, acceso, spento, acceso, spento, e anche quando viene rilasciato. Il PLC fa una scansione ogni 10 ms, quindi vede più fronti per ogni pressione. Guarda la traccia di PB2 nel disegno.<ul><li>Conta le pressioni di PB2 in <b>MW0</b>: esattamente una per pressione.</li><li>PB1 commuta L1 (Q0.0): esattamente una volta per pressione.</li></ul>Usa «Monta pulsanti nuovi» per confrontare con contatti puliti.",
+  "hints": [
+   "Prova prima il modo semplice: P(I0.1) ADD(MW0,1,MW0). Una pressione conta 4 o 5.",
+   "Prima il debounce, poi il fronte: NO(I0.1) TON(T1,50ms) è attivo solo quando il contatto è stabile da 50 ms. Poi P(T1).",
+   "Il tempo di debounce deve essere più lungo del rimbalzo singolo più lungo (qui fino a 20 ms) e abbastanza breve perché una persona non lo noti: 50 ms è un buon valore."
+  ],
+  "tests": [
+   "Ogni pressione di PB2 conta una volta",
+   "Anche le pressioni rapide vengono contate",
+   "Tenere premuto conta una volta",
+   "PB1 commuta L1 in modo affidabile",
+   "Funziona anche con i pulsanti nuovi"
+  ],
+  "tags": {
+   "MW0": "Pressioni"
+  }
+ },
+ {
+  "id": "trig-change",
+  "level": 5,
+  "plant": "oldpanel",
+  "title": "Trigger avanzati 3: reagire alla variazione di un valore",
+  "brief": "Non ogni trigger è un bit. La qualità vuole una registrazione ogni volta che l’operatore gira la <b>manopola della velocità</b> (AIW0): conta le variazioni in <b>MW20</b> e accendi L4 (Q0.3) per <b>2 s</b> dopo ognuna. Il cavo della manopola capta un po’ di <b>disturbo</b> elettrico, quindi AIW0 oscilla continuamente di qualche conteggio. Una variazione conta solo quando la manopola si è spostata di <b>più di 200</b> conteggi rispetto all’ultimo valore registrato, in su o in giù (una banda morta). Tieni l’ultimo valore registrato in MW12.",
+  "hints": [
+   "La variazione di una word si trova confrontandola con una copia memorizzata. AIW0 <> MW12 scatterebbe sempre con il disturbo, quindi usa la differenza: SUB(AIW0,MW12,MW14), poi CMP(MW14>200) OR CMP(MW14<-200).",
+   "Quando trovi una variazione, fai MOV(AIW0,MW12) nello stesso rung: la differenza torna piccola, quindi il trigger dura esattamente una scansione.",
+   "Inizializza il riferimento all’accensione con SM0.1. Per la spia, un TP(T0,2s) sullo stesso trigger di una scansione."
+  ],
+  "tests": [
+   "Il disturbo non è una variazione",
+   "Una variazione vera viene registrata una volta, spia per 2 s",
+   "I piccoli spostamenti sono ignorati, quelli veri contati in entrambi i sensi"
+  ],
+  "tags": {
+   "MW20": "Variazioni",
+   "MW12": "Valore registrato",
+   "Q0.3": "Variato"
+  }
+ },
+ {
+  "id": "blk-fc",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Blocchi: una FC per tre cilindri",
+  "brief": "Tre cilindri, lo stesso compito ogni volta: comandare la valvola da un comando e segnalare «arrivato a fine corsa» e «arrivato a riposo». Non serve <b>nessuna memoria</b>: le uscite derivano dagli ingressi a ogni scansione. Quindi è una <b>FC</b> (FC in TIA Portal, una routine con JSR in Studio 5000, una FUNCTION in CODESYS). Crea <b>FC_Cyl</b> (IN Cmd, Home, End; OUT Valve, AtEnd, AtHome) e fai la <b>CALL tre volte</b>, senza istanza. Programma principale: START (tutti a riposo) → A fuori → B fuori quando A è arrivato → C fuori quando B è arrivato → tutti e tre rientrano insieme. Un ciclo per ogni START; STOP li fa rientrare tutti. Usa il selettore «Nomi come» sopra il ladder per vedere il blocco con le parole del tuo produttore.",
+  "hints": [
+   "+ Blocco → Tipo: FC. Parametri: IN Cmd, IN Home, IN End, OUT Valve, OUT AtEnd, OUT AtHome. Dentro: NO(#Cmd) COIL(#Valve); NO(#Cmd) NO(#End) COIL(#AtEnd); NC(#Cmd) NO(#Home) COIL(#AtHome).",
+   "Bit di comando M20.0 / M20.1 / M20.2 per A / B / C. Ogni CALL collega un cilindro: CALL(FC_Cyl,,Cmd=M20.0,Home=I0.2,End=I0.3,Valve=Q0.0,AtEnd=M21.1,AtHome=M21.0).",
+   "Sequenza con SET / RST sui bit di comando, usando le uscite AtEnd delle chiamate come condizioni."
+  ],
+  "tests": [
+   "A, poi B, poi C, poi tutti rientrano",
+   "Un ciclo per ogni START",
+   "STOP: tutti rientrano"
+  ]
+ },
+ {
+  "id": "blk-fb-timeout",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Blocchi: quando una FC non basta (FB con timeout)",
+  "brief": "La manutenzione vuole un <b>timeout di movimento</b>: se un cilindro non è arrivato <b>2 s</b> dopo il suo comando (fuori o a riposo), genera un allarme: tutti i cilindri rientrano, spia di allarme Q0.3 accesa, nessun nuovo ciclo finché non si preme STOP. Un timeout richiede un <b>timer</b>, e un timer deve ricordare il proprio tempo da una scansione all’altra. Una FC non può. Trasforma il blocco in un <b>FB</b> (<b>FB_Cyl</b>) con un’uscita OUT <b>Alarm</b> e due timer all’interno, e dai a ogni chiamata la propria <b>istanza</b> (CylA, CylB, CylC): in TIA Portal un DB di istanza ciascuna, in Studio 5000 un tag di appoggio ciascuna, in CODESYS un’istanza ciascuna. Prova «Cilindro B bloccato».",
+  "hints": [
+   "Apri la scheda del blocco, imposta Tipo su FB e rinominalo FB_Cyl. Ogni CALL ora richiede un nome di istanza: CylA, CylB, CylC.",
+   "Dentro: NO(#Cmd) NC(#End) TON(#TOut,2s) e NC(#Cmd) NC(#Home) TON(#THome,2s). Alarm = #TOut OR #THome. #TOut e #THome sono statiche: ogni istanza ha i propri due timer.",
+   "Principale: qualsiasi uscita Alarm → SET di un bit di allarme; il bit di allarme azzera tutti i comandi e accende Q0.3; STOP azzera il bit di allarme; START solo senza allarme."
+  ],
+  "tests": [
+   "A, poi B, poi C, poi tutti rientrano",
+   "Un ciclo per ogni START",
+   "STOP: tutti rientrano",
+   "B bloccato: allarme entro 2.5 s, tutti rientrano",
+   "Nessun nuovo ciclo con l’allarme attivo; STOP lo cancella"
+  ]
+ },
+ {
+  "id": "mo-1",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 1: accendere il servo e fare il jog",
+  "brief": "Un <b>servo</b> è un motore con un sensore di posizione e un proprio azionamento: il PLC gli dice dove andare e a che velocità, e l’azionamento lo esegue con precisione. In ladder si usano le <b>istruzioni di motion</b> (MC_… PLCopen in TIA Portal e CODESYS, MSO / MAJ / MAM … in Studio 5000).<ul><li><b>SERVO ON</b> (I1.0) accende l’asse X: <b>MC_Power(AX0)</b> finché l’interruttore è attivo. Spia di pronto Q0.1 = AX0.ON.</li><li><b>JOG X+</b> (I1.1) sposta X a destra a <b>100 mm/s</b> finché è premuto, <b>JOG X−</b> (I1.2) a sinistra. Rilasciando si ferma. Entrambi insieme: niente.</li></ul>",
+  "hints": [
+   "MC_POWER è a livello: l’azionamento è acceso finché il suo rung è vero. L’asse segnala AX0.ON circa 0.1 s dopo.",
+   "MC_JOG(AX0,100) muove finché il suo rung è vero e si ferma quando diventa falso. Usa -100 per l’altra direzione.",
+   "Metti in interlock i pulsanti di jog tra loro (NC dell’altro pulsante)."
+  ],
+  "tests": [
+   "Servo acceso: spia di pronto",
+   "JOG X+ muove a destra finché è premuto, poi si ferma",
+   "JOG X− muove a sinistra",
+   "Servo spento: nessuna spia, nessun movimento",
+   "Entrambi i pulsanti di jog: niente"
+  ]
+ },
+ {
+  "id": "mo-2",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 2: homing (dove sono?)",
+  "brief": "Dopo l’accensione un servo con encoder incrementale non sa dove si trova: AX0.POS parte semplicemente da 0. L’<b>homing</b> risolve il problema: l’asse si muove lentamente verso un <b>finecorsa di riferimento</b> e chiama quel punto 0 mm. Finché non è fatto, i movimenti verso una posizione vengono rifiutati.<ul><li>SERVO ON (I1.0) accende <b>entrambi</b> gli assi (X = AX0, Z = AX1).</li><li><b>START</b> li porta in home: <b>prima Z</b> (finecorsa I0.1, pinza in alto), <b>poi X</b> (finecorsa I0.0). X non deve mai muoversi mentre la pinza potrebbe essere abbassata.</li><li>Spia di pronto Q0.1 quando entrambi sono in home; spia di marcia Q0.3 durante l’homing.</li></ul>Prova l’azione «Mancanza rete con Z abbassato» prima di START.",
+  "hints": [
+   "MC_HOME(MC1,AX1,I0.1) parte sul rising edge del suo rung; MC1.DONE / MC1.BUSY / MC1.ERR dicono com’è andata. AX1.HOMED resta attivo dopo.",
+   "Tieni un bit «homing richiesto»: SET da START, RST quando entrambi sono in home. Rung Z: NO(richiesta) MC_HOME(…AX1…). Rung X: NO(richiesta) NO(AX1.HOMED) MC_HOME(…AX0…): X parte nel momento in cui Z è in home.",
+   "Ogni istruzione di motion ha il proprio tag di comando (MC0, MC1, …)."
+  ],
+  "tests": [
+   "START porta in home entrambi gli assi",
+   "Pinza rimasta abbassata: Z sale prima che X si muova",
+   "Spia di marcia durante l’homing",
+   "START senza SERVO ON non fa nulla"
+  ]
+ },
+ {
+  "id": "mo-3",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 3: spostarsi a una posizione e gestire gli errori",
+  "brief": "Ora usa il servo per ciò per cui è fatto: <b>andare esattamente a una posizione</b>. L’operatore digita il target in mm in <b>MW10</b> sull’HMI.<ul><li>START se non è in home: homing, come nella parte 2.</li><li>START se è in home: sposta X a <b>MW10</b> a <b>300 mm/s</b> con <b>MC_MoveAbsolute</b>. L’azionamento accelera e decelera dolcemente da solo.</li><li>STOP (I0.6) ferma subito l’asse (<b>MC_Stop</b>).</li><li>Un target fuori corsa (0 … 600 mm) viene rifiutato: l’asse va in <b>errore</b>, spia di guasto Q0.2 = AX0.ERR. RESET (I0.7) lo cancella (<b>MC_Reset</b>).</li><li>Spia di marcia Q0.3 durante l’homing o il movimento.</li></ul>",
+  "hints": [
+   "Un bit di richiesta di movimento: SET da START (se in home), RST con MC2.DONE, MC2.ERR o MC2.ABORT. Il rung di movimento: NO(richiesta) MC_ABS(MC2,AX0,MW10,300): parte sul rising edge.",
+   "DONE / ERR / ABORT seguono PLCopen: restano attivi finché il rung è vero e si azzerano quando diventa falso.",
+   "STOP è cablato NC: NC(I0.6) MC_STOP(MC4,AX0), e annulla anche la richiesta di movimento. RESET: P(I0.7) MC_RESET(MC3,AX0)."
+  ],
+  "tests": [
+   "Va in home, poi si sposta a 400 mm",
+   "Un nuovo target",
+   "Fuori corsa: errore e spia di guasto; RESET lo cancella",
+   "STOP ferma il movimento"
+  ]
+ },
+ {
+  "id": "sv-1",
+  "level": 5,
+  "plant": "servohmi",
+  "title": "Servo HMI 1: modo manuale sul pannello touch",
+  "brief": "La maggior parte degli assi servo viene messa a punto e mossa a mano da un <b>HMI</b> prima di andare mai in automatico. Il pannello touch scrive <b>bit M</b> (i suoi pulsanti) e <b>word</b> (i suoi campi numerici) direttamente nel PLC: il tuo programma li legge come qualsiasi altra memoria. Realizza la <b>schermata manuale</b>:<ul><li>I pulsanti <b>MAN / AUTO</b> (M30.0 / M30.1) impostano il bit di modo <b>M40.0</b> (1 = AUTO). Tutto ciò che segue funziona solo in <b>MANUALE</b>.</li><li><b>ENABLE</b> (M30.2) accende e spegne il servo (M40.1 → MC_Power).</li><li><b>JOG +</b> / <b>JOG −</b> (M30.4 / M30.3) muovono la slitta finché sono premuti, alla <b>velocità di jog</b> del campo HMI <b>MW20</b> (50 mm/s all’accensione).</li><li><b>HOME</b> (M30.5) cerca il finecorsa home I0.0.</li><li><b>RESET</b> (M30.7) cancella un errore dell’asse, in qualsiasi modo.</li></ul>Tocca i pulsanti sul disegno e tocca un campo numerico per digitare un valore.",
+  "hints": [
+   "Valori predefiniti all’accensione: NO(SM0.1) MOV(50,MW20) … L’HMI li cambia solo quando l’operatore digita un nuovo valore.",
+   "ENABLE è un pulsante touch momentaneo: genera un impulso con P(M30.2) e commuta M40.1 con esso, come per la lampada con un solo pulsante. Poi NO(M40.1) MC_POWER(AX0).",
+   "Il jog indietro richiede una velocità negativa: SUB(0,MW20,MW21) e MC_JOG(AX0,MW21). Metti NC(M40.0) (non AUTO) in ogni rung manuale. HOME: NO(M30.5) NC(M40.0) MC_HOME(MC0,AX0,I0.0): la ricerca continua anche dopo che hai rilasciato."
+  ],
+  "tests": [
+   "ENABLE accende e spegne il servo (una commutazione per tocco, breve o lungo)",
+   "JOG + e JOG − alla velocità di jog (50 mm/s)",
+   "Velocità di jog digitata sull’HMI: 100 mm/s",
+   "HOME trova il finecorsa home",
+   "In AUTO i pulsanti manuali non fanno nulla",
+   "RESET cancella un errore (jog oltre la fine dopo l’homing)"
+  ],
+  "tags": {
+   "M40.0": "Modo automatico",
+   "M40.1": "Servo abilitato",
+   "M40.2": "Ciclo in corso",
+   "MW20": "Velocità di jog",
+   "MW22": "Velocità di movimento",
+   "MW24": "Posizione P1",
+   "MW26": "Valore home",
+   "MW28": "Posizione P2",
+   "MW21": "Velocità di jog indietro"
+  }
+ },
+ {
+  "id": "sv-2",
+  "level": 5,
+  "plant": "servohmi",
+  "title": "Servo HMI 2: impostare la posizione home e insegnare le posizioni",
+  "brief": "Due modi per dare a un asse la sua posizione di home, e il modo classico per portare le posizioni in una macchina: il <b>teach-in</b>.<ul><li><b>SET HOME</b> (M30.6): l’operatore porta l’asse con il jog su un segno della macchina e tocca SET HOME: la posizione attuale diventa il <b>valore home</b> del campo HMI <b>MW26</b> (0 mm all’accensione), <b>senza muoversi</b> (MC_SetPosition, in TIA Portal MC_Home modo 0, in Studio 5000 MRP). L’asse ora conta come in home. Anche HOME (la ricerca del finecorsa) funziona ancora.</li><li><b>TEACH P1 / TEACH P2</b> (M31.0 / M31.1): memorizzano la posizione attuale in <b>MW24</b> / <b>MW28</b>, solo quando l’asse è in home.</li><li><b>GO P1 / GO P2</b> (M31.2 / M31.3): si spostano lì alla <b>velocità di movimento MW22</b> (200 mm/s).</li></ul>Tutto solo in MANUALE. Le posizioni si possono anche digitare nei campi.",
+  "hints": [
+   "SET HOME: NO(M30.6) NC(M40.0) MC_SETPOS(MC1,AX0,MW26). L’asse deve essere fermo.",
+   "TEACH: P(M31.0) NC(M40.0) NO(AX0.HOMED) MOV(AX0.POS,MW24): una copia per tocco, e mai prima dell’homing (una posizione non in home non significa nulla).",
+   "GO P1: NO(M31.2) NC(M40.0) MC_ABS(MC2,AX0,MW24,MW22). Il movimento continua dopo la fine del tocco."
+  ],
+  "tests": [
+   "SET HOME: qui diventa 0 mm, senza muoversi",
+   "Valore home dall’HMI",
+   "TEACH P1 memorizza la posizione attuale",
+   "GO P2 e GO P1 alla velocità di movimento",
+   "Nessun teach prima dell’homing",
+   "SET HOME, TEACH e GO non fanno nulla in AUTO"
+  ],
+  "tags": {
+   "M40.0": "Modo automatico",
+   "M40.1": "Servo abilitato",
+   "M40.2": "Ciclo in corso",
+   "MW20": "Velocità di jog",
+   "MW22": "Velocità di movimento",
+   "MW24": "Posizione P1",
+   "MW26": "Valore home",
+   "MW28": "Posizione P2",
+   "MW21": "Velocità di jog indietro"
+  }
+ },
+ {
+  "id": "saf-1",
+  "level": 5,
+  "plant": "safecell",
+  "title": "Sicurezza 1: un PLC standard accanto a un relè di sicurezza",
+  "brief": "L’arresto di emergenza e la porta di protezione (ciascuno con <b>due canali</b>) sono cablati a un <b>relè di sicurezza</b>. Il relè commuta in hardware l’alimentazione dei due contattori motore K1 e K2 e richiede un proprio <b>RESET</b> dopo ogni intervento. La funzione di sicurezza non dipende affatto dal tuo programma. Il tuo programma PLC standard ha comunque un compito:<ul><li>START (I1.0) / STOP (I1.1) comandano la macchina (K1 = Q0.0 e K2 = Q0.1), ma <b>solo mentre il relè è OK</b> (I0.4).</li><li>Quando il relè interviene, il comando di marcia deve cadere, così che dopo il RESET la macchina resti spenta finché qualcuno non preme di nuovo <b>START</b> (nessun riavvio automatico).</li><li>La spia di reset Q0.2 <b>lampeggia</b> mentre il relè attende il RESET; la spia di guasto Q0.5 indica un arresto di emergenza premuto.</li></ul>",
+  "hints": [
+   "Il seal-in della marcia ha in serie un contatto di I0.4: NO(I1.0) | NO(I1.1) NO(I0.4) COIL(M0.0) con l’autoritenuta NO(M0.0).",
+   "Senza I0.4 nel seal-in il bit di marcia sopravvivrebbe all’intervento e la macchina ripartirebbe nel momento in cui il relè viene resettato: è esattamente ciò che le norme di sicurezza vietano.",
+   "Spia di reset: NC(I0.4) NO(SM0.5). Spia di guasto: NC su uno dei due canali di emergenza."
+  ],
+  "tests": [
+   "Dopo l’accensione: RESET del relè, poi START",
+   "Emergenza: si ferma, spia di guasto, spia di reset lampeggiante",
+   "Rilasciata e RESET: la macchina resta spenta fino a START",
+   "Porta di protezione: uguale, nessun riavvio quando viene richiusa",
+   "STOP"
+  ]
+ }
+]

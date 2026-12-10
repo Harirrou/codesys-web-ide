@@ -1,0 +1,68 @@
+[
+ {
+  "id": "packml",
+  "title": "PackML: gli stessi stati per ogni macchina",
+  "summary": "Il modello standard degli stati di macchina: stati di attesa e stati di azione, i comandi tra l’uno e l’altro, la differenza tra Hold, Suspend, Stop e Abort e come programmarlo come una sequenza di passi. Con una mappa degli stati che puoi pilotare.",
+  "body": "<h3>Il problema che PackML risolve</h3>\n<p>Ogni costruttore di macchine inventa parole proprie: «pronto», «auto», «ciclo attivo», «in pausa», «guasto». In una linea con macchine di cinque costruttori l’operatore e il PLC di linea devono imparare cinque lingue. <b>PackML</b> (nato nell’industria del packaging, standard ISA-TR88) dà a ogni macchina gli <b>stessi stati con gli stessi nomi</b>. Oggi è usato ben oltre il packaging.</p>\n\n<h3>Provalo: porta una macchina attraverso i suoi stati</h3>\n[[hw:packml]]\n\n<h3>Due tipi di stato</h3>\n<ul>\n<li><b>Stati di attesa</b> (quadrati): Stopped, Idle, Held, Suspended, Complete, Aborted: sei in tutto. La macchina resta lì finché non arriva un comando. Execute è uno stato di <b>azione</b>: prosegue finché l’ordine non è finito.</li>\n<li><b>Stati di azione</b> (rotondi, finiscono in -ing): Resetting, Starting, Holding… La macchina svolge un lavoro e, quando il lavoro è finito, passa avanti <b>da sola</b>.</li>\n</ul>\n\n<h3>Hold, Suspend, Stop, Abort: quattro modi di non produrre</h3>\n<div class=\"tbl\"><table>\n<tr><th>Comando</th><th>Il motivo è…</th><th>Esempio</th><th>Come si riparte</th></tr>\n<tr><td><b>Hold</b></td><td>dentro questa macchina</td><td>Tappi finiti, pausa dell’operatore</td><td>Una persona risolve e preme Unhold</td></tr>\n<tr><td><b>Suspend</b></td><td>fuori da questa macchina</td><td>Niente bottiglie da monte, valle piena</td><td>Da sola, quando la linea è di nuovo libera</td></tr>\n<tr><td><b>Stop</b></td><td>un arresto normale e voluto</td><td>Fine turno</td><td>Reset, poi Start</td></tr>\n<tr><td><b>Abort</b></td><td>un guasto o un evento di sicurezza</td><td>Porta di protezione aperta, guasto dell’azionamento</td><td>Risolvi, Clear, Reset, Start</td></tr>\n</table></div>\n<p>Questa distinzione è la parte più utile. La linea sa che una macchina <b>suspended</b> sta bene e aspetta soltanto. Una macchina <b>held</b> ha bisogno di una persona. Tutto questo va direttamente nel rapporto dei fermi: chi ha perso il tempo?</p>\n\n<h3>Come si programma</h3>\n<p>È la sequenza di passi che già conosci, con nomi di passo fissi:</p>\n<ol>\n<li>Una word contiene il <b>numero dello stato</b>. Molti costruttori usano i numeri PackML: 2 Stopped, 4 Idle, 6 Execute, 9 Aborted, 11 Held, 5 Suspended, 17 Complete…</li>\n<li>Un blocco decide le <b>transizioni</b>: stato + comando → stato successivo. Nient’altro può scrivere lo stato.</li>\n<li>Per ogni stato di azione, un pezzo di programma svolge il lavoro e imposta <b>«stato completato»</b> quando ha finito.</li>\n<li>La normale sequenza di macchina gira solo in <b>Execute</b>.</li>\n<li>L’HMI mostra il nome dello stato e abilita solo i pulsanti consentiti.</li>\n</ol>\n<p>PackML definisce anche i <b>modi</b> (Production, Maintenance, Manual) e un insieme di tag standard (PackTags) per comandi, stato e counter, così un sistema di linea può leggere ogni macchina nello stesso modo.</p>\n<div class=\"callout where\"><b>Dove:</b> packaging, alimentare e bevande, farmaceutica e, sempre di più, nella costruzione di macchine in generale. Siemens, Rockwell, Beckhoff, B&amp;R e altri forniscono blocchi PackML già pronti. Nei colloqui: «Qual è la differenza tra Held e Suspended?»</div>",
+  "takeaways": [
+   "PackML dà a ogni macchina gli stessi nomi di stato.",
+   "Gli stati che finiscono in -ing svolgono un lavoro e passano avanti da soli.",
+   "Hold: problema proprio. Suspend: la linea. Stop: voluto. Abort: guasto o sicurezza.",
+   "La sequenza normale gira solo in Execute.",
+   "Un solo blocco cambia lo stato."
+  ],
+  "mistakes": [
+   "Usare Hold quando a monte non c’è nulla: il fermo viene addebitato alla macchina sbagliata.",
+   "Più punti del programma che scrivono il numero dello stato.",
+   "Uscire da Aborted senza un Clear da parte di una persona.",
+   "Codice di produzione che gira anche in Held o Stopped.",
+   "Pulsanti sull’HMI che non sono consentiti nello stato attuale."
+  ]
+ },
+ {
+  "id": "fb-intro",
+  "title": "FC e FB: che cosa, dove, quando",
+  "summary": "Una function (FC) è una calcolatrice: stessi ingressi, stessa risposta, nessuna memoria. Un function block (FB) è una piccola macchina con il suo cassetto di memoria: uno per ogni CALL. Scrivi una volta, usa molte volte.",
+  "body": "<h3>Perché i blocchi?</h3>\n<p>Dieci nastri si avviano e si fermano nello stesso modo. Copi i rung dieci volte e ogni correzione va fatta dieci volte. Scrivi la logica <b>una volta</b> come blocco, poi fai la <b>CALL</b> dieci volte con fili diversi: ingressi dentro, uscite fuori.</p>\n<h3>FC: la calcolatrice</h3>\n<ul>\n<li>Nessuna memoria. Ogni chiamata parte da zero: stessi ingressi → stesse uscite.</li>\n<li>Usala per calcoli e logica semplice: scalatura, limiti, il maggiore di tre, un test delle spie.</li>\n<li>Dentro, le sue variabili sono <b>temporanee</b>: vengono buttate dopo la chiamata.</li>\n</ul>\n<h3>FB: la piccola macchina con un cassetto di memoria</h3>\n<ul>\n<li>Ha una memoria che resta da uno scan all’altro: seal-in, timer, edge, counter, passi.</li>\n<li>Ogni CALL richiede una propria <b>istanza</b> (il suo cassetto): Conv1, Conv2, Conv3. In TIA Portal un DB di istanza, in Studio 5000 un tag dell’AOI, in CODESYS una variabile del tipo FB.</li>\n<li>Usalo per tutto ciò che deve ricordare: un motore, una valvola con timeout, un toggle, un debounce, un counter di lotto.</li>\n</ul>\n<p>Passa il blocco da FB a FC, avvia i nastri uno alla volta, poi prova il bug classico:</p>\n[[hw:blocks]]\n<h3>La regola in una riga</h3>\n<div class=\"callout tip\"><b>Deve ricordare qualcosa dello scan precedente</b> (un latch, un timer, un edge, un conteggio)? <b>Sì → FB.</b> <b>No → FC.</b></div>\n<div class=\"tbl\"><table>\n<tr><th></th><th>FC (function)</th><th>FB (function block)</th></tr>\n<tr><td>Memoria</td><td>nessuna (solo temporanea)</td><td>sì, un’istanza per ogni chiamata</td></tr>\n<tr><td>Timer, edge, counter all’interno</td><td>no</td><td>sì</td></tr>\n<tr><td>Blocchi tipici</td><td>Scale, Limit, Max, Average, logica delle spie</td><td>Motor, Valve, Toggle, Debounce, Alarm, Batch, PID</td></tr>\n<tr><td>TIA Portal</td><td>FC</td><td>FB + DB di istanza</td></tr>\n<tr><td>Studio 5000</td><td>routine (JSR)</td><td>Add-On Instruction (AOI)</td></tr>\n<tr><td>CODESYS / IEC 61131-3</td><td>FUNCTION</td><td>FUNCTION_BLOCK</td></tr>\n</table></div>\n<div class=\"callout where\"><b>Dove:</b> ogni programma professionale. Una linea di packaging ha un FB_Motor chiamato 40 volte, un FB_Valve chiamato 60 volte e un FC_Scale per ogni ingresso analogico.</div>",
+  "takeaways": [
+   "Scrivi una volta, fai la CALL molte volte con fili diversi.",
+   "Deve ricordare qualcosa (latch, timer, edge, conteggio)? FB. Altrimenti FC.",
+   "Ogni chiamata di un FB ha la sua istanza: la sua memoria."
+  ],
+  "mistakes": [
+   "Un seal-in o un timer dentro una FC: dimentica tutto a ogni scan.",
+   "Due chiamate con la stessa istanza, o un bit M globale dentro un FB: le chiamate si sovrascrivono a vicenda."
+  ]
+ },
+ {
+  "id": "fb-design",
+  "title": "Progettare un buon blocco (e scriverne uno in un colloquio)",
+  "summary": "L’interfaccia (IN, OUT, IN_OUT), le variabili statiche e temporanee, le cinque regole di un buon blocco, una piccola libreria di blocchi reali e come rispondere a «scrivimi una function».",
+  "body": "<h3>1. L’interfaccia: che cosa entra, che cosa esce</h3>\n<ul>\n<li><b>IN</b>: sola lettura (un pulsante, un sensore, un setpoint).</li>\n<li><b>OUT</b>: scritto dal blocco (un contattore, un allarme, un risultato).</li>\n<li><b>IN_OUT</b>: letto e scritto (un counter o una struttura grande che il blocco modifica).</li>\n<li>Dentro un FB: variabili <b>statiche</b> (restano) e <b>temporanee</b> (sparite dopo la chiamata).</li>\n</ul>\n<h3>2. Cinque regole di un buon blocco</h3>\n<ol>\n<li><b>Usa solo le proprie variabili e i propri parametri</b>, mai un bit M globale o un indirizzo I/O all’interno. Altrimenti due chiamate si contendono lo stesso bit.</li>\n<li><b>Un’istanza per ogni chiamata.</b></li>\n<li><b>Scrivi ogni uscita in ogni chiamata</b>, così un’uscita non conserva mai un valore vecchio.</li>\n<li><b>Un nome chiaro e un commento</b>: FB_Motor, FC_Scale, che cosa significa ogni parametro, le unità.</li>\n<li><b>Piccolo e collaudabile</b>: un compito per blocco. I blocchi grandi si costruiscono con quelli piccoli (un FB dentro un FB).</li>\n</ol>\n<h3>3. Una piccola libreria reale</h3>\n<div class=\"tbl\"><table>\n<tr><th>Blocco</th><th>Tipo</th><th>Usato per</th></tr>\n<tr><td>FC_Scale</td><td>FC</td><td>4–20 mA / 0–27648 in unità ingegneristiche, ogni ingresso analogico</td></tr>\n<tr><td>FC_Limit, FC_Max3</td><td>FC</td><td>setpoint dall’HMI, il più caldo tra più sensori</td></tr>\n<tr><td>FB_Motor</td><td>FB</td><td>start / stop, controllo della retroazione, relè termico, ore di marcia</td></tr>\n<tr><td>FB_Valve</td><td>FB</td><td>apri / chiudi con un allarme di timeout sui finecorsa</td></tr>\n<tr><td>FB_Debounce, FB_Toggle</td><td>FB</td><td>sensori che rimbalzano, on / off con un solo pulsante</td></tr>\n<tr><td>FB_Alarm</td><td>FB</td><td>ritardo, latch, conferma, numero del testo sull’HMI</td></tr>\n<tr><td>FB_Batch, FB_Totalizer</td><td>FB</td><td>pezzi per scatola, litri al giorno</td></tr>\n</table></div>\n<h3>4. «Scrivimi una function»: come rispondere in un colloquio</h3>\n<ol>\n<li><b>Di’ FC o FB, e perché</b> («deve ricordare l’ultimo stato, quindi un FB»).</li>\n<li><b>Scrivi prima l’interfaccia</b>: IN, OUT, tipi, unità.</li>\n<li><b>Poi la logica</b>, poche righe.</li>\n<li><b>Nomina i casi limite</b>: valore sotto il minimo, una divisione per zero, due pulsanti insieme, accensione.</li>\n<li><b>Di’ come la collauderesti</b> e come la chiameresti due volte.</li>\n</ol>\n<pre class=\"code\">FUNCTION FC_Limit : INT\nVAR_INPUT  In, Min, Max : INT; END_VAR\n  FC_Limit := In;\n  IF In &lt; Min THEN FC_Limit := Min; END_IF\n  IF In &gt; Max THEN FC_Limit := Max; END_IF\nEND_FUNCTION</pre>\n<p>Lo stesso compito in ladder: <a href=\"#ch-fb-limit\">FC 4/5: limitare un valore</a>. Poi <a href=\"#ch-fb-toggle\">il toggle</a> e <a href=\"#ch-bug-fb-global\">la caccia al bug</a>: entrambi vengono chiesti ancora e ancora.</p>",
+  "takeaways": [
+   "IN si legge, OUT si scrive, IN_OUT entrambi; static resta, temporary sparisce dopo la chiamata.",
+   "Niente bit globali o indirizzi I/O dentro un blocco; un’istanza per chiamata; scrivi ogni uscita.",
+   "Colloquio: FC o FB e perché, prima l’interfaccia, poi la logica, poi casi limite e collaudo."
+  ],
+  "mistakes": [
+   "Un bit M globale o un indirizzo I/O fisso dentro un FB.",
+   "Un’uscita scritta solo in alcune chiamate (un IF senza ELSE): conserva un valore vecchio.",
+   "Un unico blocco gigante che fa tutto."
+  ]
+ },
+ {
+  "id": "standards",
+  "title": "Le norme in una mappa (IEC 61131-3 e le altre)",
+  "summary": "I numeri che vedi negli annunci di lavoro e sugli schemi: a che serve ognuno, quali devi conoscere bene e la frase da dire in un colloquio.",
+  "body": "<p>Una norma è un accordo messo per iscritto, così che un contattore, uno schema o un programma PLC significhino la stessa cosa in ogni paese e con ogni marca. Non le impari a memoria. Ti serve sapere <b>quale serve a che cosa</b> e conoscerne alcune <b>bene</b>.</p>\n[[hw:stdmap]]\n<h3>Quelle da conoscere bene</h3>\n<ul>\n<li><b>IEC 61131-3</b>: i linguaggi del PLC (LD, FBD, ST, SFC) e i blocchi (PROGRAM, FUNCTION, FUNCTION_BLOCK). I linguaggi sono in <a href=\"#lesson-iec\">Oltre il ladder: IEC 61131-3</a>.</li>\n<li><b>IEC 60204-1</b>: l’impianto elettrico di una macchina (arresto di emergenza, colori, terra, tensione di comando).</li>\n<li><b>ISO 13849-1</b> (PL a–e) e <b>IEC 62061</b> (SIL): quanto deve essere sicura una funzione di sicurezza.</li>\n<li><b>IEC 81346</b> e <b>IEC 60617</b>: i nomi (-K1, -S0) e i simboli sugli schemi elettrici.</li>\n</ul>\n<div class=\"callout tip\"><b>In un colloquio:</b> di’ <b>a che cosa serve</b> una norma e dove l’hai incontrata («le nostre macchine erano costruite secondo IEC 60204-1, le funzioni di sicurezza secondo ISO 13849 PL d»). Nessuno si aspetta i numeri degli articoli.</div>",
+  "takeaways": [
+   "IEC 61131 ha 10 parti; la parte 3 (linguaggi e blocchi) è quella che i programmatori usano ogni giorno.",
+   "Sicurezza: ISO 12100 (rischio), ISO 13849 (PL) o IEC 62061 (SIL), IEC 60204-1 (impianto elettrico).",
+   "Sapere a che serve ogni norma; nessuno si aspetta i numeri degli articoli."
+  ],
+  "mistakes": [
+   "Dire «IEC 61131» quando intendi i linguaggi: è la parte 3, IEC 61131-3.",
+   "Confondere PL (ISO 13849) e SIL (IEC 62061)."
+  ]
+ }
+]

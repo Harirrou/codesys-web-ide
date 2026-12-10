@@ -1,0 +1,703 @@
+[
+ {
+  "id": "sr-clear",
+  "level": 4,
+  "plant": "panel",
+  "title": "Shift register 2/6: borrarlo (un rung, varias salidas)",
+  "brief": "Añade un botón de <b>borrado</b>: <b>PB2</b> apaga los ocho pilotos a la vez. Hazlo en <b>un solo rung</b>: un contacto a la izquierda y <b>ocho salidas RST en paralelo</b> a la derecha. Este patrón de «una condición, varias salidas» es muy común en programas reales: significa exactamente lo mismo que ocho rungs separados con el mismo contacto, pero es más corto y fácil de leer.",
+  "hints": [
+   "Coloca RST(Q0.0) después de un contacto NO(PB2). Después selecciona la última celda antes de la columna de salidas y usa «Rama hacia abajo desde la derecha» para abrir un camino paralelo para la siguiente salida.",
+   "Todas las salidas de la misma línea vertical reciben la misma corriente: al pulsar PB2, todas actúan en el mismo scan.",
+   "Forma de texto: NO(I0.1) ~ | RST(Q0.0) en la primera línea, después líneas «. . . . . . | RST(Q0.1)» y RST(Q0.7) solo en la última línea."
+  ],
+  "tests": [
+   "SW1 activado, una pulsación: se enciende L1",
+   "Cada pulsación mueve el patrón un piloto",
+   "PB2 borra los ocho pilotos a la vez",
+   "El desplazamiento vuelve a funcionar tras borrar"
+  ]
+ },
+ {
+  "id": "sr-delay",
+  "level": 4,
+  "plant": "panel",
+  "title": "Shift register 3/6: recordar durante 3 botellas",
+  "brief": "Ahora la <b>verdadera razón</b> de ser de los shift registers. Un inspector al inicio de una línea mira cada botella; el <b>expulsor está 3 botellas más adelante</b>. Pulsa <b>PB1</b> cada vez que pase una botella por el inspector, con <b>SW1</b> activado si esa botella está <b>mala</b>. Muestra las cuatro primeras posiciones de la línea en <b>L1 … L4</b> (L1 = en el inspector, L4 = en el expulsor). <b>L8 = expulsor</b>: debe estar activo exactamente mientras la botella <b>mala</b> esté frente a él, 3 botellas después de inspeccionarla, y nunca para botellas buenas. Usa los bits de memoria M10.0 … M10.7 para el registro.",
+  "hints": [
+   "Reloj: P(PB1), un desplazamiento por botella. DATA: SW1 (mala). Registro: SHRB(I0.4,M10.0,8).",
+   "Número de bit = número de botellas entre el inspector y la estación. El inspector es el bit 0, así que el expulsor, 3 botellas después, es el bit 3.",
+   "Entonces solo queda NO(M10.3) → L8. El registro se encarga de recordar, incluso con varias botellas malas en camino."
+  ],
+  "tests": [
+   "La botella mala llega al expulsor 3 botellas después",
+   "Las botellas buenas nunca se expulsan",
+   "Dos botellas malas seguidas"
+  ]
+ },
+ {
+  "id": "sr-history",
+  "level": 4,
+  "plant": "panel",
+  "title": "Shift register 4/6: los tres últimos resultados",
+  "brief": "Un banco de pruebas verifica un producto tras otro. Tras cada prueba pulsa <b>PB1</b>; <b>SW1</b> indica el resultado (<b>1 = fallo</b>). Guarda los <b>tres últimos resultados</b> en <b>L1 … L3</b> (L1 = el más reciente). Si las tres últimas pruebas <b>fallaron todas</b>, retén la alarma <b>L8</b> hasta que <b>PB2</b> la reconozca. Una alarma reconocida no debe volver por sí sola; solo un fallo nuevo puede devolverla.",
+  "hints": [
+   "Un registro de longitud 3 sobre los pilotos: P(PB1) SHRB(I0.4,Q0.0,3).",
+   "Tres seguidos = L1 AND L2 AND L3. Compruébalo con el mismo flanco P(PB1), en un rung posterior al desplazamiento: P(I0.0) NO(Q0.0) NO(Q0.1) NO(Q0.2) SET(Q0.7).",
+   "¿Por qué el flanco? Sin él la comprobación se ejecuta en cada scan y la alarma vuelve enseguida tras PB2, porque los tres fallos siguen en el historial."
+  ],
+  "tests": [
+   "Fallo, fallo, correcto, fallo: sin alarma",
+   "Tres fallos seguidos: alarma",
+   "La alarma reconocida sigue apagada hasta el siguiente fallo",
+   "El historial muestra los tres últimos resultados"
+  ]
+ },
+ {
+  "id": "sr-ring",
+  "level": 4,
+  "plant": "traffic",
+  "title": "Shift register 5/6: un bit que camina como secuenciador",
+  "brief": "Un shift register también puede ejecutar una <b>secuencia</b>: pon <b>un</b> bit a 1 en un registro de 4 bits y deja que gire en un <b>anillo</b>. Cada bit es un paso. Con <b>RUN</b> activado, cada <b>2 s</b> la luz pasa al paso siguiente: <b>0 verde</b> → <b>1 amarillo</b> → <b>2 rojo + cruzar</b> → <b>3 rojo</b> → vuelta al verde. «No cruzar» está encendido en todos los pasos excepto el 2. Empieza con verde al instante cuando se activa RUN. RUN desactivado: todo apagado.",
+  "hints": [
+   "Reloj: NO(RUN) NC(T0) TON(T0,2s) hace un pulso de un scan cada 2 s.",
+   "Anillo: el bit DATA es el ÚLTIMO bit (M10.3), así que el 1 que sale del paso 3 vuelve al paso 0. Añade «ningún paso activo» a DATA para que el primer desplazamiento introduzca el 1.",
+   "Decodifica las salidas a partir de los bits: verde = M10.0, amarillo = M10.1, rojo = M10.2 OR M10.3, cruzar = M10.2. Compáralo con la versión por número de paso en el nivel de Timers: misma máquina, otra herramienta."
+  ],
+  "tests": [
+   "Verde al instante, amarillo tras 2 s",
+   "Rojo con cruzar, después rojo solo, después verde de nuevo",
+   "Sigue ciclando",
+   "RUN desactivado: apagado"
+  ]
+ },
+ {
+  "id": "binary-switches",
+  "level": 4,
+  "plant": "panel",
+  "title": "De bits a número: interruptores binarios",
+  "brief": "Mira cómo se construye un número a partir de bits. Los interruptores <b>SW1 … SW4</b> son los bits 0 … 3 de un número. Guarda el número en el word <b>MW10</b> (SW1 = 1, SW2 = 2, SW3 = 4, SW4 = 8, sumados), muestra cada bit en <b>L1 … L4</b> y enciende <b>L8</b> cuando el número sea mayor que 9.",
+  "hints": [
+   "Cada bit vale el doble que el anterior: 1, 2, 4, 8. Eso es todo lo que significa «binario».",
+   "Empieza cada scan con MOV(0,MW10) y después un rung por interruptor: NO(SW1) ADD(MW10,1,MW10), NO(SW2) ADD(MW10,2,MW10) …",
+   "Cuatro interruptores pueden formar 0 … 15 (16 combinaciones). Ocho bits = un byte pueden formar 0 … 255."
+  ],
+  "tests": [
+   "Todos los interruptores apagados = 0",
+   "SW1 + SW3 = 1 + 4 = 5",
+   "SW2 + SW4 = 2 + 8 = 10: no es un dígito",
+   "Los cuatro = 15",
+   "Sigue a los interruptores"
+  ]
+ },
+ {
+  "id": "furn-1",
+  "level": 4,
+  "plant": "furnace",
+  "title": "Horno 1/4: leer un PT100 y mantener 200 °C",
+  "brief": "Por fin un sensor analógico de temperatura. El módulo PT100 entrega la temperatura en <b>décimas de grado</b>: AIW4 = 2003 significa 200.3 °C. Guarda la temperatura en <b>°C enteros</b> en <b>MW10</b>. START / STOP ponen en marcha el horno; en marcha, funciona el <b>ventilador de circulación</b> y un <b>termostato con histéresis</b> mantiene unos 200 °C: resistencia conectada por debajo de <b>195 °C</b> y desconectada a <b>205 °C</b>. El <b>piloto de listo</b> indica 190 … 210 °C en marcha.",
+  "hints": [
+   "Temperatura en °C: NO(SM0.0) DIV(AIW4,10,MW10).",
+   "Histéresis = dos puntos de conmutación distintos: SET del bit de la resistencia por debajo de 195 y RST a 205 (o al parar). Entre ambos mantiene su último estado, así que la resistencia no oscila.",
+   "Observa la temperatura real en el dibujo: se pasa un poco porque el sensor va con retraso. Es normal en el calentamiento."
+  ],
+  "tests": [
+   "Muestra la temperatura en °C",
+   "Se calienta y mantiene unos 200 °C",
+   "Histéresis: la resistencia conmuta con calma",
+   "Piloto de listo a temperatura",
+   "STOP: resistencia y ventilador apagados"
+  ]
+ },
+ {
+  "id": "trig-count",
+  "level": 4,
+  "plant": "panel",
+  "title": "Flancos 3: contar pulsaciones",
+  "brief": "Una entrada de cantidad sencilla: PB1 suma <b>1</b> a MW0, PB2 resta 1 (nunca por debajo de 0) y STOP (I0.3) la borra. L1 se enciende con 5 o más. Mantener un botón debe contar <b>una vez</b>, no cientos.",
+  "hints": [
+   "ADD y SUB se ejecutan en cada scan en que su rung es verdadero. Pon delante un contacto P: P(I0.0) ADD(MW0,1,MW0).",
+   "No por debajo de 0: P(I0.1) CMP(MW0>0) SUB(MW0,1,MW0).",
+   "STOP está cableado NC: pulsado = 0, así que NC(I0.3) MOV(0,MW0)."
+  ],
+  "tests": [
+   "Tres pulsaciones = 3",
+   "Mantener cuenta una vez",
+   "PB2 cuenta hacia atrás, nunca por debajo de 0",
+   "L1 con 5, STOP borra"
+  ],
+  "tags": {
+   "MW0": "Cuenta"
+  }
+ },
+ {
+  "id": "trig-motor",
+  "level": 4,
+  "plant": "panel",
+  "title": "Flancos 4: contar arranques del motor (flanco sobre una salida)",
+  "brief": "Los flancos funcionan en <b>cualquier</b> bit, no solo en botones. El motor L1 (Q0.0) funciona con PB1 START / STOP (I0.3); SW1 (I0.4) es el relé térmico y también lo para. Mantenimiento quiere saber cuántas veces <b>arrancó</b> realmente el motor (MW10) y cuántas veces <b>paró</b> (MW12). Pulsar START con el motor ya en marcha <b>no</b> es un arranque.",
+  "hints": [
+   "Cuenta el flanco del MOTOR, no del botón: P(Q0.0) ADD(MW10,1,MW10).",
+   "Un paro es el flanco descendente del motor, sea cual sea la causa: N(Q0.0) ADD(MW12,1,MW12).",
+   "Pon los rungs de conteo después del rung del motor."
+  ],
+  "tests": [
+   "Se cuenta un arranque",
+   "START con el motor en marcha no es un arranque",
+   "Se cuentan los paros por STOP y por sobrecarga"
+  ],
+  "tags": {
+   "Q0.0": "Motor",
+   "I0.4": "Térmico",
+   "MW10": "Arranques",
+   "MW12": "Paros"
+  }
+ },
+ {
+  "id": "bug-trig-batch",
+  "level": 4,
+  "plant": "panel",
+  "title": "Caza del error: miles de cajas en un minuto",
+  "brief": "PB1 es un sensor de piezas: 5 piezas llenan una caja y entonces el piloto L4 (Q0.3) pide al operario que la retire (PB2). MW6 debe contar las <b>cajas llenas</b>. Pero tras la primera caja MW6 muestra cientos y sigue subiendo hasta que se pulsa PB2. Encuentra el error y corrígelo.",
+  "hints": [
+   "¿Cuánto tiempo está ACTIVO C0 (el bit done) después de la 5.ª pieza?",
+   "El rung ADD se ejecuta en cada scan mientras la caja está llena.",
+   "Cuenta el momento en que la caja SE LLENA: P(C0)."
+  ],
+  "tests": [
+   "Una caja llena = 1",
+   "Segunda caja"
+  ],
+  "tags": {
+   "MW6": "Cajas llenas",
+   "Q0.3": "Caja llena"
+  }
+ },
+ {
+  "id": "iv-clock",
+  "level": 4,
+  "plant": "panel",
+  "title": "Entrevista: reloj de 24 horas a partir de un pulso de 1 s",
+  "brief": "<b>Clásico de entrevista.</b> Construye un reloj: <b>segundos en MW10</b> (0 … 59), <b>minutos en MW11</b> (0 … 59), <b>horas en MW12</b> (0 … 23), contando a partir de un pulso de 1 segundo (el flanco ascendente del bit de reloj de 1 Hz SM0.5). 59 s pasa a 0 y suma un minuto, 59 min pasa a 0 y suma una hora, 23 h pasa a 0. PB1 pone el reloj a 00:00:00. L1 parpadea con los segundos. (A los entrevistadores les gusta preguntar: ¿por qué usaría una máquina real el reloj de tiempo real del PLC? Porque este se desvía y olvida la hora al apagarse.)",
+  "hints": [
+   "Un segundo: P(SM0.5) ADD(MW10,1,MW10).",
+   "Desbordamiento: CMP(MW10>=60) → MOV(0,MW10) y ADD(MW11,1,MW11) en el mismo rung (dos salidas). Después lo mismo para minutos y horas.",
+   "Pon los rungs de desbordamiento después del rung de conteo, segundos antes que minutos y minutos antes que horas, para que un acarreo se propague en un solo scan."
+  ],
+  "tests": [
+   "Cuenta segundos",
+   "59 es el último segundo",
+   "59 s → minuto siguiente",
+   "23:59:58 → medianoche",
+   "PB1 reinicia"
+  ],
+  "tags": {
+   "MW10": "Segundos",
+   "MW11": "Minutos",
+   "MW12": "Horas"
+  }
+ },
+ {
+  "id": "iv-direction",
+  "level": 4,
+  "plant": "panel",
+  "title": "Entrevista: contar personas que entran y salen (dos sensores)",
+  "brief": "<b>Clásico de entrevista.</b> Dos fotocélulas a través de una puerta, A en el exterior (PB1) y B en el interior (PB2), tan cerca que una persona bloquea las dos un instante. Para <b>entrar</b> se bloquea A, luego A+B, luego B; para <b>salir</b>, al revés. Cuenta las personas del interior en <b>MW20</b> (nunca por debajo de 0); L1 se enciende mientras haya alguien dentro. Quien se pone delante de A y <b>se da la vuelta</b> no se cuenta.",
+  "hints": [
+   "Recuerda el sentido: el flanco ascendente de A con B libre inicia un bit de «entrando»; el flanco ascendente de B con A libre inicia un bit de «saliendo».",
+   "Entrar se completa cuando B se libera (flanco descendente) con A ya libre: +1. Salir: cuando A se libera con B libre: −1.",
+   "Se dio la vuelta: el bit de sentido sigue activo pero las dos fotocélulas están libres: bórralo sin contar (este rung después de los rungs de conteo)."
+  ],
+  "tests": [
+   "Una persona entra",
+   "Dos entran, una sale",
+   "Se da la vuelta: no se cuenta",
+   "Se da la vuelta desde el interior y después entra alguien",
+   "Nunca por debajo de 0"
+  ],
+  "tags": {
+   "I0.0": "Fotocélula A (exterior)",
+   "I0.1": "Fotocélula B (interior)",
+   "MW20": "Personas dentro",
+   "Q0.0": "Ocupado"
+  }
+ },
+ {
+  "id": "hyd-1",
+  "level": 4,
+  "plant": "hpress",
+  "title": "Hidráulica 1: la central hidráulica (bomba, aceite, enfriador)",
+  "brief": "Una máquina neumática toma el aire de la red de la fábrica. Una máquina <b>hidráulica</b> tiene su propia <b>central hidráulica</b> (HPU) y la maneja el PLC. Prográmala (en esta parte la prensa en sí permanece quieta):<ul><li><b>START</b> (I0.0) / <b>STOP</b> (I0.1, NC) de la bomba para el motor de bomba Q0.0.</li><li>La bomba arranca <b>en descarga</b> (Y0 = Q0.1 sigue apagada). Puede usarse <b>2 s</b> después del arranque: entonces se enciende el <b>piloto de listo</b> Q1.0.</li><li><b>Nivel de aceite bajo</b> (I1.0 = 0) o <b>sobrecarga del motor</b> (I0.7 = 0): para la bomba <b>al instante</b> y retén el <b>piloto de falla</b> Q0.6. <b>RESET</b> (I1.2) lo borra solo cuando desaparece la causa; después, START otra vez.</li><li><b>Enfriador de aceite</b> Q0.5 según la temperatura AIW0 (0.1 °C): <b>conectado a 45.0 °C, desconectado a 40.0 °C</b> (histéresis).</li><li><b>Filtro obstruido</b> (I1.1): solo piloto de aviso Q0.7, la bomba sigue funcionando.</li></ul>",
+  "hints": [
+   "Retención de falla: NC(I1.0) OR NC(I0.7) → SET(M3.0); RESET con NO(I1.0) NO(I0.7) → RST(M3.0). Pon NC(M3.0) NO(I1.0) NO(I0.7) en el rung de seal-in de la bomba.",
+   "Listo: NO(M0.0) TON(T0,2s), NO(T0) → bit de listo y piloto.",
+   "Histéresis = dos comparaciones: CMP(AIW0>=450) SET(Q0.5) y CMP(AIW0<=400) RST(Q0.5). Una sola comparación conectaría y desconectaría el ventilador cada segundo."
+  ],
+  "tests": [
+   "START: la bomba funciona, lista tras 2 s; STOP",
+   "Nivel de aceite bajo: la bomba se para al instante; RESET solo tras rellenar",
+   "Sobrecarga del motor: paro, falla hasta RESET",
+   "Enfriador de aceite: conectado a 45.0 °C, desconectado a 40.0 °C",
+   "Filtro obstruido: piloto de aviso, la bomba sigue funcionando"
+  ],
+  "tags": {
+   "M0.0": "Bomba en marcha",
+   "M0.1": "Bomba lista (se puede usar la presión)",
+   "M3.0": "Falla retenida",
+   "M1.0": "Ciclo en curso",
+   "M1.1": "Paso bajada rápida",
+   "M1.2": "Paso bajada lenta",
+   "M1.3": "Paso prensado (mantenimiento)",
+   "M1.4": "Paso descompresión",
+   "M1.5": "Paso retorno arriba",
+   "M1.6": "Pulso de arranque",
+   "M1.7": "Carrera de cierre",
+   "M5.0": "Ambas manos pulsadas",
+   "M5.1": "Dos manos OK"
+  }
+ },
+ {
+  "id": "cio-plaus",
+  "level": 4,
+  "plant": "cylinders",
+  "title": "Puesta en marcha en el programa: plausibilidad de sensores y watchdogs",
+  "brief": "Los buenos programas encuentran por sí solos las fallas de cableado y de sensores, en la puesta en marcha y durante años después. Añade a la secuencia A+ B+ C+ C− B− A−:<ul><li><b>Plausibilidad</b>: un cilindro nunca puede estar en reposo y fuera a la vez. Sensor de reposo y sensor de fuera de un mismo cilindro activos durante 0.3 s → <b>alarma de sensor</b>.</li><li><b>Watchdog</b> por cilindro: válvula activa pero sensor de fuera sin alcanzar en <b>3 s</b>, o válvula desactivada pero sensor de reposo sin alcanzar en 3 s → alarma de sensor.</li><li>La alarma queda <b>retenida</b>, enciende Q0.3, termina el ciclo en curso (todas las válvulas apagadas) y bloquea START. Pon el selector de modo en <b>OFF</b> para reconocerla.</li></ul>Prueba «Sensor B1 mal ajustado: siempre activo» y «Cable del sensor C1 roto». Con «Estrangular cilindro C» (carrera de 2 s) no debe haber alarma.",
+  "hints": [
+   "Plausibilidad: (A0 AND A1) OR (B0 AND B1) OR (C0 AND C1) → TON 300 ms. Tres filas de dos contactos en paralelo.",
+   "Watchdog A: (Q0.0 AND NOT A1) OR (NOT Q0.0 AND NOT A0) → TON 3 s. Mientras se mueve, corre; se reinicia cuando llega el sensor.",
+   "Pon NC(alarma) en el rung de START y la alarma en paralelo con STOP en el rung de fin de ciclo. Reconocimiento: NC(I1.0) NC(I1.1) (OFF) → RST."
+  ],
+  "tests": [
+   "El ciclo normal sigue funcionando, sin alarma (también con una C lenta)",
+   "Sensor B1 siempre activo: alarma, sin arranque",
+   "Sensor C1 roto: alarma tras 3 s, el ciclo termina, válvulas apagadas",
+   "Retenida hasta OFF; después vuelve a funcionar"
+  ],
+  "tags": {
+   "M3.0": "Alarma de sensor"
+  }
+ },
+ {
+  "id": "tod-2",
+  "level": 4,
+  "plant": "building",
+  "title": "Reloj del PLC 2: calefacción, luces exteriores y luces de oficina con horario",
+  "brief": "El gestor de la instalación quiere que el edificio funcione solo. Mantén la sirena de turno y añade (convierte la hora a <b>minutos desde medianoche</b> = hora × 60 + minuto; así cada ventana horaria son dos comparaciones):<ul><li><b>Calefacción y ventilación</b> Q0.1: de lunes a viernes <b>05:30–18:00</b>, sábado <b>07:00–12:00</b>, nunca en domingo ni con el <b>interruptor de festivo</b> I0.1 activado.</li><li><b>Luces exteriores</b> Q0.2: cuando está oscuro (sensor crepuscular I0.2), pero solo entre las <b>05:00 y las 23:00</b> (de noche no hay nadie).</li><li><b>Luces de oficina</b> Q0.0: automáticas de lunes a viernes <b>07:00–17:00</b> cuando está oscuro (no en festivo), y el <b>pulsador de luz</b> I0.0 da <b>30 minutos</b> de luz a cualquier hora.</li></ul>Usa «Reloj +1 hora», «Reloj +1 día» y «Nubes oscuras» para probar.",
+  "hints": [
+   "MUL(AIW10,60,MW10) y después ADD(MW10,AIW11,MW10). 05:30 = 330, 18:00 = 1080: CMP(MW10>=330) CMP(MW10<1080). Usa >= para el inicio y < para el final.",
+   "Un bit por ventana (laborables, sábado), después OR entre ellos, AND NOT festivo.",
+   "Pulsador de luz: NO(I0.0) TOF(T2,30s); aquí 30 s = 30 minutos de reloj. Luces de oficina = T2 OR (horario de oficina AND oscuro AND NOT festivo)."
+  ],
+  "tests": [
+   "Calefacción en día laborable: conecta a las 05:30, desconecta a las 18:00",
+   "Sábado solo 07:00–12:00, domingo nunca",
+   "Festivo: sin calefacción ni luz de oficina automática",
+   "Luces exteriores: oscuro, y solo de 05:00 a 23:00",
+   "Luces de oficina: el pulsador da 30 minutos; automáticas de 07:00 a 17:00 cuando está oscuro",
+   "La sirena de turno sigue sonando"
+  ],
+  "tags": {
+   "M1.0": "Minuto 0 en día laborable",
+   "M1.1": "Cambio de turno ahora",
+   "MW10": "Minutos desde medianoche",
+   "M2.0": "Horario de oficina y oscuridad",
+   "M2.1": "Ventana de calefacción lun–vie",
+   "M2.2": "Ventana de calefacción sábado"
+  }
+ },
+ {
+  "id": "soft-1",
+  "level": 4,
+  "plant": "softstart",
+  "title": "Arrancador suave con contactor de bypass",
+  "brief": "Un motor de bomba arrancado con un <b>arrancador suave</b>: sube la tensión despacio (rampa de 3 s) y al parar la baja despacio para que la columna de agua no golpee (golpe de ariete). Programa el circuito habitual:<ul><li><b>START</b>: contactor de línea <b>KM1</b> (Q0.0) y <b>RUN</b> del arrancador suave (Q0.1).</li><li>Al <b>final de rampa</b> (I0.2): cierra el <b>bypass KM2</b> (Q0.2). El arrancador no debe llevar la corriente plena mucho tiempo: se sobrecalienta.</li><li><b>STOP</b>: abre primero KM2, mantén RUN <b>0.3 s</b> más (el arrancador recupera la corriente) y después quita RUN: el arrancador hace su <b>rampa de parada de 3 s</b>. KM1 sigue activo hasta que termine la rampa (4 s) y entonces se abre.</li><li><b>Falla del arrancador suave</b> (I0.3): KM1, KM2 y RUN se desconectan al instante, piloto de falla retenido hasta <b>RESET</b> (I0.4) con la falla ya desaparecida. Piloto de marcha Q0.3.</li></ul>",
+  "hints": [
+   "KM2 = petición de marcha AND final de rampa. Nunca antes: sería un arranque directo a través de KM2.",
+   "Desconexión retardada = TOF. NO(Q0.2) TOF(T2,300ms) → RUN = petición de marcha OR T2. NO(petición de marcha) TOF(T1,4s) → KM1 = T1.",
+   "Pon NC(falla) en el seal-in de marcha, en KM1, en KM2 y en RUN."
+  ],
+  "tests": [
+   "START: KM1 + RUN, la rampa y después el bypass",
+   "STOP: primero se abre el bypass, RUN un instante después y KM1 tras la rampa de parada",
+   "STOP durante la rampa de arranque",
+   "Falla del arrancador suave: todo apagado, piloto de falla hasta RESET"
+  ],
+  "tags": {
+   "M0.0": "Petición de marcha",
+   "M3.0": "Falla retenida",
+   "T1": "Tiempo de rampa de parada (KM1 sigue activo)",
+   "T2": "RUN se mantiene tras abrir KM2"
+  }
+ },
+ {
+  "id": "res-2",
+  "level": 4,
+  "plant": "resstart",
+  "title": "Hardware y PLC juntos: vigila el contactor de bypass",
+  "brief": "El mismo arrancador con resistencias (KM1 con START, KM2 tras <b>4 s</b>). Ahora el PLC también <b>vigila el hardware</b> mediante el contacto auxiliar de KM2 (I0.3 = 1 cuando KM2 está realmente cerrado):<ul><li>KM2 está ordenado pero su realimentación sigue sin llegar tras <b>1 s</b> (bobina rota): desconecta todo. Si no, las resistencias se queman.</li><li>La realimentación está activa durante <b>0.5 s</b> aunque KM2 <b>no</b> esté ordenado (contactos soldados): un arranque sería un arranque directo. No lo permitas.</li><li>En ambos casos retén el <b>piloto de falla</b> (Q0.2). Sin arranque mientras esté encendido. <b>RESET</b> (I0.4) lo borra.</li></ul>",
+  "hints": [
+   "Falta realimentación: NO(Q0.1) NC(I0.3) TON(T1,1s). Soldado: NC(Q0.1) NO(I0.3) TON(T2,500ms).",
+   "Cada timer activa un bit de falla: NO(T1) SET(M1.0), NO(T2) SET(M1.0). RESET: NO(I0.4) RST(M1.0).",
+   "Pon NC(M1.0) en el rung de retención de KM1, después de STOP y del contacto del térmico. Piloto de falla: NO(M1.0) COIL(Q0.2)."
+  ],
+  "tests": [
+   "Arranque normal: bypass tras 4 s, sin falla",
+   "KM2 no cierra: todo apagado tras 1 s, resistencias a salvo",
+   "Sin arranque mientras la falla esté retenida; RESET la borra",
+   "Contactos del bypass soldados: falla y sin arranque",
+   "STOP y sobrecarga"
+  ],
+  "tags": {
+   "T0": "Tiempo con resistencias",
+   "T1": "Falta realimentación de KM2",
+   "T2": "KM2 cerrado sin orden",
+   "M1.0": "Falla del arrancador retenida"
+  }
+ },
+ {
+  "id": "at-1",
+  "level": 4,
+  "plant": "autotrafo",
+  "title": "Arrancador por autotransformador",
+  "brief": "Un motor de compresor grande arranca con <b>65 % de tensión</b> desde un autotransformador.<ul><li><b>START</b>: cierra el punto estrella <b>KM3</b> (Q0.2) y el contactor del transformador <b>KM2</b> (Q0.1). El contactor de marcha KM1 permanece abierto.</li><li>Tras <b>5 s</b>: KM3 se abre y se cierra el contactor de marcha <b>KM1</b> (Q0.0). KM1 y KM3 <b>nunca</b> deben estar activos a la vez.</li><li><b>0.5 s</b> después de KM1: KM2 también se abre. (El motor nunca queda sin tensión: transición cerrada.) El transformador se quema si se queda conectado.</li><li><b>STOP</b> o un disparo del térmico (I0.2 = 0): todo apagado.</li></ul>",
+  "hints": [
+   "Retén un bit de marcha M0.0 y después NO(M0.0) TON(T0,5s).",
+   "Punto estrella: NO(M0.0) NC(T0) NC(Q0.0) COIL(Q0.2). Marcha: NO(M0.0) NO(T0) NC(Q0.2) COIL(Q0.0). Cada uno lleva un contacto NC del otro.",
+   "NO(Q0.0) TON(T1,500ms) y después el contactor del transformador: NO(M0.0) NC(T1) COIL(Q0.1)."
+  ],
+  "tests": [
+   "Arranca sobre el transformador",
+   "Tras 5 s: punto estrella apagado, contactor de marcha activo",
+   "El transformador sigue 0.5 s más y después se abre",
+   "Funciona a plena velocidad sin falla",
+   "STOP y sobrecarga"
+  ],
+  "tags": {
+   "M0.0": "En marcha",
+   "T0": "Tiempo de arranque sobre el transformador",
+   "T1": "Transformador apagado tras el contactor de marcha"
+  },
+  "never": [
+   "¡El contactor de marcha y el punto estrella estuvieron activos a la vez: cortocircuito!"
+  ]
+ },
+ {
+  "id": "rotor-1",
+  "level": 4,
+  "plant": "rotorres",
+  "title": "Motor de anillos rozantes: eliminar la resistencia rotórica en tres pasos",
+  "brief": "Una trituradora arranca <b>a plena carga</b>. Su motor de anillos rozantes tiene tres resistencias en el circuito del rotor: par alto con poca corriente.<ul><li><b>START</b> retiene el contactor de línea <b>KM1</b> (Q0.0). Toda la resistencia está conectada: K11, K12 y K13 están abiertos.</li><li>Cada <b>2 s</b> se cierra un paso más y se queda cerrado: <b>K11</b> (Q0.1), después <b>K12</b> (Q0.2) y después <b>K13</b> (Q0.3).</li><li><b>STOP</b> o un disparo del térmico (I0.2 = 0): todo apagado. El siguiente arranque vuelve a empezar con toda la resistencia conectada.</li></ul>Un paso que se cierra demasiado pronto provoca un pico de corriente y salta el magnetotérmico.",
+  "hints": [
+   "Primer rung: el seal-in normal para Q0.0 con STOP y el contacto del térmico.",
+   "Una cadena: NO(Q0.0) TON(T1,2s) y después NO(T1) COIL(Q0.1). El siguiente timer arranca desde el paso anterior: NO(Q0.1) TON(T2,2s).",
+   "Como cada paso depende del anterior, todo cae cuando cae Q0.0."
+  ],
+  "tests": [
+   "Arranca con toda la resistencia conectada",
+   "Un paso más cada 2 s",
+   "Arranque limpio: sin pico de corriente, plena velocidad",
+   "STOP abre todos los pasos; el siguiente arranque tiene toda la resistencia",
+   "El disparo del térmico lo desconecta todo"
+  ],
+  "tags": {
+   "T1": "Tiempo hasta el paso 1",
+   "T2": "Tiempo hasta el paso 2",
+   "T3": "Tiempo hasta el paso 3"
+  }
+ },
+ {
+  "id": "fb-first",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 1/5: tu primera función",
+  "brief": "Escribe la lógica una vez y úsala dos veces. Crea un <b>FC_And2</b> con <b>IN A</b>, <b>IN B</b> y <b>OUT Q</b> (Q = A AND B). Haz CALL dos veces: <b>L1</b> = PB1 AND PB2, <b>L2</b> = SW1 AND SW2. Un FC no tiene memoria ni instancia.",
+  "hints": [
+   "+ Bloque → Tipo FC → nombre FC_And2 → añade los tres parámetros en la tabla.",
+   "Dentro del FC: NO(#A) NO(#B) COIL(#Q).",
+   "Main: NO(SM0.0) CALL(FC_And2,,A=I0.0,B=I0.1,Q=Q0.0) y un segundo CALL para SW1, SW2, L2."
+  ],
+  "tests": [
+   "L1 solo con PB1 AND PB2",
+   "L2 solo con SW1 AND SW2"
+  ],
+  "tags": {
+   "Q0.0": "L1 = PB1 AND PB2",
+   "Q0.1": "L2 = SW1 AND SW2"
+  }
+ },
+ {
+  "id": "fb-lamptest",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 2/5: una prueba de pilotos para cada piloto",
+  "brief": "Los cuadros reales tienen un botón de <b>prueba de pilotos</b>: todos los pilotos encendidos, para encontrar una lámpara quemada. Crea <b>FC_Lamp</b> (IN Cmd, IN Test, OUT Lamp; Lamp = Cmd OR Test) y haz CALL para tres pilotos: L1 con SW1, L2 con SW2, L3 con SW3. <b>PB3</b> es la prueba de pilotos para los tres.",
+  "hints": [
+   "Dentro: NO(#Cmd) | COIL(#Lamp) en la primera línea y NO(#Test) en la rama de abajo: eso es OR.",
+   "Tres CALL, cada uno con Test=I0.2."
+  ],
+  "tests": [
+   "Cada piloto con su interruptor",
+   "Prueba de pilotos: los tres encendidos y después vuelven"
+  ],
+  "tags": {
+   "I0.2": "PB3 prueba de pilotos",
+   "Q0.0": "L1",
+   "Q0.1": "L2",
+   "Q0.2": "L3"
+  }
+ },
+ {
+  "id": "fb-scale",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 3/5: escalar un valor analógico (entrevista)",
+  "brief": "«Escribe una función que convierta el valor en bruto de una tarjeta analógica a porcentaje.» Una tarjeta de 4–20 mA da <b>de 0 a 27648</b>. Crea <b>FC_Scale</b> (IN Raw INT, OUT Pct INT) con Pct = Raw ÷ 276 (27648 ÷ 276 = 100). Haz CALL para dos sensores: Raw MW10 → MW20, Raw MW12 → MW22. Pruébalo con la lista de I/O (escribe un valor en MW10).",
+  "hints": [
+   "Los parámetros pueden ser INT: PARAM IN Raw INT, PARAM OUT Pct INT.",
+   "Dentro: NO(SM0.0) DIV(#Raw,276,#Pct).",
+   "¿Por qué no × 100 ÷ 27648? 27648 × 100 no cabe en un INT (máx. 32767). Divide primero o usa un DINT o un REAL."
+  ],
+  "tests": [
+   "Fondo de escala = 100 %, mitad = 50 %",
+   "El segundo sensor por su cuenta"
+  ],
+  "tags": {
+   "MW10": "Raw 1",
+   "MW20": "Porcentaje 1",
+   "MW12": "Raw 2",
+   "MW22": "Porcentaje 2"
+  }
+ },
+ {
+  "id": "fb-limit",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 4/5: limitar un valor (entrevista)",
+  "brief": "Una tarea clásica de entrevista: «escribe una función que mantenga un valor entre un mínimo y un máximo». Crea <b>FC_Limit</b> (IN In, IN Min, IN Max, OUT Out, todos INT). Out = In, pero nunca por debajo de Min ni por encima de Max. Uso real: una consigna de velocidad desde la HMI que debe quedar dentro de lo que permite el variador. Haz CALL dos veces: MW10..MW16 y MW20..MW26.",
+  "hints": [
+   "Primero copia: NO(SM0.0) MOV(#In,#Out).",
+   "Después corrígelo: CMP(#In<#Min) MOV(#Min,#Out) y CMP(#In>#Max) MOV(#Max,#Out)."
+  ],
+  "tests": [
+   "Dentro, por debajo, por encima",
+   "La segunda llamada tiene sus propios límites"
+  ],
+  "tags": {
+   "MW10": "In 1",
+   "MW12": "Min 1",
+   "MW14": "Max 1",
+   "MW16": "Out 1",
+   "MW20": "In 2",
+   "MW22": "Min 2",
+   "MW24": "Max 2",
+   "MW26": "Out 2"
+  }
+ },
+ {
+  "id": "fb-max3",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 5/5: el mayor de tres (entrevista)",
+  "brief": "«Escribe una función que devuelva el mayor de tres números.» Uso real: tres sensores de temperatura en un horno; decide el más caliente. Crea <b>FC_Max3</b> (IN A, B, C, OUT Max, todos INT), haz CALL con MW10, MW12, MW14 → MW16 y enciende <b>L5</b> cuando el más caliente supere 80.",
+  "hints": [
+   "Empieza con Max = A y después: CMP(#B>#Max) MOV(#B,#Max), CMP(#C>#Max) MOV(#C,#Max).",
+   "Main: CMP(MW16>80) COIL(Q0.4)."
+  ],
+  "tests": [
+   "Cualquiera de los tres puede ser el mayor",
+   "También valores negativos"
+  ],
+  "tags": {
+   "MW10": "Temperatura 1",
+   "MW12": "Temperatura 2",
+   "MW14": "Temperatura 3",
+   "MW16": "El más caliente",
+   "Q0.4": "L5 demasiado caliente"
+  }
+ },
+ {
+  "id": "fx-door-car",
+  "level": 4,
+  "plant": "garage",
+  "title": "La puerta y el coche",
+  "brief": "<b>OPEN</b> sube la puerta hasta FC abierta, <b>CLOSE</b> la baja hasta FC cerrada y <b>STOP</b> la detiene. La barrera de seguridad (I0.5: 1 = libre) debe detener la puerta que cierra <b>en cualquier momento</b>, no solo al principio.",
+  "hints": [
+   "Abre la puerta, pulsa CLOSE y activa «obstáculo» en la máquina mientras la puerta se mueve. Sigue el camino verde en el rung de BAJAR.",
+   "¿Qué camino mantiene Q0.1 activo después de soltar CLOSE? ¿Está el contacto de la barrera en ese camino?",
+   "Mueve NO(I0.5) a la derecha de la rama, junto a STOP: en serie con el botón y con el seal-in."
+  ],
+  "tests": [
+   "Abre y cierra hasta los finales de carrera",
+   "Barrera bloqueada: CLOSE no hace nada",
+   "Un coche entra mientras la puerta cierra: se detiene"
+  ],
+  "fix": {
+   "complaint": "La puerta bajó sobre mi coche. La barrera de seguridad funciona: con la barrera bloqueada, el botón CLOSE no hace nada.",
+   "why": "El contacto de la barrera estaba solo en la rama de arranque. Una vez que el motor se retuvo, la barrera ya no estaba en el camino. Una condición de seguridad debe estar en serie con todo el rung, también con el seal-in.",
+   "real": "Un clásico: el permisivo se comprueba para iniciar un movimiento, pero no mientras este se ejecuta."
+  }
+ },
+ {
+  "id": "fx-pump-chatter",
+  "level": 4,
+  "plant": "tank",
+  "title": "La bomba que nunca descansa",
+  "brief": "<b>START</b> activa el automático y <b>STOP</b> lo desactiva. En automático: cuando el nivel está <b>por debajo de Bajo</b> (I0.2 = 0), la bomba (Q0.0) arranca y funciona hasta <b>Alto</b> (I0.3 = 1). Después descansa hasta que el nivel vuelve a estar por debajo de Bajo.",
+  "hints": [
+   "Activa «Consumo» y START. Observa el nivel y la bomba durante 20 segundos.",
+   "El interruptor Alto (I0.3) no aparece en el programa.",
+   "NO(M0.0) NC(I0.2) SET(Q0.0) y después un rung que haga RESET de Q0.0 en Alto OR cuando el automático esté desactivado."
+  ],
+  "tests": [
+   "START: la bomba llena un tanque vacío; STOP la desconecta",
+   "Llena hasta Alto y después se para",
+   "Descansa hasta que el nivel vuelve a ser bajo: pocos arranques"
+  ],
+  "fix": {
+   "complaint": "La bomba de llenado arranca y se para cada pocos segundos, todo el día. El contactor se desgasta en un mes y el tanque nunca pasa de un cuarto de su capacidad.",
+   "why": "La bomba seguía directamente al interruptor de nivel bajo: conectada por debajo y desconectada justo por encima. Dos interruptores necesitan una memoria entre ellos: SET en bajo, RESET en alto. Ese intervalo es la histéresis.",
+   "real": "Los arranques cortos y repetidos acaban con bombas, compresores y contactores. Todo control de dos puntos necesita histéresis."
+  }
+ },
+ {
+  "id": "fx-pw-count",
+  "level": 4,
+  "plant": "conveyor",
+  "title": "El total que se olvida",
+  "brief": "<b>START</b> pone en marcha la cinta (Q0.0) y <b>STOP</b> la para. Cada caja en la fotocélula (I0.2) suma 1 al <b>total del turno en MW50</b>. El total debe <b>sobrevivir a un corte de alimentación</b>. Memoria retentiva aquí: M50.0 y superiores, MW50 y superiores. Pruébalo: el botón <b>Corte de alimentación</b> de la barra de herramientas.",
+  "hints": [
+   "Pon en marcha la cinta, añade dos cajas y pulsa Corte de alimentación dos veces (apagado, encendido). Observa MW10 y MW50 en la lista de I/O.",
+   "MW50 sí conservó su valor mientras estuvo apagado. ¿Qué rung escribe MW50 en el primer scan y con qué valor?",
+   "Cuenta directamente en MW50: P(I0.2) ADD(MW50,1,MW50). Así el rung de copia no hace falta."
+  ],
+  "tests": [
+   "Cuenta las cajas",
+   "STOP y START: el total continúa",
+   "El total sobrevive a un corte de alimentación"
+  ],
+  "fix": {
+   "complaint": "Tras cada corte de alimentación el total del turno vuelve a ser 0. El programador dijo: «Imposible, lo guardo en memoria retentiva en cada scan».",
+   "why": "El programa contaba en MW10 (memoria normal) y copiaba MW10 a MW50 en cada scan. Tras el corte MW10 valía 0 y el primerísimo scan copió ese 0 sobre el total guardado. Cuenta directamente en el word retentivo. O restaura primero: en el primer scan (SM0.1) copia MW50 de vuelta a MW10, por encima del conteo.",
+   "real": "Un clásico: la copia de seguridad está bien, pero el primer scan tras el arranque la sobrescribe. Pregunta siempre: ¿quién escribe este word en el primer scan?"
+  }
+ },
+ {
+  "id": "tc-toggle",
+  "level": 4,
+  "plant": "panel",
+  "title": "Diagrama: un botón, encendido y apagado",
+  "brief": "Un botón <b>PB1</b> enciende y apaga <b>L1</b>. Escribe el programa que genera estos diagramas. Las pruebas reproducen las señales de entrada y comparan tus salidas con el diagrama (un flanco puede llegar 0.15 s antes o después).",
+  "hints": [
+   "¿Qué flanco de PB1 cambia L1: el ascendente o el descendente? ¿Importa la duración de la pulsación?",
+   "Crea primero un pulso de un scan: P(I0.0) COIL(M0.0). No uses P dos veces en rungs que cambian el mismo bit.",
+   "Segundo rung: NO(M0.0) NC(Q0.0) en la fila superior, NC(M0.0) NO(Q0.0) en la rama y después COIL(Q0.0)."
+  ],
+  "tests": [
+   "Diagrama 1: cuatro pulsaciones",
+   "Diagrama 2: pulsaciones largas y cortas"
+  ],
+  "charts": [
+   {
+    "title": "cuatro pulsaciones",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "pulsaciones largas y cortas",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tc-third",
+  "level": 4,
+  "plant": "panel",
+  "title": "Diagrama: la tercera pulsación",
+  "brief": "<b>L1</b> se enciende en la tercera pulsación de <b>PB1</b>. <b>PB2</b> la borra. Escribe el programa que genera estos diagramas. Las pruebas reproducen las señales de entrada y comparan tus salidas con el diagrama (un flanco puede llegar 0.15 s antes o después).",
+  "hints": [
+   "Cuenta los flancos ascendentes de PB1 antes de que se encienda L1. ¿Es el inicio o el final de la tercera pulsación?",
+   "En el diagrama 2, PB2 llega tras dos pulsaciones. ¿Cuántas pulsaciones hacen falta después?",
+   "NO(I0.0) CTU(C0,3), NO(I0.1) RST(C0), NO(C0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Diagrama 1: tres pulsaciones y después borrado",
+   "Diagrama 2: un borrado tras dos pulsaciones"
+  ],
+  "charts": [
+   {
+    "title": "tres pulsaciones y después borrado",
+    "names": {
+     "I0.0": "PB1",
+     "I0.1": "PB2",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "un borrado tras dos pulsaciones",
+    "names": {
+     "I0.0": "PB1",
+     "I0.1": "PB2",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tc-blink",
+  "level": 4,
+  "plant": "panel",
+  "title": "Diagrama: el intermitente que empieza ENCENDIDO",
+  "brief": "Mientras el interruptor <b>SW1</b> está activado, <b>L1</b> parpadea. Empieza <b>ENCENDIDO</b>. Escribe el programa que genera estos diagramas. Las pruebas reproducen las señales de entrada y comparan tus salidas con el diagrama (un flanco puede llegar 0.15 s antes o después).",
+  "hints": [
+   "Mide el tiempo encendido y el tiempo apagado. ¿Cómo está L1 durante el primer segundo después de SW1?",
+   "Dos timers que se reinician mutuamente: NO(I0.4) NC(T1) TON(T0,1s) y NO(T0) TON(T1,1s).",
+   "Para «empieza ENCENDIDO»: el piloto está encendido mientras T0 aún cuenta: NO(I0.4) NC(T0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Diagrama 1: un encendido largo",
+   "Diagrama 2: se apaga en mitad de un destello"
+  ],
+  "charts": [
+   {
+    "title": "un encendido largo",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "se apaga en mitad de un destello",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "fx-mem-bit",
+  "level": 4,
+  "plant": "conveyor",
+  "title": "Lote terminado, antes de la primera caja",
+  "brief": "<b>START</b> pone en marcha la cinta (Q0.0) y <b>STOP</b> la para. La fotocélula (I0.2) cuenta las cajas en <b>MW10</b>: la HMI lee el número ahí. Con <b>3 cajas</b> se enciende el piloto «Lote terminado» (Q0.1). Este PLC tiene <b>memoria S7 real</b>: los bits y los words del área M comparten los mismos bytes.",
+  "hints": [
+   "Pulsa START y mira MW10 en la lista de I/O. Nadie ha contado. ¿Qué rung escribió en él?",
+   "Abre Cross-ref: en este PLC empieza con la lista de asignación, los bytes que usa cada dirección. ¿En qué byte vive M10.0 y qué bytes son MW10?",
+   "Mueve la memoria de marcha a un byte que ningún word use, por ejemplo M0.0 (tres sitios). Deja el contador en MW10."
+  ],
+  "tests": [
+   "START pone en marcha la cinta, STOP la para",
+   "Sin cajas: sin «Lote terminado» y el contador es 0",
+   "La tercera caja enciende «Lote terminado»"
+  ],
+  "fix": {
+   "complaint": "Pulso START y «Lote terminado» se enciende al instante. No ha pasado ninguna caja. Y el contador de la HMI marca 256.",
+   "why": "La memoria de marcha era M10.0 y el contador era MW10. En un PLC Siemens MW10 son el byte 10 y el byte 11, y M10.0 es un bit del byte 10: el bit 8 del word. Al activar el bit se sumaron 256 al contador. Pon el flag en un byte que ningún word use.",
+   "real": "Flags y números de dos programadores, o copiados de dos proyectos antiguos, acaban en los mismos bytes. En TIA Portal la lista de asignación lo muestra. Mejor: dar un nombre a cada valor y dejar que el software lo coloque (tags, data blocks)."
+  }
+ }
+]

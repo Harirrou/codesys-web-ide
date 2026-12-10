@@ -1,0 +1,66 @@
+[
+ {
+  "id": "triggers-advanced",
+  "title": "Triggers व्यवहार में: clicks, bounce और changes",
+  "summary": "असली signals साफ़ नहीं होते। Edge लेने से पहले contacts को debounce करें, deadband के साथ value का change पहचानें, step में घुसते समय एक बार action लें, और एक button को कई commands दें।",
+  "body": "\n<h3>Contact bounce</h3>\n<p>Mechanical contact साफ़ तरीके से बंद नहीं होता: धातु वापस उछलती है और contact कुछ ms में कई बार खुलता और बंद होता है। तेज़ PLC को एक दबाव पर कई edges दिखती हैं। घिसे buttons, limit switches और relay contacts सब ऐसा करते हैं; चमकीले या ऊबड़-खाबड़ parts पर photo-eyes भी इसी तरह टिमटिमाती हैं।</p>\n<p><b>उपाय: पहले filter, फिर edge।</b> NO(input) TON(T,50ms) तभी done होता है जब signal 50 ms तक स्थिर रहा हो; फिर P(T) इस्तेमाल करें। Filter time सबसे लंबे single bounce से ज़्यादा होना चाहिए, और इतना छोटा कि किसी को महसूस न हो।</p>\n<h3>Value का change</h3>\n<p>Trigger का मतलब “यह number बदल गया है” भी हो सकता है: operator ने knob घुमाया, recipe number बदला, step number आगे बढ़ा। Value की एक copy रखें; जब value copy से अलग हो, तो action लें और उसी rung में copy update करें। अंतर ख़त्म हो जाता है, इसलिए trigger ठीक एक scan चलता है।</p>\n<p>Analog values हमेशा थोड़ी हिलती हैं (noise)। <b>Deadband</b> के साथ compare करें: सिर्फ़ मान लीजिए 200 counts से बड़ा अंतर change है। Copy आख़िरी logged change की value है, पिछले scan की value नहीं, इसलिए धीमा drift भी पकड़ा जाता है।</p>\n[[sim:cov]]\n<h3>Step में घुसते समय एक बार करें</h3>\n<p>Sequence में step bit पर P किसी चीज़ को एक बार चलाता है जब step active होता है: timer reset करना, time stamp store करना, cycle गिनना, message भेजना। Step छोड़ते समय N के साथ वही।</p>\n<h3>एक button, कई commands</h3>\n<div class=\"tbl\"><table>\n<tr><th>Gesture</th><th>कैसे पहचानें</th></tr>\n<tr><td>Long press</td><td>Button पर TON; timer के P पर action लें (जिस पल time पूरा होता है) और याद रखें “यह press लंबा था”</td></tr>\n<tr><td>Short click</td><td>Button का N जब press लंबा नहीं था; फिर इंतज़ार करें</td></tr>\n<tr><td>Double click</td><td>Short click के बाद इंतज़ार के दौरान button का P</td></tr>\n<tr><td>Single click की पुष्टि</td><td>इंतज़ार वाला timer बिना दूसरे press के पूरा हो गया</td></tr>\n</table></div>\n<p>Single click की पुष्टि सिर्फ़ double-click window के बाद हो सकती है: दोनों पाने की कीमत यही छोटी delay है।</p>\n<h3>Scan से छोटा</h3>\n<p>Edge के लिए PLC को signal कम से कम एक बार दिखना चाहिए। Scan time से छोटा pulse दो scans के बीच गिरकर खो सकता है। तेज़ signals के लिए high-speed counter, hardware interrupt (जैसे TIA Portal का hardware interrupt OB), या input card का “pulse catch” option इस्तेमाल करें।</p>\n<div class=\"callout where\"><b>कहाँ:</b> पुराने operator panels, limit switches, mechanical counters, HMI setpoints जिन्हें quality के लिए log करना है, recipe changes, sequences जो हर cycle में एक record लिखती हैं, single-button devices।</div>",
+  "takeaways": [
+   "Bounce करते contacts कई edges देते हैं: पहले filter, फिर edge।",
+   "Value का change: stored copy से compare करें और उसी rung में उसे update करें।",
+   "Analog values पर deadband इस्तेमाल करें।",
+   "Step bit पर P = step में घुसते समय एक बार करें।",
+   "Scan से छोटा pulse छूट सकता है।"
+  ],
+  "mistakes": [
+   "Raw, bounce करते contact की edge लेना।",
+   "Analog value को पिछले scan की value से compare करना (noise हर बार trigger करता है)।",
+   "Bounce से छोटा debounce time।",
+   "10 ms के scan से 2 ms का pulse पकड़ने की उम्मीद।"
+  ],
+  "sims": {
+   "cov": {
+    "note": "Knob को थोड़ा हिलाएँ: कुछ नहीं होता। उसे MW12 (आख़िरी logged value) से 2000 counts से ज़्यादा दूर ले जाएँ: MW20 एक बार गिनता है और lamp 2 s के लिए जलता है।",
+    "inputs": {
+     "AIW0": "Knob"
+    },
+    "outputs": {
+     "Q0.0": "Changed"
+    }
+   }
+  }
+ },
+ {
+  "id": "motion",
+  "title": "Motion control: ladder से servo motors",
+  "summary": "हाँ, PLC ladder से servo motors चलाता है। Servo क्या है, PLC उसे command देने के तीन तरीके, axis, homing, और motion instructions (PLCopen MC_… और Rockwell M…) अपने Done / Busy / Error handshake के साथ।",
+  "body": "\n<h3>Servo क्या है</h3>\n<p><b>Servo axis</b> तीन चीज़ें हैं: एक motor, उस पर एक <b>position sensor</b> (encoder), और एक <b>servo drive</b> जो हर सेकंड हज़ारों बार तुलना करता है कि motor कहाँ है और उसे कहाँ होना चाहिए, और सुधार करता है। नतीजा: axis ठीक 350.0 mm पर जाता है, ठीक उसी speed से जो आप माँगें, smooth acceleration के साथ, और वहीं टिका रहता है।</p>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Contactor motor</th><th>VFD (inverter)</th><th>Servo</th></tr>\n<tr><td>क्या control करता है</td><td>on / off</td><td>speed</td><td>position, speed और torque</td></tr>\n<tr><td>Position पर रुकना</td><td>नहीं (sensors चाहिए, आगे निकल जाता है)</td><td>लगभग, sensors या encoder के साथ</td><td>बिल्कुल सटीक (0.01 mm)</td></tr>\n<tr><td>आम उपयोग</td><td>pumps, fans</td><td>conveyors, mixers</td><td>pick and place, cut to length, robots, packaging</td></tr>\n</table></div>\n<h3>क्या सच में ladder में कर सकते हैं?</h3>\n<p>हाँ। हर बड़े brand में ladder में motion instructions हैं। तीन तरीके, सस्ते से शक्तिशाली तक:</p>\n<ol>\n<li><b>Pulse train (PTO)</b>: PLC stepper या सरल servo drive को step pulses और direction signal भेजता है (S7-1200, कई compact PLCs)। हर pulse = एक छोटा step।</li>\n<li><b>Drive जो खुद position करती है</b>: PLC network पर target और start bit भेजता है (जैसे EPOS वाला SINAMICS); बाकी drive करती है।</li>\n<li><b>Axis पर motion instructions</b>: PLC axis चलाता है (TIA Portal में <b>technology object</b>, Studio 5000 में <b>axis tag</b>, CODESYS में SoftMotion axis) और drive से PROFINET, EtherNet/IP या EtherCAT पर बात करता है। PLC Start यही simulate करता है।</li>\n</ol>\n<h3>Axis</h3>\n<p>आप axis को एक बार configure करते हैं: units (mm), एक mm में कितने encoder counts, अधिकतम speed और acceleration, <b>software limits</b> (यहाँ 0 … 600 mm)। उसके बाद आपका program सिर्फ़ mm और mm/s बोलता है। Axis अपनी state भी बताता है: <code>AX0.POS</code> (mm), <code>AX0.VEL</code>, <code>AX0.ON</code>, <code>AX0.HOMED</code>, <code>AX0.MOVING</code>, <code>AX0.ERR</code>।</p>\n<h3>Homing</h3>\n<p>Incremental encoder सिर्फ़ गिनता है: power-up के बाद axis को नहीं पता कि वह कहाँ है। <b>Homing</b> धीरे-धीरे reference switch तक जाती है और उस बिंदु को 0 मान लेती है। जब तक axis homed नहीं है, software limits active नहीं होतीं। TIA Portal में तब absolute move refuse हो जाता है; दूसरे systems में वह चल सकता है और गलत जगह जा सकता है, इसलिए अपने rung में हमेशा homed bit जाँचें। कई axes हों तो उन्हें <b>safe क्रम</b> में home करें (पहले gripper ऊपर, फिर horizontal axis)।</p>\n<h3>हर brand में instructions</h3>\n<div class=\"tbl\"><table>\n<tr><th>काम</th><th>PLC Start</th><th>TIA Portal / CODESYS (PLCopen)</th><th>Studio 5000</th></tr>\n<tr><td>Drive चालू करना</td><td>MC_POWER(AX0)</td><td>MC_Power</td><td>MSO (बंद: MSF)</td></tr>\n<tr><td>Homing</td><td>MC_HOME(MC0,AX0,switch)</td><td>MC_Home</td><td>MAH</td></tr>\n<tr><td>Position पर जाना</td><td>MC_ABS(MC1,AX0,pos,vel)</td><td>MC_MoveAbsolute</td><td>MAM (absolute)</td></tr>\n<tr><td>एक दूरी चलना</td><td>MC_REL(MC2,AX0,dist,vel)</td><td>MC_MoveRelative</td><td>MAM (incremental)</td></tr>\n<tr><td>Button दबे रहने तक jog</td><td>MC_JOG(AX0,vel)</td><td>MC_MoveJog / MC_Jog</td><td>MAJ, फिर MAS</td></tr>\n<tr><td>Stop</td><td>MC_STOP(MC3,AX0)</td><td>MC_Stop / MC_Halt</td><td>MAS</td></tr>\n<tr><td>Error clear करना</td><td>MC_RESET(MC4,AX0)</td><td>MC_Reset</td><td>MAFR</td></tr>\n<tr><td>Command की status</td><td>MC1.DONE, .BUSY, .ERR, .ABORT</td><td>Done, Busy, Error, CommandAborted</td><td>.PC (पूरा), .IP (चल रहा), .ER (.DN का मतलब सिर्फ़: स्वीकार हुआ)</td></tr>\n</table></div>\n[[sim:servo]]\n<h3>Handshake: Execute, Busy, Done</h3>\n<ul>\n<li>Move अपने rung की <b>rising edge पर शुरू होता है</b> (Execute)। Rung को true रखने से वह दोबारा शुरू नहीं होता; rung को false और फिर true होना पड़ता है।</li>\n<li>चलते समय <b>BUSY</b>, पहुँचने पर <b>DONE</b>, refuse या fail होने पर <b>ERR</b>, और उसी axis पर दूसरे command के कब्ज़ा लेने पर <b>ABORT</b>।</li>\n<li>Rung true रहने तक DONE / ERR चालू रहते हैं और false होने पर clear हो जाते हैं (PLCopen)। Studio 5000 में .DN का मतलब सिर्फ़ यह है कि move स्वीकार हुआ: move के Done के रूप में .PC (process complete) इस्तेमाल करें।</li>\n<li>हर motion instruction को उसका <b>अपना command tag</b> दें (MC0, MC1, …)। एक ही tag वाले दो instructions के DONE bits आपस में गड़बड़ा जाते हैं।</li>\n</ul>\n<div class=\"callout tip\"><b>Safety:</b> MC_Stop emergency stop नहीं है। Emergency stops और guard doors, safety relay या safety PLC के ज़रिए drive के <b>STO</b> (Safe Torque Off) input को switch करते हैं।</div>\n<div class=\"callout where\"><b>कहाँ:</b> pick and place, palletisers, cut-to-length और flying saws, labelling और packaging machines, CNC loaders, कोई भी axis जिसे ठीक जगह पर रुकना है।</div>",
+  "takeaways": [
+   "Servo = motor + encoder + drive: सटीक position और speed।",
+   "Ladder उसे motion instructions से चलाता है: MC_Power, MC_Home, MC_MoveAbsolute … (Rockwell MSO, MAH, MAM …)।",
+   "Absolute moves से पहले home करें; axes को safe क्रम में home करें।",
+   "Move rising edge पर शुरू होता है; BUSY, DONE, ERR देखें।",
+   "हर instruction के लिए एक command tag। Emergency stop = STO, MC_Stop नहीं।"
+  ],
+  "mistakes": [
+   "Execute को true रखकर दूसरे move के शुरू होने की उम्मीद करना।",
+   "Homing से पहले absolute position पर जाना।",
+   "दो motion instructions का एक command tag साझा करना।",
+   "MC_Stop को emergency stop की तरह इस्तेमाल करना।"
+  ],
+  "sims": {
+   "servo": {
+    "note": "Servo on करें, फिर “Go 300 mm” आज़माएँ: refuse हो जाता है (homed नहीं: box में ERR देखें)। Home करें, फिर 300 पर जाएँ और वापस आएँ: MW0 position को ऊपर-नीचे ramp होता दिखाता है।",
+    "inputs": {
+     "I0.4": "Servo on",
+     "I0.0": "Home",
+     "I0.1": "Go 300 mm",
+     "I0.2": "Go 0 mm"
+    },
+    "outputs": {
+     "Q0.0": "Ready",
+     "Q0.1": "Moving"
+    }
+   }
+  }
+ }
+]

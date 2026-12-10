@@ -1,0 +1,383 @@
+[
+ {
+  "id": "st-latch",
+  "level": 7,
+  "plant": "motor",
+  "title": "ST: marcha/paro en una línea",
+  "brief": "Escribe la marcha/paro del motor con seal-in en <b>Structured Text</b>. FWD arranca K1, STOP (cableado NC) y la sobrecarga (OL) lo detienen, no hay rearranque tras rearmar la sobrecarga y STOP tiene prioridad.",
+  "hints": [
+   "El rung con seal-in se traduce directamente: K1 := (FWD OR K1) AND …;",
+   "STOP y OL valen TRUE cuando están sanos, así que se combinan con AND sin NOT."
+  ],
+  "tests": [
+   "El arranque se enclava",
+   "Paro",
+   "Sobrecarga, sin rearranque automático",
+   "STOP es dominante"
+  ]
+ },
+ {
+  "id": "st-timers",
+  "level": 7,
+  "plant": "panel",
+  "title": "ST: bloques de timer y counter",
+  "brief": "En ST: L1 se enciende <b>3 s después</b> de activar SW1 (TON). Cuenta las pulsaciones de PB1 con un <b>CTU</b> (preset 5): L8 se enciende con 5 pulsaciones. PB2 pone la cuenta a cero.",
+  "hints": [
+   "Declara las instancias: Delay : TON; Count : CTU;",
+   "Llama a cada bloque en cada scan: Delay(IN := SW1, PT := T#3s); y luego usa Delay.Q.",
+   "CTU cuenta por sí solo los flancos de subida de CU; R lo pone a cero."
+  ],
+  "tests": [
+   "Retardo a la conexión de 3 s",
+   "Cuenta hasta 5 y se reinicia"
+  ]
+ },
+ {
+  "id": "st-case-abc",
+  "level": 7,
+  "plant": "cylinders",
+  "title": "ST: secuencia CASE A+ B+ C+ C− B− A−",
+  "brief": "Construye la secuencia clásica con una sentencia <b>CASE</b> y una variable INT <b>Step</b>: 0 reposo, 10 A fuera, 20 B fuera, 30 C fuera, 40 C atrás, 50 B atrás, 60 A atrás y luego 0. Arranca con una pulsación de START con todo en reposo. STOP fuerza Step 0. Decodifica las válvulas a partir de Step después del CASE.",
+  "hints": [
+   "StartEdge : R_TRIG; y luego StartEdge(CLK := Start); así una pulsación inicia un solo ciclo.",
+   "Cada rama del CASE solo cambia Step: 10: IF A1 THEN Step := 20; END_IF",
+   "Salidas: Y1 := Step >= 10 AND Step <= 50; Y2 está activa en los pasos 20–40, Y3 solo en 30."
+  ],
+  "tests": [
+   "Usa Step = 10 para A fuera",
+   "Secuencia correcta",
+   "STOP"
+  ]
+ },
+ {
+  "id": "st-repeat-count",
+  "level": 7,
+  "plant": "cylinders",
+  "title": "ST: repetir una carrera N veces",
+  "brief": "Una pulsación de START: el cilindro <b>A sale y vuelve 3 veces</b> y después <b>B sale y vuelve una vez</b>. Cuenta las carreras de A en una variable INT <b>Strokes</b>. STOP aborta al Step 0.",
+  "hints": [
+   "Pon Strokes := 0 cuando empiece el ciclo.",
+   "En el paso «A atrás»: cuando A0, suma 1 a Strokes; después IF Strokes < 3 vuelve al paso «A fuera», ELSE sigue con B."
+  ],
+  "tests": [
+   "Tres carreras de A y luego B",
+   "Termina en reposo",
+   "STOP"
+  ]
+ },
+ {
+  "id": "st-for-bargraph",
+  "level": 7,
+  "plant": "panel",
+  "title": "ST: gráfico de barras con un bucle FOR",
+  "brief": "Cada pulsación de PB1 suma 1 a un <b>Count</b> (máximo 8); PB2 lo borra. Muestra Count como un <b>gráfico de barras</b> en L1…L8: Count = 3 enciende L1, L2, L3. Construye el patrón de bits con un bucle <b>FOR</b> y escríbelo de una vez en el byte de salida completo <b>%QB0</b>.",
+  "hints": [
+   "Edge : R_TRIG; para sumar 1 por pulsación.",
+   "Pattern := 0; FOR i := 1 TO Count DO Pattern := Pattern * 2 + 1; END_FOR da 1, 3, 7, 15… (binario 1, 11, 111…).",
+   "Declara Lamps AT %QB0 : BYTE; y asigna Lamps := Pattern;"
+  ],
+  "tests": [
+   "La barra crece",
+   "Se detiene en 8",
+   "Borrado"
+  ]
+ },
+ {
+  "id": "st-while-slot",
+  "level": 7,
+  "plant": "panel",
+  "title": "ST: búsqueda de una plaza libre con WHILE",
+  "brief": "SW1…SW4 indican cuáles de las 4 plazas de aparcamiento están <b>ocupadas</b>. Cópialas en un <b>ARRAY[0..3] OF BOOL</b> y usa un bucle <b>WHILE</b> para encontrar la <b>primera plaza libre</b> y encender su piloto (L1…L4). Si las cuatro están ocupadas, enciende en su lugar <b>L5 (LLENO)</b>.",
+  "hints": [
+   "i := 0; WHILE i < 4 DO IF NOT Occ[i] THEN EXIT; END_IF i := i + 1; END_WHILE. Tras el bucle, i es la primera plaza libre, o 4 si está lleno.",
+   "Trampa: WHILE i < 4 AND Occ[i] DO … lee Occ[4] cuando i llega a 4, porque ST evalúa los dos lados del AND. Eso es una falla de índice de array.",
+   "Después L1 := i = 0; L2 := i = 1; … L5 := i = 4;"
+  ],
+  "tests": [
+   "Todas libres → plaza 1",
+   "Plaza 1 ocupada → plaza 2",
+   "Se encuentra el hueco",
+   "Las dos primeras ocupadas → plaza 3",
+   "Todas ocupadas → LLENO"
+  ]
+ },
+ {
+  "id": "st-bug-latch",
+  "level": 7,
+  "plant": "panel",
+  "title": "Caza de errores en ST: el piloto se queda encendido",
+  "brief": "L1 debe estar encendido <b>solo mientras PB1 esté pulsado</b>. En este programa se queda encendido para siempre tras la primera pulsación. ¿Por qué? Corrígelo.",
+  "hints": [
+   "Un IF sin ELSE solo escribe TRUE. Nada escribe FALSE, así que se comporta como un coil SET.",
+   "Escribe la asignación simple L1 := PB1; o agrega un ELSE."
+  ],
+  "tests": [
+   "Sigue al pulsador"
+  ]
+ },
+ {
+  "id": "st-bug-timer",
+  "level": 7,
+  "plant": "panel",
+  "title": "Caza de errores en ST: el timer no se reinicia",
+  "brief": "L1 debe encenderse 3 s después de activar SW1 y apagarse <b>de inmediato</b> cuando SW1 se desactiva. Aquí se queda encendido después de desactivar SW1 y el retardo siguiente sale mal. Corrígelo.",
+  "hints": [
+   "Cuando SW1 está apagado no se llama al timer, así que nunca ve IN = FALSE.",
+   "Llama a los function blocks sin condición, en cada scan."
+  ],
+  "tests": [
+   "Retardo de 3 s",
+   "Se apaga de inmediato y vuelve a contar"
+  ],
+  "tags": {
+   "I0.4": "Orden de marcha",
+   "Q0.0": "En marcha"
+  }
+ },
+ {
+  "id": "st-traffic",
+  "level": 7,
+  "plant": "traffic",
+  "title": "ST: paso de peatones con CASE",
+  "brief": "Reescribe «Paso de peatones a demanda» en ST: con RUN activo, verde hasta que se pulse el botón (recuerda una pulsación corta), luego <b>amarillo 2 s</b>, <b>rojo + Cruzar 5 s</b> y vuelta al verde. RUN apagado: rojo. Usa un CASE sobre una variable <b>State</b> y un solo TON.",
+  "hints": [
+   "IF PedBtn THEN Request := TRUE; END_IF antes del CASE.",
+   "En cada estado temporizado: T(IN := TRUE, PT := …); IF T.Q THEN T(IN := FALSE); State := next; END_IF",
+   "Decodifica los pilotos después del CASE: Green := RunSw AND State = 0; …"
+  ],
+  "tests": [
+   "El verde espera una solicitud",
+   "Una pulsación corta inicia el ciclo",
+   "RUN apagado es rojo"
+  ],
+  "never": [
+   "¡Cruzar estaba activo mientras los coches tenían verde!",
+   "¡Cruzar estaba activo durante el amarillo!"
+  ]
+ },
+ {
+  "id": "st-mixer",
+  "level": 7,
+  "plant": "mixer",
+  "title": "ST: mezclador de lotes con CASE",
+  "brief": "Reescribe la receta del mezclador de lotes en ST con una variable <b>Step</b>: 0 reposo → 10 válvula A hasta 40 % → 20 válvula B hasta 80 % (agitador encendido) → 30 mezclar 5 s y calentar a 60 °C (resistencia solo por debajo de 60 °C) → 40 vaciar hasta que esté vacío → 50 piloto de terminado 2 s → 0. START solo con el tanque vacío; STOP aborta a 0.",
+  "hints": [
+   "Llama a los timers antes del CASE: MixTime(IN := Step = 30, PT := T#5s);",
+   "Las transiciones solo dentro del CASE; decodifica las salidas después: ValveA := Step = 10; Heater := Step = 30 AND NOT TempOK; …"
+  ],
+  "tests": [
+   "Usa Step = 10 para la válvula A",
+   "Hace un lote bueno",
+   "STOP aborta"
+  ]
+ },
+ {
+  "id": "st-average",
+  "level": 7,
+  "plant": "atank",
+  "title": "ST: media móvil con un ring buffer",
+  "brief": "Los niveles con ruido u oleaje hacen parpadear las alarmas, así que alarma sobre la <b>media</b>. Escala el nivel a % en <b>Level</b>. Cada <b>500 ms</b> guárdalo en un ring buffer <b>ARRAY[0..9] OF INT</b>. Calcula <b>Avg</b> de las 10 muestras con un bucle <b>FOR</b>. Alarma alta (Q0.0) cuando Avg ≥ 60. (Abre el bypass para llenar el tanque.)",
+  "hints": [
+   "Level := (LevelRaw − 6400) / 256; con LevelRaw AT %IW0 : INT.",
+   "Reloj de muestreo: Clock(IN := NOT Clock.Q, PT := T#500ms); IF Clock.Q THEN Samples[Idx] := Level; Idx := (Idx + 1) MOD 10; END_IF",
+   "Sum := 0; FOR i := 0 TO 9 DO Sum := Sum + Samples[i]; END_FOR Avg := Sum / 10;"
+  ],
+  "tests": [
+   "Escala el nivel",
+   "La media va por detrás del nivel",
+   "Alarma sobre la media"
+  ]
+ },
+ {
+  "id": "st-greenhouse",
+  "level": 7,
+  "plant": "greenhouse",
+  "title": "ST: control del clima del invernadero",
+  "brief": "En AUTO, mantén el invernadero entre <b>20–26 °C</b>. Escala <b>AIW0</b> (0–50 °C) a grados enteros en <b>TempC</b>. <b>Heater</b> encendida por debajo de 20 °C, apagada a 22 °C. <b>Vent</b>: abrir del todo por encima de 26 °C, cerrar del todo por debajo de 23 °C (parar cada motor en su límite). <b>Fan</b> siempre que la resistencia esté encendida o la ventana no esté cerrada. <b>Irrigation</b>: un pulso de 4 s cuando el suelo está seco. <b>Alarm</b> por debajo de 10 °C o por encima de 35 °C. AUTO apagado: resistencia, motores de ventana y riego apagados.",
+  "hints": [
+   "TempC := (TempRaw − 6400) / 512;",
+   "Histéresis en ST: IF TempC < 20 THEN Heater := TRUE; ELSIF TempC >= 22 THEN Heater := FALSE; END_IF",
+   "Irrigate : TP; y luego Irrigate(IN := AutoSw AND SoilDry, PT := T#4s);"
+  ],
+  "tests": [
+   "Escala la temperatura",
+   "Calienta en una noche fría",
+   "Ventila en un día soleado",
+   "Riega el suelo seco",
+   "Manual: salidas apagadas"
+  ]
+ },
+ {
+  "id": "st-elevator",
+  "level": 7,
+  "plant": "elevator",
+  "title": "ST: ascensor con arrays y FOR",
+  "brief": "Reescribe el ascensor de 3 plantas en ST usando <b>arrays</b>: Calls : ARRAY[1..3] OF BOOL y AtFloor : ARRAY[1..3] OF BOOL. Usa bucles <b>FOR</b> para encontrar la planta actual, saber si la cabina atiende una llamada y si hay una llamada <b>por encima</b> o <b>por debajo</b>. Las mismas reglas que en el proyecto en ladder: puerta abierta 3 s, nunca moverse con la puerta abierta.",
+  "hints": [
+   "Primer FOR: IF AtFloor[i] THEN Floor := i; IF Calls[i] THEN Serving := TRUE; END_IF END_IF",
+   "Segundo FOR: IF Calls[i] AND i > Floor THEN CallAbove := TRUE; END_IF",
+   "Borra la llamada atendida con Calls[Floor] := FALSE; cuando el timer de la puerta termina."
+  ],
+  "tests": [
+   "Una llamada en la planta actual abre la puerta",
+   "Sube a la planta 3 y la atiende",
+   "Vuelve a bajar a la planta 1",
+   "Recuerda dos llamadas"
+  ],
+  "never": [
+   "SUBIR y BAJAR a la vez."
+  ]
+ },
+ {
+  "id": "st-bottling",
+  "level": 7,
+  "plant": "bottling",
+  "title": "ST: llenado de botellas con CASE",
+  "brief": "Reescribe la línea de llenado de botellas en ST. Un enclavamiento <b>Running</b> (START/STOP), un <b>R_TRIG</b> sobre «botella en posición» y un CASE con los pasos 0 reposo, 10 avance (cinta), 20 llenado (válvula hasta que esté llena). Piloto de marcha mientras funciona.",
+  "hints": [
+   "Running := (Start OR Running) AND StopOK;",
+   "Arrived(CLK := InPlace); luego en el paso 10: IF Arrived.Q THEN Step := 20; END_IF",
+   "Valve := Step = 20 AND NOT Full;"
+  ],
+  "tests": [
+   "Se detiene y llena la primera botella",
+   "Llena una tanda de botellas",
+   "STOP a mitad del llenado"
+  ]
+ },
+ {
+  "id": "st-gate",
+  "level": 7,
+  "plant": "gate",
+  "title": "ST: state machine del portón corredizo",
+  "brief": "El mismo portón de un solo pulsador en ST: un INT <b>State</b> (0 cerrado, 1 abriendo, 2 abierto, 3 cerrando, 4 detenido), un <b>R_TRIG</b> sobre el mando remoto, un <b>TON</b> para el cierre automático (10 s, solo mientras la fotocélula está libre), inversión por fotocélula o perfil de seguridad al cerrar, STOP. Observa que el CASE ejecuta solo <b>una</b> rama por scan, así que una pulsación nunca puede encadenarse por varios estados.",
+  "hints": [
+   "En el estado 3 comprueba PRIMERO las condiciones de seguridad: IF NOT BeamClear OR NOT EdgeOK THEN State := 1; ELSIF IsClosed THEN …",
+   "WasOpening := TRUE en el estado 1 y FALSE en el estado 3; el estado 4 lo usa para elegir la dirección.",
+   "Intermitencia: Flash(IN := NOT Flash.Q, PT := T#500ms); IF Flash.Q THEN Lamp := NOT Lamp; END_IF, y fuerza Lamp a FALSE cuando no hay movimiento."
+  ],
+  "tests": [
+   "Abre y luego se cierra solo",
+   "Pulsar mientras abre lo detiene, la pulsación siguiente cierra",
+   "La fotocélula invierte el cierre",
+   "Sin cierre automático mientras está bloqueado",
+   "La lámpara parpadea mientras se mueve"
+  ],
+  "never": [
+   "Motores de abrir y cerrar a la vez."
+  ]
+ },
+ {
+  "id": "st-fixture",
+  "level": 7,
+  "plant": "fixture",
+  "title": "Utillaje en ST 1/4: dirigido por recetas",
+  "brief": "Programa la misma máquina como se programan las líneas flexibles en la industria: <b>una secuencia genérica dirigida por tablas de recetas</b>. El starter ya declara las tablas: códigos de útil, qué clamps tiene cada útil (máscara de bits), los grupos de clamps por paso (A: 1, 2, 4; B: 3, 12, 48) y los tiempos de proceso. Busca el código leído con un bucle <b>FOR</b>, cierra el grupo k de clamps con <b>(ClosedIn AND Clamps) = Clamps</b>, procesa durante ProcTime[Tool], suelta y cuenta. Mismas words de la HMI y mismas alarmas que en la parte 2, así que se ejecutan las mismas pruebas.",
+  "hints": [
+   "Escribe de una vez los seis clamps más el proceso y el escáner: Outputs AT %QB0 : BYTE; Outputs := (Clamps AND Fitted[Tool]) + SEL(Process, 0, 64) + SEL(Scan, 0, 128);",
+   "Suelta el útil A en orden inverso con Clamps := Clamps AND NOT GroupA[k]; contando k hacia abajo desde 3.",
+   "Indexa las tablas con MAX(Tool, 1) cuando Tool todavía pueda ser 0, o el acceso al array falla."
+  ],
+  "tests": [
+   "Identifica el útil al encender",
+   "Útil A: clamp 1→2→3, proceso, suelta 3→2→1",
+   "Útil B: pares 1+2, 3+4, 5+6, proceso, suelta todos",
+   "Útil desconocido y etiqueta dañada",
+   "Watchdog de clamps",
+   "STOP y luego RESET"
+  ]
+ },
+ {
+  "id": "fixture-modes",
+  "level": 7,
+  "plant": "fixture",
+  "title": "Utillaje en ST 2/4: modo MANUAL en la HMI",
+  "brief": "Agrega <b>modos de operación</b> al programa de recetas. Selector: <b>OFF</b> (I4.0 = I4.1 = 0) → paso 0, clamps abiertos, mensaje de la HMI <b>17</b>. <b>AUTO</b> (I4.1) funciona como antes. <b>MANUAL</b> (I4.0), una vez identificado el útil: mensaje de la HMI <b>10</b>, piloto ámbar. Cada tecla de clamp de la HMI (I3.0 … I3.5) <b>conmuta</b> su clamp; las teclas de clamps que el útil no tiene se ignoran. La tecla de <b>atornillar</b> (I3.6) acciona el atornillador mientras se mantiene, <b>solo si todos los clamps montados están cerrados y hay una pieza presente</b>. Pasar a MANUAL a mitad de un ciclo activa la <b>alarma 7</b>, detiene el proceso pero <b>mantiene los clamps cerrados</b> (nunca soltar una pieza). De vuelta en AUTO la máquina debe estar en <b>home</b> (todos los clamps abiertos) antes de START: si no, mensaje <b>11</b>, sin piloto verde, y <b>RESET abre los clamps</b>.",
+  "hints": [
+   "Lee las ocho teclas como un solo byte: Keys AT %IB3 : BYTE; luego Pressed := Keys AND NOT PrevKeys; PrevKeys := Keys; da el flanco de subida de todas las teclas a la vez.",
+   "Conmutar con una máscara: Clamps := (Clamps XOR Pressed) AND Fitted[Tool]; el AND descarta las teclas de clamps que el útil no tiene.",
+   "Da a MANUAL su propio paso (80). Antes del CASE: MAN y Step ≥ 10 → Step 80 (alarma 7 si el ciclo estaba en marcha); AUTO y Step 80 → Step 10.",
+   "La regla antigua «IF Step < 20 THEN Clamps := 0» abriría los clamps en el paso 10. Bórralos solo en los pasos 0/1 y 90, y en el paso 10 ábrelos con RESET cuando la máquina no está en home."
+  ],
+  "tests": [
+   "OFF: nada se mueve",
+   "MANUAL: las teclas conmutan los clamps",
+   "MANUAL: se ignoran las teclas de clamps que faltan",
+   "MANUAL: atornillar solo con la pieza sujeta",
+   "Volver a AUTO exige home: RESET = ir a home",
+   "MANUAL a mitad de ciclo mantiene los clamps cerrados",
+   "Regresión en AUTO: ciclo del útil A"
+  ]
+ },
+ {
+  "id": "st-fixture-c",
+  "level": 7,
+  "plant": "fixture",
+  "title": "Utillaje en ST 3/4: añadir el útil C con datos de receta",
+  "brief": "Producción compró un tercer útil. <b>Útil C</b>: código <b>4004</b>, <b>4 clamps</b>, clamps <b>1+2</b> juntos, luego <b>3</b>, luego <b>4</b>; proceso de <b>1.5 s</b>; soltar <b>todos juntos</b>. HMI: mensaje <b>15</b> cuando el útil C está listo, cuenta sus piezas en <b>MW27</b>. El starter es el programa de recetas de 2 útiles. La gracia de un diseño dirigido por recetas: solo debes cambiar <b>datos</b>, no escribir una tercera secuencia. El útil A y el útil B deben seguir funcionando exactamente igual que antes.",
+  "hints": [
+   "Convierte GroupA / GroupB en una sola tabla con 3 grupos por útil: Groups : ARRAY[1..9] OF INT := [1,2,4, 3,12,48, 3,4,8]; y lee el grupo k del útil T con Groups[(T - 1) * 3 + k].",
+   "Máscara Fitted del útil C = clamps 1…4 = 1+2+4+8 = 15. El orden de suelta también como tabla: OneByOne : ARRAY[1..3] OF BOOL := [TRUE, FALSE, FALSE];",
+   "Acuérdate de recorrer FOR i := 1 TO 3 al buscar el código, o el útil C será «desconocido»."
+  ],
+  "tests": [
+   "Útil C: 1+2, 3, 4, proceso de 1.5 s, suelta juntos",
+   "Regresión en AUTO: ciclo del útil A",
+   "El útil B sigue funcionando",
+   "El código desconocido sigue dando alarma"
+  ]
+ },
+ {
+  "id": "fixture-changeover",
+  "level": 7,
+  "plant": "fixture",
+  "title": "Utillaje en ST 4/4: órdenes de producción y cambio de útil",
+  "brief": "La estación ahora trabaja con un <b>plan de producción</b>: <b>2 piezas con el útil A</b>, luego <b>1 con el útil B</b>, luego <b>1 con el útil C</b>. Muestra la orden actual en la HMI: útil en <b>MW30</b>, piezas hechas en <b>MW31</b>, cantidad de la orden en <b>MW32</b>. Cuando una orden está completa, la máquina pide el útil siguiente: mensaje <b>12 / 13 / 14</b> (montar el útil A / B / C), piloto ámbar, START bloqueado. Si el operario monta el <b>útil equivocado</b>, recházalo con la <b>alarma 6</b>. Cuando todo el plan está hecho, muestra el mensaje <b>16</b>; la tecla <b>C/O</b> de la HMI (I3.7) vuelve entonces a cargar el plan. Parte de tu programa de 3 útiles (los tres útiles como en el proyecto del útil C).",
+  "hints": [
+   "Dos tablas más: OrderTool : ARRAY[1..3] OF INT := [1, 2, 3]; OrderQty : ARRAY[1..3] OF INT := [2, 1, 1]; y un índice Ord (4 = plan completo).",
+   "Comprueba el útil justo después de la búsqueda del código de barras: IF Tool <> OrderTool[Ord] THEN HmiAlarm := 6; Step := 90; END_IF. Un cambio de útil lo reinicia todo de todos modos, así que el operario simplemente monta el correcto.",
+   "Cuenta en el paso 50: OrdDone := OrdDone + 1; cuando llega a OrderQty[Ord], Ord := Ord + 1 y OrdDone := 0. En el paso 10, Ready := FALSE si Ord > 3 o el útil montado no es el que necesita la orden."
+  ],
+  "tests": [
+   "Muestra la primera orden",
+   "Tras 2 piezas pide el útil B",
+   "El útil equivocado se rechaza (alarma 6)",
+   "Plan completo: A ×2, B, C",
+   "La tecla C/O vuelve a cargar el plan"
+  ]
+ },
+ {
+  "id": "st-shift",
+  "level": 7,
+  "plant": "panel",
+  "title": "ST: luz de coche fantástico con SHL / SHR",
+  "brief": "Escríbelo en Structured Text con desplazamientos de word. Con <b>SW1</b> activo, un piloto recorre de L1 a L8 y vuelve a bajar, un paso cada <b>0.2 s</b>. Los pilotos son un byte: <b>Lamps AT %QB0</b>, L1 = bit 0. <b>SHL(x, 1)</b> sube el bit encendido (×2), <b>SHR(x, 1)</b> lo baja (÷2). SW1 apagado: todo oscuro, y el recorrido siguiente empieza otra vez en L1.",
+  "hints": [
+   "Guarda el patrón en un INT que empiece en 1 (solo el bit 0 activo) y escríbelo en el byte de salida.",
+   "Un indicador de dirección: da la vuelta cuando el patrón llega a 128 (L8) o a 1 (L1).",
+   "Un timer que se reinicia solo da un tick de un scan: Tick(IN := Run AND NOT Tick.Q, PT := T#200ms)."
+  ],
+  "tests": [
+   "Sube de L1 a L8",
+   "Rebota y baja desde L8",
+   "SW1 apagado: oscuro"
+  ]
+ },
+ {
+  "id": "st-hb",
+  "level": 7,
+  "plant": "remote",
+  "title": "ST: heartbeat y watchdog con un cronómetro REAL",
+  "brief": "El heartbeat en Structured Text, como lo hace un bloque de librería. Cada <b>0.1 s</b>: LifeWord + 1, y vuelta a 0 en 600. Vigila el eco: con un cambio, <b>ResponseTime := TimeAcc</b>, TimeAcc := 0.1 y CommError := FALSE; sin cambio: TimeAcc += 0.1 en cada pulso (tope en 10.0). <b>TimeAcc &gt; 1.0</b>: CommError := TRUE (piloto Q0.0). Compáralo con tu versión en ladder: la misma lógica, en pocas líneas.",
+  "hints": [
+   "IF Pulse.Q THEN LifeWord := LifeWord + 1; IF LifeWord >= 600 THEN LifeWord := 0; END_IF END_IF",
+   "IF LifeWordReply <> LastReply THEN … ELSIF Pulse.Q AND TimeAcc < 10.0 THEN TimeAcc := TimeAcc + 0.1; END_IF",
+   "No compares REAL con =. TimeAcc > 1.0 está bien."
+  ],
+  "tests": [
+   "Enlace OK: sin CommError",
+   "El remoto se congela: CommError",
+   "El remoto vuelve a responder: OK otra vez"
+  ]
+ }
+]

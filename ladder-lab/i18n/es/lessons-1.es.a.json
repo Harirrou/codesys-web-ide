@@ -1,0 +1,225 @@
+[
+ {
+  "id": "what-is-plc",
+  "title": "Qué es un PLC y por qué ladder",
+  "summary": "Un computador robusto que lee interruptores, decide y activa motores y válvulas, una y otra vez.",
+  "body": "\n<h3>Qué es</h3>\n<p>Un <b>PLC</b> (Programmable Logic Controller, controlador lógico programable) es un computador industrial diseñado para controlar máquinas. A él llegan los cables de las <b>entradas</b> (pulsadores, finales de carrera, sensores) y de él salen los cables de las <b>salidas</b> (contactores, pilotos, electroválvulas, zumbadores). El programa que hay en medio decide qué salidas se activan.</p>\n<p>El <b>ladder</b> (LD) es la forma más común de escribir ese programa. Se parece a un esquema eléctrico a propósito: antes de los PLC, las máquinas se controlaban con tableros llenos de relés cableados entre sí. El ladder conservó ese dibujo para que los electricistas pudieran leer los nuevos controladores desde el primer día.</p>\n<h3>Cómo se lee un ladder</h3>\n<ul>\n<li>Las dos líneas verticales son los <b>rieles de potencia</b>. Imagina que el izquierdo está con tensión y el derecho es el neutro.</li>\n<li>Cada línea horizontal entre ellos es un <b>rung</b>. Un rung es una regla: <i>«si se cumplen estas condiciones, entonces esta salida»</i>.</li>\n<li>Las condiciones de la izquierda son <b>contactos</b> <code>-| |-</code>. El resultado de la derecha es un <b>coil</b> <code>-( )-</code>.</li>\n<li>Si un camino continuo de contactos «cerrados» une el riel izquierdo con el coil, el coil está <b>energizado</b>. En PLC Start, los cables con tensión se ven en verde.</li>\n</ul>\n[[sim:first]]\n<div class=\"callout where\"><b>Dónde te encontrarás los PLC:</b> líneas de empaquetado, tratamiento de agua, fábricas de automóviles, ascensores, climatización, grúas, alimentación y bebidas, cintas transportadoras de aeropuertos y almacenes, skids de petróleo y gas. Todo lo que tenga motores, válvulas y sensores y deba funcionar las 24 horas.</div>\n<h3>¿Por qué no usar un PC o un Arduino?</h3>\n<ul>\n<li><b>Robusto:</b> está hecho para soportar calor, vibraciones y ruido eléctrico; funciona durante décadas.</li>\n<li><b>Determinista:</b> repite el mismo scan cada pocos milisegundos, así que los tiempos son predecibles.</li>\n<li><b>Fácil de mantener:</b> un técnico puede ver el ladder en vivo y saber exactamente qué contacto bloquea una máquina a las 3 de la madrugada.</li>\n<li><b>I/O estándar:</b> entradas de 24 V DC, salidas de relé o transistor, tarjetas analógicas, fieldbus.</li>\n</ul>",
+  "takeaways": [
+   "Entradas → programa → salidas.",
+   "Un rung es una regla: condiciones a la izquierda, resultado a la derecha.",
+   "Camino verde del riel izquierdo al coil = salida ON."
+  ],
+  "mistakes": [
+   "Creer que el ladder es el cableado real. Es un programa. El cableado real termina en los bornes del PLC."
+  ],
+  "sims": {
+   "first": {
+    "note": "Mantén pulsado el botón. El contacto se cierra, el rung conduce y el coil (el piloto) se enciende.",
+    "inputs": {
+     "I0.0": "Pulsador"
+    },
+    "outputs": {
+     "Q0.0": "Piloto"
+    }
+   }
+  }
+ },
+ {
+  "id": "scan-cycle",
+  "title": "El scan cycle",
+  "summary": "Leer todas las entradas → resolver los rungs de arriba abajo → escribir todas las salidas → repetir.",
+  "body": "\n<h3>Qué es</h3>\n<p>Un PLC no «vigila» un pulsador como lo haces tú. Ejecuta un bucle muy rápido llamado <b>scan</b>, normalmente cada 1–20 ms:</p>\n<ol>\n<li><b>Leer entradas:</b> copia cada borne de entrada a la memoria (la imagen de entradas).</li>\n<li><b>Resolver el programa:</b> evalúa el rung 1, luego el rung 2, luego el rung 3 … de arriba abajo y de izquierda a derecha.</li>\n<li><b>Escribir salidas:</b> copia los bits de resultado a los bornes de salida.</li>\n<li><b>Tareas internas</b> (comunicación, diagnóstico) y vuelta a empezar.</li>\n</ol>\n<h3>Por qué importa</h3>\n<p>Hay tres consecuencias que sorprenden a los principiantes:</p>\n<ul>\n<li>Un rung solo puede usar lo que los rungs anteriores <b>del mismo scan</b> ya han escrito. El orden de los rungs importa.</li>\n<li>Si dos rungs escriben el mismo coil, <b>gana el último</b> (más en «Trampas del scan»).</li>\n<li>Una señal más corta que un scan puede pasar desapercibida. Por eso los pulsos rápidos necesitan entradas especiales.</li>\n</ul>\n<h3>Míralo paso a paso</h3>\n<p>En el simulador, pulsa <b>Paso a paso</b> para ejecutar una fase cada vez: leer entradas → rung 1 → rung 2 → escribir salidas. El rung que se está resolviendo aparece resaltado. Pruébalo con este ejemplo: el rung 1 copia el pulsador al bit de memoria M0.0 y el rung 2 copia M0.0 al piloto.</p>\n[[sim:scan]]\n<div class=\"callout tip\"><b>Truco:</b> cuando un programa «hace algo raro», léelo como lo hace el PLC: un rung cada vez, de arriba abajo, con los valores tal como están <i>en ese momento</i>.</div>",
+  "takeaways": [
+   "Scan = leer entradas, resolver los rungs en orden, escribir salidas.",
+   "Los rungs posteriores ven lo que escribieron los anteriores en el mismo scan."
+  ],
+  "mistakes": [
+   "Esperar que las salidas cambien «a mitad» de un scan.",
+   "Ignorar el orden de los rungs cuando dos rungs dependen uno del otro."
+  ],
+  "sims": {
+   "scan": {
+    "note": "Usa «Paso a paso» para ejecutar una fase cada vez y observar el rung resaltado.",
+    "inputs": {
+     "I0.0": "Pulsador"
+    },
+    "outputs": {
+     "Q0.0": "Piloto"
+    }
+   }
+  }
+ },
+ {
+  "id": "addresses",
+  "title": "Entradas, salidas y direcciones",
+  "summary": "I0.0 es la entrada 0, bit 0. Q son las salidas, M la memoria. Ponle nombre a todo.",
+  "body": "\n<h3>Direcciones</h3>\n<p>Cada señal vive en una <b>dirección</b> de la memoria del PLC. PLC Start usa direcciones al estilo Siemens, como en el vídeo que viste:</p>\n<div class=\"tbl\"><table>\n<tr><th>Dirección</th><th>Significado</th><th>Ejemplo</th></tr>\n<tr><td><code>I0.0 … I1.7</code></td><td><b>Entradas</b> digitales (byte.bit)</td><td>I0.1 = pulsador Start</td></tr>\n<tr><td><code>Q0.0 … Q1.7</code></td><td><b>Salidas</b> digitales</td><td>Q0.0 = electroválvula 1</td></tr>\n<tr><td><code>M0.0 … M9.7</code></td><td>Bits de <b>memoria</b> (relés internos)</td><td>M0.1 = «sistema en marcha»</td></tr>\n<tr><td><code>T0 … T31</code></td><td><b>Timers</b>: T0 es el bit de hecho; T0.ET es el tiempo transcurrido en ms</td><td>T1 = retardo de 5 s cumplido</td></tr>\n<tr><td><code>C0 … C31</code></td><td><b>Counters</b>: C0 es el bit de hecho; C0.CV es la cuenta</td><td>C0.CV = cajas contadas</td></tr>\n<tr><td><code>MW0 …</code></td><td><b>Words</b> de memoria (números de 16 bits)</td><td>MW0 = número de paso</td></tr>\n<tr><td><code>SM0.0 / SM0.1 / SM0.5</code></td><td>Bits de sistema: siempre ON / first scan / reloj de 1 Hz</td><td>SM0.5 = intermitente</td></tr>\n</table></div>\n<p><code>I0.3</code> significa <b>byte 0, bit 3</b>. Ocho bits forman un byte, así que después de I0.7 viene I1.0.</p>\n<h3>La misma idea en otras marcas</h3>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Siemens</th><th>Allen-Bradley</th><th>IEC / CODESYS</th></tr>\n<tr><td>Entrada</td><td>I0.0</td><td>Local:1:I.Data.0</td><td>%IX0.0</td></tr>\n<tr><td>Salida</td><td>Q0.0</td><td>Local:2:O.Data.0</td><td>%QX0.0</td></tr>\n<tr><td>Bit de memoria</td><td>M0.0</td><td>B3:0/0 o un tag BOOL</td><td>%MX0.0 o una variable BOOL</td></tr>\n<tr><td>Timer con retardo a la conexión</td><td>TON / S_ODT</td><td>TON (.DN .TT .EN)</td><td>TON (Q, ET)</td></tr>\n</table></div>\n<h3>Símbolos (tags)</h3>\n<p>Nadie recuerda que I0.5 es «Sensor 4». Los proyectos reales dan a cada dirección un <b>símbolo</b>, como la tabla de I/O del final de tu vídeo. PLC Start muestra el símbolo encima de cada contacto y la dirección debajo. Los PLC modernos (CODESYS, TIA Portal, Studio 5000) permiten programar casi por completo con nombres simbólicos.</p>\n<div class=\"callout tip\"><b>Hábito que conviene crear ya:</b> haz la lista de I/O antes de dibujar un solo rung. Dirección, símbolo, descripción y, para las entradas, si el dispositivo está cableado NO o NC.</div>",
+  "takeaways": [
+   "I = entradas, Q = salidas, M = memoria, T = timers, C = counters, MW = words.",
+   "Trabaja siempre con una lista de I/O con nombres."
+  ],
+  "mistakes": [
+   "Escribir en una dirección de entrada. Las entradas las escribe el dispositivo de campo, no el programa."
+  ]
+ },
+ {
+  "id": "data-sizes",
+  "title": "Bits, bytes y words: cómo se organiza la memoria del PLC",
+  "summary": "Qué significan memoria de bits, byte, word y double word, qué tamaño tiene cada uno, qué se guarda en ellos y cómo se superponen.",
+  "body": "\n<h3>El bit: un sí / no</h3>\n<p>Lo más pequeño que guarda un PLC es un <b>bit</b>: 0 o 1, apagado o encendido, falso o verdadero (tipo de dato <b>BOOL</b>). Un pulsador, un sensor, un piloto, el contactor de un motor: cada uno es un bit. <code>I0.3</code> es un bit de entrada, <code>Q0.0</code> un bit de salida y <code>M0.1</code> un bit de memoria.</p>\n<h3>«Memoria de bits»: el área M</h3>\n<p>La <b>memoria de bits</b> (bit memory) es el nombre en inglés que usa Siemens para el área <b>M</b> (en alemán: <i>Merker</i>, «marcador»). Es un bloque de bits dentro del PLC que <b>no están cableados</b> a nada: los propios <b>relés auxiliares</b> del PLC. Tu programa los escribe y los lee para recordar cosas: «el motor se arrancó», «el paso 3 está activo», «hubo una alarma». Otras marcas llaman a la misma idea relés internos, bits internos (B3 o tags BOOL en Rockwell) o %MX (CODESYS).</p>\n<div class=\"tbl\"><table>\n<tr><th>Área</th><th>Letra</th><th>Qué contiene</th><th>Quién la escribe</th></tr>\n<tr><td>Entradas</td><td>I</td><td>pulsadores, interruptores, sensores (y entradas analógicas AIW / IW)</td><td>el campo, copiado al inicio de cada scan</td></tr>\n<tr><td>Salidas</td><td>Q</td><td>pilotos, contactores, válvulas (y salidas analógicas AQW / QW)</td><td>tu programa, enviado al final de cada scan</td></tr>\n<tr><td><b>Memoria de bits</b></td><td><b>M</b></td><td>flags, latches, pasos, resultados intermedios; words MW para números</td><td>solo tu programa</td></tr>\n<tr><td>Timers / counters</td><td>T / C</td><td>bits de estado y valores de timers y counters</td><td>las instrucciones de timer y counter</td></tr>\n<tr><td>Data blocks</td><td>DB</td><td>datos estructurados más grandes (S7-300/1200/1500)</td><td>tu programa</td></tr>\n</table></div>\n<h3>Byte, word, double word</h3>\n<div class=\"tbl\"><table>\n<tr><th>Tamaño</th><th>Bits</th><th>Ejemplo de dirección</th><th>Rango</th><th>Uso típico</th></tr>\n<tr><td><b>Bit</b> (BOOL)</td><td>1</td><td>M10.3</td><td>0 / 1</td><td>pulsador, piloto, flag</td></tr>\n<tr><td><b>Byte</b> (BYTE)</td><td>8</td><td>MB10 = M10.0 … M10.7</td><td>0 … 255</td><td>8 entradas a la vez, un código pequeño</td></tr>\n<tr><td><b>Word</b> (WORD / INT)</td><td>16</td><td>MW10 = MB10 + MB11</td><td>0 … 65535 / −32768 … 32767</td><td>valores analógicos, counters, números de paso, setpoints</td></tr>\n<tr><td><b>Double word</b> (DWORD / DINT / REAL)</td><td>32</td><td>MD10 = MW10 + MW12</td><td>±2 147 483 647, o decimales (REAL)</td><td>cuentas grandes, totales de caudal, valores escalados con decimales</td></tr>\n</table></div>\n<p>Por eso las direcciones se parecen a <code>I0.3</code>: <b>byte 0, bit 3</b>. Un byte tiene 8 bits (0 … 7), así que después de I0.7 viene I1.0.</p>\n<h3>Los números también son bits</h3>\n<p>Cada bit de un byte o de una word tiene un <b>peso</b>: 1, 2, 4, 8, 16, 32, 64, 128 … El valor es la suma de los pesos de los bits que valen 1. <code>0000 0101</code> = 4 + 1 = <b>5</b>. Los programadores suelen escribirlo en <b>hexadecimal</b> (grupos de 4 bits): <code>16#05</code>. Cambia los bits de abajo y observa cómo cambian los valores del byte y de la word.</p>\n[[mem:explorer]]\n<h3>La trampa de los PLC reales: las direcciones se superponen</h3>\n<div class=\"callout where\"><b>Pruébalo:</b> la lección <a href=\"#lesson-memory-map\">El muro de memoria</a> te permite poner direcciones en un muro de pilotos y ver la superposición.</div>\n<p>En un PLC Siemens las áreas se solapan: <b>MW10 es MB10 y MB11</b>, que son <b>M10.0 … M11.7</b>. ¡Escribir M10.0 cambia MW10! Y <b>MW10 y MW11 comparten MB11</b>, así que dos words contiguas se destruyen entre sí. Por eso los programas reales usan números de word <b>pares</b>: MW10, MW12, MW14 (y MD10, MD14 para las double words). En Siemens el <b>primer</b> byte es el byte <b>alto</b> de la word (se ve arriba).</p>\n<div class=\"callout tip\"><b>En PLC Start</b> los bits (M10.0) y las words (MW10) están separados, así que un principiante no puede romper un counter escribiendo un bit, y los proyectos a veces usan MW20, MW21, MW22 seguidas. En un PLC S7 real las numerarías MW20, MW22, MW24. CODESYS numera %MW por words (%MW1 = bytes 2 y 3) y Rockwell usa tags con nombre, así que allí la superposición se ve distinta, pero la idea es la misma.</div>\n<div class=\"callout where\"><b>Dónde te lo encuentras:</b> en cada lista de I/O (direcciones byte.bit), en cada valor analógico (una word), en cada tag de HMI (BOOL, INT, REAL) y cada vez que lees el «mapa de memoria» del manual de un PLC.</div>",
+  "takeaways": [
+   "Bit = 0/1; byte = 8 bits; word = 16 bits; double word = 32 bits.",
+   "Memoria de bits (M, Merker) = los relés internos del PLC para tus propios flags y valores.",
+   "I0.3 = byte 0, bit 3. Después del bit 7 viene el byte siguiente.",
+   "Los bits tienen pesos 1, 2, 4, 8 …; un número es la suma.",
+   "En los PLC Siemens reales MW10 = MB10 + MB11 = M10.0 … M11.7: usa números de word pares."
+  ],
+  "mistakes": [
+   "Usar MW10 y MW11 juntas en un S7 real (se superponen).",
+   "Escribir un bit (M10.0) que forma parte de una word que también usas.",
+   "Esperar que una word guarde más de 32767 (INT)."
+  ]
+ },
+ {
+  "id": "no-contact",
+  "title": "Contacto normalmente abierto y coil",
+  "summary": "-| |- deja pasar la corriente cuando su bit vale 1. -( )- copia el resultado del rung a un bit.",
+  "body": "\n<h3>Qué es</h3>\n<p>El <b>contacto normalmente abierto (NO)</b> <code>-| |-</code> hace una sola pregunta: <i>«¿este bit vale 1?»</i> Si es así, se cierra y deja pasar la corriente. Si no, permanece abierto.</p>\n<p>El <b>coil</b> <code>-( )-</code> escribe la respuesta: si le llega corriente, su bit pasa a 1; si no, a 0. En cada scan, una y otra vez.</p>\n[[sim:no]]\n<h3>¿Por qué «normalmente abierto»?</h3>\n<p>El nombre viene de los relés: un contacto NO está abierto en su estado normal (sin tensión) y se cierra cuando se energiza la bobina del relé. En el PLC, «energizado» significa que el bit vale 1.</p>\n<h3>Dónde se usa</h3>\n<p>En todas partes. Pulsadores de Start, sensores de «puerta cerrada», condiciones de permiso, contactos de otras salidas, bits de hecho de timers. Es la instrucción más usada de cualquier programa.</p>\n<div class=\"callout tip\"><b>Léelo en voz alta:</b> «SI PB1 ENTONCES L1». Un solo contacto con un coil es simplemente una copia: <code>L1 := PB1</code>.</div>",
+  "takeaways": [
+   "Contacto NO = «¿el bit vale 1?»",
+   "Coil = «escribe el resultado del rung en el bit»."
+  ],
+  "mistakes": [
+   "Esperar que el coil siga encendido al soltar el pulsador. Eso requiere un latch (nivel 2)."
+  ],
+  "sims": {
+   "no": {
+    "inputs": {
+     "I0.0": "PB1"
+    },
+    "outputs": {
+     "Q0.0": "L1"
+    }
+   }
+  }
+ },
+ {
+  "id": "nc-contact",
+  "title": "Contacto normalmente cerrado (NOT)",
+  "summary": "-|/|- deja pasar la corriente cuando su bit vale 0. Es el NOT de la lógica.",
+  "body": "\n<h3>Qué es</h3>\n<p>El <b>contacto normalmente cerrado (NC)</b> <code>-|/|-</code> hace la pregunta contraria: <i>«¿este bit vale 0?»</i> Deja pasar la corriente mientras el bit vale 0 y se abre cuando el bit pasa a 1.</p>\n[[sim:nc]]\n<h3>Dónde se usa</h3>\n<ul>\n<li><b>«Todavía no»:</b> la bomba funciona mientras el tanque NO esté lleno.</li>\n<li><b>Interlocks:</b> avance solo si el retroceso NO está activo.</li>\n<li><b>Romper un latch:</b> una condición de paro en serie.</li>\n<li><b>Terminar un paso:</b> el paso 2 está activo mientras el paso 3 NO está activo (como M0.3 en tu vídeo).</li>\n</ul>\n<div class=\"callout warn\"><b>Importante:</b> un contacto NC en el programa no tiene nada que ver con que el interruptor real sea NO o NC. Es la confusión n.º 1 en la programación de PLC. La lección 7 explica por qué.</div>",
+  "takeaways": [
+   "Contacto NC = «¿el bit vale 0?» = NOT.",
+   "Un contacto NC se cierra cuando su bit vale 0."
+  ],
+  "mistakes": [
+   "Usar contactos NC para pulsadores de paro que ya están cableados NC (ver lección 7)."
+  ],
+  "sims": {
+   "nc": {
+    "inputs": {
+     "I0.1": "PB2"
+    },
+    "outputs": {
+     "Q0.1": "Listo"
+    }
+   }
+  }
+ },
+ {
+  "id": "and-or",
+  "title": "Serie = AND, paralelo = OR",
+  "summary": "Los contactos en fila deben estar todos cerrados. Las ramas dan caminos alternativos.",
+  "body": "\n<h3>Serie = AND</h3>\n<p>Los contactos uno detrás de otro forman una cadena. La corriente solo pasa si <b>todos</b> los contactos están cerrados: <code>Press := PB1 AND PB2</code>.</p>\n[[sim:and]]\n<h3>Paralelo = OR</h3>\n<p>Una <b>rama</b> da a la corriente un segundo camino alrededor de un contacto. Si <b>cualquiera</b> de los caminos está cerrado, la corriente pasa: <code>Light := SW1 OR SW2</code>.</p>\n[[sim:or]]\n<h3>Combinarlos</h3>\n<p>Los rungs reales mezclan ambos. Dibuja la rama solo alrededor de la parte que lleva OR:</p>\n<p><code>Pump := Auto AND (Local OR Remote)</code></p>\n[[sim:combo]]\n<h3>Tablas de verdad</h3>\n<div class=\"tbl\"><table>\n<tr><th>A</th><th>B</th><th>A AND B (serie)</th><th>A OR B (paralelo)</th></tr>\n<tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>\n<tr><td>0</td><td>1</td><td>0</td><td>1</td></tr>\n<tr><td>1</td><td>0</td><td>0</td><td>1</td></tr>\n<tr><td>1</td><td>1</td><td>1</td><td>1</td></tr>\n</table></div>\n<div class=\"callout where\"><b>Dónde:</b> arranque a dos manos en una prensa (AND; la función de seguridad real necesita además un relé de seguridad), «arrancar desde el panel O desde la HMI» (OR), permisos como «protección cerrada AND presión de aire OK AND sin fallo».</div>\n<div class=\"callout tip\"><b>Truco:</b> pulsa <b>ST</b> en el simulador cuando quieras para ver tus rungs escritos como texto booleano. Leer <code>A AND (B OR C)</code> junto al dibujo entrena la vista rápidamente.</div>",
+  "takeaways": [
+   "Serie = AND, rama en paralelo = OR.",
+   "Dibuja la rama solo alrededor de la parte que lleva OR."
+  ],
+  "mistakes": [
+   "Cerrar una rama en el sitio equivocado, con lo que se hace OR de más elementos de los previstos.",
+   "Olvidar que la rama debe volver a unirse antes del coil."
+  ],
+  "sims": {
+   "and": {
+    "inputs": {
+     "I0.0": "Mano izquierda",
+     "I0.1": "Mano derecha"
+    },
+    "outputs": {
+     "Q0.0": "Prensa"
+    }
+   },
+   "or": {
+    "inputs": {
+     "I0.4": "Interruptor puerta",
+     "I0.5": "Interruptor escalera"
+    },
+    "outputs": {
+     "Q0.2": "Luz del pasillo"
+    }
+   },
+   "combo": {
+    "inputs": {
+     "I0.4": "Auto",
+     "I0.0": "Local",
+     "I0.5": "Remoto"
+    },
+    "outputs": {
+     "Q0.0": "Bomba"
+    }
+   }
+  }
+ },
+ {
+  "id": "field-vs-program",
+  "title": "Cableado NO/NC real frente a contactos del programa",
+  "summary": "Los paros se cablean NC por seguridad, así que en el programa usas un contacto NO. Te explicamos por qué.",
+  "body": "\n<h3>Dos mundos distintos</h3>\n<p>Hay <b>dos</b> elecciones «NO / NC» independientes:</p>\n<ol>\n<li><b>Cableado de campo:</b> ¿el interruptor físico está cableado con su contacto NO o con su NC? Esto decide si el <b>bit de entrada</b> vale 1 o 0 en reposo.</li>\n<li><b>Contacto del programa:</b> ¿examinas ese bit para ver si vale 1 (contacto NO) o si vale 0 (contacto NC)?</li>\n</ol>\n<div class=\"tbl\"><table>\n<tr><th>Dispositivo</th><th>Cableado</th><th>En reposo, entrada =</th><th>Pulsado, entrada =</th><th>Para actuar cuando se <i>pulsa</i>, usa</th></tr>\n<tr><td>Pulsador Start</td><td>NO</td><td>0</td><td>1</td><td>contacto NO <code>-| |-</code></td></tr>\n<tr><td>Pulsador Stop</td><td>NC</td><td>1</td><td>0</td><td>contacto NC <code>-|/|-</code></td></tr>\n<tr><td colspan=\"4\">…pero la función de un pulsador de paro es <b>permitir el funcionamiento mientras NO está pulsado</b>, así que en el rung del motor necesitas «deja pasar la corriente mientras la entrada = 1»:</td><td>contacto NO <code>-| |-</code></td></tr>\n</table></div>\n<h3>¿Por qué cablear los paros NC? Seguridad intrínseca.</h3>\n<p>Si el cable de un pulsador de paro NC se rompe o se afloja un borne, la entrada cae a 0, exactamente como si pulsaras STOP, y la máquina <b>se detiene</b>. Con un pulsador de paro NO, un cable roto pasaría inadvertido hasta el día en que alguien pulse STOP y no ocurra nada.</p>\n<p>Lo mismo vale para los relés térmicos, los interruptores de protección, los presostatos y la mayoría de las señales relacionadas con la seguridad: se cablean de modo que <b>señal sana = 1</b>.</p>\n[[sim:stop]]\n<div class=\"callout warn\"><b>Error clásico:</b> el esquema muestra el pulsador de paro como NC, así que el programador usa también un contacto NC. Resultado: la entrada de paro vale 1 en reposo, el contacto NC está abierto y el motor <b>nunca arranca</b>. Prueba el ejercicio «Caza del error: el motor no arranca».</div>\n<div class=\"callout tip\"><b>Regla práctica:</b> en el programa, piensa en el <b>bit</b>, no en el pulsador. Pregúntate: «cuando todo está bien, ¿este bit vale 1 o 0?» Después elige el contacto que deja pasar la corriente en el estado correcto.</div>",
+  "takeaways": [
+   "El NO/NC de campo fija el valor del bit; el NO/NC del programa comprueba el bit.",
+   "Los paros, térmicos y protecciones se cablean NC (seguridad intrínseca), así que usa contactos NO para ellos en los rungs de marcha."
+  ],
+  "mistakes": [
+   "Copiar el símbolo del esquema de cableado al programa sin pensar en el valor del bit."
+  ],
+  "sims": {
+   "stop": {
+    "note": "Fíjate en I0.3: vale 1 mientras nadie toca STOP. Por eso el programa usa un contacto NO para él.",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP (cableado NC)"
+    },
+    "outputs": {
+     "Q0.0": "Motor"
+    }
+   }
+  }
+ },
+ {
+  "id": "seal-in",
+  "title": "Enclavamiento: el circuito seal-in",
+  "summary": "Un contacto de la salida en paralelo con START la mantiene encendida cuando lo sueltas.",
+  "body": "\n<h3>El problema</h3>\n<p>Los pulsadores son momentáneos: solo hacen contacto mientras se pulsan. Un motor debe seguir funcionando cuando el operador suelta START.</p>\n<h3>La solución: seal-in (contacto de mantenimiento)</h3>\n<p>Pon un contacto de la <b>propia salida</b> en paralelo con START. Cuando el coil está activo, su propio contacto mantiene el rung con corriente: se «autoenclava». STOP va en serie y corta el circuito.</p>\n<p><code>Motor := (Start OR Motor) AND Stop_ok AND OL_ok</code></p>\n[[sim:latch]]\n<p>Este es exactamente el primer rung de tu vídeo: <i>Stop · (Start ∥ M0.1) → M0.1</i>. M0.1 se convierte en la memoria de «sistema en marcha» y el resto del programa la usa.</p>\n<h3>Por qué es el rung más importante de la industria</h3>\n<ul>\n<li><b>Paro dominante:</b> si se pulsan START y STOP a la vez, gana STOP, porque STOP está en serie con todo.</li>\n<li><b>Sin rearranque tras un corte de corriente:</b> cuando vuelve la tensión, el coil está apagado, el seal-in está abierto y la máquina espera un nuevo START. Las normas de seguridad lo exigen.</li>\n<li><b>Fácil de diagnosticar:</b> toda la condición se ve en un solo rung.</li>\n</ul>\n<div class=\"callout where\"><b>Dónde:</b> en cada arrancador de motor, bomba, ventilador, cinta, bit de «ciclo en marcha» y latch de alarma.</div>",
+  "takeaways": [
+   "Seal-in = contacto de la salida en paralelo con START.",
+   "STOP en serie → paro dominante.",
+   "Sin rearranque tras un corte de corriente."
+  ],
+  "mistakes": [
+   "Poner STOP dentro de la rama, donde solo corta uno de los caminos.",
+   "Hacer el seal-in con el pulsador START en lugar de con la salida."
+  ],
+  "sims": {
+   "latch": {
+    "note": "Pulsa START y suéltalo: el contacto Q0.0 de la rama mantiene el rung activo.",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "Motor"
+    }
+   }
+  }
+ }
+]

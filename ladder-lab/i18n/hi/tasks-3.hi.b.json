@@ -1,0 +1,576 @@
+[
+{
+"id": "day-io-in",
+"level": 5,
+"plant": "drill",
+"title": "I/O check: एक sensor चुप है",
+"brief": "पहले START से पहले आप <b>I/O check</b> करते हैं: हर output एक बार, हर sensor एक बार, I/O list के मुताबिक़। START <b>न</b> दबाएँ। Machine के नीचे I/O list खोलें और एक बार में एक output force करें (<b>F</b> पर tap करें)। तस्वीर और inputs देखें। एक चीज़ जवाब नहीं देती।",
+"hints": [
+"Q0.0 (Clamp) के पास F पर tap करके उसे ON force करें। तस्वीर में clamp और input I0.3 देखें। फिर F पर तब तक tap करें जब तक वह सामान्य न हो जाए।",
+"हर output के लिए कौन-सा sensor जवाब देना चाहिए? Clamp: “Clamped” (I0.3)। Feed down: “Drill up” (I0.4) off हो जाता है।",
+"Feed को सिर्फ़ छोटा सा touch दें: spindle के बिना part में घुसने वाला drill टूट जाता है। Reset आपको नई machine देता है।"
+],
+"tests": [
+"Clamp बंद होता है और sensor जवाब देता है"
+],
+"options": [
+{
+"t": "Clamp valve switch नहीं होता",
+"why": "Q0.0 force करें: तस्वीर में clamp बंद होता है। Valve ठीक काम करता है।"
+},
+{
+"t": "Sensor “Clamped” (I0.3) या उसकी wire मरी हुई है",
+"why": "Clamp बंद होता है, पर I0.3 0 ही रहता है। बाक़ी sensors तब बदलते हैं जब machine का उनका हिस्सा हिलता है।"
+},
+{
+"t": "Sensor “Drill up” (I0.4) मरा हुआ है",
+"why": "Drill ऊपर होने पर I0.4 = 1 होता है और feed नीचे जाने पर 0 हो जाता है: वह काम करता है।"
+},
+{
+"t": "Station में कोई part नहीं है",
+"why": "I0.2 (Part मौजूद) = 1 है।"
+}
+],
+"proof": "Q0.0 को ON force किया: clamp बंद होता है और I0.3 0 ही रहता है। Terminal पर एक ढीली wire। Electrician उसे ठीक करता है और आप I/O check sheet की लाइन पर tick लगाते हैं। इस fault के साथ cycle step 1 में हमेशा के लिए अटक जाता, और आप program में एक घंटा खोजते रहते।",
+"day": {
+"who": "Electrician का कहना है",
+"say": "Wiring पूरी हो गई। सारे inputs और outputs आपके हैं। मैं चाय पीने जा रहा हूँ।"
+}
+},
+{
+"id": "day-io-out",
+"level": 5,
+"plant": "drill",
+"title": "I/O check: कुछ उलटी तरफ़ चलता है",
+"brief": "I/O check को outputs से पूरा करें। एक बार में एक output, सिर्फ़ थोड़ी देर के लिए force करें, और देखें क्या हिलता है। दोनों feed valves से शुरू करें।",
+"hints": [
+"Q0.3 (Feed up) को एक पल के लिए force करें। Drill पहले से ऊपर है, इसलिए कुछ नहीं हिलना चाहिए। क्या होता है?",
+"I/O list के output की तुलना machine पर जो दिखता है उससे करें। Sensors I0.4 और I0.5: क्या वे तस्वीर से मेल खाते हैं?",
+"Output check एक बार में एक output, थोड़ी देर के लिए, और machine के पास किसी के बिना किया जाता है।"
+],
+"tests": [
+"Feed down से drill नीचे जाता है"
+],
+"options": [
+{
+"t": "“Feed down” (Q0.2) और “Feed up” (Q0.3) के coils एक-दूसरे के outputs से जुड़े हैं",
+"why": "Q0.3 force किया: drill नीचे जाता है। Q0.2 force किया: वह ऊपर जाता है। दोनों valve cables आपस में बदली हुई हैं।"
+},
+{
+"t": "Sensors “Drill up” और “Drill down” आपस में बदले हैं",
+"why": "Drill ऊपर होने पर I0.4 = 1 और I0.5 = 0 है। Sensors सच बता रहे हैं: drill उलटी तरफ़ जा रहा है।"
+},
+{
+"t": "Feed valve अटका हुआ है",
+"why": "Drill हिलता है, बस ग़लत output पर।"
+},
+{
+"t": "Program ग़लत output चालू करता है",
+"why": "Output आपने ख़ुद force किया था। Program का इससे कोई लेना-देना नहीं।"
+}
+],
+"proof": "Q0.3 (Feed up) force करें: drill नीचे जाता है। दोनों valve cables terminals पर बदली हुई हैं। Automatic में drill step 2 में ऊपर धकेलता और “Drill down” का हमेशा इंतज़ार करता रहता। अब I/O सही है, और यहाँ से हर समस्या program में है।",
+"day": {
+"who": "Electrician का कहना है",
+"say": "Clamp sensor की wire ठीक हो गई। Cabinet में था तो मैंने valve cables भी सलीक़े से लगा दीं।"
+}
+},
+{
+"id": "day-start",
+"level": 5,
+"plant": "drill",
+"title": "पहला START: कुछ नहीं",
+"brief": "Station में part हो, drill ऊपर हो और clamp <b>खुला</b> हो तब <b>START</b>: cycle शुरू होता है। Clamp बंद होता है (Q0.0) और cycle lamp जलता है (Q0.5)।",
+"hints": [
+"START दबाएँ और पहला rung (0 से 1) देखें। किस contact को power नहीं मिल रही?",
+"I0.3 “Clamped” है। Cycle शुरू होने से पहले वह क्या होता है? Start को क्या चाहिए: clamped, या clamped नहीं?",
+"पहले rung में NO(I0.3) को NC(I0.3) कर दें।"
+],
+"tests": [
+"START से पहले कुछ नहीं चलता",
+"START part को clamp करता है"
+],
+"fix": {
+"complaint": "मैं START दबाता हूँ और कुछ नहीं होता। Part लगा है, drill ऊपर है। न lamp, न clamp।",
+"why": "Start rung ने “Clamped” = 1 माँगा। पर start से पहले clamp खुला होता है: वह sensor 0 है। Rung कभी true हो ही नहीं सकता था। शर्त “clamp खुला” होनी चाहिए: यानी NC contact।",
+"real": "जब “कुछ नहीं होता”, तो start rung के साथ चलकर पहला बिना power वाला contact खोजें। एक ग़लत contact type ही काफ़ी है।",
+"who": "Operator का कहना है"
+},
+"day": {},
+"never": [
+"Feed down और up एक साथ।"
+]
+},
+{
+"id": "day-spindle",
+"level": 5,
+"plant": "drill",
+"title": "टूटा हुआ drill bit",
+"brief": "Step 2 में drill नीचे feed होता है। Drill के part को छूने से पहले <b>spindle (Q0.1) चलना चाहिए</b>, और drill के वापस ऊपर आने तक ON रहना चाहिए।",
+"hints": [
+"Slow speed या Step इस्तेमाल करें। Spindle किस step में ON होता है? Drill किस step में नीचे जाता है?",
+"Spindle rung को ज़ोर से पढ़ें: “step 2 से बड़ा, और step 3 से छोटा या बराबर”। यह कौन-से steps हैं?",
+"CMP(MW0>2) को CMP(MW0>=2) कर दें।"
+],
+"tests": [
+"START part को clamp करता है",
+"Drill के part को छूने से पहले spindle चलता है"
+],
+"fix": {
+"complaint": "अब यह चालू हो जाता है। Clamp बंद होता है, drill नीचे आता है, और bit टूट जाता है। आज का यह दूसरा bit है।",
+"why": "Spindle rung में “step > 2” था। Step 2 वही step है जिसमें drill नीचे जाता है। इसलिए spindle step 3 में, ऊपर लौटते समय चालू हुआ। उसे “step >= 2” होना चाहिए।",
+"real": "Compare में off-by-one। नए sequence को पहले single steps में और बिना part के test करें: तब ऐसी गलती की कोई क़ीमत नहीं पड़ती।",
+"who": "Operator का कहना है"
+},
+"day": {},
+"never": [
+"Feed down और up एक साथ।"
+]
+},
+{
+"id": "day-eject",
+"level": 5,
+"plant": "drill",
+"title": "Ejector और clamp",
+"brief": "Drill के वापस ऊपर आने के बाद: clamp खोलें, तब तक रुकें जब तक वह <b>सच में खुल जाए</b> (0.6 s), फिर 1 s के लिए eject करें (Q0.4)। Cycle ख़त्म और part अच्छा।",
+"hints": [
+"Simulation को धीमा करें और जिस पल ejector चलता है, तस्वीर में clamp देखें। क्या वह खुला है?",
+"“4 से 5” वाला rung NC(I0.3) इस्तेमाल करता है। I0.3 कब 0 होता है: जब clamp खुल चुका हो, या जब वह खुलना शुरू करे?",
+"एक rung जोड़ें: CMP(MW0==4) TON(T0,600ms)। “4 से 5” वाले rung में NC(I0.3) की जगह NO(T0) लगाएँ।"
+],
+"tests": [
+"Drill के part को छूने से पहले spindle चलता है",
+"Unclamp, इंतज़ार, eject: अच्छा part",
+"अगले cycle के लिए नया part चाहिए"
+],
+"fix": {
+"complaint": "Hole अच्छा है। फिर ejector part को तब मारता है जब clamp अभी भी उसे पकड़े है। धड़ाम।",
+"why": "“Clamped” के 0 होते ही step आगे बढ़ गया। वह sensor सिर्फ़ “पूरा clamped” बताता है। वह पहले millimetre पर ही गिर जाता है, clamp खुलने से बहुत पहले। “Clamp open” sensor नहीं है, इसलिए program को समय का इंतज़ार करना होगा: 0.6 s।",
+"real": "जो sensor 0 है, वह उलटी position साबित नहीं करता। “Open” sensor के बिना समय इस्तेमाल करें और उसे लिख लें, या दूसरा sensor माँगें।",
+"who": "Operator का कहना है"
+},
+"day": {},
+"never": [
+"Feed down और up एक साथ।"
+]
+},
+{
+"id": "day-count",
+"level": 5,
+"plant": "drill",
+"title": "Plant manager को एक संख्या चाहिए",
+"brief": "हर <b>पूरे हुए</b> part को <b>MW50</b> में गिनें (retentive memory: MW50 और उसके आगे)। रोका गया cycle नहीं गिना जाता।",
+"hints": [
+"कौन-सा पल कहता है “यह part पूरा हुआ”? Step 5 छोड़ने वाले rung को देखें।",
+"कई scans के लिए true रहने वाले rung में ADD कई बार गिनता है। आपका rung सिर्फ़ एक scan के लिए true होना चाहिए।",
+"“5 से 0” वाले rung के ऊपर जोड़ें: CMP(MW0==5) NO(T1) ADD(MW50,1,MW50)। अगला rung step बदलता है, इसलिए यह एक ही बार गिनता है।"
+],
+"tests": [
+"Unclamp, इंतज़ार, eject: अच्छा part",
+"हर पूरे part पर एक count",
+"रोका गया cycle नहीं गिना जाता"
+],
+"fix": {
+"complaint": "यह चल रही है। अच्छा। यह कितने parts बनाती है, कहाँ दिखेगा? मुझे वह संख्या अपनी screen पर चाहिए, और power cut के बाद भी वहीं रहनी चाहिए।",
+"why": "एक rung काफ़ी है: step 5 में, eject का समय पूरा होने पर MW50 में 1 जोड़ें। वह step 5 छोड़ने वाले rung के ऊपर है, इसलिए एक scan के लिए true होता है: एक part के लिए एक count। MW50 retentive memory है।",
+"real": "दोपहर में नई माँग आना सामान्य है। Cycle के अंत में, एक साफ़ event पर गिनें। तब रोका गया cycle नहीं गिना जाता।",
+"who": "Plant manager का कहना है"
+},
+"day": {},
+"never": [
+"Feed down और up एक साथ।"
+]
+},
+{
+"id": "fx-mem-dword",
+"level": 5,
+"plant": "conveyor",
+"title": "दो-दो के batches, totals दोगुने",
+"brief": "<b>START</b> belt चलाता है, <b>STOP</b> रोकता है। हर box <b>MD20 में shift total</b> में 1 जोड़ता है (32 bits, HMI उसे वहीं से पढ़ता है)। दूसरा counter batch गिनता है: <b>3 boxes</b> पर lamp “Batch done” (Q0.1) जलता है, और अगला START नया batch शुरू करता है। Batch counter आप जहाँ चाहें रख सकते हैं। इस PLC में <b>असली S7 memory</b> है: M area के bits और words वही bytes साझा करते हैं।",
+"hints": [
+"एक box गुज़रने दें और I/O list में MD20 और MW22 देखें। हर rung 1 जोड़ता है। आप क्या पढ़ते हैं?",
+"Cross-ref खोलें और assignment list पढ़ें: पहले MD20 के bytes, फिर MW22 के bytes। Double word में कितने bytes होते हैं?",
+"Batch count को MW24 पर ले जाएँ (तीन जगह)। MD20 bytes 20, 21, 22 और 23 इस्तेमाल करता है।"
+],
+"tests": [
+"START belt चलाता है, STOP रोकता है",
+"एक box total में एक है",
+"तीसरा box “Batch done” जलाता है",
+"नया batch shift total को बनाए रखता है"
+],
+"fix": {
+"complaint": "हर batch में 3 नहीं, 2 boxes हैं। और shift total दोगुना गिनता है: 2, 4, 6। मैंने हर rung अकेले test किया है, और हर एक सही है।",
+"why": "Total MD20 है: double word, 4 bytes, 20 से 23। Batch count को MW22 में रखा गया, “अगले” में। पर MW22 bytes 22 और 23 है: MD20 का निचला आधा हिस्सा। दोनों rungs ने उन्हीं bytes में 1 जोड़ा। Double word के बाद अगला ख़ाली address +4 है: MW24।",
+"real": "लोग “MD20, फिर MW22” गिनते हैं क्योंकि word दो bytes लेता है। Double word चार लेता है। सुरक्षित आदत: MD चार-चार के कदम में, MW दो-दो के कदम में, और इस्तेमाल हो रहे सारे addresses की एक list।"
+}
+},
+{
+"id": "fx-mem-clear",
+"level": 5,
+"plant": "panel",
+"title": "Alarm reset से motor रुक जाती है",
+"brief": "<b>PB1</b> motor <b>L1</b> (Q0.0) चालू करता है, <b>STOP</b> (I0.3) रोकता है। <b>SW2</b> (I0.5) का fault alarm के रूप में latch होता है: lamp <b>L8</b> (Q0.7) तब तक जलता रहता है जब तक <b>PB3</b> “alarm reset” दबा न हो और fault हट न गया हो। Alarm reset को motor <b>नहीं</b> रोकना चाहिए। इस PLC में <b>असली S7 memory</b> है: M area के bits और words वही bytes साझा करते हैं।",
+"hints": [
+"Motor चालू करें, फिर alarm के बिना PB3 दबाएँ। I/O list में M31.0 देखें।",
+"Reset MW30 में 0 लिखता है। Cross-ref खोलें और assignment list पढ़ें: MW30 कौन-से bytes हैं, और वहाँ और कौन रहता है?",
+"Reset rung को P(I0.2) NC(I0.5) RST(M30.0) कर दें। या run memory को MW30 से बाहर के byte में ले जाएँ, जैसे M32.0।"
+],
+"tests": [
+"PB1 motor चालू करता है, STOP रोकता है",
+"Reset तक alarm बना रहता है",
+"Fault के रहते reset नहीं होता",
+"Alarm reset motor को नहीं रोकता"
+],
+"fix": {
+"complaint": "जब मैं “alarm reset” दबाता हूँ, motor रुक जाती है। तब भी, जब कोई alarm है ही नहीं। Reset rung का motor से कोई लेना-देना नहीं है।",
+"why": "Reset ने alarm bits M30.0 से M30.7 को एक साथ साफ़ करने के लिए MW30 में 0 लिखा। पर word 16 bits का होता है: MW30 यानी byte 30 और byte 31। Run memory M31.0 byte 31 में रहती है और वह भी साफ़ हो गई। Alarm bits को एक-एक करके reset करें, या दूसरे bits को उस word से बाहर रखें।",
+"real": "Flags का पूरा word साफ़ करना आम तरकीब है, और तब तक ठीक है जब तक सारे 16 bits आपके हों। बाद में कोई “अगला ख़ाली bit ले लेता है” और तरकीब bug बन जाती है।"
+}
+},
+{
+"id": "ped-crossing",
+"level": 6,
+"plant": "traffic",
+"title": "माँग पर Pedestrian crossing",
+"brief": "<b>RUN</b> ON होने पर गाड़ियों को <b>green</b> मिलता है जब तक कोई पैदल यात्री बटन न दबाए (छोटा tap याद रखना ज़रूरी है)। फिर: <b>yellow 2 s</b> → <b>red + Walk 5 s</b> → वापस green और अगली माँग का इंतज़ार। Walk off होने पर हमेशा Don’t walk। RUN off: red।",
+"hints": [
+"बटन से एक “request” memory bit latch करें; red phase का timer पूरा होने पर उसे छोड़ दें।",
+"Request 2 s का yellow timer शुरू करती है; उसका done bit 5 s का red timer शुरू करता है।",
+"Green = RUN AND NOT request। Yellow = request AND NOT yellow-timer-done। Walk = yellow timer done।"
+],
+"tests": [
+"Green request का इंतज़ार करता है",
+"छोटा tap cycle शुरू करता है",
+"RUN off पर red"
+],
+"never": [
+"गाड़ियों को green था और Walk ON था!",
+"Yellow के दौरान Walk ON था!"
+]
+},
+{
+"id": "bottling",
+"level": 6,
+"plant": "bottling",
+"title": "Bottle भरने की line",
+"brief": "<b>START</b> line चलाता है (STOP सब कुछ रोकता है)। Conveyor bottles को filler तक लाता है। जब bottle position पर <b>पहुँचे</b>: conveyor रोकें, fill valve तब तक खोलें जब तक bottle <b>भर</b> न जाए, उसे बंद करें, फिर अगली bottle पर बढ़ें। न छलकना, न ज़्यादा भरना, न कम भरी bottles। Line चलने तक Running lamp ON।",
+"hints": [
+"एक “line running” memory bit latch करें।",
+"Filling के बाद bottle जगह पर ही रहती है, इसलिए fill को “bottle in place” के rising edge P(I0.2) पर शुरू करें, level पर नहीं।",
+"Fill step: आने पर SET, भर जाने पर RESET। Conveyor = running AND NOT filling। Valve = filling AND NOT full।"
+],
+"tests": [
+"रुकता है और पहली bottle भरता है",
+"Bottles की कतार भरता है",
+"Fill के बीच में STOP"
+]
+},
+{
+"id": "mixer",
+"level": 6,
+"plant": "mixer",
+"title": "Batch mixer का recipe",
+"brief": "हर <b>START</b> पर एक batch (vessel ख़ाली होना चाहिए): ① valve A 40 % तक ② valve B 80 % तक, mixer ON ③ <b>5 s</b> तक mixing जारी रखें और <b>60 °C</b> तक heat करें (heater सिर्फ़ 60 °C से नीचे) ④ ख़ाली होने तक drain ⑤ 2 s के लिए <b>Batch done</b> lamp, फिर दोबारा तैयार। STOP abort करके idle पर ले जाता है। <b>MW0</b> में step number इस्तेमाल करें।",
+"hints": [
+"हर step के लिए एक transition rung: CMP(MW0==n) AND शर्त → MOV(n+1, MW0)।",
+"Step 3 → 4 के लिए दोनों चाहिए: mix timer done AND temperature OK।",
+"Outputs step को decode करते हैं: valve A step 1 में, valve B step 2 में, mixer steps 2–3 में, heater step 3 AND NOT temp OK में, drain step 4 में, lamp step 5 में।"
+],
+"tests": [
+"Step register इस्तेमाल करता है",
+"अच्छा batch बनाता है",
+"लगातार दो batches",
+"STOP abort करता है"
+]
+},
+{
+"id": "elevator",
+"level": 6,
+"plant": "elevator",
+"title": "3-floor elevator",
+"brief": "Call buttons serve होने तक <b>याद रखे जाते हैं</b>। Car बुलाई गई floor तक जाती है, <b>अपने floor sensor पर रुकती है</b>, <b>3 s</b> के लिए door खोलती है, फिर बंद करती है। जिस floor पर car है उसी की call सिर्फ़ door खोलती है। Door खुले होने पर car कभी नहीं चलनी चाहिए, कभी दोनों दिशाओं में नहीं, और floor 1 या 3 से आगे कभी नहीं।",
+"hints": [
+"हर call के लिए एक memory bit SET करें; उस floor पर door 3 s खुली रहने के बाद उसे RESET करें।",
+"आख़िरी देखी floor को MW0 में रखें (floor sensors से MOV 1/2/3)। तब “ऊपर की call” = (call 2 AND MW0 < 2) OR (call 3 AND MW0 < 3)।",
+"“Serving” = ऐसी floor पर होना जिसकी call है। Serving के दौरान door खुलता है और motor off रहता है। Motors को चाहिए: door closed, serving नहीं, door command off, और दूसरा motor off।"
+],
+"tests": [
+"मौजूदा floor की call door खोलती है",
+"Floor 3 तक जाती है और उसे serve करती है",
+"वापस floor 1 पर आती है",
+"दो calls याद रखती है"
+],
+"never": [
+"UP और DOWN एक साथ।"
+]
+},
+{
+"id": "sorter",
+"level": 6,
+"plant": "sorter",
+"title": "Tracking वाला box sorter",
+"brief": "<b>START</b> conveyor चलाता है (STOP रोकता है)। Check station पर याद रखें कि box <b>tall</b> है या नहीं। जब वह box pusher तक पहुँचे, <b>conveyor रोकें</b>, pusher को तब तक बाहर निकालें जब तक वह out न हो जाए, फिर home तक वापस लें, फिर आगे बढ़ें। Short boxes सीधे अंत तक निकल जाते हैं। Check station और pusher के बीच ज़्यादा से ज़्यादा एक box होता है।",
+"hints": [
+"“Box at check” के rising edge पर, अगर tall eye blocked है तो एक “tall pending” bit SET करें।",
+"“Tall pending” के साथ “box at pusher” के rising edge पर: एक push step SET करें जो conveyor को रोके।",
+"Push: “out” तक बाहर निकालें, फिर एक return bit “home” तक वापस खींचे; फिर push step, return bit और “tall pending” को reset करें।"
+],
+"tests": [
+"Boxes को sort करता है",
+"Push के दौरान conveyor रुकता है",
+"STOP"
+]
+},
+{
+"id": "carwash",
+"level": 6,
+"plant": "carwash",
+"title": "Automatic car wash: गाड़ी की धुलाई",
+"brief": "Green light = अंदर आइए। Car position पर हो और gantry home पर हो तब <b>START</b> चलता है: ① gantry आगे <b>soap + brushes</b> के साथ अंत तक ② gantry वापस <b>rinse + brushes</b> के साथ home तक ③ <b>dryer 4 s</b> ④ green light: बाहर निकलिए; car के चले जाने पर idle पर वापस। धुलाई के दौरान red light। <b>STOP</b> wash को abort करता है और gantry home लौट जाता है (STOP छोड़ने के बाद)। Car के बिना spray नहीं।",
+"hints": [
+"MW0 में step number: 0 idle, 1 आगे का pass, 2 पीछे का pass, 3 सुखाना, 4 बाहर निकलना।",
+"Transitions gantry limit switches, सुखाने के लिए TON, और 4 → 0 के लिए “car in position” का off होना इस्तेमाल करते हैं।",
+"STOP के बाद homing: gantry back step 0 में भी, जब तक gantry home पर न हो और STOP दबा न हो। Green light सिर्फ़ तब जब gantry home पर हो।"
+],
+"tests": [
+"Car को ठीक से धोता है",
+"Car नहीं, तो wash नहीं",
+"STOP abort करता है और gantry को home ले जाता है"
+],
+"never": [
+"Gantry आगे और पीछे एक साथ।"
+]
+},
+{
+"id": "pump-station",
+"level": 6,
+"plant": "pumps",
+"title": "Duty / standby pump station: दो pumps की बारी",
+"brief": "<b>AUTO</b> में: level 70 % पहुँचने पर <b>duty</b> pump चालू करें और 20 % पर रोक दें। हर pumping cycle के बाद duty और standby <b>बदलें</b> ताकि दोनों pumps बराबर घिसें। अगर level फिर भी <b>85 %</b> पहुँचे, तो alarm दें और 20 % तक <b>standby</b> pump भी चलाएँ। Trip हुए pump को कभी command न दें, और स्वस्थ pump duty का काम सँभाले।",
+"hints": [
+"Demand latch: AUTO AND (>70 % OR demand) AND >20 %। Standby latch: वही, >85 % के साथ।",
+"Demand latch के falling edge N(...) पर एक “pump 2 is duty” bit toggle करें: एक-बटन toggle वाला pattern।",
+"Pump 1 duty है अगर (NOT toggle AND pump 1 OK) OR pump 2 not OK। Pump 1 = P1 OK AND ((demand AND P1 duty) OR standby)।"
+],
+"tests": [
+"Duty pump का cycle, फिर swap",
+"समय के साथ बराबर घिसाई",
+"Storm: standby pump मदद करता है",
+"Pump 1 trip होता है: pump 2 सँभाल लेता है",
+"Manual में कुछ नहीं"
+]
+},
+{
+"id": "level-control",
+"level": 6,
+"plant": "atank",
+"title": "Analog level control: P controller से",
+"brief": "“4–20 mA level signal को scale करें” वाले scaling और alarms को रखें। <b>AUTO</b> में proportional controller से level को <b>50 %</b> के पास रखें: <b>error = 50 − level %</b>, <b>valve % = error × 10</b>, 0…100 % तक सीमित, और <b>AQW0 = valve % × 320</b> के रूप में भेजा गया। AUTO off: valve बंद (AQW0 = 0)।",
+"hints": [
+"SUB(50,MW0,MW2) error देता है; MUL(MW2,10,MW4) valve % देता है।",
+"Compares से clamp करें: CMP(MW4<0) → MOV(0,MW4) और CMP(MW4>100) → MOV(100,MW4)। Manual वाला MOV(0,MW4) उनके बाद रखें।",
+"हमेशा-ON contact पर MUL(MW4,320,AQW0)। देखें कि level 50 % से थोड़ा नीचे ठहरता है: यही proportional offset है।"
+],
+"tests": [
+"Level को 50 % के पास रखता है",
+"ज़्यादा demand को सँभालता है",
+"Valve 100 % तक सीमित",
+"Manual valve बंद करता है"
+]
+},
+{
+"id": "traffic-night",
+"level": 6,
+"plant": "traffic",
+"title": "Night mode वाली traffic light",
+"brief": "RUN ON (दिन): सामान्य cycle Green 5 s → Yellow 2 s → Red 5 s, red के दौरान Walk। RUN off (रात): <b>yellow blink करता है</b> लगभग 1 Hz पर और बाक़ी हर lamp बंद, पैदल यात्रियों के lamps समेत।",
+"hints": [
+"Traffic-light के हल से शुरू करें।",
+"Yellow = (दिन का yellow phase) OR (NOT RUN AND SM0.5)।",
+"Red और Don’t walk को अब series में RUN चाहिए।"
+],
+"tests": [
+"रात: yellow blink करता है",
+"दिन का cycle"
+],
+"never": [
+"गाड़ियों को green था और Walk ON था!"
+]
+},
+{
+"id": "washer",
+"level": 6,
+"plant": "washer",
+"title": "Washing machine का program",
+"brief": "START (door closed): ① locked होने तक <b>door lock करें</b> ② wash level तक <b>fill</b> ③ 40 °C तक <b>heat</b> ④ <b>12 s wash</b>, drum <b>2 s left / 2 s right</b> घूमता है ⑤ ख़ाली होने तक <b>drain</b> ⑥ <b>4 s spin</b> (drum right + spin, drain pump ON) ⑦ unlock, door खुलने तक <b>End lamp</b>। Cycle के दौरान <b>STOP</b>: पहले drain, फिर unlock। अंदर पानी होने पर door हमेशा locked रहना चाहिए।",
+"hints": [
+"MW0 में steps 0–7, साथ में step 9 “STOP के बाद drain” जो 7 पर जाता है।",
+"Drum की लय: step 4 के दौरान दो एक-दूसरे को reset करने वाले timers (flasher pattern)। Left/right को NC contacts से interlock करें।",
+"Door lock steps 1–6 और 9 में ON है। Drain pump 5, 6 और 9 में।"
+],
+"tests": [
+"साफ़ load धोता है",
+"Drum उलटता है",
+"STOP unlock से पहले drain करता है",
+"Door खुला हो तो start नहीं"
+],
+"never": [
+"Drum left और right एक साथ।"
+]
+},
+{
+"id": "crane",
+"level": 6,
+"plant": "crane",
+"title": "Overhead crane: A → C पहुँचाएँ",
+"brief": "START (crane A पर, hook ऊपर, load इंतज़ार में): hook नीचे करें, <b>magnet</b> ON करें, 0.5 s रुकें, ऊपर उठाएँ, <b>C तक चलें</b>, नीचे करें, magnet off, 0.5 s रुकें, ऊपर उठाएँ, वापस A तक चलें। Hook नीचे हो तो कभी travel नहीं। <b>STOP दबाए रखने तक सारी गति pause</b> करता है, और magnet को load <b>पकड़े रखना</b> चाहिए। Cycle के दौरान beacon blink करता है।",
+"hints": [
+"नौ steps: 0 idle, 1 नीचे, 2 पकड़ना, 3 ऊपर, 4 दाएँ travel, 5 नीचे, 6 छोड़ना, 7 ऊपर, 8 बाएँ travel।",
+"NO(STOP) सिर्फ़ motion rungs में रखें, step logic या magnet rung में नहीं। इसी तरह “pause” मिलता है।",
+"Magnet = steps 2–5।"
+],
+"tests": [
+"Load पहुँचाता है",
+"STOP pause करता है, magnet पकड़े रखता है",
+"Load नहीं, तो start नहीं"
+],
+"never": [
+"Travel left और right एक साथ।",
+"Hoist up और down एक साथ।"
+]
+},
+{
+"id": "indexer",
+"level": 6,
+"plant": "indexer",
+"title": "घूमने वाली Rotary indexing table",
+"brief": "<b>AUTO</b> ON और table position पर होने पर stations का काम करें: part को press के नीचे <b>press</b> करें (नीचे तक जाए, फिर spring से ऊपर उठने दें), और eject station पर part <b>eject</b> करें। जब press ऊपर हो, eject पर कुछ बचा न हो और ejector home पर हो, तो table को एक position <b>index</b> करें। Index तभी करें जब किसी station पर part हो। हर part को eject होने से पहले press होना चाहिए।",
+"hints": [
+"Steps: 0 इंतज़ार, 1 station का काम, 2 indexing। 0 → 1 जब in position AND load, press या eject पर part हो।",
+"M0.0 में “इस ठहराव में pressed” याद रखें (press down पर SET, indexing के दौरान RESET)। Press = step 1 AND part at press AND NOT M0.0।",
+"Step 2 “in position” के rising edge P(I0.1) पर ख़त्म होता है, क्योंकि table position में ही शुरू होती है।"
+],
+"tests": [
+"तीन parts press और eject करता है",
+"Parts के बिना idle",
+"Press table को पकड़े रखता है"
+]
+},
+{
+"id": "auto-batching",
+"level": 6,
+"plant": "conveyor",
+"title": "Automatic batching: अपने आप गिनती वाली line",
+"brief": "START belt <b>और feeder</b> चलाता है (जो हर 1.5 s पर एक box गिराता है); STOP दोनों को रोकता है। Photo-eye पर boxes गिनें। हर <b>5 boxes</b> के बाद: carton बंद होने के दौरान belt और feeder को <b>3 s</b> रोकें (Q0.1 ON), फिर नए batch के साथ जारी रखें। पूरे हुए batches <b>MW10</b> में गिनें।",
+"hints": [
+"Photo-eye पर CTU(C0,5); C0 done 3 s का TON शुरू करता है।",
+"TON done होने पर: उसके rising edge पर MW10 में 1 जोड़ें, और C0 को RST करें। इससे pause अपने आप ख़त्म हो जाता है।",
+"एक rung दो coils चला सकता है: output column पर branch करें।"
+],
+"tests": [
+"5 boxes के बाद रुकता है",
+"Batching जारी रखता है",
+"STOP"
+],
+"tags": {
+"Q0.1": "Carton बंद हो रहा है",
+"Q0.2": "Feeder"
+}
+},
+{
+"id": "gate",
+"level": 6,
+"plant": "gate",
+"title": "एक remote बटन वाला sliding gate",
+"brief": "असली gate controllers की तरह एक <b>remote</b> बटन सब कुछ करता है: बंद → <b>खुले</b>; खुला → <b>बंद हो</b>; चलते हुए → <b>रुके</b>; रुका हुआ → पहले से <b>उलटी दिशा</b> में जाए। पूरा खुलने पर <b>10 s बाद auto-close</b> (photocell blocked होने पर timer फिर शुरू होता है)। बंद होते समय blocked <b>photocell</b> या <b>safety edge</b> gate को उलटा करके खोल देता है। STOP उसे रोकता है। चलने के दौरान lamp blink करता है।",
+"hints": [
+"MW0 में states: 0 closed, 1 opening, 2 open, 3 closing, 4 stopped। आख़िरी दिशा एक bit में याद रखें (opening में SET, closing में RESET)।",
+"एक बटन-दबाव से सिर्फ़ एक बदलाव होना चाहिए। Next-state pattern इस्तेमाल करें: पहले MOV(MW0, MW2), फिर हर transition MW2 में लिखे, और अंत में MOV(MW2, MW0)। तब एक दबाव कभी एक scan में 1 → 4 → 3 की cascade नहीं कर सकता।",
+"Auto-close: state 2 में TON, photocell-clear contact को series में रखकर।"
+],
+"tests": [
+"खुलता है, फिर auto-close होता है",
+"Opening में दबाव रोकता है, अगला दबाव बंद करता है",
+"Photocell closing को उलटा करता है",
+"Blocked होने पर auto-close नहीं",
+"Safety edge उलटा करता है",
+"चलते समय lamp blink करता है"
+],
+"never": [
+"Open और close motors एक साथ।"
+]
+},
+{
+"id": "compressor",
+"level": 6,
+"plant": "compressor",
+"title": "Air compressor station: हवा का compressor",
+"brief": "START enable करता है, STOP disable करता है और faults reset करता है। Pressure <b>6 bar से नीचे</b> होने पर motor को <b>unloaded</b> चालू करें, फिर <b>2 s</b> बाद load valve खोलें। <b>8 bar</b> पर load valve बंद करें पर motor को <b>15 s idle</b> चलने दें (run-on); अगर pressure फिर 6 bar से नीचे गिरे तो बिना restart के reload होता है। 15 s idle के बाद stop। Motor एक मिनट में ज़्यादा से ज़्यादा 3 बार start हो सकता है। <b>Overload</b> या <b>10 bar</b> सब कुछ रोक देता है और STOP दबने तक fault lamp को latch कर देता है।",
+"hints": [
+"Demand bit: 6 bar से नीचे SET, 8 bar पर RESET। यह फिर hysteresis है।",
+"Run-on: “motor running AND NOT demand” से चलने वाला TON(15 s)। Motor = enabled AND NOT fault AND (demand OR (motor AND NOT run-on done))।",
+"Unloaded start: motor से TON(2 s); load valve = demand AND वह timer done।"
+],
+"tests": [
+"Unloaded start, फिर 8 bar तक compress",
+"Run-on, फिर stop",
+"बिना restart के reload होता है",
+"Overload fault को latch करता है"
+]
+},
+{
+"id": "capline",
+"level": 6,
+"plant": "capline",
+"title": "Filling & capping line (parallel stations)",
+"brief": "START/STOP। Conveyor तब तक चलता है जब तक bottle filler पर <b>पहुँच</b> न जाए; फिर वह इंतज़ार करता है जबकि <b>दोनों stations एक साथ काम करते हैं</b>: filler पर bottle को भरने तक fill करें, और capper पर bottle को cap करें (capper नीचे तक जाए, <b>1 s twist</b>, वापस ऊपर)। Conveyor तभी आगे बढ़ता है जब bottle भर चुकी हो, cap हो चुका हो (या capper पर bottle ही न रही हो) और capper ऊपर हो।",
+"hints": [
+"एक “dwell” bit M0.1: “bottle at filler” के rising edge पर SET, दोनों stations done होने पर RESET।",
+"दो station-done bits: fill done (भरने पर SET) और cap done (1 s का twist timer ख़त्म होने पर SET)। Conveyor चलने के दौरान उन्हें साफ़ करें।",
+"Station 2 done = NOT bottle at capper OR cap done। यही OR branch parallel stations की कुंजी है।"
+],
+"tests": [
+"हर bottle को भरता और cap करता है",
+"Stations parallel काम करते हैं",
+"STOP"
+]
+},
+{
+"id": "palletizer",
+"level": 6,
+"plant": "palletizer",
+"title": "Palletizer: rows, layers, pallets",
+"brief": "START/STOP। <b>3 layers</b> के pallets बनाएँ; हर layer <b>3 boxes</b> की <b>2 rows</b> है। हर box को row table पर धकेलें (बाहर, फिर home); 3 boxes के बाद row को pallet पर धकेलें; 2 rows के बाद <b>elevator को एक layer नीचे करें</b>; 3 layers के बाद <b>pallet को बाहर भेजें</b> (Full lamp ON) और नए pallet का इंतज़ार करें। Infeed तभी चलता है जब box pusher home पर हो। किसी pusher या elevator को दूसरे में कभी न चलाएँ।",
+"hints": [
+"Steps: 0 box का इंतज़ार, 1 box push, 2 box pusher वापस, 3 row push, 4 row pusher वापस, 5 नीचे करना, 6 pallet बाहर, 7 नए pallet का इंतज़ार।",
+"तीन counters: C0 प्रति row boxes (3), C1 प्रति layer rows (2), C2 प्रति pallet layers (3)। हर एक शर्त “उस step में AND गति पूरी हो चुकी” को गिनता है।",
+"Step 2 से दो transitions निकलते हैं: C0 done हो तो 3 पर, नहीं तो वापस 0 पर। Steps 4 और 5 के लिए भी यही pattern।"
+],
+"tests": [
+"पूरा pallet बनाता है",
+"तीन-तीन की rows",
+"दो rows के बाद नीचे करता है",
+"STOP infeed को रोकता है"
+]
+},
+{
+"id": "fixture-id",
+"level": 6,
+"plant": "fixture",
+"title": "Fixture station 1/5: tool की पहचान",
+"brief": "Warm-up। जब कोई tool dock हो (Tool present), <b>scanner trigger</b> (Q0.7) ON करें और जवाब का इंतज़ार करें। <b>Read OK</b>: code <b>1001</b> → Tool A, <b>2002</b> → Tool B; tool number <b>MW21</b> में दिखाएँ (1/2) और HMI message <b>MW20</b> में (3 = Tool A ready, 4 = Tool B ready)। कोई और code → MW26 में <b>alarm 2</b>; <b>no read</b> → <b>alarm 1</b>। Alarm में: red lamp, MW20 = 9, RESET फिर से पढ़ता है। Tool हटाने पर सब साफ़ हो जाता है। Messages: 1 tool लगाएँ, 2 barcode पढ़ रहा है।",
+"hints": [
+"Step word MW22: 0 no tool, 1 reading, 10 Tool A ready, 30 Tool B ready, 90 alarm।",
+"Step 1 में code की तुलना CMP(AIW2==1001) / CMP(AIW2==2002) से करें। “Unknown code” वाला rung उनके बाद रखें; तब तक जाना-पहचाना code step बदल चुका होता है।",
+"HMI messages बस MOV rungs हैं: CMP(MW22==10) MOV(3,MW20)। HMI संख्या को text में बदल देता है।"
+],
+"tests": [
+"Power-up पर Tool A पढ़ता है",
+"Tool बदलने के बाद Tool B पढ़ता है",
+"पढ़ा न जा सकने वाला label → alarm 1",
+"Unknown code → alarm 2",
+"RESET label को फिर पढ़ता है",
+"Tool बदलने से alarm साफ़ होता है"
+]
+}
+]

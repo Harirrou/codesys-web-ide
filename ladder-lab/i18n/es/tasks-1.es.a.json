@@ -1,0 +1,583 @@
+[
+ {
+  "id": "first-light",
+  "level": 1,
+  "plant": "panel",
+  "title": "Primera luz",
+  "brief": "El piloto <b>L1</b> debe estar encendido mientras se mantiene pulsado <b>PB1</b> y apagado al soltarlo.",
+  "hints": [
+   "Un contacto normalmente abierto (NO) en PB1 (I0.0) que alimenta un coil en L1 (Q0.0)."
+  ],
+  "tests": [
+   "El piloto está apagado en reposo",
+   "El piloto sigue a PB1"
+  ]
+ },
+ {
+  "id": "ready-lamp",
+  "level": 1,
+  "plant": "panel",
+  "title": "Piloto de listo (contacto NC)",
+  "brief": "El piloto <b>Listo</b> L2 (Q0.1) está encendido siempre que <b>PB2</b> <i>no</i> esté pulsado, y se apaga mientras se mantiene pulsado PB2.",
+  "hints": [
+   "Un contacto normalmente cerrado (NC) deja pasar la corriente mientras su bit vale 0."
+  ],
+  "tests": [
+   "Listo en reposo",
+   "PB2 apaga Listo"
+  ],
+  "tags": {
+   "Q0.1": "Listo"
+  }
+ },
+ {
+  "id": "two-hand",
+  "level": 1,
+  "plant": "panel",
+  "title": "Prensa a dos manos (AND)",
+  "brief": "Una prensa solo puede cerrarse si el operario usa <b>las dos manos</b>: L1 (Prensa baja) está encendido solo mientras <b>PB1 AND PB2</b> están pulsados a la vez.<br><i>Esto es solo práctica de AND. Un mando bimanual real (ISO 13851) exige pulsar ambos botones en menos de 0.5 s, soltar los dos antes de la carrera siguiente y usar un relé de seguridad o un PLC de seguridad.</i>",
+  "hints": [
+   "Los contactos en serie forman un AND: la corriente debe pasar por los dos."
+  ],
+  "tests": [
+   "Una mano no basta",
+   "Dos manos cierran la prensa"
+  ],
+  "tags": {
+   "Q0.0": "Prensa baja"
+  }
+ },
+ {
+  "id": "hall-light",
+  "level": 1,
+  "plant": "panel",
+  "title": "Luz del pasillo (OR)",
+  "brief": "La luz L3 (Q0.2) se enciende si <b>SW1 OR SW2</b> está activado.",
+  "hints": [
+   "Pon el segundo contacto en una rama debajo del primero y cierra la rama antes del coil."
+  ],
+  "tests": [
+   "Apagada con los dos interruptores apagados",
+   "Cada interruptor por separado funciona",
+   "Los dos interruptores activados"
+  ],
+  "tags": {
+   "Q0.2": "Luz del pasillo",
+   "I0.4": "SW puerta",
+   "I0.5": "SW escalera"
+  }
+ },
+ {
+  "id": "permissive",
+  "level": 1,
+  "plant": "panel",
+  "title": "Permisivo + marcha (AND/OR)",
+  "brief": "La bomba L1 (Q0.0) solo funciona en <b>modo Auto</b> (SW1), y además cuando lo pide la <b>marcha local</b> (PB1) OR la <b>marcha remota</b> (SW2).",
+  "hints": [
+   "Bomba = Auto AND (Local OR Remota).",
+   "Haz la rama solo alrededor de la parte con OR. El contacto Auto queda en serie."
+  ],
+  "tests": [
+   "Nada sin Auto",
+   "Auto + local",
+   "Auto + remota"
+  ],
+  "tags": {
+   "I0.4": "Modo Auto",
+   "I0.0": "Marcha local",
+   "I0.5": "Marcha remota",
+   "Q0.0": "Bomba"
+  }
+ },
+ {
+  "id": "stop-nc",
+  "level": 1,
+  "plant": "panel",
+  "title": "La trampa del botón STOP NC",
+  "brief": "El botón rojo <b>STOP</b> (I0.3) está cableado <b>normalmente cerrado</b>, así que su entrada vale 1 mientras nadie lo toca. Haz que el piloto L5 (Q0.4) se encienda mientras STOP está <b>pulsado</b>.",
+  "hints": [
+   "Observa I0.3 en la lista de I/O: vale 1 en reposo y baja a 0 al pulsar.",
+   "Quieres el piloto cuando el bit vale 0, así que el contacto que necesitas es…"
+  ],
+  "tests": [
+   "Apagado mientras nadie pulsa STOP",
+   "Encendido mientras STOP está pulsado"
+  ],
+  "tags": {
+   "Q0.4": "STOP pulsado"
+  }
+ },
+ {
+  "id": "xor-stairs",
+  "level": 1,
+  "plant": "panel",
+  "title": "Luz de escalera (conmutada)",
+  "brief": "Una luz de escalera tiene un interruptor abajo (SW1) y otro arriba (SW2). Cambiar <b>cualquiera</b> de los dos debe cambiar la luz. Eso es un <b>OR exclusivo</b>: encendida cuando exactamente un interruptor está activado.",
+  "hints": [
+   "XOR = (A AND NOT B) OR (NOT A AND B).",
+   "Dos filas, cada una con un contacto NO y otro NC, unidas antes del coil."
+  ],
+  "tests": [
+   "Los dos apagados → oscuro",
+   "Cualquiera de los dos la cambia"
+  ],
+  "tags": {
+   "I0.4": "SW abajo",
+   "I0.5": "SW arriba",
+   "Q0.0": "Luz de escalera"
+  }
+ },
+ {
+  "id": "majority",
+  "level": 1,
+  "plant": "panel",
+  "title": "Votación de seguridad 2 de 3",
+  "brief": "Tres sensores de presión vigilan el mismo recipiente. Un sensor por sí solo puede estar averiado, así que la planta <b>dispara</b> (L1) solo cuando <b>al menos dos</b> de los tres (SW1, SW2, SW3) coinciden. Se usa en sistemas de seguridad reales («2oo3»).",
+  "hints": [
+   "Disparo = (A AND B) OR (A AND C) OR (B AND C).",
+   "Tres filas en paralelo con dos contactos cada una."
+  ],
+  "tests": [
+   "Un sensor no basta",
+   "Cualquier pareja dispara",
+   "Los tres disparan"
+  ],
+  "tags": {
+   "I0.4": "Sensor A",
+   "I0.5": "Sensor B",
+   "I0.6": "Sensor C",
+   "Q0.0": "Disparo"
+  }
+ },
+ {
+  "id": "bug-or",
+  "level": 1,
+  "plant": "panel",
+  "title": "Caza del error: la bomba funciona en manual",
+  "brief": "La bomba (L1) solo debe funcionar en <b>Auto</b> (SW1), y además cuando lo pide <b>Local</b> (PB1) o <b>Remoto</b> (SW2). Los operarios se quejan de que Remoto arranca la bomba incluso en manual. Encuentra la rama mal colocada y corrígela.",
+  "hints": [
+   "Lee el rung como una expresión booleana: ahora es (Auto AND Local) OR Remoto.",
+   "La rama debe rodear solo a Local, de modo que Auto quede en serie con los dos."
+  ],
+  "tests": [
+   "Remoto solo no hace nada",
+   "Auto + remoto funciona",
+   "Auto + local funciona"
+  ],
+  "tags": {
+   "I0.4": "Modo Auto",
+   "I0.0": "Marcha local",
+   "I0.5": "Marcha remota",
+   "Q0.0": "Bomba"
+  }
+ },
+ {
+  "id": "hyd-b1",
+  "level": 1,
+  "plant": "hpress",
+  "title": "Hidráulica para principiantes 1: arranca la bomba",
+  "brief": "Tu primera máquina hidráulica. Antes de que una prensa pueda moverse, su <b>bomba</b> debe funcionar. Programa el motor de la bomba <b>Q0.0</b>:<ul><li><b>START</b> (I0.0) lo conecta y se mantiene (seal-in); <b>STOP</b> (I0.1) es un botón NC.</li><li>Solo puede funcionar cuando hay <b>aceite en el depósito</b> (I1.0 = 1) y la <b>protección del motor</b> está OK (I0.7 = 1). Si una de las dos cae, la bomba se para y no vuelve a arrancar por sí sola.</li><li>El <b>piloto de falla</b> Q0.6 indica nivel de aceite bajo o sobrecarga; el <b>piloto de filtro</b> Q0.7 indica un filtro obstruido (I1.1). Un filtro obstruido no para la bomba.</li></ul>Prueba «Fuga de aceite» y «Salta la sobrecarga del motor de bomba» en el Lab.",
+  "hints": [
+   "El seal-in clásico: START en paralelo con Q0.0, luego STOP (contacto NO, porque el botón es NC), luego las condiciones en serie.",
+   "NO(I1.0) NO(I0.7) en serie con el seal-in: cuando una se abre, el seal-in se rompe y la bomba sigue parada.",
+   "Piloto de falla: NC(I1.0) OR NC(I0.7)."
+  ],
+  "tests": [
+   "START y STOP",
+   "Aceite bajo: la bomba se para, piloto de falla, sin rearranque mientras siga bajo",
+   "Tras rellenar, espera a START",
+   "Sobrecarga del motor: paro y piloto de falla",
+   "Filtro obstruido: solo el piloto, la bomba sigue funcionando"
+  ]
+ },
+ {
+  "id": "start-stop",
+  "level": 2,
+  "plant": "motor",
+  "title": "Marcha / paro con seal-in",
+  "brief": "Da un toque a <b>FWD</b> para arrancar K1 (Q0.0); el motor sigue funcionando al soltar. <b>STOP</b> (cableado NC) o un <b>disparo de sobrecarga</b> lo paran. Tras rearmar la sobrecarga el motor <b>no</b> debe arrancar por sí solo. Si se pulsan START y STOP a la vez, gana STOP.",
+  "hints": [
+   "Pon un contacto de la propia salida (Q0.0) en paralelo con el botón de marcha. Ese es el contacto de seal-in, o de retención.",
+   "STOP y OL están cableados NC, así que valen 1 cuando todo está bien: usa contactos normalmente abiertos para ellos, en serie."
+  ],
+  "tests": [
+   "La marcha se retiene",
+   "El paro libera la retención",
+   "La sobrecarga para, sin rearranque automático",
+   "STOP es dominante"
+  ]
+ },
+ {
+  "id": "set-reset",
+  "level": 2,
+  "plant": "panel",
+  "title": "Coils SET y RESET",
+  "brief": "Usa un coil <b>SET</b> y un coil <b>RESET</b>: PB1 enciende L1 (Q0.0) y PB2 lo apaga. Si se mantienen pulsados los dos, L1 debe quedar <b>APAGADO</b> (reset dominante).",
+  "hints": [
+   "Cuando dos rungs escriben el mismo bit, el rung de más abajo se ejecuta después en el scan, así que gana."
+  ],
+  "tests": [
+   "Set se mantiene",
+   "Reset borra",
+   "Reset dominante"
+  ]
+ },
+ {
+  "id": "interlock",
+  "level": 2,
+  "plant": "motor",
+  "title": "Enclavamiento directo / inverso",
+  "brief": "<b>FWD</b> retiene K1 (Q0.0) y <b>REV</b> retiene K2 (Q0.1). STOP y la sobrecarga paran ambos. K1 y K2 <b>nunca</b> deben estar activos a la vez: pulsar REV mientras funciona en directo se ignora hasta pulsar STOP.",
+  "hints": [
+   "Dos circuitos de marcha / paro.",
+   "Pon un contacto NC de K2 en el rung de K1 y un contacto NC de K1 en el rung de K2. Eso es un enclavamiento eléctrico."
+  ],
+  "tests": [
+   "Funciona en directo",
+   "Funciona en inverso",
+   "REV se ignora con FWD activo",
+   "Los dos pulsados a la vez",
+   "La sobrecarga para ambos"
+  ],
+  "never": [
+   "K1 y K2 estuvieron activos a la vez: ¡cortocircuito!"
+  ]
+ },
+ {
+  "id": "toggle",
+  "level": 2,
+  "plant": "panel",
+  "title": "Conmutación con un solo botón",
+  "brief": "Cada <b>pulsación</b> de PB1 conmuta L1 (Q0.0): la primera lo enciende, la siguiente lo apaga, y así sucesivamente. Mantener el botón pulsado no debe provocar parpadeo.",
+  "hints": [
+   "Usa un contacto de flanco ascendente P(I0.0) para crear un pulso de un scan en un bit de memoria.",
+   "Después Q0.0 = pulso XOR Q0.0: dos ramas, (pulso AND NOT Q0.0) OR (NOT pulso AND Q0.0)."
+  ],
+  "tests": [
+   "Pulsar → encendido",
+   "Mantener pulsado no parpadea",
+   "Pulsar otra vez → apagado → encendido"
+  ]
+ },
+ {
+  "id": "fix-double-coil",
+  "level": 2,
+  "plant": "panel",
+  "title": "Caza del error: coil doble",
+  "brief": "L1 debe encenderse cuando se pulse <b>PB1 OR PB2</b>. El programador anterior escribió dos rungs que activan Q0.0 y PB1 «no funciona». Corrige el programa.",
+  "hints": [
+   "Ejecútalo y pulsa PB1: el rung 1 enciende Q0.0 y el rung 2 lo vuelve a apagar en el mismo scan.",
+   "Una salida = un coil. Combina las condiciones con una rama en paralelo."
+  ],
+  "tests": [
+   "PB1 enciende L1",
+   "PB2 enciende L1"
+  ]
+ },
+ {
+  "id": "fix-stop",
+  "level": 2,
+  "plant": "motor",
+  "title": "Caza del error: el motor no arranca",
+  "brief": "Un electricista cableó el botón STOP como NC, como indican los planos. Ahora el motor no arranca nunca. Encuentra y corrige el error en el programa (¡sin recablear!).",
+  "hints": [
+   "Mira I0.2 sin pulsar nada: vale 1. ¿Qué hace un contacto NC con un 1?"
+  ],
+  "tests": [
+   "El motor arranca",
+   "El motor se para"
+  ]
+ },
+ {
+  "id": "jog-run",
+  "level": 2,
+  "plant": "motor",
+  "title": "Jog y marcha",
+  "brief": "<b>FWD</b> arranca el motor y este sigue funcionando (retenido). El botón <b>JOG</b> (I0.1) activa el mismo contactor K1 solo <b>mientras se mantiene pulsado</b>, para preparar la máquina. STOP y la sobrecarga paran todo. El jog nunca debe quedar retenido.",
+  "hints": [
+   "Si haces el seal-in con la propia salida Q0.0, una pulsación de jog también se retendría. Haz el seal-in con un bit de memoria.",
+   "Retención de marcha: M0.0 = (FWD OR M0.0) AND STOP AND OL. K1 = M0.0 OR (JOG AND STOP AND OL)."
+  ],
+  "tests": [
+   "Jog solo mientras se mantiene pulsado",
+   "La marcha se retiene",
+   "La sobrecarga para el jog"
+  ],
+  "tags": {
+   "I0.1": "JOG"
+  }
+ },
+ {
+  "id": "two-station",
+  "level": 2,
+  "plant": "panel",
+  "title": "Marcha / paro desde dos puestos",
+  "brief": "Una cinta larga tiene un puesto de mando en cada extremo. <b>Start A</b> o <b>Start B</b> arrancan el motor (L1). <b>Stop A</b> (cableado NC) o <b>Stop B</b> (un botón antiguo cableado NO) lo paran. Los paros ganan a las marchas.",
+  "hints": [
+   "Las marchas en paralelo con el contacto de seal-in; los paros en serie.",
+   "Stop A vale 1 cuando todo está bien (contacto NO), Stop B vale 1 cuando está pulsado (contacto NC)."
+  ],
+  "tests": [
+   "Start A, stop B",
+   "Start B, stop A",
+   "Los paros ganan"
+  ],
+  "tags": {
+   "I0.0": "Start A",
+   "I0.1": "Start B",
+   "I0.2": "Stop B (NO)",
+   "I0.3": "Stop A (NC)",
+   "Q0.0": "Motor"
+  }
+ },
+ {
+  "id": "bug-latch",
+  "level": 2,
+  "plant": "motor",
+  "title": "Caza del error: STOP no siempre para",
+  "brief": "Una auditoría de seguridad descubrió que mantener pulsado <b>FWD</b> hace que el motor siga funcionando aunque se pulse <b>STOP</b>. Averigua por qué y corrige el rung para que STOP gane siempre.",
+  "hints": [
+   "Sigue el camino de la corriente por el contacto FWD: ¿pasa por STOP?",
+   "STOP debe estar en serie con toda la rama de marcha OR seal-in."
+  ],
+  "tests": [
+   "Marcha y paro",
+   "STOP gana mientras se mantiene FWD"
+  ]
+ },
+ {
+  "id": "trig-release",
+  "level": 2,
+  "plant": "panel",
+  "title": "Flancos 1: arrancar al SOLTAR el botón",
+  "brief": "En algunas máquinas el motor arranca cuando <b>sueltas</b> START, no cuando lo pulsas: así un botón atascado o sujeto con cinta nunca puede arrancar la máquina. Usa un <b>flanco descendente</b> (contacto N).<ul><li>PB1 = START: el motor L1 (Q0.0) arranca en el momento en que se <b>suelta</b> PB1.</li><li>STOP (I0.3) lo para.</li><li>Si PB1 se mantiene más de <b>3 s</b>, se considera un botón atascado: el piloto L4 (Q0.3) se enciende mientras se mantiene y soltarlo <b>no</b> arranca el motor.</li></ul>",
+  "hints": [
+   "N(I0.0) es verdadero durante exactamente un scan: el scan en que PB1 pasa de 1 a 0. Úsalo para hacer SET del motor.",
+   "Botón atascado: NO(I0.0) TON(T0,3s). Recuerda «esta pulsación fue demasiado larga» en un bit de memoria (SET por el timer), borrado en la pulsación siguiente con P(I0.0).",
+   "Rung de marcha: N(I0.0) NC(demasiado larga) NO(I0.3) SET(Q0.0). Rung de paro: NC(I0.3) RST(Q0.0)."
+  ],
+  "tests": [
+   "Nada mientras se mantiene PB1",
+   "Arranca al soltar",
+   "STOP para",
+   "Mantenido 3 s: piloto de atasco y sin arranque al soltar",
+   "Una pulsación normal después vuelve a funcionar"
+  ],
+  "tags": {
+   "I0.0": "START",
+   "Q0.0": "Motor",
+   "Q0.3": "Botón atascado"
+  }
+ },
+ {
+  "id": "trig-own",
+  "level": 2,
+  "plant": "panel",
+  "title": "Flancos 2: construye tu propio one-shot",
+  "brief": "¿Qué hace realmente un contacto P? Compara la señal <b>de ahora</b> con la señal del <b>scan anterior</b>. Constrúyelo tú mismo, <b>sin contactos P ni N</b> (los PLC antiguos no los tienen y todo programador de PLC debe saber leer este patrón):<ul><li>Cada <b>pulsación</b> de PB1 conmuta L1 (Q0.0): un flanco ascendente.</li><li>Cada <b>suelta</b> de PB2 conmuta L2 (Q0.1): un flanco descendente.</li></ul>",
+  "hints": [
+   "Guarda en un bit de memoria el valor de PB1 en el scan anterior: NO(I0.0) COIL(M1.0). Flanco ascendente = NO(I0.0) NC(M1.0).",
+   "El orden importa: el rung del flanco debe estar POR ENCIMA del rung que «recuerda», para que aún vea el valor del scan anterior.",
+   "Flanco descendente = NC(I0.1) NO(M1.1), con M1.1 = PB2 del scan anterior. Conmuta con las dos ramas habituales: (pulso AND NOT piloto) OR (NOT pulso AND piloto)."
+  ],
+  "tests": [
+   "Pulsar PB1 conmuta L1",
+   "Mantener PB1 no parpadea",
+   "PB2 conmuta L2 al SOLTAR"
+  ],
+  "forbid": [
+   "P",
+   "N"
+  ]
+ },
+ {
+  "id": "bug-trig-flicker",
+  "level": 2,
+  "plant": "panel",
+  "title": "Caza del error: el piloto parpadea mientras se mantiene el botón",
+  "brief": "Un compañero hizo que PB3 encendiera y apagara L3 (Q0.2) con un solo botón. Funciona «a veces»: mientras se mantiene PB3 el piloto parpadea y, al soltar, queda encendido o apagado al azar. Averigua por qué y corrígelo. Cada pulsación debe conmutar L3 exactamente una vez.",
+  "hints": [
+   "¿Cuántos scans ocurren durante una pulsación? Aquí un scan dura 10 ms.",
+   "El rung de conmutación se ejecuta en cada scan mientras se mantiene PB3, así que el piloto cambia en cada scan.",
+   "Crea un pulso de un scan con P(I0.2) en un bit de memoria y conmuta con ese pulso en lugar de con PB3."
+  ],
+  "tests": [
+   "Pulsar → encendido",
+   "Pulsar otra vez → apagado (pulsaciones cortas y largas)",
+   "Estable mientras se mantiene"
+  ]
+ },
+ {
+  "id": "iv-buzzer",
+  "level": 2,
+  "plant": "panel",
+  "title": "Entrevista: pulsador de concurso (gana el primero)",
+  "brief": "<b>Clásico de entrevista.</b> Un concurso con tres jugadores. El <b>primero</b> que pulsa (PB1, PB2, PB3) enciende su piloto (L1, L2, L3) y <b>bloquea</b> a los demás. El zumbador (L8, Q0.7) suena durante <b>1 s</b> cuando alguien gana. El presentador reinicia con el botón STOP (I0.3, cableado NC). Solo cuenta una pulsación <b>nueva</b>: un jugador que mantiene el botón pulsado durante el reinicio no gana.",
+  "hints": [
+   "Cada piloto es un seal-in: (pulsación OR su propio piloto) AND NOT los otros dos pilotos AND presentador sin reiniciar.",
+   "Usa contactos P para las pulsaciones, de modo que un botón mantenido no pueda ganar después del reinicio.",
+   "Zumbador: el flanco ascendente de cualquier piloto arranca un TP de 1 s."
+  ],
+  "tests": [
+   "Gana el primero que pulsa, los demás quedan bloqueados",
+   "Zumbador durante 1 s",
+   "Reinicio del presentador, siguiente ronda",
+   "Mantener un botón durante el reinicio no gana"
+  ],
+  "tags": {
+   "I0.0": "Jugador 1",
+   "I0.1": "Jugador 2",
+   "I0.2": "Jugador 3",
+   "I0.3": "Reinicio del presentador (NC)",
+   "Q0.0": "Piloto 1",
+   "Q0.1": "Piloto 2",
+   "Q0.2": "Piloto 3",
+   "Q0.7": "Zumbador"
+  },
+  "never": [
+   "Dos pilotos estuvieron encendidos a la vez.",
+   "Dos pilotos estuvieron encendidos a la vez.",
+   "Dos pilotos estuvieron encendidos a la vez."
+  ]
+ },
+ {
+  "id": "hyd-b2",
+  "level": 2,
+  "plant": "hpress",
+  "title": "Hidráulica para principiantes 2: mueve el émbolo arriba y abajo",
+  "brief": "Mueve el émbolo de la prensa a mano, como lo hace un preparador. La <b>válvula 4/3</b> tiene dos bobinas: <b>Y1</b> (Q0.2) = bajar, <b>Y2</b> (Q0.3) = subir, <b>las dos apagadas = el émbolo se para y se queda donde está</b> (el aceite no se comprime). Aquí I0.2 es el botón <b>BAJAR</b> y I0.3 el botón <b>SUBIR</b>.<ul><li>START / STOP de la bomba como antes (I0.0, I0.1; nivel de aceite I1.0, protección del motor I0.7). Las válvulas pueden usarse <b>2 s</b> después de arrancar la bomba (arranca en descarga): piloto de listo Q1.0.</li><li>Mantén BAJAR → Y1. Mantén SUBIR → Y2, pero se para <b>solo arriba</b> (B1, I0.4). Al soltar → paro.</li><li><b>Nunca Y1 e Y2 a la vez</b>: con los dos botones no pasa nada.</li><li>Al bajar sobre la pieza, para cuando el <b>presostato</b> (I0.6) indique 150 bar, hasta que se suelte BAJAR.</li><li><b>Y0</b> (Q0.1) aplica presión: solo mientras Y1 o Y2 estén activas.</li></ul>",
+  "hints": [
+   "Jog = sin seal-in: NO(I0.2) … COIL(Q0.2). Añade NC(I0.3) en el rung de bajada y NC(I0.2) en el de subida: ese es el enclavamiento.",
+   "NO(Q0.0) TON(T0,2s), y NO(T0) en los dos rungs de jog. Rung de subida: NC(I0.4) para que pare arriba.",
+   "Presostato: NO(I0.6) SET(M1.0), NC(I0.2) RST(M1.0), NC(M1.0) en el rung de bajada. Y0 = Q0.2 OR Q0.3."
+  ],
+  "tests": [
+   "Mantén BAJAR: el émbolo baja; suelta: se para y se mantiene",
+   "Mantén SUBIR: vuelve arriba y se para solo en la parte superior",
+   "Los dos botones: nada se mueve",
+   "No antes de que la bomba lleve 2 s en marcha",
+   "Bajada sobre la pieza: paro a 150 bar con BAJAR aún pulsado",
+   "STOP en movimiento: todo se para"
+  ],
+  "tags": {
+   "M1.0": "Fuerza alcanzada"
+  }
+ },
+ {
+  "id": "el-ol-trip",
+  "level": 2,
+  "plant": "motor",
+  "title": "Relé térmico: para el motor y muestra el disparo",
+  "brief": "El electricista cableó el <b>contacto NC 95–96</b> del relé térmico del motor a <b>I0.3</b>: vale <b>1 mientras el motor está sano</b> y 0 cuando el relé dispara (o se rompe un cable). El programa antiguo lo ignora. Hazlo seguro: <ul><li><b>FWD</b> (I0.0) arranca el motor K1 (Q0.0) con un seal-in. <b>STOP</b> (I0.2) está cableado NC.</li><li>Un disparo del térmico para el motor al instante, y el <b>piloto de falla</b> (Q0.3) está encendido mientras el relé siga disparado.</li><li>Tras el rearme el motor <b>no</b> debe arrancar por sí solo: el operario vuelve a pulsar FWD.</li></ul>",
+  "hints": [
+   "Observa I0.3 en la tabla de I/O: 1 = OK. Pulsa «Disparar térmico» y pasa a 0.",
+   "Pon la entrada del térmico en serie con STOP, dentro del rung de seal-in: NO(I0.3), porque 1 significa OK.",
+   "Piloto de falla: NC(I0.3) COIL(Q0.3). El seal-in ya impide el rearranque tras el rearme."
+  ],
+  "tests": [
+   "FWD arranca y el motor sigue funcionando",
+   "Un disparo del térmico para el motor y enciende el piloto de falla",
+   "Sin rearranque tras el rearme del térmico",
+   "Sin arranque mientras el térmico esté disparado",
+   "STOP para"
+  ],
+  "tags": {
+   "I0.3": "Térmico OK (95-96 NC)",
+   "Q0.3": "Piloto de falla"
+  }
+ },
+ {
+  "id": "delay-on",
+  "level": 3,
+  "plant": "panel",
+  "title": "Retardo a la conexión (TON)",
+  "brief": "L1 se enciende <b>3 s después</b> de activar SW1 y se apaga al instante cuando se desactiva SW1. Si SW1 se desactiva antes de los 3 s, L1 nunca se enciende.",
+  "hints": [
+   "TON(T0, 3s) alimentado por SW1 y después un contacto T0 (su bit done) activa el piloto."
+  ],
+  "tests": [
+   "Espera 3 s",
+   "Se apaga al instante",
+   "Una petición corta se ignora"
+  ],
+  "tags": {
+   "I0.4": "Petición de marcha",
+   "Q0.0": "En marcha"
+  }
+ },
+ {
+  "id": "fan-overrun",
+  "level": 3,
+  "plant": "panel",
+  "title": "Ventilador con retardo a la desconexión (TOF)",
+  "brief": "El ventilador de un baño L2 (Q0.1) funciona mientras el interruptor de luz SW1 está activado y sigue funcionando <b>5 s después</b> de apagarlo.",
+  "hints": [
+   "La salida de un timer con retardo a la desconexión se activa al instante y se desactiva PT después de que caiga su entrada."
+  ],
+  "tests": [
+   "Arranca al instante",
+   "Sigue funcionando 5 s"
+  ],
+  "tags": {
+   "I0.4": "Interruptor de luz",
+   "Q0.1": "Ventilador"
+  }
+ },
+ {
+  "id": "one-pulse",
+  "level": 3,
+  "plant": "panel",
+  "title": "Pulso fijo (TP)",
+  "brief": "Cada pulsación de PB1 activa el alimentador L1 durante exactamente <b>2 s</b>, tanto si el botón se toca brevemente como si se mantiene pulsado mucho tiempo.",
+  "hints": [
+   "Un timer de pulso (TP) da una salida de duración fija en cada flanco ascendente de su entrada."
+  ],
+  "tests": [
+   "Un toque da 2 s",
+   "Mantener pulsado sigue dando 2 s"
+  ],
+  "tags": {
+   "I0.0": "Alimentar",
+   "Q0.0": "Electroválvula del alimentador"
+  }
+ },
+ {
+  "id": "service-hours",
+  "level": 3,
+  "plant": "panel",
+  "title": "Contador de horas de marcha (RTO)",
+  "brief": "Cuenta el tiempo total de funcionamiento de una máquina (SW1 activado). Tras <b>5 s en total</b>, aunque se repartan en varias marchas, enciende <b>Mantenimiento pendiente</b> L8 (Q0.7). PB3 (Mantenimiento hecho) lo borra.",
+  "hints": [
+   "Un timer retentivo conserva su tiempo transcurrido cuando su entrada se desactiva.",
+   "Los timers retentivos solo se borran con un coil RESET."
+  ],
+  "tests": [
+   "El tiempo se acumula",
+   "Mantenimiento hecho lo borra"
+  ],
+  "tags": {
+   "I0.4": "Máquina en marcha",
+   "Q0.7": "Mantenimiento pendiente",
+   "I0.2": "Mantenimiento hecho"
+  }
+ },
+ {
+  "id": "flasher",
+  "level": 3,
+  "plant": "panel",
+  "title": "Baliza intermitente",
+  "brief": "Mientras SW1 esté activado, la baliza L5 (Q0.4) parpadea unos <b>0.5 s encendida, 0.5 s apagada</b>. Cuando SW1 se desactiva, la baliza queda apagada.",
+  "hints": [
+   "Dos timers que se reinician mutuamente forman un oscilador libre.",
+   "O bien usa el bit de reloj del sistema SM0.5 (1 Hz, 50 % de ciclo de trabajo) en serie con SW1."
+  ],
+  "tests": [
+   "Parpadea a ~1 Hz",
+   "Apagada al desactivar"
+  ],
+  "tags": {
+   "I0.4": "Alarma activa",
+   "Q0.4": "Baliza"
+  }
+ }
+]

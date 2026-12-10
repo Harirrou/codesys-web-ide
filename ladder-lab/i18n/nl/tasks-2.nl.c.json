@@ -1,0 +1,192 @@
+[
+ {
+  "id": "prod-2",
+  "level": 5,
+  "plant": "prodcell",
+  "title": "Productiedata 2: looptijd, stilstand en cyclustijd",
+  "brief": "Onderdelen tellen is niet genoeg: de fabriek wil weten <b>waar de tijd naartoe gaat</b>. Voeg toe:<ul><li>Tijdtellers in seconden: <b>looptijd</b> MW20 (andon groen), <b>storingstijd</b> MW22 (rood), <b>tijd zonder materiaal</b> MW24 (oranje). Maak een puls van 1 s met een timer.</li><li><b>Cyclustijd</b>: de tijd tussen twee pulsen ‘cyclus klaar’, in ms, in <b>MW26</b> (de ideale tijd is 2000 ms).</li><li>Lamp <b>trage cyclus</b> Q0.4 als de laatste cyclus langer dan 2500 ms duurde.</li><li>Een nieuwe ploeg wist ook de drie tijden.</li></ul>Probeer een vastloper, een lege invoer en ‘Machine loopt traag’.",
+  "hints": [
+   "Puls van 1 s: NC(T10) TON(T10,1s): de timer start zichzelf opnieuw, T10 is één scan per seconde aan. NO(T10) NO(Q0.1) ADD(MW20,1,MW20).",
+   "Cyclustijd: een timer T11 die loopt zolang productie is vrijgegeven en bij elke cyclus-puls opnieuw start: NC(puls) NO(Q0.0) TON(T11,30s). Vóór die rung: puls → MOV(T11.ET,MW26).",
+   "CMP(MW26>2500) COIL(Q0.4)."
+  ],
+  "tests": [
+   "Looptijd in seconden",
+   "Storingstijd en tijd zonder materiaal",
+   "Cyclustijd 2.0 s",
+   "Trage machine: 3 s per cyclus en het lamp trage cyclus",
+   "Nieuwe ploeg wist ook de tijden",
+   "Onderdelen worden nog steeds geteld"
+  ],
+  "tags": {
+   "MW10": "Onderdelen totaal",
+   "MW12": "Goede onderdelen",
+   "MW14": "Afgekeurd",
+   "M2.0": "Puls cyclus klaar",
+   "MW20": "Looptijd (s)",
+   "MW22": "Storingstijd (s)",
+   "MW24": "Tijd zonder materiaal (s)",
+   "MW26": "Laatste cyclustijd (ms)",
+   "MW28": "Geplande tijd (s)",
+   "MW30": "Beschikbaarheid %",
+   "MW32": "Prestatie %",
+   "MW34": "Kwaliteit %",
+   "MW36": "OEE %",
+   "MW38": "A × P / 100"
+  }
+ },
+ {
+  "id": "prop-1",
+  "level": 5,
+  "plant": "propaxis",
+  "title": "Proportionaalventiel 1: jog met ramps",
+  "brief": "Een <b>proportionaalventiel</b> stelt de oliestroom in met een analoog signaal: hier is AQW0 = −27648 … +27648 = −100 … +100 % (±10 V), 100 % = 200 mm/s. Van 0 naar 50 % springen in één scan geeft een <b>drukpiek</b> (en de machine schudt). Programmeer:<ul><li>Houd <b>FORWARD</b> (I0.0) ingedrukt: snelheidssetpoint <b>+50 %</b> (13824). Houd <b>BACKWARD</b> (I0.1) ingedrukt: <b>−50 %</b>. Beide, geen van beide of STOP (I0.3, NC): 0.</li><li>De uitgang <b>loopt via een ramp</b> naar het setpoint: maximaal <b>10 % (2765) per 100 ms</b>, omhoog en omlaag.</li><li><b>Softlimieten</b>: niet vooruit voorbij 450.0 mm, niet achteruit onder 50.0 mm (AIW0 is de positie in 0.1 mm), zodat de ramp-down eindigt vóór de einden van de cilinder.</li><li>Vrijgave ventielversterker Q0.0 zolang de uitgang of het setpoint niet 0 is.</li></ul>",
+  "hints": [
+   "Een puls van 100 ms: NC(T1) TON(T1,100ms). Setpoint: MOV(0,MW10) in één rung, daarna overschrijven de knoppenrungs het.",
+   "Ramp: verschil = setpoint − uitgang. Op de puls: is verschil > 2765 → ADD 2765; < −2765 → SUB 2765; anders uitgang = setpoint.",
+   "Dan MOV(uitgang, AQW0). Vrijgave: CMP(MW12<>0) OR CMP(MW10<>0)."
+  ],
+  "tests": [
+   "FORWARD loopt via een ramp naar +50 % en beweegt vooruit",
+   "BACKWARD: −50 %",
+   "Omkeren zonder sprong (geen drukpiek)",
+   "Softlimiet: FORWARD ingedrukt, hij stopt vóór het einde",
+   "STOP: ramp naar 0"
+  ],
+  "tags": {
+   "MW10": "Snelheidssetpoint",
+   "MW12": "Ventieluitgang (met ramp)",
+   "MW14": "Setpoint − uitgang",
+   "MW16": "Positiefout (begrensd)",
+   "MW20": "Doelpositie (0.1 mm)",
+   "M1.0": "Positioneren",
+   "M1.1": "In positie"
+  }
+ },
+ {
+  "id": "mb-1",
+  "level": 5,
+  "plant": "modbus",
+  "title": "Modbus 1: een temperatuurregelaar uitlezen",
+  "brief": "Een temperatuurregelaar (slave 1) hangt aan een Modbus RTU-lijn. Zijn <b>holding register 0</b> (40001 in de handleiding) is de gemeten temperatuur in 0.1 °C. Lees het één keer per seconde in <b>MW10</b> via de Modbus-mastermodule:<ul><li>Vul het verzoek in: <b>AQW0</b> = slave 1, <b>AQW1</b> = functie 3 (holding registers lezen), <b>AQW2</b> = register 0, <b>AQW3</b> = 1 register. Zet daarna <b>REQ</b> (Q0.0).</li><li><b>DONE</b> (I0.0): de waarde staat in <b>AIW1</b>. Kopieer hem en laat REQ vallen.</li><li><b>ERROR</b> (I0.2): tel het in <b>MW12</b> en laat REQ vallen. De volgende puls probeert het opnieuw.</li><li><b>Drie fouten op rij</b>: communicatiealarm Q0.1. Een goed antwoord wist de teller en het alarm.</li></ul>Bekijk de frames bovenaan: <code>01 03 00 00 00 01</code> + CRC gaat eruit, <code>01 03 02 00 D7</code> + CRC komt terug (0x00D7 = 215 = 21.5 °C).",
+  "hints": [
+   "Een puls van 1 s: NC(T1) TON(T1,1s). Verzoekrung: NO(T1) NC(Q0.0) → vier MOV’s en SET(Q0.0), als uitgangen van één rung.",
+   "NO(Q0.0) NO(I0.0) → MOV(AIW1,MW10), MOV(0,MW12), RST(Q0.1), RST(Q0.0). REQ moet 0 worden voordat de module het volgende verzoek accepteert.",
+   "NO(Q0.0) NO(I0.2) → ADD(MW12,1,MW12), RST(Q0.0). Dan CMP(MW12>=3) SET(Q0.1)."
+  ],
+  "tests": [
+   "Leest de temperatuur ongeveer één keer per seconde",
+   "Het juiste verzoek: slave 1, functie 3, register 0, 1 register",
+   "De waarde volgt de regelaar",
+   "Regelaar losgekoppeld: fouten geteld, alarm na 3, hij blijft proberen; weer verbonden: alarm wordt gewist",
+   "Ruis: één enkel slecht antwoord geeft geen alarm"
+  ],
+  "tags": {
+   "MW10": "Temperatuur PV (0.1 °C)",
+   "MW12": "Fouten op rij (slave 1)",
+   "MW14": "Fouten op rij (slave 1)",
+   "MW20": "Vermogen (0.1 kW)",
+   "MD22": "Energie (kWh, 32-bits)",
+   "MW24": "Fouten op rij (slave 2)",
+   "MW30": "Setpoint van de HMI (0.1 °C)",
+   "MW32": "Laatst geschreven setpoint",
+   "MW34": "Setpoint dat wordt geschreven",
+   "MW40": "Pollstap"
+  }
+ },
+ {
+  "id": "stw-1",
+  "level": 5,
+  "plant": "busdrive",
+  "title": "Aandrijving op het netwerk 1: starten en stoppen met het control word",
+  "brief": "Deze bandaandrijving heeft geen startdraad. Je praat ermee met words over het netwerk.<ul><li>Stuur in stilstand het control word <b>16#047E</b> naar AQW30 (gereed: alle vrijgaves aan, ON-bit 0 = 0).</li><li><b>START</b> houdt een run-verzoek vast (STOP heft het op). Zolang het aan is, stuur je <b>16#047F</b> (hetzelfde word met het ON-bit).</li><li>Snelheidssetpoint AQW31 = <b>8192</b> (50 %; 16384 = 100 %).</li><li><b>Looplamp</b> (Q0.0) = bit 2 van het <b>status word</b> AIW30. Het moet van de aandrijving komen, niet van je run-verzoek.</li></ul>De aandrijving start pas als hij het ON-bit van 0 naar 1 ziet gaan.",
+  "hints": [
+   "Twee rungs voor het control word: NC(M0.0) MOV(16#047E,AQW30) en NO(M0.0) MOV(16#047F,AQW30).",
+   "Altijd aan: NO(SM0.0) MOV(8192,AQW31). SM0.0 is een bit dat altijd 1 is.",
+   "Kopieer het status word en gebruik dan één bit: NO(SM0.0) MOV(AIW30,MW100), dan NO(MW100.2) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Stilstand: het gereedword 16#047E, de aandrijving wordt gereed",
+   "START: het runword 16#047F en 50 % snelheid",
+   "STOP: terug naar 16#047E, de aandrijving loopt af",
+   "Het looplamp volgt de aandrijving, niet de knop"
+  ],
+  "tags": {
+   "M0.0": "Run-verzoek",
+   "MW100": "Kopie status word"
+  }
+ },
+ {
+  "id": "robot-1",
+  "level": 5,
+  "plant": "robotcell",
+  "title": "Robothandshake 1: één onderdeel laden",
+  "brief": "De robot heeft zijn eigen programma. Je PLC vertelt hem alleen <b>wanneer</b>, met een handshake. Druk op <b>START</b> (I0.0) om één onderdeel in de machine te laden:<ol><li>Alleen als er een onderdeel bij de aanvoer wacht (I0.2) en de robot <b>READY</b> (I1.0) is en op <b>HOME</b> (I1.1) staat.</li><li>Open de machinedeur (Q0.0) en wacht tot hij open is (I0.3).</li><li>Geef de robot <b>START</b> (Q1.0). Het jobbit Q1.1 blijft 0 = LOAD.</li><li>Antwoordt de robot <b>DONE</b> (I1.3): haal START weg. De robot laat daarna DONE vallen.</li><li>Is DONE uit en is de robot <b>CLEAR</b> van de machine (I1.4): sluit de deur.</li></ol>Looplamp (Q0.2) tijdens het geheel. Een deur die op de arm sluit, is een crash.",
+  "hints": [
+   "Gebruik een stapnummer in MW0: 10 deur openen, 20 robot START, 30 wachten op het einde van de handshake, 40 deur sluiten.",
+   "Elke stap gaat verder met één rung: CMP(MW0==10) NO(I0.3) MOV(20,MW0).",
+   "Uitgangen lezen de stap: LIM(10,MW0,30) COIL(Q0.0) houdt de deur open in stap 10 tot 30. CMP(MW0==20) COIL(Q1.0)."
+  ],
+  "tests": [
+   "START opent eerst de deur; de robot wacht",
+   "Deur open: START naar de robot, job LOAD",
+   "DONE: START verdwijnt, dan sluit de deur, het onderdeel zit in de machine",
+   "Geen start als de robot niet gereed is"
+  ],
+  "tags": {
+   "MW0": "Stapnummer"
+  }
+ },
+ {
+  "id": "jmp-1",
+  "level": 5,
+  "plant": "panel",
+  "title": "Jump: de code van een optie overslaan",
+  "brief": "Deze machine wordt verkocht met één band, en met een tweede band als <b>optie</b>. Eén programma wordt voor beide gebruikt. De schakelaar <b>Optie gemonteerd</b> (SW1) vertelt de PLC welke machine het is.<ul><li><b>Band 1</b> (L1) draait zolang RUN 1 (PB1) ingedrukt is. Altijd.</li><li><b>Band 2</b> (L2) draait zolang RUN 2 (PB2) ingedrukt is, maar alleen op een machine met de optie.</li><li>Zonder de optie moet de code van band 2 met JMP en LBL <b>worden overgeslagen</b>.</li><li>De valkuil: een rung die wordt overgeslagen, behoudt zijn uitgang. Wordt de optie uitgeschakeld terwijl band 2 draait, dan moet die toch stoppen.</li></ul>",
+  "hints": [
+   "Zet de JMP op een rung met een NC-contact van de optieschakelaar: geen optie, spring. Zet de LBL op een eigen rung onder de code van band 2.",
+   "De rung van band 1 komt onder het label, zodat hij altijd wordt gescand.",
+   "Een overgeslagen coil is bevroren. Voeg boven de sprong een rung toe die band 2 uitschakelt als de optie niet gemonteerd is: NC(optie) en dan een reset (R) van L2."
+  ],
+  "tests": [
+   "Met de optie: beide banden volgen hun knoppen",
+   "Zonder de optie: band 2 draait nooit, band 1 werkt nog",
+   "Optie uitgeschakeld terwijl band 2 draait: hij stopt"
+  ],
+  "tags": {
+   "I0.0": "RUN 1",
+   "I0.1": "RUN 2",
+   "I0.4": "Optie gemonteerd",
+   "Q0.0": "Band 1",
+   "Q0.1": "Band 2"
+  }
+ },
+ {
+  "id": "mcr-1",
+  "level": 5,
+  "plant": "panel",
+  "title": "MCR-zone: één schakelaar voor een heel station",
+  "brief": "Een station met een motor en een klem. De schakelaar <b>Station aan</b> (SW1) geeft het vrij. Gebruik een <b>MCR-zone</b> voor de rungs van het station.<ul><li>In de zone: de <b>Motor</b> (L1) draait zolang JOG (PB1) ingedrukt is. CLAMP (PB2) <b>zet</b> de Klem (L2), UNCLAMP (PB3) <b>reset</b> hem.</li><li>Buiten de zone: het <b>Werklicht</b> (L3) volgt de lichtschakelaar (SW2), ook als het station uit is.</li><li>Station uit: de motor stopt, ook met JOG ingedrukt.</li><li>De valkuil: een vastgehouden bit wordt <b>niet</b> gewist door een zone die uit staat. Wordt het station uitgeschakeld, dan moet de Klem ook open gaan.</li></ul>",
+  "hints": [
+   "Eerste rung: het contact Station aan, dan MCR. Laatste rung van de zone: alleen MCR.",
+   "Tussen de twee MCR-rungs: JOG naar de motorcoil, CLAMP naar een set (S) van de klem, UNCLAMP naar een reset (R).",
+   "Voeg na de zone toe: NC(Station aan) en dan een reset (R) van de klem. Een onwaar SET-rung doet niets, dus de zone alleen laat de klem gesloten."
+  ],
+  "tests": [
+   "Station aan: jog, klemmen en loslaten werken",
+   "Station uit: niets in de zone beweegt",
+   "Uitgeschakeld tijdens het lopen: motor stopt en de klem gaat open",
+   "Het werklicht werkt met het station aan of uit"
+  ],
+  "tags": {
+   "I0.0": "JOG",
+   "I0.1": "CLAMP",
+   "I0.2": "UNCLAMP",
+   "I0.4": "Station aan",
+   "I0.5": "Lichtschakelaar",
+   "Q0.0": "Motor",
+   "Q0.1": "Klem",
+   "Q0.2": "Werklicht"
+  }
+ }
+]

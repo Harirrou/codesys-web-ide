@@ -762,7 +762,7 @@
   // ───────────────────────── topics (js/topics.js) ─────────────────────────
   // Each topic element carries its colour as --tc; css/app.css mixes the icon stroke and tint from it.
   const TOPICS = LL.TOPICS || [];
-  const plural = (n, w) => n + ' ' + LL.t(w) + (n === 1 ? '' : 's');
+  const plural = (n, w) => { if (n === 1) return n + ' ' + LL.t(w); const p = LL.t(w + 's'); return n + ' ' + (p !== w + 's' || LL.locale === 'en' ? p : LL.t(w) + 's'); };
   // "8 lessons · 10 tasks · 2 machines": every part stays on one line, so a narrow card wraps only between parts
   const topicCounts = (T) => [[T.lessons.length, 'lesson'], [T.tasks.length, 'task'], [T.machines.length, 'machine']].filter(([n]) => n).map(([n, w]) => `<span class="nw">${plural(n, w)}</span>`).join(' · ');
   const topicDone = (T) => { const l = T.lessons.filter((id) => S.lessons[id]).length, c = T.tasks.filter((id) => S.ch[id]).length; return { l, c, n: l + c, of: T.lessons.length + T.tasks.length }; };

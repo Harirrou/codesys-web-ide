@@ -1,0 +1,196 @@
+[
+ {
+  "id": "set-reset",
+  "title": "Coils Set / Reset",
+  "summary": "(S) activa un bit y lo deja así. (R) lo desactiva. Gana el rung posterior.",
+  "body": "\n<h3>Qué es</h3>\n<p>Un coil normal escribe 1 <i>o</i> 0 en cada scan. Un coil <b>SET</b> <code>-(S)-</code> solo escribe 1 (cuando le llega corriente) y en caso contrario deja el bit como está. Un coil <b>RESET</b> <code>-(R)-</code> solo escribe 0. Juntos forman un latch en dos rungs.</p>\n[[sim:sr]]\n<h3>¿Quién gana?</h3>\n<p>Si las condiciones de SET y de RESET se cumplen en el mismo scan, decide el rung que se ejecuta <b>último</b>. Pon RESET debajo de SET para que sea <b>reset dominante</b> (la opción segura para las máquinas), o SET debajo de RESET para que sea set dominante.</p>\n<h3>¿Seal-in o set/reset?</h3>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Coil con seal-in</th><th>Set / Reset</th></tr>\n<tr><td>Visibilidad</td><td>Todas las condiciones en un rung</td><td>Repartidas en muchos rungs</td></tr>\n<tr><td>Corte de corriente</td><td>Rockwell: apagado tras el rearranque. Otras marcas: depende del área de memoria</td><td>Rockwell: sigue encendido. Otras marcas: sigue encendido solo si el bit es retentive</td></tr>\n<tr><td>Ideal para</td><td>Motores, todo lo que tenga un STOP</td><td>Bits de paso, alarmas, modos, «recordar que…»</td></tr>\n</table></div>\n<div class=\"callout warn\"><b>Ojo:</b> un bit con SET en cinco sitios y RESET en siete es una pesadilla de diagnosticar. Mantén juntos los sets y resets de un mismo bit.</div>",
+  "takeaways": [
+   "SET solo escribe 1, RESET solo escribe 0.",
+   "Si ambos se cumplen en el mismo scan, gana el rung de abajo."
+  ],
+  "mistakes": [
+   "Usar un coil normal y un coil SET sobre el mismo bit.",
+   "Olvidar que los bits con SET pueden sobrevivir a un corte de corriente."
+  ],
+  "sims": {
+   "sr": {
+    "note": "Mantén pulsados los dos botones: el piloto está apagado, porque el rung de reset se ejecuta más tarde en el scan.",
+    "inputs": {
+     "I0.0": "ON",
+     "I0.1": "OFF"
+    },
+    "outputs": {
+     "Q0.0": "Piloto"
+    }
+   }
+  }
+ },
+ {
+  "id": "memory-map",
+  "title": "El muro de memoria: dónde vive cada dirección",
+  "summary": "Qué significa una dirección en Siemens, CODESYS, Schneider, Omron y Rockwell, qué memoria usa, por qué dos direcciones pueden ser la misma memoria y cómo evitar ese error. Con un muro de pilotos para probarlo.",
+  "body": "\n<p>La memoria de todos los PLC es lo mismo: una larga fila de <b>bits</b>. 8 bits forman un <b>byte</b>, 16 bits forman una <b>word</b> y 32 bits forman una <b>double word</b>. Una dirección solo dice dos cosas: <b>dónde empiezas</b> y <b>cuánto tomas</b>. Cada marca lo escribe a su manera. La memoria que hay debajo no cambia.</p>\n<div class=\"tbl\"><table>\n<tr><th>Tomas</th><th>Siemens</th><th>CODESYS</th><th>Schneider</th><th>Omron</th><th>Rockwell</th></tr>\n<tr><td>1 bit</td><td><code>M1.4</code></td><td><code>%MX1.4</code></td><td><code>%M5</code>, <code>%MW0.12</code></td><td><code>W0.12</code></td><td>un tag BOOL</td></tr>\n<tr><td>1 word (16 bits)</td><td><code>MW4</code></td><td><code>%MW2</code></td><td><code>%MW2</code></td><td><code>W2</code>, <code>D2</code></td><td>un tag INT</td></tr>\n<tr><td>1 double word (32 bits)</td><td><code>MD4</code></td><td><code>%MD1</code></td><td><code>%MD2</code></td><td><code>W2</code> + <code>W3</code></td><td>un tag DINT</td></tr>\n<tr><td>El número cuenta</td><td>bytes</td><td>el tamaño del tipo</td><td>words</td><td>words</td><td>nada: nombres</td></tr>\n</table></div>\n<p>Las cinco casillas de una misma fila son el <b>mismo lugar</b> de la memoria. Por eso el número es distinto: Siemens cuenta bytes (word en el byte 4), Schneider y Omron cuentan words (word número 2), CODESYS cuenta en el tamaño del tipo (double word número 1).</p>\n<h3>1. El muro</h3>\n<p>Elige tu marca. Toca los pilotos, escribe direcciones, escribe números. Debajo de cada tag ves el mismo lugar en las otras marcas. Después haz las misiones: son las preguntas de un proyecto real.</p>\n[[hw:memwall]]\n<p>La misma herramienta con más piezas está en su propia página: <a href=\"#memory\">Memoria y direcciones</a> (declarar variables, la tarjeta de I/O, tablas de tags).</p>\n<h3>2. Tres reglas que valen en todas las marcas</h3>\n<ol>\n<li><b>Un valor grande ocupa más de un lugar.</b> Una double word son dos words, o cuatro bytes. La dirección solo muestra el inicio. Por eso la siguiente dirección libre no es «+1».</li>\n<li><b>Dos direcciones pueden ser la misma memoria.</b> Siemens: MW4 y MW5. Schneider: %MD2 y %MD3. Omron: un valor de 32 bits en W2 y W3. CODESYS: %MD1 y %MW3. Escribir en una cambia la otra.</li>\n<li><b>Un bit puede vivir dentro de un número.</b> Siemens M4.0 en MW4, Omron W4.08 en W4, CODESYS %MX8.0 en %MW4. Un flag ahí cambia el número. Solo los bits %M de Schneider y los tags tienen memoria propia.</li>\n</ol>\n<div class=\"tbl\"><table>\n<tr><th>Marca</th><th>La trampa</th><th>Pasos seguros</th></tr>\n<tr><td>Siemens</td><td>MW10 y MW11 comparten el byte 11. MD20 cubre MW22. M10.0 es un bit de MW10. El byte alto va primero: MW4 = 1 activa M5.0</td><td>MW de 2 en 2, MD de 4 en 4</td></tr>\n<tr><td>CODESYS, TwinCAT, Schneider M241</td><td>%MD1 es %MW2 y %MW3: los números parecen lejanos. %MX4.0 es un bit de %MW2</td><td>No mezcles áreas %MD y %MW. Mejor: variables sin dirección</td></tr>\n<tr><td>Schneider M221, M340, M580</td><td>%MD2 es %MW2 y %MW3, así que %MD2 y %MD3 se superponen</td><td>%MD de 2 en 2. Los bits %M son seguros</td></tr>\n<tr><td>Omron CP / CJ</td><td>Un valor de 32 bits en D100 usa también D101, y nada en la dirección lo muestra. W10.05 es un bit de W10</td><td>Lleva una lista de las words de 32 bits. Flags y números en words distintas</td></tr>\n<tr><td>Rockwell, Omron NJ / NX</td><td>No hay superposición. El riesgo es otro: un tipo equivocado o un nombre poco claro</td><td>Un nombre claro y el tipo correcto para cada tag</td></tr>\n</table></div>\n<h3>3. Por qué este error es tan difícil de ver</h3>\n<p>Cada rung es correcto. Cada rung funciona cuando lo pruebas solo. El programa no tiene ningún error ni aviso. Solo fallan los dos juntos, y los valores parecen aleatorios: 256, 257, un counter que cuenta doble, un motor que se para cuando se reinicia una alarma. Cuando los números cambian y ningún rung los escribe, piensa primero en la <b>superposición</b>.</p>\n<h3>4. Cómo lo evitan los profesionales</h3>\n<ul>\n<li><b>No usar direcciones en absoluto.</b> Dale a cada valor un nombre y un tipo: un data block en Siemens, un tag en Rockwell, una variable en CODESYS o Sysmac Studio. El software busca el lugar. Hoy es la forma normal de trabajar, en todas las marcas.</li>\n<li>Si tienes que usar direcciones: lleva <b>una lista</b>, por bloques. Flags en un área, words en otra, valores de 32 bits en una tercera, cada una con su propio paso.</li>\n<li>Usa la herramienta que muestra la memoria: la lista de asignación de TIA Portal, la vista de memoria o el uso de direcciones de CX-Programmer, la cross-reference de tu software. En el Lab de PLC Start: <b>Cross-ref</b> y <b>Memoria en vivo</b>.</li>\n</ul>\n<div class=\"callout where\"><b>En el Lab de PLC Start</b> los bits y las words normalmente están separados, así que un principiante no puede romper un counter con un flag. Para ver la situación real, abre la lista de I/O y cambia la memoria M a <b>S7 real</b>. Tres casos de <b>Diagnóstico</b> se ejecutan sobre memoria S7 real. <b>Memoria en vivo</b> en la lista de I/O muestra los pilotos mientras se ejecuta tu programa.</div>\n<details class=\"callout tip\"><summary>Ejercicio (Siemens): ¿esta lista está libre de superposiciones? M10.0, MW10, MW12, MD14, MW16</summary><p>No, hay dos. <b>M10.0</b> está en el byte 10, y MW10 usa los bytes 10 y 11. Y <b>MD14</b> usa los bytes 14, 15, 16, 17, así que <b>MW16</b> queda dentro. Una lista limpia: M0.0, MW10, MW12, MD14, MW18.</p></details>\n<details class=\"callout tip\"><summary>Ejercicio (Schneider): ¿esta lista está libre de superposiciones? %MW10, %MD11, %MD12, %M11</summary><p>No, hay una. <b>%MD11</b> es %MW11 y %MW12. <b>%MD12</b> es %MW12 y %MW13. Comparten %MW12. %MW10 está libre de ambas y %M11 es un bit con memoria propia. Una lista limpia: %MW10, %MD11, %MD13, %M11.</p></details>\n<details class=\"callout tip\"><summary>Ejercicio (Omron): D100 guarda un total de 32 bits. ¿Dónde puede ir el siguiente counter de 16 bits?</summary><p><b>D102.</b> El total usa D100 (la parte baja) y D101. D101 parece libre en el programa, pero es la mitad alta del total.</p></details>",
+  "takeaways": [
+   "Una dirección = dónde empieza + cuánto ocupa. Solo cambia la forma de escribirla según la marca.",
+   "Un valor de 32 bits ocupa dos words o cuatro bytes: el siguiente lugar libre no es +1.",
+   "Siemens cuenta bytes, Schneider y Omron cuentan words, CODESYS cuenta en el tamaño del tipo.",
+   "Un bit puede estar dentro de un número (no los bits %M de Schneider, no los tags).",
+   "Lo mejor en todas las marcas: nombres y tipos, ubicados por el software."
+  ],
+  "mistakes": [
+   "Siemens: MW10 y MW11 como dos counters, o MW22 justo después de MD20.",
+   "Schneider: %MD2 y %MD3 como dos totales.",
+   "Omron: usar D101 cuando D100 guarda un valor de 32 bits. Un bit de flag dentro de la word de un counter.",
+   "CODESYS: mezclar %MD y %MW en la misma área.",
+   "Borrar 8 flags escribiendo un 0 en una word: se borran 16 bits."
+  ]
+ },
+ {
+  "id": "memory-bits",
+  "title": "Bits de memoria internos (M)",
+  "summary": "Relés que existen solo dentro del PLC, de uso libre, y la forma de estructurar la lógica.",
+  "body": "\n<h3>Qué es</h3>\n<p>Los <b>bits M</b> (relés internos, marcadores, flags, variables BOOL) son bits sin ningún borne conectado. Úsalos como coils y como contactos donde quieras.</p>\n<h3>Por qué usarlos</h3>\n<ul>\n<li><b>Dar nombre a un estado:</b> M0.1 «sistema en marcha» es más fácil de razonar que repetir la lógica completa de start/stop por todas partes (tu vídeo hace exactamente esto).</li>\n<li><b>Reutilizar un resultado:</b> calcula una vez «todas las protecciones cerradas AND aire OK AND sin fallo» y úsalo en veinte rungs.</li>\n<li><b>Separar las decisiones de las salidas:</b> decide en bits M y luego activa las salidas a partir de esas decisiones. Después es más fácil de modificar.</li>\n<li><b>Pasos y modos:</b> bits de paso, modo auto/manual, flags de alarma.</li>\n</ul>\n[[sim:mem]]\n<div class=\"callout tip\"><b>Patrón que usan los profesionales:</b> Entradas → <i>condiciones</i> (bits M) → <i>secuencia/pasos</i> (bits M) → <i>salidas</i> (Q). Cada capa solo mira la capa anterior.</div>",
+  "takeaways": [
+   "Los bits M son relés internos de uso libre.",
+   "Calcula una condición una vez y úsala muchas veces."
+  ],
+  "mistakes": [
+   "Activar el mismo bit M desde dos coils (double coil)."
+  ],
+  "sims": {
+   "mem": {
+    "inputs": {
+     "I0.4": "Protección 1",
+     "I0.5": "Protección 2",
+     "I0.6": "Aire OK",
+     "I0.0": "Jog"
+    },
+    "outputs": {
+     "Q0.0": "Listo",
+     "Q0.1": "Motor"
+    }
+   }
+  }
+ },
+ {
+  "id": "interlock",
+  "title": "Interlock",
+  "summary": "Impide que ocurran a la vez dos cosas que nunca deben coincidir, como avance y retroceso.",
+  "body": "\n<h3>Qué es</h3>\n<p>Un <b>interlock</b> bloquea una acción mientras otra acción en conflicto está activa. El caso clásico: un motor reversible tiene dos contactores, K1 avance y K2 retroceso. Si se cierran los dos, se cortocircuitan dos fases. ¡Bang!</p>\n<p>Pon un <b>contacto NC de K2 en el rung de K1</b> y un <b>contacto NC de K1 en el rung de K2</b>.</p>\n[[sim:il]]\n<h3>Capas de protección</h3>\n<ol>\n<li><b>Interlock por software</b> (esta lección): contactos NC en el programa.</li>\n<li><b>Interlock por hardware:</b> contactos auxiliares NC de K1/K2 cableados en serie con la otra bobina, de modo que el PLC no pueda cerrar ambos aunque su programa esté mal.</li>\n<li><b>Interlock mecánico:</b> una palanca entre los dos contactores.</li>\n</ol>\n<p>Las máquinas reales usan las tres. Nunca confíes solo en el software para nada que pueda destruir equipos o dañar a personas.</p>\n<div class=\"callout where\"><b>Dónde:</b> avance/retroceso, estrella/triángulo, polipastos de subida/bajada, válvulas de apertura/cierre, dos cilindros que chocarían, una puerta que debe estar cerrada antes de que funcione una prensa.</div>",
+  "takeaways": [
+   "Interlock = contacto NC de la salida en conflicto.",
+   "Software + hardware + mecánico para todo lo que sea peligroso."
+  ],
+  "mistakes": [
+   "Hacer el interlock solo en un sentido.",
+   "Confiar solo en el programa para la seguridad."
+  ],
+  "sims": {
+   "il": {
+    "note": "Arranca el avance y luego pulsa REV: no ocurre nada hasta que pulses STOP.",
+    "inputs": {
+     "I0.0": "FWD",
+     "I0.1": "REV",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "K1 avance",
+     "Q0.1": "K2 retroceso"
+    }
+   }
+  }
+ },
+ {
+  "id": "edges",
+  "title": "Flancos y one-shots (triggers)",
+  "summary": "Hacer algo una sola vez en el momento en que cambia una señal, no mientras permanece activa. Rising y falling edge, cómo funcionan por dentro, flancos en salidas y timers, y las trampas clásicas.",
+  "body": "\n<h3>¿Nivel o flanco?</h3>\n<p>Un contacto normal es sensible al <b>nivel</b>: es verdadero en todos los scans en que el bit vale 1. Un contacto de <b>flanco</b> (un <b>trigger</b>, un <b>one-shot</b>) es verdadero durante exactamente <b>un scan</b>:</p>\n<ul>\n<li><code>-|P|-</code> <b>rising edge</b> (flanco ascendente): el scan en que el bit pasa de 0 → 1 (el momento de pulsar).</li>\n<li><code>-|N|-</code> <b>falling edge</b> (flanco descendente): el scan en que el bit pasa de 1 → 0 (el momento de soltar).</li>\n</ul>\n<div class=\"sfc-wrap\"><svg class=\"sfc\" viewBox=\"0 0 560 250\" width=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"Diagrama de tiempo de los contactos NO, P y N\"><g font-family=\"IBM Plex Mono, monospace\" font-size=\"11\" fill=\"currentColor\"><line x1=\"120.0\" y1=\"14\" x2=\"120.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"146.2\" y1=\"14\" x2=\"146.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"172.5\" y1=\"14\" x2=\"172.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"198.8\" y1=\"14\" x2=\"198.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"225.0\" y1=\"14\" x2=\"225.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"251.2\" y1=\"14\" x2=\"251.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"277.5\" y1=\"14\" x2=\"277.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"303.8\" y1=\"14\" x2=\"303.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"330.0\" y1=\"14\" x2=\"330.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"356.2\" y1=\"14\" x2=\"356.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"382.5\" y1=\"14\" x2=\"382.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"408.8\" y1=\"14\" x2=\"408.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"435.0\" y1=\"14\" x2=\"435.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"461.2\" y1=\"14\" x2=\"461.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"487.5\" y1=\"14\" x2=\"487.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"513.8\" y1=\"14\" x2=\"513.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"540.0\" y1=\"14\" x2=\"540.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><text x=\"120\" y=\"236\" font-size=\"10\" fill-opacity=\".7\">cada columna = un scan (10 ms)</text><text x=\"8\" y=\"48\" font-weight=\"700\">Pulsador I0.0</text><path d=\"M120.0 56.0 L146.2 56.0 L146.2 56.0 L172.5 56.0 L172.5 56.0 L198.8 56.0 L198.8 56.0 L198.8 30.0 L225.0 30.0 L225.0 30.0 L251.2 30.0 L251.2 30.0 L277.5 30.0 L277.5 30.0 L303.8 30.0 L303.8 30.0 L330.0 30.0 L330.0 30.0 L356.2 30.0 L356.2 30.0 L382.5 30.0 L382.5 30.0 L408.8 30.0 L408.8 30.0 L408.8 56.0 L435.0 56.0 L435.0 56.0 L461.2 56.0 L461.2 56.0 L487.5 56.0 L487.5 56.0 L513.8 56.0 L513.8 56.0 L540.0 56.0\" fill=\"none\" stroke=\"#1a9b4b\" stroke-width=\"2.5\"/><text x=\"8\" y=\"98\" font-weight=\"700\">NO(I0.0)</text><path d=\"M120.0 106.0 L146.2 106.0 L146.2 106.0 L172.5 106.0 L172.5 106.0 L198.8 106.0 L198.8 106.0 L198.8 80.0 L225.0 80.0 L225.0 80.0 L251.2 80.0 L251.2 80.0 L277.5 80.0 L277.5 80.0 L303.8 80.0 L303.8 80.0 L330.0 80.0 L330.0 80.0 L356.2 80.0 L356.2 80.0 L382.5 80.0 L382.5 80.0 L408.8 80.0 L408.8 80.0 L408.8 106.0 L435.0 106.0 L435.0 106.0 L461.2 106.0 L461.2 106.0 L487.5 106.0 L487.5 106.0 L513.8 106.0 L513.8 106.0 L540.0 106.0\" fill=\"none\" stroke=\"#1a9b4b\" stroke-width=\"2.5\"/><text x=\"8\" y=\"148\" font-weight=\"700\">P(I0.0)</text><path d=\"M120.0 156.0 L146.2 156.0 L146.2 156.0 L172.5 156.0 L172.5 156.0 L198.8 156.0 L198.8 156.0 L198.8 130.0 L225.0 130.0 L225.0 130.0 L225.0 156.0 L251.2 156.0 L251.2 156.0 L277.5 156.0 L277.5 156.0 L303.8 156.0 L303.8 156.0 L330.0 156.0 L330.0 156.0 L356.2 156.0 L356.2 156.0 L382.5 156.0 L382.5 156.0 L408.8 156.0 L408.8 156.0 L435.0 156.0 L435.0 156.0 L461.2 156.0 L461.2 156.0 L487.5 156.0 L487.5 156.0 L513.8 156.0 L513.8 156.0 L540.0 156.0\" fill=\"none\" stroke=\"#e9a100\" stroke-width=\"2.5\"/><text x=\"8\" y=\"198\" font-weight=\"700\">N(I0.0)</text><path d=\"M120.0 206.0 L146.2 206.0 L146.2 206.0 L172.5 206.0 L172.5 206.0 L198.8 206.0 L198.8 206.0 L225.0 206.0 L225.0 206.0 L251.2 206.0 L251.2 206.0 L277.5 206.0 L277.5 206.0 L303.8 206.0 L303.8 206.0 L330.0 206.0 L330.0 206.0 L356.2 206.0 L356.2 206.0 L382.5 206.0 L382.5 206.0 L408.8 206.0 L408.8 206.0 L408.8 180.0 L435.0 180.0 L435.0 180.0 L435.0 206.0 L461.2 206.0 L461.2 206.0 L487.5 206.0 L487.5 206.0 L513.8 206.0 L513.8 206.0 L540.0 206.0\" fill=\"none\" stroke=\"#2c6cc4\" stroke-width=\"2.5\"/><text x=\"229.0\" y=\"142\" font-size=\"10\">un scan en 0 → 1</text><text x=\"439.0\" y=\"192\" font-size=\"10\">un scan en 1 → 0</text></g></svg></div>\n<h3>Por qué importa</h3>\n<p>Una pulsación dura unos 200 ms: 20 scans. Todo lo que <i>suma</i>, <i>conmuta</i>, <i>desplaza</i> o <i>pasa al paso siguiente</i> ocurriría 20 veces. Los flancos hacen que ocurra una sola vez.</p>\n[[sim:edge]]\n<h3>Cuándo usar el falling edge</h3>\n<ul>\n<li><b>Arrancar al soltar</b>: un pulsador START pegado con cinta o atascado nunca puede arrancar la máquina.</li>\n<li><b>Una pieza ha dejado el sensor</b>: cuenta una caja cuando ha pasado por completo, o libera la siguiente solo cuando la anterior se ha ido.</li>\n<li><b>Algo se ha detenido</b>: N sobre la salida del motor cuenta los paros, sea cual sea su causa.</li>\n</ul>\n<h3>Cómo funciona por dentro un contacto P</h3>\n<p>El PLC guarda en un bit de memoria el valor de la señal del <b>scan anterior</b>. Rising edge = «1 ahora AND 0 en el scan anterior». Puedes construirlo tú mismo con dos rungs, y debes saber leerlo: los programas antiguos están llenos de ellos.</p>\n[[sim:own]]\n<p>El orden importa: el rung del flanco debe ir <b>antes</b> del rung que guarda la señal; si no, compara la señal consigo misma y nunca se dispara. Para un falling edge: NC(señal) NO(scan anterior).</p>\n<h3>Los flancos funcionan con cualquier bit</h3>\n<p>No solo con pulsadores: con una salida (P sobre el motor = «el motor acaba de arrancar»), con el bit de hecho de un timer («el tiempo acaba de cumplirse»), con el bit de hecho de un counter («la caja acaba de llenarse»), con un bit de paso («acabamos de entrar en el paso 3»). El flanco del bit de hecho de un timer o de un counter es una forma muy habitual de hacer algo <b>una sola vez</b> cuando termina.</p>\n<h3>El truco del toggle (un pulsador para ON/OFF)</h3>\n<p>El rung 1 genera un pulso de un scan. El rung 2 invierte el piloto con ese pulso: <code>Lamp := Pulse XOR Lamp</code>.</p>\n[[sim:toggle]]\n<h3>Lo mismo en todas las marcas</h3>\n<div class=\"tbl\"><table>\n<tr><th>PLC Start</th><th>TIA Portal</th><th>Studio 5000</th><th>CODESYS</th></tr>\n<tr><td>P(I0.0)</td><td>-|P|- con su propio bit de memoria de flanco (escrito debajo del contacto), o R_TRIG</td><td>XIC(I0.0)ONS(bit de almacenamiento), o OSR</td><td>-|P|- o una instancia de R_TRIG</td></tr>\n<tr><td>N(I0.0)</td><td>-|N|- con su propio bit de memoria de flanco, o F_TRIG</td><td>XIO(I0.0)ONS(bit de almacenamiento), o OSF</td><td>-|N|- o una instancia de F_TRIG</td></tr>\n</table></div>\n<h3>Trampas</h3>\n<ul>\n<li><b>Sin flanco</b>: ADD, MOV, SHRB o un toggle sobre un contacto de nivel se ejecutan en cada scan mientras se mantiene pulsado el botón.</li>\n<li><b>Memoria de flanco compartida</b>: en TIA Portal y Studio 5000 cada flanco tiene su propio bit de memoria (almacenamiento). Si usas el mismo para dos flancos, uno de ellos no se dispara nunca. PLC Start da a cada flanco el suyo automáticamente.</li>\n<li><b>Un pulso de un scan sobre un piloto</b>: se enciende 10 ms y nadie lo ve. Usa el pulso para hacer SET, toggle, contar o arrancar un timer.</li>\n<li><b>Contactos con rebotes y señales con ruido</b>: varios flancos por una sola pulsación. Filtra primero y toma el flanco después (ver «Triggers en la práctica»).</li>\n</ul>\n<div class=\"callout where\"><b>Dónde:</b> contar piezas, sumar totales, cambiar de modo con un solo pulsador, reconocer alarmas, avanzar un paso de una secuencia exactamente una vez, registrar eventos, arrancar al soltar.</div>",
+  "takeaways": [
+   "P = un scan en 0→1, N = un scan en 1→0.",
+   "Usa flancos para contar, sumar, conmutar, desplazar y avanzar pasos.",
+   "Por dentro, un flanco compara la señal con su valor en el scan anterior.",
+   "Los flancos funcionan con cualquier bit: salidas, timers, counters, pasos.",
+   "Cada flanco necesita su propia memoria."
+  ],
+  "mistakes": [
+   "ADD o MOV con un contacto de nivel: se ejecuta en cada scan.",
+   "Usar la misma memoria de flanco en dos sitios.",
+   "Un flanco hecho a mano con el rung de «recordar» encima del rung del flanco.",
+   "Poner un pulso de un scan en un piloto."
+  ],
+  "sims": {
+   "edge": {
+    "note": "Pulsa una vez y mantén. MW0 se dispara hacia arriba (+1 en cada scan), MW2 suma exactamente 1 al pulsar y MW4 suma 1 al soltar.",
+    "inputs": {
+     "I0.0": "Pulsador"
+    },
+    "outputs": {}
+   },
+   "own": {
+    "note": "Usa Paso a paso para recorrer un scan cada vez mientras mantienes el botón: M0.0 vale 1 solo en el primer scan, porque desde entonces M1.0 recuerda que el botón ya estaba pulsado.",
+    "inputs": {
+     "I0.0": "Pulsador"
+    },
+    "outputs": {}
+   },
+   "toggle": {
+    "inputs": {
+     "I0.0": "ON/OFF"
+    },
+    "outputs": {
+     "Q0.0": "Piloto"
+    }
+   }
+  }
+ },
+ {
+  "id": "scan-traps",
+  "title": "Trampas del scan: orden de los rungs y double coils",
+  "summary": "Por qué una salida debe tener un solo coil y por qué el orden de los rungs cambia el comportamiento.",
+  "body": "\n<h3>Síndrome del double coil</h3>\n<p>Dos coils normales con la misma dirección en dos rungs: el rung 1 pone Q0.0 = 1, el rung 2 lo devuelve enseguida a 0, y al borne solo llega la respuesta del <b>último</b> rung. Pulsar PB1 parece no hacer nada.</p>\n[[sim:dbl]]\n<p>La solución: <b>un coil por salida</b>. Reúne todas las condiciones en un único rung con ramas, o calcula las partes en bits M y haz el OR entre ellos.</p>\n<p>El verificador de PLC Start lo señala como <b>«Double coil»</b>. Muchas herramientas reales no avisan (TIA Portal y Studio 5000 normalmente lo permiten en silencio): usa la lista de cross-reference.</p>\n<h3>Orden de los rungs</h3>\n<p>Como los rungs se resuelven de arriba abajo, un bit escrito en el rung 5 lo ve el rung 6 en el <i>mismo</i> scan, pero el rung 4 solo en el scan <i>siguiente</i>. Normalmente es inofensivo, pero importa en:</p>\n<ul>\n<li>La prioridad de set/reset (gana el de abajo).</li>\n<li>Los pulsos de un scan: un pulso generado <i>debajo</i> del rung que lo usa nunca se ve.</li>\n<li>Las secuencias que deben avanzar solo un paso por scan.</li>\n</ul>\n<div class=\"callout tip\"><b>Truco:</b> usa <b>Paso a paso</b> en el simulador para ir rung por rung y observar cómo cambia el bit a mitad del scan.</div>",
+  "takeaways": [
+   "Una salida, un coil.",
+   "Gana el rung posterior; los rungs anteriores ven los cambios solo en el scan siguiente."
+  ],
+  "mistakes": [
+   "Añadir «un rung más» para la misma salida al corregir un error."
+  ],
+  "sims": {
+   "dbl": {
+    "note": "PB2 funciona, PB1 no hace nada: el rung 2 lo sobrescribe en cada scan.",
+    "inputs": {
+     "I0.0": "PB1",
+     "I0.1": "PB2"
+    },
+    "outputs": {
+     "Q0.0": "Piloto"
+    }
+   }
+  }
+ },
+ {
+  "id": "electrical-basics",
+  "title": "Electricidad básica para gente de PLC",
+  "summary": "Ley de Ohm, 24 V DC y 400 V AC, fusibles, el multímetro, estrella y triángulo, placas de características, el relé térmico y la puesta a tierra.",
+  "body": "<p>Un programador de PLC no tiene por qué ser electricista. Pero en una máquina real, muchos «problemas de programa» son eléctricos: un fusible fundido, un cable roto, una bobina quemada. Si entiendes la tensión, la corriente y el multímetro, encuentras estas fallas en minutos y hablas con los electricistas en su idioma. En las entrevistas de trabajo preguntan mucho por esto.</p>\n\n<h3>Tensión, corriente y resistencia</h3>\n<ul>\n<li>La <b>tensión</b> (U, en voltios, V) es el empuje. Como la presión del agua en una tubería.</li>\n<li>La <b>corriente</b> (I, en amperios, A) es cuánto fluye. Como los litros por segundo.</li>\n<li>La <b>resistencia</b> (R, en ohmios, Ω) es lo difícil que es que fluya. Como una tubería estrecha.</li>\n</ul>\n<p>Están relacionadas por la <b>ley de Ohm</b>: <code>U = I × R</code>. Si conoces dos valores, puedes calcular el tercero.</p>\n<div class=\"tbl\"><table><thead><tr><th>Quieres</th><th>Fórmula</th><th>Ejemplo</th></tr></thead><tbody>\n<tr><td>Corriente</td><td><code>I = U / R</code></td><td>24 V / 600 Ω = 0.04 A = 40 mA</td></tr>\n<tr><td>Resistencia</td><td><code>R = U / I</code></td><td>24 V / 0.1 A = 240 Ω</td></tr>\n<tr><td>Tensión</td><td><code>U = I × R</code></td><td>2 A × 1.5 Ω = 3 V</td></tr>\n<tr><td>Potencia</td><td><code>P = U × I</code></td><td>24 V × 0.04 A ≈ 1 W</td></tr>\n</tbody></table></div>\n<div class=\"callout tip\"><b>Ejemplo resuelto.</b> La bobina de un relé tiene 600 Ω. La salida del PLC da 24 V. Corriente: I = 24 V / 600 Ω = 0.04 A = <b>40 mA</b>. Una salida normal de PLC puede dar 0.5 A, así que no hay problema. Ahora un cable largo: 100 m de ida y 100 m de vuelta, 1.5 Ω en total, y una válvula que consume 2 A. El cable pierde U = 2 A × 1.5 Ω = <b>3 V</b>. La válvula recibe solo 21 V. Por eso los cables largos necesitan más sección.</div>\n\n<h3>24 V DC y 230 / 400 V AC</h3>\n<div class=\"tbl\"><table><thead><tr><th></th><th>24 V DC</th><th>230 / 400 V AC</th></tr></thead><tbody>\n<tr><td>Qué es</td><td>Corriente continua: siempre fluye en el mismo sentido, de + a −.</td><td>Corriente alterna: hace 50 ciclos completos por segundo (50 Hz; 60 Hz en América), así que el sentido cambia 100 veces por segundo.</td></tr>\n<tr><td>Conductores</td><td>L+ (+24 V) y M (0 V)</td><td>230 V entre una fase L y N. 400 V entre dos fases L1, L2, L3.</td></tr>\n<tr><td>Se usa para</td><td>Entradas y salidas del PLC, sensores, relés, válvulas, HMI</td><td>Motores, resistencias calefactoras, bombas y la entrada de la fuente de 24 V</td></tr>\n<tr><td>Peligro</td><td>Se puede tocar sin riesgo</td><td>Mortal. Solo trabajan en ella electricistas formados.</td></tr>\n</tbody></table></div>\n<p><b>¿Por qué 24 V para el control?</b> Se puede tocar sin riesgo (no da descarga eléctrica), así que se puede trabajar cerca. Aun así, es lo bastante fuerte para accionar relés y válvulas con fiabilidad por cables largos y para resistir el ruido. Y todas las marcas la usan: Siemens, Schneider, Beckhoff, Omron, Rockwell. Una sola fuente de alimentación lo alimenta todo.</p>\n\n<h3>Fusibles e interruptores automáticos</h3>\n<p>Un <b>fusible</b> o un <b>interruptor magnetotérmico (MCB)</b> protege los <b>cables</b>. Si circula demasiada corriente (un cortocircuito o una sobrecarga), abre el circuito antes de que el cable se caliente y provoque un incendio. Un fusible se funde y hay que cambiarlo. Un MCB se dispara y se vuelve a conectar.</p>\n<ul>\n<li>Elígelo según el cable: un cable delgado necesita un fusible pequeño.</li>\n<li>Un fusible fundido se ve igual que uno bueno. ¡Mídelo!</li>\n<li>Antes de cambiar un fusible fundido, averigua <b>por qué</b> se fundió. Si no, el nuevo se fundirá también.</li>\n<li>Un fusible <b>no</b> protege a las personas. A las personas las protegen un <b>diferencial</b> (RCD, 30 mA) y la puesta a tierra. Un motor lo protege su <b>relé térmico</b>.</li>\n</ul>\n\n<h3>Mide como un electricista</h3>\n<p>El multímetro tiene un selector: <b>V DC</b> (circuitos de 24 V), <b>V AC</b> (red), <b>Ω</b> (resistencia) y el <b>pitido de continuidad</b>. La punta roja va en el borne V Ω y la negra en COM.</p>\n<div class=\"callout where\"><b>La regla:</b> voltios con la alimentación <b>conectada</b>. Ohmios y pitido con la alimentación <b>desconectada</b>. El modo Ω envía su propia corriente pequeña; la tensión del circuito falsea la lectura y puede dañar el medidor. Antes de tocar: desconecta, bloquea y <b>comprueba con el medidor que no hay tensión</b>.</div>\n<p>La idea clave: en un circuito de 24 V que funciona,</p>\n<div class=\"tbl\"><table><thead><tr><th>Mides entre los extremos de…</th><th>Lees</th><th>Por qué</th></tr></thead><tbody>\n<tr><td>un contacto <b>cerrado</b> o un cable en buen estado</td><td>0 V</td><td>Los dos lados tienen los mismos 24 V. No hay diferencia.</td></tr>\n<tr><td>un contacto <b>abierto</b>, un fusible fundido o un cable roto</td><td>24 V</td><td>Un lado tiene 24 V; la carga lleva el otro lado a 0 V.</td></tr>\n<tr><td>una carga (coil, piloto) que recibe tensión</td><td>24 V</td><td>La carga usa toda la tensión.</td></tr>\n</tbody></table></div>\n<p>El método rápido es <b>recorrer la línea</b>: deja la punta negra en 0 V (M) y mueve la roja a lo largo del circuito, punto por punto. Donde terminan los 24 V, la falla está entre ese punto y el anterior.</p>\n<p>Pruébalo aquí. Aprende las lecturas correctas en el circuito que funciona y luego encuentra las cuatro fallas ocultas. Dos de ellas tienen el mismo síntoma: solo midiendo se distinguen.</p>\n[[hw:meter]]\n\n<h3>Motores trifásicos: ¿estrella o triángulo?</h3>\n<p>Un motor trifásico tiene 3 devanados. Sus extremos están en 6 bornes: U1–U2, V1–V2, W1–W2. Con pequeños puentes metálicos se conectan de una de dos maneras:</p>\n<ul>\n<li><b>Estrella (Y)</b>: un puente une U2, V2 y W2. Cada devanado recibe 400 V / √3 = <b>230 V</b>.</li>\n<li><b>Triángulo (Δ)</b>: tres puentes, cada devanado entre dos fases. Cada devanado recibe los <b>400 V</b> completos.</li>\n</ul>\n<div class=\"callout tip\"><b>La regla:</b> la tensión <b>menor</b> de la placa es la tensión de UN devanado. Si tu red tiene la tensión mayor, conecta en estrella. Si tu red tiene la tensión menor, conecta en triángulo. En una red de 400 V: un motor «230/400 V Δ/Y» funciona en <b>estrella</b>; un motor «400/690 V Δ/Y» funciona en <b>triángulo</b> (y solo un motor así puede usar un arrancador estrella-triángulo, ver <a href=\"#lesson-motor-starters\">Arrancadores de motor</a>).</div>\n<p>Si lo conectas mal, sale caro: un motor de 230/400 V en triángulo sobre 400 V recibe 1.73 veces su tensión, toma unas 3 veces la corriente y se quema. Un motor de 400/690 V en estrella sobre 400 V tiene solo 1/3 de su par: con carga no alcanza la velocidad y se sobrecalienta.</p>\n\n<h3>Leer una placa de características</h3>\n<div class=\"tbl\"><table><thead><tr><th>En la placa</th><th>Significado</th></tr></thead><tbody>\n<tr><td>230/400 V Δ/Y</td><td>Triángulo para una red de 230 V, estrella para una red de 400 V</td></tr>\n<tr><td>13.6/7.9 A</td><td>Corriente nominal: 13.6 A en triángulo (230 V), 7.9 A en estrella (400 V)</td></tr>\n<tr><td>4.0 kW</td><td>Potencia mecánica en el eje (no la que se toma de la red)</td></tr>\n<tr><td>cos φ 0.83</td><td>Factor de potencia: parte de la corriente solo crea el campo magnético</td></tr>\n<tr><td>1440 min⁻¹</td><td>Velocidad a plena carga. 4 polos a 50 Hz = 1500 rpm; la diferencia es el deslizamiento</td></tr>\n<tr><td>IP55 · Ins.Cl. F · S1</td><td>Protegido contra polvo y chorros de agua · devanados hasta 155 °C · servicio continuo</td></tr>\n</tbody></table></div>\n<p>Comprueba los números: √3 × 400 V × 7.9 A × 0.83 ≈ 4.5 kW eléctricos. Con un rendimiento del 88.6 % son 4.0 kW en el eje. Cuadra.</p>\n\n<h3>Ajustar el relé térmico</h3>\n<p>El <b>relé térmico</b> (o el guardamotor) protege el motor contra demasiada corriente durante demasiado tiempo: una bomba bloqueada, una fase que falta, una carga demasiado pesada. Es un modelo térmico del motor.</p>\n<ul>\n<li>Ajústalo a la <b>corriente nominal de la placa</b> para la conexión que uses. En la red de 400 V en estrella de arriba: <b>7.9 A</b>.</li>\n<li>Demasiado alto: el motor no está protegido. Demasiado bajo: se dispara sin motivo en un día caluroso.</li>\n<li>En un arrancador estrella-triángulo el relé suele ir en las líneas del motor; entonces se ajusta a 0.58 × la corriente nominal. Lee el esquema.</li>\n<li>Su contacto NC <b>95–96</b> va a una entrada del PLC (o al circuito del contactor). Cabléalo NC: así un cable roto parece un disparo, que es seguro.</li>\n<li>Después de un disparo: deja enfriar el motor, busca la causa y luego rearma. Nunca subas el ajuste para «arreglar» los disparos.</li>\n</ul>\n\n<h3>Puesta a tierra (PE)</h3>\n<p>El cable verde-amarillo es el <b>PE</b>, la tierra de protección. Todas las partes metálicas (tablero, carcasa del motor, bastidor de la máquina) se conectan a él. Si un cable con tensión toca la carcasa, circula enseguida una corriente grande a tierra y el fusible o el diferencial desconectan. Sin PE la carcasa quedaría con tensión y la siguiente persona que la toque recibiría una descarga.</p>\n<ul>\n<li>El PE nunca se conmuta ni se protege con fusible, y nunca es un conductor de trabajo: no lo uses como 0 V.</li>\n<li>En muchos tableros el 0 V (M) de la fuente de 24 V está conectado al PE. Así, un cable de 24 V que toque el tablero funde el fusible de inmediato, en lugar de quedar oculto hasta que una segunda falla arranque la máquina por sí sola.</li>\n</ul>\n<div class=\"callout where\"><b>Dónde:</b> el PLC solo ve 1 o 0. Una falla eléctrica se manifiesta como una entrada que nunca llega o una salida que no hace nada. Tu vista online (watch table de TIA Portal, valores online de Machine Expert o CODESYS, TwinCAT online, I/O map de Omron, tag monitor de Studio 5000) muestra lo que ve el PLC. El medidor muestra lo que hay realmente en el cable. Usa los dos.</div>",
+  "takeaways": [
+   "Ley de Ohm: U = I × R. Una bobina de 600 Ω a 24 V toma 40 mA.",
+   "Los circuitos de control usan 24 V DC: se pueden tocar sin riesgo, son suficientemente fuertes y son iguales en todas las marcas.",
+   "Voltios con la alimentación conectada; ohmios y pitido con la alimentación desconectada.",
+   "En un contacto cerrado o un cable bueno lees 0 V; en uno abierto lees 24 V.",
+   "Un fusible protege el cable, un diferencial protege a las personas, el relé térmico protege el motor.",
+   "La tensión menor de la placa es la del devanado: red = tensión mayor → estrella, red = tensión menor → triángulo.",
+   "Ajusta el relé térmico a la corriente de la placa para la conexión que uses.",
+   "El PE conecta todas las partes metálicas a tierra para que una falla desconecte al instante."
+  ],
+  "mistakes": [
+   "Medir ohmios con la alimentación conectada: la lectura no vale nada y el medidor puede dañarse.",
+   "Leer 0 V en un contacto y decir que está cerrado, cuando no hay tensión en ninguno de sus lados.",
+   "Medir un circuito de 24 V DC con el selector en V AC y ver casi 0 V.",
+   "Cambiar un fusible fundido sin buscar el cortocircuito que lo fundió.",
+   "Conectar un motor de 230/400 V en triángulo en una red de 400 V: se quema.",
+   "Subir el ajuste del relé térmico para evitar los disparos en lugar de buscar la causa.",
+   "Usar el cable PE como retorno de 0 V."
+  ]
+ }
+]

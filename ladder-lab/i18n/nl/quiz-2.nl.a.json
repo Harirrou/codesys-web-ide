@@ -1,0 +1,842 @@
+[
+ {
+  "bank": "QUIZ",
+  "i": 274,
+  "q": "Welke uitgangskaart kan een lamp van 230 V AC schakelen?",
+  "a": [
+   "Een relaisuitgang of een triac-uitgang",
+   "Alleen een PNP-transistoruitgang",
+   "Alleen een NPN-transistoruitgang",
+   "Elke kaart: de spanning maakt niet uit"
+  ],
+  "why": "Transistoruitgangen zijn voor 24 V DC. Relaiscontacten en triacs kunnen AC schakelen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 275,
+  "q": "Een 2-draads sensor is uit, maar de ingang leest nog steeds 1. Wat helpt?",
+  "a": [
+   "Een afvoerweerstand van de ingang naar 0 V",
+   "Een vrijloopdiode over de sensordraden",
+   "Een grotere zekering in de sensorvoeding",
+   "Een langere kabel naar de ingangskaart"
+  ],
+  "why": "De sensor lekt ongeveer 1.5 mA als hij uit is. De weerstand leidt deze stroom langs de ingang."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 276,
+  "q": "De PLC moet een verwarming van 10 A schakelen. De uitgangskaart geeft maximaal 2 A. Wat doe je?",
+  "a": [
+   "De uitgang een magneetschakelaar laten schakelen",
+   "Twee uitgangen parallel schakelen",
+   "Een dikkere draad naar de verwarming leggen",
+   "De uitgang heel snel pulseren"
+  ],
+  "why": "Een tussenschakelaar (contactor): de PLC schakelt 0.1 A, de contactor schakelt de 10 A vanaf zijn eigen zekering."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 277,
+  "q": "Welk knoptype is op een HMI goed voor START?",
+  "a": [
+   "Momentary: alleen 1 zolang je indrukt",
+   "Set: wordt 1 en blijft daarna 1",
+   "Toggle: wisselt bij elke nieuwe aanraking",
+   "Elk type: de PLC lost het wel op"
+  ],
+  "why": "Een bit dat 1 blijft, kan de machine na een stop of een spanningsuitval zelf weer starten."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 278,
+  "q": "Aan welke tag moet de lamp ‘pomp draait’ op de HMI gekoppeld worden?",
+  "a": [
+   "De pompuitgang van de PLC",
+   "Het START-knopbit van de HMI",
+   "Het STOP-knopbit",
+   "Het alarmbit van de pomp"
+  ],
+  "why": "De lamp moet laten zien wat de pomp werkelijk doet, niet wat de operator gevraagd heeft."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 279,
+  "q": "Waarom hebben goede HMI-schermen een grijze achtergrond?",
+  "a": [
+   "Zodat alarmen in kleur opvallen",
+   "Zodat het scherm minder stroom gebruikt",
+   "Zodat het paneel goedkoper te maken is",
+   "Zodat het scherm sneller ververst"
+  ],
+  "why": "Als alles kleurrijk is, vindt het oog het ene rode alarm niet. Kleur bewaar je voor afwijkende toestanden."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 280,
+  "q": "Welke bits zijn 1 in het hexadecimale getal 16#000A?",
+  "a": [
+   "Bit 1 en 3",
+   "Bit 0 en 2",
+   "Bit 2 en 4",
+   "Bit 1 en 2"
+  ],
+  "why": "A is 10 = 8 + 2 = binair 1010. Vanaf 0 rechts geteld: bit 1 en bit 3."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 281,
+  "q": "MW10 bevat 16#12AB. Wat is het resultaat van WAND(MW10,16#00FF,MW12)?",
+  "a": [
+   "16#00AB",
+   "16#1200",
+   "16#12FF",
+   "16#FFAB"
+  ],
+  "why": "AND houdt alleen de bits over waar het masker een 1 heeft: hier de lage byte."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 282,
+  "q": "Je wilt bit 7 van een word inschakelen en de andere bits laten zoals ze zijn. Welke bewerking?",
+  "a": [
+   "OR met 16#0080",
+   "AND met 16#0080",
+   "XOR met 16#FF7F",
+   "AND met 16#FF7F"
+  ],
+  "why": "OR zet de bits die in het masker 1 zijn en laat de andere ongemoeid."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 283,
+  "q": "Een PROFIdrive-aandrijving krijgt 16#047F vanaf de eerste PLC-scan en start niet. Waarom?",
+  "a": [
+   "Ze moet het ON-bit eerst als 0 zien",
+   "Het word is te groot voor deze aandrijving",
+   "Bit 10 moet 0 zijn om te starten",
+   "Ze heeft 16#FFFF nodig om te starten"
+  ],
+  "why": "De aandrijving heeft eerst 16#047E nodig, daarna 16#047F: een flank op bit 0. Ze mag niet zelf starten bij het inschakelen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 284,
+  "q": "Een duimwiel toont 1234 in BCD. Wat lees je als je het word als normaal getal neemt?",
+  "a": [
+   "4660",
+   "1234",
+   "4321",
+   "0"
+  ],
+  "why": "BCD 1234 is het bitpatroon 16#1234, en 16#1234 als getal is 4660. Converteer met BCD_I."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 285,
+  "q": "NORM_X(0,AIW0,27648,MR0) en AIW0 is 13824. Wat staat er in MR0?",
+  "a": [
+   "0.5",
+   "50.0",
+   "13824.0",
+   "2.0"
+  ],
+  "why": "NORM_X geeft aan waar de waarde tussen min en max ligt, als 0.0 … 1.0. Precies halverwege is 0.5."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 286,
+  "q": "MR0 is 2.9. Wat schrijft TRUNC(MR0,MW0)?",
+  "a": [
+   "2",
+   "3",
+   "2.9",
+   "29"
+  ],
+  "why": "TRUNC kapt de decimalen af. ROUND zou 3 geven."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 287,
+  "q": "Waarom test je een REAL niet met ‘gelijk aan’?",
+  "a": [
+   "Kleine afrondfouten laten de test missen",
+   "REAL-getallen kunnen helemaal niet vergeleken worden",
+   "De PLC stopt met een typefout",
+   "Gelijk aan is trager dan kleiner dan"
+  ],
+  "why": "0.1 tien keer opgeteld is in floating point 1.0000001, niet 1.0. Gebruik grenzen of een venster."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 288,
+  "q": "De PLC-cyclustijd is 40 ms. Een sensor geeft een puls van 5 ms. Wat ziet het hoofdprogramma?",
+  "a": [
+   "Soms de puls, meestal niets",
+   "Elke puls, maar iets te laat",
+   "Elke puls, maar telkens dubbel",
+   "Een puls van precies 40 ms"
+  ],
+  "why": "De ingangen worden één keer per cyclus gelezen. Een puls van 5 ms zie je alleen als hij er toevallig op dat moment is."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 289,
+  "q": "Waar moet een PID-blok worden aangeroepen?",
+  "a": [
+   "In een periodieke taak met een vaste tijd",
+   "In het hoofdprogramma, in elke cyclus",
+   "In een hardware-interrupt van een sensor",
+   "In de opstartcode, slechts één keer"
+  ],
+  "why": "De PID-berekening gebruikt de tijd tussen de aanroepen. Alleen een periodieke taak maakt die tijd exact."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 290,
+  "q": "Een programma heeft een lus die wacht tot een sensor aangaat. De sensor is defect. Wat gebeurt er?",
+  "a": [
+   "De watchdog stopt de CPU",
+   "De lus stopt na tien pogingen",
+   "De CPU slaat die ene rung over",
+   "De sensoringang wordt geforceerd aan"
+  ],
+  "why": "De cyclus eindigt nooit, de limiet voor de cyclustijd wordt overschreden en de CPU gaat naar STOP met alle uitgangen uit."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 291,
+  "q": "Wat doet een interrupt met het hoofdprogramma?",
+  "a": [
+   "Het pauzeert het, voert zich uit en laat het verdergaan",
+   "Het beëindigt het en start een hele nieuwe cyclus",
+   "Het wacht tot de cyclus klaar is",
+   "Het draait ernaast op een tweede CPU"
+  ],
+  "why": "Een programma met hogere prioriteit neemt de CPU meteen over. Het hoofdprogramma gaat verder waar het gestopt was."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 292,
+  "q": "Waar staan S, F en P voor in de risicograaf?",
+  "a": [
+   "Severity, frequency, possibility to avoid",
+   "Safety, function en het performance level",
+   "Speed, force, positie van het gevaar",
+   "Sensor, feedback, vermogenscontactor"
+  ],
+  "why": "Hoe ernstig is het letsel, hoe vaak is iemand er, en kan die persoon het vermijden."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 293,
+  "q": "Ernstig letsel, operator is er vaak, geen kans om te ontsnappen. Welk performance level is vereist?",
+  "a": [
+   "PL e",
+   "PL c",
+   "PL a",
+   "PL b"
+  ],
+  "why": "S2, F2, P2 is het slechtste pad van de graaf: het hoogste niveau, e."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 294,
+  "q": "Wat is het belangrijkste verschil tussen een Category 1 en een Category 3 veiligheidsschakeling?",
+  "a": [
+   "Category 3 heeft twee kanalen",
+   "Category 3 gebruikt een gewone PLC",
+   "Category 3 heeft geen noodstop nodig",
+   "Category 3 werkt zonder spanning"
+  ],
+  "why": "Met twee kanalen stopt één enkele fout de veiligheidsfunctie niet. Category 1 heeft één beproefd kanaal."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 295,
+  "q": "Wat is stopcategorie 1?",
+  "a": [
+   "Een gecontroleerde stop, daarna spanning uit",
+   "Meteen spanning uit, de motor loopt uit",
+   "Een gecontroleerde stop, spanning blijft aan",
+   "Een stop met de stopknop van de operator"
+  ],
+  "why": "Categorie 0 schakelt de spanning meteen af. Categorie 1 remt eerst. Categorie 2 houdt de spanning aan bij stilstand."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 296,
+  "q": "Wat stel je als eerste in bij een nieuwe frequentieregelaar?",
+  "a": [
+   "De motorgegevens van het typeplaatje",
+   "De kleuren van het toetsenbordscherm",
+   "Het adres op het PLC-netwerk",
+   "Het wachtwoord voor de parameters"
+  ],
+  "why": "Spanning, stroom, frequentie en toerental. Al het andere in de regelaar wordt hieruit berekend."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 297,
+  "q": "Een regelaar slaat elke keer af op ‘overspanning’ als een zware ventilator stopt. Wat helpt?",
+  "a": [
+   "Een langere uitlooptijd",
+   "Een kortere uitlooptijd",
+   "Een hogere maximale frequentie",
+   "Een lagere nominale motorstroom"
+  ],
+  "why": "De ventilator drijft de motor aan, die energie terugvoedt. Een langere ramp of een remweerstand lost het op."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 298,
+  "q": "De nominale stroom in de regelaar is veel hoger ingesteld dan op het typeplaatje van de motor. Wat is het risico?",
+  "a": [
+   "De motor is niet beveiligd en kan doorbranden",
+   "De regelaar slaat bij elke start af",
+   "De motor draait nu de verkeerde kant op",
+   "De motor draait sneller dan zijn limiet"
+  ],
+  "why": "De motorbeveiliging van de regelaar werkt met deze waarde. Te hoog betekent dat ze voor deze motor nooit afslaat."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 299,
+  "q": "In PackML raakt upstream zonder product. Welke state past bij jouw machine?",
+  "a": [
+   "Suspended",
+   "Held door een operator",
+   "Aborted",
+   "Complete"
+  ],
+  "why": "Suspended betekent: bij mij is alles goed, de oorzaak ligt buiten. Held betekent dat de oorzaak in deze machine zit."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 300,
+  "q": "Wat is bijzonder aan PackML-states die op -ing eindigen?",
+  "a": [
+   "Ze eindigen vanzelf",
+   "Ze hebben een operatorcommando nodig",
+   "Ze zijn alleen te verlaten met Abort",
+   "Ze worden alleen in handbedrijf gebruikt"
+  ],
+  "why": "Acting states doen een taak en gaan door als die klaar is. Waiting states hebben een commando nodig."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 301,
+  "q": "Wat moet er na een Abort gebeuren voordat de machine weer kan produceren?",
+  "a": [
+   "Clear, dan Reset, dan Start",
+   "Start, dan Clear, dan Reset",
+   "Unhold, dan opnieuw Start",
+   "Alleen Start: Abort reset zichzelf"
+  ],
+  "why": "Aborted → Clear → Stopped → Reset → Idle → Start. Een persoon moet bevestigen dat de storing weg is."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 302,
+  "q": "Wat is LIC-101 op een P&ID?",
+  "a": [
+   "Een niveauregelaar in loop 101",
+   "Een niveauschakelaar, zeer laag",
+   "Een debietzender, loop 101",
+   "Een lamp voor een alarm, nummer 101"
+  ],
+  "why": "L = level, I = indicating, C = controller. Meestal is het een PID in de PLC, getoond op de HMI."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 303,
+  "q": "Een oorzaak-gevolgmatrix heeft drie X in de kolom ‘Pomp stoppen’. Hoe ziet de rung eruit?",
+  "a": [
+   "Drie voorwaarden parallel stoppen de pomp",
+   "Drie voorwaarden in serie stoppen de pompmotor",
+   "Drie pompen worden door één voorwaarde gestopt",
+   "Drie timers starten na elkaar"
+  ],
+  "why": "Elke X is één oorzaak voor dat gevolg. Elk van hen moet de pomp stoppen: OR."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 304,
+  "q": "Wat is de laatste stap van het vergrendelen (lock-out) voordat je gaat werken?",
+  "a": [
+   "Controleer of het spanningsloos is: probeer te starten, meet",
+   "Zeg tegen de operator dat het werk klaar is",
+   "Haal het hangslot weer van de hoofdschakelaar",
+   "Druk nog twee keer op de noodstop"
+  ],
+  "why": "Vertrouw nooit alleen op de schakelaar. Probeer een start en meet met een tester die je net gecontroleerd hebt."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 305,
+  "q": "Waarom is een noodstop niet genoeg voor reparatiewerk?",
+  "a": [
+   "Hij stopt de machine maar scheidt de energie niet af",
+   "Hij werkt alleen als de PLC nog in RUN staat",
+   "Hij zit te ver weg van de meeste machinedelen",
+   "Hij slijt als je er te vaak op drukt"
+  ],
+  "why": "Iemand kan hem weer ontgrendelen, en opgeslagen lucht, olie of een opgetilde last zijn er nog. Alleen afscheiden met een hangslot is veilig."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 306,
+  "q": "Waar dient een STRUCT (UDT) voor?",
+  "a": [
+   "Om de gegevens van één apparaat bij elkaar te houden",
+   "Om een programma veel sneller te laten draaien",
+   "Om een stapnummer een duidelijke naam te geven",
+   "Om een blok op een vast tijdstip aan te roepen"
+  ],
+  "why": "Start, terugmelding, storing en bedrijfsuren van een motor onder één naam, en hetzelfde type voor elke motor."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 307,
+  "q": "Wat is het verschil tussen een function en een function block?",
+  "a": [
+   "Een function block bewaart zijn waarden tussen aanroepen",
+   "Een function block kan maar één keer aangeroepen worden",
+   "Een function kan timers gebruiken, een block niet",
+   "Een function is in ladder geschreven, een block alleen in ST"
+  ],
+  "why": "Een function heeft geen geheugen: dezelfde ingangen, hetzelfde resultaat. Een function block heeft een instance met eigen data."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 308,
+  "q": "Wat doet de PLC bij een handshake tussen PLC en robot als hij DONE ziet?",
+  "a": [
+   "Hij haalt START weg",
+   "Hij zet START opnieuw",
+   "Hij verandert het opdrachtnummer",
+   "Hij schakelt de robot uit"
+  ],
+  "why": "START uit vertelt de robot dat DONE gezien is. De robot laat dan DONE vallen en is klaar voor de volgende opdracht."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 309,
+  "q": "Wanneer mag de machinedeur in een robotcel dicht?",
+  "a": [
+   "Als de robot CLEAR meldt",
+   "Als de robot BUSY meldt",
+   "Zodra START gegeven is",
+   "Als het product bij de invoer ligt"
+  ],
+  "why": "CLEAR betekent dat de arm buiten de machine is. Zonder dat zou de deur de arm raken."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 310,
+  "q": "Waarom zet je het opdrachtnummer vóór START en niet tegelijk?",
+  "a": [
+   "De robot leest het nummer als START komt",
+   "De robot heeft het nummer nodig om in te schakelen",
+   "De PLC kan maar één bit per scan schrijven",
+   "Het opdrachtnummer is een veiligheidssignaal"
+  ],
+  "why": "Als beide tegelijk veranderen, kan de robot een oud of half veranderd nummer lezen en de verkeerde opdracht uitvoeren."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 311,
+  "q": "Een motorcoil is ON. Daarna springt het programma in elke scan over die rung. Wat doet de motor?",
+  "a": [
+   "Hij blijft ON",
+   "Hij gaat meteen OFF",
+   "Hij knippert met de scan mee",
+   "Hij gaat na één scan OFF"
+  ],
+  "why": "Rungs waar overheen gesprongen wordt, worden niet gescand, dus hun uitgangen houden de laatste toestand."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 312,
+  "q": "Een MCR-zone is uitgeschakeld. Erin zitten een gewone coil en een latched (SET) bit, beide ON. Wat gebeurt er?",
+  "a": [
+   "De coil gaat uit, het latched bit blijft",
+   "Beide gaan op exact hetzelfde moment uit",
+   "Beide blijven aan, net als daarvoor",
+   "Het latched bit gaat uit, de gewone coil blijft aan"
+  ],
+  "why": "De rungs worden als onwaar opgelost. Een onware rung laat een gewone coil vallen, maar voert geen SET of RESET uit."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 313,
+  "q": "Drie onderdelen worden in een FIFO geladen: 1, 2, 3. Welke komt er als eerste uit?",
+  "a": [
+   "Onderdeel 1",
+   "Onderdeel 3",
+   "Onderdeel 2",
+   "Geen: hij is vol"
+  ],
+  "why": "First in, first out: de oudste waarde vertrekt als eerste. Een LIFO zou onderdeel 3 geven."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 314,
+  "q": "Wat moet het programma controleren voordat het een waarde in een wachtrij laadt?",
+  "a": [
+   "Dat de wachtrij niet FULL is",
+   "Dat de wachtrij helemaal EMPTY is",
+   "Dat de laatste waarde een goed product was",
+   "Dat de PLC in de first scan zit"
+  ],
+  "why": "Een load in een volle wachtrij gaat verloren, en alle latere resultaten schuiven naar het verkeerde product."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 315,
+  "q": "Wat is een sequencer (SQO, drum)?",
+  "a": [
+   "Een tabel met uitgangspatronen met een pointer",
+   "Een timerblok dat alle machinecycli telt",
+   "Een lijst met de laatste twintig alarmen van een lijn",
+   "Een blok dat een tabel getallen op grootte sorteert"
+  ],
+  "why": "Elke puls verplaatst de pointer één rij en kopieert die rij naar de uitgangen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 316,
+  "q": "Op een veiligheidsrelais brandt alleen de voedings-LED. Wat is de meest waarschijnlijke reden?",
+  "a": [
+   "Een noodstop of een deur staat open",
+   "Het relais zelf is defect en moet vervangen worden",
+   "De motor heeft een overbelasting en is afgeslagen",
+   "Het PLC-programma heeft het relais gestopt"
+  ],
+  "why": "Spanning aan en beide ingangs-LED’s uit betekent dat de twee kanalen open zijn: een component is bediend."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 317,
+  "q": "Waarom worden de NC-contacten van de twee contactoren in het startcircuit van een veiligheidsrelais geschakeld?",
+  "a": [
+   "Een vastgelaste contactor blokkeert dan de volgende start",
+   "Zodat de contactoren iets sneller aantrekken",
+   "Zodat het relais een veel grotere motor kan schakelen",
+   "Zodat de resetknop minder stroom nodig heeft"
+  ],
+  "why": "Dit is de terugkoppellus. Een contactor die niet afgevallen is, houdt zijn NC-contact open, en het relais kan niet gereset worden."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 318,
+  "q": "Een tweekanaals noodstop heeft één vastgelaste contact. Wat doet het veiligheidsrelais?",
+  "a": [
+   "Het stopt en weigert dan opnieuw te starten",
+   "Het merkt niets en blijft draaien als voorheen",
+   "Het stopt pas als de resetknop twee keer is ingedrukt",
+   "Het schakelt over op automatische start om de machine te sparen"
+  ],
+  "why": "Het tweede kanaal opent nog wel, dus de machine stopt. Het relais ziet dan dat één kanaal nooit geopend is en blokkeert de herstart."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 319,
+  "q": "Wat heeft een bewaakte reset (bewaakte start) nodig?",
+  "a": [
+   "Een nieuwe druk op de resetknop",
+   "De resetknop de hele tijd ingedrukt",
+   "Een resetsignaal van de noodstop zelf",
+   "Geen knop: het relais start zelf"
+  ],
+  "why": "Het relais let op een verandering van het knopsignaal. Een vastzittende of overbrugde knop start de machine niet."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 0,
+  "q": "Leg het adres MW4 op een Siemens-PLC uit.",
+  "a": [
+   "Merkerword nummer 4, het vierde word in de PLC, met eigen 16 bits",
+   "Een merkerword dat bij byte 4 begint: het gebruikt byte 4 en 5",
+   "Een merkerbit ter grootte van een word",
+   "Module 4, draad W"
+  ],
+  "why": "M = merkergeheugen, W = word (16 bits), 4 = de byte waar het begint. Zeg er dan bij wat daaruit volgt: MW5 zou overlappen, het volgende vrije word is MW6."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 1,
+  "q": "Twee waarden in een Siemens-programma beïnvloeden elkaar, maar elke rung is goed als je hem apart test. Wat controleer je?",
+  "a": [
+   "De scantijd van de PLC en de volgorde van de rungs in het blok",
+   "De adressen: gebruiken ze dezelfde bytes (MW10 en MW11, MD20 en MW22, een bit in een word)",
+   "Het netwerk",
+   "De voeding"
+  ],
+  "why": "Overlap geeft geen fout en geen waarschuwing. De toewijzingslijst in de software toont elke byte en wie hem gebruikt."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 2,
+  "q": "Hoe voorkom je overlappende geheugenadressen in een nieuw project?",
+  "a": [
+   "Tien vrije bytes tussen alle adressen laten en de lijst op papier schrijven",
+   "Geen adressen gebruiken: benoemde variabelen in data blocks of tags, door de software geplaatst",
+   "Alleen bits gebruiken",
+   "Alleen double words gebruiken"
+  ],
+  "why": "Symbolisch programmeren is tegenwoordig de standaard. Zijn M-adressen verplicht: één lijst, words in stappen van 2, double words in stappen van 4."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 3,
+  "q": "Een TON is ingesteld op 2 s. Zijn ingang is 1.5 s aan, uit, en daarna 4 s aan. Wat doet de uitgang?",
+  "a": [
+   "Tweemaal aan: telkens 2 s na de ingang en samen met de ingang uit",
+   "Hij gaat nooit aan, want het eerste signaal was te kort",
+   "Alleen de tweede keer: aan na 2 s, uit met de ingang",
+   "Precies 2 s aan na elke rising edge"
+  ],
+  "why": "Een TON heeft zijn ingang de hele tijd nodig. Een korter signaal zet de tijd terug op 0. Als de ingang wegvalt, valt de uitgang meteen weg."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 4,
+  "q": "Een ventilator moet 30 s blijven draaien nadat de verwarming is uitgeschakeld. Welke timer gebruik je?",
+  "a": [
+   "TON",
+   "TOF",
+   "TP",
+   "Een counter"
+  ],
+  "why": "Uitschakelvertraging: de uitgang gaat aan met de ingang en blijft de ingestelde tijd aan nadat de ingang uitgaat."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 5,
+  "q": "Een TP (pulse timer) is ingesteld op 1 s. De ingang blijft 5 s aan. Hoe lang is de uitgang aan?",
+  "a": [
+   "5 s",
+   "1 s",
+   "6 s",
+   "Tot een reset"
+  ],
+  "why": "Een pulse timer geeft een vaste lengte. Een langere ingang maakt hem niet langer, en een nieuwe flank tijdens de puls wordt genegeerd."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 6,
+  "q": "Een stukteller telt soms 2 voor één onderdeel. Wat controleer je eerst?",
+  "a": [
+   "De scantijd: bij een trage scan wordt hetzelfde onderdeel in twee scans gelezen en dubbel geteld",
+   "Dat de teller op een rising edge telt en dat het sensorsignaal niet stuitert",
+   "De grootte van de counter: een 16-bit counter verdubbelt als hij bijna vol is",
+   "De netwerkkabel naar de HMI"
+  ],
+  "why": "Tel op de flank, niet op het niveau. Kijk dan naar het signaal: een trillend onderdeel, een gat in het onderdeel of een slechte sensorpositie geeft twee flanken. Een korte inschakelvertraging filtert dat."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 7,
+  "q": "Een up counter (CTU) heeft zijn preset bereikt. Er komen meer pulsen. Wat gebeurt er?",
+  "a": [
+   "Hij stopt bij de preset en wacht daar tot de reset-ingang komt",
+   "Hij gaat zelf terug naar 0 en begint een nieuwe ronde",
+   "Hij blijft tellen; de uitgang blijft aan tot een reset",
+   "De PLC gaat met een overflow-fout naar STOP"
+  ],
+  "why": "De uitgang betekent: count is gelijk aan of groter dan de preset. De count loopt door. Alleen de reset-ingang brengt hem terug naar 0."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 8,
+  "q": "Je hebt een lamp nodig die 1 s aan en 1 s uit knippert. Er is geen klokbit. Hoe?",
+  "a": [
+   "Eén TON met 1 s: zijn uitgang is vanzelf 1 s aan en 1 s uit",
+   "Twee timers die elkaar resetten",
+   "Een counter met preset 2 die de scans van de PLC telt",
+   "Het kan niet in ladder, alleen in Structured Text"
+  ],
+  "why": "T1 loopt zolang T2 niet klaar is. Als T1 klaar is, loopt T2. Als T2 klaar is, reset hij T1 en begint alles opnieuw. De lamp volgt een van beide."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 9,
+  "q": "Wat is het verschil tussen een TON en een RTO (TONR)?",
+  "a": [
+   "De RTO begint zijn tijd bij elke nieuwe ingang opnieuw bij nul, de TON niet",
+   "De RTO houdt zijn tijd vast als de ingang uitgaat en heeft een reset nodig",
+   "De RTO telt af van de preset naar nul",
+   "Er is geen: RTO is alleen een andere naam voor TON"
+  ],
+  "why": "Een retentive timer telt de tijd over meerdere signalen op: draaiuren, totale verwarmingstijd. Hij blijft klaar tot je hem reset."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 10,
+  "q": "In een tijddiagram gaat de uitgang aan bij de derde rising edge van de ingang en blijft aan. Welke instructie zit erachter?",
+  "a": [
+   "TON met een tijd van 3 s",
+   "TOF met een tijd van 3 s",
+   "CTU met preset 3",
+   "TP die drie keer gestart wordt"
+  ],
+  "why": "Een uitgang die afhangt van het aantal flanken is een counter. Hij verandert aan het BEGIN van de derde puls."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 11,
+  "q": "Een timer is ingesteld op 100 ms. De scantijd is 40 ms. Wanneer ziet het programma ‘klaar’?",
+  "a": [
+   "Precies na 100 ms: timers lopen in hardware en zijn onafhankelijk van de scan",
+   "Tot één scan te laat: ongeveer 120 ms",
+   "Na 40 ms",
+   "Nooit: een tijd korter dan drie scans is niet toegestaan"
+  ],
+  "why": "Het programma kijkt één keer per scan naar de timer. Dus een timer kan tot één scan te laat gezien worden. Korte tijden vragen om een snelle taak of een hardwarefunctie."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 12,
+  "q": "In welke volgorde werkt een PLC in elke scan?",
+  "a": [
+   "Het programma uitvoeren en elke ingang lezen op het moment dat een contact hem gebruikt",
+   "De ingangen lezen, het programma uitvoeren, de uitgangen schrijven",
+   "De uitgangen schrijven, het programma uitvoeren, de ingangen lezen",
+   "Alles tegelijk, zoals in een relaisschakeling"
+  ],
+  "why": "De ingangen worden aan het begin één keer gekopieerd, zodat ze tijdens de scan niet veranderen. De uitgangen gaan aan het einde tegelijk naar buiten."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 13,
+  "q": "Dezelfde coil Q0.0 wordt in twee rungs door een gewone coil beschreven. Wat gebeurt er?",
+  "a": [
+   "De PLC voegt de twee rungs samen: de uitgang is aan als een van beide waar is",
+   "De eerste rung wint, want die wordt eerst uitgevoerd",
+   "De laatste rung wint: de eerste heeft geen effect",
+   "De PLC stopt met de fout ‘double coil’"
+  ],
+  "why": "Elke rung overschrijft het bit. Alleen het laatste resultaat bereikt de uitgang. Schrijf elke uitgang op één plek."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 14,
+  "q": "Een bit wordt in rung 10 gezet en in rung 5 gelezen. Wanneer ziet rung 5 de nieuwe waarde?",
+  "a": [
+   "In dezelfde scan, want een bit verandert meteen",
+   "In de volgende scan",
+   "Na 1 s",
+   "Nooit"
+  ],
+  "why": "De scan loopt van boven naar beneden. Rung 5 is al uitgevoerd, dus ziet de waarde een scan later. De volgorde van de rungs kan ertoe doen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 15,
+  "q": "Hoe bouw je een machinesequentie die makkelijk te debuggen is?",
+  "a": [
+   "Eén lange rung per uitgang, met alle voorwaarden van de hele cyclus erin",
+   "Een stapnummer: transities veranderen de stap, uitgangen kijken alleen naar de stap",
+   "Veel SET- en RST-coils, geplaatst waar elke beweging gebeurt",
+   "Alleen timers: elke beweging krijgt een vaste tijd"
+  ],
+  "why": "Eén word bevat de stap. Je kunt hem online volgen en ziet meteen waar de machine wacht en welke voorwaarde ontbreekt."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 16,
+  "q": "Wanneer gebruik je een rising-edge (P) contact?",
+  "a": [
+   "Als iets één keer per druk moet gebeuren: tellen, toggelen, volgende stap",
+   "Bij elke ingang, voor de zekerheid: een flank filtert ruis en stuiterende contacten weg",
+   "Bij de noodstop, zodat hij in de eerste scan reageert",
+   "Nooit: een flank is te kort om door de uitgangen gezien te worden"
+  ],
+  "why": "Een flank is één scan lang waar. Zonder flank zou een ADD of een counter in elke scan lopen zolang de knop ingedrukt is."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 17,
+  "q": "Wat betekent ‘stop dominant’?",
+  "a": [
+   "De STOP-ingang wordt in elke scan eerst gelezen, vóór alle andere ingangen",
+   "Als START en STOP samen ingedrukt zijn, wint STOP",
+   "STOP is een grotere knop",
+   "STOP is op de eerste ingang aangesloten"
+  ],
+  "why": "In een seal-in staat het STOP-contact in serie met alles. Bij SET en RST komt de reset-rung als laatste."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 18,
+  "q": "Een 16-bit INT bevat 30 000. Het programma telt er 5 000 bij op. Wat is het risico?",
+  "a": [
+   "Geen: de PLC maakt er zelf een 32-bit getal van als dat nodig is",
+   "Het gaat boven 32 767: het loopt om, verzadigt of stopt de PLC, afhankelijk van het merk",
+   "De PLC rondt het af naar 32 000",
+   "Het wordt een REAL"
+  ],
+  "why": "Een INT loopt van -32 768 tot 32 767. Totalen, pulsen en tijden in ms hebben een 32-bit DINT nodig."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 19,
+  "q": "Een druksensor geeft 4 tot 20 mA voor 0 tot 10 bar. De PLC leest 12 mA. Wat is de druk?",
+  "a": [
+   "6 bar",
+   "5 bar",
+   "7.5 bar",
+   "12 bar"
+  ],
+  "why": "12 mA ligt precies halverwege 4 en 20 (8 van 16 mA). De helft van 10 bar is 5 bar."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 20,
+  "q": "Je moet één rung wijzigen op een draaiende machine bij een klant. Wat doe je eerst?",
+  "a": [
+   "Online gaan en hem meteen wijzigen: een online change laat de machine doordraaien, dus er kan niets gebeuren",
+   "Het programma dat nu in de PLC staat opslaan en met jouw kopie vergelijken",
+   "Het PLC-geheugen resetten",
+   "De spanning uitschakelen"
+  ],
+  "why": "Zonder back-up van de werkelijke toestand kun je niet terug. Daarna: de operator informeren, wijzigen, testen, commentaar toevoegen, de nieuwe versie opslaan."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 21,
+  "q": "Voorwaartse en achterwaartse contactoren mogen nooit samen sluiten. Waar leg je de interlock?",
+  "a": [
+   "Alleen in het programma: software-interlocks zijn getest en slijten niet zoals contacten",
+   "Alleen op de HMI, als een vergrendelde knop",
+   "In het programma EN in de bedrading (NC-contacten of een mechanische vergrendeling)",
+   "Nergens: de operator let erop"
+  ],
+  "why": "Het programma kan fout zijn, een contactor kan blijven plakken. De hardware-interlock werkt als de software het niet doet."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 22,
+  "q": "Waarom kopieer je in sommige ontwerpen aan het begin van het programma een ingang naar een merkerbit?",
+  "a": [
+   "Het is sneller: de PLC leest een merkerbit tien keer sneller dan een ingang van een kaart",
+   "Eén plek koppelt het echte adres aan een naam: een gewijzigde draad vraagt één wijziging",
+   "Ingangen kunnen niet direct in ladder gebruikt worden",
+   "Om geheugen te besparen"
+  ],
+  "why": "Een I/O-mappinglaag houdt de logica vrij van hardware-adressen. Ze geeft ook één plek voor filteren en voor forceren bij tests."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 23,
+  "q": "Wat is het verschil tussen een seal-in en een SET-coil na een spanningsuitval?",
+  "a": [
+   "Geen: beide zijn bits, en alle bits worden 0 als de PLC na een uitval weer start",
+   "De seal-in is na de uitval uit. Een SET-bit in retentive geheugen staat nog aan",
+   "De seal-in blijft aan, het SET-bit is uit",
+   "SET is na een uitval altijd uit"
+  ],
+  "why": "Dit bepaalt of de machine zelf start als de spanning terugkomt. Run-commando’s mogen niet retentive zijn."
+ }
+]

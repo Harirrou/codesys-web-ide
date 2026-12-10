@@ -1,0 +1,328 @@
+[
+{
+"id": "ped-crossing",
+"level": 6,
+"plant": "traffic",
+"title": "Attraversamento pedonale a richiesta",
+"brief": "Con <b>RUN</b> attivo, le auto hanno <b>verde</b> finché un pedone preme il pulsante (un tocco breve va ricordato). Poi: <b>giallo 2 s</b> → <b>rosso + Via libera 5 s</b> → di nuovo verde in attesa della richiesta successiva. Fermarsi ogni volta che Via libera è spento. RUN off: rosso.",
+"hints": [
+"Fai il latch di un bit di memoria «richiesta» con il pulsante; lascialo cadere quando il timer della fase rossa è scaduto.",
+"La richiesta avvia un timer giallo da 2 s; il suo bit done avvia un timer rosso da 5 s.",
+"Verde = RUN AND NOT richiesta. Giallo = richiesta AND NOT timer-giallo-done. Via libera = timer giallo done."
+],
+"tests": [
+"Il verde aspetta una richiesta",
+"Un tocco breve avvia il ciclo",
+"RUN off è rosso"
+],
+"never": [
+"Via libera era acceso mentre le auto avevano il verde!",
+"Via libera era acceso durante il giallo!"
+]
+},
+{
+"id": "bottling",
+"level": 6,
+"plant": "bottling",
+"title": "Linea di riempimento bottiglie",
+"brief": "<b>START</b> avvia la linea (STOP ferma tutto). Il nastro porta le bottiglie alla riempitrice. Quando una bottiglia <b>arriva</b> in posizione: ferma il nastro, apri la valvola di riempimento finché la bottiglia è <b>piena</b>, chiudila, poi passa alla bottiglia successiva. Niente versamenti, niente sovrariempimenti, niente bottiglie sottoriempite. Spia di marcia accesa mentre la linea gira.",
+"hints": [
+"Fai il latch di un bit di memoria «linea in marcia».",
+"La bottiglia resta in posizione dopo il riempimento, quindi avvia il riempimento sul rising edge P(I0.2) di «bottiglia in posizione», non sul livello.",
+"Passo di riempimento: SET all’arrivo, RESET quando è piena. Nastro = in marcia AND NOT riempimento. Valvola = riempimento AND NOT piena."
+],
+"tests": [
+"Si ferma e riempie la prima bottiglia",
+"Riempie una serie di bottiglie",
+"STOP durante il riempimento"
+]
+},
+{
+"id": "mixer",
+"level": 6,
+"plant": "mixer",
+"title": "Ricetta del miscelatore a lotti",
+"brief": "Un lotto per ogni <b>START</b> (il recipiente deve essere vuoto): ① valvola A fino al 40 % ② valvola B fino all’80 %, agitatore acceso ③ continua a miscelare per <b>5 s</b> e riscalda a <b>60 °C</b> (riscaldatore solo sotto i 60 °C) ④ scarico fino a svuotare ⑤ spia <b>Lotto completato</b> per 2 s, poi di nuovo pronto. STOP interrompe e torna a riposo. Usa un numero di passo in <b>MW0</b>.",
+"hints": [
+"Un rung di transizione per passo: CMP(MW0==n) AND condizione → MOV(n+1, MW0).",
+"Il passo 3 → 4 richiede entrambe: timer di miscelazione done AND temperatura OK.",
+"Le uscite decodificano il passo: valvola A al passo 1, valvola B al passo 2, agitatore ai passi 2–3, riscaldatore al passo 3 AND NOT temperatura OK, scarico al passo 4, spia al passo 5."
+],
+"tests": [
+"Usa il registro del passo",
+"Produce un buon lotto",
+"Due lotti di fila",
+"STOP interrompe"
+]
+},
+{
+"id": "elevator",
+"level": 6,
+"plant": "elevator",
+"title": "Ascensore a 3 piani",
+"brief": "I pulsanti di chiamata sono <b>ricordati</b> finché non vengono serviti. La cabina va a un piano chiamato, <b>si ferma al sensore del piano</b>, apre la porta per <b>3 s</b>, poi la chiude. Una chiamata per il piano in cui si trova la cabina apre soltanto la porta. La cabina non deve mai muoversi con la porta aperta, mai andare in entrambe le direzioni, mai superare il piano 1 o 3.",
+"hints": [
+"SET di un bit di memoria per chiamata; RESET quando la porta è stata aperta 3 s a quel piano.",
+"Salva l’ultimo piano visto in MW0 (MOV 1/2/3 dai sensori di piano). Allora «chiamata sopra» = (chiamata 2 AND MW0 < 2) OR (chiamata 3 AND MW0 < 3).",
+"«In servizio» = a un piano che ha una chiamata. La porta si apre durante il servizio e con il motore spento. I motori richiedono: porta chiusa, non in servizio, comando porta spento e l’altro motore spento."
+],
+"tests": [
+"Una chiamata al piano attuale apre la porta",
+"Sale al piano 3 e lo serve",
+"Torna giù al piano 1",
+"Ricorda due chiamate"
+],
+"never": [
+"SU e GIÙ insieme."
+]
+},
+{
+"id": "sorter",
+"level": 6,
+"plant": "sorter",
+"title": "Selezionatore di scatole con tracciamento",
+"brief": "<b>START</b> avvia il nastro (STOP lo ferma). Alla stazione di controllo, ricorda se la scatola è <b>alta</b>. Quando quella scatola raggiunge lo spintore, <b>ferma il nastro</b>, estendi lo spintore finché è avanti, ritrailo finché è a riposo, poi prosegui. Le scatole basse arrivano fino in fondo. Al massimo una scatola tra la stazione di controllo e lo spintore.",
+"hints": [
+"Sul rising edge di «scatola al controllo», SET di un bit «alta in attesa» se la fotocellula alta è coperta.",
+"Sul rising edge di «scatola allo spintore» con «alta in attesa»: SET di un passo di spinta che ferma il nastro.",
+"Spinta: estendi fino ad «avanti», poi un bit di ritorno ritrae fino a «a riposo»; poi reset del passo di spinta, del bit di ritorno e di «alta in attesa»."
+],
+"tests": [
+"Seleziona le scatole",
+"Il nastro si ferma durante la spinta",
+"STOP"
+]
+},
+{
+"id": "carwash",
+"level": 6,
+"plant": "carwash",
+"title": "Autolavaggio automatico",
+"brief": "Luce verde = entra. Con un’auto in posizione e il portale a riposo, <b>START</b> avvia: ① portale avanti con <b>sapone + spazzole</b> fino a fine corsa ② portale indietro con <b>risciacquo + spazzole</b> fino a riposo ③ <b>asciugatore 4 s</b> ④ luce verde: esci; torna a riposo quando l’auto se n’è andata. Luce rossa durante il lavaggio. <b>STOP</b> interrompe il lavaggio e il portale torna a riposo (dopo il rilascio di STOP). Niente spruzzi senza un’auto.",
+"hints": [
+"Numero di passo in MW0: 0 riposo, 1 passata avanti, 2 passata indietro, 3 asciugatura, 4 uscita.",
+"Le transizioni usano i finecorsa del portale, un TON per l’asciugatura e «auto in posizione» che va off per 4 → 0.",
+"Homing dopo STOP: portale indietro anche al passo 0 finché il portale non è a riposo e STOP non è premuto. Luce verde solo quando il portale è a riposo."
+],
+"tests": [
+"Lava un’auto correttamente",
+"Senza auto, niente lavaggio",
+"STOP interrompe e riporta a riposo il portale"
+],
+"never": [
+"Portale avanti e indietro insieme."
+]
+},
+{
+"id": "pump-station",
+"level": 6,
+"plant": "pumps",
+"title": "Stazione di pompaggio duty / standby",
+"brief": "In <b>AUTO</b>: avvia la pompa <b>duty</b> quando il livello raggiunge il 70 % e fermala al 20 %. <b>Scambia</b> duty e standby dopo ogni ciclo di pompaggio, così le due pompe si usurano in modo uguale. Se il livello raggiunge comunque l’<b>85 %</b>, attiva l’allarme e fai girare anche la pompa <b>standby</b>, fino al 20 %. Una pompa scattata non deve mai essere comandata, e quella sana subentra come duty.",
+"hints": [
+"Latch della richiesta: AUTO AND (>70 % OR richiesta) AND >20 %. Latch standby: uguale con >85 %.",
+"Commuta un bit «la pompa 2 è duty» sul falling edge N(...) del latch di richiesta: il pattern del toggle a un pulsante.",
+"La pompa 1 è duty se (NOT toggle AND pompa 1 OK) OR pompa 2 non OK. Pompa 1 = P1 OK AND ((richiesta AND P1 duty) OR standby)."
+],
+"tests": [
+"Ciclo della pompa duty, poi scambio",
+"Usura uguale nel tempo",
+"Temporale: la pompa standby aiuta",
+"La pompa 1 scatta: subentra la pompa 2",
+"Niente in manuale"
+]
+},
+{
+"id": "level-control",
+"level": 6,
+"plant": "atank",
+"title": "Regolazione analogica del livello (regolatore P)",
+"brief": "Mantieni la scalatura e gli allarmi di «Scala un segnale di livello 4–20 mA». In <b>AUTO</b>, tieni il livello vicino al <b>50 %</b> con un regolatore proporzionale: <b>errore = 50 − livello %</b>, <b>valvola % = errore × 10</b>, limitata a 0…100 %, inviata come <b>AQW0 = valvola % × 320</b>. AUTO off: valvola chiusa (AQW0 = 0).",
+"hints": [
+"SUB(50,MW0,MW2) dà l’errore; MUL(MW2,10,MW4) la valvola %.",
+"Limita con i confronti: CMP(MW4<0) → MOV(0,MW4) e CMP(MW4>100) → MOV(100,MW4). Metti il MOV(0,MW4) manuale dopo di essi.",
+"MUL(MW4,320,AQW0) su un contatto sempre attivo. Nota che il livello si stabilizza un poco sotto il 50 %: è l’offset proporzionale."
+],
+"tests": [
+"Tiene il livello vicino al 50 %",
+"Regge una richiesta alta",
+"Valvola limitata al 100 %",
+"Il manuale chiude la valvola"
+]
+},
+{
+"id": "traffic-night",
+"level": 6,
+"plant": "traffic",
+"title": "Semaforo con modalità notte",
+"brief": "RUN on (giorno): il ciclo normale Verde 5 s → Giallo 2 s → Rosso 5 s, Via libera durante il rosso. RUN off (notte): il <b>giallo lampeggia</b> a circa 1 Hz e tutte le altre luci sono spente, anche quelle dei pedoni.",
+"hints": [
+"Parti dalla soluzione del semaforo.",
+"Giallo = (fase gialla del giorno) OR (NOT RUN AND SM0.5).",
+"Rosso e Fermarsi ora richiedono RUN in serie."
+],
+"tests": [
+"Notte: il giallo lampeggia",
+"Ciclo diurno"
+],
+"never": [
+"Via libera era acceso mentre le auto avevano il verde!"
+]
+},
+{
+"id": "washer",
+"level": 6,
+"plant": "washer",
+"title": "Programma di lavatrice",
+"brief": "START (porta chiusa): ① <b>blocca la porta</b> finché è bloccata ② <b>riempi</b> fino al livello di lavaggio ③ <b>riscalda</b> a 40 °C ④ <b>lava 12 s</b>, cestello che gira <b>2 s a sinistra / 2 s a destra</b> ⑤ <b>scarica</b> fino a svuotare ⑥ <b>centrifuga 4 s</b> (cestello a destra + centrifuga, pompa di scarico accesa) ⑦ sblocca, <b>Spia fine</b> finché la porta non viene aperta. <b>STOP</b> durante un ciclo: prima scarica, poi sblocca. La porta deve restare bloccata ogni volta che c’è acqua all’interno.",
+"hints": [
+"Passi 0–7 in MW0, più il passo 9 «scarico dopo STOP» che va al 7.",
+"Ritmo del cestello: due timer con reset incrociato (il pattern del flasher) mentre sei al passo 4. Interblocca sinistra/destra con contatti NC.",
+"Il blocco porta è attivo ai passi 1–6 e 9. Pompa di scarico ai passi 5, 6 e 9."
+],
+"tests": [
+"Lava un carico pulito",
+"Il cestello inverte il senso",
+"STOP scarica prima di sbloccare",
+"Nessun avvio con la porta aperta"
+],
+"never": [
+"Cestello a sinistra e a destra insieme."
+]
+},
+{
+"id": "crane",
+"level": 6,
+"plant": "crane",
+"title": "Carroponte: consegna da A a C",
+"brief": "START (carroponte in A, gancio su, carico in attesa): abbassa il gancio, attiva il <b>magnete</b>, aspetta 0.5 s, solleva, <b>traslazione fino a C</b>, abbassa, magnete off, aspetta 0.5 s, solleva, torna in A. Mai traslare con il gancio giù. <b>STOP mette in pausa</b> tutti i movimenti finché è tenuto, e il magnete deve <b>continuare a tenere</b> il carico. Il lampeggiante lampeggia durante un ciclo.",
+"hints": [
+"Nove passi: 0 riposo, 1 giù, 2 presa, 3 su, 4 traslazione a destra, 5 giù, 6 rilascio, 7 su, 8 traslazione a sinistra.",
+"Metti NO(STOP) solo nei rung dei movimenti, non nella logica dei passi né nel rung del magnete. Così ottieni la «pausa».",
+"Magnete = passi 2–5."
+],
+"tests": [
+"Consegna un carico",
+"STOP mette in pausa, il magnete tiene",
+"Senza carico, niente avvio"
+],
+"never": [
+"Traslazione a sinistra e a destra insieme.",
+"Sollevamento su e giù insieme."
+]
+},
+{
+"id": "indexer",
+"level": 6,
+"plant": "indexer",
+"title": "Tavola rotante a indexaggio",
+"brief": "Con <b>AUTO</b> attivo e la tavola in posizione, lavora le stazioni: <b>pressa</b> un pezzo sotto la pressa (giù fino in fondo, poi lascia risalire per molla), ed <b>espelli</b> un pezzo alla stazione di espulsione. Quando la pressa è su, all’espulsione non è rimasto niente e l’espulsore è a riposo, <b>fai avanzare</b> la tavola di una posizione. Avanza solo se c’è un pezzo a una qualsiasi stazione. Ogni pezzo deve essere pressato prima di essere espulso.",
+"hints": [
+"Passi: 0 attesa, 1 lavorazione alle stazioni, 2 indexaggio. 0 → 1 quando è in posizione AND c’è un pezzo al carico, alla pressa o all’espulsione.",
+"Ricorda «pressato in questa sosta» in M0.0 (SET a pressa giù, RESET durante l’indexaggio). Pressa = passo 1 AND pezzo alla pressa AND NOT M0.0.",
+"Il passo 2 finisce sul rising edge P(I0.1) di «in posizione», perché la tavola parte in posizione."
+],
+"tests": [
+"Pressa ed espelle tre pezzi",
+"A riposo senza pezzi",
+"La pressa trattiene la tavola"
+]
+},
+{
+"id": "auto-batching",
+"level": 6,
+"plant": "conveyor",
+"title": "Linea di dosaggio automatica",
+"brief": "START avvia il nastro <b>e l’alimentatore</b> (che lascia cadere una scatola ogni 1.5 s); STOP ferma entrambi. Conta le scatole alla fotocellula. Ogni <b>5 scatole</b>: ferma nastro e alimentatore per <b>3 s</b> mentre il cartone si chiude (Q0.1 on), poi continua con un nuovo lotto. Conta i lotti finiti in <b>MW10</b>.",
+"hints": [
+"CTU(C0,5) sulla fotocellula; C0 done avvia un TON da 3 s.",
+"Quando il TON è done: ADD 1 a MW10 sul suo rising edge, e RST C0. Questo termina la pausa da solo.",
+"Un rung può pilotare due coil: dirama alla colonna di uscita."
+],
+"tests": [
+"Pausa dopo 5 scatole",
+"Continua il dosaggio",
+"STOP"
+],
+"tags": {
+"Q0.1": "Chiusura cartone",
+"Q0.2": "Alimentatore"
+}
+},
+{
+"id": "gate",
+"level": 6,
+"plant": "gate",
+"title": "Cancello scorrevole con un solo telecomando",
+"brief": "Un solo pulsante <b>remote</b> fa tutto, come i veri controllori per cancelli: chiuso → <b>apri</b>; aperto → <b>chiudi</b>; in movimento → <b>stop</b>; fermo → vai nel verso <b>opposto</b> a prima. Quando è completamente aperto, <b>chiusura automatica dopo 10 s</b> (il timer riparte finché la fotocellula è coperta). In chiusura, una <b>fotocellula</b> coperta o la <b>costa di sicurezza</b> fanno invertire il cancello, che si apre. STOP lo ferma. La lampada lampeggia mentre si muove.",
+"hints": [
+"Stati in MW0: 0 chiuso, 1 in apertura, 2 aperto, 3 in chiusura, 4 fermo. Ricorda l’ultima direzione in un bit (SET in apertura, RESET in chiusura).",
+"Una pressione deve causare un solo cambiamento. Usa il pattern dello stato successivo: prima MOV(MW0, MW2), poi ogni transizione scrive MW2, e alla fine MOV(MW2, MW0). Così una pressione non può mai andare a cascata 1 → 4 → 3 in uno scan.",
+"Chiusura automatica: TON nello stato 2 con il contatto fotocellula libera in serie."
+],
+"tests": [
+"Apre, poi si chiude da solo",
+"Pressione durante l’apertura: si ferma, la pressione successiva chiude",
+"La fotocellula inverte la chiusura",
+"Nessuna chiusura automatica se bloccato",
+"La costa di sicurezza inverte",
+"La lampada lampeggia durante il movimento"
+],
+"never": [
+"Motori di apertura e chiusura insieme."
+]
+},
+{
+"id": "compressor",
+"level": 6,
+"plant": "compressor",
+"title": "Stazione compressore d’aria",
+"brief": "START abilita, STOP disabilita e azzera i guasti. Quando la pressione è <b>sotto 6 bar</b>, avvia il motore <b>a vuoto</b>, poi dopo <b>2 s</b> apri la valvola di carico. A <b>8 bar</b> chiudi la valvola di carico ma tieni il motore <b>in folle per 15 s</b> (run-on); se la pressione scende di nuovo sotto 6 bar ricarica senza riavviare. Dopo 15 s in folle, fermati. Il motore può avviarsi al massimo 3 volte al minuto. <b>Termico</b> o <b>10 bar</b> fermano tutto e memorizzano la spia di guasto finché non si preme STOP.",
+"hints": [
+"Bit di richiesta: SET sotto 6 bar, RESET a 8 bar. Di nuovo isteresi.",
+"Run-on: TON(15 s) alimentato da «motore in marcia AND NOT richiesta». Motore = abilitato AND NOT guasto AND (richiesta OR (motore AND NOT run-on done)).",
+"Avvio a vuoto: TON(2 s) dal motore; valvola di carico = richiesta AND quel timer done."
+],
+"tests": [
+"Avvio a vuoto, poi compressione a 8 bar",
+"Run-on, poi stop",
+"Ricarica senza riavviare",
+"Il termico memorizza il guasto"
+]
+},
+{
+"id": "capline",
+"level": 6,
+"plant": "capline",
+"title": "Linea di riempimento e tappatura (stazioni in parallelo)",
+"brief": "START/STOP. Il nastro gira finché una bottiglia <b>arriva</b> alla riempitrice; poi aspetta mentre <b>entrambe le stazioni lavorano nello stesso tempo</b>: riempi la bottiglia alla riempitrice fino a riempimento, e tappa la bottiglia alla tappatrice (tappatrice giù fino in fondo, <b>avvita 1 s</b>, di nuovo su). Solo quando la bottiglia è piena, il tappo è fatto (o non c’era nessuna bottiglia alla tappatrice) e la tappatrice è su, il nastro riparte.",
+"hints": [
+"Un bit di «sosta» M0.1: SET sul rising edge di «bottiglia alla riempitrice», RESET quando entrambe le stazioni hanno finito.",
+"Due bit di stazione finita: riempimento finito (SET a pieno) e tappatura finita (SET quando il timer di avvitatura da 1 s termina). Azzerali mentre il nastro gira.",
+"Stazione 2 finita = NOT bottiglia alla tappatrice OR tappatura finita. Quel ramo OR è la chiave delle stazioni in parallelo."
+],
+"tests": [
+"Riempie e tappa ogni bottiglia",
+"Le stazioni lavorano in parallelo",
+"STOP"
+]
+},
+{
+"id": "palletizer",
+"level": 6,
+"plant": "palletizer",
+"title": "Pallettizzatore: file, strati, pallet",
+"brief": "START/STOP. Costruisci pallet da <b>3 strati</b>; ogni strato è di <b>2 file</b> da <b>3 scatole</b>. Spingi ogni scatola sul tavolo delle file (avanti, poi a riposo); dopo 3 scatole spingi la fila sul pallet; dopo 2 file <b>abbassa l’elevatore di uno strato</b>; dopo 3 strati manda il <b>pallet in uscita</b> (spia pallet pieno accesa) e aspetta un nuovo pallet. Il nastro di ingresso gira solo con lo spintore scatole a riposo. Mai muovere uno spintore o l’elevatore contro un altro.",
+"hints": [
+"Passi: 0 attesa scatola, 1 spingi scatola, 2 spintore scatole indietro, 3 spingi fila, 4 spintore file indietro, 5 abbassa, 6 pallet in uscita, 7 attesa nuovo pallet.",
+"Tre counter: C0 scatole per fila (3), C1 file per strato (2), C2 strati per pallet (3). Ognuno conta la condizione «in quel passo AND il movimento è finito».",
+"Due transizioni lasciano il passo 2: al 3 se C0 è done, altrimenti di nuovo allo 0. Stesso pattern per i passi 4 e 5."
+],
+"tests": [
+"Costruisce un pallet completo",
+"File da tre",
+"Abbassa dopo due file",
+"STOP ferma il nastro di ingresso"
+]
+}
+]
