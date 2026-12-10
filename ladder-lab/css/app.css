@@ -32,9 +32,9 @@
   --p-box: #d3a15f; --p-box-edge: #86591f; --p-wall: #cfc4b3; --p-inside: #3a4145; --p-door: #9aa6ad; --p-door2: #8a979f;
   --p-ground: #798287; --p-knob: #22272a; --p-chip: #dcdfdb; --p-glass2: rgba(150, 180, 200, .35);
 
-  --f-display: "IBM Plex Sans Condensed", "IBM Plex Sans", "Arial Narrow", sans-serif;
-  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --f-display: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Devanagari", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "IBM Plex Mono", "Noto Sans Devanagari", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   /* the type scale: every text size in the app is one of these */
   --t-11: .6875rem; --t-12: .75rem; --t-13: .8125rem; --t-14: .875rem; --t-16: 1rem; --t-18: 1.125rem; --t-20: 1.25rem; --t-24: 1.5rem;
   --t-h1: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
@@ -1458,3 +1458,6 @@ a.dy-card:hover { border-color: #b45309; box-shadow: 0 4px 14px rgba(0, 0, 0, .1
 .lang-pick { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
 .lang-pick .btn { min-width: 140px; min-height: 48px; justify-content: center; font-size: var(--t-16); }
 .gl-en { display: block; font: 500 var(--t-12) var(--f-mono); color: var(--muted); margin-top: 2px; }
+/* Hindi: Devanagari letters have marks above and below the line, so titles need more line height */
+html:lang(hi) h1, html:lang(hi) h2, html:lang(hi) h3, html:lang(hi) .card h3 { line-height: 1.4; }
+html:lang(hi) body { --lh-tight: 1.4; }

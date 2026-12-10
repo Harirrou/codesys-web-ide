@@ -1,0 +1,587 @@
+{
+ "levels": {
+  "1": {
+   "name": "Basis",
+   "sub": "Hoe een PLC denkt: contacten, coils, AND / OR"
+  },
+  "2": {
+   "name": "Geheugen en motorbesturing",
+   "sub": "Latchen, set/reset, interlocks, edges"
+  },
+  "3": {
+   "name": "Timers",
+   "sub": "On-delay, off-delay, puls, retentive, tijdgestuurde sequences"
+  },
+  "4": {
+   "name": "Counters en data",
+   "sub": "Tellen, vergelijken, words, veldapparaten"
+  },
+  "5": {
+   "name": "Sequences en professionele praktijk",
+   "sub": "Stapbesturing, state machines, veiligheid, structuur"
+  },
+  "6": {
+   "name": "Projecten uit de praktijk",
+   "sub": "Complete machines: vullijn, mixer, lift, sorteerinstallatie, wasstraat, pompstation, niveauregeling"
+  },
+  "7": {
+   "name": "Structured Text (ST)",
+   "sub": "IF, CASE, FOR, WHILE, REPEAT, arrays en function blocks, zoals in CODESYS"
+  }
+ },
+ "topics": {
+  "basics": {
+   "title": "Ladder-basis",
+   "blurb": "Contacten, coils, NO / NC, AND / OR en de scan cycle.",
+   "intro": "Dit leer je hier: hoe een PLC ingangen leest en uitgangen schakelt. Contacten, coils, NO en NC, AND en OR, adressen en de scan cycle.",
+   "quiz": [
+    "Quiz niveau 1",
+    "Sollicitatiegesprek: basis"
+   ]
+  },
+  "electrical": {
+   "title": "Elektrotechnische basis en bedrading",
+   "blurb": "Volt, ampère, de wet van Ohm, de multimeter, motoren en I/O-bedrading.",
+   "intro": "Dit leer je hier: de elektrotechniek rond de PLC. De wet van Ohm, 24 V-stuurstroomkringen, meten met een multimeter, driefasenmotoren en hun motorplaatje, het thermisch relais en hoe ingangen en uitgangen worden bedraad.",
+   "quiz": [
+    "Sollicitatiegesprek: elektrotechniek en bedrading",
+    "Sollicitatiegesprek: elektrische schema’s"
+   ]
+  },
+  "addresses": {
+   "title": "Geheugen en adressen",
+   "blurb": "Bits, bytes, words: waar elke waarde staat, bij elk merk.",
+   "intro": "Dit leer je hier: hoe het PLC-geheugen is opgebouwd en hoe je een adres leest bij Siemens, CODESYS, Schneider, Omron en Rockwell. Welke adressen overlappen, wat een stroomuitval overleeft en hoe je een nette tag table bijhoudt. Begin met de geheugenwand.",
+   "quiz": [
+    "Quiz niveau 2",
+    "Sollicitatiegesprek: basis"
+   ],
+   "tool": "Open de geheugenwand"
+  },
+  "memory": {
+   "title": "Latches en geheugen",
+   "blurb": "Seal-in, set / reset, edges en interlocks.",
+   "intro": "Dit leer je hier: hoe een programma iets onthoudt. Seal-in, set en reset, edges (one-shots), interlocks en de valkuilen van de scan.",
+   "quiz": [
+    "Quiz niveau 2",
+    "Sollicitatiegesprek: programmeren"
+   ]
+  },
+  "timers": {
+   "title": "Timers",
+   "blurb": "TON, TOF, TP, RTO, knipperschakelingen en tijdgestuurde stappen.",
+   "intro": "Dit leer je hier: wachten, vertragen en knipperen. TON-, TOF-, TP- en RTO-timers, en machines die op tijd draaien.",
+   "quiz": [
+    "Quiz niveau 3",
+    "Sollicitatiegesprek: timers en counters"
+   ]
+  },
+  "counters": {
+   "title": "Counters en rekenen",
+   "blurb": "Counters, vergelijken, rekenen, shift registers en encoders.",
+   "intro": "Dit leer je hier: tellen en rekenen. Counters, vergelijken, words en rekenwerk, 32-bits getallen, shift registers en encoders.",
+   "quiz": [
+    "Quiz niveau 4",
+    "Sollicitatiegesprek: timers en counters"
+   ]
+  },
+  "blocks": {
+   "title": "Blocks en structuur",
+   "blurb": "FC en FB van het eerste block tot sollicitatieniveau, en een duidelijke programma-indeling.",
+   "intro": "Dit leer je hier: hoe je een programma schrijft dat makkelijk te lezen en te hergebruiken is. Function blocks (FB) en functions (FC), een duidelijke programma-indeling en hoe je een project plant.",
+   "quiz": [
+    "Sollicitatiegesprek: programmeren",
+    "Sollicitatiegesprek: projecten en praktijk"
+   ]
+  },
+  "sequences": {
+   "title": "Sequences en modes",
+   "blurb": "Stapsequences, GRAFCET / SFC en OFF / MAN / AUTO.",
+   "intro": "Dit leer je hier: hoe een machine de ene stap na de andere doet. Stapnummers, GRAFCET / SFC, de modes OFF / MANUAL / AUTO, homing en wat je doet als er iets misgaat.",
+   "quiz": [
+    "Quiz niveau 5"
+   ]
+  },
+  "pneumatics": {
+   "title": "Pneumatische cilinders",
+   "blurb": "Alle ventieltypen, eindsensors, cilindersequences, pick and place.",
+   "intro": "Dit leer je hier: hoe een PLC luchtcilinders aanstuurt. Ventielen, eindsensors, cilindersequences en een pick-and-place-station.",
+   "quiz": [
+    "Sollicitatiegesprek: pneumatiek en hydrauliek"
+   ]
+  },
+  "hydraulics": {
+   "title": "Hydrauliek",
+   "blurb": "Aggregaat, pers, tweehandenbediening, proportionele kleppen.",
+   "intro": "Dit leer je hier: hoe oliedruk wordt bestuurd. Het aggregaat, een perscyclus, tweehandenbediening, een accumulator en proportionele kleppen.",
+   "quiz": [
+    "Sollicitatiegesprek: pneumatiek en hydrauliek"
+   ]
+  },
+  "motors": {
+   "title": "Motoren en aandrijvingen",
+   "blurb": "Start / stop, omkeren, ster-driehoek, softstarter, VFD.",
+   "intro": "Dit leer je hier: hoe je een motor start, stopt en omkeert. Ster-driehoek, softstarter en toerengeregelde aandrijvingen (VFD).",
+   "quiz": [
+    "Sollicitatiegesprek: aandrijvingen en motion",
+    "Quiz niveau 2"
+   ]
+  },
+  "starting": {
+   "title": "Motorstartschakelingen",
+   "blurb": "DOL, ster-driehoek, autotransformator, weerstanden, softstarter, VFD: schakeling en ladder.",
+   "intro": "Dit leer je hier: de zeven manieren om een driefasenmotor te starten. Per manier: de hoofdstroomkring, waarom de aanloopstroom lager wordt, het ladderprogramma en wat ook met een PLC vast bedraad blijft. Met een schakelingensimulator waarin je de contactors ook met de hand kunt sluiten.",
+   "quiz": [
+    "Sollicitatiegesprek: motorstarten",
+    "Sollicitatiegesprek: elektrotechniek en bedrading",
+    "Quiz niveau 4"
+   ]
+  },
+  "motion": {
+   "title": "Motion en servo’s",
+   "blurb": "Servo-assen: inschakelen, jog, homing en positioneren.",
+   "intro": "Dit leer je hier: hoe een PLC een servo-as beweegt. Inschakelen, jog, homing, naar een positie gaan en de as instellen vanaf een HMI.",
+   "quiz": [
+    "Sollicitatiegesprek: aandrijvingen en motion"
+   ]
+  },
+  "analog": {
+   "title": "Analoog en PID",
+   "blurb": "4–20 mA-sensors, schalen, temperatuur, gewicht en PID.",
+   "intro": "Dit leer je hier: hoe je echte waarden zoals niveau, temperatuur en gewicht leest. 4–20 mA-signalen, schalen, en aan/uit-regeling en PID-regeling.",
+   "quiz": [
+    "Sollicitatiegesprek: analoog en PID"
+   ]
+  },
+  "safety": {
+   "title": "Machineveiligheid",
+   "blurb": "Noodstop, veiligheidsrelais / veiligheids-PLC, afschermdeuren, lichtgordijnen.",
+   "intro": "Dit leer je hier: hoe je mensen bij een machine veilig houdt. Noodstop, veiligheidsrelais of veiligheids-PLC, afschermdeuren, lichtgordijnen en tweehandenbediening.",
+   "quiz": [
+    "Sollicitatiegesprek: veiligheid",
+    "Netwerken: veiligheidsnetwerken"
+   ]
+  },
+  "alarms": {
+   "title": "Alarmen en HMI",
+   "blurb": "Hoorn, bevestigen, first-out, HMI-teksten en panelen.",
+   "intro": "Dit leer je hier: hoe een machine de operator vertelt wat er mis is. Alarmen met hoorn, bevestigen en first-out, en teksten en knoppen op de HMI.",
+   "quiz": []
+  },
+  "data": {
+   "title": "Data, recepten en strings",
+   "blurb": "Data blocks, arrays, recepten, strings en barcodes.",
+   "intro": "Dit leer je hier: hoe je data opslaat en gebruikt. Data blocks, arrays, recepten, tekststrings en een barcodelezer die codes naar een etiketprinter stuurt.",
+   "quiz": []
+  },
+  "networks": {
+   "title": "Netwerken en communicatie",
+   "blurb": "Serieel, Modbus, PROFIBUS, CAN, PROFINET, EtherCAT, MQTT.",
+   "intro": "Dit leer je hier: hoe PLC’s en apparaten met elkaar praten. Hoe serieel, Modbus, PROFIBUS, CAN, PROFINET, EtherCAT en MQTT werken, en handshakes tussen machines.",
+   "quiz": [
+    "Basis",
+    "Hoe het werkt",
+    "Serieel (RS-232 / RS-485)",
+    "Modbus",
+    "PROFIBUS",
+    "CAN, CANopen, DeviceNet",
+    "LIN",
+    "AS-i en HART",
+    "IO-Link",
+    "PROFINET",
+    "EtherNet/IP",
+    "EtherCAT",
+    "OPC UA en MQTT",
+    "Veiligheidsnetwerken",
+    "Storingzoeken"
+   ]
+  },
+  "setup": {
+   "title": "Hardware en online gaan",
+   "blurb": "IP-adressen, het rack en de I/O, download, upload, force.",
+   "intro": "Dit leer je hier: hoe een echt project begint. Kaarten in het rack zetten en hun adressen lezen, IP-adressen en apparaatnamen instellen, daarna downloaden, uploaden en forceren.",
+   "quiz": [
+    "Sollicitatiegesprek: hardware en online",
+    "Sollicitatiegesprek: diagnose",
+    "Netwerken: basis"
+   ]
+  },
+  "commissioning": {
+   "title": "Inbedrijfstelling en storingzoeken",
+   "blurb": "I/O-check, schema’s, defecte sensors, draden en kleppen.",
+   "intro": "Dit leer je hier: hoe je een nieuwe machine in bedrijf neemt en er storingen op vindt. De I/O-check, elektrische schema’s lezen en een defecte sensor, draad of klep vinden.",
+   "quiz": [
+    "Sollicitatiegesprek: diagnose",
+    "Sollicitatiegesprek: storingzoeken",
+    "Sollicitatiegesprek: elektrische schema’s"
+   ]
+  },
+  "production": {
+   "title": "Productiedata en klok",
+   "blurb": "OEE, productteller, stilstand en de PLC-klok.",
+   "intro": "Dit leer je hier: hoe een machine meldt wat hij maakt. Productellers, looptijd en stilstand, OEE en de PLC-klok voor schakeltijden.",
+   "quiz": []
+  },
+  "st": {
+   "title": "Structured Text",
+   "blurb": "IF, CASE, loops, arrays en function blocks in ST.",
+   "intro": "Dit leer je hier: Structured Text (ST), de teksttaal van PLC’s. IF, CASE, loops, arrays en function blocks in ST.",
+   "quiz": [
+    "Quiz niveau 7"
+   ]
+  },
+  "machines": {
+   "title": "Complete machines",
+   "blurb": "Lift, wasstraat, bottellijn, mixer, kraan, palletiseerder…",
+   "intro": "Dit leer je hier: hoe je een complete machine van begin tot eind programmeert. Lift, wasstraat, bottellijn, mixer, kraan, palletiseerder en meer.",
+   "quiz": [
+    "Quiz niveau 6",
+    "Sollicitatiegesprek: projecten en praktijk"
+   ]
+  },
+  "brands": {
+   "title": "Echte software en merken",
+   "blurb": "TIA Portal, Studio 5000, CODESYS, Schneider, TwinCAT, Omron.",
+   "intro": "Dit leer je hier: hoe je ladder eruitziet in echte software. TIA Portal, Studio 5000, CODESYS, Schneider, TwinCAT en Omron: de namen en hoe je ze vertaalt.",
+   "quiz": [
+    "Sollicitatiegesprek: hardware en online"
+   ]
+  },
+  "interview": {
+   "title": "Voorbereiding sollicitatiegesprek",
+   "blurb": "De klassieke PLC-opdrachten en vragen uit sollicitatiegesprekken.",
+   "intro": "Dit leer je hier: de opdrachten en vragen die je in een sollicitatiegesprek voor PLC-werk tegenkomt. Oefen ze hier, van makkelijk tot moeilijk.",
+   "quiz": [
+    "Sollicitatiegesprek: basis",
+    "Sollicitatiegesprek: programmeren",
+    "Sollicitatiegesprek: timers en counters",
+    "Sollicitatiegesprek: analoog en PID",
+    "Sollicitatiegesprek: aandrijvingen en motion",
+    "Sollicitatiegesprek: veiligheid",
+    "Sollicitatiegesprek: storingzoeken",
+    "Sollicitatiegesprek: elektrische schema’s",
+    "Sollicitatiegesprek: hardware en online",
+    "Sollicitatiegesprek: diagnose",
+    "Sollicitatiegesprek: elektrotechniek en bedrading",
+    "Sollicitatiegesprek: pneumatiek en hydrauliek",
+    "Sollicitatiegesprek: projecten en praktijk"
+   ]
+  }
+ },
+ "paths": {
+  "ladder": {
+   "title": "Ladder: van beginner tot gevorderd",
+   "short": "Ladderpad",
+   "stages": [
+    {
+     "title": "Contacten en coils",
+     "sub": "AND, OR, NOT en de valkuil van de NC-stopknop"
+    },
+    {
+     "title": "Dingen onthouden: latches en interlocks",
+     "sub": "Seal-in, set/reset, edges, interlocks, valkuilen in de scan"
+    },
+    {
+     "title": "Tijd",
+     "sub": "TON, TOF, TP, RTO, knipperschakelingen en tijdgestuurde sequences"
+    },
+    {
+     "title": "Motorstarten: weerstanden, autotransformator, sleepringmotor",
+     "sub": "Starters met verlaagde spanning stap voor stap, en de PLC die de contactorterugmelding bewaakt"
+    },
+    {
+     "title": "Tellen, vergelijken, rekenen",
+     "sub": "Counters, words, vergelijken, rekenen, analoog"
+    },
+    {
+     "title": "Tijddiagrammen: van diagram naar programma",
+     "sub": "De signalen lezen, de bijbehorende instructie vinden, het programma schrijven"
+    },
+    {
+     "title": "De PLC-klok: schakeltijden",
+     "sub": "De klok lezen, minuten sinds middernacht, tijdvensters, weekdagen, ploegbel, tijdelijke overrides"
+    },
+    {
+     "title": "Analoge sensors in de praktijk",
+     "sub": "Temperatuur, setpoint-knoppen, weegcellen, schalen, sensorstoringen en analoge uitgangen"
+    },
+    {
+     "title": "Eerste sequences: één cilinder, daarna meer",
+     "sub": "Stappen op sensors, stapnummers, herhalen, wachttijd, parallelle bewegingen"
+    },
+    {
+     "title": "Sequences met sensors door de hele machine",
+     "sub": "Bewegen tot een sensor elders, bistabiele en 5/3-ventielen, vacuüm, vertakkingen, tracking"
+    },
+    {
+     "title": "Echt in bedrijf: auto, modes, alarmen, homing",
+     "sub": "Cycle stop, OFF/MAN/AUTO, watchdogs, herstel, step mode"
+    },
+    {
+     "title": "Hydrauliek: aggregaat en pers",
+     "sub": "Na de beginnersopdrachten (de pomp starten, de cilinder joggen): de pomp onbelast starten, oliepeil en temperatuur, snel / langzaam / persen op druk, wachttijd, decompressie, tweehandenbediening, accumulator laden, de complete pers"
+    },
+    {
+     "title": "Proportionele kleppen: ramps en positioneren",
+     "sub": "Analoge klepuitgang, ramps tegen drukpieken, software limits, positioneren met P-regeling"
+    },
+    {
+     "title": "Triggers in de praktijk: klikken, stuiteren, veranderingen",
+     "sub": "Eén knop met drie commando’s, versleten contacten, reageren als een waarde verandert"
+    },
+    {
+     "title": "Machineveiligheid: veiligheidsrelais of veiligheids-PLC",
+     "sub": "Twee kanalen, discrepantie, reset, contactorterugmelding, lichtgordijnen met muting, geen automatische herstart"
+    },
+    {
+     "title": "Professionele structuur: blocks, aandrijvingen, PID, GRAFCET",
+     "sub": "Eén keer schrijven en vaak aanroepen, softstarters en aandrijvingen, regelen met PID, sequence-schema’s lezen"
+    },
+    {
+     "title": "Motion control: servo-assen",
+     "sub": "Servo aan, jog, homing, positioneren, het HMI-asscherm (handbediening, home instellen, teach), pick and place met twee assen, botsingen, storingen van de aandrijving"
+    },
+    {
+     "title": "Inbedrijfstelling: het eerste inschakelen",
+     "sub": "I/O-check aan de hand van de lijst, verwisselde draden, plausibiliteitscontroles en watchdogs in het programma"
+    },
+    {
+     "title": "Storingzoeken aan de machine",
+     "sub": "Het programma is goed: vind de defecte sensor, klep of draad"
+    },
+    {
+     "title": "Storingzoeken: programma’s die er goed uitzien",
+     "sub": "Een klacht van de operator, een programma dat op een gewone dag werkt en één bijzondere situatie waarin het faalt"
+    },
+    {
+     "title": "Dag van de inbedrijfstelling: het boorstation",
+     "sub": "Eén machine, één dag, acht klussen: de I/O-check, programmafouten, een wens van de klant en de spanningsuitvaltest. Je programma gaat met je mee van klus naar klus"
+    },
+    {
+     "title": "Van PLC Start naar TIA Portal, Studio 5000 en CODESYS",
+     "sub": "Een programma lezen dat in de software van een ander merk is geschreven"
+    },
+    {
+     "title": "Alarmen op de professionele manier",
+     "sub": "Filteren, latchen, bevestigen, knipperen, hoorn, first-out"
+    },
+    {
+     "title": "32-bits getallen, encoders en high-speed counters",
+     "sub": "Grote getallen zonder overflow, exacte posities uit pulsen"
+    },
+    {
+     "title": "Productiedata: counters, stilstand, OEE",
+     "sub": "Productellers op edges, andon-licht, tijd voor draaien / storing / uitgehongerd, cyclustijd, OEE zonder overflow of deling door nul"
+    },
+    {
+     "title": "Barcodes, etiketprinters en HMI-teksten",
+     "sub": "Strings, lezen → printen met een oplopend serienummer → controleren, afkeur, HMI-tekstlijsten"
+    },
+    {
+     "title": "Data blocks en recepten",
+     "sub": "Benoemde data, arrays, een index vanaf de HMI, en waarom de index gecontroleerd moet worden"
+    },
+    {
+     "title": "Machines die praten: netwerken en handshakes",
+     "sub": "Heartbeat, communicatie-watchdog, overdrachtshandshake, data die meereist"
+    },
+    {
+     "title": "Programmaverloop en wachtrijen: jump, MCR-zone, FIFO",
+     "sub": "Code overslaan met een jump, een groep rungs uitschakelen met een MCR-zone en dingen op volgorde houden met een FIFO, met de valkuilen van elk"
+    },
+    {
+     "title": "Robotcel: de handshake",
+     "sub": "Jobnummer, START, DONE, het CLEAR-zonesignaal en een cel die laadt, bewerkt en ontlaadt"
+    },
+    {
+     "title": "Complete machines",
+     "sub": "Complete projecten plannen, bouwen en testen"
+    },
+    {
+     "title": "Lift in een gebouw: verkeerslogica",
+     "sub": "Etagepositie, deuraandrijving, oproepgeheugen, collectieve besturing, twee snelheden, veiligheid en brandweerbesturing"
+    },
+    {
+     "title": "Flexibele productie: gereedschappen, HMI, orders",
+     "sub": "Gereedschaps-ID via barcode, recepten, handbediening op de HMI, omstellen"
+    }
+   ]
+  },
+  "seq": {
+   "title": "Sequences onder de knie: cilinders en handling",
+   "short": "Sequencepad",
+   "stages": [
+    {
+     "title": "Eén cilinder",
+     "sub": "Uit en terug op zijn sensors, herhalen met een counter"
+    },
+    {
+     "title": "Meerdere cilinders op volgorde",
+     "sub": "Stapnummers, wachttijd, gelijktijdige bewegingen"
+    },
+    {
+     "title": "Bewegen tot een sensor elders",
+     "sub": "Stationssensors, 5/3- en bistabiele ventielen, vacuüm, wachten op andere delen van de machine"
+    },
+    {
+     "title": "Verschillende producten, verschillende sequences",
+     "sub": "Vertakkende stappen en onthouden wat je hebt gemeten"
+    },
+    {
+     "title": "Starten, stoppen en modes",
+     "sub": "Automatisch cyclisch draaien, cycle stop, OFF/MAN/AUTO"
+    },
+    {
+     "title": "Als het misgaat",
+     "sub": "Watchdogs, alarmstappen, homing in een veilige volgorde, handmatig herstel"
+    },
+    {
+     "title": "Hydraulische cilinders",
+     "sub": "Dezelfde stappen met olie: aggregaat, twee snelheden, persen op druk, decompressie, vasthouden in de slag"
+    },
+    {
+     "title": "Eindopdracht: complete machines",
+     "sub": "Alles samen"
+    }
+   ]
+  },
+  "interview": {
+   "title": "Voorbereiding sollicitatiegesprek: PLC-programmeren",
+   "short": "Voorbereiding gesprek",
+   "stages": [
+    {
+     "title": "Opwarmen: de vragen van vijf minuten",
+     "sub": "Seal-in, NC-stop, twee stations, interlock, toggle, set / reset, meerderheidskeuze"
+    },
+    {
+     "title": "Klassieke sollicitatieprogramma’s",
+     "sub": "Quizbuzzer, omkeren, sequentieel starten / omgekeerd stoppen, testbank, klok, personenteller, verkeerslicht, ster-driehoek, tank, knipperlicht, tellen"
+    },
+    {
+     "title": "Ter plekke een function of een block schrijven",
+     "sub": "Schrijf een function die…: begrenzen, grootste van drie, schalen, toggle, debounce, en de klassieke FB-fouten"
+    },
+    {
+     "title": "Het programma van een ander lezen en repareren",
+     "sub": "Waarom werkt het niet? Leg uit en repareer dan"
+    },
+    {
+     "title": "Een complete machine ontwerpen (opdrachten van een tot twee uur)",
+     "sub": "Plannen, structureren, testen"
+    },
+    {
+     "title": "Opdrachten hydrauliek",
+     "sub": "Joggen met een 4/3-ventielinterlock, accumulator laden met hysterese, de pneumatiekachtige fouten vinden, tweehandenpers, de complete pers"
+    },
+    {
+     "title": "Vragen uit de werkvloer",
+     "sub": "Inbedrijfstelling en I/O-check, ploegbel op de klok, productteller en OEE, softstartersequence"
+    },
+    {
+     "title": "Onderwerpen voor senioren",
+     "sub": "Blocks, alarmen, analoog, PID, netwerken, motion"
+    },
+    {
+     "title": "Als de baan Structured Text vraagt",
+     "sub": "Dezelfde ideeën in ST"
+    }
+   ]
+  },
+  "blocks": {
+   "title": "FC- en FB-werkplaats: van het eerste block tot het sollicitatiegesprek",
+   "short": "FC en FB",
+   "stages": [
+    {
+     "title": "Functions (FC): dezelfde ingangen, hetzelfde antwoord",
+     "sub": "AND, lampentest, analoog schalen, begrenzen, het grootste van drie, drie cilinders"
+    },
+    {
+     "title": "Function blocks (FB): blocks die onthouden",
+     "sub": "Start / stop, toggle, debounce, batchteller, motoren met een waarschuwing"
+    },
+    {
+     "title": "Zoek de fout",
+     "sub": "Het globale bit in een FB, de FC die vergeet"
+    },
+    {
+     "title": "Blocks opgebouwd uit blocks",
+     "sub": "Een FB in een FB, een timeout-alarm, een aandrijflijn"
+    }
+   ]
+  },
+  "st": {
+   "title": "Na ladder: Structured Text",
+   "short": "ST-pad",
+   "stages": [
+    {
+     "title": "ST-basis",
+     "sub": "Toewijzingen, IF, function blocks"
+    },
+    {
+     "title": "Sequences met CASE",
+     "sub": "State machines in tekst"
+    },
+    {
+     "title": "Loops en arrays",
+     "sub": "FOR, WHILE, ringbuffers"
+    },
+    {
+     "title": "Procesmachines",
+     "sub": "Recepten en regeling in ST"
+    },
+    {
+     "title": "Flexibele machine op basis van recepten",
+     "sub": "Tabellen in plaats van gekopieerde sequences"
+    }
+   ]
+  }
+ },
+ "fixRanks": [
+  "Makkelijk",
+  "Lastig",
+  "Gemeen",
+  "Expert"
+ ],
+ "days": {
+  "drill": {
+   "title": "Dag van de inbedrijfstelling",
+   "sub": "Het boorstation",
+   "intro": "Een nieuw boorstation, voor het eerst onder spanning. De klant komt om 16:30 om de oplevering te tekenen. Acht klussen staan tussen jou en de handtekening: de I/O-check, de eerste START, de fouten die alleen de echte machine laat zien, een nieuwe wens na de lunch en de spanningsuitvaltest."
+  }
+ },
+ "dayKinds": [
+  "I/O-check",
+  "Programma",
+  "Wens van de klant",
+  "Spanningstest"
+ ],
+ "quizTopics": [
+  "Basis",
+  "Storingzoeken",
+  "Programmeren",
+  "Timers en counters",
+  "Veiligheid",
+  "Elektrotechniek en bedrading",
+  "Hardware en online",
+  "Projecten en praktijk",
+  "Pneumatiek en hydrauliek",
+  "Analoog en PID",
+  "Aandrijvingen en motion",
+  "Hoe het werkt",
+  "Elektrische schema’s",
+  "Diagnose",
+  "Motorstarten",
+  "Serieel (RS-232 / RS-485)",
+  "Modbus",
+  "PROFIBUS",
+  "CAN, CANopen, DeviceNet",
+  "LIN",
+  "AS-i en HART",
+  "IO-Link",
+  "PROFINET",
+  "EtherNet/IP",
+  "EtherCAT",
+  "OPC UA en MQTT",
+  "Veiligheidsnetwerken"
+ ]
+}

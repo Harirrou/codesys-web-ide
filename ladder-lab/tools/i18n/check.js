@@ -1,15 +1,16 @@
-/* Checks a French translation file against its English input.
- *   node check.js <chunk>        e.g. node check.js ui-3   or   node check.js lessons-2
- * Reads i18n/fr/<chunk>.json (English) and every i18n/fr/<chunk>.fr*.json (French, may be split in several files).
+/* Checks a translation file against its English input.
+ *   node check.js <lang> <chunk>        e.g. node check.js es ui-3   or   node check.js hi lessons-2
+ * Reads i18n/en/<chunk>.json (English) and every i18n/<lang>/<chunk>.<lang>*.json (the translation, may be split in several files).
  * Prints ERRORS (must be fixed) and WARNINGS (look at them). Exit code 1 while there are errors. */
 'use strict';
 const fs = require('fs');
-const W = require('path').join(__dirname, '../../i18n/fr/') ;  // English input and French output of each part
-const chunk = process.argv[2];
-if (!chunk) { console.log('usage: node check.js <chunk>'); process.exit(2); }
-const en = JSON.parse(fs.readFileSync(W + chunk + '.json', 'utf8'));
-const parts = fs.readdirSync(W).filter((f) => f.startsWith(chunk + '.fr') && f.endsWith('.json')).sort();
-if (!parts.length) { console.log('ERROR: no French file yet. Write work/' + chunk + '.fr.json (or several: ' + chunk + '.fr.a.json, ' + chunk + '.fr.b.json …)'); process.exit(1); }
+const P = require('path');
+const L = process.argv[3] ? process.argv[2] : 'fr', chunk = process.argv[3] || process.argv[2];
+if (!chunk) { console.log('usage: node check.js <lang> <chunk>'); process.exit(2); }
+const W = P.join(__dirname, '../../i18n/' + L + '/'), EN = P.join(__dirname, '../../i18n/en/');
+const en = JSON.parse(fs.readFileSync(EN + chunk + '.json', 'utf8'));
+const parts = fs.existsSync(W) ? fs.readdirSync(W).filter((f) => f.startsWith(chunk + '.' + L + '.') && f.endsWith('.json')).sort() : [];
+if (!parts.length) { console.log('ERROR: no translation file yet. Write i18n/' + L + '/' + chunk + '.' + L + '.json (or several: ' + chunk + '.' + L + '.a.json, ' + chunk + '.' + L + '.b.json …)'); process.exit(1); }
 let fr = null;
 for (const p of parts) {
   let o; try { o = JSON.parse(fs.readFileSync(W + p, 'utf8')); } catch (e) { console.log('ERROR: ' + p + ' is not valid JSON: ' + e.message); process.exit(1); }
@@ -40,8 +41,10 @@ function textChecks(w, e, f, opts) {
   const ae = addrs(e).join(' '), af = addrs(f).join(' ');
   if (ae !== af) Wn(w, 'addresses differ: EN [' + ae + '] FR [' + af + ']');
   const out = outsideTags(f);
-  if (/"/.test(out) && !/"/.test(outsideTags(e)) ) E(w, 'a " character in the French text (use « » for quotes)');
-  else if (/"/.test(out)) Wn(w, 'a " character in the French text: keep it only if the English has it in code');
+  const QUOTES = { fr: '« »', es: '« » or “ ”', it: '« » or “ ”', nl: '‘ ’ or “ ”', hi: '“ ”' }[L] || '“ ”';
+  if (/"/.test(out) && !/"/.test(outsideTags(e)) ) E(w, 'a " character in the translation (use ' + QUOTES + ' for quotes)');
+  else if (/"/.test(out)) Wn(w, 'a " character in the translation: keep it only if the English has it in code');
+  if (L === 'hi' && !opts.code && /[a-z]{3,}\s+[a-z]{2,}\s+[a-z]{2,}/i.test(outsideTags(e)) && !/[\u0900-\u097F]/.test(out)) Wn(w, 'no Hindi (Devanagari) in this text: is it translated? ' + out.trim().slice(0, 80));
   if (/—/.test(f)) E(w, 'em dash (—): use a colon, a comma or a new sentence');
   const n = (out.match(ENW) || []).length;
   if (n >= 3 && out.length > 25 && !opts.code) Wn(w, 'looks untranslated (' + n + ' English words): ' + out.trim().slice(0, 90));

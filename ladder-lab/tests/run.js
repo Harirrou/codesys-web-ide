@@ -699,13 +699,13 @@ require(path.join(__dirname, '../js/calc-proj.js'));
   }
   ok(C.run('constructor') === null && C.run('nothing') === null, 'calc: unknown id');
 }
-// the same app in French (tests/fr.js runs in its own process: the language is chosen when the files load)
-{
-  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'fr.js')], { encoding: 'utf8' });
-  const m = /fr: (\d+) passed, (\d+) failed/.exec(r.stdout || '');
-  ok(r.status === 0 && m, 'French: ' + (m ? m[0] : (r.stdout + r.stderr).slice(-400)));
+// the same app in every other language (tests/locale.js runs in its own process: the language is chosen when the files load)
+require('fs').readdirSync(path.join(__dirname, '../js')).map((f) => /^i18n-([a-z]{2})\.js$/.exec(f)).filter(Boolean).forEach(([, L]) => {
+  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'locale.js'), L], { encoding: 'utf8' });
+  const m = new RegExp(L + ': (\\d+) passed, (\\d+) failed').exec(r.stdout || '');
+  ok(r.status === 0 && m, L + ': ' + (m ? m[0] : (r.stdout + r.stderr).slice(-400)));
   if (r.status !== 0) console.log((r.stdout || '').split('\n').filter((l) => /FAIL/.test(l)).slice(0, 15).join('\n'));
   if (m) pass += +m[1];
-}
+});
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

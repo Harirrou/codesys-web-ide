@@ -1,0 +1,587 @@
+{
+ "levels": {
+  "1": {
+   "name": "बुनियादी बातें",
+   "sub": "PLC कैसे सोचता है: contacts, coils, AND / OR"
+  },
+  "2": {
+   "name": "Memory और motor control",
+   "sub": "Latching, set/reset, interlocks, edges"
+  },
+  "3": {
+   "name": "Timers",
+   "sub": "On-delay, off-delay, pulse, retentive, समय पर चलने वाले sequences"
+  },
+  "4": {
+   "name": "Counters और data",
+   "sub": "गिनती, compare, words, field devices"
+  },
+  "5": {
+   "name": "Sequences और professional practice",
+   "sub": "Step logic, state machines, safety, program structure"
+  },
+  "6": {
+   "name": "असली projects",
+   "sub": "पूरी मशीनें: filling line, mixer, elevator, sorter, car wash, pump station, level control"
+  },
+  "7": {
+   "name": "Structured Text (ST)",
+   "sub": "IF, CASE, FOR, WHILE, REPEAT, arrays और function blocks, जैसे CODESYS में"
+  }
+ },
+ "topics": {
+  "basics": {
+   "title": "Ladder की बुनियाद",
+   "blurb": "Contacts, coils, NO / NC, AND / OR और scan cycle।",
+   "intro": "यहाँ आप सीखेंगे: PLC inputs कैसे पढ़ता है और outputs कैसे switch करता है। Contacts, coils, NO और NC, AND और OR, addresses और scan cycle।",
+   "quiz": [
+    "Level 1 quiz",
+    "Interview: बुनियादी बातें"
+   ]
+  },
+  "electrical": {
+   "title": "Electrical basics और wiring",
+   "blurb": "Volts, amps, Ohm's law, multimeter, motors और I/O wiring।",
+   "intro": "यहाँ आप सीखेंगे: PLC के आसपास की बिजली। Ohm's law, 24 V control circuits, multimeter से measurement, 3-phase motors और उनकी nameplate, overload relay, और inputs तथा outputs की wiring कैसे होती है।",
+   "quiz": [
+    "Interview: Electrical और wiring",
+    "Interview: Electrical drawings"
+   ]
+  },
+  "addresses": {
+   "title": "Memory और addresses",
+   "blurb": "Bits, bytes, words: हर value कहाँ रहती है, हर brand में।",
+   "intro": "यहाँ आप सीखेंगे: PLC memory कैसे बनी होती है और Siemens, CODESYS, Schneider, Omron और Rockwell में address कैसे पढ़ें। कौन से addresses overlap करते हैं, power cut में क्या बचता है, और tag table को साफ कैसे रखें। Memory wall से शुरू करें।",
+   "quiz": [
+    "Level 2 quiz",
+    "Interview: बुनियादी बातें"
+   ],
+   "tool": "Memory wall खोलें"
+  },
+  "memory": {
+   "title": "Latches और memory",
+   "blurb": "Seal-in, set / reset, edges और interlocks।",
+   "intro": "यहाँ आप सीखेंगे: program चीज़ें कैसे याद रखता है। Seal-in, set और reset, edges (one-shots), interlocks और scan के जाल।",
+   "quiz": [
+    "Level 2 quiz",
+    "Interview: Programming"
+   ]
+  },
+  "timers": {
+   "title": "Timers",
+   "blurb": "TON, TOF, TP, RTO, flashers और समय पर चलने वाले steps।",
+   "intro": "यहाँ आप सीखेंगे: इंतज़ार, delay और flash कैसे करें। TON, TOF, TP और RTO timers, और समय पर चलने वाली मशीनें।",
+   "quiz": [
+    "Level 3 quiz",
+    "Interview: Timers और counters"
+   ]
+  },
+  "counters": {
+   "title": "Counters और maths",
+   "blurb": "Counters, compare, maths, shift registers और encoders।",
+   "intro": "यहाँ आप सीखेंगे: गिनती और हिसाब कैसे करें। Counters, compare, words और maths, 32-bit numbers, shift registers और encoders।",
+   "quiz": [
+    "Level 4 quiz",
+    "Interview: Timers और counters"
+   ]
+  },
+  "blocks": {
+   "title": "Blocks और structure",
+   "blurb": "पहले block से interview level तक FC और FB, और साफ program layout।",
+   "intro": "यहाँ आप सीखेंगे: ऐसा program कैसे लिखें जो पढ़ने और दोबारा इस्तेमाल करने में आसान हो। Function blocks (FB) और functions (FC), साफ program layout, और project की planning कैसे करें।",
+   "quiz": [
+    "Interview: Programming",
+    "Interview: Projects और अभ्यास"
+   ]
+  },
+  "sequences": {
+   "title": "Sequences और modes",
+   "blurb": "Step sequences, GRAFCET / SFC और OFF / MAN / AUTO।",
+   "intro": "यहाँ आप सीखेंगे: मशीन एक के बाद एक step कैसे करती है। Step numbers, GRAFCET / SFC, OFF / MANUAL / AUTO modes, homing, और कुछ गड़बड़ हो जाए तो क्या करें।",
+   "quiz": [
+    "Level 5 quiz"
+   ]
+  },
+  "pneumatics": {
+   "title": "Pneumatic cylinders",
+   "blurb": "सभी valve types, end sensors, cylinder sequences, pick & place।",
+   "intro": "यहाँ आप सीखेंगे: PLC से air cylinders कैसे चलते हैं। Valves, end sensors, cylinder sequences और pick & place station।",
+   "quiz": [
+    "Interview: Fluid power"
+   ]
+  },
+  "hydraulics": {
+   "title": "Hydraulics",
+   "blurb": "Power unit, press, two-hand control, proportional valves।",
+   "intro": "यहाँ आप सीखेंगे: oil power को कैसे control किया जाता है। Power unit, press cycle, two-hand control, accumulator और proportional valves।",
+   "quiz": [
+    "Interview: Fluid power"
+   ]
+  },
+  "motors": {
+   "title": "Motors और drives",
+   "blurb": "Start / stop, reversing, star-delta, soft starter, VFD।",
+   "intro": "यहाँ आप सीखेंगे: motor को start, stop और reverse कैसे करें। Star-delta, soft starter और variable-speed drives (VFD)।",
+   "quiz": [
+    "Interview: Drives और motion",
+    "Level 2 quiz"
+   ]
+  },
+  "starting": {
+   "title": "Motor starting circuits",
+   "blurb": "DOL, star-delta, autotransformer, resistors, soft starter, VFD: circuit और ladder।",
+   "intro": "यहाँ आप सीखेंगे: 3-phase motor को start करने के सात तरीके। हर तरीके के लिए: power circuit, यह starting current को कम क्यों करता है, ladder program, और PLC के साथ भी क्या hard-wired रहता है। साथ में circuit simulator, जिसमें आप contactors को हाथ से भी बंद कर सकते हैं।",
+   "quiz": [
+    "Interview: Motor starting",
+    "Interview: Electrical और wiring",
+    "Level 4 quiz"
+   ]
+  },
+  "motion": {
+   "title": "Motion और servos",
+   "blurb": "Servo axes: power on, jog, homing और positioning।",
+   "intro": "यहाँ आप सीखेंगे: PLC servo axis को कैसे चलाता है। Power on, jog, homing, किसी position पर जाना, और HMI से axis set up करना।",
+   "quiz": [
+    "Interview: Drives और motion"
+   ]
+  },
+  "analog": {
+   "title": "Analog और PID",
+   "blurb": "4–20 mA sensors, scaling, temperature, weight और PID।",
+   "intro": "यहाँ आप सीखेंगे: level, temperature और weight जैसी असली values कैसे पढ़ें। 4–20 mA signals, scaling, और on/off तथा PID control।",
+   "quiz": [
+    "Interview: Analog और PID"
+   ]
+  },
+  "safety": {
+   "title": "Machine safety",
+   "blurb": "E-stop, safety relay / PLC, guard doors, light curtains।",
+   "intro": "यहाँ आप सीखेंगे: machine पर लोगों को सुरक्षित कैसे रखें। E-stop, safety relay या safety PLC, guard doors, light curtains और two-hand control।",
+   "quiz": [
+    "Interview: Safety",
+    "Networks: Safety networks"
+   ]
+  },
+  "alarms": {
+   "title": "Alarms और HMI",
+   "blurb": "Horn, acknowledge, first-out, HMI texts और panels।",
+   "intro": "यहाँ आप सीखेंगे: machine operator को कैसे बताती है कि क्या गड़बड़ है। Horn, acknowledge और first-out वाले alarms, और HMI पर texts और buttons।",
+   "quiz": []
+  },
+  "data": {
+   "title": "Data, recipes और strings",
+   "blurb": "Data blocks, arrays, recipes, strings और barcodes।",
+   "intro": "यहाँ आप सीखेंगे: data को store और इस्तेमाल कैसे करें। Data blocks, arrays, recipes, text strings, और barcode reader जो codes को label printer तक भेजता है।",
+   "quiz": []
+  },
+  "networks": {
+   "title": "Networks और communication",
+   "blurb": "Serial, Modbus, PROFIBUS, CAN, PROFINET, EtherCAT, MQTT।",
+   "intro": "यहाँ आप सीखेंगे: PLCs और devices आपस में कैसे बात करते हैं। Serial, Modbus, PROFIBUS, CAN, PROFINET, EtherCAT और MQTT कैसे काम करते हैं, और machines के बीच handshakes।",
+   "quiz": [
+    "Basics",
+    "How it works",
+    "Serial (RS-232 / RS-485)",
+    "Modbus",
+    "PROFIBUS",
+    "CAN, CANopen, DeviceNet",
+    "LIN",
+    "AS-i & HART",
+    "IO-Link",
+    "PROFINET",
+    "EtherNet/IP",
+    "EtherCAT",
+    "OPC UA & MQTT",
+    "Safety networks",
+    "Troubleshooting"
+   ]
+  },
+  "setup": {
+   "title": "Hardware और online जाना",
+   "blurb": "IP addresses, rack और I/O, download, upload, force।",
+   "intro": "यहाँ आप सीखेंगे: असली project कैसे शुरू होता है। Rack में cards लगाना और उनके addresses पढ़ना, IP addresses और device names set करना, फिर download, upload और force।",
+   "quiz": [
+    "Interview: Hardware और online",
+    "Interview: Diagnostics",
+    "Networks: Basics"
+   ]
+  },
+  "commissioning": {
+   "title": "Commissioning और fault finding",
+   "blurb": "I/O check, drawings, खराब sensors, wires और valves।",
+   "intro": "यहाँ आप सीखेंगे: नई machine को कैसे start करें और उसके faults कैसे खोजें। I/O check, electrical drawings पढ़ना, और खराब sensor, wire या valve खोजना।",
+   "quiz": [
+    "Interview: Diagnostics",
+    "Interview: Troubleshooting",
+    "Interview: Electrical drawings"
+   ]
+  },
+  "production": {
+   "title": "Production data और clock",
+   "blurb": "OEE, part counters, downtime और PLC clock।",
+   "intro": "यहाँ आप सीखेंगे: machine यह कैसे बताती है कि उसने क्या बनाया। Part counters, run time और downtime, OEE, और schedules के लिए PLC clock।",
+   "quiz": []
+  },
+  "st": {
+   "title": "Structured Text",
+   "blurb": "ST में IF, CASE, loops, arrays और function blocks।",
+   "intro": "यहाँ आप सीखेंगे: Structured Text (ST), PLCs की text भाषा। ST में IF, CASE, loops, arrays और function blocks।",
+   "quiz": [
+    "Level 7 quiz"
+   ]
+  },
+  "machines": {
+   "title": "पूरी मशीनें",
+   "blurb": "Elevator, car wash, bottling, mixer, crane, palletizer…",
+   "intro": "यहाँ आप सीखेंगे: पूरी machine का program शुरू से अंत तक कैसे बनाएँ। Elevator, car wash, bottling line, mixer, crane, palletizer और बहुत कुछ।",
+   "quiz": [
+    "Level 6 quiz",
+    "Interview: Projects और अभ्यास"
+   ]
+  },
+  "brands": {
+   "title": "असली software और brands",
+   "blurb": "TIA Portal, Studio 5000, CODESYS, Schneider, TwinCAT, Omron।",
+   "intro": "यहाँ आप सीखेंगे: असली software में आपका ladder कैसा दिखता है। TIA Portal, Studio 5000, CODESYS, Schneider, TwinCAT और Omron: उनके नाम, और एक से दूसरे में अनुवाद कैसे करें।",
+   "quiz": [
+    "Interview: Hardware और online"
+   ]
+  },
+  "interview": {
+   "title": "Interview की तैयारी",
+   "blurb": "PLC interview के classic tasks और सवाल।",
+   "intro": "यहाँ आप सीखेंगे: PLC job interview में मिलने वाले tasks और सवाल। आसान से कठिन तक, यहीं अभ्यास करें।",
+   "quiz": [
+    "Interview: बुनियादी बातें",
+    "Interview: Programming",
+    "Interview: Timers और counters",
+    "Interview: Analog और PID",
+    "Interview: Drives और motion",
+    "Interview: Safety",
+    "Interview: Troubleshooting",
+    "Interview: Electrical drawings",
+    "Interview: Hardware और online",
+    "Interview: Diagnostics",
+    "Interview: Electrical और wiring",
+    "Interview: Fluid power",
+    "Interview: Projects और अभ्यास"
+   ]
+  }
+ },
+ "paths": {
+  "ladder": {
+   "title": "Ladder: beginner से advanced तक",
+   "short": "Ladder path",
+   "stages": [
+    {
+     "title": "Contacts और coils",
+     "sub": "AND, OR, NOT और NC stop-button का जाल"
+    },
+    {
+     "title": "चीज़ें याद रखना: latches और interlocks",
+     "sub": "Seal-in, set/reset, edges, interlocks, scan के जाल"
+    },
+    {
+     "title": "समय",
+     "sub": "TON, TOF, TP, RTO, flashers और timed sequences"
+    },
+    {
+     "title": "Motor starting: resistors, autotransformer, slip-ring motor",
+     "sub": "Reduced-voltage starters step by step, और contactor feedback देखता PLC"
+    },
+    {
+     "title": "गिनना, compare करना, हिसाब लगाना",
+     "sub": "Counters, words, compare, math, analog"
+    },
+    {
+     "title": "Timing charts: chart से program तक",
+     "sub": "Signals पढ़ें, उनके पीछे की instruction खोजें, program लिखें"
+    },
+    {
+     "title": "PLC clock: schedules",
+     "sub": "Clock पढ़ना, midnight से minutes, time windows, weekdays, shift bell, timed overrides"
+    },
+    {
+     "title": "Analog sensors, व्यवहार में",
+     "sub": "Temperature, setpoint knobs, load cells, scaling, sensor faults और analog outputs"
+    },
+    {
+     "title": "पहले sequences: एक cylinder, फिर कई",
+     "sub": "Sensor से चलने वाले steps, step numbers, repeat, dwell, parallel moves"
+    },
+    {
+     "title": "पूरी machine में sensors वाले sequences",
+     "sub": "किसी दूसरी जगह के sensor तक चलना, bistable और 5/3 valves, vacuum, branches, tracking"
+    },
+    {
+     "title": "असली चलाना: auto, modes, alarms, homing",
+     "sub": "Cycle stop, OFF/MAN/AUTO, watchdogs, recovery, step mode"
+    },
+    {
+     "title": "Hydraulics: power unit और press",
+     "sub": "शुरुआती tasks के बाद (pump start करना, ram को jog करना): pump को unloaded start करना, oil level और temperature, pressure पर fast / slow / press, dwell, decompression, two-hand control, accumulator charging, पूरा press"
+    },
+    {
+     "title": "Proportional valves: ramps और positioning",
+     "sub": "Analog valve output, pressure peaks के खिलाफ ramps, soft limits, P-control positioning"
+    },
+    {
+     "title": "Triggers, व्यवहार में: clicks, bounce, बदलाव",
+     "sub": "एक बटन से तीन commands, घिसे contacts, value बदलने पर प्रतिक्रिया"
+    },
+    {
+     "title": "Machine safety: safety relay या safety PLC",
+     "sub": "दो channels, discrepancy, reset, contactor feedback, muting वाले light curtains, automatic restart नहीं"
+    },
+    {
+     "title": "Professional structure: blocks, drives, PID, GRAFCET",
+     "sub": "एक बार लिखें, कई बार call करें, soft starters और drives, PID से control, sequence charts पढ़ना"
+    },
+    {
+     "title": "Motion control: servo axes",
+     "sub": "Servo on, jog, homing, positioning, HMI axis screen (manual, set home, teach), दो-axis pick and place, collisions, drive faults"
+    },
+    {
+     "title": "Commissioning: पहला power-on",
+     "sub": "List से I/O check, उलटे wires, program में plausibility checks और watchdogs"
+    },
+    {
+     "title": "Machine पर fault finding",
+     "sub": "Program ठीक है: खराब sensor, valve या wire खोजें"
+    },
+    {
+     "title": "Fault खोजें: जो programs सही दिखते हैं",
+     "sub": "Operator की शिकायत, ऐसा program जो सामान्य दिन में चलता है, और एक खास स्थिति जिसमें वह फेल होता है"
+    },
+    {
+     "title": "Commissioning का दिन: drilling station",
+     "sub": "एक machine, एक दिन, आठ jobs: I/O check, program bugs, customer की इच्छा और power-cut test। आपका program हर job में आपके साथ चलता है"
+    },
+    {
+     "title": "PLC Start से TIA Portal, Studio 5000 और CODESYS तक",
+     "sub": "दूसरे brand के software में लिखा program पढ़ें"
+    },
+    {
+     "title": "Professional तरीके से alarms",
+     "sub": "Filter, latch, acknowledge, flash, horn, first-out"
+    },
+    {
+     "title": "32-bit numbers, encoders और high-speed counters",
+     "sub": "बिना overflow के बड़े numbers, pulses से सटीक positions"
+    },
+    {
+     "title": "Production data: counters, downtime, OEE",
+     "sub": "Edges पर part counters, andon light, run / fault / starved time, cycle time, बिना overflow या zero से divide के OEE"
+    },
+    {
+     "title": "Barcodes, label printers और HMI texts",
+     "sub": "Strings, read → चलते serial के साथ print → check, rejects, HMI text lists"
+    },
+    {
+     "title": "Data blocks और recipes",
+     "sub": "नाम वाला data, arrays, HMI से index, और index की जाँच क्यों ज़रूरी है"
+    },
+    {
+     "title": "बात करती machines: networks और handshakes",
+     "sub": "Heartbeat, comm watchdog, hand-over handshake, साथ चलने वाला data"
+    },
+    {
+     "title": "Program flow और queues: jump, MCR zone, FIFO",
+     "sub": "Jump से code छोड़ना, MCR zone से rungs का समूह बंद करना, FIFO से क्रम रखना, और हर एक के जाल"
+    },
+    {
+     "title": "Robot cell: handshake",
+     "sub": "Job number, START, DONE, CLEAR zone signal, और ऐसा cell जो load, machining और unload करता है"
+    },
+    {
+     "title": "पूरी मशीनें",
+     "sub": "पूरे projects की planning, building और testing"
+    },
+    {
+     "title": "Building elevator: traffic logic",
+     "sub": "Floor position, door operator, call memory, collective selective control, दो speeds, safety और fire service"
+    },
+    {
+     "title": "Flexible production: tools, HMI, orders",
+     "sub": "Barcode से tool ID, recipes, HMI पर manual mode, changeover"
+    }
+   ]
+  },
+  "seq": {
+   "title": "Sequence में महारत: cylinders और handling",
+   "short": "Sequence path",
+   "stages": [
+    {
+     "title": "एक cylinder",
+     "sub": "अपने sensors पर बाहर और वापस, counter से repeat"
+    },
+    {
+     "title": "कई cylinders क्रम से",
+     "sub": "Step numbers, dwell, एक साथ moves"
+    },
+    {
+     "title": "किसी दूसरी जगह के sensor तक चलना",
+     "sub": "Station sensors, 5/3 और bistable valves, vacuum, machine के दूसरे हिस्सों का इंतज़ार"
+    },
+    {
+     "title": "अलग parts, अलग sequences",
+     "sub": "Branching steps और जो नापा उसे याद रखना"
+    },
+    {
+     "title": "Run, stop और modes",
+     "sub": "Automatic cycling, cycle stop, OFF/MAN/AUTO"
+    },
+    {
+     "title": "जब कुछ गलत हो जाए",
+     "sub": "Watchdogs, alarm steps, safe क्रम में homing, manual recovery"
+    },
+    {
+     "title": "Hydraulic cylinders",
+     "sub": "Oil के साथ वही steps: pump unit, दो speeds, pressure पर pressing, decompression, stroke में hold"
+    },
+    {
+     "title": "Capstone machines",
+     "sub": "सब कुछ एक साथ"
+    }
+   ]
+  },
+  "interview": {
+   "title": "Interview की तैयारी: PLC programming",
+   "short": "Interview prep",
+   "stages": [
+    {
+     "title": "Warm-up: पाँच मिनट के सवाल",
+     "sub": "Seal-in, NC stop, दो stations, interlock, toggle, set / reset, voting"
+    },
+    {
+     "title": "Interview के classic programs",
+     "sub": "Quiz buzzer, reversing, sequential start / reverse stop, test bench, clock, people counter, traffic, star-delta, tank, flasher, counting"
+    },
+    {
+     "title": "मौके पर function या block लिखना",
+     "sub": "“एक function लिखिए जो…”: limit, तीन में से सबसे बड़ा, scaling, toggle, debounce, और classic FB bugs"
+    },
+    {
+     "title": "किसी और का program पढ़ना और ठीक करना",
+     "sub": "यह चलता क्यों नहीं? समझाएँ, फिर ठीक करें"
+    },
+    {
+     "title": "पूरी machine design करना (एक से दो घंटे के tests)",
+     "sub": "Plan, structure, test"
+    },
+    {
+     "title": "Hydraulics के interview tasks",
+     "sub": "4/3 valve interlock के साथ jog, hysteresis वाली accumulator charging, pneumatic जैसे bugs खोजना, two-hand press, पूरा press"
+    },
+    {
+     "title": "Plant-floor के सवाल",
+     "sub": "Commissioning और I/O check, clock पर shift bell, part counter और OEE, soft starter sequence"
+    },
+    {
+     "title": "Senior विषय",
+     "sub": "Blocks, alarms, analog, PID, networks, motion"
+    },
+    {
+     "title": "अगर job में Structured Text चाहिए",
+     "sub": "वही विचार ST में"
+    }
+   ]
+  },
+  "blocks": {
+   "title": "FC और FB workshop: पहले block से interview तक",
+   "short": "FC और FB",
+   "stages": [
+    {
+     "title": "Functions (FC): same inputs, same जवाब",
+     "sub": "AND, lamp test, analog scaling, limit, तीन में से सबसे बड़ा, तीन cylinders"
+    },
+    {
+     "title": "Function blocks (FB): याद रखने वाले blocks",
+     "sub": "Start / stop, toggle, debounce, batch counter, warning वाले motors"
+    },
+    {
+     "title": "गलती खोजें",
+     "sub": "FB के अंदर global bit, भूलने वाला FC"
+    },
+    {
+     "title": "Blocks से बने blocks",
+     "sub": "FB के अंदर FB, timeout alarm, drive line"
+    }
+   ]
+  },
+  "st": {
+   "title": "Ladder के बाद: Structured Text",
+   "short": "ST path",
+   "stages": [
+    {
+     "title": "ST की बुनियाद",
+     "sub": "Assignments, IF, function blocks"
+    },
+    {
+     "title": "CASE से sequences",
+     "sub": "Text में state machines"
+    },
+    {
+     "title": "Loops और arrays",
+     "sub": "FOR, WHILE, ring buffers"
+    },
+    {
+     "title": "Process machines",
+     "sub": "ST में recipes और control"
+    },
+    {
+     "title": "Recipe से चलने वाली flexible machine",
+     "sub": "नकल किए sequences की जगह tables"
+    }
+   ]
+  }
+ },
+ "fixRanks": [
+  "आसान",
+  "पेचीदा",
+  "कठिन",
+  "Expert"
+ ],
+ "days": {
+  "drill": {
+   "title": "Commissioning का दिन",
+   "sub": "Drilling station",
+   "intro": "नया drilling station, पहला power-on। Customer 16:30 बजे hand-over पर sign करने आएगा। आपके और sign के बीच आठ jobs हैं: I/O check, पहला START, वे bugs जो सिर्फ असली machine दिखाती है, lunch के बाद की नई इच्छा, और power-cut test।"
+  }
+ },
+ "dayKinds": [
+  "I/O check",
+  "Program",
+  "Customer की इच्छा",
+  "Power test"
+ ],
+ "quizTopics": [
+  "बुनियादी बातें",
+  "Troubleshooting",
+  "Programming",
+  "Timers और counters",
+  "Safety",
+  "Electrical और wiring",
+  "Hardware और online",
+  "Projects और अभ्यास",
+  "Fluid power",
+  "Analog और PID",
+  "Drives और motion",
+  "यह कैसे काम करता है",
+  "Electrical drawings",
+  "Diagnostics",
+  "Motor starting",
+  "Serial (RS-232 / RS-485)",
+  "Modbus",
+  "PROFIBUS",
+  "CAN, CANopen, DeviceNet",
+  "LIN",
+  "AS-i और HART",
+  "IO-Link",
+  "PROFINET",
+  "EtherNet/IP",
+  "EtherCAT",
+  "OPC UA और MQTT",
+  "Safety networks"
+ ]
+}

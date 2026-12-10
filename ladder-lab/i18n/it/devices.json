@@ -1,0 +1,3657 @@
+{
+ "panel": {
+  "machine": [
+   "Trainer panel",
+   "Trainer panel"
+  ],
+  "inputs": {
+   "I0.0": [
+    "PB1",
+    "PB1"
+   ],
+   "I0.1": [
+    "PB2",
+    "PB2"
+   ],
+   "I0.2": [
+    "PB3",
+    "PB3"
+   ],
+   "I0.3": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.4": [
+    "SW1",
+    "SW1"
+   ],
+   "I0.5": [
+    "SW2",
+    "SW2"
+   ],
+   "I0.6": [
+    "SW3",
+    "SW3"
+   ],
+   "I0.7": [
+    "SW4",
+    "SW4"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "L1",
+    "L1"
+   ],
+   "Q0.1": [
+    "L2",
+    "L2"
+   ],
+   "Q0.2": [
+    "L3",
+    "L3"
+   ],
+   "Q0.3": [
+    "L4",
+    "L4"
+   ],
+   "Q0.4": [
+    "L5",
+    "L5"
+   ],
+   "Q0.5": [
+    "L6",
+    "L6"
+   ],
+   "Q0.6": [
+    "L7",
+    "L7"
+   ],
+   "Q0.7": [
+    "L8",
+    "L8"
+   ]
+  }
+ },
+ "oldpanel": {
+  "machine": [
+   "Worn operator panel",
+   "Pannello operatore usurato"
+  ],
+  "inputs": {
+   "I0.0": [
+    "PB1",
+    "PB1"
+   ],
+   "I0.1": [
+    "PB2",
+    "PB2"
+   ],
+   "I0.2": [
+    "PB3",
+    "PB3"
+   ],
+   "I0.3": [
+    "STOP",
+    "STOP"
+   ],
+   "AIW0": [
+    "Speed knob",
+    "Manopola velocità"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "L1",
+    "L1"
+   ],
+   "Q0.1": [
+    "L2",
+    "L2"
+   ],
+   "Q0.2": [
+    "L3",
+    "L3"
+   ],
+   "Q0.3": [
+    "L4",
+    "L4"
+   ]
+  }
+ },
+ "motor": {
+  "machine": [
+   "Reversing motor",
+   "Reversing motor"
+  ],
+  "inputs": {
+   "I0.0": [
+    "FWD",
+    "FWD"
+   ],
+   "I0.1": [
+    "REV",
+    "REV"
+   ],
+   "I0.2": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.3": [
+    "OL ok",
+    "Termico OK"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "K1 Forward",
+    "K1 Avanti"
+   ],
+   "Q0.1": [
+    "K2 Reverse",
+    "K2 Indietro"
+   ],
+   "Q0.2": [
+    "Run lamp",
+    "Spia di marcia"
+   ],
+   "Q0.3": [
+    "Fault lamp",
+    "Spia di guasto"
+   ]
+  }
+ },
+ "conveyor": {
+  "machine": [
+   "Box conveyor",
+   "Nastro scatole"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Photo-eye",
+    "Fotocellula"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Belt motor",
+    "Motore nastro"
+   ],
+   "Q0.1": [
+    "Batch done",
+    "Lotto completato"
+   ],
+   "Q0.2": [
+    "Feeder",
+    "Alimentatore"
+   ]
+  }
+ },
+ "tank": {
+  "machine": [
+   "Water tank",
+   "Serbatoio acqua"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Low level",
+    "Livello basso"
+   ],
+   "I0.3": [
+    "High level",
+    "Livello alto"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Fill pump",
+    "Pompa di riempimento"
+   ],
+   "Q0.1": [
+    "Drain valve",
+    "Valvola di scarico"
+   ],
+   "Q0.2": [
+    "Mixer",
+    "Agitatore"
+   ],
+   "Q0.3": [
+    "Alarm",
+    "Alarm"
+   ]
+  }
+ },
+ "traffic": {
+  "machine": [
+   "Traffic crossing",
+   "Incrocio semaforico"
+  ],
+  "inputs": {
+   "I0.0": [
+    "RUN",
+    "RUN"
+   ],
+   "I0.1": [
+    "Ped button",
+    "Pulsante pedoni"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Red",
+    "Red"
+   ],
+   "Q0.1": [
+    "Yellow",
+    "Giallo"
+   ],
+   "Q0.2": [
+    "Green",
+    "Green"
+   ],
+   "Q0.3": [
+    "Walk",
+    "Via libera"
+   ],
+   "Q0.4": [
+    "Don't walk",
+    "Fermarsi"
+   ]
+  }
+ },
+ "cylinders": {
+  "machine": [
+   "Three pneumatic cylinders",
+   "Tre cilindri pneumatici"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "A0 A home",
+    "A0 A rientrato"
+   ],
+   "I0.3": [
+    "A1 A out",
+    "A1 A avanti"
+   ],
+   "I0.4": [
+    "B0 B home",
+    "B0 B rientrato"
+   ],
+   "I0.5": [
+    "B1 B out",
+    "B1 B avanti"
+   ],
+   "I0.6": [
+    "C0 C home",
+    "C0 C rientrato"
+   ],
+   "I0.7": [
+    "C1 C out",
+    "C1 C uscito"
+   ],
+   "I1.0": [
+    "Mode",
+    "Mode"
+   ],
+   "I1.2": [
+    "Jog A",
+    "Jog A"
+   ],
+   "I1.3": [
+    "Jog B",
+    "Jog B"
+   ],
+   "I1.4": [
+    "Jog C",
+    "Jog C"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Y1 valve A",
+    "Y1 valvola A"
+   ],
+   "Q0.1": [
+    "Y2 valve B",
+    "Y2 valvola B"
+   ],
+   "Q0.2": [
+    "Y3 valve C",
+    "Y3 valvola C"
+   ],
+   "Q0.3": [
+    "Alarm lamp",
+    "Spia allarme"
+   ]
+  }
+ },
+ "pickplace": {
+  "machine": [
+   "Pick & place station",
+   "Stazione pick & place"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ],
+   "I0.3": [
+    "A0 ejector home",
+    "A0 espulsore a riposo"
+   ],
+   "I0.4": [
+    "A1 ejector out",
+    "A1 espulsore avanti"
+   ],
+   "I0.5": [
+    "Part at pickup",
+    "Pezzo al prelievo"
+   ],
+   "I0.6": [
+    "Magazine has parts",
+    "Magazzino con pezzi"
+   ],
+   "I0.7": [
+    "Metal part",
+    "Pezzo metallico"
+   ],
+   "I1.0": [
+    "X at pickup",
+    "X al prelievo"
+   ],
+   "I1.1": [
+    "X at chute",
+    "X allo scivolo"
+   ],
+   "I1.2": [
+    "X at conveyor",
+    "X al nastro"
+   ],
+   "I1.3": [
+    "Z up",
+    "Z su"
+   ],
+   "I1.4": [
+    "Z down",
+    "Z giù"
+   ],
+   "I1.5": [
+    "Vacuum OK",
+    "Vuoto OK"
+   ],
+   "I1.6": [
+    "Conveyor place free",
+    "Posto nastro libero"
+   ],
+   "I1.7": [
+    "Step mode",
+    "Modo passo-passo"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Ejector valve",
+    "Valvola espulsore"
+   ],
+   "Q0.1": [
+    "X right",
+    "X destra"
+   ],
+   "Q0.2": [
+    "X left",
+    "X sinistra"
+   ],
+   "Q0.3": [
+    "Z down coil",
+    "Bobina Z giù"
+   ],
+   "Q0.4": [
+    "Z up coil",
+    "Bobina Z su"
+   ],
+   "Q0.5": [
+    "Vacuum",
+    "Vacuum"
+   ],
+   "Q0.6": [
+    "Conveyor motor",
+    "Motore nastro"
+   ],
+   "Q0.7": [
+    "Green lamp (running)",
+    "Spia verde (in marcia)"
+   ],
+   "Q1.0": [
+    "Red lamp (alarm)",
+    "Spia rossa (allarme)"
+   ],
+   "Q1.1": [
+    "Amber lamp (no parts)",
+    "Spia ambra (senza pezzi)"
+   ]
+  }
+ },
+ "hpress": {
+  "machine": [
+   "Hydraulic press with power unit",
+   "Pressa idraulica con gruppo idraulico"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Pump START",
+    "START pompa"
+   ],
+   "I0.1": [
+    "Pump STOP",
+    "STOP pompa"
+   ],
+   "I0.2": [
+    "Cycle START (left hand)",
+    "START ciclo (mano sinistra)"
+   ],
+   "I0.3": [
+    "Right hand button",
+    "Pulsante mano destra"
+   ],
+   "I0.4": [
+    "B1 ram at top",
+    "B1 pistone in alto"
+   ],
+   "I0.5": [
+    "B2 slow-down point",
+    "B2 punto di rallentamento"
+   ],
+   "I0.6": [
+    "Pressure switch 150 bar",
+    "Pressostato 150 bar"
+   ],
+   "I0.7": [
+    "Pump motor overload OK",
+    "Termico motore pompa OK"
+   ],
+   "I1.0": [
+    "Oil level OK",
+    "Livello olio OK"
+   ],
+   "I1.1": [
+    "Filter clogged",
+    "Filtro intasato"
+   ],
+   "I1.2": [
+    "RESET",
+    "RESET"
+   ],
+   "AIW0": [
+    "Oil temperature",
+    "Temperatura olio"
+   ],
+   "AIW2": [
+    "Cylinder pressure",
+    "Pressione cilindro"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Pump motor",
+    "Pump motor"
+   ],
+   "Q0.1": [
+    "Y0 unloading valve (1 = pressure on)",
+    "Y0 valvola di scarico a vuoto (1 = pressione attiva)"
+   ],
+   "Q0.2": [
+    "Y1 ram DOWN",
+    "Y1 pistone GIÙ"
+   ],
+   "Q0.3": [
+    "Y2 ram UP",
+    "Y2 pistone SU"
+   ],
+   "Q0.4": [
+    "Y3 fast approach",
+    "Y3 avvicinamento rapido"
+   ],
+   "Q0.5": [
+    "Oil cooler fan",
+    "Ventola raffreddatore olio"
+   ],
+   "Q0.6": [
+    "Fault lamp",
+    "Spia di guasto"
+   ],
+   "Q0.7": [
+    "Filter warning lamp",
+    "Spia avviso filtro"
+   ],
+   "Q1.0": [
+    "Pump ready lamp",
+    "Spia pompa pronta"
+   ],
+   "Q1.1": [
+    "Batch complete lamp",
+    "Spia lotto completo"
+   ]
+  }
+ },
+ "accu": {
+  "machine": [
+   "Hydraulic accumulator and clamps",
+   "Accumulatore idraulico e bloccaggi"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Pump START",
+    "START pompa"
+   ],
+   "I0.1": [
+    "Pump STOP",
+    "STOP pompa"
+   ],
+   "I0.2": [
+    "Clamp switch",
+    "Selettore bloccaggio"
+   ],
+   "I0.3": [
+    "Oil level OK",
+    "Livello olio OK"
+   ],
+   "I0.4": [
+    "Pump motor overload OK",
+    "Termico motore pompa OK"
+   ],
+   "I0.5": [
+    "Clamps closed",
+    "Bloccaggi chiusi"
+   ],
+   "I0.6": [
+    "RESET",
+    "RESET"
+   ],
+   "AIW0": [
+    "Accumulator pressure",
+    "Pressione accumulatore"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Pump motor",
+    "Pump motor"
+   ],
+   "Q0.1": [
+    "Y0 charge (unloading valve, 1 = charging)",
+    "Y0 carica (valvola di scarico a vuoto, 1 = in carica)"
+   ],
+   "Q0.2": [
+    "Y1 clamp valve",
+    "Y1 valvola bloccaggio"
+   ],
+   "Q0.3": [
+    "Pressure OK lamp",
+    "Spia pressione OK"
+   ],
+   "Q0.4": [
+    "Fault lamp",
+    "Spia di guasto"
+   ],
+   "Q0.5": [
+    "Y9 dump valve closed (1 = hold pressure)",
+    "Y9 valvola di scarico chiusa (1 = mantiene la pressione)"
+   ]
+  }
+ },
+ "propaxis": {
+  "machine": [
+   "Hydraulic axis with a proportional valve",
+   "Asse idraulico con valvola proporzionale"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Jog FORWARD",
+    "Jog AVANTI"
+   ],
+   "I0.1": [
+    "Jog BACKWARD",
+    "Jog INDIETRO"
+   ],
+   "I0.2": [
+    "GO to target",
+    "VAI al target"
+   ],
+   "I0.3": [
+    "STOP",
+    "STOP"
+   ],
+   "AIW0": [
+    "Position transducer",
+    "Trasduttore di posizione"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Valve amplifier enable",
+    "Abilitazione amplificatore valvola"
+   ],
+   "Q0.1": [
+    "In position lamp",
+    "Spia in posizione"
+   ],
+   "AQW0": [
+    "Proportional valve",
+    "Valvola proporzionale"
+   ]
+  }
+ },
+ "garage": {
+  "machine": [
+   "Garage door",
+   "Serranda garage"
+  ],
+  "inputs": {
+   "I0.0": [
+    "OPEN",
+    "OPEN"
+   ],
+   "I0.1": [
+    "CLOSE",
+    "CLOSE"
+   ],
+   "I0.2": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.3": [
+    "LS open",
+    "FC aperto"
+   ],
+   "I0.4": [
+    "LS closed",
+    "FC chiuso"
+   ],
+   "I0.5": [
+    "Beam clear",
+    "Fotocellula libera"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Motor UP",
+    "Motore SU"
+   ],
+   "Q0.1": [
+    "Motor DOWN",
+    "Motore GIÙ"
+   ],
+   "Q0.2": [
+    "Warning light",
+    "Lampeggiante"
+   ]
+  }
+ },
+ "parking": {
+  "machine": [
+   "Parking lot",
+   "Parcheggio"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Entry sensor",
+    "Sensore ingresso"
+   ],
+   "I0.1": [
+    "Exit sensor",
+    "Sensore uscita"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "FULL sign",
+    "Cartello COMPLETO"
+   ],
+   "Q0.1": [
+    "SPACES sign",
+    "Cartello POSTI LIBERI"
+   ]
+  }
+ },
+ "stardelta": {
+  "machine": [
+   "Star-delta starter",
+   "Avviatore stella-triangolo"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "OL ok",
+    "Termico OK"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "KM main",
+    "KM linea"
+   ],
+   "Q0.1": [
+    "KY star",
+    "KY stella"
+   ],
+   "Q0.2": [
+    "KΔ delta",
+    "KΔ triangolo"
+   ],
+   "Q0.3": [
+    "Fault lamp",
+    "Spia di guasto"
+   ]
+  }
+ },
+ "softstart": {
+  "machine": [
+   "Pump with a soft starter and bypass",
+   "Pompa con soft starter e bypass"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Top of ramp",
+    "Top of ramp"
+   ],
+   "I0.3": [
+    "Soft starter fault",
+    "Guasto soft starter"
+   ],
+   "I0.4": [
+    "RESET",
+    "RESET"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "KM1 line contactor",
+    "KM1 contattore di linea"
+   ],
+   "Q0.1": [
+    "Soft starter RUN",
+    "RUN soft starter"
+   ],
+   "Q0.2": [
+    "KM2 bypass contactor",
+    "KM2 contattore di bypass"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Spia di marcia"
+   ],
+   "Q0.4": [
+    "Fault lamp",
+    "Spia di guasto"
+   ]
+  }
+ },
+ "bottling": {
+  "machine": [
+   "Bottle filling line",
+   "Linea di riempimento bottiglie"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Bottle in place",
+    "Bottiglia in posizione"
+   ],
+   "I0.3": [
+    "Bottle full",
+    "Bottiglia piena"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Conveyor",
+    "Nastro"
+   ],
+   "Q0.1": [
+    "Fill valve",
+    "Valvola di riempimento"
+   ],
+   "Q0.2": [
+    "Running lamp",
+    "Spia di marcia"
+   ]
+  }
+ },
+ "mixer": {
+  "machine": [
+   "Batch mixer",
+   "Miscelatore a lotti"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Level 40%",
+    "Livello 40%"
+   ],
+   "I0.3": [
+    "Level 80%",
+    "Livello 80%"
+   ],
+   "I0.4": [
+    "Not empty",
+    "Non vuoto"
+   ],
+   "I0.5": [
+    "Temp ≥ 60 °C",
+    "Temp ≥ 60 °C"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Valve A",
+    "Valvola A"
+   ],
+   "Q0.1": [
+    "Valve B",
+    "Valvola B"
+   ],
+   "Q0.2": [
+    "Mixer",
+    "Agitatore"
+   ],
+   "Q0.3": [
+    "Heater",
+    "Riscaldatore"
+   ],
+   "Q0.4": [
+    "Drain valve",
+    "Valvola di scarico"
+   ],
+   "Q0.5": [
+    "Batch done",
+    "Lotto completato"
+   ]
+  }
+ },
+ "elevator": {
+  "machine": [
+   "3-floor elevator",
+   "Ascensore a 3 piani"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Call 1",
+    "Call 1"
+   ],
+   "I0.1": [
+    "Call 2",
+    "Call 2"
+   ],
+   "I0.2": [
+    "Call 3",
+    "Call 3"
+   ],
+   "I0.3": [
+    "At floor 1",
+    "Al piano 1"
+   ],
+   "I0.4": [
+    "At floor 2",
+    "Al piano 2"
+   ],
+   "I0.5": [
+    "At floor 3",
+    "Al piano 3"
+   ],
+   "I0.6": [
+    "Door closed",
+    "Porta chiusa"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Motor UP",
+    "Motore SU"
+   ],
+   "Q0.1": [
+    "Motor DOWN",
+    "Motore GIÙ"
+   ],
+   "Q0.2": [
+    "Door open",
+    "Porta aperta"
+   ]
+  }
+ },
+ "lift": {
+  "machine": [
+   "Building elevator (5 floors)",
+   "Ascensore (5 piani)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Car button G",
+    "Car button G"
+   ],
+   "I0.1": [
+    "Car button 1",
+    "Car button 1"
+   ],
+   "I0.2": [
+    "Car button 2",
+    "Car button 2"
+   ],
+   "I0.3": [
+    "Car button 3",
+    "Car button 3"
+   ],
+   "I0.4": [
+    "Car button 4",
+    "Car button 4"
+   ],
+   "I0.5": [
+    "Door open button",
+    "Pulsante apertura porta"
+   ],
+   "I0.6": [
+    "Door close button",
+    "Pulsante chiusura porta"
+   ],
+   "I0.7": [
+    "Car stop switch",
+    "Stop di cabina"
+   ],
+   "I1.0": [
+    "Hall G UP",
+    "Hall G UP"
+   ],
+   "I1.1": [
+    "Hall 1 UP",
+    "Hall 1 UP"
+   ],
+   "I1.2": [
+    "Hall 2 UP",
+    "Hall 2 UP"
+   ],
+   "I1.3": [
+    "Hall 3 UP",
+    "Hall 3 UP"
+   ],
+   "I1.4": [
+    "Hall 1 DOWN",
+    "Hall 1 DOWN"
+   ],
+   "I1.5": [
+    "Hall 2 DOWN",
+    "Hall 2 DOWN"
+   ],
+   "I1.6": [
+    "Hall 3 DOWN",
+    "Hall 3 DOWN"
+   ],
+   "I1.7": [
+    "Hall 4 DOWN",
+    "Hall 4 DOWN"
+   ],
+   "I2.0": [
+    "Level at G",
+    "Level at G"
+   ],
+   "I2.1": [
+    "Level at 1",
+    "Level at 1"
+   ],
+   "I2.2": [
+    "Level at 2",
+    "Level at 2"
+   ],
+   "I2.3": [
+    "Level at 3",
+    "Level at 3"
+   ],
+   "I2.4": [
+    "Level at 4",
+    "Level at 4"
+   ],
+   "I3.0": [
+    "Slow-down vane UP",
+    "Rallentamento SU"
+   ],
+   "I3.1": [
+    "Slow-down vane DOWN",
+    "Rallentamento GIÙ"
+   ],
+   "I3.2": [
+    "Overload",
+    "Overload"
+   ],
+   "I3.3": [
+    "Door photo-eye clear",
+    "Fotocellula porta libera"
+   ],
+   "I3.4": [
+    "Door open limit",
+    "Finecorsa porta aperta"
+   ],
+   "I3.5": [
+    "Door closed limit",
+    "Finecorsa porta chiusa"
+   ],
+   "I3.6": [
+    "Fire service key",
+    "Chiave servizio antincendio"
+   ],
+   "I3.7": [
+    "Inspection mode",
+    "Modo ispezione"
+   ],
+   "I4.0": [
+    "Inspection UP",
+    "Ispezione SU"
+   ],
+   "I4.1": [
+    "Inspection DOWN",
+    "Ispezione GIÙ"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Hoist UP",
+    "Argano SU"
+   ],
+   "Q0.1": [
+    "Hoist DOWN",
+    "Argano GIÙ"
+   ],
+   "Q0.2": [
+    "FAST speed",
+    "Velocità ALTA"
+   ],
+   "Q0.3": [
+    "Door OPEN motor",
+    "Motore porta APRE"
+   ],
+   "Q0.4": [
+    "Door CLOSE motor",
+    "Motore porta CHIUDE"
+   ],
+   "Q0.5": [
+    "Arrival gong",
+    "Gong di arrivo"
+   ],
+   "Q0.6": [
+    "Overload buzzer",
+    "Cicalino sovraccarico"
+   ],
+   "Q0.7": [
+    "Fire service lamp",
+    "Spia servizio antincendio"
+   ],
+   "Q1.0": [
+    "Lantern UP",
+    "Lanterna SU"
+   ],
+   "Q1.1": [
+    "Lantern DOWN",
+    "Lanterna GIÙ"
+   ],
+   "Q2.0": [
+    "Car call lamp G",
+    "Car call lamp G"
+   ],
+   "Q2.1": [
+    "Car call lamp 1",
+    "Car call lamp 1"
+   ],
+   "Q2.2": [
+    "Car call lamp 2",
+    "Car call lamp 2"
+   ],
+   "Q2.3": [
+    "Car call lamp 3",
+    "Car call lamp 3"
+   ],
+   "Q2.4": [
+    "Car call lamp 4",
+    "Car call lamp 4"
+   ],
+   "Q3.0": [
+    "Hall G UP lamp",
+    "Hall G UP lamp"
+   ],
+   "Q3.1": [
+    "Hall 1 UP lamp",
+    "Hall 1 UP lamp"
+   ],
+   "Q3.2": [
+    "Hall 2 UP lamp",
+    "Hall 2 UP lamp"
+   ],
+   "Q3.3": [
+    "Hall 3 UP lamp",
+    "Hall 3 UP lamp"
+   ],
+   "Q3.4": [
+    "Hall 1 DOWN lamp",
+    "Hall 1 DOWN lamp"
+   ],
+   "Q3.5": [
+    "Hall 2 DOWN lamp",
+    "Hall 2 DOWN lamp"
+   ],
+   "Q3.6": [
+    "Hall 3 DOWN lamp",
+    "Hall 3 DOWN lamp"
+   ],
+   "Q3.7": [
+    "Hall 4 DOWN lamp",
+    "Hall 4 DOWN lamp"
+   ]
+  }
+ },
+ "sorter": {
+  "machine": [
+   "Box sorter",
+   "Selezionatore scatole"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Box at check",
+    "Scatola al controllo"
+   ],
+   "I0.3": [
+    "Tall box",
+    "Scatola alta"
+   ],
+   "I0.4": [
+    "Box at pusher",
+    "Scatola allo spintore"
+   ],
+   "I0.5": [
+    "Pusher out",
+    "Spintore avanti"
+   ],
+   "I0.6": [
+    "Pusher home",
+    "Spintore a riposo"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Conveyor",
+    "Nastro"
+   ],
+   "Q0.1": [
+    "Pusher",
+    "Spintore"
+   ]
+  }
+ },
+ "tracking": {
+  "machine": [
+   "Inspection conveyor (part tracking)",
+   "Linea di ispezione (tracciamento pezzi)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Pitch cam",
+    "Camma di passo"
+   ],
+   "I0.3": [
+    "Part present",
+    "Pezzo presente"
+   ],
+   "I0.4": [
+    "Part OK (camera)",
+    "Pezzo OK (telecamera)"
+   ],
+   "I0.5": [
+    "RESET",
+    "RESET"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Conveyor motor",
+    "Motore nastro"
+   ],
+   "Q0.1": [
+    "Label printer",
+    "Stampante etichette"
+   ],
+   "Q0.2": [
+    "Reject air jet",
+    "Getto d’aria scarti"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Spia di marcia"
+   ],
+   "Q0.4": [
+    "Alarm lamp",
+    "Spia allarme"
+   ]
+  }
+ },
+ "carwash": {
+  "machine": [
+   "Automatic car wash",
+   "Autolavaggio automatico"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START (coin)",
+    "START (gettone)"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Car in position",
+    "Auto in posizione"
+   ],
+   "I0.3": [
+    "Gantry home",
+    "Portale a riposo"
+   ],
+   "I0.4": [
+    "Gantry at end",
+    "Portale a fine corsa"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Gantry forward",
+    "Portale avanti"
+   ],
+   "Q0.1": [
+    "Gantry back",
+    "Portale indietro"
+   ],
+   "Q0.2": [
+    "Soap spray",
+    "Spruzzo sapone"
+   ],
+   "Q0.3": [
+    "Brushes",
+    "Spazzole"
+   ],
+   "Q0.4": [
+    "Rinse",
+    "Risciacquo"
+   ],
+   "Q0.5": [
+    "Dryer",
+    "Asciugatore"
+   ],
+   "Q0.6": [
+    "Green light",
+    "Luce verde"
+   ],
+   "Q0.7": [
+    "Red light",
+    "Luce rossa"
+   ]
+  }
+ },
+ "pumps": {
+  "machine": [
+   "Two-pump station",
+   "Stazione a due pompe"
+  ],
+  "inputs": {
+   "I0.0": [
+    "AUTO",
+    "AUTO"
+   ],
+   "I0.1": [
+    "Level > 20%",
+    "Livello sopra 20%"
+   ],
+   "I0.2": [
+    "Level > 70%",
+    "Livello sopra 70%"
+   ],
+   "I0.3": [
+    "Level > 85%",
+    "Livello sopra 85%"
+   ],
+   "I0.4": [
+    "Pump 1 OK",
+    "Pompa 1 OK"
+   ],
+   "I0.5": [
+    "Pump 2 OK",
+    "Pompa 2 OK"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Pump 1",
+    "Pompa 1"
+   ],
+   "Q0.1": [
+    "Pump 2",
+    "Pompa 2"
+   ],
+   "Q0.2": [
+    "High-level alarm",
+    "Allarme livello alto"
+   ]
+  }
+ },
+ "atank": {
+  "machine": [
+   "Analog level tank",
+   "Serbatoio con livello analogico"
+  ],
+  "inputs": {
+   "I0.0": [
+    "AUTO",
+    "AUTO"
+   ],
+   "AIW0": [
+    "Level transmitter",
+    "Trasmettitore di livello"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "High alarm",
+    "Allarme alto"
+   ],
+   "Q0.1": [
+    "Low alarm",
+    "Allarme basso"
+   ],
+   "AQW0": [
+    "Inlet valve",
+    "Valvola di ingresso"
+   ]
+  }
+ },
+ "furnace": {
+  "machine": [
+   "Heat-treatment furnace (analog)",
+   "Forno per trattamento termico (analogico)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ],
+   "I0.3": [
+    "Door closed",
+    "Porta chiusa"
+   ],
+   "AIW4": [
+    "Temperature (PT100)",
+    "Temperatura (PT100)"
+   ],
+   "AIW6": [
+    "Setpoint knob",
+    "Manopola setpoint"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Heater contactor",
+    "Contattore riscaldatore"
+   ],
+   "Q0.1": [
+    "Circulation fan",
+    "Ventilatore di circolazione"
+   ],
+   "Q0.2": [
+    "Alarm lamp",
+    "Spia allarme"
+   ],
+   "Q0.3": [
+    "Ready lamp",
+    "Spia pronto"
+   ],
+   "Q0.4": [
+    "Safety trip",
+    "Scatto di sicurezza"
+   ],
+   "AQW4": [
+    "Cooling blower speed",
+    "Velocità ventilatore di raffreddamento"
+   ]
+  }
+ },
+ "weigher": {
+  "machine": [
+   "Bag-filling scale (load cell)",
+   "Bilancia insacco (cella di carico)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ],
+   "I0.3": [
+    "Bag in place",
+    "Sacco in posizione"
+   ],
+   "AIW8": [
+    "Weight (load cell)",
+    "Peso (cella di carico)"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Coarse gate",
+    "Serranda grossa"
+   ],
+   "Q0.1": [
+    "Fine gate",
+    "Serranda fine"
+   ],
+   "Q0.2": [
+    "Release bag",
+    "Rilascia sacco"
+   ],
+   "Q0.3": [
+    "OK lamp",
+    "Spia OK"
+   ],
+   "Q0.4": [
+    "Out of tolerance lamp",
+    "Spia fuori tolleranza"
+   ]
+  }
+ },
+ "vfdline": {
+  "machine": [
+   "Conveyor line with 3 drives (VFD)",
+   "Linea nastri con 3 azionamenti (VFD)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ],
+   "AIW0": [
+    "Speed knob",
+    "Manopola velocità"
+   ],
+   "I1.0": [
+    "Drive 1 ready",
+    "Drive 1 ready"
+   ],
+   "I1.1": [
+    "Drive 1 running",
+    "Drive 1 running"
+   ],
+   "I1.2": [
+    "Drive 1 fault",
+    "Drive 1 fault"
+   ],
+   "I2.0": [
+    "Drive 2 ready",
+    "Drive 2 ready"
+   ],
+   "I2.1": [
+    "Drive 2 running",
+    "Drive 2 running"
+   ],
+   "I2.2": [
+    "Drive 2 fault",
+    "Drive 2 fault"
+   ],
+   "I3.0": [
+    "Drive 3 ready",
+    "Drive 3 ready"
+   ],
+   "I3.1": [
+    "Drive 3 running",
+    "Drive 3 running"
+   ],
+   "I3.2": [
+    "Drive 3 fault",
+    "Drive 3 fault"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Line running lamp",
+    "Spia linea in marcia"
+   ],
+   "Q0.1": [
+    "Fault lamp",
+    "Spia di guasto"
+   ],
+   "Q1.0": [
+    "Drive 1 run",
+    "Drive 1 run"
+   ],
+   "Q1.1": [
+    "Drive 1 fault reset",
+    "Drive 1 fault reset"
+   ],
+   "AQW2": [
+    "Drive 1 speed ref",
+    "Drive 1 speed ref"
+   ],
+   "Q2.0": [
+    "Drive 2 run",
+    "Drive 2 run"
+   ],
+   "Q2.1": [
+    "Drive 2 fault reset",
+    "Drive 2 fault reset"
+   ],
+   "AQW4": [
+    "Drive 2 speed ref",
+    "Drive 2 speed ref"
+   ],
+   "Q3.0": [
+    "Drive 3 run",
+    "Drive 3 run"
+   ],
+   "Q3.1": [
+    "Drive 3 fault reset",
+    "Drive 3 fault reset"
+   ],
+   "AQW6": [
+    "Drive 3 speed ref",
+    "Drive 3 speed ref"
+   ]
+  }
+ },
+ "booster": {
+  "machine": [
+   "Booster pump station (PID)",
+   "Stazione di pressurizzazione (PID)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Drive ready",
+    "Azionamento pronto"
+   ],
+   "AIW0": [
+    "Pressure (0.01 bar)",
+    "Pressione (0.01 bar)"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Pump drive run",
+    "Marcia azionamento pompa"
+   ],
+   "Q0.1": [
+    "Running lamp",
+    "Spia di marcia"
+   ],
+   "Q0.2": [
+    "Low pressure alarm",
+    "Allarme bassa pressione"
+   ],
+   "AQW0": [
+    "Pump speed ref",
+    "Rif. velocità pompa"
+   ]
+  }
+ },
+ "gantry": {
+  "machine": [
+   "Servo gantry (motion control)",
+   "Portale servo (motion control)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "X home switch",
+    "Finecorsa home X"
+   ],
+   "I0.1": [
+    "Z home switch",
+    "Finecorsa home Z"
+   ],
+   "I0.2": [
+    "Vacuum OK",
+    "Vuoto OK"
+   ],
+   "I0.3": [
+    "Part at pick",
+    "Pezzo al prelievo"
+   ],
+   "I0.4": [
+    "Metal part",
+    "Pezzo metallico"
+   ],
+   "I0.5": [
+    "START",
+    "START"
+   ],
+   "I0.6": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.7": [
+    "RESET",
+    "RESET"
+   ],
+   "I1.0": [
+    "SERVO ON",
+    "SERVO ON"
+   ],
+   "I1.1": [
+    "JOG X+",
+    "JOG X+"
+   ],
+   "I1.2": [
+    "JOG X−",
+    "JOG X−"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Vacuum",
+    "Vacuum"
+   ],
+   "Q0.1": [
+    "Ready lamp",
+    "Spia pronto"
+   ],
+   "Q0.2": [
+    "Fault lamp",
+    "Spia di guasto"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Spia di marcia"
+   ]
+  }
+ },
+ "servohmi": {
+  "machine": [
+   "Servo axis station with HMI",
+   "Asse servo con HMI"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Home switch",
+    "Finecorsa home"
+   ],
+   "M30.0": [
+    "HMI MAN",
+    "HMI MAN"
+   ],
+   "M30.1": [
+    "HMI AUTO",
+    "HMI AUTO"
+   ],
+   "M30.2": [
+    "HMI ENABLE",
+    "HMI ENABLE"
+   ],
+   "M30.3": [
+    "HMI JOG −",
+    "HMI JOG −"
+   ],
+   "M30.4": [
+    "HMI JOG +",
+    "HMI JOG +"
+   ],
+   "M30.7": [
+    "HMI RESET",
+    "HMI RESET"
+   ],
+   "M30.5": [
+    "HMI HOME",
+    "HMI HOME"
+   ],
+   "M30.6": [
+    "HMI SET HOME",
+    "HMI SET HOME"
+   ],
+   "M31.5": [
+    "HMI STOP",
+    "HMI STOP"
+   ],
+   "M31.0": [
+    "HMI TEACH P1",
+    "HMI TEACH P1"
+   ],
+   "M31.1": [
+    "HMI TEACH P2",
+    "HMI TEACH P2"
+   ],
+   "M31.4": [
+    "HMI START",
+    "HMI START"
+   ],
+   "M31.2": [
+    "HMI GO P1",
+    "HMI GO P1"
+   ],
+   "M31.3": [
+    "HMI GO P2",
+    "HMI GO P2"
+   ],
+   "MW20": [
+    "HMI Jog speed (mm/s)",
+    "HMI Jog speed (mm/s)"
+   ],
+   "MW22": [
+    "HMI Move speed (mm/s)",
+    "HMI Move speed (mm/s)"
+   ],
+   "MW24": [
+    "HMI P1 position (mm)",
+    "HMI P1 position (mm)"
+   ],
+   "MW28": [
+    "HMI P2 position (mm)",
+    "HMI P2 position (mm)"
+   ],
+   "MW26": [
+    "HMI Home value (mm)",
+    "HMI Home value (mm)"
+   ]
+  },
+  "outputs": {}
+ },
+ "safecell": {
+  "machine": [
+   "Safety cell with a safety relay",
+   "Cella di sicurezza con relè di sicurezza"
+  ],
+  "inputs": {
+   "I0.0": [
+    "E-stop channel A",
+    "Arresto emergenza canale A"
+   ],
+   "I0.1": [
+    "E-stop channel B",
+    "Arresto emergenza canale B"
+   ],
+   "I0.2": [
+    "Guard door channel A",
+    "Porta di protezione canale A"
+   ],
+   "I0.3": [
+    "Guard door channel B",
+    "Porta di protezione canale B"
+   ],
+   "I0.4": [
+    "Safety relay OK",
+    "Relè di sicurezza OK"
+   ],
+   "I0.5": [
+    "K1 feedback",
+    "Retroazione K1"
+   ],
+   "I0.6": [
+    "K2 feedback",
+    "Retroazione K2"
+   ],
+   "I0.7": [
+    "RESET",
+    "RESET"
+   ],
+   "I1.0": [
+    "START",
+    "START"
+   ],
+   "I1.1": [
+    "STOP",
+    "STOP"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "K1 contactor",
+    "Contattore K1"
+   ],
+   "Q0.1": [
+    "K2 contactor",
+    "Contattore K2"
+   ],
+   "Q0.2": [
+    "Reset lamp",
+    "Spia reset"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Spia di marcia"
+   ],
+   "Q0.5": [
+    "Safety fault lamp",
+    "Spia guasto sicurezza"
+   ]
+  }
+ },
+ "safeplc": {
+  "machine": [
+   "Safety cell with a safety PLC",
+   "Cella di sicurezza con PLC di sicurezza"
+  ],
+  "inputs": {
+   "I0.0": [
+    "E-stop channel A",
+    "Arresto emergenza canale A"
+   ],
+   "I0.1": [
+    "E-stop channel B",
+    "Arresto emergenza canale B"
+   ],
+   "I0.2": [
+    "Guard door channel A",
+    "Porta di protezione canale A"
+   ],
+   "I0.3": [
+    "Guard door channel B",
+    "Porta di protezione canale B"
+   ],
+   "I0.5": [
+    "K1 feedback",
+    "Retroazione K1"
+   ],
+   "I0.6": [
+    "K2 feedback",
+    "Retroazione K2"
+   ],
+   "I0.7": [
+    "RESET",
+    "RESET"
+   ],
+   "I1.0": [
+    "START",
+    "START"
+   ],
+   "I1.1": [
+    "STOP",
+    "STOP"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "K1 contactor",
+    "Contattore K1"
+   ],
+   "Q0.1": [
+    "K2 contactor",
+    "Contattore K2"
+   ],
+   "Q0.2": [
+    "Reset lamp",
+    "Spia reset"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Spia di marcia"
+   ],
+   "Q0.5": [
+    "Safety fault lamp",
+    "Spia guasto sicurezza"
+   ]
+  }
+ },
+ "curtain": {
+  "machine": [
+   "Light curtain with muting (palletizer exit)",
+   "Barriera ottica con muting (uscita pallettizzatore)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Curtain OSSD1",
+    "Barriera OSSD1"
+   ],
+   "I0.1": [
+    "Curtain OSSD2",
+    "Barriera OSSD2"
+   ],
+   "I0.2": [
+    "Muting sensor A",
+    "Sensore muting A"
+   ],
+   "I0.3": [
+    "Muting sensor B",
+    "Sensore muting B"
+   ],
+   "I0.4": [
+    "RESET",
+    "RESET"
+   ],
+   "I0.5": [
+    "START",
+    "START"
+   ],
+   "I0.6": [
+    "STOP",
+    "STOP"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Palletizer (safe output)",
+    "Pallettizzatore (uscita sicura)"
+   ],
+   "Q0.1": [
+    "Exit conveyor (safe output)",
+    "Nastro di uscita (uscita sicura)"
+   ],
+   "Q0.2": [
+    "Muting lamp",
+    "Spia muting"
+   ],
+   "Q0.3": [
+    "Reset lamp",
+    "Spia reset"
+   ],
+   "Q0.4": [
+    "Running lamp",
+    "Spia di marcia"
+   ]
+  }
+ },
+ "labeler": {
+  "machine": [
+   "Labelling line: scanner, printer, check scanner",
+   "Linea di etichettatura: lettore, stampante, lettore di controllo"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Box at scanner",
+    "Scatola al lettore"
+   ],
+   "I0.3": [
+    "BCR read OK",
+    "BCR lettura OK"
+   ],
+   "I0.4": [
+    "BCR no read",
+    "BCR nessuna lettura"
+   ],
+   "I0.5": [
+    "Box at printer",
+    "Scatola alla stampante"
+   ],
+   "I0.6": [
+    "Printer ready",
+    "Stampante pronta"
+   ],
+   "I0.7": [
+    "Label applied",
+    "Etichetta applicata"
+   ],
+   "I1.0": [
+    "Box at check scanner",
+    "Scatola al lettore di controllo"
+   ],
+   "I1.1": [
+    "Check read OK",
+    "Controllo lettura OK"
+   ],
+   "I1.2": [
+    "Box at reject",
+    "Scatola allo scarto"
+   ],
+   "I1.3": [
+    "Check no read",
+    "Controllo nessuna lettura"
+   ],
+   "ISTR0": [
+    "BCR data",
+    "Dati BCR"
+   ],
+   "ISTR1": [
+    "Check scanner data",
+    "Dati lettore di controllo"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Conveyor",
+    "Nastro"
+   ],
+   "Q0.1": [
+    "BCR trigger",
+    "Trigger BCR"
+   ],
+   "Q0.2": [
+    "Print & apply",
+    "Print & apply"
+   ],
+   "Q0.3": [
+    "Reject pusher",
+    "Spintore scarti"
+   ],
+   "Q0.4": [
+    "Running lamp",
+    "Spia di marcia"
+   ],
+   "Q0.5": [
+    "Alarm lamp",
+    "Spia allarme"
+   ],
+   "Q0.6": [
+    "Check scanner trigger",
+    "Trigger lettore di controllo"
+   ],
+   "QSTR0": [
+    "Print data",
+    "Dati di stampa"
+   ]
+  }
+ },
+ "alarms": {
+  "machine": [
+   "Pump station: alarm panel",
+   "Stazione di pompaggio: pannello allarmi"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Oil pressure low",
+    "Pressione olio bassa"
+   ],
+   "I0.1": [
+    "Motor overload",
+    "Sovraccarico motore"
+   ],
+   "I0.2": [
+    "Bearing hot",
+    "Cuscinetto caldo"
+   ],
+   "I0.3": [
+    "START",
+    "START"
+   ],
+   "I0.4": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.5": [
+    "ACK",
+    "ACK"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Oil lamp",
+    "Spia olio"
+   ],
+   "Q0.1": [
+    "Overload lamp",
+    "Spia sovraccarico"
+   ],
+   "Q0.2": [
+    "Bearing lamp",
+    "Spia cuscinetto"
+   ],
+   "Q0.4": [
+    "Pump motor",
+    "Pump motor"
+   ],
+   "Q0.5": [
+    "Horn",
+    "Horn"
+   ]
+  }
+ },
+ "feeder": {
+  "machine": [
+   "Cut-to-length line (encoder)",
+   "Linea di taglio a misura (encoder)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Encoder track A",
+    "Encoder traccia A"
+   ],
+   "I0.1": [
+    "Knife up",
+    "Lama su"
+   ],
+   "I0.2": [
+    "Knife down",
+    "Lama giù"
+   ],
+   "I0.3": [
+    "START",
+    "START"
+   ],
+   "I0.4": [
+    "STOP",
+    "STOP"
+   ],
+   "HC0": [
+    "High-speed counter",
+    "High-speed counter"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Feed fast",
+    "Avanzamento veloce"
+   ],
+   "Q0.1": [
+    "Feed slow (creep)",
+    "Avanzamento lento (strisciamento)"
+   ],
+   "Q0.2": [
+    "Knife down",
+    "Lama giù"
+   ],
+   "Q0.3": [
+    "Reset counter HC0",
+    "Reset counter HC0"
+   ],
+   "Q0.4": [
+    "Running lamp",
+    "Spia di marcia"
+   ]
+  }
+ },
+ "handover": {
+  "machine": [
+   "Two machines on a network",
+   "Due macchine in rete"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Part at infeed",
+    "Pezzo all’ingresso"
+   ],
+   "I0.1": [
+    "Part at outfeed",
+    "Pezzo in uscita"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ],
+   "I0.3": [
+    "START",
+    "START"
+   ],
+   "I0.4": [
+    "STOP",
+    "STOP"
+   ],
+   "I8.0": [
+    "From A: heartbeat",
+    "Da A: heartbeat"
+   ],
+   "I8.1": [
+    "From A: part ready",
+    "Da A: pezzo pronto"
+   ],
+   "AIW20": [
+    "From A: part type",
+    "Da A: tipo pezzo"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Conveyor B",
+    "Nastro B"
+   ],
+   "Q0.1": [
+    "Comm fault lamp",
+    "Spia guasto comunicazione"
+   ],
+   "Q0.2": [
+    "Running lamp",
+    "Spia di marcia"
+   ],
+   "Q8.0": [
+    "To A: heartbeat",
+    "Verso A: heartbeat"
+   ],
+   "Q8.1": [
+    "To A: ready to receive",
+    "Verso A: pronto a ricevere"
+   ],
+   "Q8.2": [
+    "To A: part received",
+    "Verso A: pezzo ricevuto"
+   ],
+   "AQW20": [
+    "To A: parts counted",
+    "Verso A: pezzi contati"
+   ]
+  }
+ },
+ "modbus": {
+  "machine": [
+   "Modbus RTU line (RS-485)",
+   "Linea Modbus RTU (RS-485)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "DONE",
+    "DONE"
+   ],
+   "I0.1": [
+    "BUSY",
+    "BUSY"
+   ],
+   "I0.2": [
+    "ERROR",
+    "ERROR"
+   ],
+   "AIW0": [
+    "STATUS",
+    "STATUS"
+   ],
+   "AIW1": [
+    "DATA 1",
+    "DATA 1"
+   ],
+   "AIW2": [
+    "DATA 2",
+    "DATA 2"
+   ],
+   "AIW3": [
+    "DATA 3",
+    "DATA 3"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "REQ (start request)",
+    "REQ (avvio richiesta)"
+   ],
+   "Q0.1": [
+    "Comm alarm: temperature controller",
+    "Allarme comunicazione: regolatore di temperatura"
+   ],
+   "Q0.2": [
+    "Comm alarm: energy meter",
+    "Allarme comunicazione: contatore di energia"
+   ],
+   "AQW0": [
+    "Slave address",
+    "Indirizzo slave"
+   ],
+   "AQW1": [
+    "Function code (3 = read, 6 = write)",
+    "Codice funzione (3 = lettura, 6 = scrittura)"
+   ],
+   "AQW2": [
+    "Register address (0 = 40001)",
+    "Indirizzo registro (0 = 40001)"
+   ],
+   "AQW3": [
+    "Count (read) or value (write)",
+    "Quantità (lettura) o valore (scrittura)"
+   ]
+  }
+ },
+ "drill": {
+  "machine": [
+   "Drilling station",
+   "Stazione di foratura"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Part present",
+    "Pezzo presente"
+   ],
+   "I0.3": [
+    "Clamped",
+    "Bloccato"
+   ],
+   "I0.4": [
+    "Drill up",
+    "Punta su"
+   ],
+   "I0.5": [
+    "Drill down",
+    "Drill down"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Clamp",
+    "Clamp"
+   ],
+   "Q0.1": [
+    "Spindle",
+    "Mandrino"
+   ],
+   "Q0.2": [
+    "Feed down",
+    "Avanzamento giù"
+   ],
+   "Q0.3": [
+    "Feed up",
+    "Avanzamento su"
+   ],
+   "Q0.4": [
+    "Ejector",
+    "Espulsore"
+   ],
+   "Q0.5": [
+    "Cycle lamp",
+    "Spia ciclo"
+   ]
+  }
+ },
+ "oven": {
+  "machine": [
+   "Industrial oven",
+   "Forno industriale"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Door closed",
+    "Porta chiusa"
+   ],
+   "I0.3": [
+    "Temp ≥ 180 °C",
+    "Temp ≥ 180 °C"
+   ],
+   "I0.4": [
+    "Temp ≥ 170 °C",
+    "Temp ≥ 170 °C"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Heater",
+    "Riscaldatore"
+   ],
+   "Q0.1": [
+    "Fan",
+    "Ventilatore"
+   ],
+   "Q0.2": [
+    "Baking lamp",
+    "Spia cottura"
+   ],
+   "Q0.3": [
+    "Buzzer",
+    "Cicalino"
+   ]
+  }
+ },
+ "washer": {
+  "machine": [
+   "Washing machine",
+   "Lavatrice"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Door closed",
+    "Porta chiusa"
+   ],
+   "I0.3": [
+    "Door locked",
+    "Porta bloccata"
+   ],
+   "I0.4": [
+    "Water level OK",
+    "Livello acqua OK"
+   ],
+   "I0.5": [
+    "Drum empty",
+    "Cestello vuoto"
+   ],
+   "I0.6": [
+    "Water ≥ 40 °C",
+    "Acqua ≥ 40 °C"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Door lock",
+    "Blocco porta"
+   ],
+   "Q0.1": [
+    "Water valve",
+    "Valvola acqua"
+   ],
+   "Q0.2": [
+    "Heater",
+    "Riscaldatore"
+   ],
+   "Q0.3": [
+    "Drum left",
+    "Cestello sinistra"
+   ],
+   "Q0.4": [
+    "Drum right",
+    "Cestello destra"
+   ],
+   "Q0.5": [
+    "Drain pump",
+    "Pompa di scarico"
+   ],
+   "Q0.6": [
+    "Spin (fast)",
+    "Centrifuga (veloce)"
+   ],
+   "Q0.7": [
+    "End lamp",
+    "Spia fine"
+   ]
+  }
+ },
+ "crane": {
+  "machine": [
+   "Overhead crane",
+   "Carroponte"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "At station A",
+    "Alla stazione A"
+   ],
+   "I0.3": [
+    "At station B",
+    "Alla stazione B"
+   ],
+   "I0.4": [
+    "At station C",
+    "Alla stazione C"
+   ],
+   "I0.5": [
+    "Hook up",
+    "Gancio su"
+   ],
+   "I0.6": [
+    "Hook down",
+    "Gancio giù"
+   ],
+   "I0.7": [
+    "Load waiting at A",
+    "Carico in attesa in A"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Travel left",
+    "Traslazione a sinistra"
+   ],
+   "Q0.1": [
+    "Travel right",
+    "Traslazione a destra"
+   ],
+   "Q0.2": [
+    "Hoist up",
+    "Sollevamento su"
+   ],
+   "Q0.3": [
+    "Hoist down",
+    "Sollevamento giù"
+   ],
+   "Q0.4": [
+    "Magnet",
+    "Magnete"
+   ],
+   "Q0.5": [
+    "Beacon",
+    "Lampeggiante"
+   ]
+  }
+ },
+ "indexer": {
+  "machine": [
+   "Rotary indexing table",
+   "Tavola rotante a indexaggio"
+  ],
+  "inputs": {
+   "I0.0": [
+    "AUTO",
+    "AUTO"
+   ],
+   "I0.1": [
+    "Table in position",
+    "Tavola in posizione"
+   ],
+   "I0.2": [
+    "Part at load",
+    "Pezzo al carico"
+   ],
+   "I0.3": [
+    "Part at press",
+    "Pezzo alla pressa"
+   ],
+   "I0.4": [
+    "Press up",
+    "Pressa su"
+   ],
+   "I0.5": [
+    "Press down",
+    "Pressa giù"
+   ],
+   "I0.6": [
+    "Part at eject",
+    "Pezzo all’espulsione"
+   ],
+   "I0.7": [
+    "Ejector home",
+    "Espulsore a riposo"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Index motor",
+    "Motore indexaggio"
+   ],
+   "Q0.1": [
+    "Press down",
+    "Pressa giù"
+   ],
+   "Q0.2": [
+    "Ejector",
+    "Espulsore"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Spia di marcia"
+   ]
+  }
+ },
+ "greenhouse": {
+  "machine": [
+   "Greenhouse climate",
+   "Clima serra"
+  ],
+  "inputs": {
+   "I0.0": [
+    "AUTO",
+    "AUTO"
+   ],
+   "AIW0": [
+    "Temperature",
+    "Temperature"
+   ],
+   "I0.2": [
+    "Vent open",
+    "Finestra aperta"
+   ],
+   "I0.3": [
+    "Vent closed",
+    "Finestra chiusa"
+   ],
+   "I0.4": [
+    "Soil dry",
+    "Terreno secco"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Heater",
+    "Riscaldatore"
+   ],
+   "Q0.1": [
+    "Vent open motor",
+    "Motore finestra apre"
+   ],
+   "Q0.2": [
+    "Vent close motor",
+    "Motore finestra chiude"
+   ],
+   "Q0.3": [
+    "Fan",
+    "Ventilatore"
+   ],
+   "Q0.4": [
+    "Irrigation valve",
+    "Valvola irrigazione"
+   ],
+   "Q0.5": [
+    "Temp alarm",
+    "Allarme temp."
+   ]
+  }
+ },
+ "gate": {
+  "machine": [
+   "Automatic sliding gate",
+   "Cancello scorrevole automatico"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Remote",
+    "Remote"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Gate open",
+    "Cancello aperto"
+   ],
+   "I0.3": [
+    "Gate closed",
+    "Cancello chiuso"
+   ],
+   "I0.4": [
+    "Photocell clear",
+    "Fotocellula libera"
+   ],
+   "I0.5": [
+    "Safety edge OK",
+    "Costa di sicurezza OK"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Motor open",
+    "Motore apre"
+   ],
+   "Q0.1": [
+    "Motor close",
+    "Motore chiude"
+   ],
+   "Q0.2": [
+    "Flashing lamp",
+    "Lampeggiante"
+   ]
+  }
+ },
+ "compressor": {
+  "machine": [
+   "Air compressor station",
+   "Stazione compressore d’aria"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP / reset",
+    "STOP / reset"
+   ],
+   "I0.2": [
+    "P ≥ 6 bar",
+    "P ≥ 6 bar"
+   ],
+   "I0.3": [
+    "P ≥ 8 bar",
+    "P ≥ 8 bar"
+   ],
+   "I0.4": [
+    "OL ok",
+    "Termico OK"
+   ],
+   "I0.5": [
+    "P ≥ 10 bar",
+    "P ≥ 10 bar"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Motor",
+    "Motor"
+   ],
+   "Q0.1": [
+    "Load valve",
+    "Load valve"
+   ],
+   "Q0.2": [
+    "Fault lamp",
+    "Spia di guasto"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Spia di marcia"
+   ]
+  }
+ },
+ "capline": {
+  "machine": [
+   "Filling & capping line",
+   "Linea di riempimento e tappatura"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Bottle at filler",
+    "Bottiglia alla riempitrice"
+   ],
+   "I0.3": [
+    "Bottle full",
+    "Bottiglia piena"
+   ],
+   "I0.4": [
+    "Bottle at capper",
+    "Bottiglia alla tappatrice"
+   ],
+   "I0.5": [
+    "Capper up",
+    "Tappatrice su"
+   ],
+   "I0.6": [
+    "Capper down",
+    "Tappatrice giù"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Conveyor",
+    "Nastro"
+   ],
+   "Q0.1": [
+    "Fill valve",
+    "Valvola di riempimento"
+   ],
+   "Q0.2": [
+    "Capper down",
+    "Tappatrice giù"
+   ],
+   "Q0.3": [
+    "Capper twist",
+    "Tappatrice avvita"
+   ],
+   "Q0.4": [
+    "Running lamp",
+    "Spia di marcia"
+   ]
+  }
+ },
+ "palletizer": {
+  "machine": [
+   "Palletizer",
+   "Pallettizzatore"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Box at pusher",
+    "Scatola allo spintore"
+   ],
+   "I0.3": [
+    "Box pusher home",
+    "Spintore scatole a riposo"
+   ],
+   "I0.4": [
+    "Box pusher out",
+    "Spintore scatole avanti"
+   ],
+   "I0.5": [
+    "Row pusher home",
+    "Spintore file a riposo"
+   ],
+   "I0.6": [
+    "Row pusher out",
+    "Spintore file avanti"
+   ],
+   "I0.7": [
+    "Elevator at layer",
+    "Elevatore allo strato"
+   ],
+   "I1.0": [
+    "Pallet present",
+    "Pallet presente"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Infeed conveyor",
+    "Nastro di ingresso"
+   ],
+   "Q0.1": [
+    "Box pusher",
+    "Spintore scatole"
+   ],
+   "Q0.2": [
+    "Row pusher",
+    "Spintore file"
+   ],
+   "Q0.3": [
+    "Elevator down",
+    "Elevatore giù"
+   ],
+   "Q0.4": [
+    "Pallet out",
+    "Pallet in uscita"
+   ],
+   "Q0.5": [
+    "Pallet full lamp",
+    "Spia pallet pieno"
+   ]
+  }
+ },
+ "fixture": {
+  "machine": [
+   "Flexible fixture station (3 tools)",
+   "Stazione con attrezzatura flessibile (3 utensili)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "HMI START",
+    "HMI START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "HMI RESET",
+    "HMI RESET"
+   ],
+   "I0.3": [
+    "Part present",
+    "Pezzo presente"
+   ],
+   "I0.4": [
+    "Tool present",
+    "Utensile presente"
+   ],
+   "I0.5": [
+    "Scanner read OK",
+    "Lettore lettura OK"
+   ],
+   "I0.6": [
+    "Scanner no read",
+    "Lettore nessuna lettura"
+   ],
+   "AIW2": [
+    "Barcode value",
+    "Valore codice a barre"
+   ],
+   "I1.0": [
+    "Clamp 1 closed",
+    "Clamp 1 closed"
+   ],
+   "I1.1": [
+    "Clamp 2 closed",
+    "Clamp 2 closed"
+   ],
+   "I1.2": [
+    "Clamp 3 closed",
+    "Clamp 3 closed"
+   ],
+   "I1.3": [
+    "Clamp 4 closed",
+    "Clamp 4 closed"
+   ],
+   "I1.4": [
+    "Clamp 5 closed",
+    "Clamp 5 closed"
+   ],
+   "I1.5": [
+    "Clamp 6 closed",
+    "Clamp 6 closed"
+   ],
+   "I2.0": [
+    "Clamp 1 open",
+    "Clamp 1 open"
+   ],
+   "I2.1": [
+    "Clamp 2 open",
+    "Clamp 2 open"
+   ],
+   "I2.2": [
+    "Clamp 3 open",
+    "Clamp 3 open"
+   ],
+   "I2.3": [
+    "Clamp 4 open",
+    "Clamp 4 open"
+   ],
+   "I2.4": [
+    "Clamp 5 open",
+    "Clamp 5 open"
+   ],
+   "I2.5": [
+    "Clamp 6 open",
+    "Clamp 6 open"
+   ],
+   "I4.0": [
+    "Mode",
+    "Mode"
+   ],
+   "I3.0": [
+    "HMI clamp 1",
+    "HMI clamp 1"
+   ],
+   "I3.1": [
+    "HMI clamp 2",
+    "HMI clamp 2"
+   ],
+   "I3.2": [
+    "HMI clamp 3",
+    "HMI clamp 3"
+   ],
+   "I3.3": [
+    "HMI clamp 4",
+    "HMI clamp 4"
+   ],
+   "I3.4": [
+    "HMI clamp 5",
+    "HMI clamp 5"
+   ],
+   "I3.5": [
+    "HMI clamp 6",
+    "HMI clamp 6"
+   ],
+   "I3.6": [
+    "HMI screw (hold)",
+    "HMI avvita (tenuto)"
+   ],
+   "I3.7": [
+    "HMI changeover",
+    "HMI cambio utensile"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Clamp 1 valve",
+    "Clamp 1 valve"
+   ],
+   "Q0.1": [
+    "Clamp 2 valve",
+    "Clamp 2 valve"
+   ],
+   "Q0.2": [
+    "Clamp 3 valve",
+    "Clamp 3 valve"
+   ],
+   "Q0.3": [
+    "Clamp 4 valve",
+    "Clamp 4 valve"
+   ],
+   "Q0.4": [
+    "Clamp 5 valve",
+    "Clamp 5 valve"
+   ],
+   "Q0.5": [
+    "Clamp 6 valve",
+    "Clamp 6 valve"
+   ],
+   "Q0.6": [
+    "Process (screwdriver)",
+    "Lavorazione (avvitatore)"
+   ],
+   "Q0.7": [
+    "Scanner trigger",
+    "Trigger lettore"
+   ],
+   "Q1.0": [
+    "Green lamp (ready)",
+    "Spia verde (pronto)"
+   ],
+   "Q1.1": [
+    "Red lamp (alarm)",
+    "Spia rossa (allarme)"
+   ],
+   "Q1.2": [
+    "Amber lamp (operator)",
+    "Spia ambra (operatore)"
+   ]
+  }
+ },
+ "prodcell": {
+  "machine": [
+   "Production cell with andon light",
+   "Cella di produzione con torretta andon"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START production",
+    "START produzione"
+   ],
+   "I0.1": [
+    "STOP production",
+    "STOP produzione"
+   ],
+   "I0.2": [
+    "Cycle done",
+    "Ciclo finito"
+   ],
+   "I0.3": [
+    "Part OK",
+    "Pezzo OK"
+   ],
+   "I0.4": [
+    "Machine fault",
+    "Guasto macchina"
+   ],
+   "I0.5": [
+    "Material present",
+    "Materiale presente"
+   ],
+   "I0.6": [
+    "New shift",
+    "Nuovo turno"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Production enabled",
+    "Produzione abilitata"
+   ],
+   "Q0.1": [
+    "Andon green: producing",
+    "Andon verde: in produzione"
+   ],
+   "Q0.2": [
+    "Andon amber: waiting for material",
+    "Andon ambra: attesa materiale"
+   ],
+   "Q0.3": [
+    "Andon red: machine fault",
+    "Andon rosso: guasto macchina"
+   ],
+   "Q0.4": [
+    "Slow cycle lamp",
+    "Spia ciclo lento"
+   ]
+  }
+ },
+ "building": {
+  "machine": [
+   "Factory building on a time schedule",
+   "Edificio industriale con programma orario"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Office light button",
+    "Pulsante luci ufficio"
+   ],
+   "I0.1": [
+    "Holiday switch",
+    "Selettore festività"
+   ],
+   "I0.2": [
+    "Twilight sensor",
+    "Sensore crepuscolare"
+   ],
+   "AIW10": [
+    "Clock: hour",
+    "Orologio: ora"
+   ],
+   "AIW11": [
+    "Clock: minute",
+    "Orologio: minuto"
+   ],
+   "AIW12": [
+    "Clock: weekday",
+    "Orologio: giorno settimana"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Office lights",
+    "Luci ufficio"
+   ],
+   "Q0.1": [
+    "Heating and ventilation",
+    "Riscaldamento e ventilazione"
+   ],
+   "Q0.2": [
+    "Outdoor lights",
+    "Luci esterne"
+   ],
+   "Q0.3": [
+    "Shift bell",
+    "Campana turno"
+   ]
+  }
+ },
+ "robotcell": {
+  "machine": [
+   "Robot cell: machine tending",
+   "Cella robot: servizio macchina"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Part at infeed",
+    "Pezzo all’ingresso"
+   ],
+   "I0.3": [
+    "Door open",
+    "Porta aperta"
+   ],
+   "I0.4": [
+    "Door closed",
+    "Porta chiusa"
+   ],
+   "I0.5": [
+    "Machine: part finished",
+    "Macchina: pezzo finito"
+   ],
+   "I0.6": [
+    "RESET",
+    "RESET"
+   ],
+   "I1.0": [
+    "Robot READY",
+    "Robot READY"
+   ],
+   "I1.1": [
+    "Robot at HOME",
+    "Robot a HOME"
+   ],
+   "I1.2": [
+    "Robot BUSY",
+    "Robot BUSY"
+   ],
+   "I1.3": [
+    "Robot job DONE",
+    "Robot job DONE"
+   ],
+   "I1.4": [
+    "Robot CLEAR of machine",
+    "Robot CLEAR dalla macchina"
+   ],
+   "I1.5": [
+    "Robot FAULT",
+    "Robot FAULT"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Open door",
+    "Apri porta"
+   ],
+   "Q0.1": [
+    "Machine cycle start",
+    "Start ciclo macchina"
+   ],
+   "Q0.2": [
+    "Running lamp",
+    "Spia di marcia"
+   ],
+   "Q0.3": [
+    "Fault lamp",
+    "Spia di guasto"
+   ],
+   "Q1.0": [
+    "Robot START job",
+    "Robot START job"
+   ],
+   "Q1.1": [
+    "Robot job: 0 = LOAD, 1 = UNLOAD",
+    "Job robot: 0 = LOAD, 1 = UNLOAD"
+   ],
+   "Q1.3": [
+    "Robot fault RESET",
+    "Robot RESET guasto"
+   ]
+  }
+ },
+ "resstart": {
+  "machine": [
+   "Stator resistance starter",
+   "Stator resistance starter"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "OL ok",
+    "Termico OK"
+   ],
+   "I0.3": [
+    "KM2 closed",
+    "KM2 chiuso"
+   ],
+   "I0.4": [
+    "RESET",
+    "RESET"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "KM1 line contactor",
+    "KM1 contattore di linea"
+   ],
+   "Q0.1": [
+    "KM2 bypass contactor",
+    "KM2 contattore di bypass"
+   ],
+   "Q0.2": [
+    "Fault lamp",
+    "Spia di guasto"
+   ]
+  }
+ },
+ "autotrafo": {
+  "machine": [
+   "Autotransformer starter",
+   "Avviatore con autotrasformatore"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "OL ok",
+    "Termico OK"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "KM1 run contactor",
+    "KM1 contattore di marcia"
+   ],
+   "Q0.1": [
+    "KM2 transformer contactor",
+    "KM2 contattore trasformatore"
+   ],
+   "Q0.2": [
+    "KM3 star point contactor",
+    "KM3 contattore centro stella"
+   ],
+   "Q0.3": [
+    "Fault lamp",
+    "Spia di guasto"
+   ]
+  }
+ },
+ "rotorres": {
+  "machine": [
+   "Slip-ring motor with rotor resistance",
+   "Motore ad anelli con resistenze rotoriche"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "OL ok",
+    "Termico OK"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "KM1 line contactor",
+    "KM1 contattore di linea"
+   ],
+   "Q0.1": [
+    "K11 bridges step 1",
+    "K11 ponticella gradino 1"
+   ],
+   "Q0.2": [
+    "K12 bridges step 2",
+    "K12 ponticella gradino 2"
+   ],
+   "Q0.3": [
+    "K13 bridges step 3",
+    "K13 ponticella gradino 3"
+   ],
+   "Q0.4": [
+    "Fault lamp",
+    "Spia di guasto"
+   ]
+  }
+ },
+ "busdrive": {
+  "machine": [
+   "Drive on a fieldbus (control word)",
+   "Azionamento su fieldbus (control word)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ],
+   "AIW0": [
+    "Speed knob",
+    "Manopola velocità"
+   ],
+   "AIW30": [
+    "From drive: status word ZSW1",
+    "Dall’azionamento: status word ZSW1"
+   ],
+   "AIW31": [
+    "From drive: actual speed",
+    "Dall’azionamento: velocità effettiva"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Running lamp",
+    "Spia di marcia"
+   ],
+   "Q0.1": [
+    "Fault lamp",
+    "Spia di guasto"
+   ],
+   "Q0.2": [
+    "Ready lamp",
+    "Spia pronto"
+   ],
+   "AQW30": [
+    "To drive: control word STW1",
+    "Verso l’azionamento: control word STW1"
+   ],
+   "AQW31": [
+    "To drive: speed setpoint",
+    "Verso l’azionamento: setpoint di velocità"
+   ]
+  }
+ },
+ "valvebench": {
+  "machine": [
+   "Valve test bench",
+   "Banco prova valvole"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "A0 A back",
+    "A0 A indietro"
+   ],
+   "I0.3": [
+    "A1 A out",
+    "A1 A avanti"
+   ],
+   "I0.4": [
+    "B0 B back",
+    "B0 B indietro"
+   ],
+   "I0.5": [
+    "B1 B out",
+    "B1 B avanti"
+   ],
+   "I0.6": [
+    "C0 lift up",
+    "C0 sollevatore su"
+   ],
+   "I0.7": [
+    "C1 lift down",
+    "C1 sollevatore giù"
+   ],
+   "I1.0": [
+    "Jog UP",
+    "Jog SU"
+   ],
+   "I1.1": [
+    "Jog DOWN",
+    "Jog GIÙ"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Y1 A out (14)",
+    "Y1 A avanti (14)"
+   ],
+   "Q0.1": [
+    "Y2 A back (12)",
+    "Y2 A indietro (12)"
+   ],
+   "Q0.2": [
+    "Y3 B out (14)",
+    "Y3 B avanti (14)"
+   ],
+   "Q0.3": [
+    "Y4 B back (12)",
+    "Y4 B indietro (12)"
+   ],
+   "Q0.4": [
+    "Y5 lift up",
+    "Y5 sollevatore su"
+   ],
+   "Q0.5": [
+    "Y6 lift down",
+    "Y6 sollevatore giù"
+   ],
+   "Q0.6": [
+    "Alarm lamp",
+    "Spia allarme"
+   ]
+  }
+ },
+ "remote": {
+  "machine": [
+   "Remote device: life word echo",
+   "Dispositivo remoto: eco della life word"
+  ],
+  "inputs": {
+   "I0.0": [
+    "RESET",
+    "RESET"
+   ],
+   "I0.1": [
+    "START (pump in auto)",
+    "START (pompa in automatico)"
+   ],
+   "I0.2": [
+    "STOP",
+    "STOP"
+   ],
+   "AIW30": [
+    "LifeWordReply (echo, channel 1)",
+    "LifeWordReply (eco, canale 1)"
+   ],
+   "AIW31": [
+    "Echo of channel 2",
+    "Eco del canale 2"
+   ],
+   "AIW32": [
+    "Tower level (per mille, by radio)",
+    "Livello torre (per mille, via radio)"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "CommError channel 1",
+    "CommError canale 1"
+   ],
+   "Q0.1": [
+    "CommError channel 2",
+    "CommError canale 2"
+   ],
+   "Q0.2": [
+    "Pump to the water tower",
+    "Pompa verso la torre dell’acqua"
+   ],
+   "Q0.3": [
+    "Warning: link slow",
+    "Avviso: collegamento lento"
+   ],
+   "AQW30": [
+    "LifeWord to the remote device",
+    "LifeWord verso il dispositivo remoto"
+   ],
+   "AQW31": [
+    "Life word, channel 2",
+    "Life word, canale 2"
+   ]
+  }
+ }
+}

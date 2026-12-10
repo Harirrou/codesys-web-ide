@@ -25,6 +25,10 @@ get @ibm/plex-sans-condensed@3.0.0 "$W/IBMPlexSansCondensed-Bold.woff2"      ple
 get @ibm/plex-mono@2.5.0           "$W/IBMPlexMono-Regular.woff2"            plex-mono-400.woff2
 get @ibm/plex-mono@2.5.0           "$W/IBMPlexMono-Medium.woff2"             plex-mono-500.woff2
 get @ibm/plex-mono@2.5.0           "$W/IBMPlexMono-SemiBold.woff2"           plex-mono-600.woff2
+# Hindi: Noto Sans Devanagari (variable weight, the Devanagari letters only; SIL OFL 1.1, see fonts/OFL-Noto.txt).
+# The browser downloads it only when a page shows Devanagari letters (unicode-range).
+get @fontsource-variable/noto-sans-devanagari@5.3.2 files/noto-sans-devanagari-devanagari-wght-normal.woff2 noto-sans-devanagari.woff2
+cp "$T"/_fontsource-variable_noto-sans-devanagari@5.3.2/package/LICENSE "$ROOT/fonts/OFL-Noto.txt"
 face() { printf "@font-face { font-family: '%s'; font-style: %s; font-weight: %s; font-display: swap; src: url(fonts/%s) format('woff2'); }\n" "$1" "$2" "$3" "$4"; }
 {
   echo "/* The fonts of the app: IBM Plex, complete and unchanged (SIL Open Font License 1.1, see fonts/OFL.txt)."
@@ -36,5 +40,6 @@ face() { printf "@font-face { font-family: '%s'; font-style: %s; font-weight: %s
   face 'IBM Plex Mono' normal 400 plex-mono-400.woff2
   face 'IBM Plex Mono' normal 500 plex-mono-500.woff2
   face 'IBM Plex Mono' normal 600 plex-mono-600.woff2
+  echo "@font-face { font-family: 'Noto Sans Devanagari'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/noto-sans-devanagari.woff2) format('woff2'); unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }"
 } > "$ROOT/fonts.css"
 du -ck "$ROOT"/fonts/*.woff2 | tail -1

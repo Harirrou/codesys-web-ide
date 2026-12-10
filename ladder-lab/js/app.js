@@ -2747,7 +2747,7 @@
         <nav class="nav">${LL.t('<a data-tab="learn" href="#learn">Learn</a><a data-tab="lab" href="#lab">Lab</a><a data-tab="circuits" href="#circuits">Circuits</a><a data-tab="path" href="#path">Path</a><a data-tab="challenges" href="#challenges">Challenges</a><a data-tab="fixit" href="#fixit">Fix it</a><a data-tab="quiz" href="#quiz">Quiz</a><a href="#glossary">Glossary</a>')}</nav>
         <span class="spacer"></span><span class="xp"></span>
         <a class="iconbtn srch-btn" data-tab="search" href="#search" aria-label="${LL.t('Search')}" title="${LL.t('Search (key /)')}">${I.search}</a>
-        <button class="iconbtn lang-btn" id="lang-btn" aria-label="Language · Langue" title="Language · Langue">${(LL.LOCALES.find((x) => x.id === LL.locale) || {}).short || 'EN'}</button>
+        <button class="iconbtn lang-btn" id="lang-btn" aria-label="Language · Langue · Idioma · Lingua · Taal · भाषा" title="Language · Langue · Idioma · Lingua · Taal · भाषा">${(LL.LOCALES.find((x) => x.id === LL.locale) || {}).short || 'EN'}</button>
         <button class="iconbtn" id="theme-btn" aria-label="${LL.t('Switch light or dark theme')}"></button>
       </div></header>
       <main id="main"></main>
@@ -2755,7 +2755,7 @@
         ${LL.tf('<a data-tab="home" href="#home">{0}Home</a><a data-tab="learn" href="#learn">{1}Learn</a><a data-tab="lab" href="#lab">{2}Lab</a><a data-tab="circuits" href="#circuits">', I.home, I.learn, I.lab)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16M4 21h16M8 3v5M8 13v8M8 13L4.5 8.5M16 3v6M16 16v5"/><rect x="12.5" y="9" width="7" height="7" rx="1"/></svg>${LL.tf('Circuits</a><a data-tab="challenges" data-tab2="fixit" href="#challenges">{0}Tasks</a><a data-tab="quiz" href="#quiz">{1}Quiz</a>', I.target, I.quiz)}
       </nav>`);
     $('#lang-btn').onclick = () => {
-      const m = modal('Language · Langue', '<p class="lang-pick">' + LL.LOCALES.map((x) => `<button class="btn${x.id === LL.locale ? ' primary' : ''}" data-lang="${x.id}">${x.name}</button>`).join('') + '</p>', []);
+      const m = modal('Language · Langue · Idioma · Lingua · Taal · भाषा', '<p class="lang-pick">' + LL.LOCALES.map((x) => `<button class="btn${x.id === LL.locale ? ' primary' : ''}" data-lang="${x.id}">${x.name}</button>`).join('') + '</p>', []);
       m.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== LL.locale) LL.setLocale(b.dataset.lang); else if (b) m.remove(); });
     };
     const tb = $('#theme-btn');

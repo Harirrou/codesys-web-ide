@@ -1,0 +1,118 @@
+# Device and machine names: English → Dutch (ui-plants-1)
+
+Push buttons, switches and lamps
+- push button → drukknop
+- switch → schakelaar
+- pilot lamp → signaallamp
+- run lamp → looplamp
+- warning light → waarschuwingslamp
+- flashing lamp → knipperlamp
+- beacon → zwaailamp
+- buzzer → zoemer
+- horn → hoorn
+- E-stop → noodstop
+- guard door → veiligheidsdeur
+- reset lamp → resetlamp
+- fault lamp → storingslamp
+- mode selector → keuzeschakelaar
+
+Sensors and switches
+- sensor → sensor
+- photo-eye / photocell → fotocel
+- limit switch → eindschakelaar
+- home switch / reference switch → home-schakelaar / referentieschakelaar
+- level switch → niveauschakelaar
+- low level / high level → laag niveau / hoog niveau
+- pressure switch → drukschakelaar
+- float switch → vlotterschakelaar
+- thermostat → thermostaat
+- inductive sensor → inductieve sensor
+- reed switch → reedcontact
+- safety light curtain → veiligheidslichtgordijn
+- muting sensor → mutingsensor
+- safety edge → veiligheidslijst
+- level transmitter → niveauzender
+- position transducer → positieopnemer
+- load cell → weegcel
+- barcode reader → barcodelezer
+- twilight sensor → schemersensor
+- PT100 temperature sensor → PT100-temperatuursensor
+- encoder → encoder
+- overload relay → thermisch relais
+- safety relay → veiligheidsrelais
+
+Actuators and drives
+- motor → motor
+- belt motor → bandmotor
+- contactor → contactor (magneetschakelaar)
+- line contactor → lijncontactor
+- bypass contactor → bypasscontactor
+- soft starter → softstarter
+- star-delta starter → ster-driehoekstarter
+- autotransformer starter → autotransformatorstarter
+- slip-ring motor → sleepringmotor
+- variable-speed drive (VFD) → frequentieregelaar (VFD)
+- pump → pomp
+- fill pump → vulpomp
+- duty pump / standby pump → bedrijfspomp / reservepomp
+- valve → klep (ventiel)
+- solenoid valve → magneetventiel
+- proportional valve → proportionaalventiel
+- 5/2 bistable valve → 5/2 bistabiel ventiel
+- 5/3 closed centre → 5/3 gesloten middenstand
+- unloading valve → ontlastklep
+- relief valve → overstortventiel
+- cylinder → cilinder
+- ejector → uitstoter
+- pusher → duwer
+- gripper / vacuum gripper → grijper / vacuümgrijper
+- gantry → portaal
+- slide → slede
+- ram → ram
+- lifting magnet → hefmagneet
+- heater → verwarming
+- fan / blower → ventilator
+- mixer → mixer
+- spindle → spindel
+- screwdriver → schroefmachine
+- brake / clamp → klem
+
+Machines and systems
+- conveyor → transportband (band)
+- conveyor line → transportbandlijn
+- tank → tank
+- sump → put
+- air receiver → luchtketel
+- compressor → compressor
+- pallet → pallet
+- palletizer → palletiseerder
+- elevator (lift) → lift
+- overhead crane → bovenloopkraan
+- hoist → hijsmotor / hijsen
+- garage door → garagedeur
+- sliding gate → schuifpoort
+- car wash → wasstraat
+- washing machine → wasmachine
+- oven / furnace → oven
+- hydraulic press → hydraulische pers
+- power unit → hydraulisch aggregaat
+- accumulator → accumulator
+- robot cell → robotcel
+- servo axis → servoas
+- indexing table → indextafel
+- greenhouse → kas
+- traffic crossing → verkeerskruising
+- parking lot → parkeerplaats
+- bottle filling line → bottelarij / vullijn
+- batch → batch
+- tray → bakplaat
+- tool / clamp / part → gereedschap / klem / onderdeel
+- magazine → magazijn
+- andon light → andonlamp
+- HMI message → HMI-melding
+- alarm panel → alarmpaneel
+- network cable → netwerkkabel
+- wire break → draadbreuk
+- short circuit → kortsluiting
+- welded contacts → vastgelaste contacten
+- jam → vastloper

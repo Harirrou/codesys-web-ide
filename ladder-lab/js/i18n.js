@@ -1,21 +1,30 @@
 /* PLC Start: languages. Loaded first.
- * LL.locale is 'en' or 'fr' (saved in localStorage 'll-locale'; the first time it follows the language of the device).
+ * LL.locale is one of LL.LOCALES (saved in localStorage 'll-locale'; the first time it follows the language of the device).
+ * Only the chosen language is loaded: this file adds js/i18n-<locale>.js right after itself (nothing for English).
  * Every visible text in the code goes through LL.t('text') or LL.tf('text with {0}', value):
- * in English they give back the text unchanged; in French they look it up in LL.I18N.fr.ui (js/i18n-fr.js).
+ * in English they give back the text unchanged; in another language they look it up in LL.I18N[locale].ui.
  * The content (lessons, tasks, quizzes, glossary…) is translated by LL.applyLocale() in js/i18n-apply.js. */
 (function (G) {
   'use strict';
   const LL = (G.LL = G.LL || {});
+  LL.LOCALES = [{ id: 'en', name: 'English', short: 'EN' }, { id: 'fr', name: 'Français', short: 'FR' }, { id: 'es', name: 'Español', short: 'ES' },
+    { id: 'it', name: 'Italiano', short: 'IT' }, { id: 'nl', name: 'Nederlands', short: 'NL' }, { id: 'hi', name: 'हिन्दी', short: 'HI' }];
+  const known = (id) => LL.LOCALES.some((x) => x.id === id);
   let loc = 'en';
   try {
     const saved = G.localStorage && G.localStorage.getItem('ll-locale');
-    if (saved === 'fr' || saved === 'en') loc = saved;
-    else if (G.navigator && /^fr\b/i.test(G.navigator.language || '')) loc = 'fr';
+    const dev = G.navigator && String(G.navigator.language || '').slice(0, 2).toLowerCase();
+    if (known(saved)) loc = saved;
+    else if (known(dev)) loc = dev;
   } catch (e) { /* no storage: English */ }
   LL.locale = loc;
-  LL.LOCALES = [{ id: 'en', name: 'English', short: 'EN' }, { id: 'fr', name: 'Français', short: 'FR' }];
   LL.I18N = LL.I18N || {};
-  // the translations are stored as one JSON string (js/i18n-fr.js) and parsed only when that language is used
+  // load the chosen language now, before the other scripts (in the browser; the tests load the file themselves).
+  // If the file cannot load (offline and never loaded), the app simply stays in English.
+  if (loc !== 'en' && !(LL.I18N_SRC && LL.I18N_SRC[loc]) && G.document && G.document.readyState === 'loading') {
+    G.document.write('<script src="js/i18n-' + loc + '.js"><\/script>');
+  }
+  // the translations are stored as one JSON string (js/i18n-<locale>.js) and parsed only when that language is used
   const data = () => {
     if (LL.locale === 'en') return null;
     if (!LL.I18N[LL.locale] && LL.I18N_SRC && LL.I18N_SRC[LL.locale]) { try { LL.I18N[LL.locale] = JSON.parse(LL.I18N_SRC[LL.locale]); } catch (e) { LL.I18N[LL.locale] = {}; } }

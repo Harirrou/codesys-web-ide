@@ -1,0 +1,472 @@
+[
+ {
+  "id": "pid-2",
+  "level": 6,
+  "plant": "booster",
+  "title": "PID 2/2: control PI, exactamente 4.00 bar",
+  "brief": "Agrega la parte <b>I</b> (integral): sigue cambiando la salida mientras haya error, así la presión termina en <b>exactamente 4.00 bar</b> (± 0.08) sea cual sea la demanda. Ajústalo para que sea estable (sin oscilar) y no pase de 4.30 bar en el arranque. Agrega una <b>alarma de baja presión</b> (Q0.2): por debajo de 2.00 bar durante 5 s con la bomba en marcha (tubería rota).",
+  "hints": [
+   "Empieza con Kp = 0.8 y Ti = 2 s. Un Ti menor = acción integral más fuerte = más rápido, pero si es demasiado pequeño oscila.",
+   "Ajuste a mano: con Ti = 0, sube Kp hasta que la presión empiece a oscilar y usa más o menos la mitad de ese Kp. Después agrega la I: empieza con un Ti cercano al período de oscilación y redúcelo con cuidado.",
+   "Alarma de baja presión: NO(running) CMP(AIW0<200) TON(T0,5s) → Q0.2."
+  ],
+  "tests": [
+   "Exactamente 4.00 bar, sin gran sobreimpulso",
+   "Mantiene 4.00 bar al abrir y cerrar grifos",
+   "Estable: sin oscilación",
+   "Tubería rota: alarma de baja presión a los 5 s",
+   "STOP: bomba apagada, referencia de velocidad 0"
+  ]
+ },
+ {
+  "id": "alarm-2",
+  "level": 6,
+  "plant": "alarms",
+  "title": "Alarmas 2/3: tres alarmas, una bocina",
+  "brief": "Ahora las tres alarmas: presión de aceite (I0.0 → piloto Q0.0), sobrecarga del motor (I0.1 → Q0.1) y rodamiento caliente (I0.2 → Q0.2). Cada una funciona exactamente como en la parte 1. Escribe la lógica de alarma <b>una sola vez</b> en un bloque <b>FB_Alarm</b> y <b>haz CALL tres veces</b>. Una sola bocina para todas: suena mientras <b>alguna</b> alarma no esté reconocida, así una alarma <b>nueva</b> la hace sonar otra vez aunque otra ya estuviera reconocida. Un solo pulsador ACK reconoce todas. Cualquier alarma activa dispara la bomba.",
+  "hints": [
+   "Parámetros de FB_Alarm: IN Cond, IN Ack; OUT Active, OUT Unack, OUT Lamp. El timer del filtro es estático (#Filt): cada instancia tiene el suyo.",
+   "Programa principal: tres CALL (AlmOil, AlmOvl, AlmTemp); después «alguna activa» = OR de los tres bits Active y bocina = OR de los tres bits Unack.",
+   "Dentro del bloque, el flanco de la alarma filtrada es P(#Filt.Q)."
+  ],
+  "tests": [
+   "Cada alarma tiene su propio piloto",
+   "Una alarma nueva vuelve a hacer sonar la bocina",
+   "Un solo ACK reconoce todas",
+   "Vuelta a la normalidad tras reparar y ACK",
+   "Las caídas cortas se ignoran"
+  ]
+ },
+ {
+  "id": "alarm-3",
+  "level": 6,
+  "plant": "alarms",
+  "title": "Alarmas 3/3: first-out (¿qué lo provocó?)",
+  "brief": "Cuando se avería la bomba de aceite, las alarmas llegan una tras otra: primero la <b>presión de aceite</b>, luego se calienta el <b>rodamiento</b> y después el motor se <b>sobrecarga</b>. Tras el disparo los tres pilotos están encendidos y el equipo de mantenimiento pregunta: <i>¿cuál llegó primero?</i> Esa es la causa. Agrega un indicador de <b>first-out</b>: <b>MW20</b> = número de la primera alarma (1 = aceite, 2 = sobrecarga, 3 = rodamiento) desde la última vez que todo estuvo normal. Las alarmas posteriores no lo cambian. Se borra (0) cuando todas las alarmas están normalizadas y reconocidas.",
+  "hints": [
+   "En el flanco de subida de cada bit «Active»: si MW20 sigue en 0, haz MOV del número de alarma a MW20. La comparación MW20 == 0 bloquea las siguientes.",
+   "Si dos alarmas llegan en el mismo scan, gana el rung que está primero en el programa. Está bien así.",
+   "Borrado: ninguna alarma activa (todos los bits Active apagados) → MOV(0,MW20). Prueba «La bomba de aceite se avería» en el Lab y mira la línea de la HMI."
+  ],
+  "tests": [
+   "Cadena de alarmas: se muestra la PRIMERA",
+   "Se mantiene hasta que todo está normalizado y reconocido",
+   "Otra primera alarma distinta",
+   "Una alarma sin reconocer mantiene el first-out"
+  ]
+ },
+ {
+  "id": "dint-scale",
+  "level": 6,
+  "plant": "atank",
+  "title": "Matemática de 32 bits: litros sin overflow",
+  "brief": "El tanque contiene <b>5000 litros</b>. El transmisor de nivel da AIW0 = 6400 (vacío) … 32000 (lleno). Muestra el contenido en litros en <b>MW10</b>, con precisión de <b>1 litro</b>. Alarma alta (Q0.0) con ≥ 4500 l y alarma baja (Q0.1) con ≤ 500 l.<br>La trampa: (AIW0 − 6400) × 5000 llega hasta 128 000 000, muy por encima de una word de 16 bits (32 767). Si divides primero pierdes precisión (saltos de 50 l). Usa una <b>double word de 32 bits</b> (<b>MD</b>, un DINT) para el resultado intermedio.",
+  "hints": [
+   "SUB(AIW0,6400,MW0) da 0 … 25600. Luego MUL(MW0,5000,MD100): MD tiene 32 bits, hasta 2 147 483 647.",
+   "Después DIV(MD100,25600,MW10). Multiplica primero y divide al final: así conservas toda la precisión.",
+   "¿Por qué no dividir primero? 5248 ÷ 256 = 20 (se pierde el .5), × 50 = 1000 l, pero lo correcto es 1025 l."
+  ],
+  "tests": [
+   "Litros correctos al litro, siempre",
+   "Sigue exacto durante el llenado",
+   "Alarma alta a 4500 l",
+   "Alarma baja a 500 l"
+  ]
+ },
+ {
+  "id": "enc-1",
+  "level": 6,
+  "plant": "feeder",
+  "title": "Encoder 1/3: avanzar exactamente 500 mm",
+  "brief": "La rueda de medición da <b>10 pulsos por mm</b>. A toda velocidad son 4000 pulsos por segundo: una entrada normal, leída una vez por scan, perdería la mayoría. El <b>contador rápido HC0</b> cuenta cada pulso por hardware y tu programa solo lee su valor.<br>START (solo con la cuchilla arriba): avanza la banda y corta una pieza de <b>500 mm ± 1.5</b>. Avanza <b>rápido</b> (Q0.0) hasta 480 mm, luego <b>lento</b> (Q0.1) hasta 500 mm, para, baja la cuchilla (Q0.2) hasta el fondo (I0.2) y vuelve a subirla. Tras el corte, haz <b>reset de HC0</b> (Q0.3, un scan): el nuevo extremo de la banda queda ahora en la cuchilla. STOP detiene el avance.",
+  "hints": [
+   "500 mm = 5000 pulsos, 480 mm = 4800. Compara con contactos sobre HC0: CMP(HC0<4800) para rápido, CMP(HC0>=4800) para lento, CMP(HC0>=5000) para parar.",
+   "¿Por qué lento? A 400 mm/s el rollo necesita unos 18 mm para frenar. Si paras desde rápido en 500 mm, la pieza sale de 518 mm.",
+   "Pon el rung «longitud alcanzada» antes de los rungs de avance. Haz reset del contador cuando la cuchilla llegue abajo: NO(cutting) NO(I0.2) → RST cutting y COIL Q0.3. Nunca avances con la cuchilla abajo."
+  ],
+  "tests": [
+   "Un START = una pieza de 500 mm",
+   "Reduce la velocidad 20 mm antes de la longitud",
+   "La segunda pieza también es exacta (reset del contador tras el corte)",
+   "STOP detiene el avance"
+  ]
+ },
+ {
+  "id": "enc-2",
+  "level": 6,
+  "plant": "feeder",
+  "title": "Encoder 2/3: lote automático, longitud desde la HMI",
+  "brief": "Hazlo automático. El operario escribe la longitud en mm en <b>MW10</b> desde la HMI (500 mm al encender). START ejecuta un <b>lote de 5 piezas</b>, una tras otra, y luego para. STOP es un <b>paro de ciclo</b>: la pieza en curso se termina de avanzar y de cortar, y después la línea se detiene. Reduce la velocidad 20 mm antes de cada longitud. Piloto de marcha Q0.4 mientras el lote está en curso.",
+  "hints": [
+   "Convierte la longitud una vez por scan: MUL(MW10,10,MW12) = objetivo en pulsos, SUB(MW12,200,MW14) = punto de reducción. Después compara HC0 con MW12 y MW14 en lugar de números fijos.",
+   "Un bit «lote en curso» (SET con START, RST con STOP o con el counter del lote C0). «Pieza siguiente» inicia un avance siempre que el lote esté en curso y la máquina esté libre con la cuchilla arriba.",
+   "Cuenta las piezas con CTU(C0,5) en el rung de «corte hecho»; RST(C0) con START."
+  ],
+  "tests": [
+   "Lote de 5 piezas de 500 mm y luego para",
+   "Longitud desde la HMI: 300 mm",
+   "Piezas largas: 2500 mm",
+   "STOP termina la pieza y luego para",
+   "Un nuevo START es un nuevo lote"
+  ]
+ },
+ {
+  "id": "enc-3",
+  "level": 6,
+  "plant": "feeder",
+  "title": "Encoder 3/3: total del turno en metros (32 bits)",
+  "brief": "El jefe de turno quiere la <b>longitud total cortada</b> en el turno. Suma la longitud de cada pieza a un total en mm. En un turno se cortan kilómetros, así que una word de 16 bits (máximo 32 767 mm = 32 m) no sirve: usa una <b>double word de 32 bits MD20</b>. Para la HMI, sepárala en <b>metros enteros en MW30</b> y los <b>mm restantes en MW32</b> (para 35 100 mm: MW30 = 35, MW32 = 100).",
+  "hints": [
+   "En cada corte (el flanco de subida de «cuchilla abajo», P(I0.2)): ADD(MD20,MW10,MD20).",
+   "Metros = DIV(MD20,1000,MW30). El resto = MOD(MD20,1000,MW32): MOD da el resto de una división.",
+   "Pruébalo en el Lab: en la tabla de valores puedes ver cómo MD20 pasa de 32 767 sin detenerse."
+  ],
+  "tests": [
+   "Suma cada pieza",
+   "Pasa de 32 767 mm sin overflow",
+   "Kilómetros",
+   "Las piezas siguen exactas"
+  ]
+ },
+ {
+  "id": "comm-1",
+  "level": 6,
+  "plant": "handover",
+  "title": "Red 1/3: heartbeat y watchdog de comunicación",
+  "brief": "La máquina A tiene su propio PLC. Por PROFINET, sus señales aparecen en tu PLC como entradas (I8.x, AIW20) y tus salidas Q8.x / AQW20 aparecen en A. Si se desconecta el cable, las entradas simplemente pasan a 0: tu programa debe <b>darse cuenta</b> de que el enlace está caído. Para eso sirve un <b>heartbeat</b>.<ul><li>Envía tu propio heartbeat a A en <b>Q8.0</b>: un bit que cambia de estado cada 0.5 s.</li><li>Vigila el heartbeat de A, <b>I8.0</b>: si no cambia durante <b>2 s</b>, activa una <b>falla de comunicación</b> (piloto Q0.1), enclavada.</li><li>RESET (I0.2) borra la falla, pero solo cuando el heartbeat de A vuelve a estar activo.</li></ul>",
+  "hints": [
+   "Tu heartbeat: NO(SM0.5) COIL(Q8.0). SM0.5 es un bit de reloj de 1 Hz.",
+   "Un heartbeat está muerto cuando se queda en 1 durante 2 s O se queda en 0 durante 2 s: NO(I8.0) TON(T1,2s) y NC(I8.0) TON(T2,2s).",
+   "Cualquiera de los dos timers cumplido → SET de la falla. RESET con ambos timers sin cumplir → RST."
+  ],
+  "tests": [
+   "Enlace OK: sin falla, y A ve tu heartbeat",
+   "Cable desconectado: falla de comunicación en menos de 2.5 s",
+   "La falla se mantiene hasta RESET, aunque vuelva el enlace",
+   "RESET no hace nada mientras el enlace sigue caído"
+  ]
+ },
+ {
+  "id": "comm-2",
+  "level": 6,
+  "plant": "handover",
+  "title": "Red 2/3: handshake de traspaso",
+  "brief": "Ahora recibe piezas de A. Una pieza solo puede moverse cuando <b>ambos</b> PLC están de acuerdo, y cada lado debe saber que el otro vio su señal. Eso es un <b>handshake</b>:<ol><li>A: <b>pieza lista</b> (I8.1).</li><li>Tú: <b>listo para recibir</b> (Q8.1), solo cuando estés en marcha (START / STOP, piloto Q0.2), el enlace esté OK y tu cinta esté <b>vacía</b>.</li><li>A empuja la pieza a tu entrada (I0.0).</li><li>Tú: <b>pieza recibida</b> (Q8.2).</li><li>A quita «pieza lista» y después tú quitas «pieza recibida». Hecho: A puede ofrecer la pieza siguiente.</li></ol>Lleva cada pieza hasta la salida (I0.1) y detente allí: un robot la recoge después de 1 s. Conserva el heartbeat y el watchdog de comunicación de la parte 1: sin handshake si hay falla de comunicación.",
+  "hints": [
+   "«Pieza en mi cinta»: SET con el flanco de subida del sensor de entrada, RST con el flanco de bajada del sensor de salida (el robot la recogió).",
+   "Listo para recibir = en marcha Y sin falla de comunicación Y cinta vacía Y NO «pieza recibida».",
+   "Pieza recibida = (flanco de subida de la entrada O pieza recibida) Y «pieza lista» de A. Se apaga sola cuando A quita «pieza lista»."
+  ],
+  "tests": [
+   "Las piezas fluyen: al menos 3 en 20 s",
+   "El handshake en el orden correcto",
+   "No está listo mientras haya una pieza en la cinta",
+   "STOP: no se aceptan más piezas",
+   "Cable desconectado: falla de comunicación, no está listo"
+  ],
+  "never": [
+   "Estabas «listo para recibir» mientras todavía había una pieza en tu cinta."
+  ]
+ },
+ {
+  "id": "comm-3",
+  "level": 6,
+  "plant": "handover",
+  "title": "Red 3/3: datos con el handshake",
+  "brief": "Cada pieza llega con <b>datos</b>: A pone el tipo de pieza en <b>AIW20</b> (1 = roja, 2 = azul). Solo es válido mientras A ofrece la pieza (I8.1); en otro caso vale 0. Cuenta las piezas rojas en <b>MW10</b> y las azules en <b>MW12</b>, y envía tu total a A en <b>AQW20</b>. La trampa: el enlace puede caerse durante un traspaso, y entonces I8.1 y AIW20 valen 0 cuando llega la pieza. Toma el dato al <b>inicio</b> del traspaso, cuando está garantizado que es válido, y guárdalo hasta que llegue la pieza.",
+  "hints": [
+   "Mientras A ofrece Y tú estás listo (I8.1 · Q8.1), copia AIW20 en una word (MW14). Cuando llega la pieza ya no estás listo, así que MW14 conserva el tipo.",
+   "En el flanco de subida de la entrada: CMP(MW14==1) ADD(MW10,1,MW10), igual para 2 → MW12.",
+   "AQW20 = MW10 + MW12 en cada scan."
+  ],
+  "tests": [
+   "Cuenta bien las rojas y las azules",
+   "Informa el total a A",
+   "Cable desconectado durante un traspaso: la cuenta sigue correcta",
+   "El handshake sigue funcionando"
+  ],
+  "never": [
+   "Estabas «listo para recibir» mientras todavía había una pieza en tu cinta."
+  ]
+ },
+ {
+  "id": "mo-4",
+  "level": 6,
+  "plant": "gantry",
+  "title": "Motion 4: pick and place con dos ejes",
+  "brief": "Ahora un ciclo real con <b>los dos ejes</b>. Tras el homing, START lo ejecuta una y otra vez; STOP es un paro de ciclo (termina la pieza y acaba con Z arriba).<ol><li>X a la estación de recogida (<b>100 mm</b>), espera una pieza (I0.3).</li><li>Z baja a <b>170 mm</b>.</li><li>Vacío activado (Q0.0) hasta Vacío OK (I0.2).</li><li>Z sube a <b>0</b>.</li><li>X a la caja A (<b>350 mm</b>).</li><li>Z baja a <b>120 mm</b>.</li><li>Vacío desactivado, espera 0.3 s.</li><li>Z sube a 0 y vuelta al paso 1.</li></ol>X a 500 mm/s, Z a 300 mm/s. Cada paso inicia su movimiento con <b>MC_MoveAbsolute</b>, y el paso siguiente llega cuando ese movimiento indica <b>DONE</b>.",
+  "hints": [
+   "Un memory bit por paso (M10.0 reposo, M10.1 … M11.0). Cada movimiento: NO(step) MC_ABS(MCn,axis,position,velocity): arranca cuando el paso se activa. Da a cada movimiento su propio tag MC.",
+   "Transiciones: NO(step) NO(MCn.DONE) → SET del paso siguiente, RST de este. Pon todos los rungs de movimiento ENCIMA de los rungs de transición.",
+   "Nunca dejes que X se mueva con Z abajo: X solo se mueve en los pasos 1 y 5, y allí Z siempre está en 0."
+  ],
+  "tests": [
+   "Recoge y coloca piezas en la caja A",
+   "Paro de ciclo: termina la pieza y acaba arriba"
+  ]
+ },
+ {
+  "id": "bug-mo-crash",
+  "level": 6,
+  "plant": "gantry",
+  "title": "Caza de errores: el pórtico choca con las cajas",
+  "brief": "Un compañero quiso un ciclo más rápido: tras recoger, Z sube <b>y</b> X va a la caja al mismo tiempo. Ahora la máquina choca con la primera pieza. Averigua por qué y corrígelo, para que el ciclo funcione como en Motion 4.",
+  "hints": [
+   "Mira el dibujo: ¿dónde está la pinza cuando X empieza a moverse?",
+   "Dos movimientos iniciados en el mismo paso se ejecutan a la vez. X debe esperar a que Z llegue arriba.",
+   "Divide el paso 4: primero Z sube; solo cuando MC4.DONE, un nuevo paso 5 mueve X a la caja."
+  ],
+  "tests": [
+   "Recoge y coloca piezas en la caja A"
+  ]
+ },
+ {
+  "id": "mo-5",
+  "level": 6,
+  "plant": "gantry",
+  "title": "Motion 5: clasificar por material, sobrevivir a una falla del drive",
+  "brief": "El último paso hacia una máquina de producción:<ul><li><b>Clasificar</b>: las piezas metálicas (I0.4 en la estación de recogida) van a la caja A (350 mm), las de plástico a la caja B (550 mm). Guarda la posición objetivo en una word (MW12) y mueve a <b>MW12</b>.</li><li><b>Falla del drive</b> (prueba «Cinta de X atascada»): el eje se detiene con error. La secuencia debe <b>quedarse donde está</b>, el vacío debe seguir <b>activado</b> (nunca soltar una pieza), el funcionamiento se detiene y se enciende el piloto de falla Q0.2.</li><li>Tras la reparación: <b>RESET</b> borra los errores de los ejes y <b>START</b> continúa desde el mismo paso: el movimiento interrumpido vuelve a empezar.</li></ul>",
+  "hints": [
+   "Mientras la pieza está en la estación de recogida (paso 2), copia I0.4 en un bit; después NO(bit) MOV(350,MW12) y NC(bit) MOV(550,MW12). Paso 5: MC_ABS(MC5,AX0,MW12,500).",
+   "Un bit de «retención» (M0.6): SET con AX0.ERR o AX1.ERR, RST con START. Pon NC(hold) en cada rung de movimiento: los rungs de movimiento pasan a falso y, cuando START borra la retención, vuelven a verdadero: un nuevo flanco de subida reinicia el movimiento interrumpido.",
+   "El vacío solo lo conmutan los pasos 3 y 7, así que simplemente sigue activado durante la falla. RESET: P(I0.7) MC_RESET para ambos ejes."
+  ],
+  "tests": [
+   "Metal a A, plástico a B",
+   "Cinta atascada: retención, conserva la pieza, piloto de falla",
+   "Tras la reparación: RESET, START y el ciclo continúa"
+  ]
+ },
+ {
+  "id": "sv-3",
+  "level": 6,
+  "plant": "servohmi",
+  "title": "Servo HMI 3: ciclo automático entre las posiciones aprendidas",
+  "brief": "La máquina está preparada: ahora en <b>AUTO</b>. Con START (M31.4, solo en AUTO con el servo activado, con homing hecho y sin error) el carro recorre <b>P1 → espera 0.5 s → P2 → espera 0.5 s → P1 …</b> a la velocidad de movimiento, hasta STOP (M31.5), que es un <b>paro de ciclo</b>: termina y acaba en P1. Tocar <b>MAN</b> durante el ciclo detiene el eje <b>de inmediato</b> (MC_Stop). Un error del eje también detiene el ciclo. M40.2 muestra «ciclo en marcha» en la HMI. Las posiciones son las aprendidas en MANUAL (MW24, MW28): la estación de CARGA está a 120 mm y la de TRABAJO a 380 mm en la máquina.",
+  "hints": [
+   "Pasos M42.0 (reposo) … M42.4, como en las lecciones de motion: cada rung de movimiento NO(step) MC_ABS(MCn,AX0,MWxx,MW22), cada transición espera MCn.DONE o el timer de espera.",
+   "El bit de marcha M40.2: SET con START cuando está permitido, RST con STOP, con MAN (NC(M40.0)) y con AX0.ERR. Tras la espera en P1: en marcha → P2, si no → reposo.",
+   "MAN o un error también ponen a cero los bits de paso, y P(M30.0) MC_STOP(MC8,AX0) detiene el carro. Un rung «ningún paso activo → SET reposo» devuelve la secuencia al inicio."
+  ],
+  "tests": [
+   "AUTO: recorre CARGA ↔ TRABAJO con las posiciones aprendidas",
+   "STOP: paro de ciclo, acaba en P1",
+   "MAN durante el ciclo: se detiene de inmediato",
+   "START rechazado sin homing",
+   "Atasco: el ciclo se detiene; RESET y START continúan"
+  ],
+  "tags": {
+   "M40.0": "Modo automático",
+   "M40.1": "Servo habilitado",
+   "M40.2": "Ciclo en marcha",
+   "MW20": "Velocidad de jog",
+   "MW22": "Velocidad de movimiento",
+   "MW24": "Posición P1",
+   "MW26": "Valor de home",
+   "MW28": "Posición P2",
+   "MW21": "Velocidad de jog hacia atrás"
+  }
+ },
+ {
+  "id": "saf-2",
+  "level": 6,
+  "plant": "safeplc",
+  "title": "Seguridad 2: el PLC de seguridad hace el trabajo del relé",
+  "brief": "Ahora no hay relé de seguridad: el paro de emergencia, la puerta y la realimentación de los contactores van a un <b>PLC de seguridad</b>, cuyas salidas conmutan K1 y K2. Escribe la lógica que contienen los bloques de seguridad certificados (SF_EmergencyStop, SF_GuardMonitoring y SF_EDM en PLCopen Safety, ESTOP1 y FDBACK en TIA Portal):<ul><li><b>Dos canales</b> para el paro de emergencia (I0.0, I0.1) y la puerta (I0.2, I0.3): es seguro funcionar solo cuando ambos están cerrados. ¿Por qué dos? Un contacto puede quedar soldado: prueba «Paro de emergencia canal A: contacto soldado».</li><li><b>Discrepancia</b>: si los dos canales no coinciden durante <b>0.5 s</b>, enclava una falla que se borra solo cuando ambos canales se abren a la vez.</li><li><b>Reset manual</b>: tras cada demanda y tras el encendido, nada arranca hasta RESET (I0.7), y RESET solo funciona cuando todo es seguro.</li><li><b>Realimentación (EDM)</b>: START solo cuando ambos contactores informan abiertos (I0.5, I0.6 = 1); si un contactor no sigue a su salida durante 0.5 s (soldado), enclava una falla.</li><li>Después START / STOP como siempre. El piloto de reset Q0.2 parpadea mientras se necesita un reset; el piloto de falla Q0.5 = falla de discrepancia o de realimentación.</li></ul>",
+  "hints": [
+   "Paro de emergencia OK = NO(I0.0) NO(I0.1). Discrepancia = (A Y NO B) O (NO A Y B) durante 0.5 s → SET de un bit de falla; RST con NC(I0.0) NC(I0.1).",
+   "Seguridad OK = paro de emergencia OK Y puerta OK Y sin fallas. NC(safety OK) o el first scan → SET «reset requerido»; P(RESET) Y safety OK → RST. Habilitación = safety OK Y NO reset requerido.",
+   "EDM: (Q0.0 Y I0.5) O (NO Q0.0 Y NO I0.5) significa que K1 no sigue; igual para K2; 0.5 s → SET de la falla de realimentación. Contactores: NO(run) NO(enable) → ambos coils."
+  ],
+  "tests": [
+   "Encendido: nada antes de RESET",
+   "Paro de emergencia: apaga al instante; al soltarlo, sigue apagado hasta RESET y START",
+   "RESET con el paro de emergencia todavía pulsado no hace nada",
+   "Puerta de protección abierta: igual",
+   "Cable roto en un canal: falla de discrepancia, sin rearranque",
+   "Tras la reparación: pulsa el paro de emergencia una vez (ambos canales), luego RESET y START",
+   "Un contacto del paro de emergencia soldado: el segundo canal sigue parando la máquina",
+   "Contactor soldado: falla y sin rearranque"
+  ]
+ },
+ {
+  "id": "bcr-3",
+  "level": 6,
+  "plant": "labeler",
+  "title": "Código de barras 3: sin lectura, control de etiqueta, rechazos y mensajes de la HMI",
+  "brief": "Una línea real debe manejar lo que sale mal y avisar al operario con palabras:<ul><li><b>Sin lectura</b> (I0.4): esa caja <b>no lleva etiqueta</b> (no se detiene en la impresora por ella).</li><li>Guarda una copia de lo impreso. El <b>escáner de control</b> (disparo Q0.6, resultado I1.1 + texto ISTR1, o I1.3 = sin lectura) lee la etiqueta: si es <b>distinta</b> o <b>no hay etiqueta</b>, <b>rechaza</b> la caja con el empujador (I1.2 caja en rechazo, Q0.3 empujador).</li><li>Imprime solo cuando la <b>impresora está lista</b> (I0.6); si no, espera.</li><li>La HMI muestra un mensaje de su <b>lista de textos</b>: escribe el número en <b>MW50</b>: 1 = parada, 2 = en marcha, 4 = sin lectura (durante 3 s), 5 = falló el control de etiqueta (durante 3 s), 6 = impresora no lista. Piloto de alarma Q0.5 con 4, 5 y 6.</li></ul>Prueba «Códigos de barras dañados», «La impresora mancha las etiquetas» y «La impresora se queda sin etiquetas».",
+  "hints": [
+   "Sin lectura: P(I0.4) SET de un bit «omitir»; el rung de la impresora lleva NC(skip); N(I0.5) (la caja salió de la impresora) lo borra. Con una caja entre estaciones, un solo bit sigue a la caja correcta.",
+   "Control: P(I1.1) CMP(ISTR1<>STR4), o P(I1.3), → SET de un bit de rechazo; NO(I1.2) NO(reject) → TP de 400 ms en el empujador; N(I1.2) lo borra. STR4 = SMOV(QSTR0,STR4) cuando se aplica la etiqueta.",
+   "Mensajes: varios rungs MOV a MW50, del menos importante al más importante (en cada scan gana el último que sea verdadero). TP(T4,3s) en el flanco de sin lectura mantiene el mensaje 4 durante 3 s."
+  ],
+  "tests": [
+   "Mensajes de la HMI: parada y luego en marcha",
+   "Códigos dañados: sin etiqueta, rechazada, mensaje 4",
+   "Etiquetas manchadas: falla el control, rechazada, mensaje 5",
+   "Impresora sin etiquetas: la línea espera, mensaje 6; luego continúa",
+   "Las cajas buenas nunca se rechazan"
+  ],
+  "tags": {
+   "STR1": "Código leído",
+   "STR2": "Texto del número de serie",
+   "STR3": "Código + guion",
+   "STR4": "Último impreso",
+   "MW10": "Número de serie",
+   "MW50": "N.º de mensaje de la HMI",
+   "M0.0": "Línea en marcha",
+   "M0.1": "Imprimiendo"
+  }
+ },
+ {
+  "id": "db-recipe",
+  "level": 6,
+  "plant": "feeder",
+  "title": "Data blocks: recetas de corte",
+  "brief": "En esta línea se cortan tres productos. Sus ajustes pertenecen a un <b>data block</b>, no dispersos por el programa: crea el <b>DB10 «Recipes»</b> con dos arrays, <b>Length[1..3]</b> = 500, 300, 800 mm y <b>Qty[1..3]</b> = 5, 10, 3 piezas (usa <b>+ DB</b> sobre el ladder). El operario escribe el número de receta en <b>MW30</b> desde la HMI (1 al encender). Con START, carga <b>DB10.LENGTH[MW30]</b> en la word de longitud MW10 y <b>DB10.QTY[MW30]</b> en MW34, y corta esa cantidad de piezas (cuéntalas en MW32), con avance rápido, lento y la cuchilla como antes. Un número de receta fuera de 1 … 3 debe ser <b>rechazado</b>: un índice de array fuera de rango detiene un PLC real.",
+  "hints": [
+   "+ DB → DB10, nombre Recipes. Campos: Length, INT, array 1..3, valores iniciales 500,300,800; Qty, INT, 1..3, 5,10,3.",
+   "Rung de START con varias salidas: SET(batch), MOV(DB10.LENGTH[MW30],MW10), MOV(DB10.QTY[MW30],MW34), MOV(0,MW32). El rung de corte suma 1 a MW32; CMP(MW32>=MW34) termina el lote.",
+   "Comprueba el número antes de usarlo: CMP(MW30>=1) CMP(MW30<=3) → un bit «válido» en el rung de START."
+  ],
+  "tests": [
+   "Receta 1: 5 piezas de 500 mm",
+   "Receta 2: 10 piezas de 300 mm",
+   "Receta 3: 3 piezas de 800 mm",
+   "Cambia el data block: receta 1 = 4 piezas de 450 mm",
+   "Receta 0 o 7: rechazada, y el PLC sigue funcionando"
+  ],
+  "tags": {
+   "MW30": "Número de receta",
+   "MW32": "Piezas cortadas",
+   "MW34": "Piezas por cortar",
+   "MW10": "Longitud (mm)"
+  }
+ },
+ {
+  "id": "bug-db-index",
+  "level": 6,
+  "plant": "feeder",
+  "title": "Caza de errores: el PLC se detiene cuando el operario escribe un número de receta",
+  "brief": "Un compañero hizo el programa de recetas con un data block. Funciona con las recetas 1, 2 y 3, pero cuando un operario escribe <b>0</b> o <b>7</b> y pulsa START, todo el <b>PLC se detiene</b> (en TIA Portal pasa a STOP o llama a OB121, un GuardLogix tiene una falla mayor). Y tras un corte de energía ni siquiera arranca. Averigua por qué y hazlo robusto: un número erróneo debe simplemente ser rechazado.",
+  "hints": [
+   "¿Qué lee DB10.LENGTH[MW30] cuando MW30 = 7? El array solo tiene los elementos 1 … 3.",
+   "Comprueba el índice antes de cada acceso indexado: CMP(MW30>=1) CMP(MW30<=3) → un bit «válido», y carga la receta solo con ese bit.",
+   "Después de un download, MW30 vale 0: dale un valor razonable al encender (SM0.1)."
+  ],
+  "tests": [
+   "Receta 1: 5 piezas de 500 mm",
+   "Receta 2: 10 piezas de 300 mm",
+   "Receta 3: 3 piezas de 800 mm",
+   "Cambia el data block: receta 1 = 4 piezas de 450 mm",
+   "Receta 0 o 7: rechazada, y el PLC sigue funcionando"
+  ],
+  "tags": {
+   "MW30": "Número de receta",
+   "MW32": "Piezas cortadas",
+   "MW34": "Piezas por cortar",
+   "MW10": "Longitud (mm)"
+  }
+ },
+ {
+  "id": "lc-2",
+  "level": 6,
+  "plant": "curtain",
+  "title": "Cortina de luz 2: dejar pasar palets (muting) y parar a las personas",
+  "brief": "Ahora la cinta de salida (Q0.1) saca palets llenos <b>a través de la cortina</b>. Parar la celda por cada palet no sirve, así que la cortina se <b>anula</b> (muting) mientras pasa un palet, y solo entonces. Dos sensores de muting delante de la cortina distinguen un palet de una persona por el <b>orden y el tiempo</b>:<ul><li>El sensor <b>A</b> (I0.2) se activa primero, con B todavía libre; luego <b>B</b> (I0.3) dentro de <b>4 s</b>, con A todavía activo y la cinta en marcha → <b>muting</b>.</li><li>El muting termina cuando A y B quedan libres otra vez y la cortina está libre; y a los <b>10 s</b> como máximo.</li><li>Con muting, la cortina puede interrumpirse; en todo lo demás vale lo de la parte 1: paro, bloqueo de rearranque, RESET.</li><li>El <b>piloto de muting</b> (Q0.2) debe estar encendido mientras dura el muting.</li><li>El paletizador Q0.0 y la cinta Q0.1 funcionan los dos con la habilitación.</li></ul>Prueba a entrar una persona, y «Sensor de muting A atascado en activo» junto con una persona: un sensor sucio nunca debe permitir que una persona anule la cortina.",
+  "hints": [
+   "Secuencia: P(I0.2) NC(I0.3) → SET «A primero». P(I0.3) con «A primero», A todavía activo y la cinta en marcha → SET «muting». Un simple NO(A) NO(B) dejaría que una persona parada en B anulara la cortina si A está sucio.",
+   "«A primero» sin B en 4 s: TON → bórralo. El muting termina con NC(A) NC(B) y la cortina libre, o con un TON de 10 s.",
+   "Campo OK = cortina libre O muting; el bloqueo de rearranque y la habilitación trabajan con «campo OK»."
+  ],
+  "tests": [
+   "Los palets pasan por la cortina, la celda sigue funcionando",
+   "Una persona en la cortina: todo se detiene; RESET y START",
+   "Sensor A sucio y una persona en el sensor B: sin muting, paro",
+   "Piloto de muting solo mientras pasa un palet"
+  ],
+  "tags": {
+   "M1.0": "Cortina libre",
+   "M1.1": "Campo OK (libre o con muting)",
+   "M2.0": "A llegó primero",
+   "M2.1": "Muting activo",
+   "M3.1": "Reset requerido",
+   "M3.3": "Habilitación",
+   "M0.0": "Marcha"
+  }
+ },
+ {
+  "id": "hyd-3",
+  "level": 6,
+  "plant": "hpress",
+  "title": "Hidráulica 3: mando a dos manos, paro y retención en la carrera",
+  "brief": "Una prensa cierra con toneladas de fuerza: las manos del operario deben estar en <b>dos pulsadores</b> (I0.2 izquierdo, I0.3 derecho) durante la carrera de cierre (ISO 13851 tipo III):<ul><li>Ambos deben pulsarse con <b>menos de 0.5 s</b> de diferencia. Un pulsador atado con cinta y el otro pulsado después: no pasa nada.</li><li>La <b>carrera de cierre</b> (bajada rápida y lenta) solo mientras <b>ambos están pulsados</b>. Si sueltas uno: Y1 apagada, el émbolo <b>se detiene y se mantiene</b> en su sitio (centro cerrado) y la bomba descarga. Suelta ambos y vuelve a pulsar los dos (en 0.5 s): continúa.</li><li>Cuando se alcanza el presostato, el útil está cerrado: el prensado, la espera, la descompresión y la subida continúan <b>solos</b>.</li><li>Ambos pulsadores deben soltarse antes del ciclo siguiente.</li></ul>Un cilindro neumático no puede detenerse a mitad de carrera y quedarse allí bajo carga; uno hidráulico sí, porque el aceite no se comprime.",
+  "hints": [
+   "Ventana: NO(I0.2) OR NO(I0.3) → TON(T5,500ms). Ambos: NO(I0.2) NO(I0.3) → M5.0.",
+   "Dos manos OK M5.1 = M5.0 Y (NO T5.Q O M5.1): solo puede activarse antes de que se acabe la ventana y se mantiene mientras ambos estén pulsados. Soltar ambos pone a cero T5 para la vez siguiente.",
+   "Pulso de inicio P(M5.1). En los rungs de Y1 e Y3, pon NO(M5.1) en serie con los pasos rápido y lento (no con el paso de prensado)."
+  ],
+  "tests": [
+   "Ambas manos a la vez: el émbolo baja y el ciclo termina",
+   "Un pulsador atado: no arranca",
+   "Soltar en la carrera: el émbolo se detiene y se mantiene, bomba descargada; suelta ambos, pulsa ambos otra vez: continúa",
+   "Segundo pulsador demasiado tarde tras soltar: no rearranca",
+   "Tras alcanzar la fuerza, el retorno es automático",
+   "La bomba arranca descargada, en reposo descargada"
+  ],
+  "tags": {
+   "M0.0": "Marcha de la bomba",
+   "M0.1": "Bomba lista (se puede usar la presión)",
+   "M3.0": "Falla enclavada",
+   "M1.0": "Ciclo en curso",
+   "M1.1": "Paso bajada rápida",
+   "M1.2": "Paso bajada lenta",
+   "M1.3": "Paso prensado (espera)",
+   "M1.4": "Paso descompresión",
+   "M1.5": "Paso retorno hacia arriba",
+   "M1.6": "Pulso de inicio",
+   "M1.7": "Carrera de cierre",
+   "M5.0": "Ambas manos pulsadas",
+   "M5.1": "Dos manos OK"
+  }
+ },
+ {
+  "id": "hyd-4",
+  "level": 6,
+  "plant": "hpress",
+  "title": "Hidráulica 4: la prensa completa (watchdog, aceite caliente, lote)",
+  "brief": "Convierte la prensa de la parte 2 en una máquina que trabaja un turno sola. Agrega:<ul><li><b>Watchdog de prensado</b>: si el presostato no ha llegado <b>6 s</b> después del punto de reducción (falta la pieza, bomba desgastada, fuga), activa una <b>alarma de prensado</b>: piloto de falla Q0.6 <b>parpadeando</b>, el ciclo descomprime y vuelve arriba, sin nuevo arranque hasta <b>RESET</b> (I1.2). Las fallas de la central siguen fijas en el mismo piloto.</li><li><b>Bloqueo por temperatura del aceite</b>: por encima de <b>60.0 °C</b> (AIW0 = 600) no puede empezar ningún ciclo nuevo y el que está en curso termina; se permite de nuevo por debajo de <b>55.0 °C</b>.</li><li><b>Contador de lote</b>: tamaño del lote en <b>MW30</b> (5 al encender, escrito desde la HMI), piezas buenas contadas en <b>MW32</b> cuando se completa la espera de prensado. Cuando el lote está completo: <b>piloto de lote Q1.1</b>, sin más arranques. RESET (no durante un ciclo) inicia un nuevo lote.</li></ul>Todo lo de las partes 1 y 2 sigue valiendo. Prueba «Bomba desgastada: solo llega a 120 bar» y «Enfriador de aceite obstruido».",
+  "hints": [
+   "Watchdog: NO(M1.2) TON(T3,6s); NO(T3) → SET(alarm M3.1), RST(M1.2), SET(M1.4): los pasos de descompresión y subida ya existen.",
+   "Dos comparaciones con SET / RST para la temperatura, como en el enfriador. Un rung solo admite 6 contactos de ancho: haz un bit «arranque permitido» = listo Y NO alarma Y NO caliente Y NO lote completo, y úsalo en el rung de START.",
+   "Cuenta en el rung de espera terminada: agrega ADD(MW32,1,MW32) como tercera salida. CMP(MW32>=MW30) → Q1.1. RESET con NC(cycle busy): RST(M3.1), MOV(0,MW32). Piloto de falla: M3.0 OR (M3.1 AND SM0.5)."
+  ],
+  "tests": [
+   "Lote de 3: tres piezas, el piloto de lote y sin arranque hasta RESET",
+   "Bomba desgastada: sin presión en 6 s → alarma parpadeante, vuelve arriba; RESET",
+   "Enfriador de aceite obstruido: sin ciclo nuevo por encima de 60 °C, permitido de nuevo por debajo de 55 °C",
+   "Falla de la central: piloto de falla fijo",
+   "Ciclos normales: bomba descargada en reposo, el contador cuenta"
+  ],
+  "tags": {
+   "M0.0": "Marcha de la bomba",
+   "M0.1": "Bomba lista (se puede usar la presión)",
+   "M3.0": "Falla enclavada",
+   "M1.0": "Ciclo en curso",
+   "M1.1": "Paso bajada rápida",
+   "M1.2": "Paso bajada lenta",
+   "M1.3": "Paso prensado (espera)",
+   "M1.4": "Paso descompresión",
+   "M1.5": "Paso retorno hacia arriba",
+   "M1.6": "Pulso de inicio",
+   "M1.7": "Carrera de cierre",
+   "M5.0": "Ambas manos pulsadas",
+   "M5.1": "Dos manos OK",
+   "M3.1": "Alarma de prensado",
+   "M4.0": "Aceite demasiado caliente",
+   "M4.1": "Arranque permitido",
+   "MW30": "Tamaño del lote",
+   "MW32": "Piezas del lote"
+  }
+ }
+]
