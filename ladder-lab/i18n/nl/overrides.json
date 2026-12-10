@@ -75,6 +75,8 @@
   " is": " verschillend",
   "{0} faults": "{0} storingen",
   " has": "heeft",
-  "are {0}": "zijn er {0}"
+  "are {0}": "zijn er {0}",
+  "Interview": "Interview",
+  "Machine": "Machine"
  }
 }

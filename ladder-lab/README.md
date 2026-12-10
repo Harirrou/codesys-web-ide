@@ -140,21 +140,27 @@ The look comes from the control cabinet and its drawings, and it lives in the to
   step `power <ms>`. Lesson `power-cut` with the widget `[[hw:retain]]` (`js/hw-retain.js`).
 - No emoji. Signs are inline SVG (`LL.SYM` in `js/engine.js`, `I` in `js/app.js`).
 
-## Languages (English, French)
+## Languages (English, French, Spanish, Italian, Dutch, Hindi)
 
-- `js/i18n.js` loads first: `LL.locale` is `en` or `fr` (saved in localStorage `ll-locale`; the first time it follows the
-  device language). The header button FR / EN switches and reloads.
+- `js/i18n.js` loads first: `LL.locale` is one of `LL.LOCALES` (`en`, `fr`, `es`, `it`, `nl`, `hi`), saved in
+  localStorage `ll-locale`; the first time it follows the device language. The header button opens the language list
+  and reloads. Only the chosen language file `js/i18n-<lang>.js` is loaded (English loads none; a missing file falls
+  back to English).
 - Interface texts in the code go through `LL.t('text')` and `LL.tf('text with {0}', value)`. In English they return the
   text unchanged. New visible texts must be written the same way.
-- `js/i18n-fr.js` is generated (do not edit): `node tools/i18n/build.js` builds it from `i18n/fr/` (the English input of
-  each part next to its French translation, plus `overrides.json` for corrections). It holds the interface dictionary,
-  program comments, lessons, tasks, quizzes, glossary, course structure and machine guides as one JSON string, parsed
-  only when French is used.
-- `js/i18n-apply.js` puts the French content into the data after `topics.js` loads. Ladder rung comments are translated
-  when a program is parsed, ST comments when the content is applied.
-- `tools/i18n/codemod.js` (needs `acorn` and `acorn-walk`) found the visible strings (`extract`) and wrapped the
-  translated ones in `LL.t` / `LL.tf` (`apply`). `i18n/fr/STYLE-FR.md` is the translation guide and vocabulary.
-- `tests/fr.js` (run by `tests/run.js`) loads the app in French: every task solution must still pass its tests.
+- `js/i18n-<lang>.js` is generated (do not edit): `node tools/i18n/build.js [lang]` builds it from `i18n/en/` (the
+  English input of each part) and `i18n/<lang>/` (the translation of each part, plus `overrides.json` for corrections).
+  It holds the interface dictionary, program comments, lessons, tasks, quizzes, glossary, course structure and machine
+  guides as one JSON string, parsed only when that language is used.
+- `node tools/i18n/check.js <lang> <part>` checks a translation (placeholders, tags, code, quotes, length).
+  `node tools/i18n/devices.js <lang>` lists the machine and device names for translators.
+- `js/i18n-apply.js` puts the translated content into the data after `topics.js` loads. Ladder rung comments are
+  translated when a program is parsed, ST comments when the content is applied.
+- Translation guides: `i18n/STYLE-COMMON.md` (English technical words are kept in every new language) and
+  `i18n/<lang>/STYLE-<LANG>.md`. French keeps its own French terms.
+- Hindi uses Noto Sans Devanagari (`fonts/noto-sans-devanagari.woff2`, SIL Open Font License).
+- `tests/locale.js <lang>` (run by `tests/run.js` for every built language) loads the app in that language: every task
+  solution must still pass its tests, and failing tests must explain themselves in the language.
 
 ## Android app and Google Play
 

@@ -70,6 +70,7 @@
   " is": " est",
   "{0} faults": "{0} défauts",
   " has": " n’a",
-  "are {0}": "{0}"
+  "are {0}": "{0}",
+  "Machine": "Machine"
  }
 }

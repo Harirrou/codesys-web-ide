@@ -1703,7 +1703,7 @@
       const st = this.lang === 'st';
       const el = h(`<div class="wrap"><div class="lab" data-lang="${this.lang}" data-view="${ch ? 'task' : 'program'}">
         <div class="lab-main">
-          <div class="seg" role="tablist">${ch ? `<button data-v="task">${LL.t('Task')}</button>` : ''}<button data-v="program">${LL.t('Program')}</button><button data-v="machine">Machine</button></div>
+          <div class="seg" role="tablist">${ch ? `<button data-v="task">${LL.t('Task')}</button>` : ''}<button data-v="program">${LL.t('Program')}</button><button data-v="machine">${LL.t('Machine')}</button></div>
           <div class="card lab-bar">
             <span class="title" title="${esc(this.prog.name)}">${ch ? '' : st ? LL.t('Structured Text') : esc(this.prog.name)}</span>
             ${ch ? (st ? '<span class="chip">ST</span>' : '') : `<span class="langsw" role="group" aria-label="${LL.t('Language')}"><button class="${st ? '' : 'on'}" data-a="lang-ld">Ladder</button><button class="${st ? 'on' : ''}" data-a="lang-st">ST</button></span>`}
@@ -1739,7 +1739,7 @@
         <div class="lab-side">
           ${ch ? '<div class="card chal only-task"></div>' : ''}
           <div class="card machine only-machine">
-            <div class="machine-head"><span class="eyebrow">Machine</span>${ch ? `<b>${esc(this.plant.name)}</b>` : `<select id="plant-sel" aria-label="Machine">${LL.PLANT_ORDER.map((p) => `<option value="${p}">${esc(LL.Plants[p].name)}</option>`).join('')}</select>`}<button class="btn small how-btn" data-a="how" title="${LL.t('How this machine works and its working program')}">${I.info} ${LL.t('How it works')}</button></div>
+            <div class="machine-head"><span class="eyebrow">${LL.t('Machine')}</span>${ch ? `<b>${esc(this.plant.name)}</b>` : `<select id="plant-sel" aria-label="Machine">${LL.PLANT_ORDER.map((p) => `<option value="${p}">${esc(LL.Plants[p].name)}</option>`).join('')}</select>`}<button class="btn small how-btn" data-a="how" title="${LL.t('How this machine works and its working program')}">${I.info} ${LL.t('How it works')}</button></div>
             <canvas width="640" height="360" aria-label="${LL.t('Machine animation')}"></canvas>
             <p class="blurb"></p>
             <div class="dock desktop-only"></div>

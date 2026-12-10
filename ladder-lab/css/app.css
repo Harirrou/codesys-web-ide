@@ -1461,3 +1461,6 @@ a.dy-card:hover { border-color: #b45309; box-shadow: 0 4px 14px rgba(0, 0, 0, .1
 /* Hindi: Devanagari letters have marks above and below the line, so titles need more line height */
 html:lang(hi) h1, html:lang(hi) h2, html:lang(hi) h3, html:lang(hi) .card h3 { line-height: 1.4; }
 html:lang(hi) body { --lh-tight: 1.4; }
+
+/* Dutch has long compound words: let them wrap on small phones */
+html:lang(nl) main { hyphens: auto; overflow-wrap: anywhere; }
