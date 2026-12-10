@@ -1,0 +1,121 @@
+[
+ {
+  "id": "alarm-handling",
+  "title": "Alarmas al estilo profesional",
+  "summary": "Una alarma es más que un piloto. Fíltrala, enclávala, haz que el operador la reconozca, haz sonar una bocina para las nuevas y muestra cuál llegó primero.",
+  "body": "\n<h3>Qué debe hacer una alarma</h3>\n<p>Una alarma avisa a una persona de que algo requiere una acción. Nunca debe pasar inadvertida, aunque el problema haya durado solo un instante, y tampoco debe dar falsas alarmas. Todas las plantas usan el mismo patrón (lo describe la norma ISA-18.2):</p>\n<div class=\"tbl\"><table>\n<tr><th>Estado</th><th>¿Sigue la causa?</th><th>¿Reconocida?</th><th>Piloto</th><th>Bocina</th></tr>\n<tr><td>Normal</td><td>no</td><td>-</td><td>apagado</td><td>apagada</td></tr>\n<tr><td>Alarma nueva</td><td>sí</td><td>no</td><td><b>intermitente</b></td><td><b>sonando</b></td></tr>\n<tr><td>Reconocida</td><td>sí</td><td>sí</td><td>fijo</td><td>apagada</td></tr>\n<tr><td>Desaparecida, sin reconocer</td><td>no</td><td>no</td><td>intermitente</td><td>sonando</td></tr>\n<tr><td>Desaparecida y reconocida</td><td>no</td><td>sí</td><td>apagado (normal)</td><td>apagada</td></tr>\n</table></div>\n[[sim:alarm]]\n<h3>Los bloques de construcción</h3>\n<ul>\n<li><b>Filtro</b>: un TON de 0.5 … 5 s sobre la señal en bruto, para que una salpicadura o una caída de presión no detenga la planta. Los disparos que protegen a las personas o a los equipos de un daño inmediato no llevan retardo.</li>\n<li><b>Latch</b>: SET de «activa» con el rising edge de la señal filtrada. Sin latch, una falla de 0.2 s no deja rastro.</li>\n<li><b>Sin reconocer</b>: un segundo bit, con SET junto con «activa» y RESET con ACK.</li>\n<li><b>Borrado</b>: «activa» se resetea solo cuando la causa ha desaparecido <b>y</b> la alarma fue reconocida.</li>\n<li><b>Piloto</b> = (sin reconocer Y reloj) O (activa Y reconocida). <b>Bocina</b> = cualquier alarma sin reconocer, así una alarma nueva la vuelve a hacer sonar.</li>\n</ul>\n<h3>¿Disparo o aviso?</h3>\n<p>Da una clase a cada alarma: un <b>disparo</b> (trip) detiene la máquina (presión de aceite baja), un <b>aviso</b> solo informa (el filtro se está ensuciando). El programa usa un bit «algún disparo activo» para parar y para bloquear el rearranque.</p>\n<h3>First-out</h3>\n<p>Cuando una máquina se dispara, una falla suele provocar otras en menos de un segundo: sin aceite → cojinete caliente → sobrecarga. Se encienden todos los pilotos, pero solo el <b>primero</b> es la causa. Una memoria first-out guarda el número de la primera alarma desde que todo estaba despejado: el flanco de cada alarma escribe su número solo si la memoria sigue en 0.</p>\n<h3>Escríbelo una sola vez</h3>\n<p>La lógica de alarmas es el bloque perfecto: FB_Alarm con Cond y Ack como entradas, y Active, Unack y Lamp como salidas, llamado una vez por alarma. Las plantas suelen reunir los bits de alarma en words (16 alarmas por word) para la HMI.</p>\n<div class=\"callout tip\"><b>En las herramientas reales:</b> las HMI de TIA Portal leen los bits de alarma y muestran textos, marcas de tiempo y reconocimiento (ProDiag puede generarlos). Rockwell tiene las instrucciones ALMD / ALMA y las alarmas de FactoryTalk. CODESYS tiene un gestor de alarmas. Todos implementan esta misma tabla de estados.</div>\n<div class=\"callout where\"><b>Dónde:</b> en toda máquina y planta de proceso. Demasiadas alarmas a la vez (una «avalancha de alarmas») ocultan la importante: filtra bien, usa first-out y alarma solo lo que requiere una acción.</div>",
+  "takeaways": [
+   "Filtrar, enclavar, reconocer: nunca perder una falla corta, nunca dar falsas alarmas.",
+   "Intermitente = nueva, fijo = reconocida pero todavía presente.",
+   "La bocina suena con cualquier alarma sin reconocer, así una nueva la hace sonar otra vez.",
+   "First-out muestra la causa de un disparo.",
+   "Un solo bloque de alarma, llamado una vez por alarma."
+  ],
+  "mistakes": [
+   "Piloto cableado directo al sensor: una falla corta no deja rastro.",
+   "ACK borra la alarma aunque la causa siga presente.",
+   "Sin filtro: las salpicaduras y caídas detienen la planta.",
+   "Un solo piloto de «falla general» para todo."
+  ],
+  "sims": {
+   "alarm": {
+    "note": "Activa la falla durante 2 s: suenan la bocina y el piloto intermitente. ACK: piloto fijo. Falla desactivada: piloto apagado. Ahora actívala 2 s y desactívala OTRA VEZ ANTES de ACK: sigue intermitente hasta que la reconozcas.",
+    "inputs": {
+     "I0.0": "Falla en el campo",
+     "I0.5": "ACK"
+    },
+    "outputs": {
+     "Q0.0": "Piloto de alarma",
+     "Q0.5": "Bocina"
+    }
+   }
+  }
+ },
+ {
+  "id": "hmi-design",
+  "title": "Construye una pantalla HMI: tags, botones, límites y reglas de diseño",
+  "summary": "Qué es y qué no es una HMI, qué tag hay detrás de cada elemento, por qué START es un pulsador momentáneo, cinco reglas de diseño, niveles de usuario y los nombres en WinCC, FactoryTalk View, Vijeo Designer, CODESYS y Sysmac. Con un constructor de pantallas que puedes ejecutar.",
+  "body": "\n<h3>Qué es realmente una HMI</h3>\n<p>La HMI es la pantalla táctil de la máquina. <b>No controla nada</b>. Solo hace dos cosas: <b>escribe</b> valores en tags del PLC (un botón escribe un bit, un campo de entrada escribe un número) y <b>lee</b> tags del PLC y los muestra (pilotos, números, barras, alarmas).</p>\n<div class=\"callout tip\"><b>Regla:</b> toda la lógica se queda en el PLC. Si la pantalla se congela o se desconecta, la máquina debe seguir segura y mantener sus reglas. La HMI es una ventana, no el cerebro.</div>\n\n<h3>Pruébalo: construye la pantalla de una bomba y ejecútala</h3>\n<p>Recibes una pantalla vacía y los tags de un pequeño programa de bomba. Agrega un botón START y uno STOP, un piloto, una barra, un campo para el setpoint y un banner de alarmas. Luego pulsa <b>Ejecutar</b> y usa tu pantalla como un operador. La lista de comprobación muestra lo que falta y las cinco reglas de diseño indican lo que necesita una buena pantalla.</p>\n[[hw:hmi]]\n\n<h3>Los elementos y el tag que hay detrás de cada uno</h3>\n<div class=\"tbl\"><table>\n<tr><th>Elemento</th><th>Lee o escribe</th><th>Tipo de tag</th><th>Ojo con</th></tr>\n<tr><td>Pulsador</td><td>Escribe un bit</td><td>BOOL (un bit M, nunca una entrada I)</td><td>Usa <b>momentáneo</b>: 1 solo mientras se pulsa</td></tr>\n<tr><td>Interruptor</td><td>Escribe un bit que se mantiene</td><td>BOOL</td><td>Bueno para auto / manual, no para start</td></tr>\n<tr><td>Piloto</td><td>Lee un bit</td><td>BOOL</td><td>Muestra la salida real, no el bit del botón</td></tr>\n<tr><td>Visor numérico</td><td>Lee un número</td><td>INT, REAL</td><td>Muestra siempre la unidad</td></tr>\n<tr><td>Entrada numérica</td><td>Escribe un número</td><td>INT, REAL</td><td>Mín y Máx, y vuelve a comprobar en el PLC</td></tr>\n<tr><td>Barra, trend</td><td>Lee un número</td><td>INT, REAL</td><td>Escálalo en unidades reales</td></tr>\n<tr><td>Banner de alarmas</td><td>Lee bits de alarma</td><td>BOOL o un word de bits</td><td>Un texto claro para cada alarma</td></tr>\n<tr><td>Botón de pantalla</td><td>Nada en el PLC</td><td>ninguno</td><td>Bloquea los ajustes con un nivel de usuario</td></tr>\n</table></div>\n\n<h3>Por qué START debe ser un pulsador momentáneo</h3>\n<p>Un botón «set» escribe 1 y lo deja ahí. Entonces el PLC ve START pulsado para siempre. Tras un paro o un corte de energía la máquina <b>arranca otra vez sola</b>. Con un pulsador momentáneo el bit vale 1 solo mientras el dedo está sobre la pantalla, como un pulsador real. El seal-in del PLC mantiene la bomba en marcha.</p>\n<p>Otra trampa: la pantalla puede perder la conexión <b>con el dedo sobre el botón</b>. Entonces el bit se queda en 1 en el PLC. Los buenos programas resetean en el PLC los bits de comando de la HMI después de usarlos.</p>\n\n<h3>Cinco reglas de diseño (la regla 3 es de ISA-101; las demás son buena práctica y normas de seguridad)</h3>\n<ol>\n<li><b>Pulsadores momentáneos</b> para los comandos de start y stop.</li>\n<li><b>Sin paro de emergencia en la pantalla.</b> Una pantalla se puede congelar. Un paro de emergencia es un pulsador real, cableado.</li>\n<li><b>Fondo gris, color solo para los estados anormales.</b> Si todo es colorido, la alarma roja no destaca. Normal = gris, alarma = rojo, aviso = amarillo.</li>\n<li><b>Una unidad en cada número.</b> ¿60 de qué? ¿Porcentaje, litros, bar?</li>\n<li><b>Límites en cada entrada</b>, y los mismos límites otra vez en el PLC. La HMI no es la única vía por la que puede llegar un número equivocado.</li>\n</ol>\n\n<h3>Usuarios y pantallas bloqueadas</h3>\n<p>El operador puede arrancar, parar y cambiar el setpoint. Solo un técnico puede cambiar los límites de alarma y los timers. Por eso las pantallas de ajustes tienen un <b>nivel de usuario</b> y la HMI pide un inicio de sesión antes de abrirlas.</p>\n\n<h3>Lo mismo en cada marca</h3>\n<div class=\"tbl\"><table>\n<tr><th>Marca</th><th>Software de HMI</th><th>Una pantalla se llama</th><th>Un enlace de tag se llama</th></tr>\n<tr><td>Siemens</td><td>WinCC en TIA Portal (Basic, Comfort, Unified)</td><td>Screen</td><td>Tag HMI conectado a un tag del PLC</td></tr>\n<tr><td>Rockwell</td><td>FactoryTalk View ME / SE (PanelView)</td><td>Display</td><td>Tag mediante un shortcut al controlador</td></tr>\n<tr><td>Schneider</td><td>Vijeo Designer / EcoStruxure Operator Terminal Expert</td><td>Panel</td><td>Variable</td></tr>\n<tr><td>CODESYS, TwinCAT</td><td>Visualización integrada (TwinCAT HMI)</td><td>Visualización</td><td>La propia variable del programa</td></tr>\n<tr><td>Omron</td><td>Sysmac Studio con un panel NA</td><td>Página</td><td>Mapeo de variables</td></tr>\n</table></div>\n<div class=\"callout where\"><b>Dónde:</b> casi todas las máquinas tienen al menos un panel. En una entrevista suelen preguntarte: «¿Por qué no poner el paro de emergencia en la HMI?» y «¿Qué pasa cuando la HMI pierde la conexión?» Siguiente paso: <a href=\"#lesson-alarm-handling\">alarmas al estilo profesional</a> y <a href=\"#lesson-hmi-texts\">listas de textos de HMI</a>.</div>",
+  "takeaways": [
+   "La HMI solo lee y escribe tags del PLC. La lógica se queda en el PLC.",
+   "Start y stop son pulsadores momentáneos.",
+   "Un piloto muestra la salida real, no el comando.",
+   "Pantallas grises, color solo para los estados anormales.",
+   "Unidades y límites en cada número, y los límites otra vez en el PLC."
+  ],
+  "mistakes": [
+   "Un botón set o toggle para START: la máquina rearranca sola.",
+   "Un botón de paro de emergencia dibujado en la pantalla.",
+   "Un piloto enlazado al bit del botón: se enciende aunque la bomba no funcione.",
+   "Una entrada sin límites: el operador escribe 9999.",
+   "Ajustes abiertos a todos los usuarios."
+  ]
+ },
+ {
+  "id": "dint-real",
+  "title": "Números más grandes: DINT de 32 bits y REAL",
+  "summary": "Un word de 16 bits termina en 32 767. Cuándo usar double words de 32 bits (DINT) y coma flotante (REAL), la regla de multiplicar primero, MOD y las trampas de cada tipo.",
+  "body": "\n<h3>Los tipos de datos</h3>\n<div class=\"tbl\"><table>\n<tr><th>Tipo</th><th>Tamaño</th><th>Rango</th><th>PLC Start</th><th>Se usa para</th></tr>\n<tr><td>BOOL</td><td>1 bit</td><td>0 / 1</td><td>bits I, Q, M</td><td>señales</td></tr>\n<tr><td>INT</td><td>16 bit</td><td>−32 768 … 32 767</td><td>MW, AIW, AQW</td><td>valores analógicos, conteos pequeños, pasos</td></tr>\n<tr><td>DINT</td><td>32 bit</td><td>−2 147 483 648 … 2 147 483 647</td><td><b>MD</b>, HC</td><td>totales, posiciones de encoder, resultados intermedios grandes</td></tr>\n<tr><td>REAL</td><td>32 bit</td><td>±3.4·10<sup>38</sup>, unos 7 dígitos</td><td>MR0 … MR99</td><td>física, PID, totales de caudal</td></tr>\n</table></div>\n<h3>Overflow: el asesino silencioso</h3>\n<p>(AIW0 − 6400) × 5000 llega hasta 128 000 000. En un word de 16 bits eso no cabe. Según la marca, el resultado <b>da la vuelta</b> (32 767 + 1 = −32 768) y activa un flag de overflow, o se satura en el límite; PLC Start satura en el límite. En ambos casos el número no vale nada y el programa sigue funcionando con él.</p>\n[[sim:dint]]\n<h3>Tres reglas para la matemática con enteros</h3>\n<ol>\n<li><b>Multiplica primero, divide al final.</b> La división entera descarta la fracción: 5248 ÷ 256 = 20, no 20.5. Dividir primero pierde precisión; multiplicar primero la conserva.</li>\n<li><b>Haz el intermedio suficientemente grande</b>: guarda el producto en un DINT (MD), divide, y el resultado vuelve a caber en un INT.</li>\n<li><b>Usa MOD para el resto</b>: 35 100 ÷ 1000 = 35 metros, 35 100 MOD 1000 = 100 mm.</li>\n</ol>\n<h3>Punto fijo: decimales sin REAL</h3>\n<p>Trabaja con enteros pero elige una unidad pequeña: temperatura en 0.1 °C (215 = 21.5 °C), presión en 0.01 bar, peso en 10 g. Es rápido, exacto y fácil de comparar. Muchos sensores (IO-Link) ya envían los valores así.</p>\n<h3>REAL (coma flotante)</h3>\n<p>Los PLC reales también calculan con REAL: en TIA Portal, NORM_X y SCALE_X convierten 0 … 27648 en 0.0 … 100.0 %; en Studio 5000 y CODESYS escribes los tags REAL en CPT o en ST. Dos trampas:</p>\n<ul>\n<li><b>Nunca compares REAL con =</b>: sumar 0.1 diez veces no da exactamente 1.0. Usa ≥ / ≤ o una banda.</li>\n<li><b>Los totales REAL dejan de contar</b>: con unos 7 dígitos, 16 777 216 + 1 sigue siendo 16 777 216. Guarda los totales en DINT (o LREAL).</li>\n</ul>\n<div class=\"callout tip\"><b>Memoria Siemens:</b> MD20 es MW20 + MW22. Si usas MD20, deja libres MW20 y MW22. En PLC Start, MD y MW son independientes.</div>\n<div class=\"callout where\"><b>Dónde:</b> totales de producción, contadores de energía, posiciones de encoder, cálculos de recetas con factores grandes, totales de caudal. Cada vez que un número pueda pasar de 32 767, usa DINT.</div>",
+  "takeaways": [
+   "INT termina en 32 767; DINT llega a 2 100 millones.",
+   "Multiplica primero, divide al final, con un DINT en medio.",
+   "MOD da el resto.",
+   "El punto fijo (0.1 °C, 0.01 bar) da decimales con enteros.",
+   "Nunca compares REAL con =; guarda los totales en DINT."
+  ],
+  "mistakes": [
+   "Dividir primero y perder la fracción.",
+   "Un total de 16 bits que se detiene (o da la vuelta) en 32 767.",
+   "Comparar un REAL con = 0.3.",
+   "En Siemens: usar MD20 y MW22 para cosas distintas."
+  ],
+  "sims": {
+   "dint": {
+    "note": "MW10 = litros (0 … 5000), correcto. MW12 = la misma fórmula en 16 bits: mal casi en todas partes. Mueve el control deslizante y compara.",
+    "inputs": {
+     "AIW0": "Transmisor de nivel"
+    },
+    "outputs": {}
+   }
+  }
+ },
+ {
+  "id": "real-scaling",
+  "title": "Números REAL: escala con NORM_X y SCALE_X, y luego redondea",
+  "summary": "Números con decimales en el PLC: la memoria REAL, escalar un valor analógico en bruto en dos pasos, volver a un número entero con ROUND o TRUNC, y las cuatro trampas clásicas.",
+  "body": "\n<h3>¿Por qué REAL?</h3>\n<p>Los números enteros pierden todo lo que va después del punto: 7 / 2 = 3. Para escalado, caudal, temperatura y PID quieres 3.5. Un <b>REAL</b> es un número con decimales (coma flotante, 32 bits). En el Lab la memoria REAL es <code>MR0</code> … <code>MR99</code>, y puedes escribir números REAL como <code>12.5</code>.</p>\n\n<h3>Escalado en dos pasos: NORM_X y luego SCALE_X</h3>\n<p>Una entrada analógica da un número en bruto, por ejemplo 0 … 27648 para 0 … 10 V. Tú quieres 0.0 … 100.0 %. Siemens lo hace en dos pasos pequeños, y el Lab hace lo mismo:</p>\n<ol>\n<li><code>NORM_X(0,AIW0,27648,MR0)</code>: «¿dónde está el valor entre el mínimo y el máximo?» La respuesta es siempre <b>0.0 … 1.0</b>. A la mitad da 0.5.</li>\n<li><code>SCALE_X(0.0,MR0,100.0,MR1)</code>: estira 0.0 … 1.0 al rango que quieres. 0.5 da 50.0.</li>\n</ol>\n<p>La fórmula detrás de los dos pasos:</p>\n<p><code>out = (in − inMin) × (outMax − outMin) / (inMax − inMin) + outMin</code></p>\n<p>En un sensor de 4–20 mA, el mínimo en bruto depende de la configuración del canal. Canal configurado a 4–20 mA: 4 mA ya es 0. Canal configurado a 0–20 mA: 4 mA es 5530, así que usa <code>NORM_X(5530,AIW0,27648,MR0)</code>. Por debajo de 4 mA el resultado se vuelve negativo: buena señal de un cable roto.</p>\n<div class=\"tbl\"><table>\n<tr><th>Software</th><th>Cómo se escala</th></tr>\n<tr><td>TIA Portal</td><td>NORM_X + SCALE_X</td></tr>\n<tr><td>Studio 5000</td><td>CPT con la fórmula (SCP en SLC y MicroLogix)</td></tr>\n<tr><td>CODESYS, TwinCAT</td><td>La fórmula en ST, o LIN_TRAFO de la librería Util</td></tr>\n<tr><td>Schneider, Omron</td><td>La fórmula en ST, o el bloque de escalado de la tarjeta analógica</td></tr>\n</table></div>\n\n<h3>De vuelta a un número entero: CONV, ROUND, TRUNC</h3>\n<p>La HMI, el preset de un counter o una salida analógica suelen necesitar otra vez un número entero. Un REAL no entra en un word por sí solo: tienes que indicar <b>cómo</b>.</p>\n<div class=\"tbl\"><table>\n<tr><th>Instrucción</th><th>2.4</th><th>2.5</th><th>3.5</th><th>2.9</th><th>−2.9</th></tr>\n<tr><td><code>ROUND</code> (y <code>CONV</code>)</td><td>2</td><td>2</td><td>4</td><td>3</td><td>−3</td></tr>\n<tr><td><code>TRUNC</code></td><td>2</td><td>2</td><td>3</td><td>2</td><td>−2</td></tr>\n</table></div>\n<p>Fíjate en 2.5 → 2 y 3.5 → 4: Siemens y Rockwell redondean la mitad al número <b>par</b>. TRUNC simplemente corta los decimales.</p>\n<p>Si haces MOV de un REAL a un word, el Lab muestra un error de tipo, como TIA Portal. Es una ayuda: la conversión silenciosa es un bug clásico.</p>\n\n<h3>Cuatro trampas con REAL</h3>\n<ul>\n<li><b>Nunca compares con «igual».</b> Sumar 0.1 diez veces da 1.0000001, no 1.0. Usa ≥ y ≤, o una ventana pequeña con <code>LIM</code>.</li>\n<li><b>Solo unos 7 dígitos.</b> Un totalizador en un REAL deja de contar cantidades pequeñas cuando crece: 16 777 216 + 1 sigue siendo 16 777 216. Cuenta en un DINT.</li>\n<li><b>División por cero.</b> NORM_X con mín = máx divide por cero. En el Lab el PLC se detiene con un error, como puede hacerlo una CPU real.</li>\n<li><b>REAL no es para contar.</b> Piezas, pasos e índices se quedan como números enteros.</li>\n</ul>\n<div class=\"callout where\"><b>Dónde:</b> todo valor analógico: nivel en %, presión en bar, velocidad en rpm, PID. El ejercicio «Variador en la red 2» usa NORM_X y SCALE_X dos veces: la perilla de velocidad hacia el setpoint del variador, y la velocidad real hacia rpm para la HMI.</div>",
+  "takeaways": [
+   "NORM_X da 0.0 … 1.0. SCALE_X lo estira a tu rango.",
+   "Un REAL entra en un word solo con CONV, ROUND o TRUNC.",
+   "ROUND va al entero más cercano (la mitad va al par). TRUNC corta.",
+   "Nunca compares valores REAL con «igual».",
+   "Cuenta con enteros, calcula en REAL."
+  ],
+  "mistakes": [
+   "MOV de un REAL a un word.",
+   "Comparar un REAL con = y esperar para siempre.",
+   "Un totalizador en REAL que deja de crecer.",
+   "NORM_X con mín igual a máx.",
+   "Olvidar que un sensor de 4–20 mA no empieza en 0 en bruto."
+  ]
+ },
+ {
+  "id": "encoders",
+  "title": "Encoders y high-speed counters",
+  "summary": "Cómo mide un PLC la longitud y la posición con exactitud: pulsos de encoder, por qué las entradas normales los pierden, el high-speed counter y cómo detenerse con precisión con velocidad rápida y de aproximación.",
+  "body": "\n<h3>Qué es un encoder</h3>\n<p>Un disco con ranuras gira con el eje; un sensor de luz da un <b>pulso</b> por cada ranura. Si cuentas los pulsos, sabes cuánto ha girado el eje. En una rueda de medición o un rodillo de avance, eso es cuánto se ha movido el material.</p>\n<div class=\"tbl\"><table>\n<tr><th>Tipo</th><th>Entrega</th><th>Uso</th></tr>\n<tr><td>Incremental, una pista (A)</td><td>pulsos</td><td>longitud, velocidad, un solo sentido</td></tr>\n<tr><td>Incremental, A + B (cuadratura)</td><td>pulsos + sentido (qué pista llega primero)</td><td>posición que puede ir y volver</td></tr>\n<tr><td>Pista Z (cero)</td><td>un pulso por vuelta</td><td>referencia exacta para el homing</td></tr>\n<tr><td>Absoluto (SSI, PROFINET, EtherCAT)</td><td>la propia posición, como número</td><td>no necesita homing tras un corte de energía</td></tr>\n</table></div>\n<p><b>Resolución</b>: un encoder de 1000 pulsos en una rueda de 100 mm de circunferencia da 10 pulsos por mm. Con cuadratura (contando todos los flancos de A y B) obtienes 4 veces más.</p>\n<h3>Por qué una entrada normal no basta</h3>\n<p>Una entrada normal se lee una vez por scan (5 … 20 ms) y tiene un filtro de entrada de unos pocos ms. Puede seguir quizá 25 … 50 pulsos por segundo. Una banda a 400 mm/s con 10 pulsos por mm genera <b>4000 pulsos por segundo</b>: una entrada normal ve un patrón aleatorio y el conteo no vale nada.</p>\n<p>Un <b>high-speed counter (HSC)</b> cuenta por hardware, junto al borne de entrada, a 100 kHz y más. El programa solo lee su valor (HC0 en el Lab, como en el S7-200), lo compara y lo resetea o lo precarga.</p>\n<h3>Detenerse con precisión</h3>\n<ol>\n<li><b>Rápido</b> hasta un punto de desaceleración.</li>\n<li><b>Aproximación</b> (lenta) durante los últimos mm: desde la velocidad de aproximación la parada es casi instantánea.</li>\n<li><b>Parada</b> en el conteo objetivo. Luego haz el trabajo (cortar, perforar, etiquetar).</li>\n<li><b>Reset</b> (o precarga) del counter en el punto de referencia, por ejemplo después de cada corte.</li>\n</ol>\n<p>¿Por qué la aproximación? A 400 mm/s el variador necesita unos 18 mm para detenerse. Sin ella, cada pieza sale 18 mm más larga, y el error cambia con la carga. Para una precisión aún mejor, los sistemas reales usan las salidas de comparación por hardware del counter o un variador de posicionamiento.</p>\n<h3>En las herramientas reales</h3>\n<ul>\n<li><b>Siemens</b>: el S7-1200 tiene HSC integrados (se configuran en la vista de dispositivos, se lee el conteo y se controlan con CTRL_HSC); el S7-1500 usa Technology Modules (TM Count; las CPU compactas 1511C / 1512C llevan counters integrados).</li>\n<li><b>Rockwell</b>: HSC integrados en CompactLogix o en módulo (por ejemplo 1734-VHSC).</li>\n<li><b>CODESYS</b>: un módulo de entrada de encoder o un terminal de encoder EtherCAT; el conteo aparece como una variable DINT.</li>\n</ul>\n<div class=\"callout tip\"><b>Los conteos son DINT:</b> 10 pulsos/mm pasan de 32 767 con solo 3.3 m. Guarda conteos y posiciones en 32 bits, o resetea en cada pieza.</div>\n<div class=\"callout where\"><b>Dónde:</b> líneas de corte a medida, posicionamiento de etiquetas, cizallas volantes, elevadores de paletizadoras, cintas con tracking, medición de velocidad (pulsos por segundo).</div>",
+  "takeaways": [
+   "Un encoder da pulsos; los pulsos por mm los convierten en longitud.",
+   "Las entradas normales pierden los pulsos rápidos; un high-speed counter los cuenta por hardware.",
+   "Rápido → aproximación → parada: preciso a cualquier velocidad.",
+   "Resetea o precarga el counter en un punto conocido.",
+   "Los conteos son de 32 bits."
+  ],
+  "mistakes": [
+   "Contar pulsos de encoder con una entrada normal y un CTU.",
+   "Parar desde la velocidad máxima y preguntarse por qué cada pieza sale larga.",
+   "No resetear nunca el counter, de modo que la segunda pieza sale mal.",
+   "Avanzar con la cuchilla (o la herramienta) fuera de su posición de reposo."
+  ]
+ }
+]
