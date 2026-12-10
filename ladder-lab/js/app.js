@@ -59,6 +59,29 @@
     star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3 6.3 20.3l1.1-6.3L2.8 9.5l6.4-.9z"/></svg>',
     flask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></svg>',
   };
+  /* The language button and list are drawn as ladder rungs: a NO contact (address in the style of the chosen
+     brand) drives a coil that shows the language. The coil ring has the colours of that language's flag. */
+  const FLAG = { en: ['#2a4fb0', '#d22a3a'], fr: ['#2552c9', 'var(--flag-w)', '#e1000f'], es: ['#c60b1e', '#ffc400', '#c60b1e'],
+    it: ['#009246', 'var(--flag-w)', '#ce2b37'], nl: ['#ff7f00'], hi: ['#ff9933', 'var(--flag-w)', '#138808'] };
+  const langAddr = (i) => ({ tia: '%I0.' + i, rk: 'I:0/' + i, cds: '%IX0.' + i, sch: '%IX0.' + i, tc: '%IX0.' + i, om: '0.0' + i })[LL.brand] || 'I0.' + i;
+  const langRung = (id, i, o) => {
+    o = o || {}; const W = o.w || 100, H = 40, y = 25, cx = W - 27, r = 11, on = o.on !== false, k = o.coil || '';
+    const cols = FLAG[id] || ['var(--accent-bg)'], n = cols.length;
+    const pt = (a) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(y + r * Math.sin(a)).toFixed(2)}`;
+    const ring = n === 1 ? `<circle cx="${cx}" cy="${y}" r="${r}" stroke="${cols[0]}"/>` : cols.map((c, j) => {
+      const a0 = Math.PI + (j * 2 * Math.PI) / n, a1 = Math.PI + ((j + 1) * 2 * Math.PI) / n;
+      return `<path d="M${pt(a0)} A${r} ${r} 0 0 1 ${pt(a1)}" stroke="${c}"/>`;
+    }).join('');
+    const code = (LL.LOCALES.find((x) => x.id === id) || {}).short || id.toUpperCase();
+    return `<svg class="lrung${on ? ' on' : ''}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" fill="none">`
+      + `<path class="lr-rail" d="M2.5 ${y - 12}v24M${W - 2.5} ${y - 12}v24"/>`
+      + `<path class="lr-w lr-in" d="M3 ${y}H25"/><text class="lr-adr" x="29" y="${y - 14}">${langAddr(i)}</text>`
+      + `<path class="lr-c" d="M25 ${y - 8}v16M33 ${y - 8}v16"/><rect class="lr-shut" x="26.5" y="${y - 5.5}" width="5" height="11"/>`
+      + `<path class="lr-w lr-out" d="M33 ${y}H${cx - r - 1.5}M${cx + r + 1.5} ${y}H${W - 3}"/>`
+      + `<g class="lr-ring" stroke-width="3">${ring}</g>`
+      + (k ? `<text class="lr-top" x="${cx}" y="${y - 14.5}">${code}</text><text class="lr-k" x="${cx}" y="${y + 3.6}">${k}</text>` : `<text class="lr-k" x="${cx}" y="${y + 3.4}">${code}</text>`)
+      + '</svg>';
+  };
   const BRAND_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="var(--ink)"/><path d="M8 6.5v19M24 6.5v19" stroke="var(--surface)" stroke-width="2.3" stroke-linecap="round"/><path d="M8 12.2h6.2" stroke="var(--power-bright)" stroke-width="2.3" stroke-linecap="round"/><path d="M14.4 8.4v7.6" stroke="var(--power-bright)" stroke-width="2.2"/><path d="M17.6 8.4v7.6" stroke="var(--surface)" stroke-width="2.2"/><path d="M17.8 12.2H24" stroke="var(--wire)" stroke-width="1.9" stroke-linecap="round"/><path d="M8 20h16" stroke="var(--wire)" stroke-opacity=".6" stroke-width="1.9" stroke-linecap="round"/></svg>';
 
   // ───────────────────────── theme ─────────────────────────
@@ -2747,7 +2770,7 @@
         <nav class="nav">${LL.t('<a data-tab="learn" href="#learn">Learn</a><a data-tab="lab" href="#lab">Lab</a><a data-tab="circuits" href="#circuits">Circuits</a><a data-tab="path" href="#path">Path</a><a data-tab="challenges" href="#challenges">Challenges</a><a data-tab="fixit" href="#fixit">Fix it</a><a data-tab="quiz" href="#quiz">Quiz</a><a href="#glossary">Glossary</a>')}</nav>
         <span class="spacer"></span><span class="xp"></span>
         <a class="iconbtn srch-btn" data-tab="search" href="#search" aria-label="${LL.t('Search')}" title="${LL.t('Search (key /)')}">${I.search}</a>
-        <button class="iconbtn lang-btn" id="lang-btn" aria-label="Language · Langue · Idioma · Lingua · Taal · भाषा" title="Language · Langue · Idioma · Lingua · Taal · भाषा">${(LL.LOCALES.find((x) => x.id === LL.locale) || {}).short || 'EN'}</button>
+        <button class="lang-btn" id="lang-btn" aria-label="Language · Langue · Idioma · Lingua · Taal · भाषा" title="Language · Langue · Idioma · Lingua · Taal · भाषा">${langRung(LL.locale, Math.max(0, LL.LOCALES.findIndex((x) => x.id === LL.locale)))}</button>
         <button class="iconbtn" id="theme-btn" aria-label="${LL.t('Switch light or dark theme')}"></button>
       </div></header>
       <main id="main"></main>
@@ -2755,8 +2778,23 @@
         ${LL.tf('<a data-tab="home" href="#home">{0}Home</a><a data-tab="learn" href="#learn">{1}Learn</a><a data-tab="lab" href="#lab">{2}Lab</a><a data-tab="circuits" href="#circuits">', I.home, I.learn, I.lab)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16M4 21h16M8 3v5M8 13v8M8 13L4.5 8.5M16 3v6M16 16v5"/><rect x="12.5" y="9" width="7" height="7" rx="1"/></svg>${LL.tf('Circuits</a><a data-tab="challenges" data-tab2="fixit" href="#challenges">{0}Tasks</a><a data-tab="quiz" href="#quiz">{1}Quiz</a>', I.target, I.quiz)}
       </nav>`);
     $('#lang-btn').onclick = () => {
-      const m = modal('Language · Langue · Idioma · Lingua · Taal · भाषा', '<p class="lang-pick">' + LL.LOCALES.map((x) => `<button class="btn${x.id === LL.locale ? ' primary' : ''}" data-lang="${x.id}">${x.name}</button>`).join('') + '</p>', []);
-      m.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== LL.locale) LL.setLocale(b.dataset.lang); else if (b) m.remove(); });
+      const quick = matchMedia('(prefers-reduced-motion: reduce)').matches, btn = $('#lang-btn');
+      const open = () => {
+        btn.classList.remove('fire');
+        const row = (x, i) => `<button type="button" class="lang-row${x.id === LL.locale ? ' cur' : ''}" data-lang="${x.id}" lang="${x.id}" aria-pressed="${x.id === LL.locale}">${langRung(x.id, i, { w: 132, on: x.id === LL.locale, coil: x.id === LL.locale ? 'S' : ' ' })}<span class="lang-nm">${x.name}</span></button>`;
+        const m = modal('Language · Langue · Idioma · Lingua · Taal · भाषा', '<div class="lang-pick">' + LL.LOCALES.map(row).join('') + '</div>', []);
+        m.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-lang]'); if (!b) return;
+          if (b.dataset.lang === LL.locale) { m.remove(); return; }
+          // the picked rung closes and SETs its coil, the old one is RESET, then the app reloads in that language
+          const i = LL.LOCALES.findIndex((x) => x.id === b.dataset.lang), old = m.querySelector('.lang-row.cur');
+          b.innerHTML = langRung(b.dataset.lang, i, { w: 132, coil: 'S' }) + b.querySelector('.lang-nm').outerHTML; b.classList.add('cur', 'fire');
+          if (old) { const oi = LL.LOCALES.findIndex((x) => x.id === old.dataset.lang); old.innerHTML = langRung(old.dataset.lang, oi, { w: 132, on: false, coil: 'R' }) + old.querySelector('.lang-nm').outerHTML; old.classList.remove('cur'); }
+          m.querySelectorAll('.lang-row').forEach((x) => { x.disabled = true; });
+          setTimeout(() => LL.setLocale(b.dataset.lang), quick ? 60 : 650);
+        });
+      };
+      if (quick) open(); else { btn.classList.add('fire'); setTimeout(open, 380); }
     };
     const tb = $('#theme-btn');
     const setIcon = () => { tb.innerHTML = isDark() ? I.sun : I.moon; };

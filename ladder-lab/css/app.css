@@ -1454,9 +1454,38 @@ a.dy-card:hover { border-color: #b45309; box-shadow: 0 4px 14px rgba(0, 0, 0, .1
 @media (max-width: 560px) { .lt-mr { grid-template-columns: 56px minmax(0, 1fr); } .lt-mr small { grid-column: 1 / -1; } }
 
 /* ── Language ── */
-.lang-btn { font: 700 var(--t-13) var(--f-mono); letter-spacing: .04em; color: var(--ink); }
-.lang-pick { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
-.lang-pick .btn { min-width: 140px; min-height: 48px; justify-content: center; font-size: var(--t-16); }
+/* language button and list: a ladder rung, the coil ring in the flag colours */
+:root { --flag-w: #c3cad3; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --flag-w: #eceeea; } }
+[data-theme="dark"] { --flag-w: #eceeea; }
+[data-theme="light"] { --flag-w: #c3cad3; }
+.lang-btn { height: 40px; padding: 0 2px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); cursor: pointer; display: grid; place-items: center; }
+.lang-btn:hover { background: var(--surface-2); }
+.lang-btn svg { width: 100px; height: 38px; display: block; }
+.lrung text { font: 700 8.5px var(--f-mono); text-anchor: middle; }
+.lrung .lr-rail { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+.lrung .lr-w, .lrung .lr-c { stroke: var(--wire); stroke-width: 2.2; stroke-linecap: round; }
+.lrung .lr-shut { fill: none; }
+.lrung .lr-adr { fill: var(--muted); }
+.lrung .lr-k { fill: var(--ink); font-size: 9.5px; font-weight: 800; }
+.lrung .lr-top { fill: var(--muted); font-size: 8px; }
+.lrung .lr-ring { opacity: .7; }
+.lrung.on .lr-w, .lrung.on .lr-c { stroke: var(--power-bright); }
+.lrung.on .lr-shut { fill: var(--power-bright); opacity: .4; }
+.lrung.on .lr-adr, .lrung.on .lr-top { fill: var(--power-bright); }
+.lrung.on .lr-ring { opacity: 1; }
+/* tap: power runs through the rung, then the list opens */
+@keyframes lr-run { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 0; } }
+@keyframes lr-glow { 50% { filter: drop-shadow(0 0 3px var(--power-bright)); } }
+.fire .lrung .lr-w { stroke-dasharray: 120; animation: lr-run .38s ease-out; }
+.fire .lrung .lr-ring { animation: lr-glow .45s ease-out .2s; }
+.lang-pick { display: grid; gap: 6px; margin: 4px 0; }
+.lang-row { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 4px 12px 4px 6px; border: 1px solid var(--line-2); border-radius: var(--r-panel); background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; font: inherit; }
+.lang-row:hover { background: var(--surface-2); }
+.lang-row.cur { border-color: var(--power-bright); background: var(--power-soft); }
+.lang-row svg { width: 132px; height: 40px; flex: none; }
+.lang-nm { font-size: var(--t-16); font-weight: 600; }
+.lang-row:disabled { cursor: default; }
 .gl-en { display: block; font: 500 var(--t-12) var(--f-mono); color: var(--muted); margin-top: 2px; }
 /* Hindi: Devanagari letters have marks above and below the line, so titles need more line height */
 html:lang(hi) h1, html:lang(hi) h2, html:lang(hi) h3, html:lang(hi) .card h3 { line-height: 1.4; }
