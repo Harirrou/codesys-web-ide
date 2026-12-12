@@ -1,0 +1,191 @@
+[
+ {
+  "id": "st-latch",
+  "level": 7,
+  "plant": "motor",
+  "title": "ST : marche / arrêt en une ligne",
+  "brief": "Écrivez la marche / arrêt du moteur avec auto-maintien en <b>texte structuré</b>. FWD enclenche K1, STOP (câblé en NF) et le relais thermique (OL) l’arrêtent, pas de redémarrage après réarmement du relais thermique, et STOP est prioritaire.",
+  "hints": [
+   "Le réseau d’auto-maintien se traduit directement : K1 := (FWD OR K1) AND …;",
+   "STOP et OL valent TRUE quand tout va bien : on les combine avec AND, sans NOT."
+  ],
+  "tests": [
+   "La marche s’auto-maintient",
+   "Arrêt",
+   "Relais thermique, pas de redémarrage automatique",
+   "L’arrêt est prioritaire"
+  ]
+ },
+ {
+  "id": "st-timers",
+  "level": 7,
+  "plant": "panel",
+  "title": "ST : blocs temporisation et compteur",
+  "brief": "En ST : L1 s’allume <b>3 s après</b> la mise à 1 de SW1 (TON). Comptez les appuis sur PB1 avec un <b>CTU</b> (présélection 5) : L8 s’allume au bout de 5 appuis. PB2 remet le comptage à zéro.",
+  "hints": [
+   "Déclarez les instances : Delay : TON; Count : CTU;",
+   "Appelez chaque bloc à chaque cycle : Delay(IN := SW1, PT := T#3s); puis utilisez Delay.Q.",
+   "CTU compte tout seul les fronts montants de CU ; R le remet à zéro."
+  ],
+  "tests": [
+   "Temporisation à la montée de 3 s",
+   "Compte jusqu’à 5 et se remet à zéro"
+  ]
+ },
+ {
+  "id": "st-case-abc",
+  "level": 7,
+  "plant": "cylinders",
+  "title": "ST : séquence A+ B+ C+ C− B− A− avec CASE",
+  "brief": "Construisez la séquence classique avec une instruction <b>CASE</b> et une variable INT <b>Step</b> : 0 repos, 10 sortie de A, 20 sortie de B, 30 sortie de C, 40 rentrée de C, 50 rentrée de B, 60 rentrée de A, puis 0. Démarrage sur un appui sur START avec tous les vérins rentrés. STOP force Step à 0. Décodez les distributeurs à partir de Step après le CASE.",
+  "hints": [
+   "StartEdge : R_TRIG; puis StartEdge(CLK := Start); ainsi un appui lance un seul cycle.",
+   "Chaque branche du CASE ne fait que changer Step : 10: IF A1 THEN Step := 20; END_IF",
+   "Sorties : Y1 := Step >= 10 AND Step <= 50; Y2 est à 1 aux étapes 20 à 40, Y3 seulement à l’étape 30."
+  ],
+  "tests": [
+   "Utilise Step = 10 pour la sortie de A",
+   "Séquence correcte",
+   "STOP"
+  ]
+ },
+ {
+  "id": "st-repeat-count",
+  "level": 7,
+  "plant": "cylinders",
+  "title": "ST : répéter une course N fois",
+  "brief": "Un appui sur START : le vérin <b>A fait 3 allers-retours</b>, puis <b>B sort et rentre une fois</b>. Comptez les courses de A dans une variable INT <b>Strokes</b>. STOP interrompt et ramène à Step 0.",
+  "hints": [
+   "Remettez Strokes := 0 au départ du cycle.",
+   "Dans l’étape « rentrée de A » : quand A0 est à 1, ajoutez 1 à Strokes ; puis IF Strokes < 3, retour à l’étape « sortie de A », ELSE passage à B."
+  ],
+  "tests": [
+   "Trois courses de A, puis B",
+   "Termine au repos",
+   "STOP"
+  ]
+ },
+ {
+  "id": "st-for-bargraph",
+  "level": 7,
+  "plant": "panel",
+  "title": "ST : bargraphe avec une boucle FOR",
+  "brief": "Chaque appui sur PB1 ajoute 1 à <b>Count</b> (8 au maximum) ; PB2 le remet à zéro. Affichez Count sous forme de <b>bargraphe</b> sur L1…L8 : Count = 3 allume L1, L2, L3. Construisez le motif binaire avec une boucle <b>FOR</b> et écrivez-le d’un coup dans tout l’octet de sortie <b>%QB0</b>.",
+  "hints": [
+   "Edge : R_TRIG; pour ajouter 1 par appui.",
+   "Pattern := 0; FOR i := 1 TO Count DO Pattern := Pattern * 2 + 1; END_FOR donne 1, 3, 7, 15… (en binaire 1, 11, 111…).",
+   "Déclarez Lamps AT %QB0 : BYTE; et écrivez Lamps := Pattern;"
+  ],
+  "tests": [
+   "La barre grandit",
+   "S’arrête à 8",
+   "Remise à zéro"
+  ]
+ },
+ {
+  "id": "st-while-slot",
+  "level": 7,
+  "plant": "panel",
+  "title": "ST : chercher une place libre avec WHILE",
+  "brief": "SW1…SW4 indiquent lesquelles des 4 places de parking sont <b>occupées</b>. Copiez-les dans un <b>ARRAY[0..3] OF BOOL</b>, puis utilisez une boucle <b>WHILE</b> pour trouver la <b>première place libre</b> et allumer son voyant (L1…L4). Si les quatre sont occupées, allumez à la place <b>L5 (COMPLET)</b>.",
+  "hints": [
+   "i := 0; WHILE i < 4 DO IF NOT Occ[i] THEN EXIT; END_IF i := i + 1; END_WHILE. Après la boucle, i est la première place libre, ou 4 si tout est complet.",
+   "Piège : WHILE i < 4 AND Occ[i] DO … lit Occ[4] quand i atteint 4, car le ST évalue les deux côtés du AND. C’est un défaut d’indice de tableau.",
+   "Ensuite L1 := i = 0; L2 := i = 1; … L5 := i = 4;"
+  ],
+  "tests": [
+   "Tout est libre → place 1",
+   "Place 1 occupée → place 2",
+   "Le trou est trouvé",
+   "Les deux premières occupées → place 3",
+   "Tout est occupé → COMPLET"
+  ]
+ },
+ {
+  "id": "st-bug-latch",
+  "level": 7,
+  "plant": "panel",
+  "title": "Chasse au bug ST : le voyant reste allumé",
+  "brief": "L1 doit être allumé <b>uniquement tant que PB1 est maintenu</b>. Dans ce programme, il reste allumé pour toujours après le premier appui. Pourquoi ? Corrigez-le.",
+  "hints": [
+   "Un IF sans ELSE n’écrit jamais que TRUE. Rien n’écrit FALSE : il se comporte comme une bobine SET.",
+   "Écrivez l’affectation simple L1 := PB1; ou ajoutez un ELSE."
+  ],
+  "tests": [
+   "Suit le bouton"
+  ]
+ },
+ {
+  "id": "st-bug-timer",
+  "level": 7,
+  "plant": "panel",
+  "title": "Chasse au bug ST : la tempo ne se remet pas à zéro",
+  "brief": "L1 doit s’allumer 3 s après la mise à 1 de SW1 et s’éteindre <b>immédiatement</b> quand SW1 retombe. Ici, il reste allumé après la retombée de SW1, et la temporisation suivante est fausse. Corrigez-le.",
+  "hints": [
+   "Quand SW1 est à 0, la temporisation n’est jamais appelée : elle ne voit donc jamais IN = FALSE.",
+   "Appelez les blocs fonctionnels sans condition, à chaque cycle."
+  ],
+  "tests": [
+   "Temporisation de 3 s",
+   "Extinction immédiate, et la temporisation repart"
+  ],
+  "tags": {
+   "I0.4": "Demande de marche",
+   "Q0.0": "En marche"
+  }
+ },
+ {
+  "id": "st-traffic",
+  "level": 7,
+  "plant": "traffic",
+  "title": "ST : passage piéton avec CASE",
+  "brief": "Réécrivez « Passage piéton sur appel » en ST : avec RUN à 1, vert jusqu’à l’appui sur le bouton (mémorisez un appui bref), puis <b>orange 2 s</b>, <b>rouge + bonhomme vert 5 s</b>, retour au vert. RUN à 0 : rouge. Utilisez un CASE sur une variable <b>State</b> et une seule TON.",
+  "hints": [
+   "IF PedBtn THEN Request := TRUE; END_IF avant le CASE.",
+   "Dans chaque état temporisé : T(IN := TRUE, PT := …); IF T.Q THEN T(IN := FALSE); State := next; END_IF",
+   "Décodez les feux après le CASE : Green := RunSw AND State = 0; …"
+  ],
+  "tests": [
+   "Le vert attend un appel",
+   "Un appui bref lance le cycle",
+   "RUN à 0 donne le rouge"
+  ],
+  "never": [
+   "Le bonhomme vert était allumé alors que les voitures avaient le vert !",
+   "Le bonhomme vert était allumé pendant l’orange !"
+  ]
+ },
+ {
+  "id": "st-mixer",
+  "level": 7,
+  "plant": "mixer",
+  "title": "ST : mélangeur par lots avec CASE",
+  "brief": "Réécrivez la recette du mélangeur par lots en ST avec une variable <b>Step</b> : 0 repos → 10 vanne A jusqu’à 40 % → 20 vanne B jusqu’à 80 % (agitateur en marche) → 30 mélange 5 s et chauffe jusqu’à 60 °C (chauffage seulement sous 60 °C) → 40 vidange jusqu’à cuve vide → 50 voyant lot terminé 2 s → 0. START uniquement cuve vide ; STOP interrompt et ramène à 0.",
+  "hints": [
+   "Appelez les temporisations avant le CASE : MixTime(IN := Step = 30, PT := T#5s);",
+   "Les transitions uniquement dans le CASE ; décodez les sorties après : ValveA := Step = 10; Heater := Step = 30 AND NOT TempOK; …"
+  ],
+  "tests": [
+   "Utilise Step = 10 pour la vanne A",
+   "Produit un lot correct",
+   "STOP interrompt"
+  ]
+ },
+ {
+  "id": "st-average",
+  "level": 7,
+  "plant": "atank",
+  "title": "ST : moyenne glissante avec un buffer circulaire",
+  "brief": "Un niveau bruité ou qui ondule fait clignoter les alarmes : déclenchez donc l’alarme sur la <b>moyenne</b>. Mettez le niveau à l’échelle en % dans <b>Level</b>. Toutes les <b>500 ms</b>, stockez-le dans un buffer circulaire <b>ARRAY[0..9] OF INT</b>. Calculez la moyenne <b>Avg</b> des 10 échantillons avec une boucle <b>FOR</b>. Alarme haute (Q0.0) quand Avg ≥ 60. (Ouvrez le bypass pour remplir la cuve.)",
+  "hints": [
+   "Level := (LevelRaw − 6400) / 256; avec LevelRaw AT %IW0 : INT.",
+   "Horloge d’échantillonnage : Clock(IN := NOT Clock.Q, PT := T#500ms); IF Clock.Q THEN Samples[Idx] := Level; Idx := (Idx + 1) MOD 10; END_IF",
+   "Sum := 0; FOR i := 0 TO 9 DO Sum := Sum + Samples[i]; END_FOR Avg := Sum / 10;"
+  ],
+  "tests": [
+   "Met le niveau à l’échelle",
+   "La moyenne suit le niveau avec un retard",
+   "Alarme sur la moyenne"
+  ]
+ }
+]

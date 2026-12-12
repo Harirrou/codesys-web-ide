@@ -1,0 +1,22 @@
+[
+ {
+  "id": "st-advanced",
+  "title": "बड़े programs के लिए ST: data types, enums और methods",
+  "summary": "Structured Text की बुनियाद से आगे के तीन tools: अपने data types (STRUCT / UDT), नाम वाली states (ENUM), और methods, EXTENDS और INTERFACE वाले function blocks, साथ में सलाह कि ये कब मदद करते हैं और कब नुकसान।",
+  "body": "\n<h3>तीन tools जो बड़े programs को छोटा बना देते हैं</h3>\n<p>Structured Text की बुनियाद से आप कोई भी logic लिख सकते हैं। ये तीन tools आपको वही logic <b>एक बार</b> लिखने और program को साफ़ रखने देते हैं। Lab में IF, CASE, loops, arrays और function blocks चलते हैं, पर इस page की बातें नहीं चलतीं: इन्हें यहाँ पढ़ें, और CODESYS या TwinCAT में इस्तेमाल करें (TIA Portal SCL में data types हैं, पर methods नहीं)।</p>\n\n<h3>1. अपने data types (STRUCT / UDT)</h3>\n<p>Motor कभी सिर्फ़ एक bit नहीं होता। उसमें start command, feedback, fault और run-hours counter होता है। <b>Structure</b> इन सबको एक नाम के नीचे साथ रखता है:</p>\n<pre class=\"code\">TYPE ST_Motor :\nSTRUCT\n  Start    : BOOL;\n  Running  : BOOL;     (* contactor से feedback *)\n  Fault    : BOOL;\n  RunHours : REAL;\nEND_STRUCT\nEND_TYPE\n\nVAR\n  Pump1, Pump2 : ST_Motor;\n  Fans : ARRAY[1..8] OF ST_Motor;\nEND_VAR\n\nIF Pump1.Fault THEN Pump2.Start := TRUE; END_IF\nFans[3].Start := TRUE;</pre>\n<p>Siemens इसे <b>PLC data type (UDT)</b> कहता है, Rockwell <b>user-defined data type</b>, और CODESYS <b>DUT</b>। एक field जोड़ें, तो आठों fans में आ जाती है।</p>\n\n<h3>2. Numbers के नाम (ENUM)</h3>\n<p>“Step 30” से किसी को कुछ पता नहीं चलता। <b>Enumeration</b> हर number को एक नाम देता है, और compiler आपकी spelling जाँचता है:</p>\n<pre class=\"code\">TYPE E_State : (Idle, Filling, Heating, Draining, Fault); END_TYPE\n\nVAR State : E_State; END_VAR\n\nCASE State OF\n  E_State.Idle:    IF StartPB THEN State := E_State.Filling; END_IF\n  E_State.Filling: Valve := TRUE;\n                   IF LevelHigh THEN State := E_State.Heating; END_IF\nEND_CASE</pre>\n<p>अब online में watch table में आपको 20 की जगह “Heating” दिखता है।</p>\n\n<h3>3. Methods वाले blocks (object-oriented ST)</h3>\n<p>CODESYS, TwinCAT और Schneider Machine Expert (और Siemens का अलग tool SIMATIC AX) में function block के <b>methods</b> हो सकते हैं: छोटे नाम वाले actions जो उस block के होते हैं।</p>\n<pre class=\"code\">FUNCTION_BLOCK FB_Valve\nVAR\n  Output   : BOOL;\n  OpenTime : TON;\nEND_VAR\n\nMETHOD Open  : BOOL   Output := TRUE;   END_METHOD\nMETHOD Close : BOOL   Output := FALSE;  END_METHOD\n\n(* program में *)\nInlet.Open();\nIF TankFull THEN Inlet.Close(); END_IF</pre>\n<p>तीन और शब्द जो आपको मिलेंगे:</p>\n<ul>\n<li><b>EXTENDS</b>: नया block पुराने block की हर चीज़ लेता है और उसमें कुछ जोड़ता है। FB_ControlValve EXTENDS FB_Valve।</li>\n<li><b>INTERFACE</b>: methods की एक list, जिन्हें अलग-अलग blocks रखने का वादा करते हैं। फिर pump और valve दोनों को <code>Start()</code> कहा जा सकता है।</li>\n<li><b>PROPERTY</b>: block की ऐसी value जिसे आप variable की तरह पढ़ते या लिखते हैं, और उसके पीछे code होता है।</li>\n</ul>\n\n<h3>कब इस्तेमाल करें, और कब नहीं</h3>\n<div class=\"tbl\"><table>\n<tr><th>अच्छा</th><th>सावधानी</th></tr>\n<tr><td>बीस एक जैसे devices: एक tested block, एक data type</td><td>Maintenance वालों को इसे online पढ़ पाना चाहिए। कई plants ladder माँगते हैं, या गहरी inheritance मना करते हैं</td></tr>\n<tr><td>Machine builders, जिनकी library हर machine पर चलती है</td><td>Rockwell Logix में methods नहीं हैं: आप AOIs और UDTs इस्तेमाल करते हैं</td></tr>\n<tr><td>साफ़ नाम: <code>Conveyor.Start()</code></td><td>एक valve के लिए EXTENDS के तीन levels बहुत ज़्यादा चालाकी है</td></tr>\n</table></div>\n<div class=\"callout where\"><b>कहाँ:</b> TwinCAT और CODESYS projects, machine builders की libraries, और TIA Portal में भी बढ़ता हुआ। इन jobs के interviews में: “Function और function block में क्या फ़र्क है?” (function की memory नहीं होती) और “UDT किसलिए है?”</div>",
+  "takeaways": [
+   "STRUCT / UDT एक device की सारी चीज़ें एक नाम के नीचे रखता है।",
+   "ENUM step numbers को पढ़ने लायक नाम देता है।",
+   "Method function block का नाम वाला action है।",
+   "Function की memory नहीं होती। Function block की होती है।",
+   "उस व्यक्ति के लिए लिखें जिसे रात में online पढ़ना पड़ेगा।"
+  ],
+  "mistakes": [
+   "एक ही code की बीस copies, अलग tag numbers के साथ।",
+   "बिना नाम के step numbers।",
+   "गहरी inheritance, जिसे site पर कोई समझ न सके।",
+   "ऐसे platform पर methods, जिसे maintenance खोल नहीं सकता।",
+   "यह भूल जाना कि Lab ये हिस्से नहीं चलाता।"
+  ]
+ }
+]

@@ -1,0 +1,602 @@
+[
+ {
+  "bank": "QUIZ_IV",
+  "i": 4,
+  "q": "Un ventilatore deve restare in marcia per 30 s dopo lo spegnimento della resistenza. Quale timer usi?",
+  "a": [
+   "TON",
+   "TOF",
+   "TP",
+   "Un counter"
+  ],
+  "why": "Ritardo alla diseccitazione: l’uscita si attiva con l’ingresso e resta attiva per il tempo impostato dopo che l’ingresso si è spento."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 5,
+  "q": "Un TP (pulse timer) è impostato a 1 s. L’ingresso resta a 1 per 5 s. Per quanto tempo è attiva l’uscita?",
+  "a": [
+   "5 s",
+   "1 s",
+   "6 s",
+   "Fino a un reset"
+  ],
+  "why": "Un pulse timer dà una durata fissa. Un ingresso più lungo non la allunga, e un nuovo fronte durante l’impulso viene ignorato."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 6,
+  "q": "Un counter di pezzi a volte conta 2 per un solo pezzo. Che cosa controlli per prima cosa?",
+  "a": [
+   "Lo scan time: con uno scan lento lo stesso pezzo viene letto in due scan e contato due volte",
+   "Che il conteggio usi un rising edge e che il segnale del sensore non rimbalzi",
+   "La dimensione del counter: un counter a 16 bit raddoppia quando è quasi pieno",
+   "Il cavo di rete verso l’HMI"
+  ],
+  "why": "Conta sul fronte, non sul livello. Poi guarda il segnale: un pezzo che vibra, un foro nel pezzo o una posizione sbagliata del sensore danno due fronti. Un breve on-delay lo filtra."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 7,
+  "q": "Un up counter (CTU) ha raggiunto il suo preset. Arrivano altri impulsi. Che cosa succede?",
+  "a": [
+   "Si ferma al preset e resta lì finché non arriva l’ingresso di reset",
+   "Torna a 0 da solo e inizia un nuovo giro",
+   "Continua a contare; l’uscita resta attiva fino a un reset",
+   "Il PLC va in STOP con un errore di overflow"
+  ],
+  "why": "L’uscita significa «conteggio ≥ preset». Il conteggio prosegue. Solo l’ingresso di reset lo riporta a 0."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 8,
+  "q": "Ti serve una lampada che lampeggia 1 s accesa, 1 s spenta. Non c’è un clock bit. Come fai?",
+  "a": [
+   "Un solo TON da 1 s: la sua uscita è attiva 1 s e spenta 1 s da sola",
+   "Due timer che si resettano a vicenda",
+   "Un counter con preset 2 che conta gli scan del PLC",
+   "Non si può fare in ladder, solo in Structured Text"
+  ],
+  "why": "T1 parte mentre T2 non è terminato. Quando T1 è terminato, parte T2. Quando T2 è terminato, resetta T1 e tutto ricomincia. La lampada segue uno dei due."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 9,
+  "q": "Qual è la differenza tra un TON e un RTO (TONR)?",
+  "a": [
+   "L’RTO riparte da zero a ogni nuovo ingresso, il TON no",
+   "L’RTO mantiene il suo tempo quando l’ingresso va a 0 e richiede un reset",
+   "L’RTO conta alla rovescia dal preset a zero",
+   "Nessuna: RTO è solo un altro nome per TON"
+  ],
+  "why": "Un retentive timer somma il tempo su più segnali: ore di marcia, tempo totale di riscaldamento. Resta terminato finché non lo resetti."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 10,
+  "q": "In un diagramma temporale l’uscita si attiva al terzo rising edge dell’ingresso e resta attiva. Quale istruzione c’è dietro?",
+  "a": [
+   "TON con tempo di 3 s",
+   "TOF con tempo di 3 s",
+   "CTU con preset 3",
+   "TP avviato tre volte"
+  ],
+  "why": "Un’uscita che dipende dal numero di fronti è un counter. Cambia all’INIZIO del terzo impulso."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 11,
+  "q": "Un timer è impostato a 100 ms. Lo scan time è 40 ms. Quando vede «done» il programma?",
+  "a": [
+   "Esattamente a 100 ms: i timer girano in hardware e non dipendono dallo scan",
+   "Fino a uno scan in ritardo: circa 120 ms",
+   "A 40 ms",
+   "Mai: un tempo più breve di tre scan non è ammesso"
+  ],
+  "why": "Il programma guarda il timer una volta per scan. Quindi un timer può essere visto con un ritardo fino a uno scan. Per tempi brevi servono un task veloce o una funzione hardware."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 12,
+  "q": "In quale ordine lavora un PLC in ogni scan?",
+  "a": [
+   "Esegue il programma e legge ogni ingresso nel momento in cui un contatto lo usa",
+   "Legge gli ingressi, esegue il programma, scrive le uscite",
+   "Scrive le uscite, esegue il programma, legge gli ingressi",
+   "Tutto contemporaneamente, come un circuito a relè"
+  ],
+  "why": "Gli ingressi vengono copiati una volta all’inizio, quindi non cambiano durante lo scan. Le uscite vengono emesse insieme alla fine."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 13,
+  "q": "La stessa coil Q0.0 è scritta da una coil normale in due rung. Che cosa succede?",
+  "a": [
+   "Il PLC unisce i due rung: l’uscita è attiva quando uno dei due è vero",
+   "Vince il primo rung, perché viene eseguito prima",
+   "Vince l’ultimo rung: il primo non ha effetto",
+   "Il PLC si ferma con un errore di «doppia coil»"
+  ],
+  "why": "Ogni rung sovrascrive il bit. Solo l’ultimo risultato arriva all’uscita. Scrivi ogni uscita in un unico punto."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 14,
+  "q": "Un bit viene impostato nel rung 10 e letto nel rung 5. Quando vede il nuovo valore il rung 5?",
+  "a": [
+   "Nello stesso scan, perché un bit cambia subito",
+   "Nello scan successivo",
+   "Dopo 1 s",
+   "Mai"
+  ],
+  "why": "Lo scan va dall’alto verso il basso. Il rung 5 è già stato eseguito, quindi vede il valore con uno scan di ritardo. L’ordine dei rung può contare."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 15,
+  "q": "Come costruisci una sequenza di macchina facile da debuggare?",
+  "a": [
+   "Un rung lungo per ogni uscita, con dentro tutte le condizioni dell’intero ciclo",
+   "Un numero di passo: le transizioni cambiano il passo, le uscite guardano solo il passo",
+   "Molte coil SET e RST, messe dove avviene ogni movimento",
+   "Solo timer: ogni movimento ha un tempo fisso"
+  ],
+  "why": "Una sola word contiene il passo. Puoi vederla online e capire subito dove la macchina aspetta e quale condizione manca."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 16,
+  "q": "Quando usi un contatto a rising edge (P)?",
+  "a": [
+   "Quando qualcosa deve avvenire una volta per pressione: contare, commutare, passo successivo",
+   "Per ogni ingresso, per sicurezza: un fronte filtra disturbi e contatti che rimbalzano",
+   "Per l’arresto di emergenza, così reagisce nel primo scan",
+   "Mai: un fronte è troppo breve perché le uscite lo vedano"
+  ],
+  "why": "Un fronte è vero per uno scan. Senza, un ADD o un counter verrebbe eseguito a ogni scan finché il pulsante è premuto."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 17,
+  "q": "Che cosa significa «stop dominante»?",
+  "a": [
+   "L’ingresso STOP viene letto per primo a ogni scan, prima di tutti gli altri ingressi",
+   "Se START e STOP sono premuti insieme, vince STOP",
+   "STOP è un pulsante più grande",
+   "STOP è collegato al primo ingresso"
+  ],
+  "why": "In un seal-in il contatto STOP è in serie con tutto. Con SET e RST il rung di reset va per ultimo."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 18,
+  "q": "Un INT a 16 bit contiene 30 000. Il programma somma 5 000. Qual è il rischio?",
+  "a": [
+   "Nessuno: il PLC trasforma da solo la variabile in un numero a 32 bit quando serve",
+   "Si supera 32 767: va in wrap, in saturazione o ferma il PLC, secondo la marca",
+   "Il PLC arrotonda a 32 000",
+   "Diventa un REAL"
+  ],
+  "why": "Un INT va da -32 768 a 32 767. Totali, impulsi e tempi in ms richiedono un DINT a 32 bit."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 19,
+  "q": "Un sensore di pressione dà 4-20 mA per 0-10 bar. Il PLC legge 12 mA. Qual è la pressione?",
+  "a": [
+   "6 bar",
+   "5 bar",
+   "7.5 bar",
+   "12 bar"
+  ],
+  "why": "12 mA è a metà tra 4 e 20 (8 su 16 mA). La metà di 10 bar è 5 bar."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 20,
+  "q": "Devi modificare un rung su una macchina del cliente in marcia. Che cosa fai per prima cosa?",
+  "a": [
+   "Vai online e lo modifichi subito: una modifica online tiene la macchina in marcia, quindi non può succedere nulla",
+   "Salvi il programma che è nel PLC adesso e lo confronti con la tua copia",
+   "Resetti la memoria del PLC",
+   "Spegni l’alimentazione"
+  ],
+  "why": "Senza un backup dello stato reale non puoi tornare indietro. Poi: avvisi l’operatore, modifichi, provi, commenti, salvi la nuova versione."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 21,
+  "q": "I contattori di marcia avanti e indietro non devono mai chiudersi insieme. Dove metti l’interlock?",
+  "a": [
+   "Solo nel programma: gli interlock software sono collaudati e non si consumano come i contatti",
+   "Solo sull’HMI, come pulsante bloccato",
+   "Nel programma E nel cablaggio (contatti NC o un blocco meccanico)",
+   "Da nessuna parte: ci pensa l’operatore"
+  ],
+  "why": "Il programma può essere sbagliato, un contattore può incollarsi. L’interlock hardware funziona quando il software no."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 22,
+  "q": "Perché in alcuni progetti si copia un ingresso in un memory bit all’inizio del programma?",
+  "a": [
+   "È più veloce: il PLC legge un memory bit dieci volte più in fretta di un ingresso di una scheda",
+   "Un solo punto associa l’indirizzo reale a un nome: un filo cambiato richiede una sola modifica",
+   "Gli ingressi non si possono usare direttamente in ladder",
+   "Per risparmiare memoria"
+  ],
+  "why": "Uno strato di mappatura I/O tiene la logica libera dagli indirizzi hardware. Dà anche un unico punto per filtri e per il forcing nei test."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 23,
+  "q": "Qual è la differenza tra un seal-in e una coil SET dopo una mancanza di tensione?",
+  "a": [
+   "Nessuna: sono entrambi bit, e tutti i bit vanno a 0 quando il PLC riparte dopo una mancanza",
+   "Il seal-in è spento dopo la mancanza. Un bit SET in memoria retentive è ancora attivo",
+   "Il seal-in resta attivo, il bit SET è spento",
+   "SET è sempre spento dopo una mancanza"
+  ],
+  "why": "Questo decide se la macchina riparte da sola al ritorno della tensione. I comandi di marcia non devono essere retentive."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 24,
+  "q": "Che cosa scrivi nel commento di un rung?",
+  "a": [
+   "I nomi delle istruzioni e gli indirizzi del rung, scritti ancora una volta a parole",
+   "Perché il rung c’è e che cosa significa per la macchina",
+   "Il tuo nome",
+   "Niente: il codice si spiega da solo"
+  ],
+  "why": "«NO I0.3 AND NC M5.1» si vede già. «Il clamp deve essere aperto prima dell’espulsore» è ciò che serve alla persona che viene dopo."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 25,
+  "q": "Il LED dell’uscita sul PLC è acceso, ma la valvola non commuta. Qual è il prossimo passo?",
+  "a": [
+   "Modifichi il programma in modo che l’uscita venga attivata una seconda volta poco dopo",
+   "Misuri la tensione sulla bobina della valvola, poi risali indietro",
+   "Sostituisci il PLC",
+   "Riavvii il PLC"
+  ],
+  "why": "Il LED dimostra che il programma e la scheda hanno fatto la loro parte. Il guasto è sul campo: misura dove i 24 V si interrompono."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 26,
+  "q": "Il LED del sensore è acceso (vede il pezzo), ma il LED di ingresso del PLC resta spento. Che cosa è probabile?",
+  "a": [
+   "Il programma è sbagliato: nel primo rung l’ingresso usa il tipo di contatto sbagliato",
+   "Un filo interrotto, un morsetto sbagliato o il tipo di sensore sbagliato (PNP / NPN)",
+   "Lo scan è troppo lento",
+   "La scheda di uscita è guasta"
+  ],
+  "why": "Il segnale si perde tra il sensore e la scheda. Misura al morsetto di ingresso."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 27,
+  "q": "Una macchina si ferma «da sola» circa una volta al giorno. Come inizi?",
+  "a": [
+   "Riscrivi la sequenza in modo più pulito: gli arresti casuali vengono da programmi cresciuti negli anni",
+   "Leggi lo storico degli allarmi e il buffer di diagnostica, poi intrappoli la prima causa",
+   "Cambi il PLC",
+   "Aspetti che peggiori"
+  ],
+  "why": "Raccogli prima i fatti. Un arresto casuale richiede una trappola: memorizza con un latch quale condizione è caduta per prima. Non cambiare il codice a intuito."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 28,
+  "q": "Una sequenza si blocca al passo 4. Come trovi in fretta il motivo?",
+  "a": [
+   "Leggi tutto il programma dal primo rung, per capire ogni cosa prima di toccare qualcosa",
+   "Vai online e trovi il contatto che non è vero nella transizione del passo 4",
+   "Riavvii la macchina",
+   "Forzi il passo successivo"
+  ],
+  "why": "Il numero del passo ti dice dove aspetta, la transizione ti dice che cosa. Poi controlli quel sensore sulla macchina."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 29,
+  "q": "Hai forzato un ingresso per fare una prova. Che cosa devi fare prima di andare via?",
+  "a": [
+   "Niente: i force si cancellano da soli quando chiudi il software di programmazione",
+   "Togliere TUTTI i force e controllare che non ne resti nessuno",
+   "Rifare il download del programma",
+   "Passare a STOP"
+  ],
+  "why": "Un force dimenticato è un bypass nascosto: il programma non vede più la macchina reale. La maggior parte dei PLC ha un LED di force."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 30,
+  "q": "Un motore fa scattare il relè termico dopo dieci minuti di marcia. Programma o campo?",
+  "a": [
+   "Programma: un timer o un counter nel rung del motore commuta l’uscita troppo spesso",
+   "Campo: misura la corrente, controlla il carico e la taratura del relè",
+   "Rete",
+   "L’HMI"
+  ],
+  "why": "Un programma non può far assorbire troppa corrente a un motore in marcia. Cerca un carico meccanico, una fase mancante, una taratura sbagliata."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 31,
+  "q": "Dopo un download la macchina usa setpoint sbagliati, ma hai cambiato un solo rung. Perché può succedere?",
+  "a": [
+   "Il rung modificato era sbagliato e ora scrive nelle word dei setpoint",
+   "Il download ha riportato i data block ai valori iniziali",
+   "Il PLC è troppo vecchio",
+   "L’HMI è lenta"
+  ],
+  "why": "I setpoint tarati in campo stanno nella memoria del PLC, non nel tuo file offline. Fai l’upload dei valori attuali prima di un download completo."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 32,
+  "q": "Un trasmettitore 4-20 mA legge 0 mA. Che cosa significa?",
+  "a": [
+   "Il valore è al minimo: 0 mA è l’inizio del campo, quindi il serbatoio è vuoto",
+   "Un filo interrotto o un trasmettitore morto: un segnale sano è almeno 4 mA",
+   "Il valore è negativo",
+   "La scalatura è sbagliata"
+  ],
+  "why": "È il motivo dello «zero vivo». Il programma dovrebbe controllare un valore sotto circa 3.6 mA e generare un guasto."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 33,
+  "q": "Un ingresso lampeggia on e off senza motivo. Che cosa cerchi?",
+  "a": [
+   "Un bug del programma: due rung che scrivono lo stesso ingresso in scan diversi",
+   "Un morsetto allentato, un cavo danneggiato o disturbi dal cavo di un motore",
+   "Una CPU lenta",
+   "Un indirizzo IP sbagliato"
+  ],
+  "why": "Lo sfarfallio è elettrico. Controlla i morsetti e il percorso del cavo. Un breve filtro di ingresso lo nasconde ma non lo ripara."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 34,
+  "q": "Basta collegare l’arresto di emergenza a un normale ingresso PLC e fermare la macchina nel programma?",
+  "a": [
+   "Sì, se il programma è collaudato e l’arresto di emergenza è nel primo rung del programma",
+   "No: deve togliere l’energia pericolosa tramite un relè di sicurezza o un PLC di sicurezza",
+   "Sì, con due ingressi",
+   "Solo per le macchine piccole"
+  ],
+  "why": "Un PLC standard può guastarsi lasciando l’uscita attiva. Il programma standard riceve solo una copia del segnale, per resettare la sequenza e mostrare un messaggio."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 35,
+  "q": "Perché un pulsante di stop è cablato come contatto normalmente chiuso?",
+  "a": [
+   "È più veloce: un contatto che si apre viene visto dal PLC prima di uno che si chiude",
+   "Un filo interrotto agisce allora come uno stop premuto: la macchina si ferma",
+   "Costa meno",
+   "Perché la spia sia accesa"
+  ],
+  "why": "A sicurezza intrinseca: il segnale che consente la marcia deve essere 1. Ogni guasto nel filo porta dal lato sicuro."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 36,
+  "q": "A che cosa serve un circuito di sicurezza a due canali?",
+  "a": [
+   "Due operatori possono fermare la macchina da due posti nello stesso momento",
+   "Un singolo guasto non può fermare la funzione di sicurezza, e viene rilevato",
+   "Più velocità",
+   "Due tensioni"
+  ],
+  "why": "Entrambi i canali devono concordare. Se differiscono, il relè di sicurezza rifiuta il reset."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 37,
+  "q": "La porta di protezione è stata aperta e ora è richiusa. La macchina può continuare da sola?",
+  "a": [
+   "Sì: con la porta richiusa il pericolo è passato, e aspettare costa produzione",
+   "No: la porta chiusa consente solo un avviamento. Qualcuno deve resettare e avviare",
+   "Sì, dopo 5 s",
+   "Solo di notte"
+  ],
+  "why": "Niente riavvio automatico. Dentro un ampio riparo potrebbe esserci ancora una persona."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 38,
+  "q": "Che cos’è il lock-out / tag-out (LOTO)?",
+  "a": [
+   "Una password e un blocco in scrittura per il PLC, perché nessuno cambi il programma mentre lavori",
+   "Spegnere l’energia, bloccarla con il proprio lucchetto, applicare un cartellino",
+   "Un test di rete",
+   "Un tipo di fusibile"
+  ],
+  "why": "Il tuo lucchetto, la tua chiave. Nessuno può accendere la macchina mentre hai le mani dentro. Scarica anche l’energia accumulata: aria, oleodinamica, molle."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 39,
+  "q": "Un sensore DC a 3 fili ha un filo marrone, uno blu e uno nero. Qual è quale?",
+  "a": [
+   "Marrone = segnale, blu = +24 V, nero = 0 V",
+   "Marrone = +24 V, blu = 0 V, nero = segnale",
+   "Marrone = 0 V, blu = segnale, nero = +24 V",
+   "Dipende dal costruttore del sensore e dal PLC"
+  ],
+  "why": "Questo codice colori è lo standard per i sensori DC. Un quarto filo, bianco, è una seconda uscita."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 40,
+  "q": "Perché si monta un diodo sulla bobina di un relè o di una valvola DC?",
+  "a": [
+   "Per far attrarre la bobina più in fretta, perché il diodo lascia passare più corrente all’inizio",
+   "Per eliminare il picco di tensione quando la bobina si spegne",
+   "Per indicare la polarità",
+   "Per risparmiare energia"
+  ],
+  "why": "Una bobina si oppone alla perdita di corrente con un forte picco di tensione. Il diodo di ricircolo dà un percorso alla corrente e protegge l’uscita."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 41,
+  "q": "Uscita a relè o a transistor: quale scegli per un segnale che commuta molte volte al secondo?",
+  "a": [
+   "Relè: il contatto è più robusto, quindi può commutare molto più spesso di un transistor",
+   "Transistor: nessuna parte in movimento, veloce, nessuna usura",
+   "Sono uguali",
+   "Nessuno dei due"
+  ],
+  "why": "Un’uscita a relè può commutare AC e DC e correnti più alte, ma è lenta e si consuma. Le uscite a transistor sono per 24 V DC."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 42,
+  "q": "A che cosa serve il contatto ausiliario di un contattore in un sistema PLC?",
+  "a": [
+   "A portare la corrente del motore quando i contatti principali sono usurati e si scaldano troppo",
+   "Come retroazione: il PLC vede che il contattore si è davvero chiuso",
+   "A raffreddare la bobina",
+   "Come fusibile"
+  ],
+  "why": "Comando e retroazione vengono confrontati. Nessuna retroazione dopo un breve tempo indica un guasto: bobina, fusibile o interruttore scattato."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 43,
+  "q": "Un sensore PNP dà +24 V sul filo di segnale quando è attivo. Che scheda di ingresso richiede?",
+  "a": [
+   "Un ingresso sinking (il comune è 0 V)",
+   "Un ingresso sourcing (il comune è +24 V)",
+   "Un ingresso analogico",
+   "Un ingresso a relè"
+  ],
+  "why": "Il PNP fornisce corrente, quindi l’ingresso deve assorbirla. I sensori NPN commutano a 0 V e richiedono l’altro tipo."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 44,
+  "q": "Perché il campo (sensori e valvole) ha un proprio fusibile o interruttore, separato dall’alimentazione del PLC?",
+  "a": [
+   "I sensori richiedono una tensione diversa da quella del PLC, quindi non possono condividere un fusibile",
+   "Un cortocircuito in un cavo sulla macchina non spegne il PLC",
+   "Costa meno",
+   "Per l’HMI"
+  ],
+  "why": "Così il PLC resta vivo, può segnalare il guasto e lo trovi più in fretta."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 45,
+  "q": "Qual è la differenza tra upload e download?",
+  "a": [
+   "Download: dal PLC al PC, come un download da internet. Upload: dal PC al PLC",
+   "Download: dal PC al PLC. Upload: dal PLC al PC",
+   "L’upload è più veloce",
+   "Il download serve solo per il firmware"
+  ],
+  "why": "Se li confondi, sovrascrivi il lato sbagliato. Leggi la finestra di dialogo prima di cliccare."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 46,
+  "q": "Ti colleghi a un PLC che non conosci. Che cosa controlli prima di cambiare qualsiasi cosa?",
+  "a": [
+   "Niente: puoi sempre andare online e guardare, il PLC si difende dai progetti sbagliati",
+   "Che il tuo progetto corrisponda al PLC, di avere un backup e lo stato della macchina",
+   "Il colore del cavo",
+   "La lingua dell’HMI"
+  ],
+  "why": "Prima confronta online e offline. Un progetto sbagliato o vecchio caricato con un download su una macchina in marcia è il classico disastro."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 47,
+  "q": "Il PLC è in STOP e un LED rosso di guasto è acceso. Dove guardi per prima cosa?",
+  "a": [
+   "Nel programma, rung per rung dall’alto, finché trovi quello che sembra sbagliato",
+   "Nel buffer di diagnostica: dice che cosa ha fermato la CPU",
+   "Sull’HMI",
+   "Al fusibile del motore"
+  ],
+  "why": "Il buffer indica la causa: una divisione per zero, un indice fuori da un array, un modulo mancante. Sopravvive a uno spegnimento, quindi leggilo prima di un riavvio."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 48,
+  "q": "Perché si usa l’I/O remoto?",
+  "a": [
+   "È più preciso, perché i segnali vengono misurati due volte e poi confrontati",
+   "L’I/O sta vicino alla macchina: cavi dei sensori corti, un solo cavo bus",
+   "Non richiede alimentazione",
+   "Sostituisce il PLC"
+  ],
+  "why": "Meno cablaggio, costruzione più rapida, e le stazioni si possono provare una alla volta."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 49,
+  "q": "Ti danno una macchina nuova da programmare. Che cosa chiedi per prima cosa?",
+  "a": [
+   "Il programma di una macchina simile, per copiarlo e cambiare i nomi",
+   "La descrizione funzionale, la lista I/O, gli schemi e il concetto di sicurezza",
+   "Il prezzo",
+   "Le pagine dell’HMI"
+  ],
+  "why": "Senza la descrizione funzionale vai a tentativi. Senza lista I/O e schemi non puoi collaudare."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 50,
+  "q": "Qual è la differenza tra FAT e SAT?",
+  "a": [
+   "Il FAT è il collaudo del software fatto dal programmatore, il SAT è il collaudo dell’hardware fatto dall’elettricista",
+   "FAT: collaudo dal costruttore prima della consegna. SAT: collaudo dal cliente dopo l’installazione",
+   "Lo stesso collaudo, con due nomi",
+   "Il SAT viene prima"
+  ],
+  "why": "I problemi trovati al FAT costano una frazione di quelli trovati in cantiere."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 51,
+  "q": "Hai modificato il programma in cantiere. Come lo lasci?",
+  "a": [
+   "Così com’è: il programma nel PLC è la documentazione, e chiunque può fare l’upload quando serve",
+   "Commentato, salvato come nuova versione, un backup dal cliente, il cliente informato",
+   "Cancellato dal tuo portatile",
+   "Con una password che conosci solo tu"
+  ],
+  "why": "La persona che viene dopo, magari tu tra un anno, deve vedere che cosa è cambiato e perché."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 52,
+  "q": "Quale nome di tag è il migliore?",
+  "a": [
+   "M12.3",
+   "Memory_Bit_Number_12",
+   "Clamp_Closed_LS",
+   "Temp"
+  ],
+  "why": "Un buon nome dice il dispositivo e lo stato. L’indirizzo può cambiare; il significato resta."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 53,
+  "q": "Quale regola vale per il modo manuale?",
+  "a": [
+   "Tutti gli interlock sono disattivati, così il tecnico può muovere tutto e liberare un pezzo incastrato",
+   "Gli interlock di sicurezza e anticollisione restano attivi; un movimento alla volta",
+   "È solo per il programmatore",
+   "La sequenza continua"
+  ],
+  "why": "Il modo manuale è quello in cui le persone stanno vicino alla macchina. Richiede più attenzione, non meno."
+ }
+]

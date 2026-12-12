@@ -1,0 +1,602 @@
+[
+ {
+  "bank": "QUIZ_IV",
+  "i": 54,
+  "q": "Manca la tensione. Che cosa fa una valvola 5/2 con una bobina e una molla, e che cosa fa una valvola con due bobine?",
+  "a": [
+   "Restano entrambe dove sono: una valvola ha bisogno di aria e di un segnale per cambiare posizione",
+   "Con la molla: torna in posizione di riposo. Con due bobine: resta dov’è",
+   "Tornano entrambe indietro",
+   "Vanno entrambe al centro"
+  ],
+  "why": "Questo decide che cosa fa il cilindro in caso di mancanza di tensione. Scegli la soluzione di proposito per ogni asse."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 55,
+  "q": "Perché la velocità di un cilindro pneumatico si regola con uno strozzatore sull’aria di SCARICO?",
+  "a": [
+   "Si risparmia aria compressa, perché l’aria che esce dal cilindro viene usata una seconda volta",
+   "Il pistone è tenuto tra due cuscini d’aria: il movimento è fluido",
+   "È più rumoroso",
+   "Costa meno"
+  ],
+  "why": "La regolazione in scarico è il metodo normale. Strozzare l’aria di alimentazione dà un movimento a scatti."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 56,
+  "q": "Un cilindro è più lento della settimana scorsa. Che cosa controlli per prima cosa?",
+  "a": [
+   "Il programma PLC: probabilmente qualcuno ha cambiato un timer della sequenza",
+   "La pressione di alimentazione, poi le perdite, lo strozzatore e il silenziatore",
+   "La rete",
+   "Il colore del sensore"
+  ],
+  "why": "Parti dal manometro. Un silenziatore di scarico intasato è una causa comune e poco costosa."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 57,
+  "q": "In una frase ciascuno: che cosa fanno P, I e D in un regolatore PID?",
+  "a": [
+   "P è la potenza del riscaldatore, I è l’ingresso dal sensore, D è il ritardo della valvola",
+   "P: l’errore adesso. I: l’errore che persiste. D: quanto in fretta cambia",
+   "Sono tre sensori",
+   "P e I sono la stessa cosa"
+  ],
+  "why": "La maggior parte degli anelli funziona bene come PI. La D aiuta negli anelli lenti, come la temperatura, e danneggia sui segnali rumorosi."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 58,
+  "q": "Perché 4-20 mA e non 0-10 V per un sensore lontano?",
+  "a": [
+   "È lo standard più recente, e le nuove schede di ingresso non leggono più i segnali in tensione",
+   "La lunghezza del cavo non incide, meno disturbi, sotto 4 mA si riconosce un filo interrotto",
+   "Non richiede cavo",
+   "Costa meno"
+  ],
+  "why": "La tensione cala lungo un cavo lungo. La corrente è la stessa in tutto l’anello."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 59,
+  "q": "Un anello di regolazione oscilla in alto e in basso attorno al setpoint. Che cosa cambi per prima cosa?",
+  "a": [
+   "Più guadagno, così il regolatore corregge ogni oscillazione con più forza",
+   "Meno guadagno (P), poi un tempo integrale più lungo",
+   "Uno scan più veloce",
+   "Un sensore nuovo"
+  ],
+  "why": "Troppo guadagno o un’azione integrale troppo rapida fanno oscillare un anello. Cambia un valore alla volta e osserva un trend."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 60,
+  "q": "Come fa un inverter (VFD) a cambiare la velocità di un motore AC?",
+  "a": [
+   "Cambia solo la tensione: con meno tensione il motore gira più lentamente",
+   "Cambia la frequenza dell’alimentazione, e con essa la tensione",
+   "Commuta i poli",
+   "Con un riduttore"
+  ],
+  "why": "La velocità segue la frequenza. La tensione viene abbassata insieme ad essa, per mantenere corretto il flusso del motore."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 61,
+  "q": "Perché si impostano le rampe su un drive?",
+  "a": [
+   "Per dare al PLC il tempo di leggere la velocità prima che il motore inizi a girare",
+   "Per limitare la corrente e lo shock meccanico all’avviamento e all’arresto",
+   "Per il display",
+   "Non servono"
+  ],
+  "why": "Una rampa di decelerazione troppo corta fa scattare il drive per sovratensione: il motore restituisce energia."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 62,
+  "q": "A che cosa serve un avviamento stella-triangolo?",
+  "a": [
+   "A una velocità finale più alta, perché il triangolo dà al motore più tensione dell’alimentazione",
+   "A una corrente di spunto più bassa: circa un terzo",
+   "A invertire il motore",
+   "A risparmiare un contattore"
+  ],
+  "why": "In stella ogni avvolgimento riceve meno tensione. Anche la coppia è un terzo, quindi va bene solo per un avviamento leggero."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 63,
+  "q": "Che cosa fa il watchdog di un PLC?",
+  "a": [
+   "Protegge il programma dalle modifiche di chi non ha la password",
+   "Controlla lo scan time: se è troppo lungo, la CPU va in STOP",
+   "Conta gli ingressi",
+   "Controlla la password"
+  ],
+  "why": "Un ciclo infinito o uno scan troppo lungo lascerebbe le uscite congelate. Il watchdog lo trasforma in un arresto chiaro."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 64,
+  "q": "Quanti bit ci sono in un byte, in una word e in una double word?",
+  "a": [
+   "4, 8, 16",
+   "8, 16, 32",
+   "8, 32, 64",
+   "10, 100, 1000"
+  ],
+  "why": "Quindi MW10 sono due byte, e un DINT o un REAL ne richiede quattro."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 65,
+  "q": "Che cos’è la memoria retentive e che cosa ci metti?",
+  "a": [
+   "Memoria che mantiene il valore dopo una mancanza di tensione. Ci vanno i dati: totali, ore di marcia, ricette. I comandi di marcia no",
+   "Memoria più veloce per i timer",
+   "Memoria che solo l’HMI può scrivere",
+   "Memoria per il programma di sicurezza"
+  ],
+  "why": "Aggiungi poi il motivo: un comando di marcia retentive riavvierebbe la macchina al ritorno della tensione, e non è ammesso."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 66,
+  "q": "Il cliente dice: «Dopo una mancanza di tensione la macchina è partita da sola». Dove guardi per prima cosa?",
+  "a": [
+   "Nelle impostazioni di rete",
+   "Nella memoria retentive di marcia e di passo (bit SET / latch) e nei fronti su segnali che restano attivi",
+   "Nella scalatura analogica",
+   "Nello scan time"
+  ],
+  "why": "Due cause: un comando in memoria retentive (in Rockwell ogni OTL, latch), oppure un segnale mantenuto che genera un fronte nel primo scan. Rimedio: memoria normale o un reset al primo scan."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 67,
+  "q": "Come provi che cosa fa una macchina dopo una mancanza di tensione?",
+  "a": [
+   "Leggi attentamente il programma",
+   "Spegni l’interruttore generale a metà ciclo, aspetti, riaccendi: osservi che cosa si muove, poi controlli i totali",
+   "Metti il PLC in STOP e di nuovo in RUN una volta",
+   "Scolleghi l’HMI"
+  ],
+  "why": "Solo la prova reale mostra le valvole che cadono, i clamp che si aprono e i valori che si perdono. Falla in più punti del ciclo."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 68,
+  "q": "Qual è la differenza tra un FC e un FB?",
+  "a": [
+   "Un FC non ha memoria propria; un FB tiene i dati static in un’istanza per ogni chiamata",
+   "Un FC è scritto in ladder e un FB solo in Structured Text",
+   "Un FB è più veloce perché non ha parametri",
+   "Un FC può chiamare blocchi; un FB no"
+  ],
+  "why": "FC: stessi ingressi, stesse uscite, solo variabili temporanee. FB: variabili static, timer e fronti vivono nella sua istanza."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 69,
+  "q": "Ti serve un blocco per un motore con latch di start/stop e timeout della retroazione. FC o FB?",
+  "a": [
+   "FC, perché viene chiamato molte volte",
+   "FB: il latch e il timer devono ricordare il loro stato tra uno scan e l’altro",
+   "Uno qualsiasi: la memoria nei blocchi non conta",
+   "Nessuno dei due: i latch non possono stare nei blocchi"
+  ],
+  "why": "Tutto ciò che ricorda (latch, timer, fronte, counter) richiede la memoria static di un’istanza FB."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 70,
+  "q": "Due motori usano lo stesso FB, e avviarne uno avvia anche l’altro. Il motivo più probabile?",
+  "a": [
+   "Lo scan del PLC è troppo lento",
+   "Il blocco usa un bit M globale, oppure le due chiamate condividono un’istanza",
+   "L’FB richiede un parametro IN_OUT",
+   "Gli FB non possono gestire due motori"
+  ],
+  "why": "La memoria dentro un FB deve essere #static (una per istanza), e ogni chiamata richiede la propria istanza."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 71,
+  "q": "Che cos’è un DB di istanza (instance data)?",
+  "a": [
+   "La memoria di una chiamata di un FB: i suoi parametri e le sue variabili static",
+   "Un elenco di tutti i blocchi del progetto",
+   "Le variabili temporanee di un FC",
+   "Un backup del programma PLC"
+  ],
+  "why": "Ogni chiamata di FB ha la sua istanza; così un solo blocco può gestire dieci motori in modo indipendente."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 72,
+  "q": "Che cosa sono i parametri IN, OUT e IN_OUT?",
+  "a": [
+   "IN è letto dal blocco, OUT scritto da esso, IN_OUT letto e scritto",
+   "IN sono digitali, OUT analogici, IN_OUT entrambi",
+   "IN girano per primi, OUT per ultimi, IN_OUT nel mezzo",
+   "Sono solo commenti per chi legge"
+  ],
+  "why": "L’interfaccia dice che cosa entra e che cosa esce; IN_OUT passa qualcosa che il blocco modifica."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 73,
+  "q": "Che cosa definisce la IEC 61131-3?",
+  "a": [
+   "I linguaggi del PLC (LD, FBD, ST, SFC) e le unità di programma come FUNCTION e FUNCTION_BLOCK",
+   "I colori dei pulsanti",
+   "Il livello di sicurezza di una macchina",
+   "I colori dei fili in un quadro elettrico"
+  ],
+  "why": "La parte 3 della IEC 61131 è quella della programmazione, seguita da tutte le grandi marche di PLC."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 74,
+  "q": "Cita una norma per la sicurezza macchina e che cosa misura.",
+  "a": [
+   "ISO 13849-1: il Performance Level (PL da a a e) di una funzione di sicurezza",
+   "IEC 61131-3: il livello di sicurezza di un programma PLC",
+   "IEC 60617: il livello di sicurezza di un simbolo",
+   "ISA-95: la sicurezza di una rete"
+  ],
+  "why": "La ISO 13849-1 dà i PL da a a e; la IEC 62061 fa lo stesso lavoro con gli SIL 1-3."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 75,
+  "q": "Spiega lo scan cycle del PLC.",
+  "a": [
+   "Legge tutti gli ingressi nell’immagine, esegue il programma dall’alto in basso, scrive le uscite",
+   "Reagisce a ogni ingresso nel momento in cui cambia, un rung alla volta, senza un ordine fisso",
+   "Scrive prima le uscite, poi legge gli ingressi, poi esegue il programma dal basso",
+   "Esegue ogni rung nello stesso momento e aggiorna un’uscita appena il suo rung è finito"
+  ],
+  "why": "Gli ingressi restano congelati per tutto lo scan; le uscite cambiano solo alla fine. Per questo l’ordine dei rung conta."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 76,
+  "q": "Perché un pulsante STOP è cablato con un contatto NC?",
+  "a": [
+   "Un filo interrotto o un contatto guasto ferma allora la macchina",
+   "I pulsanti NC costano meno e durano di più dei NO",
+   "La scheda di ingresso del PLC legge solo contatti NC, non NO",
+   "Perché la spia rossa di stop si accenda mentre la macchina gira"
+  ],
+  "why": "A sicurezza intrinseca: un circuito di stop interrotto deve apparire come «stop premuto». Nel programma usi poi un contatto NO (examine-if-closed)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 77,
+  "q": "Un sensore PNP (sourcing) dà +24 V quando è attivo. Che scheda di ingresso richiede?",
+  "a": [
+   "Una scheda di ingresso sinking (la corrente entra nell’ingresso verso 0 V)",
+   "Una scheda di ingresso sourcing (la scheda dà anch’essa +24 V)",
+   "Una scheda digitale qualsiasi: la polarità dei segnali DC non conta",
+   "Una scheda di ingresso analogica 0-10 V, perché il sensore dà una tensione"
+  ],
+  "why": "Dispositivo sourcing → ingresso sinking. I sensori PNP sono lo standard in Europa, gli NPN in parte dell’Asia."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 78,
+  "q": "Che cosa significa «retentive» per un memory bit o un counter?",
+  "a": [
+   "Mantiene il suo valore dopo un ciclo di alimentazione o un passaggio STOP → RUN",
+   "Viene azzerato all’inizio di ogni singolo scan cycle",
+   "Può essere scritto solo dall’HMI, mai dal programma",
+   "È di sola lettura, quindi il programma non può cambiarlo affatto"
+  ],
+  "why": "Counter, totali e stati di macchina spesso devono sopravvivere a una mancanza di tensione: mettili in memoria retentive."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 79,
+  "q": "A che cosa serve il bit di first scan?",
+  "a": [
+   "A impostare una volta sola i valori iniziali all’avvio (setpoint, reset dei passi)",
+   "A contare quanti scan ha eseguito la CPU dall’accensione",
+   "A rilevare in qualsiasi momento un guasto hardware su una scheda di ingresso",
+   "A generare un impulso di clock a 1 Hz per tutte le lampade lampeggianti e le luci di allarme"
+  ],
+  "why": "Siemens: OB100 o il flag di first scan; Rockwell: S:FS; CODESYS: un flag INIT."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 80,
+  "q": "Un impulso di ingresso dura 5 ms e lo scan time è 20 ms. Che cosa può succedere?",
+  "a": [
+   "Il PLC può perdere del tutto l’impulso",
+   "Niente: il PLC vede sempre ogni impulso",
+   "Il PLC vede lo stesso impulso quattro volte",
+   "La CPU si ferma con un errore di tempo di ciclo"
+  ],
+  "why": "Gli ingressi sono letti una volta per scan. Usa un high-speed counter, un ingresso interrupt o una scheda di ingresso con allungamento degli impulsi."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 81,
+  "q": "Che cos’è il watchdog della CPU (tempo di ciclo massimo)?",
+  "a": [
+   "Se uno scan dura troppo, la CPU va in STOP o chiama una routine di errore",
+   "Una funzione che riavvia l’HMI quando il suo schermo smette di aggiornarsi",
+   "Un controllo della batteria tampone che la CPU esegue una volta ogni ora",
+   "Un timer che spegne tutte le uscite dopo un’ora intera senza variazioni degli ingressi"
+  ],
+  "why": "Un programma bloccato in un ciclo non deve congelare le uscite. Siemens chiama OB80, Rockwell genera un major fault."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 82,
+  "q": "PLC o DCS: qual è la differenza abituale?",
+  "a": [
+   "PLC: macchine e logica veloce. DCS: un sistema integrato per un grande impianto di processo",
+   "Un DCS è solo un piccolo PLC, usato per un singolo motore o una singola valvola su una macchina",
+   "Un PLC non sa fare alcuna regolazione analogica, quindi ogni anello analogico richiede un DCS",
+   "Nessuna differenza: i due nomi indicano esattamente lo stesso prodotto"
+  ],
+  "why": "Oggi il confine è sfumato, ma questa è la risposta classica: macchine → PLC, raffineria o centrale elettrica → DCS."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 83,
+  "q": "HMI o SCADA?",
+  "a": [
+   "HMI: il pannello operatore di una macchina. SCADA: supervisione di un intero sito",
+   "Sono la stessa cosa: due nomi per un pannello operatore su una macchina",
+   "SCADA è un linguaggio di programmazione PLC; l’HMI è lo schermo che lo mostra",
+   "L’HMI gira dentro la CPU del PLC; lo SCADA gira dentro ogni sensore del sito"
+  ],
+  "why": "Esempi di SCADA: WinCC, Ignition, FactoryTalk View SE, AVEVA."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 84,
+  "q": "Download o upload?",
+  "a": [
+   "Download: dal PC al PLC. Upload: dal PLC al PC",
+   "Upload: dal PC al PLC. Download: dal PLC al PC",
+   "Entrambi significano: copiare il progetto nel PLC",
+   "Il download cancella il PLC; l’upload lo ripristina"
+  ],
+  "why": "Confronta sempre online e offline prima di un download, per non sovrascrivere le modifiche di qualcun altro."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 85,
+  "q": "Blocchi di organizzazione Siemens: che cosa sono OB1, OB100 e OB35?",
+  "a": [
+   "OB1 ciclo principale, OB100 avviamento, OB35 interrupt ciclico",
+   "OB1 avviamento, OB100 ciclo principale, OB35 gestione errori",
+   "OB1, OB100 e OB35 sono tre timer con base dei tempi fissa",
+   "Sono data block che memorizzano le impostazioni della macchina"
+  ],
+  "why": "Rockwell usa invece i task: continuous, periodic ed event."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 86,
+  "q": "La stessa coil è scritta in due rung. Che cosa succede?",
+  "a": [
+   "Decide solo l’ultimo rung; il primo non ha effetto",
+   "L’uscita è attiva se uno dei due rung è vero",
+   "Il PLC rifiuta di andare in RUN e mostra un errore di compilazione",
+   "L’uscita lampeggia a caso tra gli stati ON e OFF"
+  ],
+  "why": "Ogni rung sovrascrive l’immagine delle uscite; l’ultimo vince sull’uscita reale. I rung tra le due coil vedono ancora il primo risultato. Usa una sola coil con le condizioni in OR, oppure SET / RESET."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 87,
+  "q": "Che cos’è un circuito seal-in (di autoritenuta)?",
+  "a": [
+   "START in parallelo con un contatto dell’uscita, in serie con STOP",
+   "Un timer che tiene l’uscita attiva per un tempo fisso dopo START",
+   "Un relè di sicurezza che mantiene il motore acceso se il PLC si guasta",
+   "START in serie con STOP, e un contatto NC dell’uscita in parallelo"
+  ],
+  "why": "La domanda più frequente nei colloqui di lavoro. Disegnalo e spiega perché STOP è NC sul campo e NO nel programma."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 88,
+  "q": "SET e RESET dello stesso bit sono veri entrambi nello stesso scan. Quale vince?",
+  "a": [
+   "Quello nel rung successivo (in un flip-flop dipende dal blocco e dalla marca)",
+   "Sempre SET, perché un’istruzione SET ha sempre la priorità più alta in un PLC",
+   "Sempre RESET, in ogni marca di PLC e in ogni tipo di blocco",
+   "Il PLC va in STOP con un guasto a causa del conflitto"
+  ],
+  "why": "Decide l’ordine di esecuzione. Per uno STOP ti serve il reset dominante."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 89,
+  "q": "Perché usare un contatto one-shot (fronte, P / ONS)?",
+  "a": [
+   "Per agire una volta per variazione, per esempio contare un pezzo, non a ogni scan finché è attivo",
+   "Per allungare un segnale breve, così il PLC non può perderlo",
+   "Per ritardare un segnale, così gli altri rung lo vedono alcuni secondi dopo",
+   "Per invertire un segnale, così il contatto è vero mentre l’ingresso è spento"
+  ],
+  "why": "Senza il fronte un ADD viene eseguito a ogni scan in cui il pulsante è tenuto premuto."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 90,
+  "q": "Function (FC) o function block (FB)?",
+  "a": [
+   "Un FB ha una memoria propria (instance data) mantenuta tra le chiamate; un FC non ce l’ha",
+   "Un FC ha una memoria propria mantenuta tra le chiamate; un FB non ha alcuna memoria propria",
+   "Un FC è sempre più veloce, e un FB non può avere ingressi né uscite",
+   "Sono identici; FB è solo il nome più vecchio usato nei progetti Step 7"
+  ],
+  "why": "Tutto ciò che ha timer, fronti o stati al suo interno → FB con un’istanza per ogni uso."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 91,
+  "q": "L’INT è a 16 bit con segno. Il suo campo è…",
+  "a": [
+   "−32 768 … +32 767",
+   "−32 767 … +32 768",
+   "−16 384 … +16 383",
+   "−65 536 … +65 535"
+  ],
+  "why": "Il DINT è a 32 bit (±2.1 miliardi), il REAL è a virgola mobile a 32 bit con circa 7 cifre significative."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 92,
+  "q": "Perché una state machine (sequenza a passi) è meglio di tanti latch per una sequenza?",
+  "a": [
+   "Un solo passo è attivo alla volta, quindi lo stato è sempre noto e facile da debuggare",
+   "Usa molta meno memoria, quindi il PLC può contenere un programma più grande",
+   "Rende lo scan molto più veloce, perché a ogni scan viene eseguito un solo rung",
+   "I latch non sono ammessi dalla IEC 61131-3, quindi una sequenza deve usare i passi"
+  ],
+  "why": "Il numero del passo in una word, oppure un bit per passo con SET / RESET; transizioni e uscite in rung separati."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 93,
+  "q": "Come fai in modo che due motori (avanti / indietro) non girino mai insieme?",
+  "a": [
+   "Nel programma E nell’hardware (contatti ausiliari NC dei contattori)",
+   "Solo nel programma: basta un contatto NC dell’altra uscita",
+   "Solo con un timer, così un contattore aspetta prima che parta l’altro",
+   "Solo con un fusibile rapido che salta se i due contattori sono attivati insieme"
+  ],
+  "why": "Il programma non vede un contattore incollato: serve anche l’interlock hardware."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 94,
+  "q": "Che cos’è l’antirimbalzo (debouncing)?",
+  "a": [
+   "Ignorare il chatter del contatto: il segnale deve essere stabile per alcuni ms",
+   "Rendere più veloce un segnale lento, così il PLC può vedere gli impulsi brevi",
+   "Contare quante volte un contatto rimbalza, per trovare le parti usurate",
+   "Trasformare un segnale digitale in un valore analogico, dentro il sensore stesso"
+  ],
+  "why": "Un TON da 20-50 ms sui contatti meccanici, oppure il filtro di ingresso della scheda."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 95,
+  "q": "Perché un passo della sequenza dovrebbe avere un timeout?",
+  "a": [
+   "Perché un sensore mancante (inceppamento, sensore guasto) dia un allarme, non un’attesa infinita",
+   "Per rendere più veloce ogni passo, perché il timer spinge avanti la macchina",
+   "Perché il PLC va in STOP se un passo non ha alcun timer",
+   "Perché la macchina salti comunque al passo successivo quando il sensore non si attiva"
+  ],
+  "why": "Un watchdog per passo: il testo dell’allarme dice al manutentore quale sensore non è arrivato."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 96,
+  "q": "Cita i cinque linguaggi della IEC 61131-3.",
+  "a": [
+   "LD, FBD, ST, SFC e IL (IL ora è obsoleto)",
+   "LD, FBD, ST, C++ e Python (Python è il più recente)",
+   "LD, Basic, Pascal, FBD e Assembler",
+   "LD, FBD, ST, SFC e C (C serve per il codice veloce)"
+  ],
+  "why": "Molte offerte di lavoro lo chiedono: ladder per la logica discreta, ST per calcoli, dati e algoritmi, SFC per le sequenze."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 97,
+  "q": "L’indirizzamento indiretto (un array con un indice) si usa per…",
+  "a": [
+   "Ricette, tabelle, FIFO: un solo pezzo di codice lavora sull’elemento i",
+   "Far girare i timer più in fretta dando a ciascuno un numero di indice",
+   "Funzioni di sicurezza, perché la CPU controlla due volte un valore di indice",
+   "Disegnare schemi elettrici che mostrano quale scheda usa ogni filo"
+  ],
+  "why": "Controlla sempre prima il campo dell’indice: un indice fuori campo ferma molti PLC."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 98,
+  "q": "TON, TOF, TP: una frase ciascuno.",
+  "a": [
+   "TON: ritarda l’attivazione. TOF: ritarda la disattivazione. TP: impulso di durata fissa da un rising edge",
+   "TON: ritarda la disattivazione. TOF: ritarda l’attivazione. TP: un impulso che dura finché l’ingresso è attivo",
+   "Tutti e tre ritardano l’attivazione; differiscono solo per la base dei tempi che usano",
+   "Sono tre counter: conteggio avanti, conteggio indietro e conteggio degli impulsi in ingresso"
+  ],
+  "why": "Disegna il diagramma temporale se puoi: ai selezionatori piace."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 99,
+  "q": "Che cosa ha di particolare un retentive timer (RTO / TONR)?",
+  "a": [
+   "Mantiene l’elapsed time quando l’ingresso va a 0; richiede un reset separato",
+   "Si azzera da solo ogni volta che l’ingresso va a 0, come un normale TON",
+   "Conta alla rovescia dal preset a zero, invece di contare in avanti da zero",
+   "Funziona solo con l’orologio in tempo reale e la data della CPU"
+  ],
+  "why": "Si usa per le «ore di marcia totali» o per un tempo che può essere interrotto."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 100,
+  "q": "L’ingresso di un CTU resta a 1 per 5 s. Quanto conta il counter?",
+  "a": [
+   "1: un counter conta i rising edge",
+   "500: conta una volta per scan",
+   "5: conta una volta al secondo",
+   "0: conta solo sui falling edge"
+  ],
+  "why": "I counter contano le transizioni, a differenza di un ADD senza fronte."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 101,
+  "q": "Come realizzi con i timer una lampada lampeggiante (1 s accesa, 1 s spenta)?",
+  "a": [
+   "Due TON che si resettano a vicenda, oppure il clock bit di sistema",
+   "Un TON con PT = 1 s, e la sua uscita Q comanda direttamente la lampada",
+   "Un counter CTU che conta gli scan e comanda la lampada",
+   "Un’uscita analogica che manda un’onda sinusoidale alla lampada"
+  ],
+  "why": "Esercizio classico dei colloqui, anche con tempi di on e di off diversi."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 102,
+  "q": "Perché serve un high-speed counter per un encoder?",
+  "a": [
+   "Gli impulsi arrivano più veloci dello scan; l’HSC li conta in hardware",
+   "I counter normali sanno solo contare all’indietro, e un encoder richiede il conteggio in avanti",
+   "Per risparmiare memoria, perché i counter normali ne usano molta",
+   "Gli encoder danno un segnale analogico che le normali istruzioni counter non possono leggere"
+  ],
+  "why": "Un encoder a 3000 giri/min con 1000 impulsi / giro dà 50 kHz."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 103,
+  "q": "Perché si preferisce il 4-20 mA allo 0-10 V?",
+  "a": [
+   "È meno sensibile a cavo e disturbi, e 0 mA mostra un filo interrotto",
+   "Il 4-20 mA ha sempre una risoluzione più alta di qualsiasi scheda di ingresso 0-10 V",
+   "Un PLC non può leggere segnali 0-10 V senza un convertitore esterno",
+   "Consuma meno, così il sensore non richiede alcuna alimentazione"
+  ],
+  "why": "Sotto circa 3.6 mA = filo interrotto o guasto del sensore (NAMUR NE43)."
+ }
+]

@@ -1,0 +1,198 @@
+[
+ {
+  "id": "robot-interface",
+  "title": "PLC en robot: de handshake",
+  "summary": "Hoe een PLC samenwerkt met een industriële robot: jobnummer, START, BUSY, DONE en de handshake daartussen, het CLEAR-signaal dat robot en machine uit elkaar houdt, de stapsequentie voor een machinebedieningscel, storingsafhandeling en waar de veiligheid zit.",
+  "body": "\n<h3>De PLC beweegt de robot niet</h3>\n<p>Een industriële robot heeft zijn eigen besturing en zijn eigen programma’s, geschreven door een robotprogrammeur. Jouw PLC is de <b>baas van de cel</b>: hij weet wanneer de machinedeur open is, wanneer een onderdeel wacht, wanneer de machine klaar is. Hij vertelt de robot <b>welke taak</b> hij moet doen en <b>wanneer</b>, en wacht op het antwoord. De twee praten met een handvol signalen, vastbedraad of via PROFINET / EtherNet/IP.</p>\n\n<h3>De handshake</h3>\n<div class=\"tbl\"><table>\n<tr><th>Stap</th><th>PLC → robot</th><th>Robot → PLC</th></tr>\n<tr><td>1</td><td>Controleert: robot READY en op HOME</td><td>READY = 1, HOME = 1</td></tr>\n<tr><td>2</td><td>Zet het <b>jobnummer</b>, daarna <b>START</b> = 1</td><td></td></tr>\n<tr><td>3</td><td></td><td><b>BUSY</b> = 1, HOME = 0. De robot werkt</td></tr>\n<tr><td>4</td><td></td><td>Klaar: <b>DONE</b> = 1, BUSY = 0</td></tr>\n<tr><td>5</td><td>Ziet DONE: <b>START</b> = 0</td><td></td></tr>\n<tr><td>6</td><td></td><td>Ziet START = 0: <b>DONE</b> = 0. Klaar voor de volgende taak</td></tr>\n</table></div>\n<p>Waarom zoveel stappen? Omdat elke kant <b>bevestigt</b> wat hij zag. Als de PLC maar een korte puls gaf, kon de robot die missen. Als de robot maar een korte DONE gaf, kon de PLC die missen. Met een handshake gaat niets verloren, ook als één kant traag is.</p>\n<div class=\"callout tip\"><b>Regel:</b> zet eerst het jobnummer, daarna START, en verander het jobnummer niet terwijl START aan is.</div>\n\n<h3>Zones: wie mag waar zijn</h3>\n<p>De robot en de machine delen een ruimte: de binnenkant van de machine. Eén extra signaal houdt ze uit elkaar: <b>CLEAR</b> (‘ik ben buiten de machine’). De PLC gebruikt het in twee interlocks:</p>\n<ul>\n<li>De deur mag alleen dicht als de robot CLEAR is.</li>\n<li>De machine mag alleen starten als de deur dicht is <b>en</b> de robot CLEAR is.</li>\n</ul>\n<p>En andersom: de robot krijgt alleen START als de deur helemaal <b>open</b> is. Grote cellen hebben meerdere van zulke zones, tussen twee robots of tussen een robot en een pers.</p>\n\n<h3>Als stapsequentie</h3>\n<pre class=\"code\">10  deur openen              → deur open\n20  robot START, job LOAD    → DONE\n30  START uit                → DONE uit, robot CLEAR\n40  deur sluiten             → deur dicht\n50  machinecyclus starten    → onderdeel klaar\n60  deur openen              → deur open\n70  robot START, job UNLOAD  → DONE\n80  START uit                → DONE uit, robot CLEAR\n90  deur sluiten             → deur dicht, terug naar 0</pre>\n<p>Elke stap wacht op een echt signaal. De uitgangen lezen alleen het stapnummer. Geef elke stap een tijdslimiet: als de robot na 20 s niet antwoordt, stop dan en toon welke stap wacht. Die ene regel alarmtekst bespaart uren.</p>\n\n<h3>Als de robot een storing heeft</h3>\n<ul>\n<li>READY gaat uit, FAULT gaat aan. Haal START weg en bevries de sequentie.</li>\n<li>Beweeg de deur of de machine niet terwijl de arm erin kan zijn.</li>\n<li>Nadat de storing bij de robot is verholpen: RESET, breng de robot HOME, en pas dan de cyclus herstarten vanaf een bekende stap.</li>\n</ul>\n\n<h3>Veiligheid is apart</h3>\n<p>De hekdeur, de noodstop en de vrijgaveschakelaar van de robot lopen via het <b>veiligheidssysteem</b> (veiligheidsrelais of veiligheids-PLC) naar de veiligheidsingangen van de robot. Je gewone programma leest alleen hun toestand. Een robotcel is meestal PL d: zie <a href=\"#lesson-safety-design\">Veiligheidsontwerp</a>.</p>\n\n<h3>De namen die je tegenkomt</h3>\n<div class=\"tbl\"><table>\n<tr><th>Robot</th><th>Hoe de PLC programma’s start</th></tr>\n<tr><td>FANUC</td><td>UOP-signalen (UI / UO), programmakeuze met RSR- of PNS-nummers</td></tr>\n<tr><td>KUKA</td><td>‘Automatic External’-interface met een programmanummer</td></tr>\n<tr><td>ABB</td><td>Systeemingangen en -uitgangen (Start, Motors On…), vaak met een hoofdroutine die een jobnummer leest</td></tr>\n<tr><td>Universal Robots, Yaskawa, andere</td><td>Digitale I/O of een fieldbus, met hetzelfde idee</td></tr>\n</table></div>\n<div class=\"callout where\"><b>Waar:</b> machinebediening, palletiseren, lascellen, persenlijnen. In sollicitatiegesprekken: ‘Hoe praat een PLC met een robot?’ Antwoord met de handshake en het zonesignaal. Probeer het op de machine <b>Robotcel</b> in het Lab.</div>",
+  "takeaways": [
+   "De PLC vertelt de robot welke taak en wanneer. De robot beweegt zelf.",
+   "Handshake: START, wacht op DONE, START uit, wacht op DONE uit.",
+   "Eerst het jobnummer, dan START. Verander het niet terwijl START aan is.",
+   "CLEAR is het zonesignaal: geen deurbeweging en geen machinestart zonder.",
+   "Elke stap wacht op een echt signaal en heeft een tijdslimiet."
+  ],
+  "mistakes": [
+   "Een korte START-puls die de robot kan missen.",
+   "De deur sluiten of de machine starten zonder het CLEAR-signaal.",
+   "Het jobnummer veranderen terwijl de robot het leest.",
+   "Midden in een cyclus herstarten na een robotstoring.",
+   "Veiligheidssignalen via de gewone PLC bedraden."
+  ]
+ },
+ {
+  "id": "project-method",
+  "title": "Hoe je een echt project plant",
+  "summary": "Van een machinebeschrijving naar een werkend, getest programma in zeven stappen.",
+  "body": "\n<p>De projecten van niveau 6 zijn complete machines. Niemand schrijft die rung voor rung van boven naar beneden. Engineers volgen een vaste routine, en die routine is de vaardigheid die voor elk PLC-merk geldt.</p>\n<h3>1. Begrijp de machine</h3>\n<p>Bekijk hem (open het project en speel met de knoppen met een leeg programma). Wat beweegt er? Wat kan worden gedetecteerd? Wat kan misgaan of iemand pijn doen?</p>\n<h3>2. Schrijf de I/O-lijst</h3>\n<p>Adres, naam, type (NO/NC-knop, sensor) en wat <b>1</b> betekent. De I/O-lijst in elke projectopdracht is je startpunt.</p>\n<h3>3. Beschrijf de sequentie in woorden, daarna als stappentabel</h3>\n<p>Voorbeeld voor de bottelarij:</p>\n<div class=\"tbl\"><table>\n<tr><th>Stap</th><th>Uitgangen aan</th><th>Naar de volgende stap als</th></tr>\n<tr><td>0 Rust</td><td>geen</td><td>START ingedrukt → 1</td></tr>\n<tr><td>1 Indexeren</td><td>Transportband</td><td>een fles <b>aankomt</b> (rising edge van ‘op plaats’) → 2</td></tr>\n<tr><td>2 Vullen</td><td>Vulklep</td><td>‘fles vol’ → 1</td></tr>\n<tr><td>elke</td><td>geen</td><td>STOP → 0</td></tr>\n</table></div>\n<p>De stappentabel is het programma. Elke rij wordt één transitierung en elke uitgangskolom wordt één uitgangsrung.</p>\n<h3>4. Eerst veiligheid en interlocks</h3>\n<p>Noteer wat <b>nooit</b> mag gebeuren: een klep open zonder fles, motor tegelijk op en neer, verwarming aan in een lege tank, een auto die rijdt met open deur. Zorg dat elk daarvan door logica wordt geblokkeerd (en waar iemand gewond kan raken ook door een vastbedrade of veiligheidsgerichte functie) voordat je enig gemak toevoegt.</p>\n<h3>5. Bouwen: eerst transities, dan uitgangen</h3>\n<p>Schrijf de staplogica (geheugenbits of een stapnummer in MW0), daarna één rung per uitgang, gedecodeerd uit de stappen. Eén coil per uitgang.</p>\n<h3>6. Test de normale cyclus met Stap voor stap en slow motion</h3>\n<p>Gebruik de snelheid <b>¼×</b> en kijk naar het stapwoord in de waardentabel. Eindigt elke stap precies wanneer je had gepland?</p>\n<h3>7. Test de afwijkende gevallen</h3>\n<ul>\n<li>STOP midden in elke stap.</li>\n<li>Een sensor die nooit komt (wacht de machine veilig, of geeft hij een alarm?).</li>\n<li>Knoppen op het verkeerde moment indrukken, of twee tegelijk.</li>\n<li>Spanningsuitval en herstart (druk op Reset): geen onverwachte beweging.</li>\n</ul>\n<div class=\"callout tip\"><b>Trackingtruc (sorteerproject):</b> als een item op de ene plek wordt gemeten en verderop in de lijn wordt behandeld, moet de PLC het resultaat <b>onthouden</b> tot het item aankomt. Met één item ertussen is één bit genoeg. Met meerdere gebruiken echte machines een shift register of een FIFO van words.</div>\n<div class=\"callout where\"><b>Waar:</b> zo werken inbedrijfstellers aan verpakkingslijnen, processkids, liften en magazijnsorteerders, welk PLC-merk ook.</div>",
+  "takeaways": [
+   "I/O-lijst → stappentabel → veiligheid → transities → uitgangen → normaal testen → afwijkend testen.",
+   "De stappentabel is het programma.",
+   "Onthoud gemeten data tot het item het station bereikt dat ze gebruikt."
+  ],
+  "mistakes": [
+   "Rungs gaan tekenen voordat de sequentie is opgeschreven.",
+   "Alleen het gelukkige pad testen."
+  ]
+ },
+ {
+  "id": "tool-id",
+  "title": "Gereedschapsidentificatie, recepten en HMI",
+  "summary": "Eén machine, veel gereedschappen: lees de barcode van het gereedschap, controleer die met een tabel, draai de sequentie van dat gereedschap en praat met de operator via een HMI.",
+  "body": "\n<h3>Waar je dit in de industrie vindt</h3>\n<p>Flexibele machines draaien meerdere productvarianten met <b>verwisselbaar gereedschap</b>: las- en montagemallen in carrosseriebouw, persmatrijzen, spuitgietmatrijzen, robotgrijpers (end-of-arm tools), testadapters. Elk gereedschap draagt een identiteit: een <b>barcode</b> of 2D-code, of een <b>RFID-tag</b> (Balluff, SICK, Siemens RF, Pepperl+Fuchs…). De PLC leest die, zoekt hem op en draait alleen de sequentie die bij dat gereedschap hoort. Dit is <b>poka-yoke</b> (foutopreventie): het verkeerde of een onbekend gereedschap kan simpelweg geen cyclus starten.</p>\n<h3>1. De scanner-handshake</h3>\n<ol>\n<li>De PLC zet de <b>trigger</b>-uitgang (Q0.7).</li>\n<li>De scanner leest en antwoordt met een statusbit, <b>read OK</b> of <b>no read</b>, en zet de code in een <b>dataword</b> (%IW2).</li>\n<li>De PLC beoordeelt het resultaat <b>alleen zolang de status geldig is</b> en laat dan de trigger vallen.</li>\n</ol>\n<p>Echte scanners praten via PROFINET / EtherNet/IP / IO-Link met precies dit patroon: trigger, busy/done/error-bits en een datagebied. Behandel altijd het foutgeval en voeg een timeout toe.</p>\n<h3>2. Valideer de code</h3>\n<p>Vertrouw een leesresultaat nooit blind. Vergelijk het met een <b>tabel van bekende gereedschappen</b>: in ladder met CMP-rungs, in ST met een FOR-lus over een array. Een onbekende code is een alarm, geen ‘waarschijnlijk gereedschap A’.</p>\n<pre class=\"code\">Tool := 0;\nFOR i := 1 TO 2 DO\n  IF Barcode = ToolCode[i] THEN Tool := i; END_IF\nEND_FOR\nIF Tool = 0 THEN HmiAlarm := 2; Step := 90; END_IF   (* onbekend gereedschap *)</pre>\n<h3>3. Twee manieren om de varianten te programmeren</h3>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Eigen sequentie per gereedschap</th><th>Receptgestuurd (datatabellen)</th></tr>\n<tr><td>Idee</td><td>Gereedschap A stappen 10–18, gereedschap B stappen 30–38</td><td>Eén generieke sequentie; wat verschilt zijn data: klemgroepen, gemonteerde klemmen, procestijd</td></tr>\n<tr><td>Geschikt voor</td><td>2–3 sterk verschillende gereedschappen; makkelijk te lezen in ladder</td><td>Veel gelijkaardige gereedschappen; gereedschap C toevoegen = tabeldata toevoegen</td></tr>\n<tr><td>Risico</td><td>Kopieer-plakfouten, programma’s groeien met elk gereedschap</td><td>Tabelfouten; vraagt validatie en een goede HMI-weergave</td></tr>\n</table></div>\n<p>Met de projecten voor het mallenstation kun je beide bouwen: eigen sequenties in ladder (niveau 6), receptgestuurd in ST (niveau 7). Gereedschap C toevoegen in beide laat het verschil zien.</p>\n<h3>4. Praten met de HMI</h3>\n<p>Een HMI draait je logica niet. Hij <b>leest en schrijft PLC-tags</b>. Het gebruikelijke patroon:</p>\n<ul>\n<li><b>Statuswords</b> die de PLC schrijft en de HMI toont: meldingsnummer (MW20), gereedschap (MW21), stap (MW22), tellers, alarmnummer (MW26). De HMI heeft een tekstlijst die elk getal in een zin omzet, eventueel in meerdere talen.</li>\n<li><b>Commandobits</b> die de HMI schrijft en de PLC leest: START, RESET, modekeuze. Behandel ze als drukknoppen en gebruik edges als ze maar één keer mogen werken.</li>\n<li>Houd veiligheidsgerelateerde functies (STOP, noodstop) op <b>echte vastbedrade knoppen</b>, nooit alleen op het touchscreen.</li>\n</ul>\n<h3>5. Alarmen en veilige toestanden</h3>\n<ul>\n<li>Elke beweging krijgt een <b>watchdog</b>: een klem die niet op tijd sluit is een alarm met een duidelijke tekst.</li>\n<li>Bij een alarm: kleppen naar de veilige toestand, rode lamp, melding, wacht op <b>RESET</b>, identificeer daarna het gereedschap opnieuw.</li>\n<li><b>Gereedschapswissel</b> alleen met open klemmen en zonder onderdeel, lees daarna altijd <b>het gereedschap opnieuw</b>. De PLC mag nooit aannemen dat het oude gereedschap er nog zit.</li>\n<li>Stuur alleen uitgangen aan die het huidige gereedschap echt heeft (een <b>fitted mask</b>), zodat een ontbrekende klem nooit lucht krijgt.</li>\n</ul>\n<div class=\"callout where\"><b>Probeer het:</b> Lab → machine ‘Flexibel mallenstation’ → <b>ⓘ Hoe het werkt</b>. Doe daarna de ladderprojecten op volgorde: gereedschap identificeren → twee sequenties → modus HAND → gereedschap C toevoegen → productieorders. Dezelfde machine in ST (receptentabellen) komt in niveau 7.</div>",
+  "takeaways": [
+   "Trigger → statusbit → dataword; beoordeel alleen als het geldig is, behandel no read.",
+   "Valideer de code met een tabel; onbekend = alarm.",
+   "Eigen sequenties per gereedschap of één receptgestuurde sequentie.",
+   "HMI = statuswords + commandobits; STOP blijft vastbedraad."
+  ],
+  "mistakes": [
+   "Aannemen dat het gereedschap na een gereedschapswissel niet is veranderd.",
+   "Klemmen aansturen die het huidige gereedschap niet heeft.",
+   "STOP alleen op het touchscreen zetten."
+  ]
+ },
+ {
+  "id": "lift-control",
+  "title": "Liftbesturing: hoe echte liften denken",
+  "summary": "Verdiepingspositie, deuraandrijving, oproepgeheugen, collectieve selectieve besturing, tweesnelheden-nivellering, de veiligheidsketen, inspectie en brandweerbediening: de volledige logica van een personenlift.",
+  "body": "\n<h3>Waarom de lift het klassieke PLC-project is</h3>\n<p>Een lift lijkt eenvoudig (ga naar een verdieping, open de deur) maar combineert bijna alles: geheugen (oproepen), positiebepaling, een beslissing over de richting, een sequentie voor de deur, timers, snelheidsregeling en veiligheidsregels die nooit gebroken mogen worden. Liftbesturingen in gebouwen doen precies dit, vaak in een PLC of een speciale besturing met dezelfde logica.</p>\n<h3>1. Waar is de kooi?</h3>\n<p>Elke verdieping heeft een <b>deurzone</b>-sensor (een magneet of vaan in de schacht) die alleen aan is terwijl de kooi gelijk staat. De PLC onthoudt de <b>laatst geziene verdieping</b> in een word (MW0). Tussen verdiepingen is de kooi ‘voorbij verdieping MW0’. Grote liften gebruiken in plaats daarvan een absolute encoder, maar het idee is hetzelfde.</p>\n<h3>2. De deuraandrijving</h3>\n<p>Een deurmotor met OPEN en CLOSE en twee eindschakelaars, geprogrammeerd als een kleine state machine: dicht → opent → open (wachttijd) → sluit → dicht. De <b>fotocel</b> (lichtgordijn) en de open-knop openen een sluitende deur opnieuw. De kooi mag <b>alleen</b> rijden met gesloten deur: in echte liften zijn de deurcontacten onderdeel van de vastbedrade <b>veiligheidsketen</b>.</p>\n<h3>3. Oproepen en richting</h3>\n<div class=\"tbl\"><table>\n<tr><th>Term</th><th>Betekenis</th></tr>\n<tr><td>Kooioproep</td><td>Knop in de kooi: ‘breng me naar verdieping k’. Stoppen in beide richtingen.</td></tr>\n<tr><td>Verdiepingsoproep</td><td>Knop op de overloop, OMHOOG of OMLAAG: ‘ik wil vanaf hier omhoog/omlaag’.</td></tr>\n<tr><td>Geregistreerd</td><td>Opgeslagen in het geheugen en getoond door de knoplamp tot de oproep is bediend.</td></tr>\n<tr><td>Collectief selectief</td><td>Omhoog rijdend: stoppen voor kooioproepen en OMHOOG-verdiepingsoproepen; omlaag: voor kooioproepen en OMLAAG-verdiepingsoproepen. De hoogste OMLAAG-oproep wordt op de weg omhoog bediend (de kooi keert daar om), de laagste OMHOOG-oproep op de weg omlaag.</td></tr>\n</table></div>\n<p>De richting is een latch: blijf rijden zolang er oproepen vooruit zijn, keer dan om. <b>Houd de richting vast terwijl de deur open is</b>, anders vergeet de kooi waarom hij stopte. Sta een start alleen toe als er oproepen in die richting zijn.</p>\n<h3>4. Twee snelheden en nivelleren</h3>\n<p>Snel rijden, dan een <b>vertraagpunt</b> vóór de stopverdieping, dan een langzame nadering en een stop op de deurzonesensor. De PLC beslist bij de vertraagvaan: ‘wil de volgende verdieping een stop?’ Een oproep die na dat punt komt is te laat: de kooi rijdt voorbij en bedient hem later. Moderne liften doen hetzelfde met een frequentieregelaar en een snelheidsprofiel.</p>\n<h3>5. Bijzondere bedrijfsvormen</h3>\n<ul>\n<li><b>Overbelasting:</b> de weeginrichting verhindert dat de kooi vertrekt; de deur blijft open en een zoemer klinkt.</li>\n<li><b>Kooistopschakelaar / veiligheidsketen:</b> direct stoppen, onafhankelijk van de programmalogica.</li>\n<li><b>Inspectie:</b> voor onderhoud op het kooidak: hold-to-run op lage snelheid, geen oproepen, geen automatische deuren.</li>\n<li><b>Brandweerterugroep (fase I):</b> alle oproepen annuleren, non-stop terug naar de hoofdverdieping, parkeren met open deur voor de brandweer.</li>\n</ul>\n<div class=\"callout tip\"><b>Hoe deze projecten zijn getest:</b> naast de normale tests is het referentieprogramma uitgevoerd tegen honderden willekeurige passagiers die willekeurige knoppen indrukten, met overbelasting, geblokkeerde deuren, kooistop-bedieningen en brandalarmen. Die stresstests vonden echte bugs, bijvoorbeeld een kooi die een OMLAAG-oproep vergat omdat de richting veranderde voordat de deur openging. Inbedrijfstellers doen hetzelfde: test de vreemde gevallen, niet alleen het gelukkige pad.</div>\n<div class=\"callout where\"><b>Waar:</b> personen- en goederenliften, parkeerliften, stapelkranen en shuttles in magazijnen (dezelfde logica van oproepen en richting), en elke machine die verzoeken van meerdere plaatsen moet bedienen.</div>",
+  "takeaways": [
+   "Deurzonesensoren + ‘laatst geziene verdieping’ geven de positie.",
+   "De deur is een eigen state machine; rijd alleen met gesloten deur en zonder lopende handeling.",
+   "Oproepen zijn gelatchte bits met lampen; bediend als de deur daar opent.",
+   "Collectief selectief: behoud de richting zolang er oproepen vooruit zijn, keer dan om.",
+   "Vertraag bij de vaan vóór een stop; een late oproep wordt later bediend.",
+   "Overbelasting, veiligheidsketen, inspectie en brandweerbediening gaan voor normaal bedrijf."
+  ],
+  "mistakes": [
+   "De richting omkeren voordat de deur opent, waardoor de oproep die de stop veroorzaakte wordt vergeten.",
+   "‘Laatste oproep’ bepalen vanuit de kooipositie in plaats van vanuit de verdieping in kwestie.",
+   "Vanaf volle snelheid stoppen omdat de vertraagbeslissing te laat kwam.",
+   "De deur tussen verdiepingen openen of rijden terwijl hij open is."
+  ]
+ },
+ {
+  "id": "st-basics",
+  "title": "Basis van Structured Text: VAR, :=, IF",
+  "summary": "Dezelfde logica als ladder, maar als tekst. Variabelen, adressen, toewijzingen en IF.",
+  "body": "\n<h3>Waarom ST?</h3>\n<p>Structured Text is de tekstuele taal van IEC 61131-3 (CODESYS, SCL in TIA Portal, ST in Studio 5000). Ladder is geweldig voor interlocks en snel storingzoeken. ST is beter voor wiskunde, lussen, data en lange sequenties. De meeste echte projecten gebruiken beide.</p>\n<h3>Programma-indeling</h3>\n<pre class=\"code\">PROGRAM PLC_PRG\nVAR\n  Start  AT %IX0.0 : BOOL;   (* een echte ingang *)\n  StopOK AT %IX0.3 : BOOL;   (* NC bedraad *)\n  Motor  AT %QX0.0 : BOOL;   (* een echte uitgang *)\n  Speed  : INT := 0;         (* interne variabele met een startwaarde *)\nEND_VAR\n\nMotor := (Start OR Motor) AND StopOK;   (* de seal-in rung! *)\nEND_PROGRAM</pre>\n<ul>\n<li><code>VAR … END_VAR</code> declareert elke variabele met een <b>type</b>: BOOL, INT, DINT, REAL, TIME, BYTE, WORD, ARRAY, of een function block zoals TON.</li>\n<li><code>AT %IX0.0</code> koppelt een variabele aan een adres. <code>%IX</code> = ingangsbit, <code>%QX</code> = uitgangsbit, <code>%MX</code> = geheugenbit, <code>%IW/%QW/%MW</code> = words, <code>%IB/%QB</code> = bytes. (PLC Start accepteert ook I0.0 / Q0.0.)</li>\n<li><code>:=</code> wijst toe. <code>=</code> vergelijkt alleen. Elke instructie eindigt met <code>;</code></li>\n<li>Commentaar: <code>(* … *)</code> of <code>// …</code></li>\n</ul>\n<h3>Ladder ↔ ST</h3>\n<div class=\"tbl\"><table>\n<tr><th>Ladder</th><th>ST</th></tr>\n<tr><td>Contacten in serie</td><td><code>A AND B</code></td></tr>\n<tr><td>Parallelle tak</td><td><code>A OR B</code></td></tr>\n<tr><td>NC-contact</td><td><code>NOT A</code></td></tr>\n<tr><td>Coil</td><td><code>Q := …;</code></td></tr>\n<tr><td>SET / RESET coil</td><td><code>IF S THEN Q := TRUE; END_IF</code></td></tr>\n</table></div>\n<h3>IF / ELSIF / ELSE</h3>\n[[sim:latch]]\n<div class=\"callout warn\"><b>Klassieke ST-bug:</b> een toewijzing binnen een IF zonder ELSE <b>behoudt</b> zijn waarde als de voorwaarde onwaar wordt. Het gedraagt zich als een SET-coil, niet als een normale coil. Voeg een ELSE toe, of schrijf de gewone toewijzing <code>Lamp := Motor;</code>.</div>\n<div class=\"callout tip\">Zet in het Lab de werkbalk op <b>ST</b> om je eigen programma’s voor elke machine te schrijven. <b>File → Insert I/O declarations</b> schrijft het VAR-blok voor je.</div>",
+  "takeaways": [
+   "VAR … END_VAR met een type voor alles.",
+   ":= wijst toe, = vergelijkt, ; sluit een instructie af.",
+   "AND/OR/NOT zijn de serie-, parallel- en NC-contacten."
+  ],
+  "mistakes": [
+   "= schrijven in plaats van :=.",
+   "IF zonder ELSE die per ongeluk een uitgang latcht."
+  ],
+  "sims": {
+   "latch": {
+    "note": "Hetzelfde gedrag als de ladder-seal-in: tik op START, daarna op STOP. Kijk naar Speed in de waarden.",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "Motor",
+     "Q0.1": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-fb",
+  "title": "Timers, counters en edges in ST",
+  "summary": "Function blocks zijn objecten: declareer een instance, roep hem elke scan aan, lees .Q en .ET.",
+  "body": "\n<h3>Function block instances</h3>\n<pre class=\"code\">VAR\n  Delay : TON;        (* één instance = één timer *)\n  Count : CTU;\n  Edge  : R_TRIG;\nEND_VAR\n\nDelay(IN := Switch, PT := T#3s);   (* roep hem ELKE scan aan *)\nLamp := Delay.Q;                   (* lees uitgangen met een punt *)\n\nEdge(CLK := Button);\nIF Edge.Q THEN Presses := Presses + 1; END_IF   (* één keer per druk *)</pre>\n<ul>\n<li>Elke instance heeft zijn eigen geheugen, dus je hebt voor elke timer een nieuwe instance nodig.</li>\n<li>Roep het blok <b>onvoorwaardelijk elke scan</b> aan. Een timer die binnen een IF wordt aangeroepen die onwaar wordt, wordt niet meer bijgewerkt.</li>\n<li>Tijdliteralen: <code>T#500ms</code>, <code>T#3s</code>, <code>T#1m30s</code>.</li>\n<li>Uitgangen: TON/TOF/TP hebben <code>.Q .ET</code>, CTU/CTD hebben <code>.Q .CV</code>, R_TRIG/F_TRIG hebben <code>.Q</code>, en RS/SR hebben <code>.Q1</code>.</li>\n</ul>\n[[sim:fb]]\n<div class=\"callout tip\"><b>Trucje voor een pulsgenerator:</b> <code>Blink(IN := NOT Blink.Q, PT := T#500ms);</code> herstart zichzelf en geeft elke 0.5 s een puls van één scan. Een lamp op die puls laten toggelen laat hem knipperen.</div>",
+  "takeaways": [
+   "Declareer een instance, roep hem elke scan aan, lees .Q / .ET / .CV.",
+   "R_TRIG geeft één scan per druk."
+  ],
+  "mistakes": [
+   "Een timer alleen binnen een IF aanroepen.",
+   "Eén timerinstance delen tussen twee taken."
+  ],
+  "sims": {
+   "fb": {
+    "inputs": {
+     "I0.0": "Count",
+     "I0.4": "Switch"
+    },
+    "outputs": {
+     "Q0.0": "Delayed",
+     "Q0.1": "Flasher"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-case",
+  "title": "CASE: state machines in ST",
+  "summary": "De overzichtelijkste manier om een sequentie te schrijven: één CASE-tak per stap.",
+  "body": "\n<h3>Syntaxis</h3>\n<pre class=\"code\">CASE Step OF\n  0:      (* rust *)\n          IF Start THEN Step := 10; END_IF\n  10:     IF A_out THEN Step := 20; END_IF\n  20, 30: Lamp := TRUE;            (* meerdere waarden *)\n  40..49: Alarm := TRUE;           (* een bereik *)\nELSE\n  Step := 0;                       (* alles wat onverwacht is *)\nEND_CASE</pre>\n<p>Alleen de tak die bij de huidige waarde past draait, één keer per scan. De CASE zelf wacht nooit: een stap ‘wacht’ door <code>Step</code> simpelweg niet te veranderen tot zijn voorwaarde waar is, scan na scan.</p>\n<h3>Het patroon dat professionals gebruiken</h3>\n<ol>\n<li>Eén INT-stapvariabele, genummerd in tientallen (10, 20, 30…) zodat je later stappen kunt invoegen.</li>\n<li>Binnen elke tak alleen <b>transities</b>: <code>IF condition THEN Step := next; END_IF</code></li>\n<li>Na de CASE: <b>decodeer de uitgangen</b> uit de stap: <code>Y1 := Step &gt;= 10 AND Step &lt;= 50;</code> Eén toewijzing per uitgang, zodat geen uitgang blijft hangen.</li>\n<li>Stop- / storingsafhandeling na de CASE: <code>IF NOT StopOK THEN Step := 0; END_IF</code></li>\n</ol>\n[[sim:traffic]]\n<h3>De schakeling uit je video, in ST</h3>\n<p>De schakeling met 3 cilinders uit de video (A+ B+ C+, daarna alles terug, herhalen), geschreven met CASE. Vergelijk het met de ladderversie in niveau 5: dezelfde machine, veel makkelijker uit te breiden.</p>\n<div class=\"open-row\" data-open=\"st-video\"></div>",
+  "takeaways": [
+   "CASE draait één tak per scan; stappen wachten door Step niet te veranderen.",
+   "Transities in de CASE, uitgangen erna gedecodeerd.",
+   "Nummer stappen 10, 20, 30…"
+  ],
+  "mistakes": [
+   "WHILE NOT sensor DO in een stap schrijven (zie de volgende les).",
+   "Uitgangen in takken zetten en vergeten ze te resetten."
+  ],
+  "sims": {
+   "traffic": {
+    "note": "Eén timer, in elke toestand hergebruikt. Zet RUN aan en kijk naar State in de waarden.",
+    "inputs": {
+     "I0.4": "RUN"
+    },
+    "outputs": {
+     "Q0.4": "Rood",
+     "Q0.2": "Geel",
+     "Q0.0": "Groen"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-loops",
+  "title": "FOR, WHILE, REPEAT en arrays",
+  "summary": "Lussen draaien volledig binnen één scan. Gebruik ze voor data, nooit om te wachten.",
+  "body": "\n<h3>Arrays</h3>\n<pre class=\"code\">VAR\n  Levels : ARRAY[1..10] OF INT;\n  Occ    : ARRAY[0..3] OF BOOL := [FALSE, TRUE, FALSE, FALSE];\nEND_VAR\nLevels[3] := 42;</pre>\n<p>Een index buiten de grenzen is een <b>runtime-fout</b>. Sommige PLC’s stoppen (S7-1500, Studio 5000), en PLC Start toont het zo. Andere (CODESYS, TwinCAT zonder grenscontrole) blijven draaien en overschrijven stilletjes andere data, wat erger is.</p>\n<h3>FOR: een bekend aantal keren</h3>\n<pre class=\"code\">Sum := 0;\nFOR i := 1 TO 10 DO\n  Sum := Sum + Levels[i];\nEND_FOR\nAverage := Sum / 10;\n\nFOR i := 10 TO 1 BY -1 DO … END_FOR   (* terugtellen *)</pre>\n[[sim:for]]\n<h3>WHILE: zolang een voorwaarde geldt</h3>\n<pre class=\"code\">i := 0;\nWHILE i &lt; 4 DO\n  IF NOT Occ[i] THEN EXIT; END_IF   (* EXIT verlaat de lus *)\n  i := i + 1;\nEND_WHILE\n(* i = eerste vrije plek, of 4 als alle bezet zijn *)</pre>\n<h3>REPEAT: minstens één keer</h3>\n<pre class=\"code\">REPEAT\n  n := n * 2;\nUNTIL n &gt; 1000\nEND_REPEAT</pre>\n<h3>De belangrijkste regel</h3>\n<p>Een lus draait <b>volledig binnen één scan</b>. Terwijl hij draait, leest de PLC geen nieuwe ingangen en schrijft hij geen uitgangen, dus <code>WHILE NOT Sensor DO … END_WHILE</code> kan de sensor nooit zien veranderen. De lus draait tot de <b>watchdog</b> de CPU stopt. Probeer het:</p>\n[[sim:wd]]\n<div class=\"callout warn\"><b>Wacht nooit in een lus.</b> Om ergens op te wachten gebruik je een CASE-stap (of een timer) die de voorwaarde één keer per scan controleert.</div>\n<div class=\"callout where\"><b>Waar lussen goed zijn:</b> samples optellen of middelen, een receptentabel doorzoeken, trackingdata langs een transportband opschuiven, datablokken kopiëren, alle alarmen in een array controleren.</div>",
+  "takeaways": [
+   "FOR = bekend aantal, WHILE = eerst de voorwaarde, REPEAT = minstens één keer, EXIT = verlaten.",
+   "Lussen zijn klaar binnen één scan, dus wacht nooit op ingangen in een lus.",
+   "Array-index buiten het bereik = PLC-fout."
+  ],
+  "mistakes": [
+   "WHILE i < 4 AND Occ[i] … leest Occ[4], omdat ST beide kanten van AND evalueert.",
+   "In een WHILE op een sensor wachten: watchdogstop."
+  ],
+  "sims": {
+   "for": {
+    "note": "Zet er twee aan: twee lampen branden. De eerste FOR telt, de tweede bouwt het balkpatroon op.",
+    "inputs": {
+     "I0.4": "S1",
+     "I0.5": "S2",
+     "I0.6": "S3",
+     "I0.7": "S4"
+    },
+    "outputs": {
+     "Q0.0": "L1",
+     "Q0.1": "L2",
+     "Q0.2": "L3",
+     "Q0.3": "L4"
+    }
+   },
+   "wd": {
+    "note": "Druk op Go met Sensor uit: de watchdog stopt de PLC. Druk op reset (↺) om opnieuw te starten.",
+    "inputs": {
+     "I0.0": "Go",
+     "I0.4": "Sensor"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ }
+]

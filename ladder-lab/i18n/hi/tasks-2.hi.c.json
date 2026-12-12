@@ -1,0 +1,505 @@
+[
+ {
+  "id": "mo-3",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 3: position पर जाएँ, और errors संभालें",
+  "brief": "अब servo को उसके असली काम के लिए इस्तेमाल करें: <b>ठीक किसी position पर जाना</b>। Operator HMI पर target को mm में <b>MW10</b> में लिखता है।<ul><li>Homed न होने पर START: homing, जैसे भाग 2 में।</li><li>Homed होने पर START: <b>MC_MoveAbsolute</b> से X को <b>MW10</b> तक <b>300 mm/s</b> पर ले जाएँ। Drive अपने आप smoothly तेज़ और धीमा होता है।</li><li>STOP (I0.6) axis को तुरंत रोकता है (<b>MC_Stop</b>)।</li><li>Travel (0 … 600 mm) के बाहर का target मना किया जाता है: axis <b>error</b> में चला जाता है, fault lamp Q0.2 = AX0.ERR। RESET (I0.7) उसे clear करता है (<b>MC_Reset</b>)।</li><li>Homing या move के दौरान running lamp Q0.3।</li></ul>",
+  "hints": [
+   "Move request bit: START से SET (homed होने पर), MC2.DONE, MC2.ERR या MC2.ABORT पर RST। Move rung: NO(request) MC_ABS(MC2,AX0,MW10,300): यह rising edge पर शुरू होता है।",
+   "DONE / ERR / ABORT PLCopen को follow करते हैं: rung true रहने तक ON रहते हैं और false होते ही clear हो जाते हैं।",
+   "STOP NC wired है: NC(I0.6) MC_STOP(MC4,AX0), और move request भी हटाएँ। RESET: P(I0.7) MC_RESET(MC3,AX0)।"
+  ],
+  "tests": [
+   "Home करता है, फिर 400 mm पर जाता है",
+   "नया target",
+   "Travel के बाहर: error और fault lamp; RESET उसे clear करता है",
+   "STOP move को रोकता है"
+  ]
+ },
+ {
+  "id": "sv-1",
+  "level": 5,
+  "plant": "servohmi",
+  "title": "Servo HMI 1: touch panel पर manual mode",
+  "brief": "ज़्यादातर servo axes automatic चलने से पहले <b>HMI</b> से हाथ से set up और move किए जाते हैं। Touch panel <b>M bits</b> (उसके buttons) और <b>words</b> (उसके number fields) सीधे PLC में लिखता है: आपका program उन्हें किसी भी दूसरी memory की तरह पढ़ता है। <b>Manual screen</b> बनाएँ:<ul><li><b>MAN / AUTO</b> buttons (M30.0 / M30.1) mode bit <b>M40.0</b> (1 = AUTO) set करते हैं। नीचे का सब कुछ सिर्फ <b>MANUAL</b> में काम करता है।</li><li><b>ENABLE</b> (M30.2) servo को ON और OFF toggle करता है (M40.1 → MC_Power)।</li><li><b>JOG +</b> / <b>JOG −</b> (M30.4 / M30.3) दबाए रखने तक slide को HMI field <b>MW20</b> की <b>jog speed</b> पर चलाते हैं (power-up पर 50 mm/s)।</li><li><b>HOME</b> (M30.5) home switch I0.0 खोजता है।</li><li><b>RESET</b> (M30.7) किसी भी mode में axis error clear करता है।</li></ul>Drawing पर buttons को छुएँ, और value लिखने के लिए number field पर tap करें।",
+  "hints": [
+   "Power-up पर defaults: NO(SM0.1) MOV(50,MW20) … HMI उन्हें तभी बदलता है जब operator नई value लिखे।",
+   "ENABLE एक momentary touch button है: P(M30.2) से pulse बनाएँ और उससे M40.1 को toggle करें, जैसे one-button lamp में। फिर NO(M40.1) MC_POWER(AX0)।",
+   "पीछे jog करने के लिए negative speed चाहिए: SUB(0,MW20,MW21) और MC_JOG(AX0,MW21)। हर manual rung में NC(M40.0) (AUTO नहीं) लगाएँ। HOME: NO(M30.5) NC(M40.0) MC_HOME(MC0,AX0,I0.0): छोड़ने के बाद भी search जारी रहती है।"
+  ],
+  "tests": [
+   "ENABLE servo को ON और OFF करता है (हर touch पर एक toggle, छोटा या लंबा)",
+   "JOG + और JOG − jog speed (50 mm/s) पर",
+   "HMI पर लिखी jog speed: 100 mm/s",
+   "HOME home switch खोजता है",
+   "AUTO में manual buttons कुछ नहीं करते",
+   "RESET error clear करता है (homing के बाद end के पार jog करने पर)"
+  ],
+  "tags": {
+   "M40.0": "Auto mode",
+   "M40.1": "Servo enabled",
+   "M40.2": "Cycle running",
+   "MW20": "Jog speed",
+   "MW22": "Move speed",
+   "MW24": "P1 position",
+   "MW26": "Home value",
+   "MW28": "P2 position",
+   "MW21": "Jog speed backwards"
+  }
+ },
+ {
+  "id": "sv-2",
+  "level": 5,
+  "plant": "servohmi",
+  "title": "Servo HMI 2: home position set करें और positions teach करें",
+  "brief": "Axis को home देने के दो तरीके, और machine में positions डालने का classic तरीका: <b>teach-in</b>।<ul><li><b>SET HOME</b> (M30.6): operator machine पर किसी निशान तक jog करता है और SET HOME छूता है: मौजूदा position HMI field <b>MW26</b> की <b>home value</b> बन जाती है (power-up पर 0 mm), <b>बिना move किए</b> (MC_SetPosition, TIA Portal में MC_Home mode 0, Studio 5000 में MRP)। अब axis homed माना जाता है। HOME (switch search) भी काम करता रहता है।</li><li><b>TEACH P1 / TEACH P2</b> (M31.0 / M31.1): मौजूदा position को <b>MW24</b> / <b>MW28</b> में store करते हैं, सिर्फ तब जब axis homed हो।</li><li><b>GO P1 / GO P2</b> (M31.2 / M31.3): <b>move speed MW22</b> (200 mm/s) पर वहाँ जाते हैं।</li></ul>सब सिर्फ MANUAL में। Positions fields में लिखी भी जा सकती हैं।",
+  "hints": [
+   "SET HOME: NO(M30.6) NC(M40.0) MC_SETPOS(MC1,AX0,MW26)। Axis स्थिर होना चाहिए।",
+   "TEACH: P(M31.0) NC(M40.0) NO(AX0.HOMED) MOV(AX0.POS,MW24): हर touch पर एक copy, और homing से पहले कभी नहीं (बिना homing की position का कोई मतलब नहीं)।",
+   "GO P1: NO(M31.2) NC(M40.0) MC_ABS(MC2,AX0,MW24,MW22)। Touch खत्म होने के बाद भी move जारी रहता है।"
+  ],
+  "tests": [
+   "SET HOME: यहाँ की position 0 mm बन जाती है, बिना move किए",
+   "HMI से home value",
+   "TEACH P1 मौजूदा position store करता है",
+   "GO P2 और GO P1 move speed पर",
+   "Homing से पहले teaching नहीं",
+   "AUTO में SET HOME, TEACH और GO कुछ नहीं करते"
+  ],
+  "tags": {
+   "M40.0": "Auto mode",
+   "M40.1": "Servo enabled",
+   "M40.2": "Cycle running",
+   "MW20": "Jog speed",
+   "MW22": "Move speed",
+   "MW24": "P1 position",
+   "MW26": "Home value",
+   "MW28": "P2 position",
+   "MW21": "Jog speed backwards"
+  }
+ },
+ {
+  "id": "saf-1",
+  "level": 5,
+  "plant": "safecell",
+  "title": "Safety 1: safety relay के पास standard PLC",
+  "brief": "E-stop और guard door (हर एक में <b>दो channels</b>) एक <b>safety relay</b> से wired हैं। Relay दोनों motor contactors K1 और K2 की power को hardware में switch करता है और हर trip के बाद उसे अपना <b>RESET</b> चाहिए। Safety function आपके program पर बिल्कुल निर्भर नहीं है। आपके standard PLC program का फिर भी एक काम है:<ul><li>START (I1.0) / STOP (I1.1) machine चलाते हैं (K1 = Q0.0 और K2 = Q0.1), लेकिन <b>सिर्फ तब जब relay OK हो</b> (I0.4)।</li><li>Relay trip होने पर run command गिर जाना चाहिए, ताकि RESET के बाद machine तब तक बंद रहे जब तक कोई फिर <b>START</b> न दबाए (automatic restart नहीं)।</li><li>Relay के RESET का इंतज़ार करने पर reset lamp Q0.2 <b>flash</b> करता है; fault lamp Q0.5 दबा हुआ E-stop दिखाता है।</li></ul>",
+  "hints": [
+   "Run seal-in में I0.4 का contact series में लगाएँ: NO(I1.0) | NO(I1.1) NO(I0.4) COIL(M0.0), seal NO(M0.0) के साथ।",
+   "Seal-in में I0.4 के बिना run bit trip के बाद भी बना रहता, और relay reset होते ही machine फिर चल पड़ती: safety standards ठीक यही मना करते हैं।",
+   "Reset lamp: NC(I0.4) NO(SM0.5)। Fault lamp: किसी भी E-stop channel पर NC।"
+  ],
+  "tests": [
+   "Power-up के बाद: relay को RESET करें, फिर START",
+   "E-stop: रुकती है, fault lamp, reset lamp flash करता है",
+   "छोड़ा और RESET किया: START तक machine बंद रहती है",
+   "Guard door: वही, दोबारा बंद करने पर restart नहीं",
+   "STOP"
+  ]
+ },
+ {
+  "id": "bcr-1",
+  "level": 5,
+  "plant": "labeler",
+  "title": "Barcode 1: code पढ़ें और print करें",
+  "brief": "एक box <b>barcode reader</b> (BCR) के सामने से गुज़रता है। Box सामने होने तक PLC read trigger करता है (Q0.1); reader <b>Read OK</b> (I0.3) से जवाब देता है और text को <b>ISTR0</b> में रखता है (device से आया string)। <b>Printer</b> पर conveyor रोकें, text को printer को भेजें (<b>QSTR0</b>) और <b>Print & apply</b> command दें (Q0.2, उसके rising edge पर); जब printer <b>Label applied</b> (I0.7) बताए, आगे चलें। हर box को अपने code वाले label के साथ निकलना चाहिए। START / STOP, running lamp Q0.4।",
+  "hints": [
+   "Strings: STR0 … STR31 string memory हैं; SMOV(ISTR0,STR1) code को copy करता है। इसे Read OK के rising edge पर करें।",
+   "एक “printing” bit: box के printer पर आने पर SET (P(I0.5)), NO(I0.7) पर RST। Conveyor सिर्फ तब चलती है जब printing नहीं हो रही। RST rung को SET rung के ऊपर रखें: नया print शुरू होने तक I0.7 पिछले label से ON रहता है।",
+   "Printing के दौरान: SMOV(STR1,QSTR0) और COIL(Q0.2)। Printer data को rising edge पर लेता है।"
+  ],
+  "tests": [
+   "हर box को अपने code वाला label मिलता है",
+   "Label लगते समय conveyor इंतज़ार करती है",
+   "STOP"
+  ],
+  "tags": {
+   "STR1": "Scanned code",
+   "STR2": "Serial text",
+   "STR3": "Code + dash",
+   "STR4": "Last printed",
+   "MW10": "Serial number",
+   "MW50": "HMI message no.",
+   "M0.0": "Line running",
+   "M0.1": "Printing"
+  }
+ },
+ {
+  "id": "bcr-2",
+  "level": 5,
+  "plant": "labeler",
+  "title": "Barcode 2: हर label पर चलता हुआ 4-digit serial",
+  "brief": "अब हर label unique होना चाहिए: <b>product code + “-” + 4-digit serial number</b>, जैसे <code>A100-0001</code>, <code>B205-0002</code>, … Serial (MW10) power-up पर <b>0001</b> से शुरू होता है, हर लगे label के बाद एक बढ़ता है, और <b>9999</b> के बाद फिर <b>0001</b> आता है। आगे के zeros मायने रखते हैं: label में हमेशा 4 digits होने चाहिए।",
+  "hints": [
+   "ITOS(MW10,4,STR2) 7 को 0007 बना देता है (आगे zeros के साथ 4 digits)। TIA Portal में यह S_CONV या VAL_STRG और padding है, Studio 5000 में DTOS, CODESYS में INT_TO_STRING।",
+   "CONCAT(STR1,'-',STR3) फिर CONCAT(STR3,STR2,QSTR0): code, dash, serial।",
+   "हर label के बाद P(I0.7) ADD(MW10,1,MW10), और CMP(MW10>9999) MOV(1,MW10)।"
+  ],
+  "tests": [
+   "Code + 4-digit serial, ऊपर गिनता हुआ",
+   "9999 के बाद 0001 आता है"
+  ],
+  "tags": {
+   "STR1": "Scanned code",
+   "STR2": "Serial text",
+   "STR3": "Code + dash",
+   "STR4": "Last printed",
+   "MW10": "Serial number",
+   "MW50": "HMI message no.",
+   "M0.0": "Line running",
+   "M0.1": "Printing"
+  }
+ },
+ {
+  "id": "diag-relay",
+  "level": 5,
+  "plant": "safecell",
+  "title": "Fault finding: safety relay reset नहीं होता",
+  "brief": "Weekend की power cut के बाद सोमवार सुबह: E-stop छोड़ा हुआ है, guard door बंद है, फिर भी machine start नहीं हो सकती। <b>Reset lamp flash करता रहता है</b> और <b>RESET दबाने से कुछ नहीं होता</b>: safety relay का output LED बंद ही रहता है। PLC program में कोई बदलाव नहीं हुआ है। Machine और I/O table देखें, RESET आज़माएँ, और कारण खोजें।",
+  "hints": [
+   "Relay की drawing देखें: उसका कौन सा input circuit बंद नहीं है?",
+   "RESET तभी काम करता है जब reset loop S33–S34 बंद हो: RESET button, K1 और K2 के NC auxiliary contacts के साथ series में।",
+   "जब कुछ भी ON नहीं है, तब K1 और K2 के feedback inputs (I0.5, I0.6) की तुलना करें। छोड़ा हुआ contactor 1 पढ़ता है।"
+  ],
+  "tests": [
+   "Power-up के बाद: relay को RESET करें, फिर START",
+   "E-stop: रुकती है, fault lamp, reset lamp flash करता है",
+   "छोड़ा और RESET किया: START तक machine बंद रहती है",
+   "Guard door: वही, दोबारा बंद करने पर restart नहीं",
+   "STOP"
+  ],
+  "options": [
+   {
+    "t": "E-stop खराब है",
+    "why": "दोनों E-stop channels 1 पढ़ते हैं (I0.0, I0.1) और relay channels 1 और 2 को बंद दिखाता है।"
+   },
+   {
+    "t": "RESET button खराब है",
+    "why": "RESET दबाने पर I/O table में I0.7 बदलता है: button काम करता है। Reset किसी और कारण से मना किया जा रहा है।"
+   },
+   {
+    "t": "Contactor K1 weld हो गया है (या उसका feedback contact खुला है): reset loop खुला है",
+    "why": "K1 energized न होने पर भी I0.5 = 0 पढ़ता है: K1 अभी भी बंद है। Relay अपना feedback loop खुला देखता है और जानबूझकर reset मना कर देता है।"
+   },
+   {
+    "t": "PLC program relay को रोक रहा है",
+    "why": "PLC safety relay को ON नहीं कर सकता: relay का अपना output LED बंद रहता है, और उसके outputs program से independent हैं।"
+   }
+  ],
+  "proof": "कुछ भी ON न होने पर I0.5 (K1 feedback) = 0 पढ़ता है जबकि I0.6 = 1: K1 drop out नहीं हुआ है। Safety relay हर reset से पहले यह loop (S33–S34) जाँचता है और मना कर देता है, इसलिए weld हुआ contactor कभी छिपा नहीं रह सकता। K1 बदलें (पहले switch off और lock out करें), जाँचें कि I0.5 = 1 पढ़ता है, फिर RESET और START। Feedback loop को कभी bridge न करें।"
+ },
+ {
+  "id": "lc-1",
+  "level": 5,
+  "plant": "curtain",
+  "title": "Light curtain 1: stop, और RESET के बिना restart नहीं",
+  "brief": "एक <b>safety light curtain</b> palletizer cell के opening की सुरक्षा करता है। इसके दो safety outputs हैं, <b>OSSD1</b> और <b>OSSD2</b> (I0.0, I0.1): दोनों 1 = protective field में कोई नहीं। यह खुद को test करता है और beam टूटने पर दोनों को एक साथ बंद कर देता है। इस भाग में सिर्फ palletizer चलता है (Q0.0, exit conveyor बंद रहता है):<ul><li>START (I0.5) / STOP (I0.6) इसे चलाते हैं, लेकिन सिर्फ जब field clear हो।</li><li>Curtain में कुछ आया: <b>तुरंत stop</b>।</li><li><b>Restart interlock</b>: व्यक्ति के हट जाने पर भी <b>RESET</b> (I0.4) और फिर START तक कुछ restart नहीं होता। Power-up के बाद भी। Reset ज़रूरी होने पर reset lamp Q0.3 flash करता है।</li></ul>“एक व्यक्ति opening में चलकर आता है” आज़माएँ, “OSSD1 wire +24 V से short” के साथ भी: इसीलिए दो OSSDs होते हैं।",
+  "hints": [
+   "Field clear = NO(I0.0) NO(I0.1)। दोनों OSSDs इस्तेमाल करें, सिर्फ एक कभी नहीं।",
+   "Restart interlock: NOT field clear (या पहला scan) → “reset required” SET; field clear होने पर P(RESET) → उसे RST; enable = field clear AND NOT reset required।",
+   "Run seal-in और palletizer output दोनों को enable चाहिए।"
+  ],
+  "tests": [
+   "Power-up के बाद: RESET, फिर START",
+   "Curtain में व्यक्ति: तुरंत stop",
+   "व्यक्ति हट गया: RESET और START तक restart नहीं",
+   "OSSD1 wire short: OSSD2 फिर भी cell को रोकता है",
+   "व्यक्ति के रहते RESET से कुछ नहीं होता"
+  ],
+  "tags": {
+   "M1.0": "Curtain clear",
+   "M1.1": "Field OK (clear या muted)",
+   "M2.0": "A came first",
+   "M2.1": "Muting active",
+   "M3.1": "Reset required",
+   "M3.3": "Enable",
+   "M0.0": "Run"
+  }
+ },
+ {
+  "id": "hyd-2",
+  "level": 5,
+  "plant": "hpress",
+  "title": "Hydraulics 2: press का cycle (fast, slow, press, decompress)",
+  "brief": "अब press काम करता है। एक <b>cycle START</b> (I0.2), ram ऊपर (B1, I0.4) और pump ready होने पर:<ol><li><b>Fast approach</b>: Y1 down (Q0.2) + Y3 fast (Q0.4)।</li><li><b>Slow-down point</b> B2 (I0.5) पर: slow (Y3 OFF)। Ram को part को धीरे से छूना चाहिए।</li><li><b>Pressure switch</b> (I0.6, 150 bar) तक press करें: press <b>force</b> पर रुकता है, position पर नहीं।</li><li><b>Dwell</b>: पूरे pressure पर 1 s रुकें।</li><li><b>Decompression</b>: valve <b>centre</b> में (Y1 और Y2 OFF) 0.3 s के लिए, ताकि cylinder को up पर switch करने से पहले oil pressure गिर जाए। वरना: pressure shock।</li><li>ऊपर तक <b>Up</b> (Y2, Q0.3), फिर <b>सब OFF</b>।</li></ol>Valve Y0 (Q0.1) pump को <b>load</b> सिर्फ तब करता है जब ram चल रहा हो या press कर रहा हो। Y0 ON के साथ idle रहने पर सारा oil 200 bar पर relief valve से निकलता है और गर्मी बन जाता है। Pump STOP sequence रोक देता है और ram जहाँ है वहीं <b>टिका रहता है</b> (closed-centre valve); अगला START पहले उसे ऊपर लाता है।",
+  "hints": [
+   "SET / RST वाले steps: fast (M1.1) → B2 पर slow (M1.2) → pressure switch पर pressing (M1.3) → TON 1 s → decompression (M1.4) → TON 300 ms → up (M1.5) → B1 उसे reset करता है।",
+   "Steps से outputs: Y1 = fast OR slow OR pressing; Y3 = fast; Y2 = up। Y0 = Y1 OR Y2 (pump ready के साथ), इसलिए valve centre में होने पर pump हमेशा unloaded रहता है।",
+   "Start pulse P(I0.2): ऊपर हो तो → fast step; ऊपर न हो (stop के बाद) → up step। NC(ready) सभी steps reset करता है।"
+  ],
+  "tests": [
+   "एक press cycle: fast, slow, press, dwell, decompress, वापस ऊपर",
+   "Fast सिर्फ slow-down point के ऊपर",
+   "Dwell 1 s, फिर valve centre में 0.3 s, फिर ऊपर",
+   "ऊपर idle: valves बंद और pump unloaded (गर्मी नहीं)",
+   "Pump ready होने से पहले START नहीं (यह unloaded start होता है)",
+   "Stroke में pump STOP: ram रुककर टिका रहता है; START उसे वापस ऊपर लाता है"
+  ],
+  "tags": {
+   "M0.0": "Pump run",
+   "M0.1": "Pump ready (pressure इस्तेमाल हो सकता है)",
+   "M3.0": "Fault latched",
+   "M1.0": "Cycle busy",
+   "M1.1": "Step fast down",
+   "M1.2": "Step slow down",
+   "M1.3": "Step pressing (dwell)",
+   "M1.4": "Step decompression",
+   "M1.5": "Step return up",
+   "M1.6": "Start pulse",
+   "M1.7": "Closing stroke",
+   "M5.0": "Both hands pressed",
+   "M5.1": "Two-hand OK"
+  }
+ },
+ {
+  "id": "bug-hyd",
+  "level": 5,
+  "plant": "hpress",
+  "title": "Bug hunt: press trip होता है, धमाका करता है और गरम हो जाता है",
+  "brief": "एक साथी ने यह press program pneumatic की तरह लिखा। Machine पर: हर start पर <b>pump motor trip</b> होती है, जब चलती है तो ram के हर बार ऊपर जाने पर ज़ोर का <b>धमाका</b> होता है, और कुछ मिनट बाद <b>oil इतना गरम</b> हो जाता है कि छू नहीं सकते। तीन hydraulic गलतियाँ। उन्हें खोजें और ठीक करें।",
+  "hints": [
+   "Y0 (Q0.1) देखें: pump को pressure कब मिलता है? Pump को unloaded start होना चाहिए, और कुछ न चलने पर unloaded चलना चाहिए।",
+   "Dwell और up stroke के बीच क्या होता है? Cylinder अभी भी 200 bar पर है।",
+   "ऊपर पहुँचकर Y2 को कौन बंद करता है? Pneumatic valve अंत में ON रह सकता है; hydraulic valve oil को relief valve से निकाल देता है।"
+  ],
+  "tests": [
+   "एक press cycle: fast, slow, press, dwell, decompress, वापस ऊपर",
+   "Fast सिर्फ slow-down point के ऊपर",
+   "Dwell 1 s, फिर valve centre में 0.3 s, फिर ऊपर",
+   "ऊपर idle: valves बंद और pump unloaded (गर्मी नहीं)",
+   "Pump ready होने से पहले START नहीं (यह unloaded start होता है)",
+   "Stroke में pump STOP: ram रुककर टिका रहता है; START उसे वापस ऊपर लाता है"
+  ],
+  "tags": {
+   "M0.0": "Pump run",
+   "M0.1": "Pump ready (pressure इस्तेमाल हो सकता है)",
+   "M3.0": "Fault latched",
+   "M1.0": "Cycle busy",
+   "M1.1": "Step fast down",
+   "M1.2": "Step slow down",
+   "M1.3": "Step pressing (dwell)",
+   "M1.4": "Step decompression",
+   "M1.5": "Step return up",
+   "M1.6": "Start pulse",
+   "M1.7": "Closing stroke",
+   "M5.0": "Both hands pressed",
+   "M5.1": "Two-hand OK"
+  }
+ },
+ {
+  "id": "hyd-acc",
+  "level": 5,
+  "plant": "accu",
+  "title": "Interview: hydraulic accumulator की charging (140 / 160 bar)",
+  "brief": "Hydraulic interview का classic task। एक pump <b>accumulator</b> को charge करता है जो machining fixture के clamps के लिए oil pressure बनाए रखता है। Pressure transducer AIW0 0–250 bar = 0–27648 देता है (1 bar ≈ 110.6)।<ul><li>Pump START / STOP (I0.0, I0.1 NC)। यह <b>unloaded</b> start होता है; <b>2 s</b> बाद charging (Y0 = Q0.1) की अनुमति मिलती है।</li><li>Pressure <b>140 bar</b> (15483) तक गिरने पर <b>charge</b> करें, <b>160 bar</b> (17695) पर <b>charging बंद</b> करें। बीच में pump unloaded चलता है। सिर्फ एक set-point होने पर valve chatter करता।</li><li><b>Pressure OK</b> lamp Q0.3, 130 bar (14377) से। Clamp valve Y1 (Q0.2) clamp switch I0.2 को follow करता है, लेकिन <b>clamp</b> सिर्फ pressure OK होने पर करता है; clamp होने के बाद switch खुलने तक वैसा ही रहता है।</li><li>Clamped रहते हुए pressure 0.5 s के लिए <b>100 bar</b> (11059) से नीचे, oil level low (I0.3) या motor overload (I0.4): <b>fault</b> (lamp Q0.4, latched), pump OFF। RESET (I0.6) clamp switch खुला होने और कारण हटने पर।</li><li><b>Dump valve</b> Y9 (Q0.5, 1 = बंद) सिर्फ pump चलने पर energise होता है: STOP या fault से <b>accumulator खाली हो जाता है</b>, ताकि कोई 160 bar पर pipe न खोले।</li></ul>",
+  "hints": [
+   "दो compares से hysteresis: NO(T0) CMP(AIW0<=15483) SET(Q0.1) और CMP(AIW0>=17695) RST(Q0.1)। साथ में NC(T0) RST(Q0.1) जोड़ें ताकि पहले 2 s में या pump बंद होने पर यह कभी charge न करे।",
+   "Dump valve: NO(M0.0) COIL(Q0.5)। Pump seal-in NC(M3.0) NO(I0.3) NO(I0.4) के साथ।",
+   "Clamped रहते कम pressure: NO(Q0.2) CMP(AIW0<11059) TON(T3,500ms) → SET(M3.0)। Clamp: (Q0.3 OR Q0.2) AND I0.2।"
+  ],
+  "tests": [
+   "START: 2 s unloaded, फिर 160 bar तक charge और unload",
+   "140 bar पर दोबारा charge, उससे पहले नहीं (hysteresis)",
+   "Clamp सिर्फ pressure के साथ; clamps oil इस्तेमाल करते हैं और pump दोबारा charge करता है",
+   "Clamped रहते hose फट गई: fault, pump OFF, accumulator खाली; RESET",
+   "STOP: accumulator खाली हो जाता है (maintenance के लिए safe)",
+   "Oil level low: pump तुरंत रुकता है"
+  ],
+  "tags": {
+   "M0.0": "Pump run",
+   "M3.0": "Fault latched",
+   "T0": "Unloaded start"
+  }
+ },
+ {
+  "id": "prod-2",
+  "level": 5,
+  "plant": "prodcell",
+  "title": "Production data 2: run time, downtime और cycle time",
+  "brief": "Parts गिनना काफी नहीं: factory जानना चाहती है कि <b>समय कहाँ जाता है</b>। जोड़ें:<ul><li>सेकंड में time counters: <b>run time</b> MW20 (andon green), <b>fault time</b> MW22 (red), <b>starved time</b> MW24 (amber)। Timer से 1 s का pulse बनाएँ।</li><li><b>Cycle time</b>: दो “cycle done” pulses के बीच का समय, ms में, <b>MW26</b> में (आदर्श 2000 ms है)।</li><li>पिछला cycle 2500 ms से ज़्यादा लगने पर <b>Slow cycle</b> lamp Q0.4।</li><li>New shift तीनों times को भी clear करता है।</li></ul>Jam, खाली feeder और “Machine धीमी चलती है” आज़माएँ।",
+  "hints": [
+   "1 s pulse: NC(T10) TON(T10,1s): timer खुद को restart करता है, T10 हर सेकंड एक scan के लिए ON रहता है। NO(T10) NO(Q0.1) ADD(MW20,1,MW20)।",
+   "Cycle time: timer T11 जो production enabled रहने तक चलता है और हर cycle pulse पर restart होता है: NC(pulse) NO(Q0.0) TON(T11,30s)। उस rung से पहले: pulse → MOV(T11.ET,MW26)।",
+   "CMP(MW26>2500) COIL(Q0.4)।"
+  ],
+  "tests": [
+   "सेकंड में run time",
+   "Fault time और starved time",
+   "Cycle time 2.0 s",
+   "धीमी machine: 3 s प्रति cycle और slow lamp",
+   "New shift times को भी clear करता है",
+   "Parts अभी भी गिने जाते हैं"
+  ],
+  "tags": {
+   "MW10": "Parts total",
+   "MW12": "Good parts",
+   "MW14": "Rejects",
+   "M2.0": "Cycle done pulse",
+   "MW20": "Run time (s)",
+   "MW22": "Fault time (s)",
+   "MW24": "Starved time (s)",
+   "MW26": "Last cycle time (ms)",
+   "MW28": "Planned time (s)",
+   "MW30": "Availability %",
+   "MW32": "Performance %",
+   "MW34": "Quality %",
+   "MW36": "OEE %",
+   "MW38": "A × P / 100"
+  }
+ },
+ {
+  "id": "prop-1",
+  "level": 5,
+  "plant": "propaxis",
+  "title": "Proportional valve 1: ramps के साथ jog",
+  "brief": "<b>Proportional valve</b> analog signal से oil flow set करता है: यहाँ AQW0 = −27648 … +27648 = −100 … +100 % (±10 V), 100 % = 200 mm/s। एक scan में 0 से 50 % पर कूदने से <b>pressure peak</b> बनता है (और machine हिलती है)। Program:<ul><li><b>FORWARD</b> (I0.0) दबाए रखें: speed setpoint <b>+50 %</b> (13824)। <b>BACKWARD</b> (I0.1) दबाए रखें: <b>−50 %</b>। दोनों, कोई नहीं, या STOP (I0.3, NC): 0।</li><li>Output setpoint तक <b>ramp</b> करता है: ऊपर और नीचे, ज़्यादा से ज़्यादा <b>10 % (2765) प्रति 100 ms</b>।</li><li><b>Soft limits</b>: 450.0 mm से आगे forward नहीं, 50.0 mm से नीचे backward नहीं (AIW0 position है, 0.1 mm में), ताकि ramp-down cylinder के सिरे से पहले खत्म हो।</li><li>Output या setpoint 0 न होने पर valve amplifier enable Q0.0।</li></ul>",
+  "hints": [
+   "100 ms pulse: NC(T1) TON(T1,100ms)। Setpoint: एक rung में MOV(0,MW10), फिर button rungs उसे overwrite करती हैं।",
+   "Ramp: फर्क = setpoint − output। Pulse पर: फर्क > 2765 हो तो → ADD 2765; < −2765 हो तो → SUB 2765; वरना output = setpoint।",
+   "फिर MOV(output, AQW0)। Enable: CMP(MW12<>0) OR CMP(MW10<>0)।"
+  ],
+  "tests": [
+   "FORWARD +50 % तक ramp करता है और आगे चलता है",
+   "BACKWARD: −50 %",
+   "बिना कूदे reverse (pressure peak नहीं)",
+   "Soft limit: FORWARD दबाए रखने पर सिरे से पहले रुकता है",
+   "STOP: ramp-down होकर 0"
+  ],
+  "tags": {
+   "MW10": "Speed setpoint",
+   "MW12": "Valve output (ramped)",
+   "MW14": "Setpoint − output",
+   "MW16": "Position error (limited)",
+   "MW20": "Target position (0.1 mm)",
+   "M1.0": "Positioning",
+   "M1.1": "In position"
+  }
+ },
+ {
+  "id": "mb-1",
+  "level": 5,
+  "plant": "modbus",
+  "title": "Modbus 1: temperature controller पढ़ें",
+  "brief": "एक temperature controller (slave 1) Modbus RTU line पर है। उसका <b>holding register 0</b> (manual में 40001) measured temperature है, 0.1 °C में। Modbus master module से इसे हर सेकंड एक बार <b>MW10</b> में पढ़ें:<ul><li>Request भरें: <b>AQW0</b> = slave 1, <b>AQW1</b> = function 3 (read holding registers), <b>AQW2</b> = register 0, <b>AQW3</b> = 1 register। फिर <b>REQ</b> (Q0.0) set करें।</li><li><b>DONE</b> (I0.0): value <b>AIW1</b> में है। उसे copy करें और REQ हटाएँ।</li><li><b>ERROR</b> (I0.2): उसे <b>MW12</b> में गिनें और REQ हटाएँ। अगला pulse फिर कोशिश करता है।</li><li><b>लगातार तीन errors</b>: comm alarm Q0.1। एक अच्छा जवाब count और alarm दोनों clear करता है।</li></ul>ऊपर frames देखें: <code>01 03 00 00 00 01</code> + CRC जाता है, <code>01 03 02 00 D7</code> + CRC वापस आता है (0x00D7 = 215 = 21.5 °C)।",
+  "hints": [
+   "1 s pulse: NC(T1) TON(T1,1s)। Request rung: NO(T1) NC(Q0.0) → चार MOV और SET(Q0.0), एक rung के outputs की तरह।",
+   "NO(Q0.0) NO(I0.0) → MOV(AIW1,MW10), MOV(0,MW12), RST(Q0.1), RST(Q0.0)। Module अगला request तभी लेता है जब REQ 0 हो चुका हो।",
+   "NO(Q0.0) NO(I0.2) → ADD(MW12,1,MW12), RST(Q0.0)। फिर CMP(MW12>=3) SET(Q0.1)।"
+  ],
+  "tests": [
+   "लगभग हर सेकंड temperature पढ़ता है",
+   "सही request: slave 1, function 3, register 0, 1 register",
+   "Value controller को follow करती है",
+   "Controller unplugged: errors गिने जाते हैं, 3 के बाद alarm, कोशिश जारी रहती है; वापस लगाने पर alarm clear",
+   "Noise: एक अकेला खराब जवाब alarm नहीं देता"
+  ],
+  "tags": {
+   "MW10": "Temperature PV (0.1 °C)",
+   "MW12": "Errors in a row (slave 1)",
+   "MW14": "Errors in a row (slave 1)",
+   "MW20": "Power (0.1 kW)",
+   "MD22": "Energy (kWh, 32-bit)",
+   "MW24": "Errors in a row (slave 2)",
+   "MW30": "Setpoint from the HMI (0.1 °C)",
+   "MW32": "Setpoint last written",
+   "MW34": "Setpoint being written",
+   "MW40": "Poll step"
+  }
+ },
+ {
+  "id": "stw-1",
+  "level": 5,
+  "plant": "busdrive",
+  "title": "Network पर drive 1: control word से start और stop",
+  "brief": "इस conveyor drive में start wire नहीं है। आप network पर words से उससे बात करते हैं।<ul><li>रुकी हालत में control word <b>16#047E</b> AQW30 पर भेजें (ready: सभी enables ON, ON bit 0 = 0)।</li><li><b>START</b> run request को latch करता है (STOP unlatch करता है)। यह ON रहने तक <b>16#047F</b> भेजें (वही word ON bit के साथ)।</li><li>Speed setpoint AQW31 = <b>8192</b> (50 %; 16384 = 100 %)।</li><li><b>Running lamp</b> (Q0.0) = <b>status word</b> AIW30 का bit 2। यह drive से आना चाहिए, आपके run request से नहीं।</li></ul>Drive तभी start होता है जब वह ON bit को 0 से 1 होते देखता है।",
+  "hints": [
+   "Control word के लिए दो rungs: NC(M0.0) MOV(16#047E,AQW30) और NO(M0.0) MOV(16#047F,AQW30)।",
+   "हमेशा ON: NO(SM0.0) MOV(8192,AQW31)। SM0.0 ऐसा bit है जो हमेशा 1 रहता है।",
+   "Status word को copy करें, फिर एक bit इस्तेमाल करें: NO(SM0.0) MOV(AIW30,MW100), फिर NO(MW100.2) COIL(Q0.0)।"
+  ],
+  "tests": [
+   "रुकी हालत: ready word 16#047E, drive ready हो जाती है",
+   "START: run word 16#047F और 50 % speed",
+   "STOP: वापस 16#047E, drive ramp-down करती है",
+   "Running lamp drive को follow करता है, button को नहीं"
+  ],
+  "tags": {
+   "M0.0": "Run request",
+   "MW100": "Status word copy"
+  }
+ },
+ {
+  "id": "robot-1",
+  "level": 5,
+  "plant": "robotcell",
+  "title": "Robot handshake 1: एक part load करें",
+  "brief": "Robot का अपना program है। आपका PLC उसे सिर्फ handshake से बताता है कि <b>कब</b>। Machine में एक part load करने के लिए <b>START</b> (I0.0) दबाएँ:<ol><li>सिर्फ तब जब infeed (I0.2) पर part इंतज़ार कर रहा हो और robot <b>READY</b> (I1.0) और <b>HOME</b> (I1.1) पर हो।</li><li>Machine का door खोलें (Q0.0) और उसके खुलने (I0.3) का इंतज़ार करें।</li><li>Robot को <b>START</b> (Q1.0) दें। Job bit Q1.1 = 0 रहता है = LOAD।</li><li>जब robot <b>DONE</b> (I1.3) से जवाब दे: START हटा लें। फिर robot DONE छोड़ देता है।</li><li>जब DONE बंद हो और robot machine से <b>CLEAR</b> (I1.4) हो: door बंद करें।</li></ol>पूरे समय running lamp (Q0.2)। Arm पर बंद होता door एक crash है।",
+  "hints": [
+   "MW0 में step number इस्तेमाल करें: 10 door खोलें, 20 robot START, 30 handshake के अंत का इंतज़ार, 40 door बंद करें।",
+   "हर step एक rung से आगे बढ़ता है: CMP(MW0==10) NO(I0.3) MOV(20,MW0)।",
+   "Outputs step पढ़ते हैं: LIM(10,MW0,30) COIL(Q0.0) steps 10 से 30 में door खुला रखता है। CMP(MW0==20) COIL(Q1.0)।"
+  ],
+  "tests": [
+   "START पहले door खोलता है; robot इंतज़ार करता है",
+   "Door खुला: robot को START, job LOAD",
+   "DONE: START हटता है, फिर door बंद होता है, part machine में है",
+   "Robot ready न हो तो start नहीं"
+  ],
+  "tags": {
+   "MW0": "Step number"
+  }
+ },
+ {
+  "id": "jmp-1",
+  "level": 5,
+  "plant": "panel",
+  "title": "Jump: एक option का code छोड़ें",
+  "brief": "यह machine एक conveyor के साथ बिकती है, और दूसरे conveyor के साथ <b>option</b> के रूप में। दोनों के लिए एक ही program इस्तेमाल होता है। Switch <b>Option fitted</b> (SW1) PLC को बताता है कि यह कौन सी machine है।<ul><li><b>Conveyor 1</b> (L1) RUN 1 (PB1) दबाए रखने तक चलता है। हमेशा।</li><li><b>Conveyor 2</b> (L2) RUN 2 (PB2) दबाए रखने तक चलता है, लेकिन सिर्फ option वाली machine पर।</li><li>Option के बिना, conveyor 2 का code JMP और LBL से <b>छोड़ा</b> जाना चाहिए।</li><li>जाल: जो rung छोड़ दी जाती है वह अपना output पकड़े रखती है। Conveyor 2 चलते समय option बंद करने पर भी उसे रुकना चाहिए।</li></ul>",
+  "hints": [
+   "JMP को option switch के NC contact वाली rung पर रखें: option नहीं, तो jump। LBL को conveyor 2 के code के नीचे अपनी अलग rung पर रखें।",
+   "Conveyor 1 की rung label के नीचे जाती है, ताकि वह हमेशा scan हो।",
+   "छोड़ी गई coil जम जाती है। Jump के ऊपर एक rung जोड़ें जो option न होने पर conveyor 2 को बंद करे: NC(option) और फिर L2 का reset (R)।"
+  ],
+  "tests": [
+   "Option के साथ: दोनों conveyors अपने buttons को follow करते हैं",
+   "Option के बिना: conveyor 2 कभी नहीं चलता, conveyor 1 फिर भी चलता है",
+   "Conveyor 2 चलते समय option बंद: वह रुक जाता है"
+  ],
+  "tags": {
+   "I0.0": "RUN 1",
+   "I0.1": "RUN 2",
+   "I0.4": "Option fitted",
+   "Q0.0": "Conveyor 1",
+   "Q0.1": "Conveyor 2"
+  }
+ },
+ {
+  "id": "mcr-1",
+  "level": 5,
+  "plant": "panel",
+  "title": "MCR zone: पूरे station के लिए एक switch",
+  "brief": "Motor और clamp वाला एक station। Switch <b>Station on</b> (SW1) उसे enable करता है। Station की rungs के लिए <b>MCR zone</b> इस्तेमाल करें।<ul><li>Zone में: <b>Motor</b> (L1) JOG (PB1) दबाए रखने तक चलता है। CLAMP (PB2) Clamp (L2) को <b>set</b> करता है, UNCLAMP (PB3) उसे <b>reset</b> करता है।</li><li>Zone के बाहर: <b>Work light</b> (L3) light switch (SW2) को follow करती है, station बंद होने पर भी।</li><li>Station बंद: motor रुक जाती है, JOG दबा हो तब भी।</li><li>जाल: बंद zone latched bit को <b>साफ नहीं</b> करता। Station बंद करने पर Clamp भी खुलना चाहिए।</li></ul>",
+  "hints": [
+   "पहली rung: Station on contact, फिर MCR। Zone की आखिरी rung: सिर्फ MCR।",
+   "दोनों MCR rungs के बीच: JOG से motor coil, CLAMP से clamp का set (S), UNCLAMP से reset (R)।",
+   "Zone के बाद जोड़ें: NC(Station on) और फिर clamp का reset (R)। False SET rung कुछ नहीं करती, इसलिए अकेला zone clamp को बंद छोड़ देता है।"
+  ],
+  "tests": [
+   "Station on: jog, clamp और unclamp काम करते हैं",
+   "Station off: zone में कुछ नहीं चलता",
+   "चलते समय बंद किया: motor रुकती है और clamp खुलता है",
+   "Work light station on या off दोनों में काम करती है"
+  ],
+  "tags": {
+   "I0.0": "JOG",
+   "I0.1": "CLAMP",
+   "I0.2": "UNCLAMP",
+   "I0.4": "Station on",
+   "I0.5": "Light switch",
+   "Q0.0": "Motor",
+   "Q0.1": "Clamp",
+   "Q0.2": "Work light"
+  }
+ }
+]

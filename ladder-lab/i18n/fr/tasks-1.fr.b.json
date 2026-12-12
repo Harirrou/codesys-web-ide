@@ -1,0 +1,327 @@
+[
+ {
+  "id": "trig-own",
+  "level": 2,
+  "plant": "panel",
+  "title": "Fronts 2 : fabriquez votre propre impulsion",
+  "brief": "Que fait vraiment un contact P ? Il compare le signal <b>maintenant</b> avec le signal au <b>cycle précédent</b>. Reproduisez-le vous-même, <b>sans contacts P ni N</b> (les anciens automates n’en ont pas, et tout programmeur d’automates doit savoir lire ce montage) :<ul><li>Chaque <b>appui</b> sur PB1 inverse L1 (Q0.0) : un front montant.</li><li>Chaque <b>relâchement</b> de PB2 inverse L2 (Q0.1) : un front descendant.</li></ul>",
+  "hints": [
+   "Gardez dans un bit mémoire la valeur de PB1 au cycle précédent : NO(I0.0) COIL(M1.0). Front montant = NO(I0.0) NC(M1.0).",
+   "L’ordre compte : le réseau du front doit être AU-DESSUS du réseau de mémorisation, pour qu’il voie encore la valeur du cycle précédent.",
+   "Front descendant = NC(I0.1) NO(M1.1), avec M1.1 = PB2 au cycle précédent. Inversez avec les deux branches habituelles : (impulsion ET NON voyant) OU (NON impulsion ET voyant)."
+  ],
+  "tests": [
+   "Un appui sur PB1 inverse L1",
+   "Maintenir PB1 ne fait pas clignoter",
+   "PB2 inverse L2 au RELÂCHEMENT"
+  ],
+  "forbid": [
+   "P",
+   "N"
+  ]
+ },
+ {
+  "id": "bug-trig-flicker",
+  "level": 2,
+  "plant": "panel",
+  "title": "Chasse au bug : le voyant clignote quand on maintient le bouton",
+  "brief": "Un collègue a voulu que PB3 allume et éteigne L3 (Q0.2) avec un seul bouton. Ça marche « parfois » : tant que PB3 est maintenu, le voyant clignote, et au relâchement il reste allumé ou éteint au hasard. Trouvez pourquoi et corrigez. Chaque appui doit inverser L3 exactement une fois.",
+  "hints": [
+   "Combien de cycles se déroulent pendant un appui ? Ici, un cycle dure 10 ms.",
+   "Le réseau d’inversion s’exécute à chaque cycle tant que PB3 est maintenu : le voyant bascule donc à chaque cycle.",
+   "Créez une impulsion d’un cycle avec P(I0.2) sur un bit mémoire, et inversez sur cette impulsion au lieu de PB3."
+  ],
+  "tests": [
+   "Appui → allumé",
+   "Nouvel appui → éteint (appuis courts et longs)",
+   "Stable pendant le maintien"
+  ]
+ },
+ {
+  "id": "iv-buzzer",
+  "level": 2,
+  "plant": "panel",
+  "title": "Entretien : le buzzer du quiz (le plus rapide gagne)",
+  "brief": "<b>Grand classique des entretiens.</b> Un jeu télévisé à trois joueurs. Le <b>premier</b> joueur qui appuie (PB1, PB2, PB3) allume son voyant (L1, L2, L3) et <b>bloque</b> les autres. L’avertisseur sonore (L8, Q0.7) retentit pendant <b>1 s</b> quand quelqu’un gagne. L’animateur réinitialise avec le bouton STOP (I0.3, câblé en NF). Seul un <b>nouvel</b> appui compte : un joueur qui garde son bouton enfoncé pendant la réinitialisation ne gagne pas.",
+  "hints": [
+   "Chaque voyant est un auto-maintien : (appui OU son propre voyant) ET NON les deux autres voyants ET pas de réinitialisation par l’animateur.",
+   "Utilisez des contacts P pour les appuis, afin qu’un bouton maintenu ne puisse pas gagner après la réinitialisation.",
+   "Avertisseur : le front montant de n’importe quel voyant lance une TP de 1 s."
+  ],
+  "tests": [
+   "Le premier appui gagne, les autres sont bloqués",
+   "Avertisseur pendant 1 s",
+   "Réinitialisation par l’animateur, manche suivante",
+   "Maintenir un bouton pendant la réinitialisation ne fait pas gagner"
+  ],
+  "tags": {
+   "I0.0": "Joueur 1",
+   "I0.1": "Joueur 2",
+   "I0.2": "Joueur 3",
+   "I0.3": "Réinit. animateur (NF)",
+   "Q0.0": "Voyant 1",
+   "Q0.1": "Voyant 2",
+   "Q0.2": "Voyant 3",
+   "Q0.7": "Buzzer"
+  },
+  "never": [
+   "Deux voyants étaient allumés en même temps.",
+   "Deux voyants étaient allumés en même temps.",
+   "Deux voyants étaient allumés en même temps."
+  ]
+ },
+ {
+  "id": "hyd-b2",
+  "level": 2,
+  "plant": "hpress",
+  "title": "Hydraulique pour débutants 2 : le coulisseau par à-coups",
+  "brief": "Déplacez le coulisseau de la presse à la main, comme le fait un régleur. Le <b>distributeur 4/3</b> a deux bobines : <b>Y1</b> (Q0.2) = descente, <b>Y2</b> (Q0.3) = montée, <b>les deux à 0 = le coulisseau s’arrête et reste en place</b> (l’huile est incompressible). Ici, I0.2 est le bouton <b>DESCENTE</b> et I0.3 le bouton <b>MONTÉE</b>.<ul><li>Pompe START / STOP comme avant (I0.0, I0.1 ; niveau d’huile I1.0, protection moteur I0.7). Les distributeurs ne sont utilisables que <b>2 s</b> après le démarrage de la pompe (elle démarre à vide) : voyant pompe prête Q1.0.</li><li>DESCENTE maintenu → Y1. MONTÉE maintenu → Y2, mais le mouvement s’arrête <b>tout seul en haut</b> (B1, I0.4). Bouton relâché → arrêt.</li><li><b>Jamais Y1 et Y2 ensemble</b> : les deux boutons = rien.</li><li>En descendant sur la pièce, arrêtez dès que le <b>pressostat</b> (I0.6) indique 150 bar, jusqu’à ce que DESCENTE soit relâché.</li><li><b>Y0</b> (Q0.1) met en pression : seulement tant que Y1 ou Y2 est actif.</li></ul>",
+  "hints": [
+   "À-coups = pas d’auto-maintien : NO(I0.2) … COIL(Q0.2). Ajoutez NC(I0.3) dans le réseau de descente et NC(I0.2) dans celui de montée : c’est le verrouillage.",
+   "NO(Q0.0) TON(T0,2s), et NO(T0) dans les deux réseaux d’à-coups. Réseau de montée : NC(I0.4) pour qu’il s’arrête en haut.",
+   "Pressostat : NO(I0.6) SET(M1.0), NC(I0.2) RST(M1.0), NC(M1.0) dans le réseau de descente. Y0 = Q0.2 OU Q0.3."
+  ],
+  "tests": [
+   "DESCENTE maintenu : le coulisseau descend ; relâché : il s’arrête et tient",
+   "MONTÉE maintenu : il remonte et s’arrête tout seul en haut",
+   "Les deux boutons : rien ne bouge",
+   "Rien avant 2 s de marche de la pompe",
+   "Descente sur la pièce : arrêt à 150 bar alors que DESCENTE est encore maintenu",
+   "STOP pendant un mouvement : tout s’arrête"
+  ],
+  "tags": {
+   "M1.0": "Effort atteint"
+  }
+ },
+ {
+  "id": "el-ol-trip",
+  "level": 2,
+  "plant": "motor",
+  "title": "Relais thermique : arrêter le moteur et signaler le déclenchement",
+  "brief": "L’électricien a câblé le <b>contact NF 95–96</b> du relais thermique du moteur sur <b>I0.3</b> : il vaut <b>1 tant que le moteur est sain</b> et 0 quand le relais déclenche (ou qu’un fil est coupé). L’ancien programme l’ignore. Sécurisez-le : <ul><li><b>FWD</b> (I0.0) démarre le moteur K1 (Q0.0) avec auto-maintien. <b>STOP</b> (I0.2) est câblé en NF.</li><li>Un déclenchement du relais thermique arrête aussitôt le moteur, et le <b>voyant défaut</b> (Q0.3) reste allumé tant que le relais est déclenché.</li><li>Après le réarmement, le moteur ne doit <b>pas</b> redémarrer tout seul : l’opérateur appuie de nouveau sur FWD.</li></ul>",
+  "hints": [
+   "Observez I0.3 dans la table des E/S : 1 = OK. Appuyez sur « Déclencher le relais thermique » : il passe à 0.",
+   "Placez l’entrée du relais thermique en série avec STOP, dans le réseau d’auto-maintien : NO(I0.3), car 1 signifie OK.",
+   "Voyant défaut : NC(I0.3) COIL(Q0.3). L’auto-maintien empêche déjà le redémarrage après le réarmement."
+  ],
+  "tests": [
+   "FWD démarre et le moteur continue de tourner",
+   "Un déclenchement du relais thermique arrête le moteur et allume le voyant défaut",
+   "Pas de redémarrage après le réarmement du relais thermique",
+   "Pas de démarrage tant que le relais thermique est déclenché",
+   "STOP arrête"
+  ],
+  "tags": {
+   "I0.3": "Relais thermique OK (95-96 NF)",
+   "Q0.3": "Voyant défaut"
+  }
+ },
+ {
+  "id": "delay-on",
+  "level": 3,
+  "plant": "panel",
+  "title": "Temporisation à la montée (TON)",
+  "brief": "L1 s’allume <b>3 s après</b> l’enclenchement de SW1, et s’éteint immédiatement quand SW1 est remis à 0. Si SW1 retombe avant 3 s, L1 ne s’allume jamais.",
+  "hints": [
+   "TON(T0, 3s) alimentée par SW1, puis un contact T0 (son bit de fin) commande le voyant."
+  ],
+  "tests": [
+   "Attend 3 s",
+   "S’éteint immédiatement",
+   "Demande trop courte ignorée"
+  ],
+  "tags": {
+   "I0.4": "Demande de marche",
+   "Q0.0": "En marche"
+  }
+ },
+ {
+  "id": "fan-overrun",
+  "level": 3,
+  "plant": "panel",
+  "title": "Post-ventilation (TOF)",
+  "brief": "Le ventilateur d’une salle de bains L2 (Q0.1) tourne tant que l’interrupteur d’éclairage SW1 est enclenché, et continue de tourner <b>5 s après</b> sa coupure.",
+  "hints": [
+   "La sortie d’une temporisation à la retombée passe à 1 immédiatement, et repasse à 0 un temps PT après la retombée de son entrée."
+  ],
+  "tests": [
+   "Démarre immédiatement",
+   "Continue 5 s"
+  ],
+  "tags": {
+   "I0.4": "Interrupteur éclairage",
+   "Q0.1": "Ventilateur"
+  }
+ },
+ {
+  "id": "one-pulse",
+  "level": 3,
+  "plant": "panel",
+  "title": "Impulsion fixe (TP)",
+  "brief": "Chaque appui sur PB1 actionne l’alimentateur L1 pendant exactement <b>2 s</b>, que le bouton soit juste effleuré ou maintenu longtemps.",
+  "hints": [
+   "Une impulsion (TP) donne une sortie de durée fixe à chaque front montant de son entrée."
+  ],
+  "tests": [
+   "Un appui bref donne 2 s",
+   "Un appui maintenu donne aussi 2 s"
+  ],
+  "tags": {
+   "I0.0": "Alimenter",
+   "Q0.0": "Bobine alimentateur"
+  }
+ },
+ {
+  "id": "service-hours",
+  "level": 3,
+  "plant": "panel",
+  "title": "Compteur d’heures de marche (RTO)",
+  "brief": "Comptez le temps de marche total d’une machine (SW1 enclenché). Après <b>5 s au total</b>, même réparties sur plusieurs marches, allumez <b>Entretien à faire</b> L8 (Q0.7). PB3 (Entretien fait) l’efface.",
+  "hints": [
+   "Une temporisation rémanente conserve son temps écoulé quand son entrée retombe.",
+   "Les temporisations rémanentes ne s’effacent qu’avec une bobine RESET."
+  ],
+  "tests": [
+   "Le temps s’additionne",
+   "Entretien fait l’efface"
+  ],
+  "tags": {
+   "I0.4": "Machine en marche",
+   "Q0.7": "Entretien à faire",
+   "I0.2": "Entretien fait"
+  }
+ },
+ {
+  "id": "flasher",
+  "level": 3,
+  "plant": "panel",
+  "title": "Balise clignotante",
+  "brief": "Tant que SW1 est enclenché, la balise L5 (Q0.4) clignote à environ <b>0.5 s allumée, 0.5 s éteinte</b>. Quand SW1 retombe, la balise reste éteinte.",
+  "hints": [
+   "Deux temporisations qui se réinitialisent mutuellement forment un oscillateur libre.",
+   "Ou bien : utilisez le bit d’horloge système SM0.5 (1 Hz, rapport cyclique 50 %) en série avec SW1."
+  ],
+  "tests": [
+   "Clignote à ~1 Hz",
+   "Éteinte à l’arrêt"
+  ],
+  "tags": {
+   "I0.4": "Alarme active",
+   "Q0.4": "Balise"
+  }
+ },
+ {
+  "id": "traffic",
+  "level": 3,
+  "plant": "traffic",
+  "title": "Cycle de feux tricolores",
+  "brief": "Avec <b>RUN</b> enclenché, en boucle : vert 5 s → orange 2 s → rouge 5 s. <b>Bonhomme vert</b> pour les piétons uniquement pendant le rouge ; <b>Bonhomme rouge</b> le reste du temps. RUN à 0 : rouge et Bonhomme rouge.",
+  "hints": [
+   "Enchaînez trois TON : durée du vert, durée de l’orange, durée du rouge. La dernière réinitialise la première.",
+   "Chaque feu est alors une combinaison des bits de fin des temporisations."
+  ],
+  "tests": [
+   "Repos en sécurité",
+   "Durées du cycle complet"
+  ],
+  "never": [
+   "Le bonhomme vert était allumé alors que les voitures avaient le vert !",
+   "Rouge et vert ensemble."
+  ]
+ },
+ {
+  "id": "star-delta",
+  "level": 3,
+  "plant": "stardelta",
+  "title": "Démarreur étoile-triangle",
+  "brief": "<b>START</b> enclenche en auto-maintien le contacteur de ligne KM (Q0.0) avec le contacteur étoile KY (Q0.1). Après <b>4 s</b>, KY retombe et le contacteur triangle KΔ (Q0.2) colle. STOP ou le relais thermique coupent tout. KY et KΔ ne doivent jamais être enclenchés ensemble.",
+  "hints": [
+   "Mémorisez un bit mémoire « en marche » M0.0 avec START/STOP/relais thermique.",
+   "TON alimentée par M0.0. Étoile = M0.0 ET NON tempo, Triangle = M0.0 ET tempo, chacun avec un verrouillage NF de l’autre."
+  ],
+  "tests": [
+   "Démarre en étoile",
+   "Passe en triangle après 4 s",
+   "Arrêt et relais thermique"
+  ],
+  "never": [
+   "Étoile et triangle étaient enclenchés ensemble !"
+  ]
+ },
+ {
+  "id": "stair-timer",
+  "level": 3,
+  "plant": "panel",
+  "title": "Minuterie d’escalier (redéclenchable)",
+  "brief": "Un appui sur le bouton de <b>l’un ou l’autre</b> étage allume l’escalier (L1) pendant <b>5 s</b> après le relâchement du bouton. Un nouvel appui pendant que la lumière est allumée <b>relance</b> les 5 s.",
+  "hints": [
+   "Une temporisation à la retombée (TOF) redémarre chaque fois que son entrée repasse à 1."
+  ],
+  "tests": [
+   "Allumé pendant 5 s",
+   "Un deuxième appui relance"
+  ],
+  "tags": {
+   "I0.0": "Bouton étage 1",
+   "I0.1": "Bouton étage 2",
+   "Q0.0": "Éclairage escalier"
+  }
+ },
+ {
+  "id": "cascade",
+  "level": 3,
+  "plant": "panel",
+  "title": "Démarrage en cascade de trois convoyeurs",
+  "brief": "Démarrer trois gros moteurs en même temps fait disjoncter l’alimentation. <b>START</b> lance le convoyeur 1 immédiatement, le convoyeur 2 <b>2 s plus tard</b> et le convoyeur 3 <b>4 s plus tard</b>. <b>STOP</b> arrête les trois immédiatement.",
+  "hints": [
+   "Une mémoire de marche M0.0, puis deux TON sur M0.0 (2 s et 4 s)."
+  ],
+  "tests": [
+   "Démarrage échelonné",
+   "STOP arrête tout"
+  ],
+  "tags": {
+   "I0.0": "START",
+   "Q0.0": "Convoyeur 1",
+   "Q0.1": "Convoyeur 2",
+   "Q0.2": "Convoyeur 3"
+  }
+ },
+ {
+  "id": "warning-horn",
+  "level": 3,
+  "plant": "conveyor",
+  "title": "Klaxon d’avertissement avant démarrage",
+  "brief": "Avant qu’un long convoyeur se mette en mouvement, les personnes à proximité doivent être prévenues. <b>START</b> fait retentir le klaxon (Q0.1) pendant <b>3 s</b>, tapis toujours à l’arrêt. Ensuite, le klaxon s’arrête et le tapis tourne (auto-maintien). <b>STOP</b> l’arrête, et chaque redémarrage déclenche un nouvel avertissement.",
+  "hints": [
+   "Mémorisez un bit « demande de marche ». Une TON sur ce bit donne les 3 s d’avertissement.",
+   "Klaxon = demande ET NON tempo terminée. Tapis = tempo terminée."
+  ],
+  "tests": [
+   "Avertit, puis démarre",
+   "Chaque redémarrage avertit de nouveau"
+  ],
+  "tags": {
+   "Q0.1": "Klaxon d’avertissement"
+  }
+ },
+ {
+  "id": "bug-flasher",
+  "level": 3,
+  "plant": "panel",
+  "title": "Chasse au bug : la balise clignote à peine",
+  "brief": "La balise (L5) doit clignoter à environ <b>0.5 s allumée, 0.5 s éteinte</b> tant que SW1 est enclenché. Le programme actuel ne l’allume que pendant un seul cycle. Trouvez pourquoi et corrigez.",
+  "hints": [
+   "Une temporisation qui se réinitialise elle-même n’est terminée que pendant exactement un cycle.",
+   "Utilisez deux temporisations : une pour le temps éteint, une pour le temps allumé, et laissez la seconde réinitialiser la première."
+  ],
+  "tests": [
+   "Clignote à ~1 Hz",
+   "Le voyant reste allumé environ la moitié du temps"
+  ],
+  "tags": {
+   "I0.4": "Alarme active",
+   "Q0.4": "Balise"
+  }
+ }
+]

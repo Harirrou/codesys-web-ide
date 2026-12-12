@@ -1,0 +1,217 @@
+[
+{
+"id": "fixture-id",
+"level": 6,
+"plant": "fixture",
+"title": "Stazione con attrezzatura 1/5: identifica l’utensile",
+"brief": "Riscaldamento. Quando un utensile è agganciato (Utensile presente), attiva il <b>trigger del lettore</b> (Q0.7) e aspetta la risposta. <b>Lettura OK</b>: codice <b>1001</b> → Utensile A, <b>2002</b> → Utensile B; mostra il numero dell’utensile in <b>MW21</b> (1/2) e il messaggio HMI in <b>MW20</b> (3 = Utensile A pronto, 4 = Utensile B pronto). Qualsiasi altro codice → <b>allarme 2</b> in MW26; <b>nessuna lettura</b> → <b>allarme 1</b>. In allarme: spia rossa, MW20 = 9, RESET legge di nuovo. Togliendo l’utensile si cancella tutto. Messaggi: 1 inserire l’utensile, 2 lettura del codice a barre.",
+"hints": [
+"Word del passo MW22: 0 nessun utensile, 1 lettura, 10 Utensile A pronto, 30 Utensile B pronto, 90 allarme.",
+"Al passo 1 confronta il codice con CMP(AIW2==1001) / CMP(AIW2==2002). Metti il rung «codice sconosciuto» DOPO di essi; a quel punto un codice noto ha già cambiato il passo.",
+"I messaggi HMI sono semplici rung MOV: CMP(MW22==10) MOV(3,MW20). L’HMI trasforma il numero in testo."
+],
+"tests": [
+"Legge l’Utensile A all’accensione",
+"Legge l’Utensile B dopo un cambio utensile",
+"Etichetta illeggibile → allarme 1",
+"Codice sconosciuto → allarme 2",
+"RESET legge di nuovo l’etichetta",
+"Il cambio utensile cancella l’allarme"
+]
+},
+{
+"id": "fixture",
+"level": 6,
+"plant": "fixture",
+"title": "Stazione con attrezzatura 2/5: due utensili, due sequenze",
+"brief": "La macchina completa in ladder. Identifica l’utensile come nella parte 1, poi con un pezzo caricato e <b>START</b>: l’<b>Utensile A</b> chiude i clamp <b>1 → 2 → 3</b> uno alla volta, lavora <b>2 s</b>, rilascia <b>3 → 2 → 1</b>. L’<b>Utensile B</b> chiude i clamp a coppie <b>1+2 → 3+4 → 5+6</b>, lavora <b>3 s</b>, rilascia <b>tutti insieme</b>. Poi «Togli il pezzo» (ambra) e conta i pezzi buoni per utensile in MW24 / MW25. <b>Watchdog dei clamp</b>: un clamp che non si chiude entro 2 s → allarme 3. <b>STOP</b> durante un ciclo → allarme 4. Mai pilotare un clamp che l’utensile non ha. Messaggi HMI: 5 bloccaggio, 6 lavorazione, 7 sbloccaggio, 8 togli il pezzo.",
+"hints": [
+"Dai a ogni utensile il suo blocco di passi: Utensile A 10–18, Utensile B 30–38. Il passo pronto decide quale blocco gira.",
+"Decodifica ogni valvola di clamp dagli intervalli di passi, per esempio clamp 2 = (12…15) OR (31…34). I clamp 4–6 compaiono solo nei passi dell’Utensile B.",
+"Watchdog: RST del timer ogni volta che MW22 è diverso dall’ultimo scan (CMP(MW22<>MW23)), un TON nei passi di bloccaggio, e MOV(MW22,MW23) alla fine."
+],
+"tests": [
+"Identifica l’utensile all’accensione",
+"Utensile A: clamp 1→2→3, lavorazione, rilascio 3→2→1",
+"Utensile B: coppie 1+2, 3+4, 5+6, lavorazione, rilascio di tutti",
+"Utensile sconosciuto ed etichetta danneggiata",
+"Watchdog dei clamp",
+"STOP, poi RESET"
+]
+},
+{
+"id": "fixture-man",
+"level": 6,
+"plant": "fixture",
+"title": "Stazione con attrezzatura 3/5: modo MANUAL sull’HMI",
+"brief": "Estendi il tuo programma ladder a 2 utensili (è caricato come base di partenza) con il <b>selettore di modo</b>. <b>OFF</b> (I4.0 = I4.1 = 0): passo 0, tutte le valvole spente, messaggio HMI <b>17</b>. <b>AUTO</b> (I4.1): esattamente come prima. <b>MANUAL</b> (I4.0), una volta identificato l’utensile: passo <b>80</b>, messaggio <b>10</b>, spia ambra. Ogni tasto HMI clamp C1 … C6 (I3.0 … I3.5) <b>commuta</b> il suo clamp, ma solo i clamp che l’utensile ha. Il tasto <b>SCREW</b> (I3.6) aziona l’avvitatore finché è tenuto, <b>solo con tutti i clamp dell’utensile chiusi e un pezzo presente</b>. Passaggio a MANUAL durante un ciclo: <b>allarme 7</b>, spia rossa, la lavorazione si ferma, ma <b>i clamp restano chiusi</b>. Ritorno in AUTO con un clamp ancora chiuso: passo <b>70</b>, messaggio <b>11</b> («non a riposo»), niente START; <b>RESET apre i clamp</b> e legge di nuovo l’utensile. RESET in MANUAL cancella l’allarme.",
+"hints": [
+"Dai ai modi i loro numeri di passo: 80 = MANUAL, 70 = non a riposo. Un rung NO(I4.0) CMP(MW22>=10) CMP(MW22<=38) MOV(80,MW22) entra in MANUAL. Subito prima, NO(I4.0) NO(M3.0) MOV(7,MW26) genera l’allarme 7 se un ciclo era in corso.",
+"Toggle = fronte + bit di memoria per ogni clamp. P(I3.0) COIL(M5.0) crea un impulso per ogni tocco. Poi M4.0 = (M5.0 AND NOT M4.0) OR (NOT M5.0 AND M4.0) al passo 80. Fuori dal passo 80, lascia che M4.0 segua semplicemente Q0.0: per questo entrando in MANUAL ogni clamp resta dov’era.",
+"Non aggiungere un secondo COIL(Q0.0)! Aggiungi un ramo in più a ogni rung di valvola clamp: NO(M7.0), dove M7.0 = passo 70…80 AND M4.0. Per i clamp 4–6 aggiungi CMP(MW21==2) così l’Utensile A non riceve mai aria su un clamp che non ha.",
+"Uscita da MANUAL: un bit «una valvola qualsiasi accesa» (sei NO(Q0.x) in parallelo) decide tra il passo 70 (tieni i clamp) e il passo 0 (rileggi l’utensile). Metti il rung OFF NC(I4.0) NC(I4.1) MOV(0,MW22) dopo tutti i rung dei passi."
+],
+"tests": [
+"OFF: niente si muove",
+"MANUAL: i tasti commutano i clamp",
+"MANUAL: i tasti dei clamp mancanti sono ignorati",
+"MANUAL: avvitatura solo con clamp chiusi e un pezzo",
+"Il ritorno in AUTO richiede il riposo: RESET = torna a riposo",
+"MANUAL a metà ciclo tiene chiusi i clamp",
+"Regressione AUTO: ciclo con Utensile A"
+]
+},
+{
+"id": "fixture-c",
+"level": 6,
+"plant": "fixture",
+"title": "Stazione con attrezzatura 4/5: aggiungi l’Utensile C",
+"brief": "La produzione ha comprato un terzo utensile. Estendi il programma ladder a 2 utensili (caricato come base di partenza). <b>Utensile C</b>: codice <b>4004</b>, <b>4 clamp</b>: clamp <b>1+2</b> insieme, poi <b>3</b>, poi <b>4</b>; lavorazione <b>1.5 s</b>; rilascio di <b>tutti insieme</b>. Numero utensile <b>3</b> in MW21, messaggio HMI <b>15</b> quando l’Utensile C è pronto, conta i suoi pezzi in <b>MW27</b>. L’Utensile A e l’Utensile B devono continuare a funzionare esattamente come prima, e un codice sconosciuto deve ancora generare l’allarme 2. <i>Nota quanti rung devi toccare: per questo le macchine grandi usano tabelle di ricette (vedi la versione ST).</i>",
+"hints": [
+"Dai all’Utensile C il suo blocco di passi, come gli altri: 50 pronto, 51 clamp 1+2, 52 clamp 3, 53 clamp 4, 54 lavorazione (nuovo timer TON(T4,1500ms)), 55 tutti e quattro aperti, 58 togli il pezzo.",
+"Aggiungi il rung del codice CMP(MW22==1) NO(I0.5) CMP(AIW2==4004) MOV(50,MW22) PRIMA dei rung «codice sconosciuto».",
+"Poi visita ogni rung che elenca gli intervalli degli utensili e aggiungi un ramo per l’Utensile C: numero utensile, ciclo attivo (STOP), watchdog, valvole clamp 1–4, lavorazione, spie verde e ambra, messaggi 5–8. Dimenticarne uno è il classico bug quando si aggiunge un utensile."
+],
+"tests": [
+"Utensile C: 1+2, 3, 4, lavorazione 1.5 s, rilascio insieme",
+"Regressione AUTO: ciclo con Utensile A",
+"L’Utensile B funziona ancora",
+"Un codice sconosciuto dà ancora allarme"
+]
+},
+{
+"id": "fixture-orders",
+"level": 6,
+"plant": "fixture",
+"title": "Stazione con attrezzatura 5/5: ordini di produzione e cambio attrezzaggio",
+"brief": "La stazione ora lavora secondo un <b>piano di produzione</b>: <b>2 pezzi con l’Utensile A</b>, poi <b>1 con l’Utensile B</b>, poi <b>1 con l’Utensile C</b>. Parti dal tuo programma a 3 utensili (caricato come base di partenza). Mostra l’ordine corrente sull’HMI: utensile richiesto in <b>MW30</b>, pezzi fatti in <b>MW31</b>, quantità in <b>MW32</b>. Quando un ordine è completo, la macchina chiede l’utensile successivo: messaggio <b>12 / 13 / 14</b> (monta Utensile A / B / C), spia ambra, nessuna spia verde, START bloccato. Se l’operatore monta l’<b>utensile sbagliato</b>, rifiutalo alla lettura del codice a barre con l’<b>allarme 6</b>. Quando l’intero piano è completo: messaggio <b>16</b>, MW30 = 0; il tasto HMI <b>C/O</b> (I3.7) ricarica poi il piano.",
+"hints": [
+"Tieni l’indice dell’ordine in una word: MW33 = 1, 2, 3 (4 = piano completo). Avvialo con CMP(MW33==0) MOV(1,MW33). Piccoli rung «tabella» trasformano l’indice in dati: CMP(MW33==1) MOV(1,MW30) e CMP(MW33==1) MOV(2,MW32), e così via.",
+"Un bit M8.1 = CMP(MW21==MW30) significa «l’utensile montato è quello che l’ordine richiede». Metti NO(M8.1) in serie con ogni rung START e con la spia verde. Quando è off in un passo pronto, mostra 11 + MW30 (12/13/14).",
+"Conta nei passi di «togli il pezzo» con ADD(MW31,1,MW31) (metti questo rung prima che i passi tornino a «pronto»). Poi CMP(MW31>=MW32) → ADD(MW33,1,MW33) e MOV(0,MW31).",
+"Utensile sbagliato = lettura OK, il codice è noto, ma non è l’utensile dell’ordine, per esempio CMP(AIW2==1001) CMP(MW30<>1). Controllalo PRIMA dei rung che saltano ai passi pronto."
+],
+"tests": [
+"Mostra il primo ordine",
+"Dopo 2 pezzi chiede l’Utensile B",
+"L’utensile sbagliato viene rifiutato (allarme 6)",
+"Piano completo: A ×2, B, C",
+"Il tasto C/O ricarica il piano"
+]
+},
+{
+"id": "pp-cycle",
+"level": 6,
+"plant": "pickplace",
+"title": "Pick & place 4/8: un ciclo completo",
+"brief": "Metti tutto insieme. Premi <b>START</b> a riposo (asse al prelievo, Z su, espulsore a riposo): <b>alimenta</b> un pezzo (salta se un pezzo è già in attesa), <b>Z giù</b>, <b>afferra</b>, <b>Z su</b>, <b>X a destra fino al nastro</b>, aspetta che la <b>posizione di deposito sia libera</b> (I1.6), <b>Z giù</b>, <b>rilascia</b>, <b>Z su</b>, <b>X a sinistra fino al prelievo</b>. Mai muovere X se Z non è su. Il <b>nastro</b> (Q0.6) porta via un pezzo depositato finché la posizione di deposito è occupata, ma solo con la ventosa su.",
+"hints": [
+"Scrivi prima la tabella dei passi. 0 riposo, 1 espulsione, 2 espulsore indietro, 3 Z giù, 4 presa, 5 Z su, 6 X al nastro, 7 attesa posto libero, 8 Z giù, 9 rilascio, 10 Z su, 11 X al prelievo.",
+"Il passo 0 ha due uscite: 0 → 1 se il prelievo è vuoto, 0 → 3 se un pezzo è già lì.",
+"«Aspetta un posto libero» è un passo senza nessuna uscita. Il nastro è un piccolo rung a parte: NC(posto libero) AND Z su → nastro acceso.",
+"Spegni X con il suo sensore di destinazione dentro il rung di uscita (CMP(MW0==6) NC(I1.2)), non solo con il cambio di passo."
+],
+"tests": [
+"Consegna un pezzo al nastro",
+"Si muove nell’ordine giusto",
+"Aspetta un posto libero sul nastro",
+"Un pezzo già in attesa viene prelevato senza alimentare",
+"Niente da fare senza pezzi"
+]
+},
+{
+"id": "bug-pp-crash",
+"level": 6,
+"plant": "pickplace",
+"title": "Caccia al bug: la ventosa va a sbattere",
+"brief": "Un collega ha «ottimizzato» il ciclo pick & place per risparmiare tempo. Ora la stazione sbatte contro il prelievo e, una volta risolto questo, lascia cadere i pezzi sopra il nastro. Il programma è caricato come base di partenza. Trova e correggi <b>entrambi</b> i bug. Il compito è lo stesso di «Pick & place 4/8».",
+"hints": [
+"Eseguilo lentamente (¼×) e guarda la word del passo MW0 quando avviene lo schianto. Quali uscite sono accese in quel passo?",
+"Muovere X «mentre la ventosa sale» significa muoversi con la ventosa ancora giù. Solo il passo 6 può muovere a destra.",
+"Secondo bug: in quale passo si spegne il vuoto? Il pezzo deve prima essere appoggiato sul nastro (passo 9)."
+],
+"tests": [
+"Consegna un pezzo al nastro",
+"Si muove nell’ordine giusto",
+"Aspetta un posto libero sul nastro",
+"Un pezzo già in attesa viene prelevato senza alimentare",
+"Niente da fare senza pezzi"
+]
+},
+{
+"id": "pp-sort",
+"level": 6,
+"plant": "pickplace",
+"title": "Pick & place 5/8: pezzi diversi, posti diversi",
+"brief": "Ora i pezzi sono misti. I pezzi <b>metallici</b> vanno sul <b>nastro</b>, i pezzi di <b>plastica</b> nello <b>scivolo scarti</b>: l’asse deve fermarsi <b>a metà</b>, sul sensore dello scivolo. Il sensore metallo (I0.7) vede il pezzo solo mentre è al prelievo, quindi <b>ricorda il tipo</b> prima di sollevarlo. Conta i pezzi metallici in <b>MW10</b> e gli scarti in <b>MW11</b>. Un ciclo per ogni START. Tornando dal nastro l’asse passa sul sensore dello scivolo: non deve fermarsi lì.",
+"hints": [
+"Ricorda il tipo al passo 3 (ventosa che scende, pezzo ancora al prelievo): RST(M1.0), poi NO(I0.7) SET(M1.0).",
+"Dirama dopo Z su: passo 5 → 6 (nastro) se M1.0, 5 → 20 (scivolo) se NOT M1.0. Il blocco dello scivolo 20–23 termina saltando al passo comune «torna a casa» 11.",
+"Conta sulla transizione: metti ADD(MW10,1,MW10) su un rung con la stessa condizione della transizione 9 → 10, posizionato prima di essa."
+],
+"tests": [
+"Pezzo metallico → nastro",
+"Pezzo di plastica → si ferma allo scivolo",
+"Non si ferma allo scivolo al ritorno",
+"Seleziona metallo, metallo, plastica"
+]
+},
+{
+"id": "pp-auto",
+"level": 6,
+"plant": "pickplace",
+"title": "Pick & place 6/8: modo automatico e stop di ciclo",
+"brief": "Fai lavorare la stazione da sola. <b>START</b> (solo a riposo) avvia il funzionamento <b>automatico</b>: ciclo dopo ciclo, con selezione come in 5/8. <b>Spia verde</b> mentre lavora. <b>STOP</b> (cablato NC) è uno <b>stop di ciclo</b>: il pezzo in corso viene finito e la stazione si ferma a riposo. Quando i pezzi finiscono (magazzino vuoto e niente al prelievo) la stazione si ferma a riposo e si accende la <b>spia ambra</b>; START è rifiutato finché non ci sono pezzi. Un nastro bloccato fa aspettare la ventosa sopra di esso, senza abbassarsi.",
+"hints": [
+"Un latch di marcia M0.2: (START AND a riposo) OR M0.2, in serie con STOP e «non fermo senza pezzi».",
+"Sostituisci P(START) sui rung 0 → 1 e 0 → 3 con il bit di marcia. La sequenza in sé non cambia: STOP azzera solo il bit di marcia, quindi il ciclo corre fino alla fine.",
+"Pezzi finiti: M0.3 = NC(magazzino con pezzi) NC(pezzo al prelievo). Fermati su di esso solo al passo 0, mai a metà ciclo."
+],
+"tests": [
+"Funziona da solo e seleziona",
+"STOP = stop di ciclo: finisce il pezzo, si ferma a riposo",
+"Si ferma quando i pezzi finiscono",
+"START non fa niente senza pezzi",
+"Aspetta un posto libero sul nastro"
+]
+},
+{
+"id": "pp-home",
+"level": 6,
+"plant": "pickplace",
+"title": "Pick & place 7/8: watchdog, allarmi e homing",
+"brief": "Le macchine vere si bloccano. Aggiungi un <b>watchdog</b>: ogni passo che aspetta un movimento deve finire entro <b>3 s</b>, altrimenti vai al <b>passo di allarme 90</b>: spia rossa, movimenti off, automatico off, e salva il passo bloccato in <b>MW1</b> così il manutentore sa dove guardare. Mai lasciar cadere un pezzo: se il vuoto era attivo, resta attivo in allarme. <b>RESET</b> (in allarme, oppure a riposo ma non a casa) esegue l’<b>homing</b> della stazione in ordine sicuro: <b>prima Z su, poi X al prelievo</b>, e se un pezzo è ancora trattenuto, rimettilo sul prelievo. START funziona solo a riposo. Prova con «Inceppa il magazzino», «Inceppa l’asse X», «Mancanza rete a metà ciclo» e «Fermo tra due stazioni».",
+"hints": [
+"Watchdog come nella stazione con attrezzatura: RST(T5) quando MW0 è diverso dall’ultimo scan (MW3), TON(T5,3s) nei passi di movimento (non 0, non 7 «attesa posto libero», non 90), e MOV(MW0,MW3) alla fine.",
+"L’homing è solo qualche passo in più: 30 Z su → 31 X a sinistra → 32 decidi: trattiene un pezzo? → 33 giù → 34 rilascio → 35 su → 0.",
+"Tieni il vuoto in allarme e in homing con un ramo di autoritenuta: CMP(MW0==90) NO(Q0.5) in parallelo con i normali intervalli del vuoto."
+],
+"tests": [
+"Magazzino inceppato → allarme con il numero del passo",
+"Asse X bloccato → allarme 6, il pezzo non cade mai",
+"Homing dopo una mancanza rete: prima Z su, poi X",
+"Fermo tra due stazioni: RESET riporta a casa l’asse",
+"Seleziona ancora in automatico"
+]
+},
+{
+"id": "pp-station",
+"level": 6,
+"plant": "pickplace",
+"title": "Pick & place 8/8: stazione completa con modo passo-passo",
+"brief": "Il progetto finale: tutto quello di 7/8 più un <b>modo passo-passo</b> per la messa in servizio. Con il selettore <b>Modo passo-passo</b> (I1.7) attivo, la stazione avanza <b>esattamente un passo per ogni pressione di START</b>, e le uscite del passo corrente restano accese fino alla pressione successiva. I movimenti devono comunque fermarsi sui loro sensori (l’asse non deve superare lo scivolo mentre aspetta). Il watchdog è spento in modo passo-passo. Con il selettore off tutto gira in automatico come prima.",
+"hints": [
+"Fai scrivere ai rung di transizione il passo SUCCESSIVO in MW4 invece che in MW0. Primo rung: MOV(MW0,MW4). Ultimo rung di transizione: M0.6 → MOV(MW4,MW0). Così ogni scan fa al massimo un passo, e il modo passo-passo deve solo controllare quell’ultimo rung.",
+"M0.6 = NC(Modo passo-passo) OR P(START). Aggiungi NO(M0.6) anche ai rung di conteggio, altrimenti un passo in attesa conta a ogni scan.",
+"I rung di homing e di allarme continuano a scrivere MW0 direttamente: devono funzionare in ogni modo."
+],
+"tests": [
+"Modo passo-passo: un passo per ogni pressione di START",
+"Modo passo-passo: nessun allarme watchdog durante l’attesa",
+"Modo passo-passo: l’asse si ferma sul sensore dello scivolo",
+"Modo normale: seleziona in automatico",
+"Asse X bloccato → allarme 6, il pezzo non cade mai",
+"Homing dopo una mancanza rete: prima Z su, poi X"
+]
+}
+]

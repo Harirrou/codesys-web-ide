@@ -1,0 +1,121 @@
+[
+ {
+  "id": "alarm-handling",
+  "title": "Alarms को professional तरीके से संभालना",
+  "summary": "Alarm सिर्फ एक lamp नहीं होता। उसे filter करें, latch करें, operator से acknowledge करवाएँ, नए alarm पर horn बजाएँ और दिखाएँ कि कौन-सा alarm सबसे पहले आया।",
+  "body": "\n<h3>Alarm को क्या करना चाहिए</h3>\n<p>Alarm किसी व्यक्ति को बताता है कि किसी चीज़ पर action लेना है। वह कभी छूटना नहीं चाहिए, चाहे समस्या सिर्फ़ एक पल की रही हो, और वह बेवजह बजना भी नहीं चाहिए। हर plant यही pattern इस्तेमाल करता है (standard ISA-18.2 इसे बताता है):</p>\n<div class=\"tbl\"><table>\n<tr><th>State</th><th>कारण अभी भी है?</th><th>Acknowledge हुआ?</th><th>Lamp</th><th>Horn</th></tr>\n<tr><td>Normal</td><td>नहीं</td><td>-</td><td>बंद</td><td>बंद</td></tr>\n<tr><td>नया alarm</td><td>हाँ</td><td>नहीं</td><td><b>flashing</b></td><td><b>चालू</b></td></tr>\n<tr><td>Acknowledged</td><td>हाँ</td><td>हाँ</td><td>steady</td><td>बंद</td></tr>\n<tr><td>चला गया, acknowledge नहीं हुआ</td><td>नहीं</td><td>नहीं</td><td>flashing</td><td>चालू</td></tr>\n<tr><td>चला गया और acknowledged</td><td>नहीं</td><td>हाँ</td><td>बंद (normal)</td><td>बंद</td></tr>\n</table></div>\n[[sim:alarm]]\n<h3>बुनियादी हिस्से</h3>\n<ul>\n<li><b>Filter</b>: raw signal पर 0.5 … 5 s का TON, ताकि छींटे या pressure का थोड़ा गिरना plant को न रोके। जो trips लोगों या equipment को तुरंत नुकसान से बचाते हैं, उनमें कोई delay नहीं होती।</li>\n<li><b>Latch</b>: filter किए हुए signal की rising edge पर “active” को SET करें। Latch के बिना 0.2 s की fault कोई निशान नहीं छोड़ती।</li>\n<li><b>Not acknowledged</b>: दूसरा bit, जो “active” के साथ SET होता है और ACK से RESET होता है।</li>\n<li><b>Clear</b>: “active” तभी reset होता है जब कारण जा चुका हो <b>और</b> acknowledge हो चुका हो।</li>\n<li><b>Lamp</b> = (not acknowledged AND clock) OR (active AND acknowledged)। <b>Horn</b> = कोई भी not acknowledged alarm, इसलिए नया alarm horn को फिर बजाता है।</li>\n</ul>\n<h3>Trip या warning?</h3>\n<p>हर alarm को एक class दें: <b>trip</b> मशीन को रोकता है (low oil pressure), <b>warning</b> सिर्फ़ सूचना देती है (filter गंदा हो रहा है)। Program रोकने और restart को block करने के लिए “any trip active” bit इस्तेमाल करता है।</p>\n<h3>First-out</h3>\n<p>जब मशीन trip होती है, तो अक्सर एक fault एक सेकंड के भीतर बाकी faults पैदा कर देती है: oil नहीं → bearing गरम → overload। सारे lamps जलते हैं, पर कारण सिर्फ़ <b>पहला</b> है। First-out memory उस पहले alarm का नंबर रखती है जो सब कुछ clear होने के बाद आया: हर alarm की edge अपना नंबर तभी लिखती है जब memory अभी 0 हो।</p>\n<h3>इसे एक बार लिखें</h3>\n<p>Alarm logic block बनाने के लिए एकदम सही है: FB_Alarm, जिसमें Cond और Ack input हैं, Active, Unack और Lamp output हैं, और हर alarm के लिए एक बार call होता है। Plants अक्सर HMI के लिए alarm bits को words में इकट्ठा करते हैं (हर word में 16 alarms)।</p>\n<div class=\"callout tip\"><b>असली tools में:</b> TIA Portal के HMIs alarm bits पढ़कर texts, time stamps और acknowledgement दिखाते हैं (ProDiag इन्हें बना सकता है)। Rockwell में ALMD / ALMA instructions और FactoryTalk alarms हैं। CODESYS में alarm manager है। ये सभी इसी state table को लागू करते हैं।</div>\n<div class=\"callout where\"><b>कहाँ:</b> हर machine और process plant में। एक साथ बहुत सारे alarms (“alarm flood”) ज़रूरी alarm को छिपा देते हैं: अच्छा filter लगाएँ, first-out इस्तेमाल करें, और सिर्फ़ उसी पर alarm दें जिस पर action चाहिए।</div>",
+  "takeaways": [
+   "Filter, latch, acknowledge: छोटी fault कभी न छूटे, बेवजह alarm भी न बजे।",
+   "Flashing = नया, steady = acknowledged पर अभी भी मौजूद।",
+   "Horn हर unacknowledged alarm पर बजता है, इसलिए नया alarm उसे फिर बजाता है।",
+   "First-out trip का कारण दिखाता है।",
+   "एक alarm block, हर alarm के लिए एक बार call।"
+  ],
+  "mistakes": [
+   "Lamp सीधे sensor से जुड़ा है: छोटी fault कोई निशान नहीं छोड़ती।",
+   "कारण मौजूद होते हुए ACK alarm को clear कर देता है।",
+   "Filter नहीं: छींटे और dips plant को रोक देते हैं।",
+   "सब कुछ के लिए एक ही “general fault” lamp।"
+  ],
+  "sims": {
+   "alarm": {
+    "note": "Fault को 2 s के लिए ON करें: horn बजता है और lamp flash करता है। ACK: lamp steady हो जाता है। Fault OFF: lamp बंद। अब इसे 2 s के लिए ON करें और ACK से पहले OFF कर दें: जब तक आप acknowledge नहीं करते, lamp flash करता रहता है।",
+    "inputs": {
+     "I0.0": "Field में fault",
+     "I0.5": "ACK"
+    },
+    "outputs": {
+     "Q0.0": "Alarm lamp",
+     "Q0.5": "Horn"
+    }
+   }
+  }
+ },
+ {
+  "id": "hmi-design",
+  "title": "HMI screen बनाएँ: tags, buttons, limits और design rules",
+  "summary": "HMI क्या है और क्या नहीं, हर element के पीछे कौन-सा tag होता है, START momentary button क्यों है, पाँच design rules, user levels, और WinCC, FactoryTalk View, Vijeo Designer, CODESYS और Sysmac में नाम। साथ में screen builder जिसे आप चला सकते हैं।",
+  "body": "\n<h3>HMI असल में क्या है</h3>\n<p>HMI मशीन की touch screen है। यह <b>कुछ भी control नहीं करती</b>। यह सिर्फ़ दो काम करती है: PLC tags में values <b>लिखती</b> है (button एक bit लिखता है, input field एक number लिखती है), और PLC tags को <b>पढ़कर</b> दिखाती है (lamps, numbers, bars, alarms)।</p>\n<div class=\"callout tip\"><b>Rule:</b> सारी logic PLC में रहती है। अगर screen freeze हो जाए या निकाल दी जाए, तब भी मशीन सुरक्षित रहनी चाहिए और अपने rules निभाती रहनी चाहिए। HMI एक खिड़की है, दिमाग नहीं।</div>\n\n<h3>Elements और हर एक के पीछे का tag</h3>\n<div class=\"tbl\"><table>\n<tr><th>Element</th><th>पढ़ता या लिखता है</th><th>Tag type</th><th>ध्यान दें</th></tr>\n<tr><td>Push button</td><td>एक bit लिखता है</td><td>BOOL (एक M bit, कभी input I नहीं)</td><td><b>Momentary</b> इस्तेमाल करें: सिर्फ़ दबे रहने तक 1</td></tr>\n<tr><td>Switch</td><td>ऐसा bit लिखता है जो टिका रहता है</td><td>BOOL</td><td>Auto / manual के लिए ठीक, start के लिए नहीं</td></tr>\n<tr><td>Lamp</td><td>एक bit पढ़ता है</td><td>BOOL</td><td>असली output दिखाएँ, button का bit नहीं</td></tr>\n<tr><td>Number display</td><td>एक number पढ़ता है</td><td>INT, REAL</td><td>हमेशा unit दिखाएँ</td></tr>\n<tr><td>Number input</td><td>एक number लिखता है</td><td>INT, REAL</td><td>Min और Max, और PLC में फिर से check</td></tr>\n<tr><td>Bar graph, trend</td><td>एक number पढ़ता है</td><td>INT, REAL</td><td>असली units में scale करें</td></tr>\n<tr><td>Alarm banner</td><td>Alarm bits पढ़ता है</td><td>BOOL या bits का word</td><td>हर alarm के लिए एक साफ़ text</td></tr>\n<tr><td>Screen button</td><td>PLC में कुछ नहीं</td><td>कोई नहीं</td><td>Settings को user level से lock करें</td></tr>\n</table></div>\n\n<h3>Try it: pump के लिए screen बनाएँ, फिर उसे चलाएँ</h3>\n<p>आपको एक खाली screen और एक छोटे pump program के tags मिलते हैं। एक START और एक STOP button, एक lamp, एक bar graph, setpoint के लिए एक input और एक alarm banner जोड़ें। फिर <b>Run</b> दबाएँ और अपनी screen को operator की तरह इस्तेमाल करें। Checklist बताती है कि क्या कम है, और पाँच design rules बताते हैं कि अच्छी screen में क्या चाहिए।</p>\n[[hw:hmi]]\n\n<h3>START momentary button क्यों होना चाहिए</h3>\n<p>“Set” button 1 लिखकर उसे वहीं छोड़ देता है। तब PLC को START हमेशा दबा हुआ दिखता है। Stop या power cut के बाद मशीन <b>अपने आप फिर start</b> हो जाती है। Momentary button में bit सिर्फ़ तब 1 होता है जब उँगली screen पर हो, बिल्कुल असली push button की तरह। PLC का seal-in pump को चलता रखता है।</p>\n<p>एक और जाल: screen का connection <b>उँगली button पर रहते हुए</b> टूट सकता है। तब PLC में bit 1 ही रह जाता है। अच्छे programs HMI के command bits को इस्तेमाल करने के बाद PLC में reset कर देते हैं।</p>\n\n<h3>पाँच design rules (rule 3 ISA-101 से है; बाकी अच्छी practice और safety standards से)</h3>\n<ol>\n<li>Start और stop commands के लिए <b>Momentary buttons</b>।</li>\n<li><b>Screen पर E-stop नहीं।</b> Screen freeze हो सकती है। Emergency stop असली, hard-wired button होता है।</li>\n<li><b>Grey background, रंग सिर्फ़ abnormal states के लिए।</b> अगर सब कुछ रंगीन है, तो लाल alarm अलग नहीं दिखता। Normal = grey, alarm = लाल, warning = पीला।</li>\n<li><b>हर number पर unit।</b> 60 क्या? Percent, litres, bar?</li>\n<li><b>हर input पर limits</b>, और वही limits PLC में फिर से। गलत number आने का रास्ता सिर्फ़ HMI नहीं है।</li>\n</ol>\n\n<h3>Users और locked screens</h3>\n<p>Operator start, stop और setpoint बदल सकता है। Alarm limits और timers सिर्फ़ technician बदल सकता है। इसलिए settings screens को <b>user level</b> मिलता है, और HMI उन्हें खोलने से पहले login माँगती है।</p>\n\n<h3>हर brand में वही चीज़ें</h3>\n<div class=\"tbl\"><table>\n<tr><th>Brand</th><th>HMI software</th><th>Screen को कहते हैं</th><th>Tag link को कहते हैं</th></tr>\n<tr><td>Siemens</td><td>TIA Portal में WinCC (Basic, Comfort, Unified)</td><td>Screen</td><td>PLC tag से जुड़ा HMI tag</td></tr>\n<tr><td>Rockwell</td><td>FactoryTalk View ME / SE (PanelView)</td><td>Display</td><td>Controller के shortcut से tag</td></tr>\n<tr><td>Schneider</td><td>Vijeo Designer / EcoStruxure Operator Terminal Expert</td><td>Panel</td><td>Variable</td></tr>\n<tr><td>CODESYS, TwinCAT</td><td>Built-in visualisation (TwinCAT HMI)</td><td>Visualisation</td><td>खुद program का variable</td></tr>\n<tr><td>Omron</td><td>NA panel के साथ Sysmac Studio</td><td>Page</td><td>Variable mapping</td></tr>\n</table></div>\n<div class=\"callout where\"><b>कहाँ:</b> लगभग हर मशीन पर कम से कम एक panel होता है। Interview में अक्सर पूछा जाता है: “E-stop को HMI पर क्यों नहीं रखते?” और “HMI का connection टूट जाए तो क्या होता है?” अगला कदम: <a href=\"#lesson-alarm-handling\">Alarms को professional तरीके से संभालना</a> और <a href=\"#lesson-hmi-texts\">HMI text lists</a>।</div>",
+  "takeaways": [
+   "HMI सिर्फ़ PLC tags पढ़ती और लिखती है। Logic PLC में रहती है।",
+   "Start और stop momentary buttons हैं।",
+   "Lamp असली output दिखाता है, command नहीं।",
+   "Grey screens, रंग सिर्फ़ abnormal states के लिए।",
+   "हर number पर unit और limits, और limits PLC में फिर से।"
+  ],
+  "mistakes": [
+   "START के लिए set या toggle button: मशीन अपने आप फिर start हो जाती है।",
+   "Screen पर बनाया हुआ E-stop button।",
+   "Button के bit से जुड़ा lamp: pump न चलने पर भी जल जाता है।",
+   "बिना limits का input: operator 9999 टाइप कर देता है।",
+   "Settings हर user के लिए खुली।"
+  ]
+ },
+ {
+  "id": "dint-real",
+  "title": "बड़े numbers: 32-bit DINT और REAL",
+  "summary": "16-bit word 32 767 पर रुक जाता है। 32-bit double words (DINT) और floating point (REAL) कब इस्तेमाल करें, पहले गुणा करने का rule, MOD, और हर एक के जाल।",
+  "body": "\n<h3>Data types</h3>\n<div class=\"tbl\"><table>\n<tr><th>Type</th><th>Size</th><th>Range</th><th>PLC Start</th><th>किसके लिए</th></tr>\n<tr><td>BOOL</td><td>1 bit</td><td>0 / 1</td><td>I, Q, M bits</td><td>signals</td></tr>\n<tr><td>INT</td><td>16 bit</td><td>−32 768 … 32 767</td><td>MW, AIW, AQW</td><td>analog values, छोटी counts, steps</td></tr>\n<tr><td>DINT</td><td>32 bit</td><td>−2 147 483 648 … 2 147 483 647</td><td><b>MD</b>, HC</td><td>totals, encoder positions, बड़े intermediate results</td></tr>\n<tr><td>REAL</td><td>32 bit</td><td>±3.4·10<sup>38</sup>, लगभग 7 digits</td><td>MR0 … MR99</td><td>physics, PID, flow totals</td></tr>\n</table></div>\n<h3>Overflow: चुपचाप मारने वाला</h3>\n<p>(AIW0 − 6400) × 5000 अधिकतम 128 000 000 तक जाता है। 16-bit word में यह नहीं समाता। Brand के हिसाब से result या तो <b>wrap around</b> हो जाता है (32 767 + 1 = −32 768) और overflow flag set करता है, या limit पर रुक (clamp) जाता है; PLC Start limit पर clamp करता है। दोनों हालत में number बेकार है, और program उसी के साथ चलता रहता है।</p>\n[[sim:dint]]\n<h3>Integer maths के तीन rules</h3>\n<ol>\n<li><b>पहले गुणा, आख़िर में भाग।</b> Integer division fraction फेंक देता है: 5248 ÷ 256 = 20, 20.5 नहीं। पहले भाग देने से precision जाती है; पहले गुणा करने से बनी रहती है।</li>\n<li><b>Intermediate को इतना बड़ा रखें कि समा जाए</b>: गुणनफल को DINT (MD) में रखें, भाग दें, और result वापस INT में समा जाता है।</li>\n<li><b>शेष के लिए MOD इस्तेमाल करें</b>: 35 100 ÷ 1000 = 35 metres, 35 100 MOD 1000 = 100 mm।</li>\n</ol>\n<h3>Fixed point: REAL के बिना decimals</h3>\n<p>Integers रखें, पर छोटी unit चुनें: temperature 0.1 °C में (215 = 21.5 °C), pressure 0.01 bar में, weight 10 g में। तेज़, सटीक और compare करने में आसान। कई sensors (IO-Link) values इसी तरह भेजते हैं।</p>\n<h3>REAL (floating point)</h3>\n<p>असली PLCs REAL में भी calculation करते हैं: TIA Portal में NORM_X और SCALE_X 0 … 27648 को 0.0 … 100.0 % में बदलते हैं; Studio 5000 और CODESYS में आप REAL tags को CPT या ST में लिखते हैं। दो जाल:</p>\n<ul>\n<li><b>REAL को कभी = से compare न करें</b>: 0.1 को दस बार जोड़ने पर ठीक 1.0 नहीं मिलता। ≥ / ≤ या band इस्तेमाल करें।</li>\n<li><b>REAL totals गिनना बंद कर देते हैं</b>: लगभग 7 digits होने से 16 777 216 + 1 फिर भी 16 777 216 रहता है। Totals को DINT (या LREAL) में रखें।</li>\n</ul>\n<div class=\"callout tip\"><b>Siemens memory:</b> MD20 = MW20 + MW22। अगर आप MD20 इस्तेमाल करते हैं, तो MW20 और MW22 खाली रखें। PLC Start में MD और MW अलग-अलग हैं।</div>\n<div class=\"callout where\"><b>कहाँ:</b> production totals, energy counters, encoder positions, बड़े factors वाला recipe maths, flow totals। जब भी कोई number 32 767 पार कर सकता है, DINT इस्तेमाल करें।</div>",
+  "takeaways": [
+   "INT 32 767 पर रुकता है; DINT 2.1 अरब तक जाता है।",
+   "पहले गुणा, आख़िर में भाग, बीच में DINT के साथ।",
+   "MOD शेष देता है।",
+   "Fixed point (0.1 °C, 0.01 bar) integers से decimals देता है।",
+   "REAL को कभी = से compare न करें; totals DINT में रखें।"
+  ],
+  "mistakes": [
+   "पहले भाग देकर fraction खो देना।",
+   "16-bit total जो 32 767 पर रुक जाता है (या wrap हो जाता है)।",
+   "REAL को = 0.3 से compare करना।",
+   "Siemens पर: MD20 और MW22 को अलग-अलग कामों में इस्तेमाल करना।"
+  ],
+  "sims": {
+   "dint": {
+    "note": "MW10 = litres (0 … 5000), सही। MW12 = वही formula 16 bits में: लगभग हर जगह गलत। Slider हिलाकर तुलना करें।",
+    "inputs": {
+     "AIW0": "Level transmitter"
+    },
+    "outputs": {}
+   }
+  }
+ },
+ {
+  "id": "real-scaling",
+  "title": "REAL numbers: NORM_X और SCALE_X से scale करें, फिर round करें",
+  "summary": "PLC में decimals वाले numbers: REAL memory, raw analog value को दो steps में scale करना, ROUND या TRUNC से वापस whole number पाना, और चार classic जाल।",
+  "body": "\n<h3>REAL क्यों?</h3>\n<p>Whole numbers point के बाद का सब कुछ खो देते हैं: 7 / 2 = 3। Scaling, flow, temperature और PID के लिए आपको 3.5 चाहिए। <b>REAL</b> decimals वाला number है (floating point, 32 bits)। Lab में REAL memory <code>MR0</code> … <code>MR99</code> है, और आप <code>12.5</code> जैसे REAL numbers लिख सकते हैं।</p>\n\n<h3>दो steps में scaling: पहले NORM_X, फिर SCALE_X</h3>\n<p>Analog input एक raw number देता है, जैसे 0 … 10 V के लिए 0 … 27648। आपको 0.0 … 100.0 % चाहिए। Siemens यह दो छोटे steps में करता है, और Lab भी वैसा ही करता है:</p>\n<ol>\n<li><code>NORM_X(0,AIW0,27648,MR0)</code>: “value min और max के बीच कहाँ है?” जवाब हमेशा <b>0.0 … 1.0</b> होता है। आधे रास्ते पर 0.5 मिलता है।</li>\n<li><code>SCALE_X(0.0,MR0,100.0,MR1)</code>: 0.0 … 1.0 को अपनी range तक खींचें। 0.5 से 50.0 मिलता है।</li>\n</ol>\n<p>दोनों steps के पीछे का formula:</p>\n<p><code>out = (in − inMin) × (outMax − outMin) / (inMax − inMin) + outMin</code></p>\n<p>4–20 mA sensor के लिए raw minimum channel की setting पर निर्भर करता है। Channel 4–20 mA पर set है: 4 mA पहले से ही 0 है। Channel 0–20 mA पर set है: 4 mA = 5530, इसलिए <code>NORM_X(5530,AIW0,27648,MR0)</code> इस्तेमाल करें। 4 mA से नीचे result negative हो जाता है: टूटे wire का अच्छा संकेत।</p>\n<div class=\"tbl\"><table>\n<tr><th>Software</th><th>Scale कैसे करें</th></tr>\n<tr><td>TIA Portal</td><td>NORM_X + SCALE_X</td></tr>\n<tr><td>Studio 5000</td><td>Formula के साथ CPT (SLC और MicroLogix पर SCP)</td></tr>\n<tr><td>CODESYS, TwinCAT</td><td>ST में formula, या Util library का LIN_TRAFO</td></tr>\n<tr><td>Schneider, Omron</td><td>ST में formula, या analog card का scaling block</td></tr>\n</table></div>\n\n<h3>वापस whole number में: CONV, ROUND, TRUNC</h3>\n<p>HMI, counter का preset या analog output को अक्सर फिर से whole number चाहिए। REAL अपने आप word में नहीं जाता: आपको बताना पड़ता है कि <b>कैसे</b>।</p>\n<div class=\"tbl\"><table>\n<tr><th>Instruction</th><th>2.4</th><th>2.5</th><th>3.5</th><th>2.9</th><th>−2.9</th></tr>\n<tr><td><code>ROUND</code> (और <code>CONV</code>)</td><td>2</td><td>2</td><td>4</td><td>3</td><td>−3</td></tr>\n<tr><td><code>TRUNC</code></td><td>2</td><td>2</td><td>3</td><td>2</td><td>−2</td></tr>\n</table></div>\n<p>2.5 → 2 और 3.5 → 4 देखें: Siemens और Rockwell आधे (.5) को <b>even</b> number की ओर round करते हैं। TRUNC बस decimals काट देता है।</p>\n<p>अगर आप REAL को word में MOV करते हैं, तो Lab type error दिखाता है, जैसे TIA Portal दिखाता है। यह मदद है: चुपचाप होने वाला conversion एक classic bug है।</p>\n\n<h3>REAL के चार जाल</h3>\n<ul>\n<li><b>“Equal” से कभी compare न करें।</b> 0.1 को दस बार जोड़ने पर 1.0000001 मिलता है, 1.0 नहीं। ≥ और ≤ इस्तेमाल करें, या <code>LIM</code> से छोटी window।</li>\n<li><b>सिर्फ़ लगभग 7 digits।</b> REAL में totalizer बड़ा होने पर छोटी मात्राएँ गिनना बंद कर देता है: 16 777 216 + 1 फिर भी 16 777 216 है। DINT में गिनें।</li>\n<li><b>Zero से भाग।</b> min = max होने पर NORM_X zero से भाग देता है। Lab में PLC error के साथ रुक जाता है, जैसे असली CPU रुक सकता है।</li>\n<li><b>REAL गिनती के लिए नहीं है।</b> Parts, steps और indexes whole numbers रहते हैं।</li>\n</ul>\n<div class=\"callout where\"><b>कहाँ:</b> हर analog value: % में level, bar में pressure, rpm में speed, PID। अभ्यास “Drive on the network 2” में NORM_X और SCALE_X दो बार इस्तेमाल होते हैं: speed knob से drive setpoint तक, और actual speed से HMI के लिए rpm तक।</div>",
+  "takeaways": [
+   "NORM_X 0.0 … 1.0 देता है। SCALE_X उसे आपकी range तक खींचता है।",
+   "REAL सिर्फ़ CONV, ROUND या TRUNC से word में जाता है।",
+   "ROUND सबसे पास के whole number पर जाता है (आधा even की ओर)। TRUNC काट देता है।",
+   "REAL values को कभी “equal” से compare न करें।",
+   "गिनती whole numbers में, calculation REAL में।"
+  ],
+  "mistakes": [
+   "REAL को word में MOV करना।",
+   "REAL को = से compare करके हमेशा इंतज़ार करते रहना।",
+   "REAL में totalizer जो बढ़ना बंद कर देता है।",
+   "min बराबर max के साथ NORM_X।",
+   "भूल जाना कि 4–20 mA sensor raw 0 से शुरू नहीं होता।"
+  ]
+ },
+ {
+  "id": "encoders",
+  "title": "Encoders और high-speed counters",
+  "summary": "PLC length और position कैसे सटीक नापता है: encoder pulses, normal inputs उन्हें क्यों चूक जाते हैं, high-speed counter, और fast व creep speed से सही जगह पर कैसे रुकें।",
+  "body": "\n<h3>Encoder क्या है</h3>\n<p>Slots वाली एक disc shaft के साथ घूमती है; एक light sensor हर slot पर एक <b>pulse</b> देता है। Pulses गिनें तो पता चलता है कि shaft कितना घूमी। Measuring wheel या feed roll पर इसका मतलब है कि material कितना आगे बढ़ा।</p>\n<div class=\"tbl\"><table>\n<tr><th>Type</th><th>क्या देता है</th><th>उपयोग</th></tr>\n<tr><td>Incremental, एक track (A)</td><td>pulses</td><td>length, speed, एक direction</td></tr>\n<tr><td>Incremental, A + B (quadrature)</td><td>pulses + direction (कौन-सा track पहले आता है)</td><td>आगे-पीछे जाने वाली position</td></tr>\n<tr><td>Track Z (zero)</td><td>हर चक्कर में एक pulse</td><td>homing के लिए सटीक reference</td></tr>\n<tr><td>Absolute (SSI, PROFINET, EtherCAT)</td><td>position खुद, एक number के रूप में</td><td>power जाने के बाद homing की ज़रूरत नहीं</td></tr>\n</table></div>\n<p><b>Resolution</b>: 100 mm circumference वाले wheel पर 1000-pulse encoder 10 pulses प्रति mm देता है। Quadrature में (A और B की सभी edges गिनने पर) 4× ज़्यादा मिलते हैं।</p>\n<h3>Normal input काफ़ी क्यों नहीं है</h3>\n<p>Normal input हर scan में एक बार पढ़ा जाता है (5 … 20 ms) और उस पर कुछ ms का input filter होता है। वह शायद 25 … 50 pulses प्रति सेकंड तक चल सकता है। 400 mm/s पर चलती strip और 10 pulses प्रति mm से <b>4000 pulses प्रति सेकंड</b> बनते हैं: normal input को random pattern दिखता है और count बेकार है।</p>\n<p><b>High-speed counter (HSC)</b> hardware में, input terminal के पास, 100 kHz और उससे ऊपर गिनता है। Program बस उसकी value पढ़ता है (Lab में HC0, S7-200 की तरह), उसे compare करता है, और reset या preload करता है।</p>\n<h3>सही जगह पर रुकना</h3>\n<ol>\n<li>Slow-down point तक <b>Fast</b>।</li>\n<li>आख़िरी कुछ mm के लिए <b>Creep</b> (धीमी): creep speed से stop लगभग तुरंत होता है।</li>\n<li>Target count पर <b>Stop</b>। फिर काम करें (काटना, punch, label)।</li>\n<li>Reference point पर counter को <b>Reset</b> (या preload) करें, जैसे हर cut के बाद।</li>\n</ol>\n<p>Creep क्यों? 400 mm/s पर drive को रुकने में लगभग 18 mm लगते हैं। इसके बिना हर piece 18 mm लंबा बनेगा, और error load के साथ बदलता है। और बेहतर accuracy के लिए असली systems counter के hardware comparison outputs या positioning drive इस्तेमाल करते हैं।</p>\n<h3>असली tools में</h3>\n<ul>\n<li><b>Siemens</b>: S7-1200 में built-in HSCs हैं (device view में configure करें, count पढ़ें, CTRL_HSC से control करें); S7-1500 Technology Modules इस्तेमाल करता है (TM Count; compact CPUs 1511C / 1512C में counters built-in हैं)।</li>\n<li><b>Rockwell</b>: CompactLogix के embedded या module HSCs (जैसे 1734-VHSC)।</li>\n<li><b>CODESYS</b>: encoder input module या EtherCAT encoder terminal; count एक DINT variable के रूप में दिखता है।</li>\n</ul>\n<div class=\"callout tip\"><b>Counts DINT होते हैं:</b> 10 pulses/mm सिर्फ़ 3.3 m के बाद 32 767 पार कर जाते हैं। Counts और positions को 32-bit में रखें, या हर piece पर reset करें।</div>\n<div class=\"callout where\"><b>कहाँ:</b> cut-to-length lines, label positioning, flying shears, palletiser lifts, tracking वाले conveyors, speed measurement (pulses प्रति सेकंड)।</div>",
+  "takeaways": [
+   "Encoder pulses देता है; pulses प्रति mm उन्हें length में बदलते हैं।",
+   "Normal inputs तेज़ pulses चूक जाते हैं; high-speed counter उन्हें hardware में गिनता है।",
+   "Fast → creep → stop: speed जो भी हो, सटीक।",
+   "Counter को किसी जानी हुई जगह पर reset या preload करें।",
+   "Counts 32-bit होते हैं।"
+  ],
+  "mistakes": [
+   "Normal input और CTU से encoder pulses गिनना।",
+   "पूरी speed से रुकना और सोचना कि हर piece लंबा क्यों है।",
+   "Counter कभी reset न करना, इसलिए दूसरा piece गलत।",
+   "Knife (या tool) के home position में न होने पर feed करना।"
+  ]
+ }
+]

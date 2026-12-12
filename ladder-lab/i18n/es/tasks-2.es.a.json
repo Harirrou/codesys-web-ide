@@ -1,0 +1,553 @@
+[
+ {
+  "id": "tank",
+  "level": 5,
+  "plant": "tank",
+  "title": "Control de nivel de un tanque (histéresis)",
+  "brief": "START activa el modo automático y STOP lo desactiva. En automático, la bomba (Q0.0) <b>arranca cuando el nivel baja del interruptor de nivel bajo</b> y <b>se detiene en el de nivel alto</b>; después espera hasta que el nivel vuelva a ser bajo. La bomba nunca debe funcionar con el automático desactivado.",
+  "hints": [
+   "La bomba se activa con SET por el nivel bajo y se desactiva con RESET por el nivel alto. Es una histéresis, y evita que la bomba arranque y pare continuamente.",
+   "Enclava un memory bit de automático (M0.0) con START/STOP."
+  ],
+  "tests": [
+   "Llena hasta el nivel alto",
+   "Espera y vuelve a llenar (histéresis)",
+   "STOP desactiva"
+  ]
+ },
+ {
+  "id": "cylinders-abc",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Secuencia de cilindros A+ B+ C+ C− B− A−",
+  "brief": "Con todos los cilindros en reposo y al pulsar <b>START</b>, ejecuta un ciclo: sale A, luego sale B, luego sale C, luego vuelven C, B y A. Cada movimiento empieza solo cuando el sensor confirma el anterior. <b>STOP</b> aborta: todas las válvulas apagadas. La máquina no se reinicia sola.",
+  "hints": [
+   "Usa memory bits: M0.0 = ciclo en marcha, M0.1 = fase de retorno (se activa cuando C llega al final).",
+   "Y1 = M0.0 AND NOT(retorno AND B en reposo). Para Y2 e Y3 trabaja hacia atrás."
+  ],
+  "tests": [
+   "Secuencia correcta",
+   "Un solo ciclo",
+   "STOP aborta"
+  ]
+ },
+ {
+  "id": "step-machine",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "State machine con número de paso",
+  "brief": "Programa <b>A+ B+ A− B−</b> como una state machine con el número de paso en <b>MW0</b>: 0 = reposo, 1 = A fuera, 2 = B fuera, 3 = A dentro, 4 = B dentro, y vuelta a 0. START (con A y B en reposo) pasa de 0 a 1. STOP fuerza el paso 0. Las salidas se decodifican a partir del número de paso.",
+  "hints": [
+   "Un rung por transición: CMP(MW0==n) AND condición → MOV(n+1,MW0).",
+   "Después, un rung por salida: Y1 activa en los pasos 1 y 2, Y2 en los pasos 2 y 3."
+  ],
+  "tests": [
+   "Usa el registro de paso",
+   "Secuencia A+ B+ A− B−",
+   "STOP reinicia"
+  ]
+ },
+ {
+  "id": "garage",
+  "level": 5,
+  "plant": "garage",
+  "title": "Proyecto de puerta de garaje",
+  "brief": "OPEN hace subir el motor hasta el final de carrera superior. CLOSE lo hace bajar hasta el final de carrera inferior. STOP lo detiene. La luz de aviso parpadea mientras la puerta se mueve. Si la <b>barrera de seguridad</b> se interrumpe durante el cierre, la puerta debe detenerse y <b>retroceder hasta abrirse del todo</b>. SUBIR y BAJAR nunca deben estar activos a la vez.",
+  "hints": [
+   "Dos rungs con seal-in, finales de carrera e interlocks, como en el motor con inversión de giro.",
+   "Guarda la petición de «retroceso» en un memory bit, porque en el siguiente scan el coil BAJAR ya estará apagado.",
+   "Parpadeo: SM0.5 AND (SUBIR OR BAJAR)."
+  ],
+  "tests": [
+   "Abre hasta el final de carrera",
+   "Cierra hasta el final de carrera",
+   "STOP detiene",
+   "La barrera de seguridad invierte el movimiento",
+   "La luz de aviso parpadea",
+   "La luz de aviso también parpadea al cerrar"
+  ],
+  "never": [
+   "SUBIR y BAJAR estuvieron activos a la vez."
+  ]
+ },
+ {
+  "id": "cyl-cycle-stop",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilindros: ciclo continuo con paro de ciclo",
+  "brief": "START inicia el ciclo <b>continuo</b> de <b>A+ B+ A− B−</b>. Al pulsar <b>STOP</b> (cableado NC) se hace un <b>paro de ciclo</b>: la máquina termina el ciclo en curso y se detiene con los dos cilindros en reposo. No debe detenerse en mitad de una carrera.",
+  "hints": [
+   "Enclava un bit de «petición de marcha» con START/STOP. STOP solo borra la petición.",
+   "Usa un número de paso en MW0. El paso 0 → 1 necesita la petición de marcha AND los dos cilindros en reposo. El último paso siempre vuelve a 0, así que un nuevo ciclo empieza solo si la petición sigue activa."
+  ],
+  "tests": [
+   "Cicla de forma continua",
+   "STOP termina el ciclo"
+  ]
+ },
+ {
+  "id": "cyl-dwell",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilindros: sujetar, estampar y mantener",
+  "brief": "Una estación de prensa: <b>A+</b> sujeta la pieza, <b>B+</b> la estampa y <b>se mantiene 2 s</b> (dwell), después <b>B−</b> y por último <b>A−</b> la libera. Un ciclo por cada pulsación de START, solo desde reposo. STOP aborta (las dos válvulas se apagan).",
+  "hints": [
+   "Seis pasos: 0 reposo, 1 sujetar, 2 estampar, 3 mantener (TON 2 s), 4 retroceso del estampador, 5 soltar.",
+   "Y1 permanece activa en los pasos 1–4: CMP(MW0>=1) CMP(MW0<=4) en serie. Y2 en los pasos 2–3."
+  ],
+  "tests": [
+   "Secuencia A+ B+ B− A−",
+   "Mantiene el estampador 2 s",
+   "STOP aborta"
+  ]
+ },
+ {
+  "id": "cyl-parallel",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilindros: movimientos simultáneos",
+  "brief": "<b>A y C salen juntos</b>. Solo cuando <b>los dos</b> están fuera, sale <b>B</b>. Cuando B está fuera, <b>los tres retroceden juntos</b>. El ciclo termina cuando todos están en reposo. Un ciclo por cada START; STOP aborta.",
+  "hints": [
+   "Un paso puede esperar dos sensores a la vez: NO(A1) NO(C1) en serie.",
+   "Vuelve a reposo solo cuando A0, B0 y C0 estén activos a la vez."
+  ],
+  "tests": [
+   "A y C juntos, después B",
+   "Los tres retroceden juntos"
+  ]
+ },
+ {
+  "id": "drill-station",
+  "level": 5,
+  "plant": "drill",
+  "title": "Secuencia de una estación de taladrado",
+  "brief": "START (pieza presente, taladro arriba, clamp abierto): ① <b>sujetar</b> hasta que la pieza quede sujeta ② <b>husillo en marcha y avance hacia abajo</b> hasta el final de carrera inferior ③ <b>avance hacia arriba</b> (con el husillo aún en marcha) hasta el final de carrera superior ④ <b>soltar</b> y esperar 0.6 s ⑤ <b>expulsar</b> durante 1 s y terminar. El piloto de ciclo está encendido durante el ciclo. <b>STOP</b> durante un ciclo: husillo y avance hacia abajo apagados, el taladro sube y se suelta la pieza. El siguiente ciclo necesita una pieza nueva.",
+  "hints": [
+   "Número de paso MW0 de 0 a 5, más el paso 6 = «retroceso tras STOP».",
+   "Clamp en los pasos 1–3, husillo en 2–3, avance abajo en 2, avance arriba en 3 y 6, expulsor en 5.",
+   "Enclava avance abajo y avance arriba entre sí con contactos NC de cada uno."
+  ],
+  "tests": [
+   "Taladra y expulsa una pieza",
+   "Necesita una pieza nueva",
+   "STOP retrae el taladro"
+  ],
+  "never": [
+   "Avance abajo y arriba a la vez."
+  ]
+ },
+ {
+  "id": "oven",
+  "level": 5,
+  "plant": "oven",
+  "title": "Ciclo de cocción de un horno industrial",
+  "brief": "START (puerta cerrada): ① <b>precalentar</b> hasta 180 °C ② <b>cocer 10 s</b>, manteniendo 170–180 °C (resistencia encendida por debajo de 170, apagada a 180) ③ resistencia apagada y <b>zumbador</b> hasta que se abra la puerta. El <b>ventilador</b> funciona siempre que se calienta y durante <b>5 s más</b>. Abrir la puerta o pulsar STOP durante el calentamiento aborta (resistencia apagada al instante). El piloto de cocción está encendido durante ①–②.",
+  "hints": [
+   "Pasos: 0 reposo, 1 precalentamiento, 2 cocción (TON 10 s), 3 terminado.",
+   "Bit de histéresis: SET por debajo de 170 °C, RESET a 180 °C. Resistencia = ese bit AND puerta cerrada (interlock en el rung de la resistencia).",
+   "Ventilador: un TOF de 5 s alimentado por «paso 1 o 2»."
+  ],
+  "tests": [
+   "Cuece una bandeja correctamente",
+   "El ventilador sigue 5 s más",
+   "Interlock de la puerta",
+   "No arranca con la puerta abierta"
+  ]
+ },
+ {
+  "id": "cyl-abba-c",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilindros: A+ B+ B− A− C+ C−",
+  "brief": "Un ciclo por cada START (desde reposo): <b>sale A, sale B, vuelve B, vuelve A, sale C, vuelve C</b>. Cada movimiento espera a su sensor. STOP aborta.",
+  "hints": [
+   "Seis pasos de movimiento en MW0. Y1 activa en los pasos 1–3, Y2 en el paso 2, Y3 en el paso 5."
+  ],
+  "tests": [
+   "Secuencia",
+   "STOP"
+  ]
+ },
+ {
+  "id": "cyl-modes",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilindros: modos OFF / MANUAL / AUTO",
+  "brief": "Las máquinas reales tienen un <b>selector de modo</b>. Aquí es un selector de 3 posiciones: <b>OFF</b> (I1.0 = 0, I1.1 = 0), <b>MANUAL</b> (I1.0 = 1) y <b>AUTO</b> (I1.1 = 1). <b>OFF</b>: no se mueve nada. <b>MANUAL</b>: los pulsadores jog A, B, C (I1.2 … I1.4) mueven un cilindro cada uno mientras se mantienen pulsados (hold-to-run). El interlock sigue activo: <b>B solo puede salir mientras A está fuera</b>. START no hace nada. <b>AUTO</b>: los pulsadores jog no hacen nada; START desde reposo ejecuta un ciclo <b>A+ B+ C+ C− B− A−</b>. Salir de AUTO en mitad de un ciclo lo <b>aborta</b> (el paso vuelve a 0), y el siguiente ciclo necesita un nuevo START desde reposo. STOP también aborta.",
+  "hints": [
+   "Escribe la secuencia AUTO con un número de paso en MW0 como de costumbre. Solo la transición 0 → 1 necesita el bit AUTO (I1.1); un rung adicional NC(I1.1) MOV(0,MW0) aborta el ciclo cuando el selector sale de AUTO.",
+   "¡No escribas cada válvula dos veces! Haz que los pasos activen bits de «AUTO quiere A» (M1.0 … M1.2) y después un rung por válvula: (AUTO AND bit de paso) OR (MANUAL AND pulsador jog).",
+   "Pon el contacto de interlock (A fuera, I0.3) en la rama MANUAL de la válvula B. La secuencia AUTO ya lo garantiza."
+  ],
+  "tests": [
+   "OFF: no se mueve nada",
+   "MANUAL: el jog A es hold-to-run",
+   "MANUAL: B solo mientras A está fuera",
+   "MANUAL: se ignora START",
+   "AUTO: se ignoran los pulsadores jog",
+   "AUTO: un ciclo A+ B+ C+ C− B− A−",
+   "Salir de AUTO aborta, sin reinicio automático"
+  ]
+ },
+ {
+  "id": "cyl-once",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilindros: una carrera con sensores",
+  "brief": "Tu primera secuencia gobernada por sensores. Pulsa <b>START</b> con A en reposo (A0): el cilindro <b>A sale hasta A1</b> y después <b>vuelve solo</b>. Una carrera por pulsación: mantener START pulsado no debe repetir la carrera. <b>STOP</b> hace volver A al instante. Sin timers: los reed switches te dicen dónde está el cilindro.",
+  "hints": [
+   "Guarda «salir» en un memory bit: SET con START en reposo, RST cuando se alcance A1. La válvula sigue al bit.",
+   "Usa un contacto de flanco P(I0.0) para START; si no, un pulsador mantenido vuelve a activar el bit en cuanto A está en reposo."
+  ],
+  "tests": [
+   "Una carrera: sale hasta A1 y vuelve solo",
+   "Mantener START da una sola carrera",
+   "Cada nueva pulsación da una nueva carrera",
+   "STOP hace volver A"
+  ]
+ },
+ {
+  "id": "cyl-repeat",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cilindros: 3 golpes y expulsión",
+  "brief": "Una remachadora (cilindro A) debe golpear <b>3 veces</b>; después el cilindro <b>B expulsa</b> la pieza (B+ B−). Un START = una pieza. Cuenta los golpes con un counter <b>C0</b>; tras el tercer golpe la secuencia se bifurca al paso de expulsión en lugar de golpear otra vez. El siguiente START debe dar de nuevo 3 golpes. STOP aborta.",
+  "hints": [
+   "Pasos: 0 reposo, 1 A fuera, 2 A dentro, 3 B fuera, 4 B dentro. El paso 2 tiene DOS salidas: volver a 1 (menos de 3 golpes) o seguir a 3 (terminado).",
+   "CTU(C0,3) en el rung «paso 2 AND A en reposo» cuenta una vez por golpe, porque el paso cambia en el mismo scan.",
+   "Pon a cero el counter en el paso 0; si no, la segunda pieza solo recibe un golpe."
+  ],
+  "tests": [
+   "3 golpes de A y después B expulsa",
+   "El siguiente START da otra vez 3 golpes",
+   "STOP aborta"
+  ]
+ },
+ {
+  "id": "pp-feed",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Pick and place 1/8: alimentar una pieza desde el cargador",
+  "brief": "Conoce la estación pick and place. Primer trabajo: el <b>expulsor</b> (cilindro con retorno por muelle, Q0.0). Pulsa <b>START</b>: si el cargador tiene piezas, la posición de recogida está libre y el expulsor está en reposo, empuja una pieza: <b>sale hasta A1 y después vuelve hasta A0</b>. Una pieza por START. Nunca empujes mientras haya aún una pieza en la recogida (sería un atasco). <b>Piloto ámbar</b> Q1.1 cuando el cargador está vacío. STOP aborta.",
+  "hints": [
+   "Pasos: 0 reposo, 1 expulsor fuera (espera A1), 2 expulsor dentro (espera A0).",
+   "Todas las condiciones de «¿puedo empezar?» van en serie en el rung 0 → 1: P(START), piezas en el cargador (I0.6), NC pieza en recogida (I0.5), expulsor en reposo (I0.3)."
+  ],
+  "tests": [
+   "Una pieza por START",
+   "No alimenta mientras la recogida está ocupada",
+   "Vuelve a alimentar cuando se retira la pieza",
+   "Cargador vacío: piloto ámbar, sin alimentación"
+  ]
+ },
+ {
+  "id": "pp-axis",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Pick and place 2/8: mover hasta el sensor",
+  "brief": "El eje X es un cilindro sin vástago con una <b>válvula 5/3 de centro cerrado</b>: Q0.1 = mover a la derecha, Q0.2 = mover a la izquierda, <b>las dos apagadas = se detiene justo donde está</b>. No tiene carrera fija: se detiene donde <b>tú</b> lo apagas, así que lo paras con el <b>sensor de estación</b>. Pulsa <b>START</b> (eje en la recogida, Z arriba): mueve a la derecha y <b>para en el sensor de rampa</b> (I1.1), espera 1 s, continúa hasta el <b>sensor de cinta</b> (I1.2), espera 1 s y vuelve a la <b>recogida</b> (I1.0). <b>STOP</b> detiene el eje al instante (los dos coils apagados). <b>RESET</b>, estando parado lejos de la recogida, lo lleva a reposo.",
+  "hints": [
+   "Cada movimiento es un paso que termina en su sensor: paso 1 «derecha hasta la rampa», paso 3 «derecha hasta la cinta», paso 5 «izquierda hasta la recogida».",
+   "Nunca actives los dos coils. Un rung por coil, decodificado a partir de los pasos: X derecha en los pasos 1 y 3, X izquierda en los pasos 5 y 9 (homing).",
+   "Paso 9 de homing: CMP(MW0==0) NO(RESET) NC(en recogida) → 9; el paso 9 → 0 cuando está en la recogida."
+  ],
+  "tests": [
+   "Se detiene exactamente en el sensor de rampa y espera 1 s",
+   "Recorrido completo: rampa, cinta y vuelta a la recogida",
+   "STOP mantiene el eje, RESET lo lleva a reposo"
+  ]
+ },
+ {
+  "id": "pp-pick",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Pick and place 3/8: válvula biestable y vacío",
+  "brief": "La pinza (Z) se mueve con una <b>válvula biestable 5/2</b>: un coil para BAJAR (Q0.3) y otro para SUBIR (Q0.4). Basta un impulso corto: <b>la válvula recuerda</b> el último coil, incluso con los dos coils apagados o tras un corte de alimentación. Nunca excites los dos coils a la vez. Prueba la pinza: <b>START</b> con una pieza en la recogida («Pon una pieza metálica en la recogida»): Z baja hasta Z abajo, <b>vacío activado</b> (Q0.5), espera a <b>vacío OK</b> (I1.5), Z sube, muestra la pieza durante <b>1 s</b>, Z baja, <b>vacío apagado</b>, espera hasta que vacío OK desaparezca y Z sube.",
+  "hints": [
+   "Activa cada coil solo en el paso que mueve: coil Z abajo en los pasos 1 y 5, coil Z arriba en los pasos 3 y 7. En el paso 2 (agarre) no hay ningún coil activo y la pinza se queda abajo: eso es la válvula biestable.",
+   "El vacío debe permanecer activo durante varios pasos: decodifícalo como un rango, CMP(MW0>=2) CMP(MW0<=5).",
+   "Espera al vacuostato, no a un timer: «vacío OK» demuestra que la pieza está realmente sujeta."
+  ],
+  "tests": [
+   "Levanta la pieza; la válvula se queda abajo sin el coil",
+   "La devuelve y vuelve arriba",
+   "No pasa nada sin pieza"
+  ]
+ },
+ {
+  "id": "track-1",
+  "level": 5,
+  "plant": "tracking",
+  "title": "Seguimiento de piezas 1/3: rechazar las piezas malas",
+  "brief": "Las piezas viajan en alvéolos. La <b>cámara</b> juzga cada alvéolo en la estación de inspección; la <b>boquilla de aire</b> está <b>6 alvéolos más adelante</b>, así que hay hasta seis piezas más entre medias. START/STOP gobiernan la cinta. Cada vez que llega un alvéolo nuevo (<b>flanco ascendente de la leva de paso</b> I0.2), desplaza un bit register una posición y escribe «pieza mala aquí» en su primer bit. Mientras un alvéolo está alineado (leva activa), dispara la boquilla de aire si el bit de la posición 6 está activo. Las piezas buenas y los alvéolos vacíos nunca deben soplarse. El seguimiento debe seguir siendo correcto cuando la cinta se para y se vuelve a arrancar.",
+  "hints": [
+   "«Mala aquí» = Pieza presente AND NOT Pieza OK (ambas válidas mientras la leva está activa).",
+   "P(I0.2) SHRB(M0.1,M10.0,8): tras cada desplazamiento, M10.0 es el alvéolo de la cámara, M10.1 el anterior … M10.6 el alvéolo de la boquilla de aire.",
+   "Desplaza con la leva de paso, nunca con el tiempo: cuando la cinta se para, el registro también."
+  ],
+  "tests": [
+   "Cada pieza mala es soplada, ninguna buena",
+   "STOP y START de nuevo: el seguimiento sigue correcto",
+   "Un lote malo también se rechaza"
+  ]
+ },
+ {
+  "id": "furn-2",
+  "level": 5,
+  "plant": "furnace",
+  "title": "Horno 2/4: consigna desde un potenciómetro (escalado)",
+  "brief": "El operador fija la temperatura con un <b>potenciómetro</b>: 0–10 V da <b>AIW6 = 0 … 27648</b> (el rango estándar de Siemens) para <b>0 … 300 °C</b>. Conviértelo a °C en <b>MW20</b> y úsalo así: resistencia ON por debajo de <b>consigna − 5</b>, OFF a <b>consigna + 5</b>, piloto de listo a <b>consigna ± 10</b>. Ojo: una word admite como máximo <b>32767</b>, ¡así que AIW6 × 300 no cabe!",
+  "hints": [
+   "Escalado: °C = AIW6 × 300 / 27648. 27648 × 300 es mucho mayor que 32767, así que, si multiplicas primero, el resultado es basura (overflow).",
+   "Divide en su lugar: 27648 / 300 = 92.16, por tanto °C ≈ AIW6 / 92. Los PLC reales usan matemáticas de 32 bits o REAL (NORM_X / SCALE_X en TIA Portal, SCP en Rockwell).",
+   "Pon los puntos de conmutación en words: SUB(MW20,5,MW21), ADD(MW20,5,MW22), y compara MW10 con ellos: CMP(MW10<MW21)."
+  ],
+  "tests": [
+   "Potenciómetro de consigna leído en °C (MW20)",
+   "Mantiene 100 °C",
+   "Sigue una consigna nueva",
+   "Piloto de listo en la consigna del potenciómetro"
+  ]
+ },
+ {
+  "id": "furn-3",
+  "level": 5,
+  "plant": "furnace",
+  "title": "Horno 3/4: fallas de sensor y disparo de seguridad",
+  "brief": "Los sensores analógicos fallan, y un horno debe fallar de forma <b>segura</b>. <b>Falla de sensor</b>: un cable roto da <b>32767</b>, un cortocircuito da <b>−32768</b> (¡parece extremadamente <i>frío</i>, así que un programa ingenuo calentaría sin parar!). <b>Sobretemperatura</b>: 30 °C por encima de la consigna. Con cualquier alarma: resistencia apagada, el horno se detiene, el piloto de alarma <b>parpadea</b> y el <b>disparo de seguridad</b> (Q0.4) corta la alimentación de la resistencia de forma independiente, de modo que ni siquiera un <b>contactor de resistencia soldado</b> pueda sobrecalentar el horno. <b>RESET</b> borra una alarma solo cuando su causa ha desaparecido. <b>Puerta abierta</b>: resistencia y ventilador apagados mientras esté abierta, sin alarma.",
+  "hints": [
+   "Valores imposibles: CMP(AIW4>=32000) OR CMP(AIW4<=-500) → SET de un bit de falla de sensor. Comprueba el valor sin procesar, antes del escalado.",
+   "La sobretemperatura solo tiene sentido con un sensor sano: NC(falla de sensor) CMP(MW10>=consigna+30) SET(sobretemperatura).",
+   "¿Por qué un disparo aparte? Si el contactor de la resistencia se suelda, apagar Q0.0 no sirve de nada. Otro dispositivo independiente debe cortar la alimentación. Así funcionan los limitadores de seguridad reales."
+  ],
+  "tests": [
+   "Cable roto: resistencia apagada, disparo, la alarma parpadea",
+   "El cortocircuito también se detecta (¡parece frío!)",
+   "RESET solo tras reparar el sensor",
+   "Contactor soldado: la sobretemperatura corta la alimentación",
+   "Puerta abierta: resistencia y ventilador apagados, sin alarma",
+   "Mantiene 100 °C"
+  ]
+ },
+ {
+  "id": "weigh-1",
+  "level": 5,
+  "plant": "weigher",
+  "title": "Ensacado 1/2: tara, grueso y fino",
+  "brief": "Una célula de carga pesa el saco. El módulo de pesaje da el peso <b>bruto</b> en <b>unidades de 10 g</b> (AIW8 = 2534 significa 25.34 kg), incluido el saco. Cada saco vacío pesa un poco distinto, así que hay que <b>tarar</b>: recuerda el peso en el momento en que llega el saco y muestra el peso <b>neto</b> en <b>MW10</b>. START llena un saco hasta <b>25.00 kg ± 0.05</b>: las compuertas <b>gruesa</b> y fina están abiertas hasta 23.00 kg, después solo la <b>fina</b>, luego espera a que la lectura se <b>estabilice</b> (1 s) y <b>suelta</b> el saco. El material que aún está <b>en el aire</b> cuando se cierra una compuerta cae después: el chorro fino lleva <b>0.12 kg</b> en vuelo.",
+  "hints": [
+   "Tara: P(saco en posición) MOV(AIW8,MW11). Neto: SUB(AIW8,MW11,MW10).",
+   "Cierra la compuerta fina antes, a 25.00 − 0.12 = 24.88 kg (2488). El material en caída completa el saco. En las básculas reales esto se llama «in-flight» o «preact».",
+   "El chorro grueso hace saltar la lectura (impacto): por eso las decisiones finales se toman solo con el chorro fino y el resultado se juzga tras la estabilización."
+  ],
+  "tests": [
+   "Muestra el peso neto (saco vacío = 0)",
+   "Primero grueso, después fino",
+   "Un saco llenado a 25.00 kg ± 0.05",
+   "Un saco vacío más pesado: la tara lo corrige",
+   "STOP cierra las compuertas"
+  ]
+ },
+ {
+  "id": "blk-motors",
+  "level": 5,
+  "plant": "panel",
+  "title": "Bloques reutilizables 1/3: dos motores, un bloque",
+  "brief": "Tu primer <b>bloque</b>. Dos motores arrancan igual: se pulsa START, un <b>piloto de aviso</b> se enciende durante <b>1 s</b> y después el motor funciona (seal-in) hasta <b>STOP</b>. Escribe esa lógica <b>una sola vez</b> como un bloque <b>FB_Motor</b> con los parámetros <code>IN Start</code>, <code>IN Stop</code>, <code>OUT Run</code>, <code>OUT Warn</code>, y haz un <b>CALL</b> dos veces: <b>Motor1</b> (PB1, piloto de marcha L1, aviso L5) y <b>Motor2</b> (PB2, piloto de marcha L2, aviso L6). STOP (cableado NC) detiene los dos. Cada llamada conserva su propia memoria: arranca un motor mientras el otro aún está en su tiempo de aviso.",
+  "hints": [
+   "Pulsa «+ Block» sobre el ladder, llámalo FB_Motor y define los cuatro parámetros en la tabla de interfaz. Dentro del bloque escribe #Start, #Stop, #Run, #Warn en lugar de direcciones.",
+   "Usa tus propias variables del bloque para la memoria: #Req (petición de arranque) y #Delay (un TON). Cada instance obtiene automáticamente su propio #Req y #Delay.",
+   "En el programa principal: una caja CALL, bloque FB_Motor, instance Motor1, y conecta Start=I0.0, Stop=I0.3, Run=Q0.0, Warn=Q0.4. Después un segundo CALL con la instance Motor2."
+  ],
+  "tests": [
+   "PB1: aviso de 1 s y después el motor 1 arranca",
+   "El motor 2 funciona igual, por su cuenta",
+   "Cada instance tiene su propio timer",
+   "STOP detiene los dos"
+  ]
+ },
+ {
+  "id": "drive-1",
+  "level": 5,
+  "plant": "vfdline",
+  "title": "Bloques reutilizables 2/3: puesta en marcha de un accionamiento (VFD)",
+  "brief": "Antes de montar la línea, pon en marcha <b>un</b> accionamiento, el de salida (accionamiento 3), como lo haría un técnico. START / STOP lo gobiernan. La <b>orden de marcha</b> (Q3.0) solo sale cuando el accionamiento indica <b>Ready</b> (I3.0). La <b>referencia de velocidad</b> AQW6 viene del potenciómetro, pero nunca por debajo del <b>20 %</b> (5530). <b>Vigila la realimentación</b>: si el accionamiento no indica <b>Running</b> en 2 s tras la orden de marcha (un cable de marcha roto, un accionamiento en modo local…), genera una alarma. Una <b>falla</b> del accionamiento (I3.2) también es una alarma. Con una alarma: orden de marcha apagada, piloto de falla parpadeando. <b>RESET</b> borra la alarma y da al accionamiento un <b>impulso de reset de falla</b> (Q3.1, 0.5 s).",
+  "hints": [
+   "Velocidad mínima: MOV del potenciómetro a una word, después CMP(MW10<5530) MOV(5530,MW10), y luego MOV a AQW6.",
+   "Watchdog de realimentación: NO(orden de marcha) NC(realimentación de marcha) TON(T0,2s). Una orden sin respuesta es siempre una alarma.",
+   "Los accionamientos se reinician con un flanco ascendente: un timer TP genera un impulso limpio de 0.5 s a partir del pulsador RESET."
+  ],
+  "tests": [
+   "START: el accionamiento 3 funciona a la velocidad del potenciómetro",
+   "Velocidad mínima del 20 %",
+   "Sobrecarga: marcha apagada, piloto de falla, RESET reinicia el accionamiento",
+   "Sin respuesta del accionamiento: alarma a los 2 s",
+   "STOP"
+  ]
+ },
+ {
+  "id": "sfc-1",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "De GRAFCET a ladder: una bifurcación simultánea",
+  "brief": "Esta secuencia se da como un diagrama <b>GRAFCET / SFC</b>, la forma en que muchos fabricantes de máquinas documentan las secuencias. Tradúcela a ladder con <b>un memory bit por paso</b> (M20.0 … M20.6). Tras A+, los cilindros <b>B y C trabajan a la vez</b> (línea doble = bifurcación simultánea); A vuelve solo cuando <b>las dos</b> ramas han terminado. Un ciclo por START (desde el paso inicial, con todo en reposo). STOP: todos los pasos apagados, paso inicial activo.<div class=\"sfc-wrap\"><svg class=\"sfc\" viewBox=\"0 0 330 440\" width=\"280\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"Diagrama GRAFCET\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" font-family=\"IBM Plex Mono, monospace\" font-size=\"11\"><rect x=\"148\" y=\"12\" width=\"34\" height=\"28\" rx=\"2\"/><rect x=\"152\" y=\"16\" width=\"26\" height=\"20\" rx=\"1\"/><text x=\"165\" y=\"30\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">0</text><line x1=\"182\" y1=\"26\" x2=\"192\" y2=\"26\"/><rect x=\"192\" y=\"15\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"223\" y=\"30\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">(reposo)</text><line x1=\"165\" y1=\"40\" x2=\"165\" y2=\"70\"/><line x1=\"154\" y1=\"56\" x2=\"176\" y2=\"56\" stroke-width=\"3\"/><text x=\"181\" y=\"60\" fill=\"currentColor\" stroke=\"none\">START·A0·B0·C0</text><rect x=\"148\" y=\"70\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"165\" y=\"88\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">1</text><line x1=\"182\" y1=\"84\" x2=\"192\" y2=\"84\"/><rect x=\"192\" y=\"73\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"223\" y=\"88\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">Y1: A+</text><line x1=\"165\" y1=\"98\" x2=\"165\" y2=\"128\"/><line x1=\"154\" y1=\"113\" x2=\"176\" y2=\"113\" stroke-width=\"3\"/><text x=\"181\" y=\"117\" fill=\"currentColor\" stroke=\"none\">A1</text><line x1=\"85\" y1=\"128\" x2=\"245\" y2=\"128\"/><line x1=\"85\" y1=\"132\" x2=\"245\" y2=\"132\"/><line x1=\"105\" y1=\"132\" x2=\"105\" y2=\"146\"/><line x1=\"225\" y1=\"132\" x2=\"225\" y2=\"146\"/><rect x=\"88\" y=\"146\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"105\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">2</text><line x1=\"88\" y1=\"160\" x2=\"78\" y2=\"160\"/><rect x=\"16\" y=\"149\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"47\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">Y2: B+</text><rect x=\"208\" y=\"146\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"225\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">4</text><line x1=\"242\" y1=\"160\" x2=\"252\" y2=\"160\"/><rect x=\"252\" y=\"149\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"283\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">Y3: C+</text><line x1=\"105\" y1=\"174\" x2=\"105\" y2=\"206\"/><line x1=\"94\" y1=\"190\" x2=\"116\" y2=\"190\" stroke-width=\"3\"/><text x=\"89\" y=\"194\" text-anchor=\"end\" fill=\"currentColor\" stroke=\"none\">B1</text><line x1=\"225\" y1=\"174\" x2=\"225\" y2=\"206\"/><line x1=\"214\" y1=\"190\" x2=\"236\" y2=\"190\" stroke-width=\"3\"/><text x=\"241\" y=\"194\" fill=\"currentColor\" stroke=\"none\">C1</text><rect x=\"88\" y=\"206\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"105\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">3</text><line x1=\"88\" y1=\"220\" x2=\"78\" y2=\"220\"/><rect x=\"16\" y=\"209\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"47\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">B vuelve</text><rect x=\"208\" y=\"206\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"225\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">5</text><line x1=\"242\" y1=\"220\" x2=\"252\" y2=\"220\"/><rect x=\"252\" y=\"209\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"283\" y=\"224\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">C vuelve</text><line x1=\"105\" y1=\"234\" x2=\"105\" y2=\"252\"/><line x1=\"225\" y1=\"234\" x2=\"225\" y2=\"252\"/><line x1=\"85\" y1=\"252\" x2=\"245\" y2=\"252\"/><line x1=\"85\" y1=\"256\" x2=\"245\" y2=\"256\"/><line x1=\"165\" y1=\"256\" x2=\"165\" y2=\"290\"/><line x1=\"154\" y1=\"273\" x2=\"176\" y2=\"273\" stroke-width=\"3\"/><text x=\"181\" y=\"277\" fill=\"currentColor\" stroke=\"none\">B0·C0</text><rect x=\"148\" y=\"290\" width=\"34\" height=\"28\" rx=\"2\"/><text x=\"165\" y=\"308\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-weight=\"700\">6</text><line x1=\"182\" y1=\"304\" x2=\"192\" y2=\"304\"/><rect x=\"192\" y=\"293\" width=\"62\" height=\"22\" rx=\"2\"/><text x=\"223\" y=\"308\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">A vuelve</text><line x1=\"165\" y1=\"318\" x2=\"165\" y2=\"350\"/><line x1=\"154\" y1=\"334\" x2=\"176\" y2=\"334\" stroke-width=\"3\"/><text x=\"181\" y=\"338\" fill=\"currentColor\" stroke=\"none\">A0</text><path d=\"M165 350 V 366 H 22 V 26 H 148\"/><path d=\"M140 22 L 148 26 L 140 30\" /></g><g font-family=\"IBM Plex Sans, sans-serif\" font-size=\"10\" fill=\"currentColor\"><text x=\"10\" y=\"400\">□ paso (▣ = paso inicial) · ▬ transición + condición</text><text x=\"10\" y=\"416\">═ línea doble = bifurcación simultánea (AND): se ejecutan los dos caminos</text><text x=\"10\" y=\"432\">Y1 permanece activa en los pasos 1 … 5 (válvula con retorno por muelle)</text></g></svg></div>",
+  "hints": [
+   "Paso inicial: NO(SM0.1) SET(M20.0). Cada transición es un rung: (su paso anterior) AND (su condición) → SET del paso o pasos siguientes, RST del paso o pasos anteriores. Usa un contacto y varias salidas en paralelo.",
+   "La bifurcación: paso 1 · A1 → SET M20.2 AND SET M20.4. La unión: M20.3 · M20.5 · B0 · C0 → SET M20.6, RST de ambos.",
+   "Acciones de los pasos: Y1 = M20.1 OR … OR M20.5 (válvula con retorno por muelle), Y2 = M20.2, Y3 = M20.4. Prueba «Estrangular el cilindro C» para ver cómo espera la unión."
+  ],
+  "tests": [
+   "A+, después B+ y C+ a la vez",
+   "Con un C lento: A espera a las DOS ramas",
+   "B vuelve por sí solo, sin esperar a C",
+   "Un ciclo por START",
+   "STOP: válvulas apagadas, el siguiente START empieza de nuevo en el paso 1"
+  ]
+ },
+ {
+  "id": "diag-reed",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Diagnóstico: el cilindro A se queda fuera",
+  "brief": "La estación de cilindros funcionó durante meses. Hoy, tras START, el <b>cilindro A sale y se queda fuera</b>. No pasa nada más y no hay alarma. <i>El programa es correcto y no se ha modificado. Ejecuta la máquina, observa la tabla de I/O, forza señales si quieres y después elige la causa.</i>",
+  "hints": [
+   "Observa la máquina: ¿qué fue lo ÚLTIMO que ocurrió y qué debería venir después?",
+   "Compara lo que VES en la máquina con lo que el PLC VE en la tabla de I/O (valores en vivo). Una diferencia apunta al campo.",
+   "Forza la señal que sospechas (F en la tabla de I/O): si entonces la máquina funciona, el programa está bien y has encontrado la pieza defectuosa."
+  ],
+  "tests": [
+   "Secuencia correcta",
+   "Un solo ciclo",
+   "STOP aborta"
+  ],
+  "options": [
+   {
+    "t": "El programa está mal: falta el paso posterior a «A fuera»",
+    "why": "El programa funcionó durante meses y nadie lo cambió. Los errores de programa no aparecen de la noche a la mañana: sospecha primero del campo."
+   },
+   {
+    "t": "La válvula del cilindro B está rota",
+    "why": "B ni siquiera recibe su orden: Q0.1 sigue en 0 en la tabla de I/O. El PLC aún espera algo antes de B."
+   },
+   {
+    "t": "El reed switch A1 (I0.3) no da señal: se ha movido, está roto o su cable está cortado",
+    "why": "A está visiblemente fuera, pero I0.3 sigue en 0. El PLC espera esa señal para siempre."
+   },
+   {
+    "t": "El pulsador START está defectuoso",
+    "why": "START funcionó: A salió. El problema viene después."
+   }
+  ],
+  "proof": "En la tabla de I/O, A está fuera pero I0.3 = 0. Fuerza I0.3 a ON: la secuencia continúa de inmediato, así que el programa y las salidas están bien. Después comprueba el LED del sensor, su posición en el cilindro y el cable."
+ },
+ {
+  "id": "diag-vacuum",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Diagnóstico: la pieza no se recoge",
+  "brief": "En la estación pick and place, la <b>pinza baja a la recogida y se queda allí</b>. La pieza no se levanta. Sin colisión y sin alarma. <i>El programa es correcto y no se ha modificado. Ejecuta la máquina, observa la tabla de I/O, forza señales si quieres y después elige la causa.</i>",
+  "hints": [
+   "Observa la máquina: ¿qué fue lo ÚLTIMO que ocurrió y qué debería venir después?",
+   "Compara lo que VES en la máquina con lo que el PLC VE en la tabla de I/O (valores en vivo). Una diferencia apunta al campo.",
+   "Forza la señal que sospechas (F en la tabla de I/O): si entonces la máquina funciona, el programa está bien y has encontrado la pieza defectuosa."
+  ],
+  "tests": [
+   "Entrega una pieza a la cinta",
+   "Se mueve en el orden correcto",
+   "Espera a que haya sitio libre en la cinta",
+   "Una pieza que ya está esperando se recoge sin alimentar",
+   "No hace nada sin piezas"
+  ],
+  "options": [
+   {
+    "t": "El vacuostato I1.5 está roto",
+    "why": "Si solo estuviera roto el vacuostato, la ventosa seguiría aspirando (se pone roja en el dibujo cuando recibe aire) y la pieza quedaría sujeta. Aquí no se genera ningún vacío."
+   },
+   {
+    "t": "La válvula de vacío nunca recibe su señal: coil o cable de la salida Q0.5 roto",
+    "why": "El PLC pone Q0.5 = 1, pero la ventosa nunca funciona: la salida no llega a la válvula."
+   },
+   {
+    "t": "El sensor Z abajo I1.4 está mal ajustado",
+    "why": "I1.4 = 1: el PLC sabe que la pinza está abajo y ya ha activado el vacío (Q0.5 = 1)."
+   },
+   {
+    "t": "No hay pieza en la recogida",
+    "why": "Pieza presente (I0.5) vale 1, y se ve la pieza."
+   }
+  ],
+  "proof": "Q0.5 = 1 en la tabla de I/O, pero la ventosa no hace nada. Forzar Q0.5 a ON tampoco cambia nada, así que el programa no es la causa. Mide 24 V en el coil de la válvula: si hay tensión, el coil está roto; si no, revisa el cable, la borna y el fusible de la salida."
+ },
+ {
+  "id": "diag-tank",
+  "level": 5,
+  "plant": "tank",
+  "title": "Diagnóstico: el tanque nunca se llena",
+  "brief": "Tras el mantenimiento de los interruptores de nivel, la <b>bomba arranca y para continuamente hacia el 20 %</b> y el tanque nunca se llena. <i>El programa es correcto y no se ha modificado. Ejecuta la máquina, observa la tabla de I/O, forza señales si quieres y después elige la causa.</i>",
+  "hints": [
+   "Observa la máquina: ¿qué fue lo ÚLTIMO que ocurrió y qué debería venir después?",
+   "Compara lo que VES en la máquina con lo que el PLC VE en la tabla de I/O (valores en vivo). Una diferencia apunta al campo.",
+   "Forza la señal que sospechas (F en la tabla de I/O): si entonces la máquina funciona, el programa está bien y has encontrado la pieza defectuosa."
+  ],
+  "tests": [
+   "Llena hasta el nivel alto",
+   "Espera y vuelve a llenar (histéresis)",
+   "STOP desactiva"
+  ],
+  "options": [
+   {
+    "t": "El contactor de la bomba vibra por sí solo",
+    "why": "El contactor sigue a Q0.0, y Q0.0 realmente se activa y se desactiva: el PLC lo ordena."
+   },
+   {
+    "t": "Los cables de los interruptores de nivel BAJO y ALTO están intercambiados",
+    "why": "Hacia el 20 % se activa la entrada ALTO, así que el programa cree que el tanque está lleno y detiene la bomba."
+   },
+   {
+    "t": "El interruptor de nivel ALTO está atascado",
+    "why": "Un interruptor ALTO atascado haría que la bomba no parase nunca o no arrancase nunca. Aquí conmuta, pero a un nivel equivocado."
+   },
+   {
+    "t": "La histéresis del programa está mal",
+    "why": "El programa funcionaba antes del mantenimiento. Y mira la tabla de I/O hacia el 50 %: BAJO = 0 y ALTO = 1. Eso es físicamente imposible."
+   }
+  ],
+  "proof": "Con un nivel entre el 20 % y el 80 %, BAJO debe valer 1 y ALTO 0. La tabla de I/O muestra lo contrario: «por encima del 80 % pero no por encima del 20 %», lo cual no puede ocurrir. Se intercambiaron dos cables en la caja de bornas. Comprueba los números de cable con el esquema."
+ },
+ {
+  "id": "diag-eye",
+  "level": 5,
+  "plant": "conveyor",
+  "title": "Diagnóstico: el lote nunca termina",
+  "brief": "Las cajas pasan por la fotocélula, pero el <b>counter del lote nunca cuenta</b> y la cinta funciona sin parar. <i>El programa es correcto y no se ha modificado. Ejecuta la máquina, observa la tabla de I/O, forza señales si quieres y después elige la causa.</i>",
+  "hints": [
+   "Observa la máquina: ¿qué fue lo ÚLTIMO que ocurrió y qué debería venir después?",
+   "Compara lo que VES en la máquina con lo que el PLC VE en la tabla de I/O (valores en vivo). Una diferencia apunta al campo.",
+   "Forza la señal que sospechas (F en la tabla de I/O): si entonces la máquina funciona, el programa está bien y has encontrado la pieza defectuosa."
+  ],
+  "tests": [
+   "La cinta arranca",
+   "Se detiene tras 5",
+   "START inicia un lote nuevo"
+  ],
+  "options": [
+   {
+    "t": "El preset del counter está mal",
+    "why": "El counter ni siquiera cuenta 1: su valor sigue en 0 sea cual sea el preset."
+   },
+   {
+    "t": "La fotocélula siempre ve algo: lente sucia o reflector desalineado",
+    "why": "I0.2 sigue en 1 incluso sin ninguna caja delante. Un counter cuenta cambios, y una señal que nunca cambia no se cuenta."
+   },
+   {
+    "t": "El cable de la fotocélula está roto",
+    "why": "Un cable roto da 0, nunca 1. La tabla de I/O muestra I0.2 = 1 sin ninguna caja."
+   },
+   {
+    "t": "La cinta va demasiado rápida para el sensor",
+    "why": "Entonces se perderían algunas cajas, no todas, e I0.2 seguiría pasando a 0 entre cajas."
+   }
+  ],
+  "proof": "I0.2 sigue en 1 cuando no hay nada delante del sensor. Limpia la lente, realinea el reflector y comprueba que I0.2 pasa a 0 entre cajas. Consejo: muchos sensores tienen un LED de estabilidad que avisa antes de que ocurra esto."
+ }
+]

@@ -1,0 +1,722 @@
+[
+{
+"bank": "QUIZ",
+"i": 274,
+"q": "¿Qué tarjeta de salida puede conmutar una lámpara de 230 V AC?",
+"a": [
+"Una salida a relé o una salida a triac",
+"Solo una salida a transistor PNP",
+"Solo una salida a transistor NPN",
+"Cualquier tarjeta: la tensión no importa"
+],
+"why": "Las salidas a transistor son para 24 V DC. Los contactos de relé y los triacs pueden conmutar AC."
+},
+{
+"bank": "QUIZ",
+"i": 275,
+"q": "Un sensor de 2 hilos está apagado, pero la entrada sigue leyendo 1. ¿Qué ayuda?",
+"a": [
+"Una resistencia de drenaje de la entrada a 0 V",
+"Un diodo de rueda libre en los hilos del sensor",
+"Un fusible más grande en la alimentación del sensor",
+"Un cable más largo hacia la tarjeta de entrada"
+],
+"why": "El sensor deja pasar unos 1.5 mA cuando está apagado. La resistencia desvía esta corriente de la entrada."
+},
+{
+"bank": "QUIZ",
+"i": 276,
+"q": "El PLC debe conmutar una resistencia calefactora de 10 A. La tarjeta de salida da 2 A como máximo. ¿Qué haces?",
+"a": [
+"Que la salida conmute un contactor",
+"Cablear dos salidas en paralelo",
+"Usar un cable más grueso hacia la resistencia",
+"Dar pulsos muy rápidos a la salida"
+],
+"why": "Un contactor de interposición: el PLC conmuta 0.1 A y el contactor conmuta los 10 A desde su propio fusible."
+},
+{
+"bank": "QUIZ",
+"i": 277,
+"q": "En una HMI, ¿qué tipo de botón es correcto para START?",
+"a": [
+"Momentáneo: 1 solo mientras se pulsa",
+"Set: pasa a 1 y se queda en 1",
+"Toggle: cambia en cada nueva pulsación",
+"Cualquier tipo: el PLC lo resuelve"
+],
+"why": "Un bit que se queda en 1 puede volver a arrancar la máquina por sí solo tras un paro o un corte de energía."
+},
+{
+"bank": "QUIZ",
+"i": 278,
+"q": "¿A qué tag debe estar enlazado el piloto «bomba en marcha» de la HMI?",
+"a": [
+"La salida de la bomba del PLC",
+"El bit del botón START de la HMI",
+"El bit del botón STOP",
+"El bit de alarma de la bomba"
+],
+"why": "El piloto debe mostrar lo que la bomba hace de verdad, no lo que el operador pidió."
+},
+{
+"bank": "QUIZ",
+"i": 279,
+"q": "¿Por qué las buenas pantallas HMI usan un fondo gris?",
+"a": [
+"Para que las alarmas en color destaquen",
+"Para que la pantalla consuma menos energía",
+"Para que el panel sea más barato de fabricar",
+"Para que la pantalla se refresque más rápido"
+],
+"why": "Si todo es de colores, el ojo no encuentra la única alarma roja. El color se reserva para los estados anormales."
+},
+{
+"bank": "QUIZ",
+"i": 280,
+"q": "¿Qué bits valen 1 en el número hexadecimal 16#000A?",
+"a": [
+"Los bits 1 y 3",
+"Los bits 0 y 2",
+"Los bits 2 y 4",
+"Los bits 1 y 2"
+],
+"why": "A es 10 = 8 + 2 = binario 1010. Contando desde 0 por la derecha: el bit 1 y el bit 3."
+},
+{
+"bank": "QUIZ",
+"i": 281,
+"q": "MW10 contiene 16#12AB. ¿Cuál es el resultado de WAND(MW10,16#00FF,MW12)?",
+"a": [
+"16#00AB",
+"16#1200",
+"16#12FF",
+"16#FFAB"
+],
+"why": "AND conserva solo los bits donde la máscara tiene un 1: aquí el byte bajo."
+},
+{
+"bank": "QUIZ",
+"i": 282,
+"q": "Quieres poner a 1 el bit 7 de una word y dejar los demás bits como están. ¿Qué operación usas?",
+"a": [
+"OR con 16#0080",
+"AND con 16#0080",
+"XOR con 16#FF7F",
+"AND con 16#FF7F"
+],
+"why": "OR pone a 1 los bits que valen 1 en la máscara y no toca los demás."
+},
+{
+"bank": "QUIZ",
+"i": 283,
+"q": "Un variador PROFIdrive recibe 16#047F desde el primer scan del PLC y no arranca. ¿Por qué?",
+"a": [
+"Primero debe ver el bit ON en 0",
+"La word es demasiado grande para este variador",
+"El bit 10 debe ser 0 para arrancar",
+"Necesita 16#FFFF para arrancar"
+],
+"why": "El variador necesita primero 16#047E y luego 16#047F: un flanco en el bit 0. No debe arrancar solo al conectar la alimentación."
+},
+{
+"bank": "QUIZ",
+"i": 284,
+"q": "Un selector de ruedas (thumbwheel) muestra 1234 en BCD. ¿Qué lees si tomas la word como un número normal?",
+"a": [
+"4660",
+"1234",
+"4321",
+"0"
+],
+"why": "BCD 1234 es el patrón de bits 16#1234, y 16#1234 como número es 4660. Se convierte con BCD_I."
+},
+{
+"bank": "QUIZ",
+"i": 285,
+"q": "NORM_X(0,AIW0,27648,MR0) y AIW0 vale 13824. ¿Qué hay en MR0?",
+"a": [
+"0.5",
+"50.0",
+"13824.0",
+"2.0"
+],
+"why": "NORM_X indica dónde está el valor entre el mínimo y el máximo, como 0.0 … 1.0. A mitad de camino es 0.5."
+},
+{
+"bank": "QUIZ",
+"i": 286,
+"q": "MR0 vale 2.9. ¿Qué escribe TRUNC(MR0,MW0)?",
+"a": [
+"2",
+"3",
+"2.9",
+"29"
+],
+"why": "TRUNC corta los decimales. ROUND daría 3."
+},
+{
+"bank": "QUIZ",
+"i": 287,
+"q": "¿Por qué no debes probar un REAL con «igual»?",
+"a": [
+"Pequeños errores de redondeo hacen que falle",
+"Los números REAL no se pueden comparar",
+"El PLC se detiene con un error de tipo",
+"Igual es más lento que menor que"
+],
+"why": "Sumar 0.1 diez veces da 1.0000001 en coma flotante, no 1.0. Usa límites o una ventana."
+},
+{
+"bank": "QUIZ",
+"i": 288,
+"q": "El tiempo de ciclo del PLC es de 40 ms. Un sensor da un pulso de 5 ms. ¿Qué verá el programa principal?",
+"a": [
+"A veces el pulso, casi siempre nada",
+"Todos los pulsos, solo un poco tarde",
+"Todos los pulsos, pero cada uno dos veces",
+"Un pulso de exactamente 40 ms"
+],
+"why": "Las entradas se leen una vez por ciclo. Un pulso de 5 ms solo se ve si justo está presente en ese momento."
+},
+{
+"bank": "QUIZ",
+"i": 289,
+"q": "¿Dónde se debe llamar a un bloque PID?",
+"a": [
+"En una tarea periódica con tiempo fijo",
+"En el programa principal, en cada ciclo",
+"En una interrupción de hardware de un sensor",
+"En el código de arranque, una sola vez"
+],
+"why": "El cálculo del PID usa el tiempo entre llamadas. Solo una tarea periódica hace que ese tiempo sea exacto."
+},
+{
+"bank": "QUIZ",
+"i": 290,
+"q": "Un programa tiene un bucle que espera hasta que un sensor se active. El sensor está averiado. ¿Qué pasa?",
+"a": [
+"El watchdog detiene la CPU",
+"El bucle termina tras diez intentos",
+"La CPU se salta ese rung",
+"La entrada del sensor se fuerza a 1"
+],
+"why": "El ciclo no termina nunca, se supera el límite del tiempo de ciclo y la CPU pasa a STOP con todas las salidas apagadas."
+},
+{
+"bank": "QUIZ",
+"i": 291,
+"q": "¿Qué hace una interrupción al programa principal?",
+"a": [
+"Lo pausa, se ejecuta y luego lo deja continuar",
+"Lo termina y empieza un ciclo completamente nuevo",
+"Espera hasta que el ciclo haya terminado",
+"Se ejecuta junto a él en una segunda CPU"
+],
+"why": "Un programa de mayor prioridad toma la CPU de inmediato. El programa principal continúa donde se detuvo."
+},
+{
+"bank": "QUIZ",
+"i": 292,
+"q": "En el gráfico de riesgo, ¿qué significan S, F y P?",
+"a": [
+"Severidad, frecuencia, posibilidad de evitar",
+"Seguridad, función y nivel de prestaciones",
+"Velocidad, fuerza, posición del peligro",
+"Sensor, realimentación, contactor de potencia"
+],
+"why": "Qué tan grave es la lesión, con qué frecuencia hay alguien allí y si la persona puede evitarla."
+},
+{
+"bank": "QUIZ",
+"i": 293,
+"q": "Lesión grave, operador presente con frecuencia, sin posibilidad de evitarla. ¿Qué nivel de prestaciones se exige?",
+"a": [
+"PL e",
+"PL c",
+"PL a",
+"PL b"
+],
+"why": "S2, F2, P2 es el peor camino del gráfico: el nivel más alto, e."
+},
+{
+"bank": "QUIZ",
+"i": 294,
+"q": "¿Cuál es la diferencia principal entre un circuito de seguridad de categoría 1 y uno de categoría 3?",
+"a": [
+"La categoría 3 tiene dos canales",
+"La categoría 3 usa un PLC normal",
+"La categoría 3 no necesita paro de emergencia",
+"La categoría 3 funciona sin energía"
+],
+"why": "Con dos canales, un solo fallo no impide la función de seguridad. La categoría 1 tiene un solo canal de probada eficacia."
+},
+{
+"bank": "QUIZ",
+"i": 295,
+"q": "¿Qué es una parada de categoría 1?",
+"a": [
+"Una parada controlada y luego se corta la energía",
+"Se corta la energía de inmediato y el motor gira por inercia",
+"Una parada controlada con la energía conectada",
+"Una parada con el botón de paro del operador"
+],
+"why": "La categoría 0 corta la energía de inmediato. La categoría 1 frena primero. La categoría 2 mantiene la energía en reposo."
+},
+{
+"bank": "QUIZ",
+"i": 296,
+"q": "¿Qué ajustas primero en un variador nuevo?",
+"a": [
+"Los datos del motor de la placa de características",
+"Los colores de la pantalla del teclado",
+"La dirección de la red del PLC",
+"La contraseña de los parámetros"
+],
+"why": "Tensión, corriente, frecuencia y velocidad. Todo lo demás en el variador se calcula a partir de ellos."
+},
+{
+"bank": "QUIZ",
+"i": 297,
+"q": "Un variador se dispara por «sobretensión» cada vez que se detiene un ventilador pesado. ¿Qué ayuda?",
+"a": [
+"Un tiempo de rampa de deceleración más largo",
+"Un tiempo de rampa de deceleración más corto",
+"Una frecuencia máxima más alta",
+"Una corriente nominal del motor más baja"
+],
+"why": "El ventilador arrastra al motor, que devuelve energía. Una rampa más larga o una resistencia de frenado lo soluciona."
+},
+{
+"bank": "QUIZ",
+"i": 298,
+"q": "La corriente nominal en el variador está ajustada muy por encima de la de la placa del motor. ¿Cuál es el riesgo?",
+"a": [
+"El motor no está protegido y puede quemarse",
+"El variador se dispara en cada arranque",
+"El motor gira ahora en el sentido contrario",
+"El motor funciona por encima de su límite de velocidad"
+],
+"why": "La protección del motor en el variador trabaja con este valor. Si es demasiado alto, nunca se dispara para este motor."
+},
+{
+"bank": "QUIZ",
+"i": 299,
+"q": "En PackML, aguas arriba se acaba el producto. ¿Qué estado es correcto para tu máquina?",
+"a": [
+"Suspended",
+"Held por un operador",
+"Aborted",
+"Complete"
+],
+"why": "Suspended significa: yo estoy bien, la causa está fuera. Held significa que la causa está dentro de esta máquina."
+},
+{
+"bank": "QUIZ",
+"i": 300,
+"q": "¿Qué tienen de especial los estados PackML que terminan en -ing?",
+"a": [
+"Terminan por sí solos",
+"Necesitan una orden del operador",
+"Solo se pueden dejar con Abort",
+"Solo se usan en modo manual"
+],
+"why": "Los estados de acción hacen un trabajo y pasan al siguiente cuando termina. Los estados de espera necesitan una orden."
+},
+{
+"bank": "QUIZ",
+"i": 301,
+"q": "Tras un Abort, ¿qué debe ocurrir antes de que la máquina pueda producir otra vez?",
+"a": [
+"Clear, luego Reset, luego Start",
+"Start, luego Clear, luego Reset",
+"Unhold, luego Start otra vez",
+"Solo Start: Abort se reinicia solo"
+],
+"why": "Aborted → Clear → Stopped → Reset → Idle → Start. Una persona debe confirmar que la falla ha desaparecido."
+},
+{
+"bank": "QUIZ",
+"i": 302,
+"q": "En un P&ID, ¿qué es LIC-101?",
+"a": [
+"Un controlador de nivel del lazo 101",
+"Un interruptor de nivel, muy bajo",
+"Un transmisor de caudal del lazo 101",
+"Una luz de alarma, número 101"
+],
+"why": "L = level (nivel), I = indicating (indicador), C = controller. Normalmente es un PID en el PLC, mostrado en la HMI."
+},
+{
+"bank": "QUIZ",
+"i": 303,
+"q": "Una matriz de causa y efecto tiene tres X en la columna «Parar bomba». ¿Cómo es el rung?",
+"a": [
+"Tres condiciones en paralelo paran la bomba",
+"Tres condiciones en serie paran el motor de la bomba",
+"Tres bombas se paran con una sola condición",
+"Tres timers arrancan uno tras otro"
+],
+"why": "Cada X es una causa de ese efecto. Cualquiera de ellas debe parar la bomba: OR."
+},
+{
+"bank": "QUIZ",
+"i": 304,
+"q": "¿Cuál es el último paso del bloqueo (lock-out) antes de empezar a trabajar?",
+"a": [
+"Comprobar que no hay tensión: intentar arrancar y medir",
+"Avisar al operador de que el trabajo ha terminado",
+"Quitar de nuevo el candado del interruptor principal",
+"Pulsar el paro de emergencia dos veces más"
+],
+"why": "Nunca confíes solo en el interruptor. Intenta un arranque y mide con un comprobador que acabas de verificar."
+},
+{
+"bank": "QUIZ",
+"i": 305,
+"q": "¿Por qué un paro de emergencia no basta para trabajos de reparación?",
+"a": [
+"Detiene la máquina pero no aísla la energía",
+"Solo funciona mientras el PLC está en modo RUN",
+"Está demasiado lejos de la mayoría de las partes de la máquina",
+"Se desgasta si se pulsa demasiadas veces"
+],
+"why": "Alguien puede rearmarlo, y el aire acumulado, el aceite o una carga elevada siguen ahí. Solo el aislamiento con candado es seguro."
+},
+{
+"bank": "QUIZ",
+"i": 306,
+"q": "¿Para qué sirve un STRUCT (UDT)?",
+"a": [
+"Para mantener juntos los datos de un dispositivo",
+"Para que un programa se ejecute mucho más rápido",
+"Para dar un nombre claro a un número de paso",
+"Para llamar a un bloque en un momento fijo"
+],
+"why": "Arranque, realimentación, falla y horas de un motor bajo un solo nombre, y el mismo tipo para todos los motores."
+},
+{
+"bank": "QUIZ",
+"i": 307,
+"q": "¿Cuál es la diferencia entre una función y un function block?",
+"a": [
+"Un function block conserva sus valores entre llamadas",
+"Un function block solo se puede llamar una vez",
+"Una función puede usar timers, un bloque no",
+"Una función se escribe en ladder, un bloque solo en ST"
+],
+"why": "Una función no tiene memoria: mismas entradas, mismo resultado. Un function block tiene una instancia con sus propios datos."
+},
+{
+"bank": "QUIZ",
+"i": 308,
+"q": "En un handshake entre PLC y robot, ¿qué hace el PLC cuando ve DONE?",
+"a": [
+"Quita START",
+"Vuelve a poner START",
+"Cambia el número de trabajo",
+"Apaga el robot"
+],
+"why": "START en 0 le dice al robot que DONE fue visto. Entonces el robot baja DONE y queda listo para el siguiente trabajo."
+},
+{
+"bank": "QUIZ",
+"i": 309,
+"q": "¿Cuándo puede cerrarse la puerta de la máquina en una celda robotizada?",
+"a": [
+"Cuando el robot informa CLEAR",
+"Cuando el robot informa BUSY",
+"En cuanto se da START",
+"Cuando la pieza está en la entrada"
+],
+"why": "CLEAR significa que el brazo está fuera de la máquina. Sin eso, la puerta golpearía el brazo."
+},
+{
+"bank": "QUIZ",
+"i": 310,
+"q": "¿Por qué se pone el número de trabajo antes de START y no al mismo tiempo?",
+"a": [
+"El robot lee el número cuando llega START",
+"El robot necesita el número solo para encenderse",
+"El PLC solo puede escribir un bit por scan",
+"El número de trabajo es una señal de seguridad"
+],
+"why": "Si ambos cambian a la vez, el robot puede leer un número viejo o a medio cambiar y ejecutar el trabajo equivocado."
+},
+{
+"bank": "QUIZ",
+"i": 311,
+"q": "Un coil de motor está en ON. Luego el programa salta ese rung en cada scan. ¿Qué hace el motor?",
+"a": [
+"Sigue en ON",
+"Pasa a OFF de inmediato",
+"Parpadea con el scan",
+"Pasa a OFF después de un scan"
+],
+"why": "Los rungs que se saltan no se escanean, así que sus salidas conservan el último estado."
+},
+{
+"bank": "QUIZ",
+"i": 312,
+"q": "Una zona MCR está desactivada. Dentro hay un coil normal y un bit con latch (SET), ambos en ON. ¿Qué pasa?",
+"a": [
+"El coil se apaga, el bit con latch se queda",
+"Los dos se apagan exactamente al mismo tiempo",
+"Los dos se quedan encendidos, como estaban antes",
+"El bit con latch se apaga, el coil normal sigue encendido"
+],
+"why": "Los rungs se resuelven como falsos. Un rung falso apaga un coil normal, pero no ejecuta un SET ni un RESET."
+},
+{
+"bank": "QUIZ",
+"i": 313,
+"q": "Se cargan tres piezas en un FIFO: 1, 2, 3. ¿Cuál sale primero?",
+"a": [
+"La pieza 1",
+"La pieza 3",
+"La pieza 2",
+"Ninguna: está lleno"
+],
+"why": "First in, first out: el valor más antiguo sale primero. Un LIFO daría la pieza 3."
+},
+{
+"bank": "QUIZ",
+"i": 314,
+"q": "¿Qué debe comprobar el programa antes de cargar un valor en una cola?",
+"a": [
+"Que la cola no esté llena (FULL)",
+"Que la cola esté completamente vacía (EMPTY)",
+"Que el último valor fuera una pieza buena",
+"Que el PLC esté en el first scan"
+],
+"why": "Una carga en una cola llena se pierde, y todos los resultados posteriores se desplazan a la pieza equivocada."
+},
+{
+"bank": "QUIZ",
+"i": 315,
+"q": "¿Qué es un sequencer (SQO, drum)?",
+"a": [
+"Una tabla de patrones de salida con un puntero",
+"Un bloque timer que cuenta todos los ciclos de la máquina",
+"Una lista que guarda las últimas veinte alarmas de una línea",
+"Un bloque que ordena una tabla de números por tamaño"
+],
+"why": "Cada pulso mueve el puntero una fila y copia esa fila a las salidas."
+},
+{
+"bank": "QUIZ",
+"i": 316,
+"q": "En un relé de seguridad solo está encendido el LED de alimentación. ¿Cuál es la causa más probable?",
+"a": [
+"Un paro de emergencia o una puerta está abierto",
+"El propio relé está averiado y hay que cambiarlo",
+"El motor tiene una sobrecarga y se ha disparado",
+"El programa del PLC ha detenido el relé"
+],
+"why": "Alimentación encendida y los dos LED de entrada apagados significan que los dos canales están abiertos: se ha accionado un dispositivo."
+},
+{
+"bank": "QUIZ",
+"i": 317,
+"q": "¿Por qué se cablean los contactos NC de los dos contactores en el circuito de arranque de un relé de seguridad?",
+"a": [
+"Para que un contactor soldado bloquee el siguiente arranque",
+"Para que los contactores se cierren un poco más rápido",
+"Para que el relé pueda conmutar un motor mucho más grande",
+"Para que el botón de reset necesite menos corriente"
+],
+"why": "Este es el lazo de realimentación. Un contactor que no soltó mantiene abierto su contacto NC, y el relé no se puede rearmar."
+},
+{
+"bank": "QUIZ",
+"i": 318,
+"q": "Un paro de emergencia de dos canales tiene un contacto soldado. ¿Qué hace el relé de seguridad?",
+"a": [
+"Se detiene y luego se niega a reiniciar",
+"No nota nada y sigue funcionando como antes",
+"Se detiene solo después de pulsar el reset dos veces",
+"Pasa a arranque automático para salvar la máquina"
+],
+"why": "El segundo canal sí se abre, así que la máquina se detiene. Después el relé ve que un canal nunca se abrió y bloquea el reinicio."
+},
+{
+"bank": "QUIZ",
+"i": 319,
+"q": "¿Qué necesita un reset supervisado (monitored start)?",
+"a": [
+"Una nueva pulsación del botón de reset",
+"El botón de reset mantenido pulsado todo el tiempo",
+"Una señal de reset del propio paro de emergencia",
+"Ningún botón: el relé arranca solo"
+],
+"why": "El relé busca un cambio en la señal del botón. Un botón atascado o puenteado no arranca la máquina."
+},
+{
+"bank": "QUIZ_IV",
+"i": 0,
+"q": "Explica la dirección MW4 en un PLC Siemens.",
+"a": [
+"Palabra de memoria número 4, la cuarta word del PLC, con sus propios 16 bits",
+"Una palabra de memoria que empieza en el byte 4: usa los bytes 4 y 5",
+"Un bit de memoria del tamaño de una word",
+"Módulo 4, hilo W"
+],
+"why": "M = área de memoria, W = word (16 bits), 4 = el byte donde empieza. Luego di qué se deduce de eso: MW5 se solaparía, la siguiente word libre es MW6."
+},
+{
+"bank": "QUIZ_IV",
+"i": 1,
+"q": "Dos valores en un programa Siemens se modifican entre sí, pero cada rung es correcto al probarlo solo. ¿Qué compruebas?",
+"a": [
+"El scan time del PLC y el orden de los rungs en el bloque",
+"Las direcciones: ¿usan los mismos bytes (MW10 y MW11, MD20 y MW22, un bit dentro de una word)?",
+"La red",
+"La fuente de alimentación"
+],
+"why": "El solapamiento no da ningún error ni aviso. La lista de asignación del software muestra cada byte y quién lo usa."
+},
+{
+"bank": "QUIZ_IV",
+"i": 2,
+"q": "¿Cómo evitas que se solapen las direcciones de memoria en un proyecto nuevo?",
+"a": [
+"Dejar diez bytes libres entre todas las direcciones y apuntar la lista en papel",
+"No usar direcciones: variables con nombre en data blocks o tags, ubicadas por el software",
+"Usar solo bits",
+"Usar solo double words"
+],
+"why": "Hoy la programación simbólica es lo habitual. Si hacen falta direcciones M: una sola lista, words de 2 en 2, double words de 4 en 4."
+},
+{
+"bank": "QUIZ_IV",
+"i": 3,
+"q": "Un TON está ajustado a 2 s. Su entrada está activa 1.5 s, se apaga y luego se activa 4 s. ¿Qué hace la salida?",
+"a": [
+"Se activa dos veces: cada vez 2 s después de la entrada y se apaga con ella",
+"Nunca se activa, porque la primera señal fue demasiado corta",
+"Solo la segunda vez: se activa a los 2 s y se apaga con la entrada",
+"Se activa exactamente 2 s después de cada rising edge"
+],
+"why": "Un TON necesita su entrada durante todo el tiempo. Una señal más corta vuelve a poner el tiempo en 0. Cuando la entrada cae, la salida cae de inmediato."
+},
+{
+"bank": "QUIZ_IV",
+"i": 4,
+"q": "Un ventilador debe seguir funcionando 30 s después de apagar la resistencia. ¿Qué timer usas?",
+"a": [
+"TON",
+"TOF",
+"TP",
+"Un counter"
+],
+"why": "Retardo a la desconexión: la salida se activa con la entrada y se mantiene durante el tiempo después de que la entrada se apaga."
+},
+{
+"bank": "QUIZ_IV",
+"i": 5,
+"q": "Un TP (pulse timer) está ajustado a 1 s. La entrada se mantiene activa 5 s. ¿Cuánto tiempo está activa la salida?",
+"a": [
+"5 s",
+"1 s",
+"6 s",
+"Hasta un reset"
+],
+"why": "Un pulse timer da una duración fija. Una entrada más larga no la alarga, y un nuevo flanco durante el pulso se ignora."
+},
+{
+"bank": "QUIZ_IV",
+"i": 6,
+"q": "Un contador de piezas a veces cuenta 2 para una pieza. ¿Qué compruebas primero?",
+"a": [
+"El scan time: un scan lento lee la misma pieza en dos scans y la cuenta dos veces",
+"Que el conteo use un rising edge y que la señal del sensor no tenga rebotes",
+"El tamaño del counter: un counter de 16 bits se duplica cuando está casi lleno",
+"El cable de red hacia la HMI"
+],
+"why": "Cuenta con el flanco, no con el nivel. Luego mira la señal: una pieza que vibra, un agujero en la pieza o una mala posición del sensor dan dos flancos. Un on-delay corto lo filtra."
+},
+{
+"bank": "QUIZ_IV",
+"i": 7,
+"q": "Un up counter (CTU) ha llegado a su preset. Siguen llegando pulsos. ¿Qué pasa?",
+"a": [
+"Se detiene en el preset y espera ahí hasta que llegue la entrada de reset",
+"Vuelve a 0 por sí solo y empieza una nueva vuelta",
+"Sigue contando; la salida se queda activa hasta un reset",
+"El PLC pasa a STOP con un error de desbordamiento"
+],
+"why": "La salida significa «conteo >= preset». El conteo continúa. Solo la entrada de reset lo devuelve a 0."
+},
+{
+"bank": "QUIZ_IV",
+"i": 8,
+"q": "Necesitas un piloto que parpadee 1 s encendido, 1 s apagado. No hay bit de reloj. ¿Cómo?",
+"a": [
+"Un TON de 1 s: su salida está 1 s activa y 1 s apagada por sí sola",
+"Dos timers que se reinician entre sí",
+"Un counter con preset 2 que cuenta los scans del PLC",
+"No se puede hacer en ladder, solo en Structured Text"
+],
+"why": "T1 corre mientras T2 no ha terminado. Cuando T1 termina, corre T2. Cuando T2 termina, reinicia T1 y todo empieza otra vez. El piloto sigue a uno de ellos."
+},
+{
+"bank": "QUIZ_IV",
+"i": 9,
+"q": "¿Cuál es la diferencia entre un TON y un RTO (TONR)?",
+"a": [
+"El RTO empieza su tiempo desde cero en cada nueva entrada, el TON no",
+"El RTO conserva su tiempo cuando la entrada se apaga y necesita un reset",
+"El RTO cuenta hacia atrás desde el preset hasta cero",
+"Ninguna: RTO es solo otro nombre para TON"
+],
+"why": "Un retentive timer suma el tiempo de varias señales: horas de funcionamiento, tiempo total de calentamiento. Se queda terminado hasta que lo reinicias."
+},
+{
+"bank": "QUIZ_IV",
+"i": 10,
+"q": "En un diagrama de tiempo la salida se activa en el tercer rising edge de la entrada y se mantiene. ¿Qué instrucción hay detrás?",
+"a": [
+"TON con un tiempo de 3 s",
+"TOF con un tiempo de 3 s",
+"CTU con preset 3",
+"TP arrancado tres veces"
+],
+"why": "Una salida que depende del número de flancos es un counter. Cambia al INICIO del tercer pulso."
+},
+{
+"bank": "QUIZ_IV",
+"i": 11,
+"q": "Un timer está ajustado a 100 ms. El scan time es de 40 ms. ¿Cuándo ve el programa «terminado»?",
+"a": [
+"Exactamente a los 100 ms: los timers corren en hardware y no dependen del scan",
+"Hasta un scan tarde: unos 120 ms",
+"A los 40 ms",
+"Nunca: no se permite un tiempo menor que tres scans"
+],
+"why": "El programa mira el timer una vez por scan. Así que un timer puede verse hasta un scan tarde. Los tiempos cortos necesitan una tarea rápida o una función de hardware."
+},
+{
+"bank": "QUIZ_IV",
+"i": 12,
+"q": "¿En qué orden trabaja un PLC en cada scan?",
+"a": [
+"Ejecuta el programa y lee cada entrada en el momento en que la usa un contacto",
+"Lee las entradas, ejecuta el programa, escribe las salidas",
+"Escribe las salidas, ejecuta el programa, lee las entradas",
+"Todo al mismo tiempo, como un circuito de relés"
+],
+"why": "Las entradas se copian una vez al principio, por eso no cambian durante el scan. Las salidas salen juntas al final."
+},
+{
+"bank": "QUIZ_IV",
+"i": 13,
+"q": "El mismo coil Q0.0 se escribe con un coil normal en dos rungs. ¿Qué pasa?",
+"a": [
+"El PLC une los dos rungs: la salida se activa cuando uno de ellos es verdadero",
+"Gana el primer rung, porque se ejecuta primero",
+"Gana el último rung: el primero no tiene efecto",
+"El PLC se detiene con un error de «doble coil»"
+],
+"why": "Cada rung sobrescribe el bit. Solo el último resultado llega a la salida. Escribe cada salida en un solo lugar."
+}
+]

@@ -1,0 +1,468 @@
+[
+{
+"id": "vlv-bistable",
+"level": 5,
+"plant": "valvebench",
+"title": "Bistable valve: एक pulse काफ़ी है",
+"brief": "Cylinder A में <b>5/2 bistable</b> valve है: <b>Y1</b> (Q0.0) उसे बाहर भेजता है, <b>Y2</b> (Q0.1) वापस लाता है, और valve अपनी स्थिति <b>याद रखता है</b>। A के पीछे होने पर <b>START</b> दबाने से A बाहर जाता है; अगला <b>START</b> उसे वापस लाता है। हर coil को सिर्फ़ एक <b>pulse</b> दें: end sensor आते ही उसे बंद कर दें। Y1 और Y2 को <b>कभी</b> एक साथ ON न करें। STOP दोनों coils को बंद कर देता है।",
+"hints": [
+"START से एक edge bit बनाएँ (P(I0.0) COIL(M2.0)) और उसे दो बार इस्तेमाल करें: A के पीछे (A0) होने पर इसका मतलब है “बाहर जाओ”, A के बाहर (A1) होने पर इसका मतलब है “वापस आओ”।",
+"दो memory bits: M0.0 “बाहर जा रहा है” (A1 पर reset), M0.1 “वापस आ रहा है” (A0 पर reset)। Y1 = M0.0 AND NOT M0.1, Y2 = M0.1 AND NOT M0.0।"
+],
+"tests": [
+"START: A बाहर जाता है, फिर coil बंद होता है और A बाहर ही रहता है",
+"अगला START: A वापस आता है, फिर coil बंद होता है"
+],
+"never": [
+"Y1 और Y2 एक साथ ON थे: valve को पता नहीं चलता कि किधर जाना है।"
+]
+},
+{
+"id": "vlv-midstop",
+"level": 5,
+"plant": "valvebench",
+"title": "5/3 valve: stroke के बीच में STOP",
+"brief": "Cylinder B में <b>5/3 closed-centre</b> valve है: <b>Y3</b> (Q0.2) बाहर, <b>Y4</b> (Q0.3) वापस, <b>दोनों off = रुको और पकड़े रहो</b>। B के पीछे होने पर <b>START</b>: B बाहर B1 तक जाता है और अपने आप B0 पर लौट आता है। किसी भी समय <b>STOP</b>: दोनों coils बंद, B जहाँ है वहीं <b>रुक जाता है</b>। Stop के बाद START दबाने पर B वापस home पर आता है। दोनों coils कभी एक साथ ON न हों।",
+"hints": [
+"दो memory bits: M1.0 “बाहर जा रहा है”, M1.1 “वापस आ रहा है”। B1 पर: पहले “वापस आ रहा है” को SET करें, फिर “बाहर जा रहा है” को RST करें (इसी क्रम में)।",
+"STOP दोनों bits को reset करता है। START तब, जब B home पर नहीं है और बाहर भी नहीं जा रहा: “वापस आ रहा है” को SET करें।"
+],
+"tests": [
+"अपने आप बाहर और वापस",
+"STOP: B बीच में रुकता है और पकड़े रहता है",
+"Stop के बाद START से B home पर आता है"
+],
+"never": [
+"Y3 और Y4 एक साथ ON थे।"
+]
+},
+{
+"id": "vlv-lift",
+"level": 5,
+"plant": "valvebench",
+"title": "Vertical lift: उसे गिरना नहीं चाहिए",
+"brief": "Lift <b>C</b> एक <b>5/3 closed-centre</b> valve पर load लटकाए है: <b>Y5</b> (Q0.4) ऊपर, <b>Y6</b> (Q0.5) नीचे। उसे hold-to-run बटनों से jog करें: <b>Jog UP</b> (I1.0) और <b>Jog DOWN</b> (I1.1)। बटन छोड़ने पर <b>दोनों coils बंद</b>, इसलिए valve हवा रोक देता है और load वहीं रहता है। End sensors C0 (ऊपर) और C1 (नीचे) पर रुकें। दोनों बटन दबे हों या STOP दबा हो: कुछ नहीं चलता।",
+"hints": [
+"हर coil के लिए एक rung: jog बटन, दूसरा jog बटन NOT, उसका end sensor NOT, AND STOP दबा नहीं हो (STOP NC wired है: STOP free होने पर I0.1 का NO contact closed रहता है)।"
+],
+"tests": [
+"बटन दबाए रखने पर नीचे और ऊपर, सिरों पर रुकना",
+"बटन छोड़ें: load रुकता है और टिका रहता है",
+"दोनों बटन: कुछ नहीं चलता",
+"STOP दबा है: jog नहीं चलता"
+],
+"never": [
+"Y5 और Y6 एक साथ ON थे।"
+]
+},
+{
+"id": "bug-vlv-both",
+"level": 5,
+"plant": "valvebench",
+"title": "Bug की खोज: cylinder A कभी वापस नहीं आता",
+"brief": "एक साथी ने यह program ऐसे लिखा जैसे cylinder A में <b>monostable</b> valve हो: बाहर वाला coil <b>Y1</b> ON रहता है। लेकिन A में <b>5/2 bistable</b> valve है। START: A बाहर जाता है, फिर उसे <b>Y2</b> से अपने आप वापस आना चाहिए। वह कभी नहीं आता। कारण खोजें और ठीक करें, बिना कभी Y1 और Y2 को एक साथ ON किए।",
+"hints": [
+"A के A1 पर पहुँचने पर Q0.0 और Q0.1 देखें: दो coils ON हों तो bistable valve क्या करता है?",
+"Y2 के ON होने से पहले Y1 बंद होना चाहिए: A1 आने पर M0.0 को reset करें।"
+],
+"tests": [
+"अपने आप बाहर और वापस",
+"दूसरा cycle भी चलता है"
+],
+"never": [
+"Y1 और Y2 एक साथ ON थे: तब bistable valve जहाँ है वहीं रहता है।"
+]
+},
+{
+"id": "fb-startstop",
+"level": 5,
+"plant": "panel",
+"title": "FB 1/5: memory वाला start / stop",
+"brief": "तीन conveyors, हर एक का अपना START (PB1, PB2, PB3); STOP सबको रोकता है। Block को <b>याद रखना</b> होगा कि उसका conveyor चल रहा है: इसके लिए memory चाहिए, यानी <b>FB</b>। अंदर एक static <b>#Mem</b> के साथ <b>FB_StartStop</b> (IN Start, IN Stop, OUT Run) बनाएँ, और तीन instances: Conv1 → L1, Conv2 → L2, Conv3 → L3।",
+"hints": [
+"+ Block → Kind FB। #Mem कोई parameter नहीं है: अंदर जो भी #name इस्तेमाल करेंगे, वह block की अपनी memory बन जाता है, हर instance की अलग।",
+"#Mem पर seal-in: NO(#Start) | NO(#Stop) COIL(#Mem), branch में NO(#Mem) के साथ।",
+"हर CALL को अपना instance name चाहिए: CALL(FB_StartStop,Conv1,Start=I0.0,Stop=I0.3,Run=Q0.0)।"
+],
+"tests": [
+"हर START अपना conveyor चालू करता है, और वह चलता रहता है",
+"STOP तीनों को रोकता है"
+],
+"tags": {
+"Q0.0": "Conveyor 1",
+"Q0.1": "Conveyor 2",
+"Q0.2": "Conveyor 3"
+}
+},
+{
+"id": "fb-toggle",
+"level": 5,
+"plant": "panel",
+"title": "FB 2/5: toggle, एक बटन से on और off (interview)",
+"brief": "“एक block लिखिए: एक बार दबाएँ = ON, फिर दबाएँ = OFF।” हर interviewer यह पूछता है। इसके लिए एक <b>edge</b> और एक <b>state</b> चाहिए जो बनी रहे: यानी memory, इसलिए FB। <b>FB_Toggle</b> (IN Btn, OUT Q) बनाएँ और दो lights के लिए इस्तेमाल करें: PB1 → L1, PB2 → L2। बटन दबाए रखने पर flicker नहीं होना चाहिए।",
+"hints": [
+"पहले edge: P(#Btn) COIL(#E)।",
+"बदलने से पहले तय करें: NO(#E) NC(#S) COIL(#Up) और NO(#E) NO(#S) COIL(#Dn)। फिर NO(#Up) SET(#S), NO(#Dn) RST(#S), NO(#S) COIL(#Q)।"
+],
+"tests": [
+"दबाएँ: on। फिर दबाएँ: off",
+"बटन दबाए रखने पर: flicker नहीं",
+"दो lights, दो memories"
+],
+"tags": {
+"I0.0": "PB1 light 1",
+"I0.1": "PB2 light 2",
+"Q0.0": "Light 1",
+"Q0.1": "Light 2"
+}
+},
+{
+"id": "fb-debounce",
+"level": 5,
+"plant": "panel",
+"title": "FB 3/5: sensor को debounce करें",
+"brief": "चलते tank में float switch बार-बार on-off होता है (chatter)। <b>FB_Debounce</b> (IN In, OUT Q) बनाएँ: Q तभी In को follow करे जब In <b>0.5 s तक स्थिर ON</b> रहा हो; In के off होते ही Q तुरंत off हो जाए। Timer को memory चाहिए: FB। दो instances: SW1 → L1, SW2 → L2।",
+"hints": [
+"NO(#In) TON(#T,500ms) और NO(#T) COIL(#Q)। #T block का अपना timer है: हर instance का एक।"
+],
+"tests": [
+"0.5 s बाद ही on, off तुरंत",
+"Chatter आगे नहीं जाता",
+"दो sensors, दो timers"
+],
+"tags": {
+"I0.4": "SW1 sensor 1",
+"I0.5": "SW2 sensor 2",
+"Q0.0": "Sensor 1 साफ़",
+"Q0.1": "Sensor 2 साफ़"
+}
+},
+{
+"id": "fb-batch",
+"level": 5,
+"plant": "panel",
+"title": "FB 4/5: size वाला batch counter",
+"brief": "दो packing lines parts को boxes में डालती हैं। <b>FB_Batch</b> (IN Part, IN Reset, IN Size INT, OUT Count INT, OUT Full) बनाएँ: हर part पर +1 (हर दबाव पर एक count), Count = Size होने पर Full, फिर Reset तक और गिनती नहीं। Line A: PB1, size MW30, count MW40, L1। Line B: PB2, size MW32, count MW42, L2। PB3 दोनों को reset करता है।",
+"hints": [
+"P(#Part) NC(#Full) ADD(#Count,1,#Count) हर दबाव पर एक बार गिनता है और भरने पर रुक जाता है।",
+"CMP(#Count>=#Size) COIL(#Full) और NO(#Reset) MOV(0,#Count)।"
+],
+"tests": [
+"Line A: 3 parts से box भर जाता है, फिर गिनती रुक जाती है",
+"Line B अपनी अलग गिनती करती है, PB3 reset करता है"
+],
+"tags": {
+"I0.0": "PB1 part line A",
+"I0.1": "PB2 part line B",
+"I0.2": "PB3 reset",
+"MW30": "Size A",
+"MW32": "Size B",
+"MW40": "Count A",
+"MW42": "Count B",
+"Q0.0": "Box A full",
+"Q0.1": "Box B full"
+}
+},
+{
+"id": "bug-fb-global",
+"level": 5,
+"plant": "panel",
+"title": "Bug की खोज: एक conveyor दूसरे को चालू कर देता है",
+"brief": "एक साथी ने FB_StartStop लिखा और उसे दो conveyors के लिए इस्तेमाल किया। PB1 दबाने पर <b>दोनों</b> conveyors चालू हो जाते हैं। कारण खोजें और block ठीक करें। (Interview के लिए संकेत: यह FB की सबसे आम गलती है।)",
+"hints": [
+"M10.0 पूरे PLC के लिए सिर्फ़ ONE bit है। दोनों instances उसी bit को लिखते और पढ़ते हैं।",
+"FB के अंदर memory block में रखें: M10.0 की जगह #Mem इस्तेमाल करें। तब हर instance का अपना #Mem होगा।"
+],
+"tests": [
+"PB1 सिर्फ़ conveyor 1 को चालू करता है",
+"PB2 सिर्फ़ conveyor 2 को चालू करता है, STOP दोनों को रोकता है"
+],
+"tags": {
+"Q0.0": "Conveyor 1",
+"Q0.1": "Conveyor 2"
+}
+},
+{
+"id": "bug-fc-forgets",
+"level": 5,
+"plant": "panel",
+"title": "Bug की खोज: जो function भूल जाता है",
+"brief": "Pumps 1 और 2 को PB1 / PB2 से चालू होना चाहिए और STOP तक चलते रहना चाहिए। इस program में pump सिर्फ़ <b>बटन दबाए रखने तक</b> चलता है। Logic सही दिखती है। यह भूलता क्यों है, और इसे सही तरीक़े से कैसे ठीक करें?",
+"hints": [
+"FC में #Mem एक temporary variable है: हर call के बाद वह फेंक दिया जाता है, इसलिए अगले scan में seal-in खो जाता है।",
+"इसे FB बनाएँ (Kind: FB, name FB_StartStop) और हर CALL को एक instance दें: Pump1, Pump2। अब #Mem static है: वह बना रहता है।"
+],
+"tests": [
+"बटन छोड़ने के बाद भी pump चलता रहता है",
+"STOP दोनों को रोकता है"
+],
+"tags": {
+"Q0.0": "Pump 1",
+"Q0.1": "Pump 2"
+}
+},
+{
+"id": "fx-next-dead",
+"level": 5,
+"plant": "panel",
+"title": "NEXT बटन जो कुछ नहीं करता",
+"brief": "<b>PB1</b> = NEXT। चार programs, जो <b>L1…L4</b> पर दिखते हैं: एक दबाव = एक program आगे, 4 के बाद फिर 1। शुरुआत program 1 से होती है।",
+"hints": [
+"एक पल के लिए “4 → 1” वाला rung हटाएँ और NEXT दबाएँ। वह कहाँ पहुँचता है?",
+"PB1 को दबाए रखकर Step (एक बार में एक scan) इस्तेमाल करें: देखें कि MW0 सिर्फ़ ONE scan के अंदर, rung दर rung बदलता है।",
+"हर scan में एक ही transition करें: चारों rungs की जगह NO(M1.0) ADD(MW0,1,MW0) और CMP(MW0>3) MOV(0,MW0) लगाएँ।"
+],
+"tests": [
+"Program 1 से शुरू; चार दबाव पर वापस 1",
+"एक दबाव: program 2",
+"तीन दबाव: program 4। बटन दबाए रखने पर: और steps नहीं"
+],
+"fix": {
+"complaint": "NEXT से programs 1, 2, 3, 4 में जाना चाहिए। मैं दबाता हूँ और कुछ नहीं होता: lamp 1 ही जलता रहता है। बटन और input ठीक हैं, मैंने नापे हैं।",
+"why": "यह कुछ न करने वाली बात नहीं थी: वह एक ही scan में 1 → 2 → 3 → 4 → 1 हो गया। हर rung ने step बदला, और अगले rung ने नया step उसी pulse के साथ देखा जो अभी भी ON था।",
+"real": "Scan order। Step chain में हर scan में सिर्फ़ ONE transition होना चाहिए: एक rung में 1 जोड़ें, ST में CASE इस्तेमाल करें, या पहले transition के बाद pulse को साफ़ कर दें।"
+}
+},
+{
+"id": "fx-ghost-fault",
+"level": 5,
+"plant": "motor",
+"title": "वह fault जिसे कोई नहीं देखता",
+"brief": "<b>FWD</b> motor (K1, Q0.0) को <b>STOP</b> तक चालू करता है। Overload trip (I0.3 = 0) उसे रोकता है और trip रहने तक <b>Fault lamp</b> (Q0.3) जलाता है। <b>MW10</b> faults गिनता है: हर असली fault पर +1, और कुछ नहीं।",
+"hints": [
+"Motor को तीन बार चालू करें और MW10 देखें। फिर FWD दबाए रखते हुए Step इस्तेमाल करें: एक बार में एक scan।",
+"FWD के बाद पहले scan में: क्या M0.0 ON है? जब fault rung solve होता है, तब क्या Q0.0 अभी ON है?",
+"“Contactor K1” rung को fault rung के ऊपर ले जाएँ। तब check चलने से पहले Q0.0 लिखा जा चुका होगा।"
+],
+"tests": [
+"FWD motor चलाता है, STOP रोकता है",
+"तीन सही starts: fault counter 0 रहता है",
+"असली overload trip: motor off, lamp on, counter + 1"
+],
+"fix": {
+"complaint": "HMI पर fault counter हर start पर एक बढ़ जाता है। कोई fault कभी दिखता नहीं, और motor ठीक चलती है। Management पूछ रहा है कि हफ़्ते में 300 motor faults क्यों हैं।",
+"why": "“command दिया पर contactor नहीं लगा” वाला check उस rung के ऊपर था जो contactor को चालू करता है। हर start के पहले scan में command ON थी और output अभी नहीं: 10 ms के लिए एक fault।",
+"real": "फिर वही scan order। जिस rung में value इस्तेमाल हो, उससे पहले उसे calculate करें, और असली feedback को थोड़ी delay दें।"
+}
+},
+{
+"id": "fx-stop-restart",
+"level": 5,
+"plant": "cylinders",
+"title": "STOP, और फिर भी वह चला",
+"brief": "A और B के home पर होने पर <b>START</b>: A बाहर, फिर B बाहर, फिर दोनों वापस। हर START पर एक cycle। <b>STOP</b>: दोनों cylinders तुरंत home पर जाते हैं और cycle <b>ख़त्म</b> हो जाता है: नए START तक कुछ नहीं चलता।",
+"hints": [
+"START दबाएँ, फिर cycle के बीच में STOP दबाए रखें। I/O list में MW0 देखें। अब STOP छोड़ दें।",
+"STOP दबे रहने तक valves off हैं। Sequence कहाँ थी, यह कौन याद रखता है?",
+"आख़िर में एक rung जोड़ें: NC(I0.1) MOV(0,MW0)। STOP NC wired है, इसलिए दबे होने पर NC(I0.1) true होता है।"
+],
+"tests": [
+"एक सामान्य cycle: A बाहर, B बाहर, दोनों वापस",
+"STOP दबा है: दोनों valves off",
+"STOP छोड़ा: START तक कुछ नहीं चलता",
+"STOP के बाद नया START पूरा cycle देता है"
+],
+"fix": {
+"complaint": "एक part अटक गया था। मैंने STOP दबाया और हाथ अंदर डाला। बटन छोड़ते ही cylinder A फिर बाहर निकल आया। किसी ने START नहीं दबाया था।",
+"why": "STOP ने सिर्फ़ दबे रहने तक valves बंद किए। Step number जहाँ था वहीं रहा, इसलिए बटन छोड़ते ही sequence आगे चल पड़ी। STOP को sequence भी ख़त्म करनी चाहिए: step := 0।",
+"real": "ख़तरनाक पुरानी गलती। Stop को state साफ़ करनी चाहिए, और दोबारा चलने के लिए नया START ज़रूरी होना चाहिए।"
+}
+},
+{
+"id": "fx-truck",
+"level": 5,
+"plant": "panel",
+"title": "वह truck जो कभी भरता नहीं",
+"brief": "<b>PB1</b> = एक बोरी भरी: <b>MW10</b> में +1। एक बोरी का वज़न 25.0 kg = 250 (0.1 kg की इकाई में)। <b>MD20</b> = कुल वज़न = बोरियाँ × 250। कुल 5 t = <b>50000</b> पहुँचने पर <b>L5</b> (Q0.4) जलता है। PB3 = नया truck (count 0)।",
+"hints": [
+"I/O list में MW10 में 100 लिखें, फिर 150, फिर 200। MW12 और MD20 देखें।",
+"MW word में सबसे बड़ी कौन-सी संख्या आ सकती है?",
+"सीधे 32-bit word में multiply करें: MUL(MW10,250,MD20), और copy हटा दें।"
+],
+"tests": [
+"दो बोरियाँ: 50.0 kg",
+"100 बोरियाँ: 2.5 t, भरा नहीं",
+"200 बोरियाँ: 5 t, truck भरा"
+],
+"fix": {
+"complaint": "“truck full” lamp 5 टन पर जलना चाहिए। वह कभी नहीं जलता। Driver overload लेकर निकल जाते हैं और जुर्माना हमें भरना पड़ता है। कुछ बोरियों पर HMI में वज़न सही आता है।",
+"why": "बोरियों की गिनती × 250 एक 16-bit word (INT) में गया, जो 32767 से ज़्यादा नहीं रख सकता। असली PLC में तो वह negative संख्या पर कूद जाता; यह simulator उसे 32767 पर रोक देता है। बड़े results के लिए 32-bit word (MD / DINT) चाहिए।",
+"real": "Integer overflow: totals, counters × वज़न, encoder positions। छोटी संख्याओं वाले हर test में यह चलता दिखता है।"
+}
+},
+{
+"id": "fx-service",
+"level": 5,
+"plant": "panel",
+"title": "Service lamp जो लौट आता है",
+"brief": "<b>SW1</b> = machine चल रही है। कुल <b>5 s</b> चलने के बाद (कई हिस्सों में भी) <b>L8</b> “Service due” (Q0.7) जलता है और जलता रहता है। <b>PB3</b> = service हो गई: lamp बंद, और 5 s फिर शून्य से शुरू।",
+"hints": [
+"5 s तक पहुँचने दें, PB3 दबाएँ और I/O list में T0 देखें।",
+"Reset के तुरंत बाद M0.0 को फिर से कौन SET करता है?",
+"NO(I0.2) RST(T0) जोड़ें: PB3 को timer भी reset करना चाहिए।"
+],
+"tests": [
+"कुल 5 s बाद, दो हिस्सों में, Service due",
+"RESET: lamp बंद होता है और बंद रहता है",
+"RESET के बाद 5 s शून्य से गिने जाते हैं"
+],
+"fix": {
+"complaint": "Service के बाद मैं RESET दबाता हूँ। बटन दबाए रखने तक lamp बंद रहता है और छोड़ते ही वापस आ जाता है।",
+"why": "RESET ने lamp की memory साफ़ की, पर retentive timer (RTO) ने अपना समय बनाए रखा। Retentive timer अपने आप कभी reset नहीं होता: उसे अपना RESET चाहिए।",
+"real": "Run-hour meters, filter बदलने और grease के reminders। Message को reset करना कारण को reset करना नहीं है।"
+}
+},
+{
+"id": "fx-monday",
+"level": 5,
+"plant": "panel",
+"title": "कुछ सुबह STOP",
+"brief": "<b>PB1</b> = part पूरा: parts (MW12) + 1 और cycle time (MW16, seconds) कुल समय (MW10) में जुड़ता है। <b>SW1</b> = HMI पर average दिखाएँ: <b>MW14</b> = MW10 ÷ MW12। <b>PB3</b> = नई shift: समय और parts 0। PLC कभी STOP नहीं होना चाहिए; parts न हों तो average 0 हो।",
+"hints": [
+"वही करें जो दो operators करते हैं: A पहले part बनाता है और फिर SW1 ON करता है। B पहले SW1 ON करता है।",
+"PLC का लाल message पढ़ें। Shift की शुरुआत में कौन-सी value 0 होती है?",
+"DIV के आगे CMP(MW12>0) लगाएँ, और एक rung जोड़ें: NO(I0.4) CMP(MW12==0) MOV(0,MW14)।"
+],
+"tests": [
+"Operator A: 20 s के तीन parts, फिर display: 20",
+"Operator B: पहले display। PLC चलता रहता है",
+"Display ON के साथ नई shift"
+],
+"fix": {
+"complaint": "कुछ सुबह shift की शुरुआत में PLC STOP में मिलता है, कुछ सुबह नहीं। लगता है यह इस पर निर्भर है कि shift कौन शुरू करता है। Restart के बाद वह पूरे दिन चलता है।",
+"why": "Average = समय ÷ parts। पहले part से पहले display ON करने पर parts = 0: शून्य से भाग PLC को रोक देता है। एक operator पहले display ON करता है, दूसरा नहीं।",
+"real": "सिर्फ़ तब भाग दें जब भाजक 0 न हो। यही जाल averages, speeds (÷ समय), percentages (÷ कुल) में है, shift की शुरुआत में और counter reset के बाद।"
+}
+},
+{
+"id": "fx-pw-restart",
+"level": 5,
+"plant": "motor",
+"title": "वह आरी जो जाग गई",
+"brief": "<b>START</b> (I0.0) आरी (Q0.0) को run lamp (Q0.2) के साथ चलाता है। <b>STOP</b> (I0.2) या overload (I0.3 off) उसे रोकता है। <b>MW50</b> starts गिनता है और power cut के बाद भी बना रहना चाहिए। Power cut के बाद आरी को START दबाने तक <b>बंद रहना</b> चाहिए।",
+"hints": [
+"आरी चालू करें, फिर Power cut दो बार दबाएँ (off, on)। Cut के बाद कौन-सी memory अभी भी ON है?",
+"M50.0 और उसके आगे retentive है। क्या “आरी चल रही है” ऐसी चीज़ है जो PLC को power cut के पार याद रखनी चाहिए? और starts की संख्या?",
+"Run memory के लिए M0.0 इस्तेमाल करें (तीन जगह)। या M50.0 रखें और पहला rung जोड़ें: NO(SM0.1) RST(M50.0)। MW50 को जहाँ है वहीं रहने दें।"
+],
+"tests": [
+"START चलाता है, STOP रोकता है",
+"Overload आरी को रोकता है",
+"Power cut के बाद आरी बंद रहती है",
+"START फिर चलता है, count जारी रहता है"
+],
+"fix": {
+"complaint": "रात में बिजली गई थी। जब आई तो आरी अपने आप चालू हो गई। सफ़ाई वाला blade के पास खड़ा था। किसी ने START नहीं दबाया था।",
+"why": "Run memory M50.0 थी: retentive। Cut से पहले वह ON थी, इसलिए बाद में भी ON रही। Run command को बिजली के साथ ही मरना चाहिए: सामान्य memory (M0.0) इस्तेमाल करें, या पहले scan (SM0.1) में bit को reset करें। Retentive memory data के लिए रखें: totals, hours, recipes।",
+"real": "EN 60204-1: बिजली लौटने पर machine अपने आप चालू नहीं होनी चाहिए। Relay circuit में यह मुफ़्त मिलता है: contactor छूट जाता है। PLC में retentive bit पर SET यह चीज़ छीन लेता है। Rockwell PLCs में हर latch (OTL) retentive होता है।"
+}
+},
+{
+"id": "tc-chain",
+"level": 5,
+"plant": "panel",
+"title": "Chart: तीन lamps, एक के बाद एक",
+"brief": "<b>PB1</b> एक chain शुरू करता है: <b>L1</b>, <b>L2</b>, <b>L3</b>। <b>PB2</b> उसे रोकता है। वह program लिखें जो ये charts बनाए। Tests input signals चलाते हैं और आपके outputs की chart से तुलना करते हैं (edge 0.15 s जल्दी या देर से हो सकता है)।",
+"hints": [
+"PB1 एक छोटा दबाव है, पर lamps जलते रहते हैं। पहले आपको क्या चाहिए?",
+"PB1 से एक run memory M0.0 latch करें, और PB2 से उसे तोड़ें। दबाव से L2 और L3 की delay नापें।",
+"NO(M0.0) TON(T0,1s) और NO(M0.0) TON(T1,2s)। L1 M0.0 से, L2 T0 से, L3 T1 से।"
+],
+"tests": [
+"Chart 1: start, सब on, stop",
+"Chart 2: L3 से पहले stop"
+],
+"charts": [
+{
+"title": "start, सब on, stop",
+"names": {
+"I0.0": "PB1",
+"I0.1": "PB2",
+"Q0.0": "L1",
+"Q0.1": "L2",
+"Q0.2": "L3"
+}
+},
+{
+"title": "L3 से पहले stop",
+"names": {
+"I0.0": "PB1",
+"I0.1": "PB2",
+"Q0.0": "L1",
+"Q0.1": "L2",
+"Q0.2": "L3"
+}
+}
+]
+},
+{
+"id": "tc-onoff",
+"level": 5,
+"plant": "panel",
+"title": "Chart: देर से on और देर से off",
+"brief": "<b>L1</b> switch <b>SW1</b> को follow करता है, दोनों सिरों पर देर से। छोटे signals आगे नहीं जाते। वह program लिखें जो ये charts बनाए। Tests input signals चलाते हैं और आपके outputs की chart से तुलना करते हैं (edge 0.15 s जल्दी या देर से हो सकता है)।",
+"hints": [
+"दो समय नापें: SW1 on से L1 on तक, और SW1 off से L1 off तक।",
+"एक timer दोनों नहीं कर सकता। कौन-सा timer type switch-on को delay करता है, कौन-सा switch-off को?",
+"NO(I0.4) TON(T0,1s), NO(T0) TOF(T1,2s), NO(T1) COIL(Q0.0)।"
+],
+"tests": [
+"Chart 1: एक लंबा और एक छोटा signal",
+"Chart 2: off-delay के दौरान नया signal"
+],
+"charts": [
+{
+"title": "एक लंबा और एक छोटा signal",
+"names": {
+"I0.4": "SW1",
+"Q0.0": "L1"
+}
+},
+{
+"title": "off-delay के दौरान नया signal",
+"names": {
+"I0.4": "SW1",
+"Q0.0": "L1"
+}
+}
+]
+},
+{
+"id": "tc-first",
+"level": 5,
+"plant": "panel",
+"title": "Chart: पहले किसने दबाया",
+"brief": "एक quiz: <b>PB1</b> <b>L1</b> जलाता है, <b>PB2</b> <b>L2</b> जलाता है। सिर्फ़ पहला जीतता है। <b>PB3</b> साफ़ करता है। वह program लिखें जो ये charts बनाए। Tests input signals चलाते हैं और आपके outputs की chart से तुलना करते हैं (edge 0.15 s जल्दी या देर से हो सकता है)।",
+"hints": [
+"बटन छोड़ने के बाद lamp जलता रहता है: हर खिलाड़ी के लिए एक seal-in।",
+"जब खिलाड़ी 1 पहले से ON हो, तो खिलाड़ी 2 को कौन रोकेगा? और उलटे क्रम में?",
+"Rung 1: NO(I0.0), branch में NO(Q0.0) के साथ, फिर NC(I0.2) NC(Q0.1) COIL(Q0.0)। Rung 2 वैसा ही, उलटा करके।"
+],
+"tests": [
+"Chart 1: पहले खिलाड़ी 1, फिर पहले खिलाड़ी 2",
+"Chart 2: खिलाड़ी 2 बटन दबाए रखता है"
+],
+"charts": [
+{
+"title": "पहले खिलाड़ी 1, फिर पहले खिलाड़ी 2",
+"names": {
+"I0.0": "PB1",
+"I0.1": "PB2",
+"I0.2": "PB3",
+"Q0.0": "L1",
+"Q0.1": "L2"
+}
+},
+{
+"title": "खिलाड़ी 2 बटन दबाए रखता है",
+"names": {
+"I0.0": "PB1",
+"I0.1": "PB2",
+"I0.2": "PB3",
+"Q0.0": "L1",
+"Q0.1": "L2"
+}
+}
+]
+}
+]

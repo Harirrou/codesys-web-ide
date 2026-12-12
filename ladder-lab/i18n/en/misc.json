@@ -1,0 +1,587 @@
+{
+ "levels": {
+  "1": {
+   "name": "Foundations",
+   "sub": "How a PLC thinks: contacts, coils, AND / OR"
+  },
+  "2": {
+   "name": "Memory & motor control",
+   "sub": "Latching, set/reset, interlocks, edges"
+  },
+  "3": {
+   "name": "Timers",
+   "sub": "On-delay, off-delay, pulse, retentive, timed sequences"
+  },
+  "4": {
+   "name": "Counters & data",
+   "sub": "Counting, comparing, words, field devices"
+  },
+  "5": {
+   "name": "Sequences & pro practice",
+   "sub": "Step logic, state machines, safety, structure"
+  },
+  "6": {
+   "name": "Real-world projects",
+   "sub": "Whole machines: filling line, mixer, elevator, sorter, car wash, pump station, level control"
+  },
+  "7": {
+   "name": "Structured Text (ST)",
+   "sub": "IF, CASE, FOR, WHILE, REPEAT, arrays and function blocks, as in CODESYS"
+  }
+ },
+ "topics": {
+  "basics": {
+   "title": "Ladder basics",
+   "blurb": "Contacts, coils, NO / NC, AND / OR and the scan cycle.",
+   "intro": "What you learn here: how a PLC reads inputs and switches outputs. Contacts, coils, NO and NC, AND and OR, addresses and the scan cycle.",
+   "quiz": [
+    "Level 1 quiz",
+    "Interview: Basics"
+   ]
+  },
+  "electrical": {
+   "title": "Electrical basics & wiring",
+   "blurb": "Volts, amps, Ohm's law, the multimeter, motors and I/O wiring.",
+   "intro": "What you learn here: the electricity around the PLC. Ohm's law, 24 V control circuits, measuring with a multimeter, 3-phase motors and their nameplate, the overload relay, and how inputs and outputs are wired.",
+   "quiz": [
+    "Interview: Electrical & wiring",
+    "Interview: Electrical drawings"
+   ]
+  },
+  "addresses": {
+   "title": "Memory & addresses",
+   "blurb": "Bits, bytes, words: where every value lives, in every brand.",
+   "intro": "What you learn here: how PLC memory is built and how to read an address in Siemens, CODESYS, Schneider, Omron and Rockwell. Which addresses overlap, what survives a power cut, and how to keep a clean tag table. Start with the memory wall.",
+   "quiz": [
+    "Level 2 quiz",
+    "Interview: Basics"
+   ],
+   "tool": "Open the memory wall"
+  },
+  "memory": {
+   "title": "Latches & memory",
+   "blurb": "Seal-in, set / reset, edges and interlocks.",
+   "intro": "What you learn here: how a program remembers. Seal-in, set and reset, edges (one-shots), interlocks and the traps of the scan.",
+   "quiz": [
+    "Level 2 quiz",
+    "Interview: Programming"
+   ]
+  },
+  "timers": {
+   "title": "Timers",
+   "blurb": "TON, TOF, TP, RTO, flashers and timed steps.",
+   "intro": "What you learn here: how to wait, delay and flash. TON, TOF, TP and RTO timers, and machines that run on time.",
+   "quiz": [
+    "Level 3 quiz",
+    "Interview: Timers & counters"
+   ]
+  },
+  "counters": {
+   "title": "Counters & maths",
+   "blurb": "Counters, compare, maths, shift registers and encoders.",
+   "intro": "What you learn here: how to count and calculate. Counters, compare, words and maths, 32-bit numbers, shift registers and encoders.",
+   "quiz": [
+    "Level 4 quiz",
+    "Interview: Timers & counters"
+   ]
+  },
+  "blocks": {
+   "title": "Blocks & structure",
+   "blurb": "FC and FB from the first block to interview level, and a clear program layout.",
+   "intro": "What you learn here: how to write a program that is easy to read and to reuse. Function blocks (FB) and functions (FC), a clear program layout, and how to plan a project.",
+   "quiz": [
+    "Interview: Programming",
+    "Interview: Projects & practice"
+   ]
+  },
+  "sequences": {
+   "title": "Sequences & modes",
+   "blurb": "Step sequences, GRAFCET / SFC and OFF / MAN / AUTO.",
+   "intro": "What you learn here: how a machine does one step after another. Step numbers, GRAFCET / SFC, OFF / MANUAL / AUTO modes, homing, and what to do when something goes wrong.",
+   "quiz": [
+    "Level 5 quiz"
+   ]
+  },
+  "pneumatics": {
+   "title": "Pneumatic cylinders",
+   "blurb": "All valve types, end sensors, cylinder sequences, pick & place.",
+   "intro": "What you learn here: how air cylinders are driven by a PLC. Valves, end sensors, cylinder sequences and a pick & place station.",
+   "quiz": [
+    "Interview: Fluid power"
+   ]
+  },
+  "hydraulics": {
+   "title": "Hydraulics",
+   "blurb": "Power unit, press, two-hand control, proportional valves.",
+   "intro": "What you learn here: how oil power is controlled. The power unit, a press cycle, two-hand control, an accumulator and proportional valves.",
+   "quiz": [
+    "Interview: Fluid power"
+   ]
+  },
+  "motors": {
+   "title": "Motors & drives",
+   "blurb": "Start / stop, reversing, star-delta, soft starter, VFD.",
+   "intro": "What you learn here: how to start, stop and reverse a motor. Star-delta, soft starter and variable-speed drives (VFD).",
+   "quiz": [
+    "Interview: Drives & motion",
+    "Level 2 quiz"
+   ]
+  },
+  "starting": {
+   "title": "Motor starting circuits",
+   "blurb": "DOL, star-delta, autotransformer, resistors, soft starter, VFD: circuit and ladder.",
+   "intro": "What you learn here: the seven ways to start a 3-phase motor. For each one: the power circuit, why it lowers the starting current, the ladder program, and what stays hard-wired even with a PLC. With a circuit simulator where you can also close the contactors by hand.",
+   "quiz": [
+    "Interview: Motor starting",
+    "Interview: Electrical & wiring",
+    "Level 4 quiz"
+   ]
+  },
+  "motion": {
+   "title": "Motion & servos",
+   "blurb": "Servo axes: power on, jog, homing and positioning.",
+   "intro": "What you learn here: how a PLC moves a servo axis. Power on, jog, homing, move to a position, and set up the axis from an HMI.",
+   "quiz": [
+    "Interview: Drives & motion"
+   ]
+  },
+  "analog": {
+   "title": "Analog & PID",
+   "blurb": "4–20 mA sensors, scaling, temperature, weight and PID.",
+   "intro": "What you learn here: how to read real values like level, temperature and weight. 4–20 mA signals, scaling, and on/off and PID control.",
+   "quiz": [
+    "Interview: Analog & PID"
+   ]
+  },
+  "safety": {
+   "title": "Machine safety",
+   "blurb": "E-stop, safety relay / PLC, guard doors, light curtains.",
+   "intro": "What you learn here: how to keep people safe at a machine. E-stop, safety relay or safety PLC, guard doors, light curtains and two-hand control.",
+   "quiz": [
+    "Interview: Safety",
+    "Networks: Safety networks"
+   ]
+  },
+  "alarms": {
+   "title": "Alarms & HMI",
+   "blurb": "Horn, acknowledge, first-out, HMI texts and panels.",
+   "intro": "What you learn here: how a machine tells the operator what is wrong. Alarms with horn, acknowledge and first-out, and texts and buttons on the HMI.",
+   "quiz": []
+  },
+  "data": {
+   "title": "Data, recipes & strings",
+   "blurb": "Data blocks, arrays, recipes, strings and barcodes.",
+   "intro": "What you learn here: how to store and use data. Data blocks, arrays, recipes, text strings, and a barcode reader that sends codes to a label printer.",
+   "quiz": []
+  },
+  "networks": {
+   "title": "Networks & communication",
+   "blurb": "Serial, Modbus, PROFIBUS, CAN, PROFINET, EtherCAT, MQTT.",
+   "intro": "What you learn here: how PLCs and devices talk to each other. How serial, Modbus, PROFIBUS, CAN, PROFINET, EtherCAT and MQTT work, and handshakes between machines.",
+   "quiz": [
+    "Basics",
+    "How it works",
+    "Serial (RS-232 / RS-485)",
+    "Modbus",
+    "PROFIBUS",
+    "CAN, CANopen, DeviceNet",
+    "LIN",
+    "AS-i & HART",
+    "IO-Link",
+    "PROFINET",
+    "EtherNet/IP",
+    "EtherCAT",
+    "OPC UA & MQTT",
+    "Safety networks",
+    "Troubleshooting"
+   ]
+  },
+  "setup": {
+   "title": "Hardware & going online",
+   "blurb": "IP addresses, the rack and I/O, download, upload, force.",
+   "intro": "What you learn here: how a real project starts. Put cards in the rack and read their addresses, set IP addresses and device names, then download, upload and force.",
+   "quiz": [
+    "Interview: Hardware & online",
+    "Interview: Diagnostics",
+    "Networks: Basics"
+   ]
+  },
+  "commissioning": {
+   "title": "Commissioning & fault finding",
+   "blurb": "I/O check, drawings, broken sensors, wires and valves.",
+   "intro": "What you learn here: how to start a new machine and find faults on it. The I/O check, reading electrical drawings, and finding a broken sensor, wire or valve.",
+   "quiz": [
+    "Interview: Diagnostics",
+    "Interview: Troubleshooting",
+    "Interview: Electrical drawings"
+   ]
+  },
+  "production": {
+   "title": "Production data & clock",
+   "blurb": "OEE, part counters, downtime and the PLC clock.",
+   "intro": "What you learn here: how a machine reports what it makes. Part counters, run time and downtime, OEE, and the PLC clock for schedules.",
+   "quiz": []
+  },
+  "st": {
+   "title": "Structured Text",
+   "blurb": "IF, CASE, loops, arrays and function blocks in ST.",
+   "intro": "What you learn here: Structured Text (ST), the text language of PLCs. IF, CASE, loops, arrays and function blocks in ST.",
+   "quiz": [
+    "Level 7 quiz"
+   ]
+  },
+  "machines": {
+   "title": "Whole machines",
+   "blurb": "Elevator, car wash, bottling, mixer, crane, palletizer…",
+   "intro": "What you learn here: how to program a whole machine from start to end. Elevator, car wash, bottling line, mixer, crane, palletizer and more.",
+   "quiz": [
+    "Level 6 quiz",
+    "Interview: Projects & practice"
+   ]
+  },
+  "brands": {
+   "title": "Real software & brands",
+   "blurb": "TIA Portal, Studio 5000, CODESYS, Schneider, TwinCAT, Omron.",
+   "intro": "What you learn here: how your ladder looks in real software. TIA Portal, Studio 5000, CODESYS, Schneider, TwinCAT and Omron: the names, and how to translate.",
+   "quiz": [
+    "Interview: Hardware & online"
+   ]
+  },
+  "interview": {
+   "title": "Interview preparation",
+   "blurb": "The classic PLC interview tasks and questions.",
+   "intro": "What you learn here: the tasks and questions you meet in a PLC job interview. Practise them here, from easy to hard.",
+   "quiz": [
+    "Interview: Basics",
+    "Interview: Programming",
+    "Interview: Timers & counters",
+    "Interview: Analog & PID",
+    "Interview: Drives & motion",
+    "Interview: Safety",
+    "Interview: Troubleshooting",
+    "Interview: Electrical drawings",
+    "Interview: Hardware & online",
+    "Interview: Diagnostics",
+    "Interview: Electrical & wiring",
+    "Interview: Fluid power",
+    "Interview: Projects & practice"
+   ]
+  }
+ },
+ "paths": {
+  "ladder": {
+   "title": "Ladder: beginner → advanced",
+   "short": "Ladder path",
+   "stages": [
+    {
+     "title": "Contacts and coils",
+     "sub": "AND, OR, NOT and the NC stop-button trap"
+    },
+    {
+     "title": "Remember things: latches and interlocks",
+     "sub": "Seal-in, set/reset, edges, interlocks, scan traps"
+    },
+    {
+     "title": "Time",
+     "sub": "TON, TOF, TP, RTO, flashers and timed sequences"
+    },
+    {
+     "title": "Motor starting: resistors, autotransformer, slip-ring motor",
+     "sub": "Reduced-voltage starters step by step, and the PLC watching the contactor feedback"
+    },
+    {
+     "title": "Count, compare, calculate",
+     "sub": "Counters, words, compare, math, analog"
+    },
+    {
+     "title": "Timing charts: from the chart to the program",
+     "sub": "Read the signals, find the instruction behind them, write the program"
+    },
+    {
+     "title": "The PLC clock: schedules",
+     "sub": "Read the clock, minutes since midnight, time windows, weekdays, shift bell, timed overrides"
+    },
+    {
+     "title": "Analog sensors in practice",
+     "sub": "Temperature, setpoint knobs, load cells, scaling, sensor faults and analog outputs"
+    },
+    {
+     "title": "First sequences: one cylinder, then several",
+     "sub": "Sensor-driven steps, step numbers, repeat, dwell, parallel moves"
+    },
+    {
+     "title": "Sequences with sensors all over the machine",
+     "sub": "Move until a sensor elsewhere, bistable and 5/3 valves, vacuum, branches, tracking"
+    },
+    {
+     "title": "Running for real: auto, modes, alarms, homing",
+     "sub": "Cycle stop, OFF/MAN/AUTO, watchdogs, recovery, step mode"
+    },
+    {
+     "title": "Hydraulics: power unit and press",
+     "sub": "After the beginner tasks (start the pump, jog the ram): start the pump unloaded, oil level and temperature, fast / slow / press on pressure, dwell, decompression, two-hand control, accumulator charging, the complete press"
+    },
+    {
+     "title": "Proportional valves: ramps and positioning",
+     "sub": "Analog valve output, ramps against pressure peaks, soft limits, P-control positioning"
+    },
+    {
+     "title": "Triggers in practice: clicks, bounce, changes",
+     "sub": "One button with three commands, worn contacts, react when a value changes"
+    },
+    {
+     "title": "Machine safety: safety relay or safety PLC",
+     "sub": "Two channels, discrepancy, reset, contactor feedback, light curtains with muting, no automatic restart"
+    },
+    {
+     "title": "Professional structure: blocks, drives, PID, GRAFCET",
+     "sub": "Write once and call many times, soft starters and drives, control with PID, read sequence charts"
+    },
+    {
+     "title": "Motion control: servo axes",
+     "sub": "Servo on, jog, homing, positioning, the HMI axis screen (manual, set home, teach), two-axis pick and place, collisions, drive faults"
+    },
+    {
+     "title": "Commissioning: the first power-on",
+     "sub": "I/O check against the list, swapped wires, plausibility checks and watchdogs in the program"
+    },
+    {
+     "title": "Fault finding on the machine",
+     "sub": "The program is fine: find the broken sensor, valve or wire"
+    },
+    {
+     "title": "Fix it: programs that look right",
+     "sub": "A complaint from the operator, a program that works on a normal day, and one special situation where it fails"
+    },
+    {
+     "title": "Commissioning day: the drilling station",
+     "sub": "One machine, one day, eight jobs: the I/O check, program bugs, a customer wish and the power-cut test. Your program goes with you from job to job"
+    },
+    {
+     "title": "From PLC Start to TIA Portal, Studio 5000 and CODESYS",
+     "sub": "Read a program written in another brand's software"
+    },
+    {
+     "title": "Alarms the professional way",
+     "sub": "Filter, latch, acknowledge, flash, horn, first-out"
+    },
+    {
+     "title": "32-bit numbers, encoders and high-speed counters",
+     "sub": "Big numbers without overflow, exact positions from pulses"
+    },
+    {
+     "title": "Production data: counters, downtime, OEE",
+     "sub": "Part counters on edges, andon light, run / fault / starved time, cycle time, OEE without overflow or division by zero"
+    },
+    {
+     "title": "Barcodes, label printers and HMI texts",
+     "sub": "Strings, read → print with a running serial → check, rejects, HMI text lists"
+    },
+    {
+     "title": "Data blocks and recipes",
+     "sub": "Named data, arrays, an index from the HMI, and why the index must be checked"
+    },
+    {
+     "title": "Machines that talk: networks and handshakes",
+     "sub": "Heartbeat, comm watchdog, hand-over handshake, data that travels with it"
+    },
+    {
+     "title": "Program flow and queues: jump, MCR zone, FIFO",
+     "sub": "Skip code with a jump, switch a group of rungs off with an MCR zone, and keep things in order with a FIFO, with the traps of each"
+    },
+    {
+     "title": "Robot cell: the handshake",
+     "sub": "Job number, START, DONE, the CLEAR zone signal, and a cell that loads, machines and unloads"
+    },
+    {
+     "title": "Whole machines",
+     "sub": "Plan, build and test complete projects"
+    },
+    {
+     "title": "Building elevator: traffic logic",
+     "sub": "Floor position, door operator, call memory, collective selective control, two speeds, safety and fire service"
+    },
+    {
+     "title": "Flexible production: tools, HMI, orders",
+     "sub": "Barcode tool ID, recipes, manual mode on the HMI, changeover"
+    }
+   ]
+  },
+  "seq": {
+   "title": "Sequence mastery: cylinders & handling",
+   "short": "Sequence path",
+   "stages": [
+    {
+     "title": "One cylinder",
+     "sub": "Out and back on its sensors, repeat with a counter"
+    },
+    {
+     "title": "Several cylinders in order",
+     "sub": "Step numbers, dwell, simultaneous moves"
+    },
+    {
+     "title": "Move until a sensor somewhere else",
+     "sub": "Station sensors, 5/3 and bistable valves, vacuum, waiting for other parts of the machine"
+    },
+    {
+     "title": "Different parts, different sequences",
+     "sub": "Branching steps and remembering what you measured"
+    },
+    {
+     "title": "Run, stop and modes",
+     "sub": "Automatic cycling, cycle stop, OFF/MAN/AUTO"
+    },
+    {
+     "title": "When it goes wrong",
+     "sub": "Watchdogs, alarm steps, homing in a safe order, manual recovery"
+    },
+    {
+     "title": "Hydraulic cylinders",
+     "sub": "The same steps with oil: pump unit, two speeds, pressing on pressure, decompression, hold in the stroke"
+    },
+    {
+     "title": "Capstone machines",
+     "sub": "Everything together"
+    }
+   ]
+  },
+  "interview": {
+   "title": "Interview preparation: PLC programming",
+   "short": "Interview prep",
+   "stages": [
+    {
+     "title": "Warm-up: the five-minute questions",
+     "sub": "Seal-in, NC stop, two stations, interlock, toggle, set / reset, voting"
+    },
+    {
+     "title": "Classic interview programs",
+     "sub": "Quiz buzzer, reversing, sequential start / reverse stop, test bench, clock, people counter, traffic, star-delta, tank, flasher, counting"
+    },
+    {
+     "title": "Write a function or a block on the spot",
+     "sub": "\"Write me a function that…\": limit, biggest of three, scaling, toggle, debounce, and the classic FB bugs"
+    },
+    {
+     "title": "Read and fix someone else's program",
+     "sub": "Why does it not work? Explain, then fix"
+    },
+    {
+     "title": "Design a whole machine (one- to two-hour tests)",
+     "sub": "Plan, structure, test"
+    },
+    {
+     "title": "Hydraulics interview tasks",
+     "sub": "Jog with a 4/3 valve interlock, accumulator charging with hysteresis, find the pneumatic-style bugs, two-hand press, the complete press"
+    },
+    {
+     "title": "Plant-floor questions",
+     "sub": "Commissioning and I/O check, shift bell on the clock, part counter and OEE, soft starter sequence"
+    },
+    {
+     "title": "Senior topics",
+     "sub": "Blocks, alarms, analog, PID, networks, motion"
+    },
+    {
+     "title": "If the job asks for Structured Text",
+     "sub": "The same ideas in ST"
+    }
+   ]
+  },
+  "blocks": {
+   "title": "FC & FB workshop: from the first block to the interview",
+   "short": "FC & FB",
+   "stages": [
+    {
+     "title": "Functions (FC): same inputs, same answer",
+     "sub": "AND, lamp test, analog scaling, limit, the biggest of three, three cylinders"
+    },
+    {
+     "title": "Function blocks (FB): blocks that remember",
+     "sub": "Start / stop, toggle, debounce, batch counter, motors with a warning"
+    },
+    {
+     "title": "Find the mistake",
+     "sub": "The global bit inside an FB, the FC that forgets"
+    },
+    {
+     "title": "Blocks built from blocks",
+     "sub": "An FB inside an FB, a timeout alarm, a drive line"
+    }
+   ]
+  },
+  "st": {
+   "title": "After ladder: Structured Text",
+   "short": "ST path",
+   "stages": [
+    {
+     "title": "ST basics",
+     "sub": "Assignments, IF, function blocks"
+    },
+    {
+     "title": "Sequences with CASE",
+     "sub": "State machines in text"
+    },
+    {
+     "title": "Loops and arrays",
+     "sub": "FOR, WHILE, ring buffers"
+    },
+    {
+     "title": "Process machines",
+     "sub": "Recipes and control in ST"
+    },
+    {
+     "title": "Recipe-driven flexible machine",
+     "sub": "Tables instead of copied sequences"
+    }
+   ]
+  }
+ },
+ "fixRanks": [
+  "Easy",
+  "Tricky",
+  "Nasty",
+  "Expert"
+ ],
+ "days": {
+  "drill": {
+   "title": "Commissioning day",
+   "sub": "The drilling station",
+   "intro": "A new drilling station, first power-on. The customer comes at 16:30 to sign the hand-over. Eight jobs stand between you and the signature: the I/O check, the first START, the bugs that only the real machine shows, a new wish after lunch, and the power-cut test."
+  }
+ },
+ "dayKinds": [
+  "I/O check",
+  "Program",
+  "Customer wish",
+  "Power test"
+ ],
+ "quizTopics": [
+  "Basics",
+  "Troubleshooting",
+  "Programming",
+  "Timers & counters",
+  "Safety",
+  "Electrical & wiring",
+  "Hardware & online",
+  "Projects & practice",
+  "Fluid power",
+  "Analog & PID",
+  "Drives & motion",
+  "How it works",
+  "Electrical drawings",
+  "Diagnostics",
+  "Motor starting",
+  "Serial (RS-232 / RS-485)",
+  "Modbus",
+  "PROFIBUS",
+  "CAN, CANopen, DeviceNet",
+  "LIN",
+  "AS-i & HART",
+  "IO-Link",
+  "PROFINET",
+  "EtherNet/IP",
+  "EtherCAT",
+  "OPC UA & MQTT",
+  "Safety networks"
+ ]
+}

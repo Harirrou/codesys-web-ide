@@ -1,0 +1,695 @@
+[
+ {
+  "id": "traffic",
+  "level": 3,
+  "plant": "traffic",
+  "title": "Ciclo de semáforo",
+  "brief": "Con <b>RUN</b> activado, repite: verde 5 s → amarillo 2 s → rojo 5 s. El <b>Cruzar</b> de peatones solo durante el rojo; <b>No cruzar</b> en todos los demás momentos. Con RUN desactivado: rojo y No cruzar.",
+  "hints": [
+   "Encadena tres timers TON: tiempo de verde, de amarillo y de rojo. El último reinicia el primero.",
+   "Cada piloto es entonces una combinación de bits done de los timers."
+  ],
+  "tests": [
+   "En reposo es seguro",
+   "Temporización del ciclo completo"
+  ],
+  "never": [
+   "¡Cruzar estaba activo mientras los coches tenían verde!",
+   "Rojo y verde a la vez."
+  ]
+ },
+ {
+  "id": "star-delta",
+  "level": 3,
+  "plant": "stardelta",
+  "title": "Arrancador estrella-triángulo",
+  "brief": "<b>START</b> retiene el contactor principal KM (Q0.0) junto con el contactor de estrella KY (Q0.1). Tras <b>4 s</b>, KY se desactiva y se activa el contactor de triángulo KΔ (Q0.2). STOP o la sobrecarga lo desconectan todo. KY y KΔ nunca deben estar activos a la vez.",
+  "hints": [
+   "Retén un bit de memoria «en marcha» M0.0 con START/STOP/OL.",
+   "Timer TON desde M0.0. Estrella = M0.0 AND NOT timer, Triángulo = M0.0 AND timer, cada uno con un enclavamiento NC del otro."
+  ],
+  "tests": [
+   "Arranca en estrella",
+   "Cambia a triángulo tras 4 s",
+   "Paro y sobrecarga"
+  ],
+  "never": [
+   "¡Estrella y triángulo estuvieron activos a la vez!"
+  ]
+ },
+ {
+  "id": "stair-timer",
+  "level": 3,
+  "plant": "panel",
+  "title": "Temporizador de escalera (retrigger)",
+  "brief": "Pulsar <b>cualquiera</b> de los botones de planta enciende la escalera (L1) durante <b>5 s</b> después de soltar el botón. Pulsar de nuevo mientras está encendida <b>reinicia</b> los 5 s.",
+  "hints": [
+   "Un timer con retardo a la desconexión (TOF) se reinicia cada vez que su entrada vuelve a activarse."
+  ],
+  "tests": [
+   "Encendida 5 s",
+   "La segunda pulsación reinicia"
+  ],
+  "tags": {
+   "I0.0": "Botón planta 1",
+   "I0.1": "Botón planta 2",
+   "Q0.0": "Luz de escalera"
+  }
+ },
+ {
+  "id": "cascade",
+  "level": 3,
+  "plant": "panel",
+  "title": "Arranque en cascada de tres cintas",
+  "brief": "Arrancar tres motores grandes a la vez hace saltar la alimentación. <b>START</b> arranca la cinta 1 al instante, la cinta 2 <b>2 s después</b> y la cinta 3 <b>4 s después</b>. <b>STOP</b> para las tres de inmediato.",
+  "hints": [
+   "Una retención de marcha M0.0 y dos timers TON sobre M0.0 (2 s y 4 s)."
+  ],
+  "tests": [
+   "Arranque escalonado",
+   "STOP para todas"
+  ],
+  "tags": {
+   "I0.0": "START",
+   "Q0.0": "Cinta 1",
+   "Q0.1": "Cinta 2",
+   "Q0.2": "Cinta 3"
+  }
+ },
+ {
+  "id": "warning-horn",
+  "level": 3,
+  "plant": "conveyor",
+  "title": "Sirena de aviso previo al arranque",
+  "brief": "Antes de que una cinta larga se mueva hay que avisar a las personas cercanas. <b>START</b> hace sonar la sirena (Q0.1) durante <b>3 s</b> con la cinta aún parada. Después la sirena se para y la cinta funciona (retenida). <b>STOP</b> la para y cada nuevo arranque vuelve a avisar.",
+  "hints": [
+   "Retén un bit de «petición de arranque». Un TON sobre él da los 3 s de aviso.",
+   "Sirena = petición AND NOT timer done. Cinta = timer done."
+  ],
+  "tests": [
+   "Avisa y luego funciona",
+   "Un nuevo arranque vuelve a avisar"
+  ],
+  "tags": {
+   "Q0.1": "Sirena de aviso"
+  }
+ },
+ {
+  "id": "bug-flasher",
+  "level": 3,
+  "plant": "panel",
+  "title": "Caza del error: la baliza apenas parpadea",
+  "brief": "La baliza (L5) debe parpadear unos <b>0.5 s encendida, 0.5 s apagada</b> mientras SW1 esté activado. El programa actual la hace parpadear durante un solo scan. Averigua por qué y corrígelo.",
+  "hints": [
+   "Un timer que se reinicia a sí mismo está done durante exactamente un scan.",
+   "Usa dos timers: uno para el tiempo apagado y otro para el tiempo encendido, y haz que el segundo reinicie el primero."
+  ],
+  "tests": [
+   "Parpadea a ~1 Hz",
+   "El piloto queda encendido aproximadamente la mitad del tiempo"
+  ],
+  "tags": {
+   "I0.4": "Alarma activa",
+   "Q0.4": "Baliza"
+  }
+ },
+ {
+  "id": "iv-reverse",
+  "level": 3,
+  "plant": "motor",
+  "title": "Entrevista: inversión de giro con pausa",
+  "brief": "<b>Clásico de entrevista.</b> Motor con giro directo / inverso, pero el operario puede cambiar de sentido <b>sin pulsar STOP</b>: pulsar REV mientras funciona en directo desconecta K1, espera <b>2 s</b> a que el motor frene y luego conecta K2 (y lo mismo en sentido contrario). Desde parado arranca al instante. STOP y la sobrecarga (I0.3) paran todo; el piloto de falla (Q0.3) indica una sobrecarga disparada; el piloto de marcha (Q0.2) indica cualquiera de los dos sentidos. K1 y K2 nunca deben estar activos a la vez y pulsar los dos botones no hace nada.",
+  "hints": [
+   "Dos bits de petición (petición FWD, petición REV). El otro botón rompe cada petición: petición FWD = (FWD OR petición) AND NOT REV AND STOP AND térmico OK.",
+   "Un TOF en cada contactor se mantiene activo 2 s después de caer: «este sentido todavía está frenando».",
+   "K1 = petición FWD AND NOT K2 AND NOT (el inverso todavía frena). K2 al revés."
+  ],
+  "tests": [
+   "Directo desde parado al instante",
+   "REV en directo: apagado, pausa de 2 s y luego inverso",
+   "Y de vuelta a directo de la misma forma",
+   "STOP y sobrecarga",
+   "Los dos botones a la vez: nada"
+  ],
+  "never": [
+   "K1 y K2 estuvieron activos a la vez: ¡cortocircuito!"
+  ]
+ },
+ {
+  "id": "iv-seqstop",
+  "level": 3,
+  "plant": "panel",
+  "title": "Entrevista: arranque en secuencia, paro en orden inverso",
+  "brief": "<b>Clásico de entrevista.</b> Tres motores (L1, L2, L3). START (PB1): motor 1 al instante, motor 2 tras <b>3 s</b>, motor 3 tras otros <b>3 s</b>. STOP (I0.3, NC): motor 3 se apaga al instante, motor 2 <b>3 s</b> después, motor 1 otros <b>3 s</b> después (orden inverso, para que se vacíe el material). Un nuevo START durante la secuencia de paro vuelve a arrancar.",
+  "hints": [
+   "Un bit de marcha (seal-in START / STOP).",
+   "Arranque: TON sobre el bit de marcha para el motor 2 (3 s) y sobre el motor 2 para el motor 3 (3 s).",
+   "Paro: el motor 2 sigue activo mientras marcha OR (el motor 3 lleva apagado menos de 3 s): un TOF sobre el motor 3. El motor 1 igual con un TOF sobre el motor 2."
+  ],
+  "tests": [
+   "Arranque 1 → 2 → 3, con 3 s entre ellos",
+   "Paro 3 → 2 → 1, con 3 s entre ellos",
+   "STOP durante el arranque"
+  ],
+  "tags": {
+   "Q0.0": "Motor 1",
+   "Q0.1": "Motor 2",
+   "Q0.2": "Motor 3"
+  }
+ },
+ {
+  "id": "iv-testbench",
+  "level": 3,
+  "plant": "panel",
+  "title": "Entrevista: banco de pruebas temporizado",
+  "brief": "<b>Clásico de entrevista.</b> Un banco de pruebas ejecuta tres pruebas una tras otra. START (PB1): prueba 1 (L1) durante <b>10 s</b>, pausa de <b>5 s</b>, prueba 2 (L2) durante 10 s, pausa de 5 s, prueba 3 (L3) durante 10 s. Después se enciende el piloto <b>Terminado</b> (L8) hasta el siguiente START. STOP (I0.3) lo aborta todo. Solo se ejecuta una prueba a la vez.",
+  "hints": [
+   "Los bits de paso son lo más limpio: M10.1 prueba 1, M10.2 pausa, M10.3 prueba 2, M10.4 pausa, M10.5 prueba 3, M10.6 terminado.",
+   "Un timer por paso, arrancado por su bit de paso; su bit done pasa al siguiente (SET siguiente, RST este).",
+   "O un solo timer largo con contactos de comparación sobre T0.ET (0–10 s prueba 1, 15–25 s prueba 2, …): también vale si sabes explicarlo."
+  ],
+  "tests": [
+   "Todo el ciclo: 10 s, 5 s, 10 s, 5 s, 10 s, terminado",
+   "Orden de los eventos",
+   "STOP aborta; START vuelve a empezar"
+  ],
+  "tags": {
+   "Q0.0": "Prueba 1",
+   "Q0.1": "Prueba 2",
+   "Q0.2": "Prueba 3",
+   "Q0.7": "Terminado"
+  }
+ },
+ {
+  "id": "cio-1",
+  "level": 3,
+  "plant": "cylinders",
+  "title": "Puesta en marcha: el I/O check de una estación de cilindros nueva",
+  "brief": "Primera conexión de una estación nueva. El programa es la secuencia probada A+ B+ C+ C− B− A−, pero el electricista acaba de terminar el cableado. Antes de producir, el ingeniero de puesta en marcha hace un <b>I/O check</b>: cada sensor y cada válvula una vez, contra la lista de I/O. Pulsa START y observa: el orden es incorrecto. Después comprueba los sensores uno a uno (mueve un cilindro y mira qué entrada se enciende en la tabla de I/O) y encuentra el error.",
+  "hints": [
+   "Pulsa START. ¿Qué cilindro se mueve en segundo lugar? ¿Qué entrada lo provocó?",
+   "En la tabla de I/O: cuando solo el cilindro A está fuera, ¿qué entrada está activa? Según la lista de I/O, A fuera = A1 = I0.3.",
+   "El programa espera a I0.3 antes de mover B y a I0.5 antes de mover C."
+  ],
+  "tests": [
+   "Secuencia correcta",
+   "STOP aborta"
+  ],
+  "options": [
+   {
+    "t": "La válvula B está averiada",
+    "why": "A B ni siquiera se le ordena moverse: Q0.1 nunca se activa, porque el programa nunca ve A1 (I0.3)."
+   },
+   {
+    "t": "Los cables de los sensores A1 y B1 están intercambiados en los bornes de entrada",
+    "why": "Con A fuera, se activa I0.5 (B1 en la lista de I/O) en lugar de I0.3. Entonces el programa cree que B está fuera y mueve C."
+   },
+   {
+    "t": "El programa tiene mal la secuencia",
+    "why": "Es el programa probado y funciona correctamente en una máquina bien cableada. La tabla de I/O muestra la entrada equivocada para el cilindro A."
+   },
+   {
+    "t": "El cilindro C está cableado a la salida de la válvula B",
+    "why": "C se mueve cuando se activa Q0.2, como dice la lista de I/O. El problema está en el lado de las entradas."
+   }
+  ],
+  "proof": "Con el cilindro A fuera se enciende I0.5 y con el cilindro B fuera se encendería I0.3: los dos cables de los sensores están intercambiados en la regleta de bornes. Vuelve a intercambiarlos (o corrige el plano si el error estaba en el plano), marca las dos líneas en la hoja del I/O check y ejecuta de nuevo la secuencia. Por eso cada entrada se comprueba una vez moviendo el dispositivo real antes del primer ciclo automático."
+ },
+ {
+  "id": "cio-2",
+  "level": 3,
+  "plant": "cylinders",
+  "title": "Puesta en marcha: una válvula que mueve el cilindro equivocado",
+  "brief": "La misma estación, otro día: se sustituyó la isla de válvulas. Pulsa START: el cilindro A sale, después se mueve el cilindro equivocado y la secuencia se detiene. Haz la parte de salidas del I/O check: activa una salida cada vez (fuérzala, o mira la tabla de I/O durante el ciclo) y observa qué se mueve.",
+  "hints": [
+   "¿Qué salida activa el programa después de A1? ¿Qué cilindro se mueve?",
+   "Compara la salida en la tabla de I/O (Q0.1 = válvula B) con lo que ves en la máquina.",
+   "Una comprobación de salidas se hace con la presión de aire baja y sin nadie dentro de la máquina, una salida cada vez."
+  ],
+  "tests": [
+   "Secuencia correcta",
+   "STOP aborta"
+  ],
+  "options": [
+   {
+    "t": "El sensor B1 está averiado",
+    "why": "El cilindro B nunca se movió, así que B1 no puede activarse. La cuestión es por qué B no se movió cuando se activó Q0.1."
+   },
+   {
+    "t": "Las bobinas de las válvulas B y C están cableadas a la salida de la otra",
+    "why": "Q0.1 (válvula B en la lista de I/O) está activa, pero se mueve el cilindro C: los dos cables de salida están intercambiados."
+   },
+   {
+    "t": "El programa activa la salida equivocada",
+    "why": "El programa activa Q0.1 después de A1, que según la lista de I/O es la válvula B. La salida llega a la válvula equivocada."
+   },
+   {
+    "t": "El cilindro B está atascado",
+    "why": "C se mueve en el momento en que debería moverse B: un atasco de B no movería C."
+   }
+  ],
+  "proof": "Q0.1 está activa en la tabla de I/O y sale el cilindro C: los cables de las bobinas de Y2 e Y3 están intercambiados en la nueva isla de válvulas. Corrige el cableado y comprueba cada salida una vez: fuérzala, mira que se mueva el dispositivo correcto y marca la línea en la hoja del I/O check."
+ },
+ {
+  "id": "prod-1",
+  "level": 3,
+  "plant": "prodcell",
+  "title": "Datos de producción 1: contadores de piezas y luz andon",
+  "brief": "El jefe de turno quiere ver en la HMI cuántas piezas se fabricaron. Programa:<ul><li><b>START</b> (I0.0) / <b>STOP</b> (I0.1, NC) habilitan la producción (Q0.0).</li><li>En cada <b>ciclo terminado</b> (I0.2, un pulso de 200 ms) cuenta una pieza en <b>MW10</b> y, con <b>Pieza OK</b> (I0.3), una pieza buena en <b>MW12</b>; en caso contrario, un rechazo en <b>MW14</b>. Cuenta cada ciclo <b>una sola vez</b>: usa el flanco ascendente.</li><li><b>Nuevo turno</b> (I0.6) pone a 0 los tres contadores.</li><li>Luz <b>andon</b>: verde Q0.1 = produciendo (habilitado, sin falla I0.4, con material I0.5), ámbar Q0.2 = habilitado pero sin material, rojo Q0.3 = falla de máquina.</li></ul>",
+  "hints": [
+   "P(I0.2) → un bit de pulso y después tres rungs ADD. Un NO(I0.2) simple sumaría 1 en cada scan del pulso de 200 ms.",
+   "Buena: pulso AND I0.3; rechazo: pulso AND NOT I0.3.",
+   "Un rung con tres salidas para el nuevo turno: MOV(0,MW10), MOV(0,MW12), MOV(0,MW14)."
+  ],
+  "tests": [
+   "Cada pieza se cuenta una vez: 5 piezas en 10 s",
+   "Los rechazos se cuentan aparte (herramienta desgastada)",
+   "Sin contar mientras está parado",
+   "Nuevo turno: contadores a 0 y el conteo continúa",
+   "Andon: verde produciendo, ámbar sin material, rojo falla"
+  ],
+  "tags": {
+   "MW10": "Piezas totales",
+   "MW12": "Piezas buenas",
+   "MW14": "Rechazos",
+   "M2.0": "Pulso de ciclo terminado",
+   "MW20": "Tiempo de marcha (s)",
+   "MW22": "Tiempo de falla (s)",
+   "MW24": "Tiempo sin material (s)",
+   "MW26": "Último tiempo de ciclo (ms)",
+   "MW28": "Tiempo planificado (s)",
+   "MW30": "Disponibilidad %",
+   "MW32": "Rendimiento %",
+   "MW34": "Calidad %",
+   "MW36": "OEE %",
+   "MW38": "A × P / 100"
+  }
+ },
+ {
+  "id": "tod-1",
+  "level": 3,
+  "plant": "building",
+  "title": "Reloj del PLC 1: la sirena de turno",
+  "brief": "Todo PLC tiene un <b>reloj de tiempo real</b>. Aquí ya está leído en tres words: <b>AIW10</b> = hora (0–23), <b>AIW11</b> = minuto, <b>AIW12</b> = día de la semana (1 = lunes … 7 = domingo). El reloj va 60 × más rápido: un minuto de reloj por segundo. Empieza el lunes a las 05:00.<br>Haz sonar la <b>sirena de turno</b> Q0.3 durante <b>3 s</b> a las <b>06:00, 14:00 y 22:00</b>, solo de <b>lunes a viernes</b>, una vez por cambio de turno.",
+  "hints": [
+   "Minuto 0 en un día laborable: CMP(AIW11==0) CMP(AIW12<=5).",
+   "La hora: tres CMP en paralelo (==6, ==14, ==22), en serie con el bit «minuto 0».",
+   "La condición dura un minuto de reloj entero: usa TP(T1,3s) para hacer un solo sonido de 3 s desde su inicio y NO(T1) para la sirena."
+  ],
+  "tests": [
+   "Lunes 06:00: la sirena suena 3 s",
+   "Solo en el cambio de turno: una vez cada dos horas",
+   "También a las 14:00 y las 22:00",
+   "Sin sirena el sábado y el domingo"
+  ],
+  "tags": {
+   "M1.0": "Minuto 0 en día laborable",
+   "M1.1": "Cambio de turno ahora",
+   "MW10": "Minutos desde medianoche",
+   "M2.0": "Horario de oficina y oscuridad",
+   "M2.1": "Ventana de calefacción lun–vie",
+   "M2.2": "Ventana de calefacción sábado"
+  }
+ },
+ {
+  "id": "diag-el-ol",
+  "level": 3,
+  "plant": "motor",
+  "title": "Diagnóstico de fallas: el motor no arranca, pero el térmico está bien",
+  "brief": "Tras cambiar un cable en el tablero, <b>FWD ya no arranca el motor</b> y el <b>piloto de falla</b> rojo está encendido. El electricista revisa el relé térmico: <b>no ha disparado</b> y su botón de rearme no cambia nada. <i>El programa es correcto y no se ha modificado. Ejecuta la máquina, compara la vista de la máquina con la tabla de I/O y elige la causa.</i>",
+  "hints": [
+   "Mira el relé térmico en la vista de la máquina: ¿indica que ha disparado?",
+   "Ahora mira I0.3 en la tabla de I/O. ¿El PLC ve lo mismo que muestra la máquina?",
+   "Si el contacto del relé está cerrado pero la entrada vale 0, los 24 V no llegan. Con un polímetro: 24 V en el borne 96, 0 V en el borne de entrada."
+  ],
+  "tests": [
+   "FWD arranca y el motor sigue funcionando",
+   "Un disparo del térmico para el motor y enciende el piloto de falla",
+   "Sin rearranque tras el rearme del térmico",
+   "Sin arranque mientras el térmico esté disparado",
+   "STOP para"
+  ],
+  "options": [
+   {
+    "t": "El cable del contacto 96 a la entrada I0.3 está roto",
+    "why": "El relé no ha disparado, así que 95–96 está cerrado, pero el PLC ve 0 en I0.3. Los 24 V se pierden por el camino: un cable roto o flojo. El cableado NC lo hizo seguro: el motor no puede arrancar."
+   },
+   {
+    "t": "El relé térmico ha disparado y necesita un rearme manual",
+    "why": "La vista de la máquina muestra el relé OK y su rearme no cambia nada."
+   },
+   {
+    "t": "El programa necesita a partir de ahora un contacto NC para I0.3",
+    "why": "Nunca adaptes el programa a una falla de cableado. Con NC el motor funcionaría con el térmico disparado."
+   },
+   {
+    "t": "La bobina del contactor del motor K1 se ha quemado",
+    "why": "Q0.0 nunca se activa: el PLC ni siquiera intenta conectar K1, porque I0.3 vale 0."
+   }
+  ],
+  "proof": "Térmico sin disparar (contacto 95–96 cerrado), pero I0.3 = 0 en la tabla de I/O. Con el polímetro, punta negra en 0 V: 24 V en el borne 96, 0 V en el borne de entrada del PLC. El cable entre ambos está abierto: repáralo y entonces I0.3 = 1 y el motor arranca."
+ },
+ {
+  "id": "res-1",
+  "level": 3,
+  "plant": "resstart",
+  "title": "Arrancador con resistencias estatóricas",
+  "brief": "Un motor de ventilador arranca a través de <b>resistencias</b>, por lo que toma menos corriente. <ul><li><b>START</b> retiene el contactor de línea <b>KM1</b> (Q0.0). La corriente pasa ahora por las resistencias.</li><li>Tras <b>4 s</b> se cierra el contactor de bypass <b>KM2</b> (Q0.1) y puentea las resistencias.</li><li><b>STOP</b> o un disparo del térmico (I0.2 = 0) lo desconecta todo.</li></ul>Un KM2 demasiado pronto es un arranque directo: salta el magnetotérmico.",
+  "hints": [
+   "Primer rung: el seal-in normal para Q0.0, con STOP (I0.1) y el contacto del térmico (I0.2) en serie.",
+   "NO(Q0.0) TON(T0,4s) mide el tiempo sobre las resistencias.",
+   "Rung de bypass: NO(Q0.0) NO(T0) COIL(Q0.1). Cuando Q0.0 cae, el timer y KM2 también caen."
+  ],
+  "tests": [
+   "Arranca a través de las resistencias",
+   "Bypass tras 4 s, plena velocidad, sin falla",
+   "STOP desconecta los dos contactores",
+   "El disparo del térmico lo desconecta todo",
+   "El siguiente arranque vuelve a pasar por las resistencias"
+  ],
+  "tags": {
+   "T0": "Tiempo con resistencias"
+  }
+ },
+ {
+  "id": "fx-hold-start",
+  "level": 3,
+  "plant": "conveyor",
+  "title": "La cinta que necesita un dedo",
+  "brief": "Una pulsación corta de <b>START</b>: la <b>sirena</b> (Q0.1) suena durante <b>3 s</b> y después la <b>cinta</b> (Q0.0) funciona hasta <b>STOP</b>. STOP durante el aviso cancela el arranque.",
+  "hints": [
+   "Pulsa START brevemente y observa el timer T0 en la lista de I/O: ¿hasta dónde llega?",
+   "¿Qué alimenta el timer? Un pulsador está activo una fracción de segundo.",
+   "Retén un bit de petición: NO(I0.0) | NO(I0.1) COIL(M0.0) con NO(M0.0) debajo. Alimenta el timer y la sirena desde M0.0 y la cinta desde T0."
+  ],
+  "tests": [
+   "START mantenido 3 s: sirena y luego la cinta",
+   "Una pulsación corta basta",
+   "STOP para la cinta, STOP durante el aviso cancela"
+  ],
+  "fix": {
+   "complaint": "La cinta solo arranca si mantengo el dedo en START durante tres segundos. La máquina antigua arrancaba con una pulsación corta.",
+   "why": "El timer de aviso estaba alimentado por el propio botón START, así que solo corría mientras se mantenía pulsado. Un timer necesita una señal que permanezca: un bit retenido de «arranque solicitado».",
+   "real": "Muy habitual después de «añade un aviso previo al arranque»: el timer nuevo se pone en el botón en lugar de en un bit de memoria."
+  }
+ },
+ {
+  "id": "fx-one-more",
+  "level": 3,
+  "plant": "conveyor",
+  "title": "Una caja de más",
+  "brief": "<b>START</b> pone en marcha la cinta (Q0.0). La fotocélula (I0.2) cuenta las cajas. En la <b>3.ª caja</b> la cinta se para y se enciende <b>Lote terminado</b> (Q0.1). El siguiente START empieza un lote nuevo.",
+  "hints": [
+   "Añade cajas a mano (panel de la máquina) y observa MW0 en la lista de I/O. ¿En qué número se para la cinta?",
+   "Lee la comparación en voz alta: «MW0 es mayor que 3». ¿Cuándo es verdadera por primera vez?"
+  ],
+  "tests": [
+   "La cinta arranca y transporta cajas",
+   "Se para en la 3.ª caja",
+   "START empieza un lote nuevo"
+  ],
+  "fix": {
+   "complaint": "Cada palé debería llevar 3 cajas. Todos llevan 4. El cliente las cuenta.",
+   "why": "La comparación era «cuenta > 3». Eso es verdadero en 4, no en 3. Para «cuando llegue a 3» usa >= (o ==).",
+   "real": "El error de uno de más: > en lugar de >=. Se esconde bien, porque la máquina funciona, solo que una pieza tarde."
+  }
+ },
+ {
+  "id": "tc-delay",
+  "level": 3,
+  "plant": "panel",
+  "title": "Diagrama: tarda en encender, apaga al instante",
+  "brief": "El piloto <b>L1</b> sigue al interruptor <b>SW1</b>, pero se enciende con retraso. Escribe el programa que genera estos diagramas. Las pruebas reproducen las señales de entrada y comparan tus salidas con el diagrama (un flanco puede llegar 0.15 s antes o después).",
+  "hints": [
+   "Mide en el diagrama: ¿cuánto después de SW1 se enciende L1? ¿Y cuánto después de apagarse SW1 se apaga L1?",
+   "El primer encendido es más corto que el retardo: no pasa nada. ¿Qué timer vuelve a empezar desde 0 cuando cae su entrada?",
+   "NO(I0.4) TON(T0,2s) y después NO(T0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Diagrama 1: un encendido corto y uno largo",
+   "Diagrama 2: tres encendidos"
+  ],
+  "charts": [
+   {
+    "title": "un encendido corto y uno largo",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "tres encendidos",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tc-after",
+  "level": 3,
+  "plant": "panel",
+  "title": "Diagrama: se queda encendido un poco más",
+  "brief": "<b>L1</b> se enciende con el botón <b>PB1</b> y se mantiene encendido un rato después de soltarlo. Escribe el programa que genera estos diagramas. Las pruebas reproducen las señales de entrada y comparan tus salidas con el diagrama (un flanco puede llegar 0.15 s antes o después).",
+  "hints": [
+   "Mide el tiempo entre el flanco descendente de PB1 y el flanco descendente de L1.",
+   "Mira el diagrama 2: una nueva pulsación durante el tiempo posterior. ¿El tiempo vuelve a empezar?",
+   "NO(I0.0) TOF(T0,2s) y después NO(T0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Diagrama 1: dos pulsaciones",
+   "Diagrama 2: una nueva pulsación durante el tiempo posterior"
+  ],
+  "charts": [
+   {
+    "title": "dos pulsaciones",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "una nueva pulsación durante el tiempo posterior",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tc-stretch",
+  "level": 3,
+  "plant": "panel",
+  "title": "Diagrama: siempre la misma duración",
+  "brief": "Cada pulsación de <b>PB1</b> da el mismo pulso en <b>L1</b>, por mucho que se mantenga el botón. Escribe el programa que genera estos diagramas. Las pruebas reproducen las señales de entrada y comparan tus salidas con el diagrama (un flanco puede llegar 0.15 s antes o después).",
+  "hints": [
+   "Mide la duración de L1 para la pulsación corta y para la larga.",
+   "Diagrama 2: una segunda pulsación durante el pulso. ¿Cambia algo?",
+   "NO(I0.0) TP(T0,3s) y después NO(T0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Diagrama 1: una pulsación corta y una larga",
+   "Diagrama 2: una segunda pulsación durante el pulso"
+  ],
+  "charts": [
+   {
+    "title": "una pulsación corta y una larga",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "una segunda pulsación durante el pulso",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "count-boxes",
+  "level": 4,
+  "plant": "conveyor",
+  "title": "Lote de cinco cajas",
+  "brief": "<b>START</b> pone en marcha la cinta (seal-in, STOP la para). Cuenta las cajas en la fotocélula. Tras <b>5 cajas</b> la cinta se para sola y se enciende <b>Lote terminado</b> (Q0.1). Pulsar START otra vez borra la cuenta e inicia un lote nuevo.",
+  "hints": [
+   "CTU(C0,5) cuenta los flancos ascendentes de la fotocélula.",
+   "Pon NC(C0) en el rung del motor y RST(C0) en START."
+  ],
+  "tests": [
+   "La cinta arranca",
+   "Se para tras 5",
+   "START empieza un lote nuevo"
+  ]
+ },
+ {
+  "id": "parking",
+  "level": 4,
+  "plant": "parking",
+  "title": "Contador de aparcamiento",
+  "brief": "El aparcamiento tiene <b>5 plazas</b>. Cuenta los coches que entran (sensor de entrada) y salen (sensor de salida) con <b>un solo counter</b>. Muestra <b>COMPLETO</b> (Q0.0) con 5 coches y, en caso contrario, <b>LIBRE</b> (Q0.1). RESET borra la cuenta.",
+  "hints": [
+   "CTU y CTD pueden compartir el mismo número de counter: uno suma y el otro resta."
+  ],
+  "tests": [
+   "Aparcamiento vacío",
+   "Se llena",
+   "Sale un coche → plaza libre",
+   "Reset"
+  ]
+ },
+ {
+  "id": "compare",
+  "level": 4,
+  "plant": "panel",
+  "title": "Indicadores de nivel (comparación)",
+  "brief": "Cuenta las pulsaciones de PB1 en el counter C1 (preset 100). L1 se enciende con <b>cuenta ≥ 3</b>, L2 con <b>cuenta ≥ 6</b> y L3 cuando la cuenta es <b>exactamente 4</b>. PB2 borra la cuenta.",
+  "hints": [
+   "Un contacto de comparación lee un número (como C1.CV) y deja pasar la corriente cuando la comparación es verdadera."
+  ],
+  "tests": [
+   "Umbrales",
+   "Borrado"
+  ],
+  "tags": {
+   "I0.0": "Contar",
+   "I0.1": "Borrar",
+   "Q0.0": "≥ 3",
+   "Q0.1": "≥ 6",
+   "Q0.2": "exactamente 4"
+  }
+ },
+ {
+  "id": "math",
+  "level": 4,
+  "plant": "panel",
+  "title": "Marcador (MOV y ADD)",
+  "brief": "Lleva una puntuación en <b>MW10</b>. Cada pulsación de PB1 suma 1, cada pulsación de PB2 suma 5 y PB3 la pone a 0. L1 se enciende cuando la puntuación es 10 o más.",
+  "hints": [
+   "ADD se ejecuta en cada scan mientras su rung tenga corriente, así que aliméntalo con un contacto de flanco ascendente P(...).",
+   "MOV(0,MW10) borra el word."
+  ],
+  "tests": [
+   "Suma uno por pulsación",
+   "Suma cinco",
+   "Borra"
+  ],
+  "tags": {
+   "I0.0": "+1",
+   "I0.1": "+5",
+   "I0.2": "Borrar",
+   "Q0.0": "≥ 10"
+  }
+ },
+ {
+  "id": "analog-scale",
+  "level": 4,
+  "plant": "atank",
+  "title": "Escalar una señal de nivel de 4–20 mA",
+  "brief": "El transmisor de nivel da <b>AIW0</b>: 6400 con 0 % (4 mA) hasta 32000 con 100 % (20 mA). Conviértelo a <b>porcentaje en MW0</b> (0–100). Después enciende la <b>Alarma alta</b> (Q0.0) con ≥ 90 % y la <b>Alarma baja</b> (Q0.1) con ≤ 10 %.",
+  "hints": [
+   "Porcentaje = (AIW0 − 6400) ÷ 256, porque 25600 cuentas ÷ 100 % = 256 cuentas por ciento.",
+   "Usa un contacto siempre activo SM0.0 con SUB(AIW0,6400,MW0) y después DIV(MW0,256,MW0) en el rung siguiente.",
+   "Las alarmas son contactos de comparación sobre MW0."
+  ],
+  "tests": [
+   "Escala correctamente el 20 %",
+   "Alarma alta al 90 %",
+   "Alarma baja al 10 %"
+  ]
+ },
+ {
+  "id": "ctd-batch",
+  "level": 4,
+  "plant": "conveyor",
+  "title": "Lote con cuenta atrás (CTD)",
+  "brief": "Usa un <b>down counter</b>. START recarga el counter con <b>4</b> y pone en marcha la cinta. Cada caja en la fotocélula cuenta <b>hacia atrás</b>. Al llegar a 0 la cinta se para y se enciende Lote terminado (Q0.1).",
+  "hints": [
+   "CTD(C0,4) empieza en el preset y está done con CV ≤ 0.",
+   "Un coil RESET sobre un down counter recarga el preset."
+  ],
+  "tests": [
+   "Cuenta atrás hasta 0",
+   "START recarga"
+  ]
+ },
+ {
+  "id": "stages-cmp",
+  "level": 4,
+  "plant": "panel",
+  "title": "Tres etapas con un solo timer",
+  "brief": "Mientras se mantiene PB1, enciende L1 tras <b>1 s</b>, L2 tras <b>2 s</b> y L3 tras <b>3 s</b>, usando <b>un</b> TON y comparaciones sobre su tiempo transcurrido (T0.ET está en ms). Al soltar PB1 todo se apaga.",
+  "hints": [
+   "TON(T0, 10s) sobre PB1 y después CMP(T0.ET>=1000) → L1, y así sucesivamente."
+  ],
+  "tests": [
+   "Etapas",
+   "Soltar reinicia"
+  ],
+  "tags": {
+   "I0.0": "Mantener",
+   "Q0.0": "Tras 1 s",
+   "Q0.1": "Tras 2 s",
+   "Q0.2": "Tras 3 s"
+  }
+ },
+ {
+  "id": "shift-chaser",
+  "level": 4,
+  "plant": "panel",
+  "title": "Shift register 6/6: luz corredora",
+  "brief": "Conoce <b>SHRB</b>, el shift register de bits. Con <b>SW1</b> activado, un piloto recorre <b>de L1 a L8</b>, un paso cada <b>0.5 s</b>, y vuelve a L1. Siempre hay exactamente un piloto encendido. Con <b>SW2</b> activado va <b>hacia atrás</b> (L8 → L1, y vuelve a L8). SW1 desactivado: todos los pilotos apagados. Usa SHRB directamente sobre las salidas de los pilotos Q0.0 … Q0.7.",
+  "hints": [
+   "SHRB(DATA, START, N): cada vez que el rung es verdadero, Q0.0 … Q0.7 se desplazan una posición hacia arriba y DATA entra en Q0.0. Con N = −8 se desplaza en el otro sentido: DATA entra en Q0.7.",
+   "SHRB desplaza en CADA scan mientras su rung sea verdadero. Aliméntalo con un pulso de un scan: un TON que se reinicia a sí mismo (NO(SW1) NC(T0) TON(T0,500ms)) da un pulso cada 0.5 s.",
+   "DATA para desplazar hacia arriba = «L8 está encendido» (la luz da la vuelta) OR «todos los pilotos apagados» (inicio)."
+  ],
+  "tests": [
+   "Empieza en L1 y sube cada 0.5 s",
+   "Solo un piloto a la vez",
+   "Da la vuelta de L8 a L1",
+   "SW2 lo hace ir hacia atrás, de L1 a L8",
+   "SW1 desactivado: todos los pilotos apagados"
+  ]
+ },
+ {
+  "id": "sr-hand",
+  "level": 4,
+  "plant": "panel",
+  "title": "Shift register 1/6: desplazar a mano",
+  "brief": "Tu primer shift register, hecho despacio y a mano. Los ocho pilotos <b>L1 … L8</b> son los ocho bits del registro. <b>SW1</b> es el bit DATA (lo que entra). Cada <b>pulsación</b> de <b>PB1</b> es un desplazamiento: cada piloto pasa su estado al siguiente, L1 toma el valor de SW1 y lo que había en L8 se pierde. Mantener PB1 pulsado debe dar solo <b>un</b> desplazamiento. ¡Un rung es suficiente!",
+  "hints": [
+   "La instrucción es SHRB(DATA, START, LENGTH). Aquí: DATA = I0.4 (SW1), START = Q0.0 (L1), LENGTH = 8.",
+   "SHRB desplaza cada vez que su rung es verdadero. Pon delante un contacto P (flanco ascendente) para PB1, de modo que una pulsación = exactamente un desplazamiento.",
+   "Pruébalo primero en el Lab: activa SW1, pulsa PB1 tres veces, desactiva SW1, pulsa otra vez… y observa cómo avanzan los 1."
+  ],
+  "tests": [
+   "SW1 activado, una pulsación: se enciende L1",
+   "Cada pulsación mueve el patrón un piloto",
+   "Mantener PB1 desplaza solo una vez",
+   "El último bit sale tras L8"
+  ]
+ },
+ {
+  "id": "bug-sr-edge",
+  "level": 4,
+  "plant": "panel",
+  "title": "Caza del error: el registro se llena en un instante",
+  "brief": "Un compañero escribió el programa «desplazar a mano», pero al pulsar PB1 con SW1 activado <b>se encienden los ocho pilotos a la vez</b> y con SW1 desactivado se apagan todos a la vez. Averigua por qué y corrígelo. La tarea es la misma que Shift register 1/6.",
+  "hints": [
+   "¿Cuántos scans ocurren mientras mantienes un botón un cuarto de segundo? (Aquí un scan dura 10 ms.)",
+   "Un contacto NO simple mantiene el rung verdadero en cada scan de la pulsación, así que el registro se desplaza en cada scan: 8 desplazamientos duran solo 80 ms.",
+   "Sustituye el contacto NO por un contacto P (flanco ascendente)."
+  ],
+  "tests": [
+   "SW1 activado, una pulsación: se enciende L1",
+   "Cada pulsación mueve el patrón un piloto",
+   "Mantener PB1 desplaza solo una vez",
+   "El último bit sale tras L8"
+  ]
+ }
+]

@@ -1,0 +1,842 @@
+[
+ {
+  "bank": "QUIZ_IV",
+  "i": 24,
+  "q": "Wat schrijf je in een rungcommentaar?",
+  "a": [
+   "De instructienamen en de adressen van de rung, nog eens in woorden uitgeschreven",
+   "Waarom de rung er is en wat hij voor de machine betekent",
+   "Je naam",
+   "Niets: de code verklaart zichzelf"
+  ],
+  "why": "‘NO I0.3 AND NC M5.1’ is zichtbaar. ‘Klem moet open zijn vóór de uitwerper’ is wat de volgende persoon nodig heeft."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 25,
+  "q": "De uitgangs-LED op de PLC is ON, maar de klep schakelt niet. Wat is je volgende stap?",
+  "a": [
+   "Het programma aanpassen zodat de uitgang iets later een tweede keer wordt ingeschakeld",
+   "De spanning op de klepspoel meten en daarna terugvolgen",
+   "De PLC vervangen",
+   "De PLC herstarten"
+  ],
+  "why": "De LED bewijst dat het programma en de kaart hun werk deden. De storing zit in het veld: meet waar de 24 V ophoudt."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 26,
+  "q": "De sensor-LED brandt (hij ziet het onderdeel), maar de ingangs-LED van de PLC blijft uit. Wat is waarschijnlijk?",
+  "a": [
+   "Het programma is fout: in de eerste rung is de ingang met het verkeerde contacttype gebruikt",
+   "Een draadbreuk, een verkeerde klem of het verkeerde sensortype (PNP / NPN)",
+   "De scan is te langzaam",
+   "De uitgangskaart is defect"
+  ],
+  "why": "Het signaal gaat verloren tussen de sensor en de kaart. Meet op de ingangsklem."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 27,
+  "q": "Een machine stopt ‘vanzelf’ ongeveer één keer per dag. Hoe begin je?",
+  "a": [
+   "De sequentie netter herschrijven: willekeurige stops komen van programma’s die door de jaren heen gegroeid zijn",
+   "De alarmhistorie en de diagnostic buffer lezen en dan de eerste oorzaak vangen",
+   "De PLC vervangen",
+   "Wachten tot het erger wordt"
+  ],
+  "why": "Verzamel eerst feiten. Een willekeurige stop vraagt om een val: latch welke voorwaarde als eerste wegviel. Pas geen code aan op een gok."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 28,
+  "q": "Een sequentie blijft hangen in stap 4. Hoe vind je snel de reden?",
+  "a": [
+   "Het hele programma vanaf de eerste rung lezen, zodat je alles begrijpt voordat je iets aanraakt",
+   "Online gaan en het contact zoeken dat in de transitie van stap 4 niet waar is",
+   "De machine herstarten",
+   "De volgende stap forceren"
+  ],
+  "why": "Het stapnummer zegt waar hij wacht, de transitie zegt waarop. Controleer dan die sensor op de machine."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 29,
+  "q": "Je hebt een ingang geforceerd om iets te testen. Wat moet je doen voordat je weggaat?",
+  "a": [
+   "Niets: forces worden vanzelf gewist als je de programmeersoftware sluit",
+   "ALLE forces verwijderen en controleren dat er geen over is",
+   "Het programma opnieuw downloaden",
+   "Naar STOP schakelen"
+  ],
+  "why": "Een vergeten force is een verborgen bypass: het programma ziet de echte machine niet meer. De meeste PLC’s hebben een force-LED."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 30,
+  "q": "Een motor slaat na tien minuten draaien af op zijn thermisch relais. Programma of veld?",
+  "a": [
+   "Programma: een timer of counter in de motorrung schakelt de uitgang te vaak",
+   "Veld: de stroom meten, de belasting en de relaisinstelling controleren",
+   "Netwerk",
+   "De HMI"
+  ],
+  "why": "Een programma kan een motor tijdens het draaien geen te hoge stroom laten trekken. Zoek een mechanische belasting, een ontbrekende fase, een verkeerde instelling."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 31,
+  "q": "Na een download gebruikt de machine verkeerde setpoints, maar je hebt maar één rung gewijzigd. Hoe kan dat?",
+  "a": [
+   "De gewijzigde rung was fout en schrijft nu in de words van de setpoints",
+   "De download heeft de data blocks teruggezet naar hun startwaarden",
+   "De PLC is te oud",
+   "De HMI is traag"
+  ],
+  "why": "Setpoints die ter plaatse zijn afgesteld, staan in het PLC-geheugen, niet in je offline bestand. Upload de actuele waarden vóór een volledige download."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 32,
+  "q": "Een 4 tot 20 mA zender leest 0 mA. Wat betekent dat?",
+  "a": [
+   "De waarde is minimaal: 0 mA is het begin van het bereik, dus de tank is leeg",
+   "Een draadbreuk of een dode zender: een gezond signaal is minstens 4 mA",
+   "De waarde is negatief",
+   "De schaling is fout"
+  ],
+  "why": "Dit is de reden voor de ‘live zero’. Het programma moet letten op een waarde onder ongeveer 3.6 mA en een storing melden."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 33,
+  "q": "Een ingang flikkert aan en uit zonder reden. Waar zoek je naar?",
+  "a": [
+   "Een programmafout: twee rungs die dezelfde ingang in verschillende scans beschrijven",
+   "Een losse klem, een beschadigde kabel of ruis van een motorkabel",
+   "Een trage CPU",
+   "Een verkeerd IP-adres"
+  ],
+  "why": "Flikkeren is elektrisch. Controleer klemmen en kabeltracé. Een korte ingangsfilter verbergt het maar herstelt het niet."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 34,
+  "q": "Is het genoeg om de noodstop op een gewone PLC-ingang aan te sluiten en de machine in het programma te stoppen?",
+  "a": [
+   "Ja, als het programma getest is en de noodstop in de eerste rung van het programma staat",
+   "Nee: hij moet de gevaarlijke energie afschakelen via een veiligheidsrelais of veiligheids-PLC",
+   "Ja, met twee ingangen",
+   "Alleen voor kleine machines"
+  ],
+  "why": "Een standaard PLC kan uitvallen met de uitgang aan. Het standaardprogramma krijgt alleen een kopie van het signaal, om de sequentie te resetten en een melding te tonen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 35,
+  "q": "Waarom wordt een stopknop als verbreekcontact (NC) aangesloten?",
+  "a": [
+   "Het is sneller: een openend contact ziet de PLC eerder dan een sluitend",
+   "Een draadbreuk werkt dan als een ingedrukte stop: de machine stopt",
+   "Het is goedkoper",
+   "Zodat de lamp aan is"
+  ],
+  "why": "Fail-safe: het signaal dat draaien toestaat moet 1 zijn. Elke fout in de draad leidt naar de veilige kant."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 36,
+  "q": "Waarvoor dient een tweekanaals veiligheidsschakeling?",
+  "a": [
+   "Twee operators kunnen de machine tegelijk vanaf twee plaatsen stoppen",
+   "Eén fout alleen kan de veiligheidsfunctie niet uitschakelen, en hij wordt opgemerkt",
+   "Meer snelheid",
+   "Twee spanningen"
+  ],
+  "why": "Beide kanalen moeten het eens zijn. Verschillen ze, dan weigert het veiligheidsrelais te resetten."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 37,
+  "q": "De afscherming is geopend en weer gesloten. Mag de machine zelf doorgaan?",
+  "a": [
+   "Ja: als de deur weer dicht is, is het gevaar voorbij, en wachten kost productie",
+   "Nee: de gesloten deur staat alleen een start toe. Iemand moet resetten en starten",
+   "Ja, na 5 s",
+   "Alleen ’s nachts"
+  ],
+  "why": "Geen automatische herstart. Binnen een grote afscherming kan nog iemand staan."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 38,
+  "q": "Wat is lock-out / tag-out (LOTO)?",
+  "a": [
+   "Een wachtwoord en schrijfbeveiliging voor de PLC, zodat niemand het programma wijzigt terwijl jij werkt",
+   "De energie uitschakelen, met je eigen hangslot vergrendelen, er een label aan hangen",
+   "Een netwerktest",
+   "Een zekeringtype"
+  ],
+  "why": "Jouw slot, jouw sleutel. Niemand kan de machine inschakelen terwijl jouw handen erin zitten. Laat ook opgeslagen energie af: lucht, hydrauliek, veren."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 39,
+  "q": "Een 3-draads DC-sensor heeft een bruine, een blauwe en een zwarte draad. Welke is welke?",
+  "a": [
+   "Bruin = signaal, blauw = +24 V, zwart = 0 V",
+   "Bruin = +24 V, blauw = 0 V, zwart = signaal",
+   "Bruin = 0 V, blauw = signaal, zwart = +24 V",
+   "Het hangt af van de fabrikant van de sensor en van de PLC"
+  ],
+  "why": "Deze kleurcode is de standaard voor DC-sensoren. Een vierde, witte draad is een tweede uitgang."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 40,
+  "q": "Waarom wordt een diode over een DC-relais- of klepspoel gezet?",
+  "a": [
+   "Om de spoel sneller te laten aantrekken, omdat de diode in het begin meer stroom doorlaat",
+   "Om de spanningspiek weg te nemen als de spoel wordt uitgeschakeld",
+   "Om de polariteit aan te geven",
+   "Om energie te besparen"
+  ],
+  "why": "Een spoel verzet zich tegen het wegvallen van de stroom met een hoge spanningspiek. De vrijloopdiode geeft de stroom een weg en beschermt de uitgang."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 41,
+  "q": "Relaisuitgang of transistoruitgang: welke voor een signaal dat vele malen per seconde schakelt?",
+  "a": [
+   "Relais: het contact is sterker, dus het kan veel vaker schakelen dan een transistor",
+   "Transistor: geen bewegende delen, snel, geen slijtage",
+   "Beide zijn gelijk",
+   "Geen van beide"
+  ],
+  "why": "Een relaisuitgang kan AC en DC en hogere stromen schakelen, maar is traag en slijt. Transistoruitgangen zijn voor 24 V DC."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 42,
+  "q": "Waarvoor wordt het hulpcontact van een contactor in een PLC-systeem gebruikt?",
+  "a": [
+   "Om de motorstroom te voeren als de hoofdcontacten versleten zijn en te heet worden",
+   "Als terugmelding: de PLC ziet dat de contactor echt aangetrokken is",
+   "Om de spoel te koelen",
+   "Als zekering"
+  ],
+  "why": "Commando en terugmelding worden vergeleken. Geen terugmelding na korte tijd betekent een storing: spoel, zekering of een afgeslagen automaat."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 43,
+  "q": "Een PNP-sensor geeft +24 V op zijn signaaldraad als hij aan is. Welke ingangskaart heeft hij nodig?",
+  "a": [
+   "Een sinking ingang (de common is 0 V)",
+   "Een sourcing ingang (de common is +24 V)",
+   "Een analoge ingang",
+   "Een relaisingang"
+  ],
+  "why": "PNP levert stroom (source), dus de ingang moet hem afvoeren (sink). NPN-sensoren schakelen naar 0 V en hebben het andere type nodig."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 44,
+  "q": "Waarom heeft het veld (sensoren en kleppen) een eigen zekering of automaat, los van de PLC-voeding?",
+  "a": [
+   "De sensoren hebben een andere spanning nodig dan de PLC, dus ze kunnen geen zekering delen",
+   "Een kortsluiting in een kabel op de machine schakelt de PLC niet uit",
+   "Het is goedkoper",
+   "Voor de HMI"
+  ],
+  "why": "Dan blijft de PLC in leven, kan de storing melden, en vind je hem sneller."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 45,
+  "q": "Wat is het verschil tussen upload en download?",
+  "a": [
+   "Download: PLC naar pc, zoals een download van internet. Upload: pc naar PLC",
+   "Download: pc naar PLC. Upload: PLC naar pc",
+   "Upload is sneller",
+   "Download is alleen voor firmware"
+  ],
+  "why": "Als je ze verwisselt, overschrijf je de verkeerde kant. Lees het dialoogvenster voordat je klikt."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 46,
+  "q": "Je maakt verbinding met een PLC die je niet kent. Wat controleer je voordat je iets wijzigt?",
+  "a": [
+   "Niets: je kunt altijd eerst online gaan en kijken, de PLC beschermt zichzelf tegen verkeerde projecten",
+   "Dat je project bij de PLC past, dat je een back-up hebt en de toestand van de machine",
+   "De kleur van de kabel",
+   "De taal van de HMI"
+  ],
+  "why": "Vergelijk eerst online en offline. Een verkeerd of oud project downloaden naar een draaiende machine is de klassieke ramp."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 47,
+  "q": "De PLC staat in STOP en er brandt een rode storings-LED. Waar kijk je eerst?",
+  "a": [
+   "In het programma, rung voor rung van boven, tot je de rung vindt die fout lijkt",
+   "In de diagnostic buffer: die zegt wat de CPU stopte",
+   "Bij de HMI",
+   "Bij de zekering van de motor"
+  ],
+  "why": "De buffer noemt de oorzaak: een deling door nul, een index buiten een array, een ontbrekende module. Hij blijft na spanningsuitval bewaard, dus lees hem vóór een herstart."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 48,
+  "q": "Waarom wordt remote I/O gebruikt?",
+  "a": [
+   "Het is nauwkeuriger, omdat de signalen twee keer gemeten en dan vergeleken worden",
+   "De I/O zit dicht bij de machine: korte sensorkabels, één buskabel",
+   "Het heeft geen voeding nodig",
+   "Het vervangt de PLC"
+  ],
+  "why": "Minder bedrading, sneller te bouwen, en stations kunnen één voor één getest worden."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 49,
+  "q": "Je krijgt een nieuwe machine om te programmeren. Waar vraag je eerst om?",
+  "a": [
+   "Het programma van een vergelijkbare machine, zodat je het kunt kopiëren en de namen kunt aanpassen",
+   "De functiebeschrijving, de I/O-lijst, de tekeningen en het veiligheidsconcept",
+   "De prijs",
+   "De HMI-beelden"
+  ],
+  "why": "Zonder functiebeschrijving gok je. Zonder I/O-lijst en tekeningen kun je niet testen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 50,
+  "q": "Wat is het verschil tussen een FAT en een SAT?",
+  "a": [
+   "FAT is de test van de software door de programmeur, SAT is de test van de hardware door de elektricien",
+   "FAT: test bij de bouwer vóór levering. SAT: test bij de klant na installatie",
+   "Dezelfde test, met twee namen",
+   "SAT komt eerst"
+  ],
+  "why": "Problemen die bij de FAT gevonden worden, kosten een fractie van problemen die ter plaatse gevonden worden."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 51,
+  "q": "Je hebt het programma ter plaatse gewijzigd. Hoe laat je het achter?",
+  "a": [
+   "Zoals het is: het programma in de PLC is de documentatie, en iedereen kan het uploaden als dat nodig is",
+   "Van commentaar voorzien, als nieuwe versie opgeslagen, een back-up bij de klant, de klant geïnformeerd",
+   "Van je laptop gewist",
+   "Met een wachtwoord dat alleen jij kent"
+  ],
+  "why": "De volgende persoon, misschien jijzelf over een jaar, moet zien wat er veranderd is en waarom."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 52,
+  "q": "Welke tagnaam is het best?",
+  "a": [
+   "M12.3",
+   "Memory_Bit_Number_12",
+   "Clamp_Closed_LS",
+   "Temp"
+  ],
+  "why": "Een goede naam noemt het apparaat en de toestand. Het adres kan veranderen; de betekenis blijft."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 53,
+  "q": "Welke regel geldt voor handbedrijf?",
+  "a": [
+   "Alle interlocks zijn uit, zodat de technicus alles kan bewegen en een vastgelopen onderdeel kan bevrijden",
+   "Veiligheids- en botsingsinterlocks blijven actief; één beweging tegelijk",
+   "Het is alleen voor de programmeur",
+   "De sequentie gaat door"
+  ],
+  "why": "In handbedrijf staan mensen dicht bij de machine. Het vraagt meer zorg, niet minder."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 54,
+  "q": "De spanning valt uit. Wat doet een 5/2-klep met één spoel en een veer, en wat doet een klep met twee spoelen?",
+  "a": [
+   "Beide blijven staan waar ze zijn: een klep heeft lucht en een signaal nodig om van stand te veranderen",
+   "Met veer: terug naar de rustpositie. Met twee spoelen: blijft staan",
+   "Beide gaan terug",
+   "Beide gaan naar het midden"
+  ],
+  "why": "Dit bepaalt wat de cilinder doet bij spanningsuitval. Kies het bewust voor elke as."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 55,
+  "q": "Waarom wordt de snelheid van een pneumatische cilinder ingesteld met een smoorventiel op de AFVOERlucht?",
+  "a": [
+   "Het bespaart perslucht, omdat de lucht die de cilinder verlaat een tweede keer gebruikt wordt",
+   "De zuiger wordt tussen twee luchtkussens vastgehouden: de beweging is soepel",
+   "Het is luider",
+   "Het is goedkoper"
+  ],
+  "why": "Meter-out is de normale manier. Smoren van de toevoerlucht geeft een schokkerige beweging."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 56,
+  "q": "Een cilinder is langzamer dan vorige week. Wat controleer je eerst?",
+  "a": [
+   "Het PLC-programma: iemand heeft waarschijnlijk een timer in de sequentie gewijzigd",
+   "De voordruk, dan lekkages, het smoorventiel en de demper",
+   "Het netwerk",
+   "De kleur van de sensor"
+  ],
+  "why": "Begin met de manometer. Een verstopte uitlaatdemper is een veelvoorkomende en goedkope oorzaak."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 57,
+  "q": "In één zin elk: wat doen P, I en D in een PID-regelaar?",
+  "a": [
+   "P is het vermogen van de verwarming, I is de ingang van de sensor, D is de vertraging van de klep",
+   "P: de fout nu. I: de fout die blijft. D: hoe snel hij verandert",
+   "Het zijn drie sensoren",
+   "P en I zijn hetzelfde"
+  ],
+  "why": "De meeste loops draaien goed als PI. D helpt bij trage loops zoals temperatuur en schaadt bij ruisige signalen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 58,
+  "q": "Waarom 4 tot 20 mA en niet 0 tot 10 V voor een sensor die ver weg zit?",
+  "a": [
+   "Het is de nieuwere standaard, en nieuwe ingangskaarten kunnen geen spanningssignalen meer lezen",
+   "De kabellengte verandert er niets aan, minder ruis, onder 4 mA toont een draadbreuk",
+   "Het heeft geen kabel nodig",
+   "Het is goedkoper"
+  ],
+  "why": "Spanning daalt langs een lange kabel. Stroom is overal in de lus gelijk."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 59,
+  "q": "Een regelloop slingert op en neer rond het setpoint. Wat wijzig je eerst?",
+  "a": [
+   "Meer gain, zodat de regelaar elke uitslag met meer kracht corrigeert",
+   "Minder gain (P), daarna een langere integraaltijd",
+   "Een snellere scan",
+   "Een nieuwe sensor"
+  ],
+  "why": "Te veel gain of een te snelle integrerende actie laat een loop oscilleren. Wijzig één waarde tegelijk en kijk naar een trend."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 60,
+  "q": "Hoe verandert een frequentieregelaar (VFD) het toerental van een AC-motor?",
+  "a": [
+   "Hij verandert alleen de spanning: met minder spanning draait de motor langzamer",
+   "Hij verandert de frequentie van de voeding, en de spanning mee",
+   "Hij schakelt polen om",
+   "Met een tandwielkast"
+  ],
+  "why": "Het toerental volgt de frequentie. De spanning wordt samen met de frequentie verlaagd om de motorflux goed te houden."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 61,
+  "q": "Waarom stel je ramptijden in op een regelaar?",
+  "a": [
+   "Om de PLC tijd te geven het toerental te lezen voordat de motor gaat draaien",
+   "Om de stroom en de mechanische schok bij start en stop te beperken",
+   "Voor het display",
+   "Ze zijn niet nodig"
+  ],
+  "why": "Een te korte vertragingsramp laat de regelaar afslaan met een overspanningsfout: de motor voedt energie terug."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 62,
+  "q": "Waarvoor dient een ster-driehoekstart?",
+  "a": [
+   "Een hoger eindtoerental, omdat driehoek de motor meer spanning geeft dan de voeding",
+   "Een lagere startstroom: ongeveer een derde",
+   "Om de motor om te keren",
+   "Om een contactor te besparen"
+  ],
+  "why": "In ster krijgt elke wikkeling minder spanning. Het koppel is ook een derde, dus het past alleen bij een lichte start."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 63,
+  "q": "Wat doet de watchdog van een PLC?",
+  "a": [
+   "Hij beschermt het programma tegen wijzigingen door mensen zonder wachtwoord",
+   "Hij bewaakt de scantijd: te lang, en de CPU gaat naar STOP",
+   "Hij telt de ingangen",
+   "Hij controleert het wachtwoord"
+  ],
+  "why": "Een eindeloze lus of een veel te lange scan zou de uitgangen bevroren laten. De watchdog maakt daar een duidelijke stop van."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 64,
+  "q": "Hoeveel bits zitten er in een byte, een word en een double word?",
+  "a": [
+   "4, 8, 16",
+   "8, 16, 32",
+   "8, 32, 64",
+   "10, 100, 1000"
+  ],
+  "why": "MW10 is dus twee bytes, en een DINT of REAL heeft er vier nodig."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 65,
+  "q": "Wat is retentive geheugen, en wat zet je erin?",
+  "a": [
+   "Geheugen dat zijn waarde behoudt bij spanningsuitval. Gegevens horen erin: totalen, draaiuren, recepten. Run-commando’s niet",
+   "Sneller geheugen voor timers",
+   "Geheugen dat alleen de HMI kan beschrijven",
+   "Geheugen voor het veiligheidsprogramma"
+  ],
+  "why": "Voeg dan de reden toe: een retentive run-commando zou de machine herstarten als de spanning terugkomt, en dat is niet toegestaan."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 66,
+  "q": "De klant zegt: ‘Na een spanningsuitval startte de machine zelf.’ Waar kijk je eerst?",
+  "a": [
+   "Naar de netwerkinstellingen",
+   "Naar run- en stapgeheugen dat retentive is (SET / latch-bits), en naar flanken op signalen die aan blijven",
+   "Naar de analoge schaling",
+   "Naar de scantijd"
+  ],
+  "why": "Twee oorzaken: een commando in retentive geheugen (bij Rockwell elke OTL-latch), of een blijvend signaal dat in de first scan een flank maakt. Oplossing: normaal geheugen of een reset in de first scan."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 67,
+  "q": "Hoe test je wat een machine doet na een spanningsuitval?",
+  "a": [
+   "Het programma zorgvuldig lezen",
+   "Midden in een cyclus de hoofdschakelaar uitzetten, wachten, inschakelen: kijken wat beweegt, daarna de totalen controleren",
+   "De PLC één keer naar STOP en terug naar RUN zetten",
+   "De HMI loskoppelen"
+  ],
+  "why": "Alleen de echte test laat kleppen zien die terugvallen, klemmen die openen en waarden die verloren gaan. Doe het in meerdere stappen van de cyclus."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 68,
+  "q": "Wat is het verschil tussen een FC en een FB?",
+  "a": [
+   "Een FC heeft geen eigen geheugen; een FB bewaart statische data in een instance voor elke aanroep",
+   "Een FC is in ladder geschreven en een FB alleen in Structured Text",
+   "Een FB draait sneller omdat hij geen parameters heeft",
+   "Een FC kan blokken aanroepen; een FB niet"
+  ],
+  "why": "FC: dezelfde ingangen, dezelfde uitgangen, alleen tijdelijke variabelen. FB: statische variabelen, timers en flanken leven in zijn instance."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 69,
+  "q": "Je hebt een blok nodig voor een motor met een start/stop-latch en een timeout voor de terugmelding. FC of FB?",
+  "a": [
+   "FC, omdat hij vaak wordt aangeroepen",
+   "FB: de latch en de timer moeten hun toestand tussen scans onthouden",
+   "Allebei: geheugen maakt in blokken niet uit",
+   "Geen van beide: latches kunnen niet in blokken zitten"
+  ],
+  "why": "Alles wat onthoudt (latch, timer, flank, counter) heeft het statische geheugen van een FB-instance nodig."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 70,
+  "q": "Twee motoren gebruiken dezelfde FB, en als je er één start, start de andere ook. Wat is de meest waarschijnlijke reden?",
+  "a": [
+   "De PLC-scan is te langzaam",
+   "Het blok gebruikt een globaal M-bit, of beide aanroepen delen één instance",
+   "De FB heeft een IN_OUT-parameter nodig",
+   "FB’s kunnen geen twee motoren aansturen"
+  ],
+  "why": "Geheugen in een FB moet #static zijn (één per instance), en elke aanroep heeft zijn eigen instance nodig."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 71,
+  "q": "Wat is een instance-DB (instance data)?",
+  "a": [
+   "Het geheugen van één aanroep van een FB: zijn parameters en statische variabelen",
+   "Een lijst van alle blokken in het project",
+   "De tijdelijke variabelen van een FC",
+   "Een back-up van het PLC-programma"
+  ],
+  "why": "Elke FB-aanroep krijgt zijn eigen instance; zo kan één blok tien motoren onafhankelijk aansturen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 72,
+  "q": "Wat zijn IN-, OUT- en IN_OUT-parameters?",
+  "a": [
+   "IN wordt door het blok gelezen, OUT door het geschreven, IN_OUT gelezen en geschreven",
+   "IN zijn digitaal, OUT analoog, IN_OUT beide",
+   "IN lopen eerst, OUT als laatste, IN_OUT daartussen",
+   "Het zijn alleen opmerkingen voor de lezer"
+  ],
+  "why": "De interface zegt wat erin en eruit stroomt; IN_OUT geeft iets door dat het blok wijzigt."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 73,
+  "q": "Wat legt IEC 61131-3 vast?",
+  "a": [
+   "De PLC-talen (LD, FBD, ST, SFC) en programma-eenheden zoals FUNCTION en FUNCTION_BLOCK",
+   "De kleuren van drukknoppen",
+   "Het veiligheidsniveau van een machine",
+   "De draadkleuren in een schakelkast"
+  ],
+  "why": "Deel 3 van IEC 61131 is het programmeerdeel, dat alle grote PLC-merken volgen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 74,
+  "q": "Noem één norm voor machineveiligheid en wat hij meet.",
+  "a": [
+   "ISO 13849-1: het Performance Level (PL a tot e) van een veiligheidsfunctie",
+   "IEC 61131-3: het veiligheidsniveau van een PLC-programma",
+   "IEC 60617: het veiligheidsniveau van een symbool",
+   "ISA-95: de veiligheid van een netwerk"
+  ],
+  "why": "ISO 13849-1 geeft PL a–e; IEC 62061 doet hetzelfde werk met SIL 1–3."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 75,
+  "q": "Leg de PLC scan cycle uit.",
+  "a": [
+   "Alle ingangen in het procesbeeld lezen, het programma van boven naar beneden uitvoeren, de uitgangen schrijven",
+   "Op elke ingang reageren op het moment dat hij verandert, rung voor rung, zonder vaste volgorde",
+   "Eerst de uitgangen schrijven, dan de ingangen lezen, dan het programma van onderen uitvoeren",
+   "Elke rung tegelijk uitvoeren en een uitgang bijwerken zodra zijn rung klaar is"
+  ],
+  "why": "Ingangen zijn de hele scan bevroren; uitgangen veranderen pas aan het einde. Daarom doet de volgorde van de rungs ertoe."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 76,
+  "q": "Waarom wordt een STOP-drukknop met een NC-contact aangesloten?",
+  "a": [
+   "Een draadbreuk of een defect contact stopt dan de machine",
+   "NC-knoppen zijn goedkoper en gaan langer mee dan NO-knoppen",
+   "De PLC-ingangskaart kan alleen NC-contacten lezen, geen NO",
+   "Zodat de rode stoplamp brandt terwijl de machine draait"
+  ],
+  "why": "Fail-safe: een onderbroken stopcircuit moet eruitzien als ‘stop ingedrukt’. In het programma gebruik je dan een NO-contact (examine-if-closed)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 77,
+  "q": "Een PNP-sensor (sourcing) geeft +24 V als hij actief is. Welke ingangskaart heeft hij nodig?",
+  "a": [
+   "Een sinking ingangskaart (stroom loopt de ingang in naar 0 V)",
+   "Een sourcing ingangskaart (de kaart levert ook +24 V)",
+   "Elke digitale kaart: de polariteit van DC-signalen maakt niet uit",
+   "Een analoge 0–10 V ingangskaart, omdat de sensor een spanning geeft"
+  ],
+  "why": "Sourcing apparaat → sinking ingang. PNP-sensoren zijn de standaard in Europa, NPN in delen van Azië."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 78,
+  "q": "Wat betekent ‘retentive’ voor een geheugenbit of counter?",
+  "a": [
+   "Hij behoudt zijn waarde bij een spanningsuitval of een STOP → RUN",
+   "Hij wordt aan het begin van elke scancyclus op nul gezet",
+   "Hij kan alleen door de HMI worden beschreven, nooit door het programma",
+   "Hij is alleen-lezen, dus het programma kan hem niet wijzigen"
+  ],
+  "why": "Counters, totalen en machinetoestanden moeten vaak een spanningsuitval overleven: zet ze in retentive geheugen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 79,
+  "q": "Waarvoor wordt het first-scan bit gebruikt?",
+  "a": [
+   "Om bij het opstarten eenmalig startwaarden te zetten (setpoints, stappen resetten)",
+   "Om te tellen hoeveel scans de CPU sinds het inschakelen heeft gedaan",
+   "Om op elk moment een hardwarefout op een ingangskaart te detecteren",
+   "Om een 1 Hz klokpuls te maken voor alle knipperlampen en alarmlichten"
+  ],
+  "why": "Siemens: OB100 of de first-scan flag; Rockwell: S:FS; CODESYS: een INIT-flag."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 80,
+  "q": "Een ingangspuls is 5 ms lang en de scantijd is 20 ms. Wat kan er gebeuren?",
+  "a": [
+   "De PLC kan de puls helemaal missen",
+   "Niets: de PLC ziet altijd elke puls",
+   "De PLC ziet dezelfde puls vier keer",
+   "De CPU stopt met een fout in de cyclustijd"
+  ],
+  "why": "Ingangen worden één keer per scan gelezen. Gebruik een high-speed counter, een interrupt-ingang of een ingangskaart met pulsverlenging."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 81,
+  "q": "Wat is de CPU-watchdog (maximale cyclustijd)?",
+  "a": [
+   "Als één scan te lang duurt, gaat de CPU naar STOP of roept een foutroutine aan",
+   "Een functie die de HMI herstart als het scherm niet meer ververst",
+   "Een controle van de back-upbatterij die de CPU elk uur uitvoert",
+   "Een timer die alle uitgangen uitschakelt na een vol uur zonder verandering van ingang"
+  ],
+  "why": "Een programma dat in een lus vastzit, mag de uitgangen niet bevriezen. Siemens roept OB80 aan, Rockwell geeft een major fault."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 82,
+  "q": "PLC of DCS: wat is het gebruikelijke verschil?",
+  "a": [
+   "PLC: machines en snelle logica. DCS: één geïntegreerd systeem voor een grote procesinstallatie",
+   "Een DCS is gewoon een kleine PLC, voor één motor of één klep op een machine",
+   "Een PLC kan geen enkele analoge regeling, dus elke analoge loop heeft een DCS nodig",
+   "Er is geen verschil: de twee namen betekenen precies hetzelfde product"
+  ],
+  "why": "De grens is tegenwoordig vaag, maar dit is het klassieke antwoord: machines → PLC, raffinaderij of centrale → DCS."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 83,
+  "q": "HMI of SCADA?",
+  "a": [
+   "HMI: het bedieningspaneel van één machine. SCADA: toezicht op een hele site",
+   "Ze zijn hetzelfde: twee namen voor één bedieningspaneel op een machine",
+   "SCADA is een PLC-programmeertaal; HMI is het scherm dat die toont",
+   "HMI draait in de PLC-CPU; SCADA draait in elke sensor over de hele site"
+  ],
+  "why": "Voorbeelden van SCADA: WinCC, Ignition, FactoryTalk View SE, AVEVA."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 84,
+  "q": "Download of upload?",
+  "a": [
+   "Download: pc naar PLC. Upload: PLC naar pc",
+   "Upload: pc naar PLC. Download: PLC naar pc",
+   "Beide betekenen: het project naar de PLC kopiëren",
+   "Download wist de PLC; upload herstelt hem"
+  ],
+  "why": "Vergelijk altijd online en offline vóór een download, zodat je de wijzigingen van een ander niet overschrijft."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 85,
+  "q": "Siemens organisatieblokken: wat zijn OB1, OB100 en OB35?",
+  "a": [
+   "OB1 hoofdcyclus, OB100 opstart, OB35 cyclische interrupt",
+   "OB1 opstart, OB100 hoofdcyclus, OB35 foutafhandeling",
+   "OB1, OB100 en OB35 zijn drie timers met een vaste tijdbasis",
+   "Het zijn data blocks die de machine-instellingen opslaan"
+  ],
+  "why": "Rockwell gebruikt in plaats daarvan tasks: continuous, periodic en event tasks."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 86,
+  "q": "Dezelfde coil wordt in twee rungs beschreven. Wat gebeurt er?",
+  "a": [
+   "Alleen de laatste rung beslist; de eerste rung heeft geen effect",
+   "De uitgang is ON als een van beide rungs waar is",
+   "De PLC weigert naar RUN te gaan en toont een compileerfout",
+   "De uitgang flikkert willekeurig tussen ON en OFF"
+  ],
+  "why": "Elke rung overschrijft het uitgangsbeeld; de laatste wint bij de echte uitgang. Rungs tussen de twee coils zien nog het eerste resultaat. Gebruik één coil en OR de voorwaarden, of SET / RESET."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 87,
+  "q": "Wat is een seal-in (zelfhoudende) schakeling?",
+  "a": [
+   "START parallel aan een contact van de uitgang, in serie met STOP",
+   "Een timer die de uitgang na START een vaste tijd aan houdt",
+   "Een veiligheidsrelais dat de motor aan houdt als de PLC uitvalt",
+   "START in serie met STOP, en een NC-contact van de uitgang parallel"
+  ],
+  "why": "De vaakst gestelde sollicitatievraag. Teken hem, en leg uit waarom STOP in het veld NC is en in het programma NO."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 88,
+  "q": "SET en RESET van hetzelfde bit zijn in één scan allebei waar. Welke wint?",
+  "a": [
+   "Die in de latere rung (in een flip-flopblok hangt het af van het blok en het merk)",
+   "Altijd SET, omdat een SET-instructie in een PLC altijd de hogere prioriteit heeft",
+   "Altijd RESET, bij elk PLC-merk en in elk bloktype",
+   "De PLC gaat met een fout naar STOP vanwege het conflict"
+  ],
+  "why": "De volgorde van uitvoering beslist. Voor een STOP wil je reset dominant."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 89,
+  "q": "Waarom een one-shot contact (flank, P / ONS) gebruiken?",
+  "a": [
+   "Om één keer per verandering te handelen, bijvoorbeeld een onderdeel te tellen, niet in elke scan dat hij aan is",
+   "Om een kort signaal te verlengen, zodat de PLC het niet kan missen",
+   "Om een signaal te vertragen, zodat andere rungs het enkele seconden later zien",
+   "Om een signaal om te keren, zodat het contact waar is terwijl de ingang uit is"
+  ],
+  "why": "Zonder flank draait een ADD in elke scan dat de knop ingedrukt is."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 90,
+  "q": "Function (FC) of function block (FB)?",
+  "a": [
+   "Een FB heeft eigen geheugen (instance data) dat tussen aanroepen bewaard blijft; een FC niet",
+   "Een FC heeft eigen geheugen dat tussen aanroepen bewaard blijft; een FB heeft helemaal geen eigen geheugen",
+   "Een FC draait altijd sneller, en een FB kan geen ingangen of uitgangen hebben",
+   "Ze zijn identiek; FB is alleen de oudere naam uit Step 7-projecten"
+  ],
+  "why": "Alles met timers, flanken of toestanden erin → FB met een instance per gebruik."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 91,
+  "q": "INT is 16 bits met teken. Zijn bereik is…",
+  "a": [
+   "−32 768 … +32 767",
+   "−32 767 … +32 768",
+   "−16 384 … +16 383",
+   "−65 536 … +65 535"
+  ],
+  "why": "DINT is 32 bits (±2.1 miljard), REAL is 32-bit floating point met ongeveer 7 significante cijfers."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 92,
+  "q": "Waarom is een state machine (stappensequentie) beter dan veel latches voor een sequentie?",
+  "a": [
+   "Eén stap is tegelijk actief, dus de toestand is altijd bekend en makkelijk te debuggen",
+   "Het gebruikt veel minder geheugen, dus de PLC kan een groter programma bevatten",
+   "Het maakt de scan veel sneller, omdat per scan maar één rung wordt uitgevoerd",
+   "Latches zijn niet toegestaan volgens IEC 61131-3, dus een sequentie moet stappen gebruiken"
+  ],
+  "why": "Stapnummer in een word of één bit per stap met SET / RESET; transities en uitgangen in aparte rungs."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 93,
+  "q": "Hoe zorg je dat twee motoren (vooruit / achteruit) nooit tegelijk draaien?",
+  "a": [
+   "In het programma EN in hardware (NC-hulpcontacten van de contactoren)",
+   "Alleen in het programma: een NC-contact van de andere uitgang is genoeg",
+   "Alleen met een timer, zodat de ene contactor wacht voordat de andere start",
+   "Alleen met een snelle zekering die doorbrandt als beide contactoren samen worden ingeschakeld"
+  ],
+  "why": "Het programma kan een vastgelaste contactor niet zien: de hardware-interlock is ook nodig."
+ }
+]

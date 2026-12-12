@@ -1,0 +1,842 @@
+[
+{
+"bank": "QUIZ",
+"i": 0,
+"q": "Siemens PLC पर: MW4 कौन-से bytes use करता है?",
+"a": [
+"सिर्फ byte 4",
+"Bytes 4 और 5",
+"Bytes 3 और 4",
+"Bytes 8 और 9"
+],
+"why": "संख्या वह byte है जहाँ word शुरू होता है। एक word 2 bytes का होता है: 4 और 5।"
+},
+{
+"bank": "QUIZ",
+"i": 1,
+"q": "Siemens: एक program में MW10 और MW11 को दो counters की तरह use किया गया है। क्या होगा?",
+"a": [
+"कुछ नहीं: ये दो अलग words हैं",
+"ये byte 11 share करते हैं: एक में गिनने से दूसरा बदल जाता है",
+"PLC address error के साथ stop हो जाता है",
+"Software MW11 को round करके MW12 बना देता है"
+],
+"why": "MW10 = bytes 10 और 11। MW11 = bytes 11 और 12। Words के बीच 2 का अंतर होना चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 2,
+"q": "Siemens: MD20 एक counter है। अगला free word कौन-सा है?",
+"a": [
+"MW21",
+"MW22",
+"MW24",
+"MW28"
+],
+"why": "Double word 4 bytes लेता है: 20, 21, 22, 23। अगला free byte 24 है।"
+},
+{
+"bank": "QUIZ",
+"i": 3,
+"q": "Siemens: आप MW4 में 1 लिखते हैं। कौन-सा bit ON होता है?",
+"a": [
+"M4.0",
+"M4.7",
+"M5.0",
+"M5.7"
+],
+"why": "High byte पहले आता है, इसलिए MW4 का low byte, byte 5 है। Value 1 low byte का bit 0 है: M5.0।"
+},
+{
+"bank": "QUIZ",
+"i": 4,
+"q": "Motor start होते ही MW10 में रखा counter 256 से कूद जाता है। उस समय कोई rung MW10 में नहीं लिखता। आपको क्या शक होगा?",
+"a": [
+"Input card खराब है",
+"Byte 10 का कोई flag bit, जैसे M10.0: यह word का bit 8 है",
+"Scan बहुत धीमा है",
+"Timer गलत है"
+],
+"why": "256 यानी bit 8। MW10 में यह M10.0 है। बिना write के बदलती value का मतलब overlap है।"
+},
+{
+"bank": "QUIZ",
+"i": 5,
+"q": "Timing chart में output, input की copy है, लेकिन उसका start 2 s देर से होता है। End उसी समय होता है। कौन-सा instruction?",
+"a": [
+"TOF, 2 s के साथ",
+"TON, 2 s के साथ",
+"TP, 2 s के साथ",
+"एक counter"
+],
+"why": "Start में देरी, end तुरंत: यह on-delay है। TOF इसका उल्टा है: start तुरंत, end में देरी।"
+},
+{
+"bank": "QUIZ",
+"i": 6,
+"q": "Timing chart में हर input rising edge के बाद output ठीक 3 s के लिए ON रहता है, input छोटा हो या लंबा। कौन-सा instruction?",
+"a": [
+"TON",
+"TOF",
+"TP",
+"SET"
+],
+"why": "ऐसी fixed लंबाई जो input पर निर्भर न हो, pulse timer की पहचान है।"
+},
+{
+"bank": "QUIZ",
+"i": 7,
+"q": "Timing chart कैसे पढ़ते हैं?",
+"a": [
+"एक के बाद एक row, ऊपर से नीचे",
+"Columns में: output के हर edge पर ऊपर जाकर देखें कि उसी क्षण कौन-सा signal बदला",
+"दाएँ से बाएँ",
+"सिर्फ पहला second मायने रखता है"
+],
+"why": "सभी rows का time axis एक ही होता है। कारण और असर एक के ऊपर एक होते हैं। अगर output के edge पर कोई input नहीं बदलता, तो उसके पीछे timer या counter है।"
+},
+{
+"bank": "QUIZ",
+"i": 8,
+"q": "Motor को SET M50.0 (retentive memory) से ON किया गया है। Power जाती है और वापस आती है। क्या होगा?",
+"a": [
+"Motor START दबाने तक बंद रहता है",
+"Motor अपने आप चालू हो जाता है",
+"PLC STOP में चला जाता है",
+"पहले scan में M50.0 0 हो जाता है"
+],
+"why": "Retentive bit अपनी value रखता है। वह ON था, इसलिए फिर ON है: बटन पर कोई न होने पर भी motor चालू हो जाता है। Run commands normal memory में रखें, या पहले scan में उन्हें reset करें।"
+},
+{
+"bank": "QUIZ",
+"i": 9,
+"q": "इनमें से कौन-सा retentive memory में होना चाहिए?",
+"a": [
+"Conveyor का run command",
+"इस shift में बने parts का total",
+"START बटन की edge memory",
+"“start requested” bit"
+],
+"why": "Total, run hours और recipes जैसा data बचना चाहिए। Commands नहीं: power लौटने पर machine अपने आप चालू नहीं होनी चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 10,
+"q": "Program में P(I0.4) SET(M0.0) है। I0.4 एक switch है जो ON है। कुछ भी retentive नहीं है। Power वापस आती है। M0.0 क्या करता है?",
+"a": [
+"0 रहता है: कोई edge नहीं, switch हिला नहीं",
+"1 हो जाता है: edge memory खो गई, इसलिए पहला scan edge देखता है",
+"एक second बाद ही 1 होता है",
+"PLC error देता है"
+],
+"why": "Edge contact पिछले scan से तुलना करता है। Power cut के बाद वह memory 0 होती है। पहले 0 था, अब 1: यानी edge। इसे NC(SM0.1) से रोकें।"
+},
+{
+"bank": "QUIZ",
+"i": 11,
+"q": "Clamp-and-drill sequence का step number retentive है। Clamp में spring-return valve है। Drilling step में power जाती है। खतरा क्या है?",
+"a": [
+"कोई नहीं: machine जहाँ रुकी थी वहीं से आगे चलती है",
+"Power आने पर PLC drilling step में है, लेकिन clamp खुल चुका है",
+"Step number खो जाता है",
+"Counter reset हो जाता है"
+],
+"why": "Retentive memory numbers रखती है, machine की स्थिति नहीं। Valve गिर गया, clamp खुल गया। पहले scan में cycle रद्द करें और safe state में जाएँ।"
+},
+{
+"bank": "QUIZ",
+"i": 12,
+"q": "Power cut के बाद SM0.1 (first scan bit) किस काम आता है?",
+"a": [
+"Cut के दौरान outputs को ON रखता है",
+"Power-up के बाद एक scan के लिए ON रहता है: commands reset करना, चल रही cycle रद्द करना, start values load करना",
+"सारी memory को retentive बना देता है",
+"बताता है कि battery कमज़ोर है"
+],
+"why": "पहला scan वह जगह है जहाँ program को known state में लाया जाता है, इससे पहले कि कोई और rung पुरानी values पर काम करे।"
+},
+{
+"bank": "QUIZ",
+"i": 13,
+"q": "Remote level transmitter की cable कट गई और level अब 0 दिखता है। क्या गलत हो सकता है?",
+"a": [
+"कुछ नहीं: 0 safe value है",
+"Level control सोचता है कि tank खाली है और pump चालू कर देता है: overflow",
+"PLC STOP में चला जाता है",
+"Level 100 % दिखता है"
+],
+"why": "टूटा link अक्सर असली value जैसा दिखता है। सिर्फ watchdog ही पुराने या गायब data को असली 0 से अलग पहचान सकता है।"
+},
+{
+"bank": "QUIZ",
+"i": 14,
+"q": "Comm watchdog का time कितना होना चाहिए?",
+"a": [
+"जितना हो सके कम, 10 ms",
+"सामान्य response time का लगभग 3 से 5 गुना",
+"हमेशा ठीक 1 s",
+"जितना हो सके ज़्यादा, 1 minute"
+],
+"why": "इतना छोटा कि नुकसान से पहले react कर सके, इतना बड़ा कि सामान्य देर से आया जवाब alarm न बनाए।"
+},
+{
+"bank": "QUIZ",
+"i": 15,
+"q": "Comm watchdog यह क्यों जाँचता है कि echo बदल रहा है, यह नहीं कि echo = life word?",
+"a": [
+"Echo थोड़ा देर से आता है, इसलिए ठीक link पर भी वह लगभग कभी बराबर नहीं होता",
+"Ladder में दो words की तुलना की अनुमति नहीं है",
+"ठीक link पर echo हमेशा 0 होता है",
+"बराबरी के लिए REAL चाहिए"
+],
+"why": "Transport delay और दूसरी तरफ का scan echo को देर से लाते हैं। बदलता echo साबित करता है कि दूसरी तरफ सब चालू है।"
+},
+{
+"bank": "QUIZ",
+"i": 16,
+"q": "Remote side सिर्फ हर 2 s में जवाब देता है। Watchdog time 1 s है। CommError क्या करता है?",
+"a": [
+"बंद रहता है",
+"ON रहता है",
+"Blink करता है: 1 s की चुप्पी के बाद ON, हर जवाब पर OFF",
+"एक बार ON होता है और reset माँगता है"
+],
+"why": "बिना बदलाव के 1 s उसे set करता है, अगला जवाब reset करता है: blink करता comm alarm मतलब धीमा link।"
+},
+{
+"bank": "QUIZ",
+"i": 17,
+"q": "Life word हर 0.1 s में 0 से 599 तक +1 गिनता है। दोबारा दोहराने में कितना समय लगेगा?",
+"a": [
+"6 s",
+"1 minute",
+"10 minutes",
+"600 s"
+],
+"why": "600 × 0.1 s = 60 s।"
+},
+{
+"bank": "QUIZ",
+"i": 18,
+"q": "Suction cups से पकड़े part को PLC कब उठा सकता है?",
+"a": [
+"Vacuum ON करने के ठीक 0.5 s बाद",
+"जब vacuum switch बताए कि vacuum बन गया",
+"Vacuum valve ON करते ही",
+"जब cup के नीचे का part sensor बंद हो जाए"
+],
+"why": "सिर्फ vacuum switch साबित करता है कि part पकड़ा गया है। Timer तो फटे cup या बिना हवा के भी उठा लेता है।"
+},
+{
+"bank": "QUIZ",
+"i": 19,
+"q": "Suction cup की holding force क्या है?",
+"a": [
+"Vacuum × cup का क्षेत्रफल",
+"Air pressure × hose की लंबाई",
+"Part का वज़न × 2",
+"Cup का diameter × vacuum"
+],
+"why": "Force = दबाव का अंतर × क्षेत्रफल। फिर हरकतों के लिए 2 से 4 के safety factor से भाग दें।"
+},
+{
+"bank": "QUIZ",
+"i": 20,
+"q": "Pneumatic drawing में 1B2 क्या है?",
+"a": [
+"Circuit 1 का दूसरा valve",
+"Circuit 1 का दूसरा sensor",
+"Valve 1V1 की coil",
+"Circuit 1 का cylinder 2"
+],
+"why": "आगे की संख्या circuit है, अक्षर part का प्रकार (B = sensor), आख़िरी संख्या बताती है कौन-सा।"
+},
+{
+"bank": "QUIZ",
+"i": 21,
+"q": "Valve 1V1 की LED जलती है लेकिन cylinder 1A1 नहीं हिलता। Manual override से वह हिलता है। गलती कहाँ है?",
+"a": [
+"PLC program में",
+"Valve electrically switch नहीं करता: coil, connector या pilot",
+"Cylinder जाम है",
+"Air supply बंद है"
+],
+"why": "Override साबित करता है कि हवा, valve spool और cylinder ठीक हैं; बचा valve का electrical switching।"
+},
+{
+"bank": "QUIZ",
+"i": 22,
+"q": "Valve पर 5/2 का क्या मतलब है?",
+"a": [
+"5 bar और 2 coils",
+"5 ports और 2 positions",
+"5 mm bore और 2 outputs",
+"5 positions और 2 ports"
+],
+"why": "पहले ports, फिर positions: 1 supply, 2 और 4 cylinder को, 3 और 5 exhaust; दो positions।"
+},
+{
+"bank": "QUIZ",
+"i": 23,
+"q": "5/2 monostable valve cylinder को बाहर पकड़े है। Power चली जाती है। क्या होगा?",
+"a": [
+"Cylinder बाहर ही रहता है",
+"Cylinder बीच में रुक जाता है",
+"Spring valve को वापस switch कर देती है और cylinder अंदर आ जाता है",
+"Cylinder हाथ से हिलाने के लिए free हो जाता है"
+],
+"why": "Monostable = एक stable position। Coil के बिना spring valve को लौटा देती है, इसलिए cylinder वापस जाता है।"
+},
+{
+"bank": "QUIZ",
+"i": 24,
+"q": "Power जाने पर gripper को part गिराना नहीं चाहिए। कौन-सा valve?",
+"a": [
+"5/2 monostable",
+"5/2 bistable",
+"5/3 exhaust centre",
+"3/2 normally closed"
+],
+"why": "Bistable valve बिना power के अपनी आख़िरी position रखता है, इसलिए gripper की हवा बनी रहती है और part पकड़ा रहता है।"
+},
+{
+"bank": "QUIZ",
+"i": 25,
+"q": "कौन-सा valve cylinder को stroke के बीच में रोक सकता है?",
+"a": [
+"3/2 NC",
+"5/2 monostable",
+"5/2 bistable",
+"5/3 closed centre"
+],
+"why": "सिर्फ 5/3 में centre position होती है। Closed centre दोनों ports बंद करता है और cylinder जहाँ है वहीं रुक जाता है।"
+},
+{
+"bank": "QUIZ",
+"i": 26,
+"q": "Vertical load पर 5/3 exhaust centre खतरनाक क्यों है?",
+"a": [
+"यह बहुत धीरे switch करता है",
+"Centre में दोनों तरफ़ की हवा निकल जाती है, कुछ load को थामता नहीं और वह गिर जाता है",
+"इसे दो power supplies चाहिए",
+"यह supply air को रोक देता है"
+],
+"why": "Exhaust centre सारा force हटा देता है। Cylinder को हाथ से हिलाने के लिए अच्छा, जहाँ gravity खींचती है वहाँ खराब।"
+},
+{
+"bank": "QUIZ",
+"i": 27,
+"q": "Pneumatic cylinder की speed आम तौर पर कैसे set करते हैं?",
+"a": [
+"Supply pressure घटाकर",
+"One-way flow control से, जो exhaust air को throttle करे (meter-out)",
+"Coil को तेज़ी से ON-OFF करके",
+"बड़ा valve लगाकर"
+],
+"why": "Meter-out cylinder से निकलती हवा को throttle करता है: load बदलने पर भी हरकत smooth और स्थिर रहती है।"
+},
+{
+"bank": "QUIZ",
+"i": 28,
+"q": "Shuttle valve किस logic function की तरह काम करता है?",
+"a": [
+"AND",
+"OR",
+"NOT",
+"XOR"
+],
+"why": "X या Y पर हवा हो तो output पर हवा मिलती है। Two-pressure valve AND है।"
+},
+{
+"bank": "QUIZ",
+"i": 29,
+"q": "20 एक जैसी motors की logic के rungs copy करने के बजाय एक block में क्यों रखें?",
+"a": [
+"Block, copy किए rungs से तेज़ चलता है",
+"एक बार test करें; एक fix सभी 20 motors तक पहुँचता है",
+"Block memory नहीं लेता, copy किए rungs बहुत लेते हैं",
+"IEC 61131 standard copy किए rungs की अनुमति नहीं देता"
+],
+"why": "एक tested block, कई calls।"
+},
+{
+"bank": "QUIZ",
+"i": 30,
+"q": "Block के अंदर आप #Start लिखते हैं। यह क्या है?",
+"a": [
+"एक fixed input address जो हर call में एक ही रहता है",
+"एक parameter या local variable, जिसे हर call पर जोड़ा जाता है",
+"Comment का निशान; PLC # के बाद का text अनदेखा करता है",
+"System bit जो सिर्फ पहले scan में 1 होता है"
+],
+"why": "Call #Start को असली address से जोड़ता है।"
+},
+{
+"bank": "QUIZ",
+"i": 31,
+"q": "FB_Motor की दो CALLs एक ही instance name use करती हैं। क्या होगा?",
+"a": [
+"Compiler फिर भी हर call को उसकी अपनी copy देता है",
+"वे एक memory share करती हैं और timers व latches को overwrite करती हैं",
+"PLC double-instance error के साथ STOP mode में चला जाता है",
+"दूसरी call छूट जाती है, सिर्फ पहली चलती है"
+],
+"why": "Instance = memory। हर device को अपना instance चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 32,
+"q": "Drive को run command मिलता है लेकिन वह कभी “running” report नहीं करता। Program को क्या करना चाहिए?",
+"a": [
+"इंतज़ार करता रहे; drive कभी न कभी running बताएगा",
+"कुछ seconds बाद alarm दे (feedback watchdog)",
+"Running आने तक loop में fault resets भेजता रहे",
+"Running bit आने तक speed reference बढ़ाता रहे"
+],
+"why": "जवाब के बिना command हमेशा alarm है।"
+},
+{
+"bank": "QUIZ",
+"i": 33,
+"q": "एक कतार में तीन conveyors: उन्हें किस क्रम में start करें?",
+"a": [
+"पहले infeed, फिर line में आगे वाले",
+"तीनों एक साथ, एक common start command से",
+"पहले downstream (outfeed), फिर upstream",
+"पहले बीच वाला, फिर दोनों सिरे साथ"
+],
+"why": "जो conveyor product को लेता है, वह पहले से चल रहा होना चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 34,
+"q": "P controller (Ti = 0) setpoint से 0.4 bar नीचे जाकर टिकता है। इसे क्या ठीक करता है?",
+"a": [
+"और D (derivative) action जोड़ना",
+"I part (integral action) जोड़ना",
+"Kp घटाना ताकि loop शांत रहे",
+"तेज़ pressure transmitter लगाना"
+],
+"why": "Integral तब तक धकेलता है जब तक error शून्य न हो जाए।"
+},
+{
+"bank": "QUIZ",
+"i": 35,
+"q": "आप Kp बढ़ाते हैं और pressure झूलने लगता है। क्या यह अच्छी tuning practice है?",
+"a": [
+"इसे रखें; झूलने का मतलब loop तेज़ है",
+"उस Kp का लगभग आधा लें, फिर I जोड़ें",
+"झूलना रोकने के लिए D को maximum करें",
+"Loop शांत करने के लिए Ti = 0.1 s करें"
+],
+"why": "झूलने वाले gain का आधा सुरक्षित शुरुआती बिंदु है।"
+},
+{
+"bank": "QUIZ",
+"i": 36,
+"q": "GRAFCET में दोहरी horizontal line का मतलब है…",
+"a": [
+"alternative (OR) branch",
+"simultaneous (AND) branch",
+"पूरे program का अंत",
+"सभी steps के लिए emergency stop"
+],
+"why": "सभी रास्ते साथ चलते हैं और chart आगे बढ़ने से पहले सभी का पूरा होना ज़रूरी है।"
+},
+{
+"bank": "QUIZ",
+"i": 37,
+"q": "GRAFCET transition कब fire होता है?",
+"a": [
+"जैसे ही उसकी condition true हो, steps चाहे कुछ भी करें",
+"उसके ऊपर के steps active हों और उसकी condition true हो",
+"हर scan में एक बार, सभी steps हल होने के बाद",
+"जब उसके नीचे का step पहले से active और तैयार हो"
+],
+"why": "दोनों नियम साथ।"
+},
+{
+"bank": "QUIZ",
+"i": 38,
+"q": "Cylinder साफ़ दिखता है कि बाहर है, लेकिन उसका sensor input 0 ही रहता है। गलती कहाँ है?",
+"a": [
+"Program में: इस input का rung गलत है",
+"Input side पर: sensor की position, sensor या cable",
+"Cylinder valve चलाने वाले output card में",
+"Valve में, क्योंकि वह cylinder को बहुत आगे धकेलता है"
+],
+"why": "जो आप देखते हैं और जो PLC देखता है, input पर उसमें अंतर है।"
+},
+{
+"bank": "QUIZ",
+"i": 39,
+"q": "PLC में output 1 है, लेकिन valve नहीं हिलता। अगली जाँच?",
+"a": [
+"Rung दोबारा लिखें, क्योंकि output logic गलत है",
+"Fuse, wire, valve पर coil voltage, air supply",
+"वे input sensors जो PLC को बताते हैं कि valve हिला",
+"PLC restart करें ताकि output card अपने आप reset हो जाए"
+],
+"why": "Command PLC से निकल चुका है; actuator तक उसका पीछा करें।"
+},
+{
+"bank": "QUIZ",
+"i": 40,
+"q": "Machine तभी चलती है जब STOP दबा रहता है। सबसे संभावित कारण?",
+"a": [
+"START बटन टूटा है",
+"STOP, NC के बजाय NO wire है",
+"Motor overload relay trip हो गया है",
+"PLC CPU में internal fault है"
+],
+"why": "NC/NO गलत है: STOP बटन को दोबारा wire करें, program न बदलें।"
+},
+{
+"bank": "QUIZ",
+"i": 41,
+"q": "Siemens PLC में “bit memory” (M) क्या है?",
+"a": [
+"वह memory जो program code ही रखती है",
+"Internal bits जिन्हें आपका program चीज़ें याद रखने के लिए use करता है",
+"Input image जो हर scan की शुरुआत में copy होती है",
+"Plug-in memory card जिसमें project रहता है"
+],
+"why": "M = Merker = bit memory: internal flags, किसी से wired नहीं।"
+},
+{
+"bank": "QUIZ",
+"i": 42,
+"q": "एक word में कितने bits होते हैं?",
+"a": [
+"8",
+"16",
+"32",
+"4"
+],
+"why": "Byte = 8, word = 16, double word = 32।"
+},
+{
+"bank": "QUIZ",
+"i": 43,
+"q": "Byte 0000 0101 की value है…",
+"a": [
+"5",
+"101",
+"10",
+"3"
+],
+"why": "Bit weights 4 + 1 = 5।"
+},
+{
+"bank": "QUIZ",
+"i": 44,
+"q": "असली Siemens PLC पर programs MW10, MW12, MW14 क्यों use करते हैं, MW10, MW11 क्यों नहीं?",
+"a": [
+"CPU विषम word numbers की अनुमति नहीं देता",
+"MW10 और MW11 overlap करते हैं: दोनों में byte MB11 है",
+"CPU सम addresses तेज़ पढ़ता है",
+"यह सिर्फ आदत है; MW11 भी वैसे ही चलेगा"
+],
+"why": "MW10 = MB10 + MB11 और MW11 = MB11 + MB12।"
+},
+{
+"bank": "QUIZ",
+"i": 45,
+"q": "INT (16-bit signed word) में सबसे बड़ी value क्या रखी जा सकती है?",
+"a": [
+"255",
+"65535",
+"32767",
+"2147483647"
+],
+"why": "−32768 … 32767।"
+},
+{
+"bank": "QUIZ",
+"i": 46,
+"q": "PT100 module AIW4 = 1875 देता है। Temperature है…",
+"a": [
+"1875 °C",
+"187.5 °C",
+"18.75 °C",
+"0.1875 °C"
+],
+"why": "Temperature modules 0.1 °C की units में देते हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 47,
+"q": "16-bit words के साथ AIW6 × 300 / 27648 बुरा तरीका क्यों है?",
+"a": [
+"PLC इतनी बड़ी संख्या से भाग नहीं दे सकते",
+"AIW6 × 300 overflow हो जाता है (32767 से ज़्यादा)",
+"Multiply एक scan में बहुत समय लेता है",
+"Result हमेशा एक unit ऊपर round होता है"
+],
+"why": "16 bits में पहले से निकाले constant से भाग दें (AIW6 / 92)। बेहतर: 32-bit या REAL maths use करें।"
+},
+{
+"bank": "QUIZ",
+"i": 48,
+"q": "Temperature sensor short-circuit है और −32768 पढ़ता है। जो program यह नहीं जाँचता, वह…",
+"a": [
+"heating बंद कर देगा, क्योंकि value बहुत कम है",
+"हमेशा heat करता रहेगा, क्योंकि वह ठंडा दिखता है",
+"0 °C दिखाएगा और heater बंद रखेगा",
+"तुरंत range error के साथ STOP में चला जाएगा"
+],
+"why": "असंभव raw values हमेशा जाँचें और fail-safe रखें।"
+},
+{
+"bank": "QUIZ",
+"i": 49,
+"q": "Gross 26.10 kg, खाली bag 0.85 kg। Net weight?",
+"a": [
+"26.95 kg",
+"25.25 kg",
+"26.10 kg",
+"22.185 kg"
+],
+"why": "Net = gross − tare।"
+},
+{
+"bank": "QUIZ",
+"i": 50,
+"q": "Filling scale पर “in-flight” (preact) क्या है?",
+"a": [
+"वह bag जो अभी conveyor पर चल रहा है",
+"Gate बंद होते समय जो material अभी गिर रहा है",
+"Scale पर खाली bag का वज़न",
+"Gate खुले होने पर scale का कंपन"
+],
+"why": "In-flight की मात्रा से पहले ही gate बंद करें; अच्छे controllers इसे खुद सीखते हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 51,
+"q": "Thermostat 195 °C पर ON और 205 °C पर OFF क्यों होता है, दोनों 200 °C पर क्यों नहीं?",
+"a": [
+"हर दूसरे minute ही heat करके energy बचाने के लिए",
+"Hysteresis: एक switch point से वह chatter करेगा",
+"कानून हर electric heater पर दो switch points माँगता है",
+"Sensor 200 °C पर सटीक reading नहीं दे सकता"
+],
+"why": "दो switching points = शांत switching।"
+},
+{
+"bank": "QUIZ",
+"i": 52,
+"q": "लंबाई 8 वाले shift register (SHRB) को एक clock pulse मिलता है। क्या होता है?",
+"a": [
+"आठों bits एक साथ DATA की value ले लेते हैं",
+"हर bit एक जगह खिसकता है; DATA पहले bit में आता है",
+"पूरा register clear हो जाता है और DATA bit 7 में जाता है",
+"सिर्फ पहला bit बदलता है; बाकी bits वैसे ही रहते हैं"
+],
+"why": "एक pulse = एक shift: सब कुछ एक जगह आगे खिसकता है।"
+},
+{
+"bank": "QUIZ",
+"i": 53,
+"q": "SHRB को लगभग हमेशा P (edge) contact से clock क्यों करते हैं?",
+"a": [
+"Edge contact के बिना SHRB की syntax error देती है",
+"वरना rung true रहने तक वह हर scan में shift करता है",
+"Edge contact PLC के लिए shift को तेज़ बनाता है",
+"Edge contact shift से पहले DATA bit को invert कर देता है"
+],
+"why": "200 ms दबा रहा बटन लगभग 20 scans है: एक की जगह 20 shifts।"
+},
+{
+"bank": "QUIZ",
+"i": 54,
+"q": "Checker हर bottle पर एक बार clock होने वाले register के bit 0 में “bad” डालता है। Rejector 5 bottles आगे है। उसे कौन-सा bit चलाता है?",
+"a": [
+"bit 0",
+"bit 4",
+"bit 5",
+"bit 6"
+],
+"why": "Bit k में k pulses पहले का data होता है: 5 bottles बाद = bit 5।"
+},
+{
+"bank": "QUIZ",
+"i": 55,
+"q": "Conveyor पर tracking register को क्या clock करे?",
+"a": [
+"Free-running timer का 1-second clock pulse",
+"Conveyor cam या encoder से हर pocket पर एक pulse",
+"हर bottle जाँचने पर camera का result",
+"हर खराब part धकेलने पर reject output"
+],
+"why": "तब conveyor रुकने पर register भी रुकता है और tracking सही रहती है।"
+},
+{
+"bank": "QUIZ",
+"i": 56,
+"q": "Shift register कब सही tool नहीं है?",
+"a": [
+"Sensor और reject arm के बीच कई parts हैं",
+"आपको पिछले तीन test results क्रम से रखने हैं",
+"Parts बेतरतीब अंतर पर आते हैं और हर part का pulse नहीं है",
+"आप आठ lamps पर चलती running light चाहते हैं"
+],
+"why": "Shift register को हर step पर एक pulse चाहिए। बेतरतीब दूरी के लिए positions (encoder) और list (FIFO) चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 57,
+"q": "एक PB2 contact एक rung में parallel बने आठ RST outputs को चलाता है। PB2 दबाने पर…",
+"a": [
+"सिर्फ ऊपर की branch का पहला bit reset होता है",
+"उसी scan में आठों bits reset हो जाते हैं",
+"हर scan में एक bit reset होता है, यानी कुल आठ scans",
+"double-coil error है और कुछ reset नहीं होता"
+],
+"why": "Parallel outputs सबको एक जैसी power मिलती है: एक condition, कई outputs।"
+},
+{
+"bank": "QUIZ",
+"i": 58,
+"q": "Word 3 (0000 0011) का एक जगह SHL देता है…",
+"a": [
+"1",
+"6",
+"4",
+"12"
+],
+"why": "एक जगह बाएँ shift करने से value दोगुनी होती है: 0000 0110 = 6।"
+},
+{
+"bank": "QUIZ",
+"i": 59,
+"q": "Negative length वाला SHRB…",
+"a": [
+"compile error है, इसलिए download ही नहीं होता",
+"उल्टी दिशा में shift करता है: DATA आख़िरी bit में आता है",
+"हर clock pulse पर पूरा register clear करता है",
+"एक की जगह हर pulse पर दो जगह shift करता है"
+],
+"why": "Negative length दिशा उलट देती है (Siemens convention)।"
+},
+{
+"bank": "QUIZ",
+"i": 60,
+"q": "PLC का scan किस क्रम में काम करता है?",
+"a": [
+"Outputs लिखें → rungs ऊपर से नीचे हल करें → inputs पढ़ें",
+"Inputs पढ़ें → rungs ऊपर से नीचे हल करें → outputs लिखें",
+"जब भी किसी input में बदलाव हो, उसी समय rung हल करें",
+"Inputs पढ़ें → outputs लिखें → फिर rungs क्रम से हल करें"
+],
+"why": "पहले inputs copy होते हैं, rungs क्रम से हल होते हैं, outputs अंत में लिखे जाते हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 61,
+"q": "Normally-open contact -| |- power तब पास करता है जब उसका bit…",
+"a": [
+"0 हो",
+"1 हो",
+"बदल रहा हो",
+"forced हो"
+],
+"why": "NO contact = “क्या bit 1 है?”।"
+},
+{
+"bank": "QUIZ",
+"i": 62,
+"q": "श्रेणी (series) में दो contacts दर्शाते हैं…",
+"a": [
+"OR",
+"AND",
+"XOR",
+"NAND"
+],
+"why": "Power को दोनों से गुज़रना पड़ता है।"
+},
+{
+"bank": "QUIZ",
+"i": 63,
+"q": "Parallel में दो contacts दर्शाते हैं…",
+"a": [
+"AND",
+"OR",
+"NAND",
+"एक latch"
+],
+"why": "कोई भी रास्ता power पास कर देता है।"
+},
+{
+"bank": "QUIZ",
+"i": 64,
+"q": "I0.3 का मतलब है…",
+"a": [
+"0.3 V signal वाला input",
+"Input byte 0, bit 3",
+"Output byte 0, bit 3",
+"Input word 0, value 3"
+],
+"why": "Siemens addressing: byte.bit।"
+},
+{
+"bank": "QUIZ",
+"i": 65,
+"q": "STOP बटन NC wire है। उसे कोई नहीं छूता। उसका input bit है…",
+"a": [
+"0",
+"1",
+"अपरिभाषित",
+"program पर निर्भर करता है"
+],
+"why": "NC contact आराम की स्थिति में बंद होता है, इसलिए 24 V input तक पहुँचता है।"
+},
+{
+"bank": "QUIZ",
+"i": 66,
+"q": "Motor run rung में, NC wire किए गए STOP बटन को program में किस तरह रखना चाहिए?",
+"a": [
+"NC contact -|/|-",
+"NO contact -| |-",
+"SET coil -(S)-",
+"P edge contact -|P|-"
+],
+"why": "आप चाहते हैं कि bit 1 (न दबा) रहने तक power पास हो।"
+},
+{
+"bank": "QUIZ",
+"i": 67,
+"q": "Stop बटन NC क्यों wire करते हैं?",
+"a": [
+"NC बटन सस्ते हैं और आसानी से मिलते हैं",
+"तब टूटा wire stop की तरह काम करता है: fail-safe",
+"ज़्यादातर PLC input cards सिर्फ NC contacts पढ़ सकते हैं",
+"NC contacts program में stop rung को छोटा कर देते हैं"
+],
+"why": "Signal जाना = stop।"
+},
+{
+"bank": "QUIZ",
+"i": 68,
+"q": "जब coil के rung की power चली जाती है, तो coil -( )- क्या करता है?",
+"a": [
+"अपनी आख़िरी value रखता है",
+"अपने bit में 0 लिखता है",
+"अपना bit toggle करता है",
+"Reset होने तक 1 रखता है"
+],
+"why": "सामान्य coil हर scan में rung का result लिखता है।"
+},
+{
+"bank": "QUIZ",
+"i": 69,
+"q": "कौन-सा IEC address Siemens Q0.0 के बराबर है?",
+"a": [
+"%IX0.0",
+"%QX0.0",
+"%MX0.0",
+"Q:0/0"
+],
+"why": "Q = output, X = bit।"
+}
+]

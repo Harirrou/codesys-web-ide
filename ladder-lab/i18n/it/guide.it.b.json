@@ -1,0 +1,209 @@
+{
+ "hpress": {
+  "how": [
+   "Il gruppo idraulico: motore pompa Q0.0, valvola di scarico a vuoto Y0 (Q0.1): spenta = la portata della pompa torna al serbatoio a circa 5 bar; accesa = pressione per la pressa. Con Y0 accesa e nulla in movimento, l’olio passa dalla valvola di sicurezza a 200 bar e si scalda.",
+   "La valvola 4/3 ha il centro chiuso: Y1 (Q0.2) giù, Y2 (Q0.3) su, entrambe spente = il pistone si ferma e tiene. Y3 (Q0.4) = avvicinamento rapido. B1 (I0.4) in alto, B2 (I0.5) punto di rallentamento, pressostato (I0.6) a 150 bar, trasduttore AIW2.",
+   "La macchina va in guasto per: avviamento della pompa sotto carico, Y1 + Y2 insieme, velocità rapida contro il pezzo, apertura di Y2 ad alta pressione (senza decompressione), pompa in marcia senza olio, olio oltre i 70 °C. Un pezzo è buono dopo 1 s a ≥ 150 bar."
+  ]
+ },
+ "accu": {
+  "how": [
+   "Motore pompa Q0.0 con la valvola di scarico a vuoto Y0 (Q0.1): accesa = la pompa carica l’accumulatore (30 bar/s, time-lapse), spenta = gira a vuoto. L’accumulatore perde circa 1 bar/s per trafilamento.",
+   "Ogni corsa dei bloccaggi (Y1 accesa o spenta) consuma circa 20 bar di olio. I bloccaggi si muovono solo con almeno 60 bar. Y9 (Q0.5) = valvola di scarico: spenta = l’accumulatore si svuota nel serbatoio.",
+   "Guasti della macchina: caricare nei primi 0.8 s dall’avviamento del motore, caricare per 3 s alla pressione della valvola di sicurezza (200 bar), pompa in marcia senza olio."
+  ]
+ },
+ "prodcell": {
+  "how": [
+   "Finché «produzione abilitata» (Q0.0) è attiva e la macchina ha materiale e nessun guasto, produce un pezzo ogni 2 s (3 s con «La macchina va lenta»).",
+   "A fine ciclo: «ciclo finito» I0.2 per 200 ms, con «pezzo OK» I0.3 (0 per uno scarto; «Utensile usurato» rende scarto un pezzo ogni 4).",
+   "Inceppamento → I0.4 = 1 e la macchina si ferma; alimentatore vuoto → I0.5 = 0. La macchina conta da sola i secondi di marcia / guasto / mancanza di materiale in fondo, così puoi confrontarli."
+  ]
+ },
+ "propaxis": {
+  "how": [
+   "AQW0 = −27648 … +27648 imposta la valvola da −100 a +100 % di portata; 100 % = 200 mm/s. Q0.0 abilita l’amplificatore della valvola (senza, la valvola resta chiusa).",
+   "AIW0 = posizione in 0.1 mm (0 … 5000). Il cilindro parte da 100 mm.",
+   "Guasti: il comando della valvola che cambia di più del 25 % in 0.1 s (picco di pressione), battere a fondo corsa del cilindro a più di 30 mm/s."
+  ]
+ },
+ "building": {
+  "how": [
+   "L’orologio del PLC viene letto in AIW10 (ora), AIW11 (minuto), AIW12 (giorno della settimana, 1 = lunedì). Va 60 volte più veloce: un minuto di orologio al secondo, a partire da lunedì alle 05:00.",
+   "Il sensore crepuscolare I0.2 dice buio prima delle 06:30 e dalle 18:00, oppure con «Nuvoloni».",
+   "La macchina conta i suoni della campana di turno e le ore di riscaldamento; va in guasto se la campana suona per più di 10 s."
+  ]
+ },
+ "softstart": {
+  "how": [
+   "KM1 (Q0.0) alimenta il soft starter; RUN (Q0.1) avvia la sua rampa di 3 s; quando il motore è a piena velocità il soft starter chiude il suo relè «fine rampa» (I0.2). KM2 (Q0.2) esclude il soft starter con il bypass.",
+   "Togliere RUN con KM1 chiuso dà la rampa di arresto di 3 s. I contatti di KM2 si aprono circa 60 ms dopo la bobina.",
+   "Guasti: KM2 prima della fine rampa, RUN tolto mentre KM2 è chiuso, KM1 aperto mentre il motore gira ancora (nessuna rampa di arresto), il soft starter percorso dalla corrente per più di 8 s."
+  ]
+ },
+ "modbus": {
+  "how": [
+   "Il PLC scrive la richiesta in AQW0–AQW3 (slave, funzione, registro, quantità o valore) e attiva REQ (Q0.0). Il modulo la invia a 19200 baud, aspetta la risposta e attiva DONE (dati in AIW1–AIW3) oppure ERROR (causa in AIW0). Entrambi restano attivi finché REQ non torna a 0; una nuova richiesta richiede un nuovo rising edge di REQ.",
+   "Slave 1 (regolatore di temperatura): registro 0 = temperatura, 1 = setpoint (scrivibile con la funzione 6), 2 = uscita %, 3 = riscaldamento. Slave 2 (contatore di energia): registro 0 = potenza in 0.1 kW, 1 = energia low word, 2 = energia high word. Gli altri registri danno l’eccezione 2 (indirizzo non valido).",
+   "Azioni: scollegare uno slave (timeout dopo 300 ms), disturbi (una risposta su tre ha un CRC errato). In alto il disegno mostra gli ultimi frame in esadecimale: il CRC è in ambra."
+  ]
+ },
+ "resstart": {
+  "how": [
+   "KM1 (Q0.0) alimenta il motore del ventilatore attraverso tre resistenze, quindi parte con meno tensione e circa 4 × la corrente. Dopo alcuni secondi KM2 (Q0.1) cortocircuita le resistenze. I0.3 è il contatto ausiliario di KM2: 1 = davvero chiuso.",
+   "Le resistenze sono fatte per un avviamento breve. Se KM2 non si chiude, bruciano dopo pochi secondi. KM2 chiuso mentre il motore è ancora lento è un avviamento diretto: l’interruttore scatta.",
+   "Programma tipico: seal-in per KM1, un TON per il tempo delle resistenze, KM2 = KM1 AND timer. Meglio: confrontare il comando di KM2 con la sua retroazione e fermarsi con un allarme quando sono diversi."
+  ]
+ },
+ "autotrafo": {
+  "how": [
+   "KM3 (Q0.2) chiude il centro stella dell’autotrasformatore e KM2 (Q0.1) lo collega alla linea: il motore riceve il 65 % della tensione dalla presa e la rete vede solo il 42 % della corrente di avviamento diretto.",
+   "Commutazione: KM3 si apre, il contattore di marcia KM1 (Q0.0) si chiude, poi KM2 si apre. Il motore non resta mai senza tensione (transizione chiusa). KM1 e KM3 insieme mettono in corto parte dell’avvolgimento. Il trasformatore si surriscalda se KM2 resta attivo.",
+   "Programma tipico: latch di marcia, un TON per il tempo di avviamento, centro stella e contattore di marcia con interlock tramite contatti NC, un breve TON dopo KM1 per far cadere KM2."
+  ]
+ },
+ "rotorres": {
+  "how": [
+   "Un motore ad anelli ha l’avvolgimento rotorico su tre anelli. Le resistenze in quel circuito danno una coppia alta con una corrente bassa: il frantoio parte a pieno carico con meno di 2 × la corrente nominale.",
+   "KM1 (Q0.0) avvia il motore con tutta la resistenza inserita. K11, K12 e K13 (da Q0.1 a Q0.3) cortocircuitano poi le resistenze un gradino dopo l’altro. Un gradino che si chiude troppo presto causa un picco di corrente oltre il limite dell’interruttore (linea rossa).",
+   "Programma tipico: seal-in per KM1 e una catena di timer, ogni gradino avvia il timer del successivo. Le resistenze lasciate nel circuito si surriscaldano e il motore resta lento."
+  ]
+ },
+ "busdrive": {
+  "how": [
+   "Il PLC invia due word all’azionamento: la control word AQW30 e il setpoint di velocità AQW31 (16384 = 100 % = 1500 rpm). L’azionamento rimanda la status word AIW30 e la velocità effettiva AIW31. Il disegno mostra entrambe le word bit per bit.",
+   "L’azionamento segue un ordine fisso: 16#047E lo rende pronto (bit di stato 0), 16#047F lo fa girare (bit di stato 2). Dopo un guasto (bit di stato 3) serve un rising edge sul bit 7, per esempio 16#04FE, e la causa deve essere sparita. Senza il bit 10 ignora il PLC.",
+   "Programma tipico: copiare la status word in una memory word e usarne i bit; un rung MOV per ogni control word; scalare il setpoint con NORM_X e SCALE_X."
+  ]
+ },
+ "robotcell": {
+  "how": [
+   "Il robot ha un proprio controllore e due job: LOAD (dall’ingresso alla macchina) e UNLOAD (dalla macchina all’uscita). Il PLC sceglie il job con Q1.1 e dà START (Q1.0). Il robot risponde BUSY, poi DONE. Il PLC toglie START, il robot toglie DONE: questo è l’handshake.",
+   "Il PLC gestisce la porta della macchina (Q0.0) e il ciclo macchina (Q0.1). CLEAR (I1.4) gli dice che il braccio è fuori dalla macchina. Una porta non completamente aperta quando il braccio entra, o un avvio macchina con la porta aperta o il robot dentro, è una collisione.",
+   "Programma tipico: una step word. Passi per apertura, job del robot, fine dell’handshake, chiusura, ciclo macchina, e lo stesso per lo scarico. Le uscite leggono solo il numero del passo."
+  ]
+ },
+ "booster": {
+  "how": [
+   "Pompa su un azionamento a velocità variabile (Q0.0 marcia, AQW0 velocità 0 … 27648). Velocità più alta = più pressione e portata.",
+   "AIW0 = pressione in 0.01 bar (sensore IO-Link, 400 = 4.00 bar). Il trend nel disegno mostra gli ultimi 24 s; la linea tratteggiata è 4 bar.",
+   "Le utenze si aprono e si chiudono (azioni) e una piccola perdita assorbe sempre un po’ d’acqua. Una rottura della tubazione fa calare la pressione. Sopra i 6.5 bar la valvola di sicurezza interviene."
+  ]
+ },
+ "sorter": {
+  "how": [
+   "Le scatole arrivano con uno schema alta / bassa. La stazione di controllo ha un occhio basso (qualsiasi scatola) e un occhio alto (solo le scatole alte).",
+   "Le scatole alte devono essere spinte fuori allo spintore (corsa di 0.5 s). Durante la spinta il nastro deve essere fermo.",
+   "Programma tipico: memorizzare «alta» alla stazione di controllo (tracking), spingere quando quella scatola arriva allo spintore."
+  ]
+ },
+ "carwash": {
+  "how": [
+   "Fai entrare e uscire l’auto con i pulsanti delle azioni. Il portale percorre 4 s per ogni verso con sapone, spazzole o risciacquo; poi l’asciugatore.",
+   "Acqua senza auto, o uscire mentre si lava, è un guasto.",
+   "Ogni auto in uscita viene valutata per copertura di sapone, spazzole e risciacquo e per il tempo di asciugatura."
+  ]
+ },
+ "pumps": {
+  "how": [
+   "Le acque reflue entrano al 6 %/s (temporale: 16 %/s). Ogni pompa toglie il 10 %/s.",
+   "Interruttori di livello 20 / 70 / 85 %. Gli ingressi «Pompa OK» scendono a 0 quando una pompa scatta. Il troppopieno o una pompa che gira a secco è un guasto.",
+   "Programma tipico: latch di richiesta da 70 a 20 %, alternanza pompa di servizio / di riserva alla fine di ogni ciclo, la riserva aiuta sopra l’85 %."
+  ]
+ },
+ "atank": {
+  "how": [
+   "Un trasmettitore di livello 4–20 mA legge su AIW0 (6400 = 0 %, 32000 = 100 %). Una valvola di regolazione si apre da 0 a 100 % tramite AQW0 (0–32000).",
+   "L’acqua viene prelevata di continuo. Il trend mostra il livello rispetto al setpoint del 50 %.",
+   "Programma tipico: scalare in %, allarmi con i confronti, poi un regolatore P (errore × guadagno, limitato)."
+  ]
+ },
+ "drill": {
+  "how": [
+   "Bloccaggio, mandrino, slitta di avanzamento (giù 4 s, su 2 s) con finecorsa alto/basso, ed espulsore.",
+   "Forare richiede il mandrino in marcia E il pezzo bloccato. Espellere richiede il bloccaggio aperto e la punta in alto.",
+   "Programma tipico: una sequenza a passi; STOP riporta la punta in una posizione sicura."
+  ]
+ },
+ "oven": {
+  "how": [
+   "Il riscaldatore aggiunge circa 25 °C/s; il forno si raffredda lentamente, molto più in fretta con la porta aperta. I termostati commutano a 170 e 180 °C.",
+   "Riscaldatore con la porta aperta, o senza ventilatore, è un guasto.",
+   "Ogni teglia viene valutata all’apertura della porta: circa 10 s alla temperatura di cottura, mai sopra i 205 °C."
+  ]
+ },
+ "washer": {
+  "how": [
+   "Blocco porta, valvola dell’acqua (12 %/s), riscaldatore (serve acqua), cestello sinistra/destra, pompa di scarico (20 %/s) e centrifuga veloce.",
+   "Acqua o cestello con la porta sbloccata, centrifuga con acqua, o sbloccare mentre è pieno sono guasti.",
+   "Ogni carico viene valutato all’apertura della porta: lavato per almeno 8 s a caldo con il cestello che inverte, centrifugato per almeno 3 s."
+  ]
+ },
+ "crane": {
+  "how": [
+   "Il ponte si sposta tra le stazioni A, B e C (sensori sulla via di corsa). Il paranco abbassa e alza il gancio; un magnete afferra il carico.",
+   "Traslare con il gancio abbassato, rilasciare il magnete a mezz’aria o battere sui fine corsa meccanici sono guasti.",
+   "Programma tipico: sequenza a nove passi; STOP ferma i movimenti ma il magnete continua a tenere."
+  ]
+ },
+ "indexer": {
+  "how": [
+   "Una tavola rotante con 3 alloggiamenti: CARICO → PRESSA → ESPULSIONE. «In posizione» è attivo quando gli alloggiamenti sono allineati con le stazioni.",
+   "Ruotare con la pressa abbassata o l’espulsore fuori è una collisione. Espellere un pezzo che non è stato pressato conta come scarto.",
+   "Programma tipico: lavorare alle stazioni mentre è in posizione, poi indexare di un passo (rising edge di «in posizione»)."
+  ]
+ },
+ "greenhouse": {
+  "how": [
+   "Temperatura su AIW0 (0–50 °C, 512 conteggi per °C). Riscaldatore, motore della finestra del tetto con finecorsa aperto/chiuso, ventilatore, irrigazione a goccia.",
+   "«Giornata di sole» scalda la serra, «Notte fredda» la raffredda. Il terreno si asciuga col tempo; irrigare troppo allaga le aiuole.",
+   "Programma tipico (ST): scalatura, isteresi del riscaldatore 20/22 °C e della finestra 26/23 °C, impulsi di irrigazione, allarme."
+  ]
+ },
+ "gate": {
+  "how": [
+   "Il cancello scorre fino alla completa apertura in 5 s. Finecorsa: I0.2 aperto, I0.3 chiuso. Fotocellula I0.4 = 0 quando il varco è occupato; costa di sicurezza I0.5 = 0 quando il cancello tocca qualcosa.",
+   "Chiudere sull’auto è un guasto.",
+   "Programma tipico: un solo pulsante del telecomando che alterna apre → stop → chiude → inverte, chiusura automatica, inversione di sicurezza."
+  ]
+ },
+ "compressor": {
+  "how": [
+   "La valvola di carico fa salire la pressione del compressore (+0.6 bar/s); a vuoto gira solo al minimo. L’aria viene consumata di continuo.",
+   "Avviare sotto carico blocca il motore; più di 3 avviamenti al minuto lo surriscaldano; a 10.6 bar interviene la valvola di sicurezza.",
+   "Programma tipico: isteresi 6/8 bar, avviamento a vuoto, 15 s di funzionamento ritardato allo spegnimento, latch del guasto."
+  ]
+ },
+ "capline": {
+  "how": [
+   "Le bottiglie avanzano un passo alla volta. Quando una bottiglia è alla riempitrice, quella davanti è alla tappatrice.",
+   "Muoversi durante il riempimento o con la tappatrice abbassata, e tappare una bottiglia vuota, sono guasti. Ogni bottiglia in uscita deve essere piena E tappata.",
+   "Programma tipico: tempo di sosta all’arrivo, le due stazioni lavorano in parallelo, si avanza quando entrambe hanno finito."
+  ]
+ },
+ "pickplace": {
+  "how": [
+   "L’espulsore A (ritorno a molla, Q0.0) spinge il pezzo più in basso del magazzino fino al prelievo. A0/A1 dicono dove si trova. Spingere con il prelievo occupato è un inceppamento.",
+   "Asse X: cilindro senza stelo su una valvola 5/3 a centri chiusi. Q0.1 destra, Q0.2 sinistra, entrambe spente = si ferma dove si trova. Sensori di stazione: I1.0 prelievo, I1.1 scivolo scarti, I1.2 nastro. Muovere X con la pinza abbassata è una collisione.",
+   "Asse Z: valvola 5/2 bistabile, Q0.3 bobina GIÙ, Q0.4 bobina SU. La valvola ricorda l’ultima bobina. Z su I1.3, Z giù I1.4. Le due bobine insieme sono un guasto.",
+   "Pinza a vuoto Q0.5, vacuostato I1.5 = pezzo trattenuto. Spegnere il vuoto a mezz’aria fa cadere il pezzo. Il sensore metallo I0.7 vede il pezzo solo al prelievo.",
+   "Il nastro Q0.6 porta via i pezzi depositati; I1.6 = posto di deposito libero. I pezzi metallici vanno sul nastro, quelli di plastica nello scivolo (contatori giusti / sbagliati)."
+  ]
+ },
+ "fixture": {
+  "how": [
+   "Una stazione, tre utensili. Ogni utensile ha un codice a barre: 1001 = utensile A (3 clamp), 2002 = utensile B (6 clamp), 4004 = utensile C (4 clamp: 1+2, 3, 4, 1.5 s, rilascio insieme). «Utensile sconosciuto» ha il codice 3003; «etichetta rovinata» non può essere letta.",
+   "Lettore: attiva Q0.7; dopo 0.3 s risponde «lettura OK» (I0.5) con il codice in AIW2 (%IW2), oppure «nessuna lettura» (I0.6).",
+   "Ogni clamp ha un sensore di chiuso (I1.x) e uno di aperto (I2.x). Comandare un clamp che l’utensile non ha, togliere l’utensile mentre è bloccato o lavorare con un clamp aperto sono guasti.",
+   "L’HMI mostra ciò che scrive il tuo programma: MW20 messaggio, MW21 utensile, MW22 passo, MW24/MW25 conteggi dei pezzi, MW26 allarme. Ogni pezzo viene valutato per ordine dei clamp, tempo di lavorazione e ordine di rilascio.",
+   "Selettore di modo OFF / MAN / AUTO su I4.0 (MAN) e I4.1 (AUTO). Tasti touch HMI: clamp 1 … 6 (I3.0 … I3.5), avvita (I3.6, tenuto), C/O (I3.7). I tasti dei clamp compaiono sulla schermata HMI in MANUALE. Ordini di produzione: MW30 utensile richiesto, MW31 fatti, MW32 quantità; MW27 conta l’utensile C. L’esempio ladder caricato è la versione a 2 utensili con OFF / MAN / AUTO; i progetti Stazione con attrezzatura 1/5 … 5/5 la costruiscono passo dopo passo."
+  ]
+ },
+ "palletizer": {
+  "how": [
+   "L’ingresso porta le scatole; lo spintore scatole forma file da 3 sul tavolo; lo spintore file sposta una fila sul pallet; l’elevatore scende di uno strato ogni 2 file.",
+   "File o strati troppo pieni e spintori che si urtano sono guasti. I pallet pieni (3 × 2 × 3) escono sul nastro dei pallet.",
+   "Programma tipico: sequenza a passi + tre counter annidati."
+  ]
+ }
+}

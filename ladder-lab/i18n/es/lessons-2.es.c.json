@@ -1,0 +1,63 @@
+[
+{
+ "id": "video-circuit",
+ "title": "Tu video, descifrado: secuencia de 3 cilindros",
+ "summary": "El circuito del video corto que compartiste, reconstruido rung por rung, y lo que no te cuenta.",
+ "body": "\n<p>Este es el ladder del video «3 Cylinder Sequential», reconstruido en la máquina de cilindros de PLC Start. Sus nombres se corresponden con los nuestros así:</p>\n<div class=\"tbl\"><table>\n<tr><th>Video</th><th>Aquí</th><th>Significado</th></tr>\n<tr><td>Stop I0.0, Start I0.1</td><td>STOP I0.1 (NC), START I0.0</td><td>Pulsadores del operador</td></tr>\n<tr><td>Sensor 1 / 2 / 3</td><td>A1 I0.3, B1 I0.5, C1 I0.7</td><td>Cilindro totalmente fuera</td></tr>\n<tr><td>Sensor 4</td><td>C0 I0.6</td><td>Cilindro C de vuelta en reposo</td></tr>\n<tr><td>Electroválvula 1/2/3</td><td>Y1/Y2/Y3 Q0.0–Q0.2</td><td>Avance de A / B / C</td></tr>\n<tr><td>M0.1, M0.2, M0.3</td><td>igual</td><td>En marcha, retroceso de todos, retroceso terminado</td></tr>\n</table></div>\n<h3>Rung por rung</h3>\n<ol>\n<li><b>Latch de marcha:</b> Stop · (Start ∥ M0.1) → M0.1. El seal-in del nivel 2.</li>\n<li><b>Válvula 1:</b> M0.1 · NOT M0.2 → Y1. A sale en cuanto el sistema está en marcha.</li>\n<li><b>Válvula 2:</b> Sensor 1 · M0.1 · NOT M0.2 → Y2. B espera hasta que A está totalmente fuera.</li>\n<li><b>Válvula 3:</b> Sensor 2 · M0.1 · NOT M0.2 → Y3. C espera a B.</li>\n<li><b>Retroceso de todos:</b> (Sensor 3 · M0.1 ∥ M0.2) · NOT M0.3 → M0.2. Cuando C está fuera, M0.2 se enclava y sus contactos NC en los rungs 2–4 desactivan las tres válvulas, así que todo retrocede a la vez.</li>\n<li><b>Retroceso terminado:</b> Sensor 4 · M0.2 → M0.3. Cuando C está en reposo, M0.3 rompe el latch de M0.2 y, como M0.1 sigue activo, A vuelve a salir: <b>el ciclo se repite para siempre</b>.</li>\n</ol>\n<p><b>Ábrelo en el simulador</b>, pulsa START y observa el flujo de corriente:</p>\n<div class=\"open-row\" data-open=\"video\"></div>\n<h3>Lo que añadiría un profesional</h3>\n<ul>\n<li><b>Comprobación de posición inicial:</b> START solo debería funcionar con todos los cilindros recogidos. Tal como está escrito, arranca desde cualquier posición.</li>\n<li><b>Paro de ciclo:</b> STOP desactiva M0.1 en mitad de una carrera. A menudo se quiere «terminar el ciclo y después parar», además de un paro de emergencia aparte.</li>\n<li><b>Timeouts:</b> si A nunca llega al Sensor 1, la máquina espera en silencio para siempre.</li>\n<li><b>Solo el sensor 4 confirma el retroceso:</b> se da por hecho que A y B están en reposo. Una B atascada podría chocar en el ciclo siguiente.</li>\n<li><b>La lógica de pasos es implícita</b>, escondida en los estados de los sensores. Para secuencias más largas, una state machine con número de paso (la próxima lección) es mucho más fácil de ampliar y de depurar.</li>\n</ul>\n<div class=\"callout tip\">Prueba el ejercicio <b>«Secuencia de cilindros A+ B+ C+ C− B− A−»</b>: una versión que comprueba las posiciones de reposo y retrocede en orden inverso.</div>",
+ "takeaways": [
+  "Las secuencias avanzan cuando los sensores lo confirman.",
+  "Los memory bits guardan «en qué fase estamos».",
+  "Añade siempre comprobaciones de reposo, comportamiento de paro y timeouts."
+ ],
+ "mistakes": [
+  "Dar por hecho que un cilindro llegó porque pasó el tiempo."
+ ]
+},
+{
+ "id": "state-machine",
+ "title": "State machines con número de paso",
+ "summary": "Una word guarda el paso actual. Las transiciones lo mueven; las salidas se decodifican a partir de él.",
+ "body": "\n<h3>La idea</h3>\n<p>Guarda el paso actual en una sola word, <b>MW0</b>. Solo hay un paso activo a la vez. Dos tipos de rungs:</p>\n<ul>\n<li><b>Transiciones:</b> <code>CMP(MW0 == 2) AND B_out → MOV 3 → MW0</code>. «En el paso 2, cuando B está fuera, pasa al paso 3.»</li>\n<li><b>Acciones:</b> <code>CMP(MW0 == 1) OR CMP(MW0 == 2) → Y1</code>. «La válvula A está activa en los pasos 1 y 2.»</li>\n</ul>\n[[sim:sm]]\n<h3>Por qué la prefieren los profesionales</h3>\n<ul>\n<li><b>Depuración:</b> «la máquina está atascada en el paso 7» te dice exactamente qué está esperando.</li>\n<li><b>Ampliación:</b> insertar un paso es añadir rungs, no desenredar latches.</li>\n<li><b>Seguridad:</b> solo puede haber un paso activo, así que no hay latches que se solapen.</li>\n<li><b>HMI:</b> muestra al operador el número de paso y un texto por cada paso.</li>\n<li>Se corresponde 1:1 con <b>SFC</b> (Sequential Function Chart) y con una instrucción <code>CASE</code> en Structured Text.</li>\n</ul>\n<pre class=\"code\">CASE Step OF\n  0: IF Start AND A_home AND B_home THEN Step := 1; END_IF\n  1: Y1 := TRUE;  IF A_out THEN Step := 2; END_IF\n  2: Y2 := TRUE;  IF B_out THEN Step := 3; END_IF\n  …\nEND_CASE</pre>\n<div class=\"callout tip\"><b>Numera los pasos de 10 en 10</b> (0, 10, 20, 30 …) en los proyectos reales. Así podrás insertar el paso 15 más tarde sin renumerar todo.</div>",
+ "takeaways": [
+  "Una word de paso, rungs de transición (CMP + MOV), rungs de acción (CMP → coil).",
+  "La misma estructura que SFC y que una instrucción CASE."
+ ],
+ "mistakes": [
+  "Activar salidas dentro de los rungs de transición.",
+  "Varias transiciones de salida de un mismo paso sin prioridad."
+ ],
+ "sims": {
+  "sm": {
+   "note": "Observa MW0 en el panel de valores: 0 → 1 → 2 → 0.",
+   "inputs": {
+    "I0.0": "START"
+   },
+   "outputs": {
+    "Q0.0": "Paso 1",
+    "Q0.1": "Paso 2"
+   }
+  }
+ }
+},
+{
+ "id": "seq-tools",
+ "title": "Herramientas de secuencia: válvulas, sensores en otro sitio, ramas y recuperación",
+ "summary": "Las técnicas que convierten «A+ B+ A− B−» en una máquina de manipulación real: qué hace cada válvula, moverse hasta un sensor que está en otro sitio, esperar, ramificar, recordar y salir de los problemas.",
+ "body": "\n<h3>1. Conoce tu válvula: cambia el programa</h3>\n<div class=\"tbl\"><table>\n<tr><th>Válvula</th><th>Patrón de salida</th><th>Al faltar la energía</th><th>Se usa para</th></tr>\n<tr><td><b>5/2 monoestable</b> (un coil + muelle)</td><td>Coil en ON mientras el cilindro deba estar fuera</td><td>Vuelve a su posición de reposo</td><td>Expulsores, mordazas, topes: «fuera solo mientras se ordena»</td></tr>\n<tr><td><b>5/2 biestable</b> (dos coils, «válvula de memoria»)</td><td>Un pulso corto en el coil de BAJAR y, más tarde, un pulso en el coil de SUBIR. <b>Nunca los dos a la vez.</b></td><td>Se queda donde estaba</td><td>Elevadores y pinzas que no deben moverse solos</td></tr>\n<tr><td><b>5/3 centro cerrado</b> (dos coils + muelles de centrado)</td><td>Coil IZQUIERDO o coil DERECHO; <b>ambos apagados = parar y sujetar</b> en cualquier punto</td><td>Se detiene donde está</td><td>Ejes que paran en varias estaciones, posicionados por sensores</td></tr>\n<tr><td><b>Generador de vacío + vacuostato</b></td><td>Vacío ON desde que se sujeta hasta que se deja la pieza</td><td>La pieza puede caer</td><td>Pinzas de ventosa. El vacuostato demuestra que la pieza está realmente sujeta</td></tr>\n</table></div>\n<p>Con una válvula biestable la salida decodificada puede ser un solo paso: el coil solo tiene que estar activo mientras empieza el movimiento. Con una válvula monoestable el coil debe seguir activo durante todos los pasos en que el cilindro tiene que permanecer fuera, así que decodificas un <b>rango</b> de pasos.</p>\n<h3>2. «Moverse hasta un sensor en otro sitio»</h3>\n<p>Una transición no tiene por qué usar el sensor del cilindro que se mueve. Puede usar <b>cualquier</b> señal de la máquina: un sensor de estación a lo largo de un eje, una fotocélula en una cinta, un sensor de «pieza presente», un vacuostato, el bit de listo de otra estación.</p>\n<pre class=\"code\">Step 6: X right             → sale cuando «X en la cinta» (I1.2)\nStep 7: (sin salida) espera → sale cuando «lugar libre» (I1.6), una fotocélula de otra máquina\nSalida: X derecha = paso 6 AND NOT en la cinta   ← parar en el propio sensor</pre>\n<p>Poner <b>NC(sensor de destino)</b> en el rung de la salida hace que el eje se detenga en el mismo scan en que llega, aunque el paso espere más tiempo (modo paso a paso, interlocks).</p>\n<h3>3. Esperar también es un paso</h3>\n<p>«Esperar hasta que la cinta esté libre», «esperar a que la prensa esté arriba», «esperar al operador»: son pasos <b>sin salida</b>. Hacen que la máquina sea predecible: siempre está en exactamente un paso y el número de paso te dice qué está esperando.</p>\n<h3>4. Ramas: piezas distintas, secuencias distintas</h3>\n<p>Un paso puede tener <b>dos rungs de salida</b> con condiciones opuestas:</p>\n<pre class=\"code\">CMP(MW0==5) NO(Z up) NO(metal)  MOV(6,MW0)    → al bloque de la cinta 6…11\nCMP(MW0==5) NO(Z up) NC(metal)  MOV(20,MW0)   → al bloque del tobogán 20…23, que termina en 11</pre>\n<p>Da a cada rama su propio rango de números de paso y únelas de nuevo en un paso común. Un bucle es una rama hacia un paso anterior: «2 → 1 mientras haya menos de 3 carreras, 2 → 3 cuando termine».</p>\n<h3>5. Recuerda lo que mediste (tracking)</h3>\n<p>Muchos sensores solo ven una pieza en un lugar. El sensor de metal ve la pieza en la recogida, no en la pinza. Guarda el resultado en un bit o una word <b>mientras la pieza está allí</b> y usa el valor guardado más tarde. Las líneas de cintas hacen lo mismo con shift registers.</p>\n<h3>6. Interlocks en las transiciones, no en tiempos</h3>\n<p>«Mover X solo cuando Z esté arriba» va en la transición hacia el paso de movimiento (esperar al sensor de Z arriba), nunca en una suposición como «Z necesita 0.6 s». Los sensores siguen funcionando cuando cae la presión del aire; los tiempos no.</p>\n<h3>7. Cuando algo sale mal: watchdog, alarma, homing</h3>\n<ul>\n<li><b>Watchdog:</b> un timer se reinicia en cada cambio de paso y corre mientras se espera un movimiento. Si vence, pasa a un paso de alarma y guarda <b>qué paso</b> se atascó. Ese número vale oro para el equipo de mantenimiento.</li>\n<li><b>Paso de alarma:</b> movimientos apagados, automático apagado, piloto rojo, pero <b>no sueltes ni dejes caer una pieza</b> (mantén el vacío o la mordaza).</li>\n<li><b>Homing:</b> RESET lleva la máquina a su posición inicial <b>en un orden seguro</b>: primero el movimiento que elimina el riesgo de colisión (pinza arriba) y después los ejes. Una pieza que aún se sujeta se devuelve primero.</li>\n<li><b>Modo paso a paso</b> (puesta en marcha): cada pulsación de START avanza un paso. Condiciona la actualización del paso, mantén las salidas del paso actual y desactiva el watchdog.</li>\n<li><b>Paro de ciclo frente a paro:</b> un paro de ciclo termina la pieza y se detiene en reposo. Un paro de emergencia es una función de seguridad cableada que no espera a nada.</li>\n</ul>\n<div class=\"callout where\"><b>Dónde:</b> unidades pick &amp; place, pinzas de paletizado, celdas de ensamblaje, alimentadores de prensa, etiquetadoras, bancos de pruebas: toda máquina de manipulación se construye con estos pocos patrones.</div>",
+ "takeaways": [
+  "Monoestable: mantén el coil. Biestable: pulsa un coil, nunca los dos. 5/3: ambos apagados = parar donde está.",
+  "Una transición puede usar cualquier sensor de la máquina, no solo el del propio cilindro que se mueve.",
+  "Esperar es un paso sin salidas.",
+  "Rama = dos rungs de salida con condiciones opuestas; da a cada rama su propio rango de pasos.",
+  "Recuerda las mediciones mientras la pieza está en el sensor.",
+  "Un watchdog por paso, la alarma conserva la pieza, homing en un orden seguro."
+ ],
+ "mistakes": [
+  "Activar a la vez los dos coils de una válvula biestable o 5/3.",
+  "Mover un eje con un timer en lugar de esperar «pinza arriba».",
+  "Leer el sensor de metal después de que la pieza lo haya dejado.",
+  "Apagar el vacío antes de que la pieza esté abajo.",
+  "Dejar que una espera en modo paso a paso lleve el eje más allá de su sensor."
+ ]
+}
+]

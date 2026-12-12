@@ -1,0 +1,1106 @@
+[
+ {
+  "bank": "QUIZ_IV",
+  "i": 154,
+  "q": "Single-acting या double-acting cylinder: अंतर क्या है?",
+  "a": [
+   "Single: हवा एक तरफ से आती है, spring वापस लौटाता है। Double: हवा दोनों दिशाओं में",
+   "Single: हवा दोनों दिशाओं में आती है। Double: हवा एक तरफ से, दो springs वापस लौटाते हैं",
+   "Single-acting हमेशा तेज़ होता है, क्योंकि उसमें हवा का सिर्फ़ एक port होता है",
+   "Double-acting में piston के दोनों तरफ़ एक return spring होता है"
+  ],
+  "why": "Valve: single-acting के लिए 3/2, double-acting के लिए 5/2 या 5/3।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 155,
+  "q": "Monostable या bistable valve: बिजली जाने पर क्या होता है?",
+  "a": [
+   "Monostable अपनी rest position पर लौट जाता है; bistable जहाँ है वहीं रहता है",
+   "Bistable अपनी rest position पर लौट जाता है; monostable जहाँ है वहीं रहता है",
+   "दोनों अपनी rest position पर लौट जाते हैं, क्योंकि springs उन्हें धकेलते हैं",
+   "दोनों जहाँ हैं वहीं रहते हैं, जब तक हवा का pressure खत्म नहीं हो जाता"
+  ],
+  "why": "कौन सा ज़्यादा सुरक्षित है, यह मशीन पर निर्भर है: clamp को आम तौर पर बंद ही रहना चाहिए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 156,
+  "q": "Hydraulic press pump चालू रखकर ऊपर इंतज़ार कर रहा है। Program को क्या करना चाहिए?",
+  "a": [
+   "Pump को unload करें और valves को centre में रखें, ताकि तेल relief valve से न निकले",
+   "पूरा pressure तैयार रखें, ताकि अगला stroke जल्दी शुरू हो सके",
+   "हर machine cycle में pump motor को बंद करके फिर चालू करें",
+   "Up valve को ON रखें, ताकि ram ऊपर के end stop पर ज़ोर से दबा रहे"
+  ],
+  "why": "Relief valve से निकला तेल गर्मी बन जाता है। Hydraulics, pneumatics जैसा नहीं है: end stop पर ON छोड़ा गया valve तेल को गर्म करता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 157,
+  "q": "आप नया machine program कैसे शुरू करते हैं?",
+  "a": [
+   "पहले I/O list और specification, फिर structure, फिर code, फिर test",
+   "Rung 1 से ladder लिखना शुरू करता हूँ, बाकी चीज़ें मिलने पर जोड़ता हूँ",
+   "किसी दूसरी मशीन का पुराना program कॉपी करके addresses बदल देता हूँ",
+   "Code पूरा होने के बाद electrician से I/O list बनवाता हूँ"
+  ],
+  "why": "Interviewer यह सुनना चाहते हैं: process समझना, plan बनाना, structure बनाना, test करना।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 158,
+  "q": "Program को maintain करना आसान क्या बनाता है?",
+  "a": [
+   "साफ़ नाम और comments, सभी stations के लिए एक ही structure, स्पष्ट alarms",
+   "कम से कम rungs, हर rung में बहुत सारी tricks भरी हुई",
+   "सिर्फ़ SET और RESET coils, ताकि हर output आसानी से मिल जाए",
+   "सिर्फ़ Structured Text, क्योंकि अब ladder diagrams पढ़ने की किसी को ज़रूरत नहीं"
+  ],
+  "why": "रात की shift के electrician को उसे समझ पाना चाहिए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 159,
+  "q": "FAT और SAT क्या हैं?",
+  "a": [
+   "Factory Acceptance Test builder के यहाँ, Site Acceptance Test customer के यहाँ",
+   "Rack में input cards का Fast Analog Test और Slow Analog Test",
+   "PLC CPU के अंदर File Allocation Table और System Address Table",
+   "Customer के यहाँ Final Assembly Test और कानून से ज़रूरी Safety Audit Test"
+  ],
+  "why": "दोनों एक लिखित test protocol के अनुसार होते हैं, जिस पर customer हस्ताक्षर करता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 160,
+  "q": "PLC programs का backup और version control क्यों रखते हैं?",
+  "a": [
+   "Failure के बाद restore करने के लिए, और यह जानने के लिए कि किसने क्या और कब बदला",
+   "क्योंकि PLC हर power cut या restart के बाद अपना program मिटा देता है",
+   "PLC को तेज़ चलाने के लिए, क्योंकि पुराने versions उसे धीमा करते हैं",
+   "सिर्फ़ बड़ी कंपनियों के लिए; एक छोटी मशीन को backup की बिल्कुल ज़रूरत नहीं"
+  ],
+  "why": "Tools: Siemens Version Control Interface, Rockwell AssetCentre, exported files के लिए Git, versiondog / Octoplant।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 161,
+  "q": "आपने कौन से PLC brands और software इस्तेमाल किए हैं? एक अच्छा जवाब…",
+  "a": [
+   "बताता है कि क्या और किस काम के लिए इस्तेमाल किया, और दिखाता है कि आप नए brands जल्दी सीखते हैं",
+   "कहता है सभी, ताकि interviewer को कोई कमज़ोरी न मिले",
+   "सिर्फ़ एक brand का नाम लेता है और कहता है कि दूसरा कभी इस्तेमाल नहीं करूँगा",
+   "सवाल टाल देता है और अपने hobbies और नई कार की बातें करता है"
+  ],
+  "why": "उदाहरण: packaging line के लिए S7-1500 पर TIA Portal। Logic हर जगह एक जैसा है; concepts दिखाइए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 162,
+  "q": "CPU STOP में है और ERROR LED लाल है। आप सबसे पहले क्या करते हैं?",
+  "a": [
+   "Online जाकर diagnostic buffer पढ़ते हैं, सबसे नई entry से शुरू करके",
+   "PLC को बंद करके फिर चालू करते हैं, ताकि error साफ़ हो जाए",
+   "अपने laptop से आखिरी सही program download करते हैं",
+   "CPU बदल देते हैं, क्योंकि लाल LED का मतलब है कि वह खराब है"
+  ],
+  "why": "Buffer बताता है कि क्या हुआ और कब। Power cycle या download कारण को छिपा सकता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 163,
+  "q": "Diagnostic buffer की सबसे ऊपर वाली entry में STOP लिखा है। कारण कहाँ मिलेगा?",
+  "a": [
+   "STOP entry के ठीक नीचे वाली पुरानी entry में",
+   "List के सबसे नीचे वाली सबसे पुरानी entry में",
+   "सिर्फ़ CPU display में, buffer में नहीं",
+   "Main program के project comments में"
+  ],
+  "why": "सबसे नई entry ऊपर होती है। STOP का कारण बनी घटना उससे ठीक पहले हुई थी, इसलिए वह उसके ठीक नीचे दिखती है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 164,
+  "q": "S7-1500 में OB121 नहीं है। Array index range से बाहर चला जाता है। क्या होता है?",
+  "a": [
+   "CPU STOP में चला जाता है और buffer में लिख देता है",
+   "CPU RUN में रहता है और उसकी जगह element 0 इस्तेमाल करता है",
+   "CPU RUN में रहता है और सिर्फ़ HMI warning दिखाता है",
+   "CPU कुछ सेकंड बाद अपने आप restart हो जाता है"
+  ],
+  "why": "OB121 programming-error OB है। उसके बिना (और local error handling के बिना) S7-1500 STOP में चला जाता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 165,
+  "q": "S7-1500 के 4–20 mA input पर wire टूट जाती है। OB82 मौजूद नहीं है। क्या होता है?",
+  "a": [
+   "CPU RUN में रहता है; value 32767 हो जाती है",
+   "CPU तुरंत लाल LED के साथ STOP में चला जाता है",
+   "कुछ नहीं: value आखिरी reading पर ही रहती है",
+   "Card खुद बंद हो जाता है और कुछ नहीं दिखाता"
+  ],
+  "why": "OB82 के बिना S7-1500 RUN में रहता है (पुराना S7-300 रुक जाता)। Program को value status पढ़ना चाहिए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 166,
+  "q": "OB82 / OB86 को खाली छोड़ने के बजाय उसमें code (या fault bits पढ़ना) क्यों जोड़ते हैं?",
+  "a": [
+   "साफ़ alarm देने और मशीन को सुरक्षित बनाने के लिए",
+   "Module में fault होने पर CPU को तेज़ बनाने के लिए",
+   "Diagnostic buffer से entry मिटाने के लिए",
+   "क्योंकि खाली OB को CPU में download नहीं किया जा सकता"
+  ],
+  "why": "OB वह जगह है जहाँ program प्रतिक्रिया देता है: alarm, safe state, जानकारी सहेजना। खाली रहने पर वह सिर्फ़ fault को छिपाता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 167,
+  "q": "Studio 5000: major fault और minor fault में क्या अंतर है?",
+  "a": [
+   "Major program को रोक देता है; minor सिर्फ़ log होता है",
+   "Major hardware में होता है; minor program में",
+   "Major के लिए नया controller चाहिए; minor के लिए reset",
+   "कोई अंतर नहीं; दोनों controller को रोक देते हैं"
+  ],
+  "why": "Major fault program को रोक देता है (जब तक fault routine उसे साफ़ न करे)। Minor fault, जैसे कम battery, सिर्फ़ log होता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 168,
+  "q": "Studio 5000 में major fault Type 4 Code 20 दिख रहा है। इसका क्या मतलब है?",
+  "a": [
+   "Array index, array के बाहर था",
+   "Task का watchdog time पार हो गया",
+   "Battery जल्दी बदलनी होगी",
+   "किसी I/O module का connection टूट गया"
+  ],
+  "why": "Type 4 = program fault, Code 20 = array subscript बहुत बड़ा (या CONTROL .POS / .LEN गलत है)।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 169,
+  "q": "CPU STOP में चला गया: maximum cycle time exceeded। एक साथी time को 6 s करना चाहता है। क्या यह अच्छा विचार है?",
+  "a": [
+   "नहीं: खोजें कि scan में क्या अटका है, आम तौर पर कोई loop",
+   "हाँ: लंबा cycle time हमेशा ज़्यादा सुरक्षित चुनाव है",
+   "हाँ: लेकिन तभी जब project में OB80 भी जोड़ा जाए",
+   "नहीं: इसे 10 ms कर दें, ताकि CPU ज़्यादा मेहनत करे"
+  ],
+  "why": "Endless loop 6 s पर भी endless रहता है, और 6 s तक कोई output नहीं बदलता। PLC कभी scan के अंदर इंतज़ार नहीं करता।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 170,
+  "q": "MAINT (या FORCE) LED पीली है और conveyor बिना parts के चल रहा है। संभावित कारण?",
+  "a": [
+   "Conveyor output पर अभी भी force लगा है",
+   "Main block में program का endless loop है",
+   "Output card के channel 3 पर short circuit है",
+   "CPU की memory card programs से लगभग भर गई है"
+  ],
+  "why": "Force, program पर भारी पड़ता है और MAINT / FORCE LED जलाता है। Test के बाद सारे forces हटा दें।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 171,
+  "q": "एक remote I/O station खो गया है। CPU RUN में है, लेकिन HMI कोई alarm नहीं दिखाता। क्या कमी है?",
+  "a": [
+   "Program station का status नहीं पढ़ता",
+   "CPU को अपने आप STOP में चला जाना चाहिए था",
+   "Station को program की अपनी copy चाहिए",
+   "HMI को हर सेकंड station को poll करना चाहिए"
+  ],
+  "why": "Program को station का status पढ़ना चाहिए (OB86, DeviceStates, GSV EntryStatus, slave state) और alarm देना चाहिए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 172,
+  "q": "CODESYS: access violation के बाद application “Exception” state में है। सही क्रम क्या है?",
+  "a": [
+   "Log पढ़ें, code ठीक करें, Reset warm करें, फिर Start",
+   "Application चलते रहने तक बार-बार Start दबाएँ",
+   "पहले Reset origin करके नया खाली project download करें",
+   "CheckBounds जोड़कर उसे छोड़ दें, ताकि समस्या छिप जाए"
+  ],
+  "why": "Log में task और POU का नाम होता है। पहले कारण ठीक करें; exception के बाद Start से पहले reset चाहिए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 173,
+  "q": "एक relay coil 600 Ω की है और उसे 24 V DC मिलता है। वह कितना current लेती है?",
+  "a": [
+   "40 mA",
+   "4 mA",
+   "400 mA",
+   "14.4 A"
+  ],
+  "why": "Ohm का नियम: I = U / R = 24 V / 600 Ω = 0.04 A = 40 mA। PLC output (0.5 A) उसे आसानी से चला सकता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 174,
+  "q": "चालू 24 V circuit में आप CLOSED contact के आर-पार measure करते हैं। Meter क्या दिखाता है?",
+  "a": [
+   "लगभग 0 V",
+   "लगभग 24 V",
+   "लगभग 12 V",
+   "OL (open line)"
+  ],
+  "why": "Closed contact के दोनों तरफ़ voltage एक जैसा होता है, इसलिए अंतर 0 V है। Open contact के आर-पार पूरा 24 V दिखता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 175,
+  "q": "Power ON होने पर fuse के आर-पार 24 V मिलता है। इसका क्या मतलब है?",
+  "a": [
+   "Fuse खुला (उड़ा हुआ) है",
+   "Fuse ठीक और बंद है",
+   "Fuse में short circuit है",
+   "Supply voltage बहुत ज़्यादा है"
+  ],
+  "why": "अच्छा fuse तार जैसा होता है: उसके आर-पार 0 V। 24 V का मतलब है कि वह खुला है, इसलिए load दूसरी तरफ़ को 0 V की ओर खींचता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 176,
+  "q": "Resistance (Ω) measure करते समय power OFF क्यों होना चाहिए?",
+  "a": [
+   "Circuit का voltage meter के अपने test current को बिगाड़ देता है",
+   "Circuit में voltage होने पर resistance दोगुनी हो जाती है",
+   "Ω mode सिर्फ़ power off वाले AC circuits पर काम करता है",
+   "Meter को ohms पर रखने से breaker trip हो जाता है"
+  ],
+  "why": "Ω mode में meter छोटा current भेजता है और उससे बना voltage नापता है। Circuit का voltage reading गलत कर देता है और meter को खराब कर सकता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 177,
+  "q": "Motor की nameplate पर 230/400 V Δ/Y लिखा है। आपकी mains 3 × 400 V है। इसे कैसे connect करेंगे?",
+  "a": [
+   "Star (Y)",
+   "Delta (Δ)",
+   "कोई भी चलेगा",
+   "सिर्फ़ star-delta"
+  ],
+  "why": "हर winding 230 V (कम voltage) के लिए बनी है। Star में 400 V mains से हर winding को 400 / √3 = 230 V मिलता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 178,
+  "q": "Motor की nameplate पर 400/690 V Δ/Y लिखा है। आपकी mains 3 × 400 V है। सामान्य running के लिए इसे कैसे connect करेंगे?",
+  "a": [
+   "Delta (Δ)",
+   "Star (Y)",
+   "Star, transformer के साथ",
+   "यह 400 V पर नहीं चल सकती"
+  ],
+  "why": "हर winding 400 V (कम voltage) के लिए बनी है। Delta में हर winding को पूरा 400 V मिलता है। यह motor star-delta starter भी इस्तेमाल कर सकती है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 179,
+  "q": "Plate पर 230/400 V के लिए 13.6/7.9 A लिखा है। Motor 400 V पर star में चल रही है। Overload relay कितने पर set करेंगे?",
+  "a": [
+   "7.9 A",
+   "13.6 A",
+   "8.7 A (10 % ज़्यादा)",
+   "10.8 A (औसत)"
+  ],
+  "why": "उस connection के rated current पर set करें जो आप इस्तेमाल कर रहे हैं: 400 V पर 7.9 A। ज़्यादा setting motor को नहीं बचाती; कम setting बेवजह trip करती है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 180,
+  "q": "Control circuits के लिए 24 V DC standard voltage क्यों है?",
+  "a": [
+   "छूने में सुरक्षित, फिर भी relays और लंबी wires के लिए काफ़ी मज़बूत",
+   "यह PLC का scan 230 V AC inputs से तेज़ बनाता है",
+   "कम voltage पर पतली cables ज़्यादा current सुरक्षित ढंग से ले जाती हैं",
+   "यही एकमात्र voltage है जिसे PLC CPU समझ सकता है"
+  ],
+  "why": "24 V खतरनाक touch voltage से नीचे है, फिर भी relays और valves को भरोसे से switch करता है, और हर brand इसे इस्तेमाल करता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 181,
+  "q": "Fuse या circuit breaker मुख्य रूप से किसकी रक्षा करता है?",
+  "a": [
+   "तारों की, overcurrent से",
+   "लोगों की, बिजली के झटके से",
+   "PLC की, गलत programs से",
+   "Motor की, overload से"
+  ],
+  "why": "वह तार के ज़्यादा गर्म होने से पहले खुल जाता है। लोगों की रक्षा RCD और earthing करते हैं; motor की रक्षा उसका overload relay।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 182,
+  "q": "DC relay coil के आर-पार लगे flyback diode का काम क्या है?",
+  "a": [
+   "Coil बंद होते समय बनने वाले voltage spike को सोख लेता है",
+   "Coil को गलत polarity से pull in होने से रोकता है",
+   "Relay को ON होते समय तेज़ switch करवाता है",
+   "PLC output को बचाने के लिए coil का current सीमित करता है"
+  ],
+  "why": "Switch off होने पर coil सैकड़ों volts का spike बनाती है। Diode उस energy को coil में ही खत्म होने देता है और contact या PLC output की रक्षा करता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 183,
+  "q": "24 V control circuit का 0 V (M) अक्सर PE से क्यों जोड़ा जाता है?",
+  "a": [
+   "तब earth fault छिपने के बजाय fuse उड़ा देता है",
+   "PLC को अपने inputs सही पढ़ने के लिए earth चाहिए",
+   "इससे voltage आधा हो जाता है, इसलिए circuit छूने में ज़्यादा सुरक्षित है",
+   "ताकि PE wire को 0 V की return wire की तरह इस्तेमाल किया जा सके"
+  ],
+  "why": "अगर 24 V की wire earthed cabinet को छू जाए, तो fuse तुरंत उड़ जाता है। इस link के बिना fault तब तक छिपा रहता है, जब तक दूसरा fault कुछ अपने आप चालू न कर दे।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 184,
+  "q": "400 V mains पर एक motor star में जुड़ी है। हर winding को कितना voltage मिलता है?",
+  "a": [
+   "लगभग 230 V (400 / √3)",
+   "400 V, पूरा line voltage",
+   "लगभग 690 V (400 × √3)",
+   "200 V (400 V का आधा)"
+  ],
+  "why": "Star में हर winding एक phase और star point के बीच होती है: 400 V / 1.73 ≈ 230 V। Delta में उसे पूरा 400 V मिलता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 185,
+  "q": "बड़ी motors को direct on line क्यों start नहीं करते?",
+  "a": [
+   "ज़्यादा current से supply दब जाती है और torque का झटका मशीन पर लगता है",
+   "Motor पहली बार start होते समय गलत दिशा में घूमेगी",
+   "Direct start के लिए starter से ज़्यादा महँगा contactor चाहिए",
+   "Starter के बिना motor अपनी पूरी speed तक नहीं पहुँच सकती"
+  ],
+  "why": "कुछ सेकंड तक 6–8 × current, और torque में अचानक झटका। Starters इनमें से एक या दोनों को घटाते हैं।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 186,
+  "q": "Star-delta starter loaded conveyor को start क्यों नहीं कर सकता?",
+  "a": [
+   "Star में motor के पास सिर्फ़ एक तिहाई torque होता है",
+   "Star में motor सिर्फ़ एक तिहाई speed से घूमती है",
+   "Star contactor loaded belt के लिए बहुत छोटा है",
+   "Changeover time भारी load के लिए बहुत कम है"
+  ],
+  "why": "Star में हर winding को 58 % voltage मिलता है, और torque voltage के वर्ग के अनुसार चलता है: एक तिहाई।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 187,
+  "q": "Star-delta बदलते समय current peak किस वजह से आता है?",
+  "a": [
+   "Motor पूरी speed से पहले ही full voltage पर switch हो जाती है",
+   "Timer relay motor windings में छोटा pulse भेजता है",
+   "Star और delta थोड़ी देर के लिए एक साथ बंद होते हैं",
+   "बदलाव के दौरान overload relay reset हो जाता है"
+  ],
+  "why": "अगर motor star में speed तक नहीं पहुँची, तो delta लगभग direct start जैसा होता है। साथ ही star और delta के बीच के छोटे विराम में motor voltage mains से बाहर हो जाता है, जिससे delta बंद होते समय थोड़ा ऊँचा peak आता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 188,
+  "q": "Soft starter या VFD: मुख्य अंतर क्या है?",
+  "a": [
+   "सिर्फ़ VFD running speed बदल सकता है",
+   "सिर्फ़ soft starter start current घटाता है",
+   "सिर्फ़ soft starter को motor cable चाहिए",
+   "सिर्फ़ VFD को overload protection चाहिए"
+  ],
+  "why": "Soft starter सिर्फ़ start और stop के दौरान voltage बदलता है। VFD frequency बदलता है, इसलिए speed को control करता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 189,
+  "q": "PLC से control होने पर starter के कौन से हिस्से hardware ही रहते हैं?",
+  "a": [
+   "Power circuit, overload contact और interlocks",
+   "सिर्फ़ panel के timers और sequence relays",
+   "सिर्फ़ start और stop push button",
+   "कोई नहीं: PLC सबकी जगह ले लेता है"
+  ],
+  "why": "PLC, sequence और timing relays की जगह लेता है। Power और protection को program के बिना भी काम करना चाहिए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 190,
+  "q": "Autotransformer starter 65 % tap इस्तेमाल करता है। Direct start की तुलना में supply को कितना current दिखता है?",
+  "a": [
+   "लगभग 42 % (0.65 × 0.65)",
+   "लगभग 65 % (tap के बराबर)",
+   "लगभग 80 % (थोड़ा कम)",
+   "लगभग 35 % (100 − 65)"
+  ],
+  "why": "Motor current 65 % हो जाता है, और transformer line side पर उसे फिर घटाता है: tap का वर्ग।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 191,
+  "q": "Slip-ring motor क्या है?",
+  "a": [
+   "ऐसी motor जिसकी rotor winding rings पर बाहर निकाली गई है",
+   "दो fixed speeds के लिए दो stator windings वाली motor",
+   "Rotor shaft के सिरे पर brake वाली motor",
+   "ऐसी motor जिसकी stator winding को DC चाहिए"
+  ],
+  "why": "Rings के ज़रिए rotor में resistance जोड़ी जाती है: कम current के साथ ऊँचा starting torque।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 192,
+  "q": "Soft starter में आम तौर पर bypass contactor क्यों होता है?",
+  "a": [
+   "ताकि running में thyristors गर्म न हों",
+   "ताकि motor reverse दिशा में भी चल सके",
+   "ताकि start current और भी कम हो जाए",
+   "ताकि PLC motor की speed नाप सके"
+  ],
+  "why": "पूरी speed पर bypass current उठाता है। Electronics की ज़रूरत सिर्फ़ start और stop के लिए है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 193,
+  "q": "Starter में ‘closed transition’ का क्या मतलब है?",
+  "a": [
+   "Changeover के समय motor कभी बिना voltage के नहीं रहती",
+   "दोनों contactors पूरे running time में बंद रहते हैं",
+   "Start के लिए panel का दरवाज़ा बंद होना चाहिए",
+   "Start के बाद star point बंद रहता है"
+  ],
+  "why": "Open transition में motor कुछ पल बिना voltage के रहती है, और दोबारा जुड़ने पर peak बनता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 194,
+  "q": "Star contactor weld होकर बंद रह गया है। Program delta माँगता है। Panel को क्या बचाता है?",
+  "a": [
+   "Delta coil circuit में लगा NC interlock contact",
+   "PLC program की rung में चलने वाला star time",
+   "Run latch की पहली rung का seal-in contact",
+   "Panel door पर लगा हरा start push button"
+  ],
+  "why": "NC contact असली contactor का अनुसरण करता है। Program सिर्फ़ अपना command जानता है, weld हुए contact को नहीं।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 195,
+  "q": "PLC प्रति घंटे starts की संख्या क्यों सीमित करता है?",
+  "a": [
+   "हर start motor और starter को गर्म करता है",
+   "हर start PLC output card को घिसा देता है",
+   "Supply company हर start गिनकर बिल करती है",
+   "PLC के timers को reset होने में समय लगता है"
+  ],
+  "why": "Windings, start resistors, transformers और soft starters को starts के बीच ठंडा होने का समय चाहिए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 196,
+  "q": "कौन सा तरीका motor को लगभग rated current और पूरे torque के साथ start करता है?",
+  "a": [
+   "Variable frequency drive",
+   "Star-delta starter",
+   "Stator resistance starter",
+   "Autotransformer starter"
+  ],
+  "why": "Drive frequency और voltage को साथ-साथ बढ़ाता है, इसलिए motor हमेशा अपने सामान्य slip के पास काम करती है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 197,
+  "q": "Sinking और sourcing एक वाक्य में समझाइए।",
+  "a": [
+   "Sourcing device current देता है, sinking device उसे लेता है",
+   "Sourcing device AC power इस्तेमाल करता है, sinking सिर्फ़ DC",
+   "Sourcing device input है, sinking device output",
+   "Sourcing device तेज़ है, sinking ज़्यादा मज़बूत"
+  ],
+  "why": "हर loop में एक तरफ़ +24 V से current देती है और दूसरी तरफ़ उसे 0 V तक ले जाती है। PNP source करता है, NPN sink करता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 198,
+  "q": "Transistor output की LED जल रही है, लेकिन valve switch नहीं होता। सबसे पहले क्या measure करेंगे?",
+  "a": [
+   "Valve coil के आर-पार voltage",
+   "Output card की resistance",
+   "PLC supply का current",
+   "खाली output का voltage"
+  ],
+  "why": "Coil के आर-पार 24 V है और कोई क्रिया नहीं: coil टूटी है। 0 V: wire, fuse या गलत return।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 199,
+  "q": "5000 pulses प्रति सेकंड के लिए relay output क्यों नहीं इस्तेमाल करते?",
+  "a": [
+   "Relay बहुत धीमा है और जल्दी घिस जाता है",
+   "Relay output इसके लिए बहुत ज़्यादा current देता है",
+   "Relay 24 V DC को switch ही नहीं कर सकता",
+   "Relay output को AC supply चाहिए"
+  ],
+  "why": "Relay को हिलने में लगभग 10 ms लगते हैं और उसके switching की संख्या सीमित होती है। Transistor microseconds में switch करता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 200,
+  "q": "E-stop सिर्फ़ HMI का button क्यों नहीं होना चाहिए?",
+  "a": [
+   "Screen freeze हो सकती है या connection खो सकती है",
+   "Screen का button जल्दी में ढूँढने के लिए बहुत छोटा होता है",
+   "HMI के buttons असली buttons से धीमे होते हैं",
+   "HMI, PLC में bits write नहीं कर सकता"
+  ],
+  "why": "Emergency stop hard-wired device होना चाहिए, जो safety circuit में हो। HMI सिर्फ़ उसकी state दिखा सकता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 201,
+  "q": "Operator के jog button दबाए रखते समय HMI का connection खो जाता है। PLC program को क्या करना चाहिए?",
+  "a": [
+   "HMI heartbeat खोने पर jog रोक दे",
+   "HMI के लौटने तक jog चलता रहने दे",
+   "CPU को तुरंत STOP में डाल दे",
+   "अनदेखा करे: bit अपने आप reset हो जाता है"
+  ],
+  "why": "आखिरी लिखी value PLC में रहती है। Heartbeat या PLC में command bits का reset, अटके हुए command को रोकता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 202,
+  "q": "Operator HMI पर setpoint टाइप कर सकता है। उसकी limits कहाँ जाँचते हैं?",
+  "a": [
+   "HMI पर और फिर PLC में भी",
+   "सिर्फ़ HMI पर, वही काफ़ी है",
+   "सिर्फ़ PLC में, HMI पर कभी नहीं",
+   "कहीं नहीं: operator को range पता है"
+  ],
+  "why": "HMI सहज संदेश देता है। PLC की जाँच मशीन को बचाती है, जब value कहीं और से आए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 203,
+  "q": "Standard telegram से PROFINET पर drive कैसे start करते हैं?",
+  "a": [
+   "16#047E भेजें, फिर 16#047F, setpoint के साथ",
+   "एक बार 16#FFFF भेजें, फिर setpoint",
+   "Drive के start input को 1 करें",
+   "सिर्फ़ setpoint भेजें: drive अपने आप start हो जाता है"
+  ],
+  "why": "Control word में ON bit का rising edge दिखना चाहिए, enable bits set होने के साथ। 16#4000 मतलब 100 % speed।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 204,
+  "q": "Drive में fault दिख रहा है। Control word का कौन सा bit उसे acknowledge करता है?",
+  "a": [
+   "Bit 7, rising edge के साथ",
+   "Bit 0, falling edge के साथ",
+   "Bit 10, एक पर रखा हुआ",
+   "Bit 3, rising edge के साथ"
+  ],
+  "why": "Bit 7 fault acknowledge है। कारण दूर होना चाहिए, और उसके बाद ON bit को फिर 0 → 1 जाना चाहिए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 205,
+  "q": "यह कैसे जाँचें कि word के नीचे के चार alarm bits में से कोई ON है?",
+  "a": [
+   "16#000F के साथ AND, फिर 0 से compare",
+   "16#000F के साथ OR, फिर 0 से compare",
+   "16#FFFF के साथ XOR, फिर 0 से compare",
+   "Word को चार bits बाईं ओर shift करें"
+  ],
+  "why": "Mask उन bits को हटा देता है जिनकी आपको परवाह नहीं। अगर बाकी शून्य नहीं है, तो कम से कम एक alarm ON है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 206,
+  "q": "Watch table में status word −32768 दिखा रहा है। क्या हुआ?",
+  "a": [
+   "सिर्फ़ bit 15 ON है: उसे hex में देखें",
+   "Word overflow हो गया और खो गया",
+   "Device negative speed भेज रहा है",
+   "Network cable गलत लगी है"
+  ],
+  "why": "Signed word में bit 15 sign होता है। 16#8000 को −32768 पढ़ा जाता है। Bit patterns hex या binary में देखने चाहिए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 207,
+  "q": "Raw value से engineering units में scaling का formula क्या है?",
+  "a": [
+   "(in − inMin) × outSpan / inSpan + outMin",
+   "(in + inMin) × inSpan / outSpan − outMin",
+   "in × outMax × inMax, फिर outMin घटाएँ",
+   "(in − outMin) / outSpan × inSpan + inMin"
+  ],
+  "why": "पहले देखें कि value अपनी range में कहाँ है, फिर उसे नई range में खींचें। NORM_X और SCALE_X यही दो steps करते हैं।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 208,
+  "q": "Control circuit में contactor का seal-in contact कहाँ बनाया जाता है?",
+  "a": [
+   "START button के parallel में",
+   "STOP button के parallel में",
+   "Contactor coil के नीचे series में",
+   "Overload contact के साथ series में"
+  ],
+  "why": "वह START को bridge करता है, ताकि START छोड़ने पर भी coil को supply मिलती रहे। STOP ऊपर series में रहता है और रास्ता खोल सकता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 209,
+  "q": "Overload relay के कौन से terminals contactor के coil circuit में जाते हैं?",
+  "a": [
+   "95-96, NC contact",
+   "97-98, NO contact",
+   "13-14, NO contact",
+   "A1-A2, coil के सिरे"
+  ],
+  "why": "95-96 relay के trip होने पर खुलता है और contactor को गिरा देता है। 97-98 बंद होता है और TRIP lamp जला सकता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 210,
+  "q": "Circuit diagram में contacts कैसे बनाए जाते हैं?",
+  "a": [
+   "Rest में: voltage नहीं, कुछ दबा हुआ नहीं",
+   "जैसे वे motor के चलते समय होते हैं",
+   "हमेशा open, सरल रखने के लिए",
+   "जैसे वे आखिरी fault के समय थे"
+  ],
+  "why": "Diagram de-energized state दिखाता है। NO contacts खुले बनाए जाते हैं, NC contacts बंद।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 211,
+  "q": "L और N के बीच दो lamps series में जुड़ी हैं। क्या होता है?",
+  "a": [
+   "हर एक को लगभग आधा voltage मिलता है",
+   "दोनों पूरी चमक से जलती हैं",
+   "Control breaker तुरंत trip हो जाता है",
+   "सिर्फ़ पहली lamp जलती है"
+  ],
+  "why": "Series में loads voltage बाँट लेते हैं। Loads को साथ-साथ (parallel) लगाना चाहिए, हर एक का N तक अपना रास्ता।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 212,
+  "q": "Hoist button में आम तौर पर seal-in क्यों नहीं लगाते?",
+  "a": [
+   "Button छोड़ते ही उसे रुकना चाहिए",
+   "Seal-in से hoist बहुत तेज़ हो जाएगा",
+   "Hoist contactors में extra contacts नहीं होते",
+   "Limit switches seal-in का काम करते हैं"
+  ],
+  "why": "यह hold-to-run है: operator का हाथ ही stop है। Hoists, jog और setup movements में इस्तेमाल होता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 213,
+  "q": "एक float switch से control होने वाला tank pump हर सेकंड click करके ON-OFF होता है। क्या कमी है?",
+  "a": [
+   "दूसरा level और seal-in",
+   "Pump के लिए बड़ा contactor",
+   "Float पर flyback diode",
+   "ज़्यादा तेज़ overload relay"
+  ],
+  "why": "Low level पर start, high level पर stop, और बीच में hold। यह अंतर (hysteresis) लंबे, शांत runs देता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 214,
+  "q": "Scan time क्या है, और यह क्यों मायने रखता है?",
+  "a": [
+   "Program के एक cycle का समय: इससे छोटे signals छूट जाते हैं",
+   "Power on के बाद CPU को start होने में लगा समय, सेकंड में",
+   "Timer block को उसका output ON करने से पहले लगने वाला समय",
+   "Laptop से PLC में दो downloads के बीच का समय"
+  ],
+  "why": "Inputs हर cycle में एक बार पढ़े जाते हैं और outputs एक बार लिखे जाते हैं। यह तय करता है कि PLC कितनी तेज़ प्रतिक्रिया दे सकता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 215,
+  "q": "Periodic (cyclic interrupt) task कब इस्तेमाल करते हैं?",
+  "a": [
+   "PID, ramps और totals के लिए, जिन्हें fixed time चाहिए",
+   "हर उस rung के लिए जिसमें timer या counter है",
+   "सभी motors के start और stop logic के लिए",
+   "उन alarms के लिए जिन्हें operator को acknowledge करना है"
+  ],
+  "why": "जो भी elapsed time से calculate करता है, उसे constant call interval चाहिए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 216,
+  "q": "Interrupt और main program दोनों एक ही counter value इस्तेमाल करते हैं। जोखिम क्या है?",
+  "a": [
+   "Main program के बीच में value बदल जाती है",
+   "Interrupt, main program की value नहीं पढ़ सकता",
+   "CPU को उस एक value के लिए दोगुनी memory चाहिए",
+   "Interrupt खत्म होने पर main program मिट जाता है"
+  ],
+  "why": "Main program की शुरुआत में value को एक बार copy करें और copy के साथ काम करें।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 217,
+  "q": "Safety function का required performance level कैसे पता करते हैं?",
+  "a": [
+   "Risk graph से: severity, frequency, avoidance",
+   "जो safety relay खरीदना है उसकी कीमत से",
+   "मशीन पर E-stop buttons की संख्या से",
+   "मशीन की motors के supply voltage से"
+  ],
+  "why": "ISO 13849-1: तीन सवाल PLr a से e तक ले जाते हैं। फिर आप ऐसा circuit बनाते हैं जो कम से कम वह level पाए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 218,
+  "q": "ऊँचे performance levels को दो channels क्यों चाहिए?",
+  "a": [
+   "अकेला एक fault safety function को रोक न सके",
+   "दो channels load को एक से दोगुनी तेज़ी से बंद करते हैं",
+   "एक channel motor current नहीं उठा सकता",
+   "दो channels से wiring का test सस्ता हो जाता है"
+  ],
+  "why": "दो channels और तुलना के साथ weld हुआ contact या टूटी wire पकड़ में आती है, और दूसरा channel फिर भी मशीन को रोक देता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 219,
+  "q": "Diagnostic coverage (DC) क्या बताता है?",
+  "a": [
+   "सिस्टम कितने खतरनाक faults को नोटिस करता है",
+   "एक safety relay एक साथ कितने sensors पढ़ सकता है",
+   "कोई part खराब होने से पहले कितनी देर काम करता है",
+   "Demand के बाद मशीन कितनी तेज़ रुकती है"
+  ],
+  "why": "Feedback contacts और channel comparison DC बढ़ाते हैं। यह हासिल PL के चार inputs में से एक है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 220,
+  "q": "Power कटने से पहले drive को भारी saw को brake करना है। यह कौन सी stop category है?",
+  "a": [
+   "Stop category 1",
+   "Stop category 0",
+   "Stop category 2",
+   "Stop category 3"
+  ],
+  "why": "Category 1: controlled stop, फिर power हटाना। Category 0 में saw लंबे समय तक अपने आप घूमती रहती।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 221,
+  "q": "PLC run signal देता है, लेकिन drive start नहीं होता और कोई fault नहीं दिखता। सबसे पहले क्या जाँचते हैं?",
+  "a": [
+   "Drive का command source parameter",
+   "Drive के अंदर का ramp-up time parameter",
+   "Motor का rated speed parameter",
+   "Motor cable shield का रंग"
+  ],
+  "why": "अगर drive अब भी अपने keypad या network की सुन रहा है, तो terminal signal कुछ नहीं करता। फिर enable और STO inputs जाँचें।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 222,
+  "q": "बहुत छोटा ramp-down drive को trip क्यों कर सकता है?",
+  "a": [
+   "Motor generator बन जाती है और DC link बढ़ा देती है",
+   "Motor को ज़्यादा तेज़ी से धीमा होने के लिए ज़्यादा current चाहिए",
+   "Motor के धीमी होने पर mains voltage बढ़ जाता है",
+   "Overload relay तेज़ी से गिरती speed का साथ नहीं दे पाता"
+  ],
+  "why": "Load motor को धकेलता है। Energy वापस drive में आती है और DC link voltage तब तक बढ़ता है जब तक वह trip न हो जाए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 223,
+  "q": "Drive पर braking resistor किसलिए होता है?",
+  "a": [
+   "Brake लगाते समय लौटने वाली energy को जला देता है",
+   "Motor के start होते समय current को सीमित करता है",
+   "Motor cable को short circuit से बचाता है",
+   "Motor बंद होने पर drive को गर्म रखता है"
+  ],
+  "why": "इसके साथ drive भारी load को overvoltage fault के बिना जल्दी brake कर सकता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 224,
+  "q": "PackML में Held और Suspended में क्या अंतर है?",
+  "a": [
+   "Held: अपनी समस्या। Suspended: line का इंतज़ार",
+   "Held: safety stop। Suspended: सामान्य stop",
+   "Held: manual mode। Suspended: automatic mode",
+   "Held: order का अंत। Suspended: order की शुरुआत"
+  ],
+  "why": "यह line और downtime report को बताता है कि stop किसकी वजह से हुआ: यह मशीन, या उसके पड़ोसी।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 225,
+  "q": "Plants नई मशीनों पर PackML क्यों माँगते हैं?",
+  "a": [
+   "हर मशीन वही states और tags रिपोर्ट करती है",
+   "तब हर मशीन ठीक वही PLC brand इस्तेमाल करती है",
+   "तब हर मशीन को safety system की ज़रूरत नहीं रहती",
+   "तब हर मशीन एक ही speed से चलती है"
+  ],
+  "why": "Operators एक ही model सीखते हैं, और line control और reporting system सभी मशीनों को एक ही तरह पढ़ते हैं।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 226,
+  "q": "Tag FIC-203 में अक्षरों का क्या मतलब है?",
+  "a": [
+   "Flow, indicating, controller, loop 203",
+   "Frequency, input, contactor, panel 203",
+   "Fault, interlock, circuit, drawing 203",
+   "Filter, inlet, cooling, pipe number 203"
+  ],
+  "why": "ISA 5.1: पहला अक्षर नापा जाने वाला variable है, अगले अक्षर functions हैं, संख्या loop है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 227,
+  "q": "Loop diagram किसलिए इस्तेमाल होता है?",
+  "a": [
+   "एक signal को field से I/O card तक follow करने के लिए",
+   "पूरे plant के हर pipe, tank और pump दिखाने के लिए",
+   "सभी alarms को उनकी set limits के साथ list करने के लिए",
+   "Sequence के steps का क्रम दिखाने के लिए"
+  ],
+  "why": "हर loop के लिए एक पन्ना, हर terminal के साथ। यह एक signal की fault-finding का document है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 228,
+  "q": "चालू plant पर program बदलने से पहले आप क्या जाँचते हैं?",
+  "a": [
+   "Online और offline एक जैसे हैं, और आपके पास backup है",
+   "HMI पर नई colour scheme install है",
+   "Plant manager पूरे दिन के लिए building से चले गए हैं",
+   "PLC पूरे एक मिनट के लिए बंद रहा है"
+  ],
+  "why": "पहले compare करें। अगर PLC में ऐसे बदलाव हैं जो आपकी file में नहीं हैं, तो आपका download उन्हें मिटा देगा।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 229,
+  "q": "FAT और SAT में क्या अंतर है?",
+  "a": [
+   "FAT builder के यहाँ होता है, SAT customer की site पर",
+   "FAT safety के लिए है, SAT सिर्फ़ software के लिए",
+   "FAT operators करते हैं, SAT programmers",
+   "FAT तेज़ test है, SAT पूरे load के साथ लंबा test"
+  ],
+  "why": "Factory acceptance test shipping से पहले, site acceptance test installation के बाद। दोनों लिखित test list के अनुसार होते हैं।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 230,
+  "q": "Lock-out, tag-out के मुख्य steps बताइए।",
+  "a": [
+   "Isolate करें, lock लगाएँ, stored energy छोड़ें, verify करें",
+   "E-stop दबाएँ, sign लगाएँ, फिर काम शुरू करें",
+   "PLC को stop करें, outputs को force off करें, काम शुरू करें",
+   "Operator को बुलाएँ, guard खोलें, अंदर हाथ डालें"
+  ],
+  "why": "हर व्यक्ति अपने padlock से lock लगाता है, और किसी भी काम से पहले dead state साबित की जाती है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 231,
+  "q": "Sequence के steps के लिए ENUM क्यों इस्तेमाल करते हैं?",
+  "a": [
+   "पढ़ने लायक नाम, जिन्हें compiler जाँचता है",
+   "तब sequence कम समय में चलता है",
+   "तब steps को CPU में memory नहीं चाहिए",
+   "तब sequence किसी खराब step को छोड़ सकता है"
+  ],
+  "why": "State = Heating, code और watch table में साफ़ दिखता है। टाइपिंग की गलती compile error बन जाती है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 232,
+  "q": "PLC cell में industrial robot को कैसे control करता है?",
+  "a": [
+   "वह job चुनता है और handshake से उसे start करता है",
+   "वह robot arm को हर axis की position भेजता है",
+   "वह हर cycle में robot में नया program load करता है",
+   "वह contactors से robot motors को switch करता है"
+  ],
+  "why": "Robot controller arm को चलाता है। PLC job number और START देता है, और BUSY, DONE और zone signals का इंतज़ार करता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 233,
+  "q": "Robot और मशीन के बीच interference zone signal क्या है?",
+  "a": [
+   "ऐसा signal जो बताता है कि robot मशीन के बाहर है",
+   "ऐसा signal जो बताता है कि robot में अभी internal fault है",
+   "ऐसा signal जो robot द्वारा हिलाए गए parts गिनता है",
+   "ऐसा signal जो robot की arm की speed set करता है"
+  ],
+  "why": "Door की movement और machine के start इससे interlock होते हैं, ताकि robot और मशीन कभी एक ही जगह में न हों।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 234,
+  "q": "Robot cell रुक गया है और कुछ नहीं हिल रहा। PLC step 20 ‘robot job’ में है। क्या जाँचते हैं?",
+  "a": [
+   "कौन सा handshake signal गायब है: BUSY या DONE",
+   "क्या HMI screen सही colours दिखा रही है",
+   "क्या PLC की battery इस साल पहले बदली गई थी",
+   "क्या cell के अंदर की lights ON हैं"
+  ],
+  "why": "Step बताता है कि PLC किसका इंतज़ार कर रहा है। दोनों तरफ़ READY, BUSY, DONE देखें, फिर robot का अपना संदेश।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 235,
+  "q": "Jump और MCR zone में क्या अंतर है?",
+  "a": [
+   "Jump: rungs scan नहीं होते। MCR: false की तरह scan होते हैं",
+   "Jump: safety circuits के लिए। MCR: सिर्फ़ सामान्य logic के लिए",
+   "Jump: सिर्फ़ पीछे जाता है। MCR: सिर्फ़ आगे जाता है",
+   "Jump: सभी timers reset करता है। MCR: सभी timers रखता है"
+  ],
+  "why": "Jump के बाद outputs अपनी आखिरी state रखते हैं। बंद MCR zone में सामान्य coils गिर जाते हैं और TON timers reset हो जाते हैं।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 236,
+  "q": "क्या MCR instruction emergency stop circuit की जगह ले सकता है?",
+  "a": [
+   "नहीं, वह सिर्फ़ यह बदलता है कि rungs कैसे solve होते हैं",
+   "हाँ, जब zone सभी outputs को कवर करे",
+   "हाँ, जब CPU तेज़ आधुनिक type की हो",
+   "हाँ, लेकिन सिर्फ़ एक motor वाली मशीनों पर"
+  ],
+  "why": "Emergency stop hard-wired होना चाहिए या safety-rated hardware से गुज़रना चाहिए। सामान्य PLC का software safety function नहीं है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 237,
+  "q": "Camera parts जाँचता है, और reject arm चार parts आगे लगा है। Parts random समय पर आते हैं। नतीजा कैसे track करेंगे?",
+  "a": [
+   "हर नतीजा FIFO में रखें, arm पर उसे निकालें",
+   "एक memory bit इस्तेमाल करें और हर नए part के साथ उसे overwrite करें",
+   "Camera पर timer start करें और समय खत्म होने पर reject करें",
+   "Arm के सामने से गुज़रने वाला हर चौथा part reject करें"
+  ],
+  "why": "FIFO नतीजों को parts के क्रम में रखता है। Fixed machine cycle हो तो shift register भी यही करता है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 238,
+  "q": "कई engineers नए programs में jumps से क्यों बचते हैं?",
+  "a": [
+   "छोड़े गए outputs अपनी state रखते हैं; समझना मुश्किल",
+   "Jumps PLC का scan time बहुत लंबा कर देते हैं",
+   "IEC standard ladder में jumps की अनुमति नहीं देता",
+   "Jumps CPU की memory को coils से ज़्यादा जल्दी घिसाते हैं"
+  ],
+  "why": "Enable input वाला block यही करता है और online पढ़ने में आसान है।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 239,
+  "q": "E-stop छोड़ने के बाद safety relay reset नहीं होता। दोनों input LEDs ON हैं। क्या जाँचते हैं?",
+  "a": [
+   "Feedback loop और क्या दोनों channels खुले थे",
+   "सिर्फ़ motor current और overload relay की setting",
+   "PLC program में reset rung गायब तो नहीं",
+   "तीन motor phases पर mains voltage"
+  ],
+  "why": "आम कारण: contactor जो गिरा नहीं (feedback loop खुला), reset button की खराबी, या ऐसा channel जो कभी खुला ही नहीं (weld हुआ contact)।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 240,
+  "q": "Safety relay का automatic start कब मंज़ूर है?",
+  "a": [
+   "सिर्फ़ तब जब danger zone के अंदर कोई न हो सके",
+   "हमेशा, क्योंकि इससे operator का थोड़ा समय बचता है",
+   "कभी नहीं: हर safety relay को reset button चाहिए",
+   "सिर्फ़ तब जब मशीन पर एक से ज़्यादा E-stop हों"
+  ],
+  "why": "अगर कोई व्यक्ति guard या light curtain के पीछे खड़ा हो सकता है, तो उसे बंद करने से मशीन दोबारा start नहीं होनी चाहिए: manual, monitored reset चाहिए।"
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 241,
+  "q": "Delayed contacts वाला safety relay किसलिए इस्तेमाल होता है?",
+  "a": [
+   "ऐसा drive जिसे पहले brake करना है",
+   "ऐसी motor जिसे star-delta start चाहिए",
+   "ऐसी lamp जिसे start से पहले flash करना है",
+   "ऐसा PLC जिसे boot होने में समय चाहिए"
+  ],
+  "why": "Stop category 1: instant contacts drive को ramp down का संकेत देते हैं, delayed contacts set time के बाद power काट देते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 0,
+  "q": "Fieldbus या industrial Ethernet: मुख्य अंतर क्या है?",
+  "a": [
+   "Fieldbuses serial cables (RS-485, CAN) इस्तेमाल करते हैं; industrial Ethernet, Ethernet cables और switches",
+   "Fieldbuses Ethernet cables और switches इस्तेमाल करते हैं; industrial Ethernet, serial RS-485 या CAN cables",
+   "Fieldbuses सिर्फ़ digital ON/OFF signals ले जाते हैं; industrial Ethernet सिर्फ़ analog sensor values",
+   "Fieldbuses को device file की बिल्कुल ज़रूरत नहीं; industrial Ethernet को हर device के लिए GSD या EDS file"
+  ],
+  "why": "क्लासिक fieldbuses: PROFIBUS, CANopen, DeviceNet। Industrial Ethernet: PROFINET, EtherNet/IP, EtherCAT, Modbus TCP। नई मशीनें लगभग हमेशा Ethernet इस्तेमाल करती हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 1,
+  "q": "Cyclic (implicit) या acyclic (explicit) communication?",
+  "a": [
+   "Cyclic: I/O data तय rate पर अपने आप भेजा जाता है। Acyclic: सिर्फ़ request पर, जैसे कोई parameter",
+   "Cyclic: सिर्फ़ request पर, जैसे parameter पढ़ना। Acyclic: I/O data तय rate पर अपने आप भेजा जाता है",
+   "Cyclic: सिर्फ़ HMI screens का data। Acyclic: PLC और उसके devices के बीच का सारा I/O data",
+   "Cyclic: copper cable पर भेजा data। Acyclic: cabinets के बीच fibre-optic cable पर भेजा data"
+  ],
+  "why": "Cyclic = PROFINET RT data या EtherNet/IP implicit I/O। Acyclic = record read / write या explicit MSG।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 2,
+  "q": "Industrial network के लिए “deterministic” का क्या मतलब है?",
+  "a": [
+   "Data हर cycle में एक जानी-पहचानी, गारंटीशुदा समय के अंदर पहुँचता है",
+   "Network कभी एक भी packet नहीं खोता, खराब cables के साथ भी",
+   "Network हमेशा सबसे ऊँची speed, 1 Gbit/s या ज़्यादा, पर चलता है",
+   "हर device को अपना IP address server से अपने आप मिलता है"
+  ],
+  "why": "Motion control को speed और determinism दोनों चाहिए (IRT, EtherCAT)।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 3,
+  "q": "Master / slave, client / server, producer / consumer: Modbus TCP से कौन सा मेल खाता है?",
+  "a": [
+   "Client / server: client (PLC या SCADA) पूछता है, server जवाब देता है",
+   "Producer / consumer: हर device अपना data हर cycle में खुद भेजता है",
+   "Publish / subscribe: devices broker को भेजते हैं, बाकी topics को subscribe करते हैं",
+   "Token passing: एक token घूमता रहता है और सिर्फ़ उसका धारक data भेज सकता है"
+  ],
+  "why": "EtherNet/IP producer / consumer इस्तेमाल करता है, MQTT publish / subscribe।"
+ }
+]

@@ -1,0 +1,557 @@
+[
+ {
+  "id": "diag-door",
+  "level": 5,
+  "plant": "lift",
+  "title": "Diagnóstico: el ascensor no sale",
+  "brief": "Tras una llamada, la <b>puerta del ascensor se cierra del todo, pero la cabina nunca sale</b>, y el motor de la puerta sigue funcionando en sentido de cierre. <i>El programa es correcto y no se ha modificado. Ejecuta la máquina, observa la tabla de I/O, forza señales si quieres y después elige la causa.</i>",
+  "hints": [
+   "Observa la máquina: ¿qué fue lo ÚLTIMO que ocurrió y qué debería venir después?",
+   "Compara lo que VES en la máquina con lo que el PLC VE en la tabla de I/O (valores en vivo). Una diferencia apunta al campo.",
+   "Forza la señal que sospechas (F en la tabla de I/O): si entonces la máquina funciona, el programa está bien y has encontrado la pieza defectuosa."
+  ],
+  "tests": [
+   "Llega, abre, espera 3 s y cierra",
+   "Nunca se mueve con la puerta abierta",
+   "El botón de este piso abre la puerta",
+   "La fotocélula reabre la puerta que se cierra",
+   "El botón de cierre acorta la espera",
+   "El botón de apertura mantiene la puerta abierta"
+  ],
+  "options": [
+   {
+    "t": "El contactor de izado está roto",
+    "why": "El izado ni siquiera recibe orden: Q0.0 y Q0.1 siguen en 0. El PLC espera algo antes."
+   },
+   {
+    "t": "El final de puerta cerrada I3.5 no actúa (mal ajustado o roto)",
+    "why": "La puerta está visiblemente cerrada, pero I3.5 sigue en 0, así que el PLC cree que la puerta aún se está cerrando y nunca deja mover la cabina."
+   },
+   {
+    "t": "La cabina tiene sobrecarga",
+    "why": "Overload (I3.2) vale 0, y una sobrecarga mantendría la puerta abierta, no cerrada."
+   },
+   {
+    "t": "La fotocélula está bloqueada",
+    "why": "Una fotocélula bloqueada reabre la puerta. Aquí se cierra."
+   }
+  ],
+  "proof": "Puerta cerrada en el dibujo, I3.5 = 0 en la tabla de I/O, Q0.4 (motor de cierre) todavía ON. Forzar I3.5 a ON hace que la cabina salga: el final de carrera o su leva necesita ajuste. En un ascensor real, los contactos de puerta forman parte de la cadena de seguridad cableada: nunca los puentees ni los fuerces, ni siquiera para una prueba. Aquí el forzado solo demuestra qué señal falta."
+ },
+ {
+  "id": "diag-stop",
+  "level": 5,
+  "plant": "motor",
+  "title": "Diagnóstico: el motor solo funciona mientras se mantiene pulsado STOP",
+  "brief": "Tras cambiar el electricista el pulsador STOP, <b>START ya no arranca el motor</b>. Curiosamente, arranca si <b>mantienes pulsado STOP</b> y pulsas START, y se para cuando sueltas STOP. <i>El programa es correcto y no se ha modificado. Ejecuta la máquina, observa la tabla de I/O, forza señales si quieres y después elige la causa.</i>",
+  "hints": [
+   "Observa la máquina: ¿qué fue lo ÚLTIMO que ocurrió y qué debería venir después?",
+   "Compara lo que VES en la máquina con lo que el PLC VE en la tabla de I/O (valores en vivo). Una diferencia apunta al campo.",
+   "Forza la señal que sospechas (F en la tabla de I/O): si entonces la máquina funciona, el programa está bien y has encontrado la pieza defectuosa."
+  ],
+  "tests": [
+   "Start enclava",
+   "Stop desenclava",
+   "La sobrecarga detiene, sin reinicio automático",
+   "Stop es dominante"
+  ],
+  "options": [
+   {
+    "t": "El pulsador START está roto",
+    "why": "START funciona: mientras se mantiene pulsado STOP, START arranca el motor."
+   },
+   {
+    "t": "El pulsador STOP nuevo está cableado como contacto normalmente abierto en lugar de normalmente cerrado",
+    "why": "El programa espera STOP = 1 cuando no está pulsado (NC). Con un contacto NO lee 0 todo el tiempo y 1 solo al pulsarlo."
+   },
+   {
+    "t": "El relé térmico ha disparado",
+    "why": "Entonces el motor no funcionaría ni siquiera con STOP pulsado."
+   },
+   {
+    "t": "El programa debe usar ahora un contacto NO para STOP",
+    "why": "Nunca adaptes el programa a un error de cableado: un STOP cableado como NO no pararía el motor si se rompiera su cable. Vuelve a cablearlo como NC (a prueba de fallos)."
+   }
+  ],
+  "proof": "Con nadie tocando STOP, I0.2 debería valer 1 (la corriente pasa por el contacto NC). La tabla de I/O muestra 0, y al pulsar STOP pasa a 1. El tipo de contacto es incorrecto. Cablea de nuevo a los bornes NC (normalmente 11–12) del pulsador."
+ },
+ {
+  "id": "port-rk",
+  "level": 5,
+  "plant": "panel",
+  "title": "Lee un programa de Studio 5000",
+  "brief": "Un colega te envía esta rutina de <b>Rockwell Studio 5000</b> como texto de rung (lo que muestra Logix Designer cuando editas un rung como texto). Construye el <b>mismo programa</b> en PLC Start.<div class=\"tbl\"><table><tr><th>Rung</th><th>Texto de rung de Studio 5000</th></tr><tr><td>0</td><td><code>[XIC(Start),XIC(Motor)]XIC(Stop)OTE(Motor);</code></td></tr><tr><td>1</td><td><code>XIC(Motor)TON(RunDelay,3000,0);</code></td></tr><tr><td>2</td><td><code>XIC(RunDelay.DN)OTE(Fan);</code></td></tr><tr><td>3</td><td><code>XIC(Count_PB)CTU(Parts,5,0);</code></td></tr><tr><td>4</td><td><code>XIC(Count_PB)ONS(Ons_1)ADD(Presses,1,Presses);</code></td></tr><tr><td>5</td><td><code>GEQ(Parts.ACC,3)OTE(Almost);</code></td></tr><tr><td>6</td><td><code>XIC(Parts.DN)OTL(Full);</code></td></tr><tr><td>7</td><td><code>XIC(Reset_SW)[RES(Parts),OTU(Full)];</code></td></tr></table></div><div class=\"tbl\"><table><tr><th>Tag</th><th>PLC Start</th><th>Tag</th><th>PLC Start</th></tr><tr><td>Start</td><td>I0.0 (PB1)</td><td>Motor</td><td>Q0.0 (L1)</td></tr><tr><td>Stop</td><td>I0.3 (STOP, cableado NC)</td><td>Fan</td><td>Q0.1 (L2)</td></tr><tr><td>Count_PB</td><td>I0.2 (PB3)</td><td>Almost</td><td>Q0.2 (L3)</td></tr><tr><td>Reset_SW</td><td>I0.4 (SW1)</td><td>Full</td><td>Q0.3 (L4)</td></tr><tr><td>RunDelay (TIMER)</td><td>T0</td><td>Parts (COUNTER)</td><td>C0</td></tr><tr><td>Presses (INT)</td><td>MW10</td><td></td><td></td></tr></table></div>",
+  "hints": [
+   "XIC = examine if closed = contacto NO. XIO = contacto NC. OTE = coil, OTL / OTU = SET / RESET. Los corchetes [ A ,B ] son una rama en paralelo.",
+   "TON(RunDelay,3000,0): tag del timer, preset en ms, valor acumulado. RunDelay.DN = el bit done (T0 en PLC Start), .ACC = tiempo transcurrido (T0.ET).",
+   "CTU cuenta con el flanco ascendente de su rung, igual que en PLC Start. ONS (one-shot) convierte un pulsador mantenido en un solo scan: en PLC Start eso es un contacto P. GEQ(a,b) = comparar a ≥ b."
+  ],
+  "tests": [
+   "Rung 0: el motor arranca y para",
+   "Rungs 1–2: Fan 3 s después del motor",
+   "Rungs 3–6: conteo de piezas",
+   "Rung 4: Presses cuenta una vez por pulsación (ONS)",
+   "Rung 7: Reset_SW reinicia el conteo y Full"
+  ],
+  "tags": {
+   "I0.0": "Start",
+   "I0.3": "Stop",
+   "I0.2": "Count_PB",
+   "I0.4": "Reset_SW",
+   "Q0.0": "Motor",
+   "Q0.1": "Fan",
+   "Q0.2": "Almost",
+   "Q0.3": "Full",
+   "MW10": "Presses"
+  }
+ },
+ {
+  "id": "alarm-1",
+  "level": 5,
+  "plant": "alarms",
+  "title": "Alarmas 1/3: una alarma bien hecha",
+  "brief": "La bomba funciona con START / STOP (Q0.4). Programa la <b>alarma de presión de aceite</b> como lo hace toda planta real:<ul><li>La señal debe durar <b>1 s</b> para ser una alarma (las caídas breves se ignoran).</li><li>Una alarma nueva: <b>la bomba dispara</b>, suena la <b>sirena</b> (Q0.5) y el piloto Q0.0 <b>parpadea</b>.</li><li><b>ACK</b> (I0.5): sirena apagada, piloto <b>fijo</b> mientras el problema siga presente.</li><li>El piloto se <b>apaga</b> solo cuando el problema ha desaparecido <b>y</b> está reconocido. Una falla que desapareció por sí sola sigue parpadeando hasta ACK, para que nadie se la pierda.</li><li>La bomba no puede arrancar mientras la alarma esté activa.</li></ul>",
+  "hints": [
+   "Dos memory bits por alarma: M1.0 «activa» (enclavada) y M1.1 «no reconocida». Los dos se activan con SET en el flanco ascendente de la alarma filtrada (contacto P en el bit del timer).",
+   "ACK borra «no reconocida». «Activa» solo se borra cuando el bit del timer está apagado Y está reconocida.",
+   "Piloto = (no reconocida AND reloj SM0.5) OR (activa AND reconocida). Sirena = no reconocida."
+  ],
+  "tests": [
+   "Una caída breve no es una alarma",
+   "Alarma: la bomba dispara, sirena, el piloto parpadea",
+   "ACK: sirena apagada, piloto fijo mientras la falla persiste",
+   "Falla desaparecida y reconocida: piloto apagado, la bomba puede volver a arrancar",
+   "Una falla que desapareció sola parpadea hasta ACK",
+   "Sin reinicio mientras la falla persiste"
+  ]
+ },
+ {
+  "id": "trig-click",
+  "level": 5,
+  "plant": "panel",
+  "title": "Triggers avanzados 1: clic corto, largo y doble",
+  "brief": "Un pulsador, tres órdenes, como en un teléfono o en una llave de coche. PB1:<ul><li><b>Clic corto</b>: conmuta L1 (Q0.0).</li><li><b>Pulsación larga</b> (mantenida 1 s): conmuta L2 (Q0.1) en el instante en que se alcanza 1 s; soltar después no hace nada más.</li><li><b>Doble clic</b> (segunda pulsación en menos de 0.4 s tras soltar la primera): conmuta solo L3 (Q0.2), <b>no</b> L1.</li></ul>Un clic simple solo puede reconocerse cuando han pasado los 0.4 s sin una segunda pulsación.",
+  "hints": [
+   "Necesitas los dos flancos: P(I0.0) para «empieza una pulsación», N(I0.0) para «termina una pulsación», más P(T0) en el timer de 1 s de pulsación larga.",
+   "Tras un soltado corto, haz SET de un bit de «espera» y mídelo con un timer (TON 400 ms). Una pulsación durante la espera = doble clic. Que el timer de espera termine = clic simple.",
+   "Marca la pulsación larga y la segunda pulsación de un doble clic con memory bits, para que su soltado no inicie una nueva espera. Genera impulsos de un scan (COIL en un bit M en el rung del flanco) y conmuta cada piloto con su impulso."
+  ],
+  "tests": [
+   "El clic corto conmuta L1 (tras la ventana de doble clic)",
+   "El doble clic conmuta solo L3",
+   "La pulsación larga conmuta L2 a 1 s; soltar no hace nada más",
+   "Mantener 3 s conmuta L2 una sola vez",
+   "Dos clics lentos son dos clics simples"
+  ],
+  "tags": {
+   "Q0.0": "Clic",
+   "Q0.1": "Largo",
+   "Q0.2": "Doble"
+  }
+ },
+ {
+  "id": "trig-bounce",
+  "level": 5,
+  "plant": "oldpanel",
+  "title": "Triggers avanzados 2: pulsadores con rebotes",
+  "brief": "Este es un panel desgastado de una máquina real. Un contacto mecánico no cierra limpiamente: <b>rebota</b> durante unos 60 ms, conecta, desconecta, conecta, desconecta, y también al soltarlo. El PLC hace un scan cada 10 ms, así que ve varios flancos por pulsación. Mira la traza de PB2 en el dibujo.<ul><li>Cuenta las pulsaciones de PB2 en <b>MW0</b>: exactamente una por pulsación.</li><li>PB1 conmuta L1 (Q0.0): exactamente una vez por pulsación.</li></ul>Usa «Montar pulsadores nuevos» para comparar con contactos limpios.",
+  "hints": [
+   "Prueba primero la forma simple: P(I0.1) ADD(MW0,1,MW0). Una pulsación cuenta 4 o 5.",
+   "Primero antirrebote y después el flanco: NO(I0.1) TON(T1,50ms) solo se activa cuando el contacto ha estado estable 50 ms. Después P(T1).",
+   "El tiempo de antirrebote debe ser mayor que el rebote individual más largo (aquí hasta 20 ms) y lo bastante corto para que una persona no lo note: 50 ms es un buen valor."
+  ],
+  "tests": [
+   "Cada pulsación de PB2 cuenta una vez",
+   "Las pulsaciones rápidas también cuentan",
+   "Mantener pulsado cuenta una vez",
+   "PB1 conmuta L1 de forma fiable",
+   "Sigue correcto con los pulsadores nuevos"
+  ],
+  "tags": {
+   "MW0": "Pulsaciones"
+  }
+ },
+ {
+  "id": "trig-change",
+  "level": 5,
+  "plant": "oldpanel",
+  "title": "Triggers avanzados 3: reaccionar a un cambio de valor",
+  "brief": "No todos los triggers son un bit. Calidad quiere un registro cada vez que el operador gira el <b>potenciómetro de velocidad</b> (AIW0): cuenta los cambios en <b>MW20</b> y enciende L4 (Q0.3) durante <b>2 s</b> tras cada uno. El cable del potenciómetro capta un poco de <b>ruido</b> eléctrico, así que AIW0 se mueve unos pocos valores todo el tiempo. Un cambio cuenta solo cuando el potenciómetro se movió <b>más de 200</b> unidades respecto al último valor registrado, hacia arriba o hacia abajo (una banda muerta). Guarda el último valor registrado en MW12.",
+  "hints": [
+   "Un cambio de una word se detecta comparándola con una copia guardada. AIW0 <> MW12 se dispararía todo el tiempo con el ruido, así que usa la diferencia: SUB(AIW0,MW12,MW14) y después CMP(MW14>200) OR CMP(MW14<-200).",
+   "Cuando se detecta un cambio, haz MOV(AIW0,MW12) en el mismo rung: la diferencia vuelve a ser pequeña y el trigger dura exactamente un scan.",
+   "Inicia la referencia al arrancar con SM0.1. Para el piloto, un TP(T0,2s) con el mismo trigger de un scan."
+  ],
+  "tests": [
+   "El ruido no es un cambio",
+   "Un cambio real se registra una vez, piloto 2 s",
+   "Los movimientos pequeños se ignoran, los reales se cuentan en los dos sentidos"
+  ],
+  "tags": {
+   "MW20": "Cambios",
+   "MW12": "Valor registrado",
+   "Q0.3": "Cambiado"
+  }
+ },
+ {
+  "id": "blk-fc",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Bloques: una FC para tres cilindros",
+  "brief": "Tres cilindros, el mismo trabajo cada vez: gobernar la válvula a partir de una orden e informar «llegó al final» y «llegó a reposo». Eso <b>no necesita memoria</b>: las salidas se derivan de las entradas en cada scan. Por tanto es una <b>FC</b> (FC en TIA Portal, una rutina con JSR en Studio 5000, una FUNCTION en CODESYS). Crea <b>FC_Cyl</b> (IN Cmd, Home, End; OUT Valve, AtEnd, AtHome) y haz un <b>CALL tres veces</b>, sin instance. El programa principal: START (todo en reposo) → sale A → sale B cuando A ha llegado → sale C cuando B ha llegado → los tres vuelven juntos. Un ciclo por START; STOP hace volver todos. Usa el selector «Nombres como» sobre el ladder para ver el bloque con las palabras de tu marca.",
+  "hints": [
+   "+ Block → Kind: FC. Parámetros: IN Cmd, IN Home, IN End, OUT Valve, OUT AtEnd, OUT AtHome. Dentro: NO(#Cmd) COIL(#Valve); NO(#Cmd) NO(#End) COIL(#AtEnd); NC(#Cmd) NO(#Home) COIL(#AtHome).",
+   "Bits de orden M20.0 / M20.1 / M20.2 para A / B / C. Cada CALL conecta un cilindro: CALL(FC_Cyl,,Cmd=M20.0,Home=I0.2,End=I0.3,Valve=Q0.0,AtEnd=M21.1,AtHome=M21.0).",
+   "Secuencia con SET / RST en los bits de orden, usando las salidas AtEnd de las llamadas como condiciones."
+  ],
+  "tests": [
+   "A, después B, después C y todos vuelven",
+   "Un ciclo por START",
+   "STOP: todos vuelven"
+  ]
+ },
+ {
+  "id": "blk-fb-timeout",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Bloques: cuando una FC no basta (FB con timeout)",
+  "brief": "Mantenimiento quiere un <b>timeout de movimiento</b>: si un cilindro no ha llegado <b>2 s</b> después de su orden (salir o volver), se genera una alarma: todos los cilindros vuelven, el piloto de alarma Q0.3 se enciende y no hay ciclo nuevo hasta pulsar STOP. Un timeout necesita un <b>timer</b>, y un timer debe recordar su tiempo de un scan al siguiente. Una FC no puede. Convierte el bloque en un <b>FB</b> (<b>FB_Cyl</b>) con una salida OUT <b>Alarm</b> y dos timers dentro, y da a cada llamada su propia <b>instance</b> (CylA, CylB, CylC): en TIA Portal un DB de instancia cada una, en Studio 5000 un tag de respaldo cada una, en CODESYS una instance cada una. Prueba «Cilindro B atascado».",
+  "hints": [
+   "Abre la pestaña del bloque, pon Kind en FB y renómbralo FB_Cyl. Cada CALL necesita ahora un nombre de instance: CylA, CylB, CylC.",
+   "Dentro: NO(#Cmd) NC(#End) TON(#TOut,2s) y NC(#Cmd) NC(#Home) TON(#THome,2s). Alarm = #TOut OR #THome. #TOut y #THome son estáticas: cada instance tiene sus dos timers.",
+   "Principal: cualquier salida Alarm → SET de un bit de alarma; el bit de alarma borra todas las órdenes y enciende Q0.3; STOP borra el bit de alarma; START solo sin alarma."
+  ],
+  "tests": [
+   "A, después B, después C y todos vuelven",
+   "Un ciclo por START",
+   "STOP: todos vuelven",
+   "B atascado: alarma en 2.5 s, todos vuelven",
+   "Sin ciclo nuevo con la alarma activa; STOP la borra"
+  ]
+ },
+ {
+  "id": "mo-1",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 1: conectar el servo y jog",
+  "brief": "Un <b>servo</b> es un motor con un sensor de posición y su propio accionamiento: el PLC le dice adónde ir y a qué velocidad, y el accionamiento lo ejecuta con precisión. En ladder se usan <b>instrucciones de movimiento</b> (PLCopen MC_… en TIA Portal y CODESYS, MSO / MAJ / MAM … en Studio 5000).<ul><li><b>SERVO ON</b> (I1.0) conecta el eje X: <b>MC_Power(AX0)</b> mientras el interruptor está activo. Piloto de listo Q0.1 = AX0.ON.</li><li><b>JOG X+</b> (I1.1) mueve X a la derecha a <b>100 mm/s</b> mientras se mantiene pulsado, <b>JOG X−</b> (I1.2) a la izquierda. Al soltar se detiene. Los dos a la vez: nada.</li></ul>",
+  "hints": [
+   "MC_POWER es por nivel: accionamiento activo mientras su rung es verdadero. El eje indica AX0.ON unos 0.1 s después.",
+   "MC_JOG(AX0,100) mueve mientras su rung es verdadero y se detiene cuando pasa a falso. Usa -100 para el otro sentido.",
+   "Enclava los pulsadores jog entre sí (NC del otro pulsador)."
+  ],
+  "tests": [
+   "Servo conectado: piloto de listo",
+   "JOG X+ mueve a la derecha mientras se mantiene y después se detiene",
+   "JOG X− mueve a la izquierda",
+   "Servo desconectado: sin piloto, sin movimiento",
+   "Los dos pulsadores jog: nada"
+  ]
+ },
+ {
+  "id": "mo-2",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 2: homing (¿dónde estoy?)",
+  "brief": "Tras el arranque, un servo con encoder incremental no sabe dónde está: AX0.POS empieza simplemente en 0. El <b>homing</b> lo resuelve: el eje se mueve despacio hasta un <b>final de referencia</b> y llama a ese punto 0 mm. Hasta entonces, los movimientos a una posición se rechazan.<ul><li>SERVO ON (I1.0) conecta <b>los dos</b> ejes (X = AX0, Z = AX1).</li><li><b>START</b> hace el homing: <b>primero Z</b> (final I0.1, pinza arriba), <b>después X</b> (final I0.0). X nunca debe moverse mientras la pinza pueda estar abajo.</li><li>Piloto de listo Q0.1 cuando los dos han hecho homing; piloto de marcha Q0.3 durante el homing.</li></ul>Prueba la acción «Corte de corriente con Z abajo» antes de START.",
+  "hints": [
+   "MC_HOME(MC1,AX1,I0.1) arranca con el flanco ascendente de su rung; MC1.DONE / MC1.BUSY / MC1.ERR indican cómo fue. AX1.HOMED permanece activo después.",
+   "Mantén un bit de «homing solicitado»: SET con START, RST cuando los dos han hecho homing. Rung Z: NO(solicitud) MC_HOME(…AX1…). Rung X: NO(solicitud) NO(AX1.HOMED) MC_HOME(…AX0…): X arranca en el momento en que Z termina el homing.",
+   "Cada instrucción de movimiento tiene su propio tag de orden (MC0, MC1, …)."
+  ],
+  "tests": [
+   "START hace el homing de los dos ejes",
+   "Pinza que quedó abajo: Z sube antes de que X se mueva",
+   "Piloto de marcha durante el homing",
+   "START sin SERVO ON no hace nada"
+  ]
+ },
+ {
+  "id": "mo-3",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 3: moverse a una posición y gestionar errores",
+  "brief": "Ahora usa el servo para lo que está hecho: <b>ir exactamente a una posición</b>. El operador escribe el objetivo en mm en <b>MW10</b> desde la HMI.<ul><li>START sin haber hecho homing: homing, como en la parte 2.</li><li>START con homing hecho: mueve X a <b>MW10</b> a <b>300 mm/s</b> con <b>MC_MoveAbsolute</b>. El accionamiento acelera y frena suavemente por sí solo.</li><li>STOP (I0.6) detiene el eje al instante (<b>MC_Stop</b>).</li><li>Un objetivo fuera del recorrido (0 … 600 mm) se rechaza: el eje entra en <b>error</b>, piloto de falla Q0.2 = AX0.ERR. RESET (I0.7) lo borra (<b>MC_Reset</b>).</li><li>Piloto de marcha Q0.3 durante el homing o el movimiento.</li></ul>",
+  "hints": [
+   "Un bit de petición de movimiento: SET con START (con homing hecho), RST con MC2.DONE, MC2.ERR o MC2.ABORT. El rung de movimiento: NO(petición) MC_ABS(MC2,AX0,MW10,300): arranca con el flanco ascendente.",
+   "DONE / ERR / ABORT siguen PLCopen: permanecen activos mientras el rung es verdadero y se borran cuando pasa a falso.",
+   "STOP está cableado NC: NC(I0.6) MC_STOP(MC4,AX0), y borra también la petición de movimiento. RESET: P(I0.7) MC_RESET(MC3,AX0)."
+  ],
+  "tests": [
+   "Hace homing y después se mueve a 400 mm",
+   "Un objetivo nuevo",
+   "Fuera del recorrido: error y piloto de falla; RESET lo borra",
+   "STOP detiene el movimiento"
+  ]
+ },
+ {
+  "id": "sv-1",
+  "level": 5,
+  "plant": "servohmi",
+  "title": "Servo HMI 1: modo manual en el panel táctil",
+  "brief": "La mayoría de los ejes servo se configuran y se mueven a mano desde una <b>HMI</b> antes de funcionar en automático. El panel táctil escribe <b>M bits</b> (sus botones) y <b>words</b> (sus campos numéricos) directamente en el PLC: tu programa los lee como cualquier otra memoria. Construye la <b>pantalla manual</b>:<ul><li>Los botones <b>MAN / AUTO</b> (M30.0 / M30.1) fijan el bit de modo <b>M40.0</b> (1 = AUTO). Todo lo siguiente funciona solo en <b>MANUAL</b>.</li><li><b>ENABLE</b> (M30.2) conmuta el servo entre conectado y desconectado (M40.1 → MC_Power).</li><li><b>JOG +</b> / <b>JOG −</b> (M30.4 / M30.3) mueven la corredera mientras se mantienen pulsados, a la <b>velocidad de jog</b> del campo de la HMI <b>MW20</b> (50 mm/s al arrancar).</li><li><b>HOME</b> (M30.5) busca el final de referencia I0.0.</li><li><b>RESET</b> (M30.7) borra un error del eje, en cualquier modo.</li></ul>Toca los botones del dibujo y pulsa un campo numérico para escribir un valor.",
+  "hints": [
+   "Valores por defecto al arrancar: NO(SM0.1) MOV(50,MW20) … La HMI solo los cambia cuando el operador escribe un valor nuevo.",
+   "ENABLE es un pulsador táctil momentáneo: genera un impulso con P(M30.2) y conmuta M40.1 con él, como en la lámpara de un solo pulsador. Después NO(M40.1) MC_POWER(AX0).",
+   "El jog hacia atrás necesita una velocidad negativa: SUB(0,MW20,MW21) y MC_JOG(AX0,MW21). Pon NC(M40.0) (no AUTO) en cada rung manual. HOME: NO(M30.5) NC(M40.0) MC_HOME(MC0,AX0,I0.0): la búsqueda continúa aunque sueltes."
+  ],
+  "tests": [
+   "ENABLE conecta y desconecta el servo (una conmutación por toque, corto o largo)",
+   "JOG + y JOG − a la velocidad de jog (50 mm/s)",
+   "Velocidad de jog escrita en la HMI: 100 mm/s",
+   "HOME encuentra el final de referencia",
+   "En AUTO los botones manuales no hacen nada",
+   "RESET borra un error (jog más allá del final tras el homing)"
+  ],
+  "tags": {
+   "M40.0": "Modo automático",
+   "M40.1": "Servo habilitado",
+   "M40.2": "Ciclo en marcha",
+   "MW20": "Velocidad de jog",
+   "MW22": "Velocidad de movimiento",
+   "MW24": "Posición P1",
+   "MW26": "Valor de home",
+   "MW28": "Posición P2",
+   "MW21": "Velocidad de jog hacia atrás"
+  }
+ },
+ {
+  "id": "sv-2",
+  "level": 5,
+  "plant": "servohmi",
+  "title": "Servo HMI 2: fijar la posición de home y enseñar posiciones",
+  "brief": "Dos formas de dar a un eje su home, y la forma clásica de llevar posiciones a una máquina: el <b>teach-in</b>.<ul><li><b>SET HOME</b> (M30.6): el operador hace jog hasta una marca de la máquina y toca SET HOME: la posición actual pasa a ser el <b>valor de home</b> del campo de la HMI <b>MW26</b> (0 mm al arrancar), <b>sin moverse</b> (MC_SetPosition, en TIA Portal MC_Home modo 0, en Studio 5000 MRP). El eje cuenta ahora como referenciado. HOME (la búsqueda del final de referencia) sigue funcionando también.</li><li><b>TEACH P1 / TEACH P2</b> (M31.0 / M31.1): guardan la posición actual en <b>MW24</b> / <b>MW28</b>, solo cuando el eje está referenciado.</li><li><b>GO P1 / GO P2</b> (M31.2 / M31.3): se mueven allí a la <b>velocidad de movimiento MW22</b> (200 mm/s).</li></ul>Todo solo en MANUAL. Las posiciones también se pueden escribir en los campos.",
+  "hints": [
+   "SET HOME: NO(M30.6) NC(M40.0) MC_SETPOS(MC1,AX0,MW26). El eje debe estar parado.",
+   "TEACH: P(M31.0) NC(M40.0) NO(AX0.HOMED) MOV(AX0.POS,MW24): una copia por toque, y nunca antes del homing (una posición sin referencia no significa nada).",
+   "GO P1: NO(M31.2) NC(M40.0) MC_ABS(MC2,AX0,MW24,MW22). El movimiento continúa cuando termina el toque."
+  ],
+  "tests": [
+   "SET HOME: aquí pasa a ser 0 mm, sin moverse",
+   "Valor de home desde la HMI",
+   "TEACH P1 guarda la posición actual",
+   "GO P2 y GO P1 a la velocidad de movimiento",
+   "No se puede enseñar antes del homing",
+   "SET HOME, TEACH y GO no hacen nada en AUTO"
+  ],
+  "tags": {
+   "M40.0": "Modo automático",
+   "M40.1": "Servo habilitado",
+   "M40.2": "Ciclo en marcha",
+   "MW20": "Velocidad de jog",
+   "MW22": "Velocidad de movimiento",
+   "MW24": "Posición P1",
+   "MW26": "Valor de home",
+   "MW28": "Posición P2",
+   "MW21": "Velocidad de jog hacia atrás"
+  }
+ },
+ {
+  "id": "saf-1",
+  "level": 5,
+  "plant": "safecell",
+  "title": "Seguridad 1: un PLC estándar junto a un relé de seguridad",
+  "brief": "El paro de emergencia y la puerta de protección (cada uno con <b>dos canales</b>) están cableados a un <b>relé de seguridad</b>. El relé conmuta por hardware la alimentación de los dos contactores de motor K1 y K2 y necesita su propio <b>RESET</b> tras cada disparo. La función de seguridad no depende en absoluto de tu programa. Tu programa de PLC estándar sigue teniendo una tarea:<ul><li>START (I1.0) / STOP (I1.1) gobiernan la máquina (K1 = Q0.0 y K2 = Q0.1), pero <b>solo mientras el relé esté OK</b> (I0.4).</li><li>Cuando el relé dispara, la orden de marcha debe caer, de modo que tras RESET la máquina siga parada hasta que alguien pulse <b>START</b> otra vez (sin reinicio automático).</li><li>El piloto de reset Q0.2 <b>parpadea</b> mientras el relé espera RESET; el piloto de falla Q0.5 indica un paro de emergencia pulsado.</li></ul>",
+  "hints": [
+   "El seal-in de marcha lleva en serie un contacto de I0.4: NO(I1.0) | NO(I1.1) NO(I0.4) COIL(M0.0) con el seal NO(M0.0).",
+   "Sin I0.4 en el seal-in, el bit de marcha sobreviviría al disparo y la máquina arrancaría de nuevo en cuanto se reiniciara el relé: justo lo que prohíben las normas de seguridad.",
+   "Piloto de reset: NC(I0.4) NO(SM0.5). Piloto de falla: NC en cualquiera de los dos canales del paro de emergencia."
+  ],
+  "tests": [
+   "Tras el arranque: RESET del relé y después START",
+   "Paro de emergencia: se detiene, piloto de falla, el piloto de reset parpadea",
+   "Liberado y RESET: la máquina sigue parada hasta START",
+   "Puerta de protección: igual, sin reinicio al cerrarla de nuevo",
+   "STOP"
+  ]
+ },
+ {
+  "id": "bcr-1",
+  "level": 5,
+  "plant": "labeler",
+  "title": "Código de barras 1: leer el código e imprimirlo",
+  "brief": "Una caja pasa por el <b>lector de códigos de barras</b> (BCR). El PLC dispara una lectura (Q0.1) mientras la caja está delante; el lector responde <b>Lectura OK</b> (I0.3) y pone el texto en <b>ISTR0</b> (un string del dispositivo). En la <b>impresora</b>, detén la cinta, envía el texto a la impresora (<b>QSTR0</b>) y da la orden <b>Imprimir y aplicar</b> (Q0.2, con su flanco ascendente); cuando la impresora indica <b>Etiqueta aplicada</b> (I0.7), sigue. Cada caja debe salir con una etiqueta que muestre su propio código. START / STOP, piloto de marcha Q0.4.",
+  "hints": [
+   "Strings: STR0 … STR31 son memoria de strings; SMOV(ISTR0,STR1) copia el código. Hazlo con el flanco ascendente de Lectura OK.",
+   "Un bit de «imprimiendo»: SET cuando la caja llega a la impresora (P(I0.5)), RST con NO(I0.7). La cinta funciona solo cuando no se imprime. Pon el rung RST encima del rung SET: I0.7 sigue activo de la etiqueta anterior hasta que empieza la nueva impresión.",
+   "Mientras se imprime: SMOV(STR1,QSTR0) y COIL(Q0.2). La impresora toma los datos con el flanco ascendente."
+  ],
+  "tests": [
+   "Cada caja recibe una etiqueta con su propio código",
+   "La cinta espera mientras se aplica la etiqueta",
+   "STOP"
+  ],
+  "tags": {
+   "STR1": "Código leído",
+   "STR2": "Texto de serie",
+   "STR3": "Código + guion",
+   "STR4": "Última impresa",
+   "MW10": "Número de serie",
+   "MW50": "N.º de mensaje HMI",
+   "M0.0": "Línea en marcha",
+   "M0.1": "Imprimiendo"
+  }
+ },
+ {
+  "id": "bcr-2",
+  "level": 5,
+  "plant": "labeler",
+  "title": "Código de barras 2: un número de serie de 4 dígitos en cada etiqueta",
+  "brief": "Ahora cada etiqueta debe ser única: <b>código de producto + «-» + un número de serie de 4 dígitos</b>, p. ej. <code>A100-0001</code>, <code>B205-0002</code>, … El número de serie (MW10) empieza en <b>0001</b> al arrancar, sube una unidad tras cada etiqueta aplicada y tras <b>9999</b> vuelve a <b>0001</b>. Los ceros a la izquierda importan: la etiqueta debe tener siempre 4 dígitos.",
+  "hints": [
+   "ITOS(MW10,4,STR2) convierte 7 en 0007 (4 dígitos con ceros a la izquierda). En TIA Portal eso es S_CONV o VAL_STRG más relleno, en Studio 5000 DTOS, en CODESYS INT_TO_STRING.",
+   "CONCAT(STR1,'-',STR3) y después CONCAT(STR3,STR2,QSTR0): código, guion, número de serie.",
+   "P(I0.7) ADD(MW10,1,MW10) tras cada etiqueta, y CMP(MW10>9999) MOV(1,MW10)."
+  ],
+  "tests": [
+   "Código + serie de 4 dígitos, en cuenta ascendente",
+   "Tras 9999 viene 0001"
+  ],
+  "tags": {
+   "STR1": "Código leído",
+   "STR2": "Texto de serie",
+   "STR3": "Código + guion",
+   "STR4": "Última impresa",
+   "MW10": "Número de serie",
+   "MW50": "N.º de mensaje HMI",
+   "M0.0": "Línea en marcha",
+   "M0.1": "Imprimiendo"
+  }
+ },
+ {
+  "id": "diag-relay",
+  "level": 5,
+  "plant": "safecell",
+  "title": "Diagnóstico: el relé de seguridad no se reinicia",
+  "brief": "Lunes por la mañana, tras un corte de corriente durante el fin de semana: el paro de emergencia está liberado, la puerta de protección está cerrada, pero la máquina no se puede arrancar. El <b>piloto de reset sigue parpadeando</b> y al <b>pulsar RESET no pasa nada</b>: el LED de salida del relé de seguridad sigue apagado. El programa del PLC no se ha modificado. Observa la máquina y la tabla de I/O, prueba RESET y encuentra la causa.",
+  "hints": [
+   "Mira el dibujo del relé: ¿qué circuito de entrada no está cerrado?",
+   "RESET solo funciona cuando el lazo de reset S33–S34 está cerrado: el pulsador RESET en serie con los contactos auxiliares NC de K1 y K2.",
+   "Compara las entradas de realimentación de K1 y K2 (I0.5, I0.6) con todo apagado. Un contactor liberado lee 1."
+  ],
+  "tests": [
+   "Tras el arranque: RESET del relé y después START",
+   "Paro de emergencia: se detiene, piloto de falla, el piloto de reset parpadea",
+   "Liberado y RESET: la máquina sigue parada hasta START",
+   "Puerta de protección: igual, sin reinicio al cerrarla de nuevo",
+   "STOP"
+  ],
+  "options": [
+   {
+    "t": "El paro de emergencia está roto",
+    "why": "Los dos canales del paro de emergencia leen 1 (I0.0, I0.1) y el relé muestra los canales 1 y 2 cerrados."
+   },
+   {
+    "t": "El pulsador RESET está roto",
+    "why": "I0.7 cambia en la tabla de I/O cuando pulsas RESET: el pulsador funciona. El reset se rechaza por otro motivo."
+   },
+   {
+    "t": "El contactor K1 está soldado (o su contacto de realimentación está abierto): el lazo de reset está abierto",
+    "why": "I0.5 lee 0 aunque K1 no está excitado: K1 sigue cerrado. El relé ve abierto su lazo de realimentación y rechaza el reset, a propósito."
+   },
+   {
+    "t": "El programa del PLC bloquea el relé",
+    "why": "El PLC no puede conectar un relé de seguridad: el LED de salida del propio relé sigue apagado y sus salidas son independientes del programa."
+   }
+  ],
+  "proof": "Con todo apagado, I0.5 (realimentación de K1) lee 0 mientras I0.6 lee 1: K1 no ha caído. El relé de seguridad comprueba este lazo (S33–S34) antes de cada reset y lo rechaza, de modo que un contactor soldado nunca pasa inadvertido. Sustituye K1 (desconecta y bloquea antes), comprueba que I0.5 lee 1, y después RESET y START. Nunca puentees el lazo de realimentación."
+ },
+ {
+  "id": "lc-1",
+  "level": 5,
+  "plant": "curtain",
+  "title": "Cortina de luz 1: parada y sin reinicio sin RESET",
+  "brief": "Una <b>cortina de luz de seguridad</b> protege la abertura de una célula de paletizado. Tiene dos salidas de seguridad, <b>OSSD1</b> y <b>OSSD2</b> (I0.0, I0.1): las dos en 1 = nadie en el campo de protección. Se autocomprueba y desconecta las dos a la vez cuando se interrumpe un haz. En esta parte solo funciona el paletizador (Q0.0; la cinta de salida sigue apagada):<ul><li>START (I0.5) / STOP (I0.6) lo gobiernan, pero solo con el campo libre.</li><li>Algo en la cortina: <b>parada inmediata</b>.</li><li><b>Interlock de rearranque</b>: cuando la persona se ha ido, nada se reinicia hasta <b>RESET</b> (I0.4) y después START. También tras el arranque. El piloto de reset Q0.3 parpadea mientras se necesita un reset.</li></ul>Prueba «Una persona entra en la abertura», también con «Cable OSSD1 en cortocircuito a +24 V»: por eso hay dos OSSD.",
+  "hints": [
+   "Campo libre = NO(I0.0) NO(I0.1). Usa las dos OSSD, nunca solo una.",
+   "Interlock de rearranque: NOT campo libre (o el primer scan) → SET de «reset necesario»; P(RESET) con el campo libre → RST; habilitación = campo libre AND NOT reset necesario.",
+   "El seal-in de marcha y la salida del paletizador necesitan la habilitación."
+  ],
+  "tests": [
+   "Tras el arranque: RESET y después START",
+   "Una persona en la cortina: parada inmediata",
+   "Persona fuera: sin reinicio hasta RESET y START",
+   "Cable OSSD1 en cortocircuito: OSSD2 sigue deteniendo la célula",
+   "RESET con la persona aún dentro no hace nada"
+  ],
+  "tags": {
+   "M1.0": "Cortina libre",
+   "M1.1": "Campo OK (libre o con muting)",
+   "M2.0": "A llegó primero",
+   "M2.1": "Muting activo",
+   "M3.1": "Reset necesario",
+   "M3.3": "Habilitación",
+   "M0.0": "Marcha"
+  }
+ },
+ {
+  "id": "hyd-2",
+  "level": 5,
+  "plant": "hpress",
+  "title": "Hidráulica 2: el ciclo de prensa (rápido, lento, prensado, descompresión)",
+  "brief": "Ahora la prensa funciona. Un <b>START de ciclo</b> (I0.2), con el émbolo arriba (B1, I0.4) y la bomba lista:<ol><li><b>Aproximación rápida</b>: Y1 bajar (Q0.2) + Y3 rápido (Q0.4).</li><li>En el <b>punto de reducción</b> B2 (I0.5): lento (Y3 apagada). El émbolo debe tocar la pieza despacio.</li><li>Prensa hasta el <b>presostato</b> (I0.6, 150 bar): un prensado se detiene por <b>fuerza</b>, no por posición.</li><li><b>Dwell</b>: mantén 1 s a plena presión.</li><li><b>Descompresión</b>: válvula en el <b>centro</b> (Y1 e Y2 apagadas) durante 0.3 s, para que la presión del aceite baje antes de conmutar el cilindro a subir. Si no: golpe de presión.</li><li><b>Subir</b> (Y2, Q0.3) hasta arriba y después <b>todo apagado</b>.</li></ol>La válvula Y0 (Q0.1) <b>carga</b> la bomba solo mientras el émbolo se mueve o prensa. En reposo con Y0 activa, todo el aceite pasa por la válvula de alivio a 200 bar y se convierte en calor. STOP de bomba detiene la secuencia y el émbolo <b>se mantiene</b> donde está (válvula de centro cerrado); el siguiente START lo sube primero.",
+  "hints": [
+   "Pasos con SET / RST: rápido (M1.1) → lento (M1.2) en B2 → prensado (M1.3) en el presostato → TON 1 s → descompresión (M1.4) → TON 300 ms → subir (M1.5) → B1 lo borra.",
+   "Salidas a partir de los pasos: Y1 = rápido OR lento OR prensado; Y3 = rápido; Y2 = subir. Y0 = Y1 OR Y2 (con la bomba lista), así la bomba está en descarga siempre que la válvula esté centrada.",
+   "Un impulso de arranque P(I0.2): arriba → paso rápido; no arriba (tras una parada) → paso de subida. NC(lista) borra todos los pasos."
+  ],
+  "tests": [
+   "Un ciclo de prensa: rápido, lento, prensado, dwell, descompresión y vuelta arriba",
+   "Rápido solo por encima del punto de reducción",
+   "Dwell de 1 s, después 0.3 s con la válvula en el centro y luego arriba",
+   "En reposo arriba: válvulas apagadas y bomba en descarga (sin calor)",
+   "Sin START antes de que la bomba esté lista (arranca en descarga)",
+   "STOP de bomba en la carrera: el émbolo se detiene y se mantiene; START lo devuelve arriba"
+  ],
+  "tags": {
+   "M0.0": "Bomba en marcha",
+   "M0.1": "Bomba lista (se puede usar presión)",
+   "M3.0": "Falla enclavada",
+   "M1.0": "Ciclo en curso",
+   "M1.1": "Paso bajada rápida",
+   "M1.2": "Paso bajada lenta",
+   "M1.3": "Paso prensado (dwell)",
+   "M1.4": "Paso descompresión",
+   "M1.5": "Paso retorno arriba",
+   "M1.6": "Impulso de arranque",
+   "M1.7": "Carrera de cierre",
+   "M5.0": "Dos manos pulsadas",
+   "M5.1": "Dos manos OK"
+  }
+ },
+ {
+  "id": "bug-hyd",
+  "level": 5,
+  "plant": "hpress",
+  "title": "Caza de errores: la prensa dispara, golpea y se sobrecalienta",
+  "brief": "Un colega escribió este programa de prensa como si fuera neumático. En la máquina: el <b>motor de la bomba dispara</b> en cada arranque, cuando funciona hay un fuerte <b>golpe</b> cada vez que el émbolo sube, y a los pocos minutos el <b>aceite está demasiado caliente</b> para tocarlo. Tres errores hidráulicos. Encuéntralos y corrígelos.",
+  "hints": [
+   "Mira Y0 (Q0.1): ¿cuándo recibe presión la bomba? Una bomba debe arrancar en descarga y funcionar en descarga cuando nada se mueve.",
+   "¿Qué ocurre entre el dwell y la carrera de subida? El cilindro sigue a 200 bar.",
+   "¿Qué apaga Y2 arriba? Una válvula neumática puede quedar activa al final; una hidráulica envía el aceite por la válvula de alivio."
+  ],
+  "tests": [
+   "Un ciclo de prensa: rápido, lento, prensado, dwell, descompresión y vuelta arriba",
+   "Rápido solo por encima del punto de reducción",
+   "Dwell de 1 s, después 0.3 s con la válvula en el centro y luego arriba",
+   "En reposo arriba: válvulas apagadas y bomba en descarga (sin calor)",
+   "Sin START antes de que la bomba esté lista (arranca en descarga)",
+   "STOP de bomba en la carrera: el émbolo se detiene y se mantiene; START lo devuelve arriba"
+  ],
+  "tags": {
+   "M0.0": "Bomba en marcha",
+   "M0.1": "Bomba lista (se puede usar presión)",
+   "M3.0": "Falla enclavada",
+   "M1.0": "Ciclo en curso",
+   "M1.1": "Paso bajada rápida",
+   "M1.2": "Paso bajada lenta",
+   "M1.3": "Paso prensado (dwell)",
+   "M1.4": "Paso descompresión",
+   "M1.5": "Paso retorno arriba",
+   "M1.6": "Impulso de arranque",
+   "M1.7": "Carrera de cierre",
+   "M5.0": "Dos manos pulsadas",
+   "M5.1": "Dos manos OK"
+  }
+ }
+]

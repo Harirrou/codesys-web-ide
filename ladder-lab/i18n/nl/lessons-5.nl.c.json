@@ -1,0 +1,123 @@
+[
+ {
+  "id": "triggers-advanced",
+  "title": "Triggers in de praktijk: klikken, contactdender en veranderingen",
+  "summary": "Echte signalen zijn niet schoon. Filter contacten voordat je een edge neemt, detecteer een waardeverandering met een deadband, doe iets één keer bij het binnengaan van een stap en geef één knop meerdere commando’s.",
+  "body": "\n<h3>Contactdender</h3>\n<p>Een mechanisch contact sluit niet netjes: het metaal veert terug en het contact gaat binnen enkele ms meerdere keren open en dicht. Een snelle PLC ziet meerdere edges voor één druk. Versleten knoppen, eindschakelaars en relaiscontacten doen het allemaal; fotocellen op glimmende of oneffen onderdelen flikkeren op dezelfde manier.</p>\n<p><b>Oplossing: eerst filteren, dan de edge nemen.</b> NO(input) TON(T,50ms) is pas done als het signaal 50 ms stabiel is geweest; gebruik dan P(T). De filtertijd moet langer zijn dan de langste afzonderlijke dender, en kort genoeg dat niemand het merkt.</p>\n<h3>Verandering van een waarde</h3>\n<p>Een trigger kan ook ‘dit getal is veranderd’ zijn: de operator draaide aan een knop, een receptnummer veranderde, een stapnummer ging verder. Bewaar een kopie van de waarde; als de waarde van de kopie verschilt, handel dan en werk de kopie in dezelfde rung bij. Het verschil verdwijnt, dus de trigger duurt precies één scan.</p>\n<p>Analoge waarden bewegen altijd een beetje (ruis). Vergelijk met een <b>deadband</b>: alleen een verschil groter dan, zeg, 200 counts is een verandering. De kopie is de waarde bij de laatste gelogde verandering, niet de waarde van de vorige scan, zodat ook langzame drift wordt opgemerkt.</p>\n[[sim:cov]]\n<h3>Eén keer doen bij het binnengaan van een stap</h3>\n<p>In een sequentie voert P op een stapbit iets één keer uit als de stap actief wordt: een timer resetten, een tijdstempel bewaren, een cyclus tellen, een bericht sturen. Hetzelfde met N bij het verlaten van een stap.</p>\n<h3>Eén knop, meerdere commando’s</h3>\n<div class=\"tbl\"><table>\n<tr><th>Gebaar</th><th>Hoe je het herkent</th></tr>\n<tr><td>Lang indrukken</td><td>TON op de knop; handel op P van de timer (op het moment dat de tijd bereikt is) en onthoud ‘deze druk was lang’</td></tr>\n<tr><td>Korte klik</td><td>N van de knop terwijl de druk niet lang was; wacht dan</td></tr>\n<tr><td>Dubbelklik</td><td>P van de knop terwijl je nog wacht na een korte klik</td></tr>\n<tr><td>Enkele klik bevestigd</td><td>de wachttimer liep af zonder tweede druk</td></tr>\n</table></div>\n<p>Een enkele klik kan pas bevestigd worden na het dubbelklikvenster: die kleine vertraging is de prijs voor beide mogelijkheden.</p>\n<h3>Korter dan een scan</h3>\n<p>Een edge vraagt dat de PLC het signaal minstens één keer ziet. Een puls die korter is dan de scantijd kan tussen twee scans vallen en verloren gaan. Gebruik voor snelle signalen een high-speed counter, een hardware-interrupt (bijvoorbeeld een hardware-interrupt-OB in TIA Portal) of de optie ‘pulse catch’ van de ingangskaart.</p>\n<div class=\"callout where\"><b>Waar:</b> oude bedieningspanelen, eindschakelaars, mechanische tellers, HMI-setpoints die voor de kwaliteit gelogd moeten worden, receptwisselingen, sequenties die per cyclus een record schrijven, apparaten met één knop.</div>",
+  "takeaways": [
+   "Denderende contacten geven meerdere edges: eerst filteren, dan de edge nemen.",
+   "Waardeverandering: vergelijk met een bewaarde kopie en werk die in dezelfde rung bij.",
+   "Gebruik een deadband bij analoge waarden.",
+   "P op een stapbit = één keer doen bij het binnengaan van de stap.",
+   "Een puls korter dan een scan kan gemist worden."
+  ],
+  "mistakes": [
+   "De edge nemen van een ruw, denderend contact.",
+   "Een analoge waarde vergelijken met de waarde van de vorige scan (ruis triggert voortdurend).",
+   "Een debounce-tijd die korter is dan de dender.",
+   "Verwachten dat je een puls van 2 ms vangt met een scan van 10 ms."
+  ],
+  "sims": {
+   "cov": {
+    "note": "Beweeg de knop een klein beetje: niets. Beweeg hem meer dan 2000 counts weg van MW12 (de laatst gelogde waarde): MW20 telt één keer en de lamp brandt 2 s.",
+    "inputs": {
+     "AIW0": "Knop"
+    },
+    "outputs": {
+     "Q0.0": "Veranderd"
+    }
+   }
+  }
+ },
+ {
+  "id": "motion",
+  "title": "Motion control: servomotoren vanuit ladder",
+  "summary": "Ja, een PLC stuurt servomotoren aan vanuit ladder. Wat een servo is, de drie manieren waarop een PLC er een aanstuurt, de as, homing en de motion-instructies (PLCopen MC_… en Rockwell M…) met hun Done / Busy / Error-handshake.",
+  "body": "\n<h3>Wat een servo is</h3>\n<p>Een <b>servoas</b> bestaat uit drie dingen: een motor, een <b>positiesensor</b> erop (een encoder) en een <b>servoregelaar</b> die duizenden keren per seconde vergelijkt waar de motor is met waar hij zou moeten zijn, en bijstuurt. Het resultaat: de as gaat precies naar 350.0 mm, met precies de snelheid die je vraagt, met een vloeiende versnelling, en blijft daar staan.</p>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Motor met contactor</th><th>VFD (frequentieregelaar)</th><th>Servo</th></tr>\n<tr><td>Regelt</td><td>aan / uit</td><td>snelheid</td><td>positie, snelheid en koppel</td></tr>\n<tr><td>Stopt op een positie</td><td>nee (heeft sensoren nodig, schiet door)</td><td>ongeveer, met sensoren of een encoder</td><td>exact (0.01 mm)</td></tr>\n<tr><td>Typisch gebruik</td><td>pompen, ventilatoren</td><td>transportbanden, mixers</td><td>pick and place, afkortlijnen, robots, verpakken</td></tr>\n</table></div>\n<h3>Kan ik het echt in ladder doen?</h3>\n<p>Ja. Elk groot merk heeft motion-instructies in ladder. Drie manieren, van goedkoop tot krachtig:</p>\n<ol>\n<li><b>Pulstrein (PTO)</b>: de PLC stuurt stappulsen en een richtingssignaal naar een stappenmotor of een eenvoudige servoregelaar (S7-1200, veel compacte PLC’s). Elke puls = een kleine stap.</li>\n<li><b>Een aandrijving die zelf positioneert</b>: de PLC stuurt een doel en een startbit via het netwerk (bijvoorbeeld SINAMICS met EPOS); de aandrijving doet de rest.</li>\n<li><b>Motion-instructies op een as</b>: de PLC bestuurt de as (een <b>technology object</b> in TIA Portal, een <b>axis tag</b> in Studio 5000, een SoftMotion-as in CODESYS) en praat met de aandrijving via PROFINET, EtherNet/IP of EtherCAT. Dit simuleert PLC Start.</li>\n</ol>\n<h3>De as</h3>\n<p>Je configureert de as één keer: eenheden (mm), hoeveel encoder-counts één mm zijn, maximale snelheid en versnelling, <b>software-eindstanden</b> (hier 0 … 600 mm). Daarna spreekt je programma alleen nog mm en mm/s. De as meldt ook zijn toestand: <code>AX0.POS</code> (mm), <code>AX0.VEL</code>, <code>AX0.ON</code>, <code>AX0.HOMED</code>, <code>AX0.MOVING</code>, <code>AX0.ERR</code>.</p>\n<h3>Homing</h3>\n<p>Een incrementele encoder telt alleen: na het inschakelen weet de as niet waar hij is. <b>Homing</b> beweegt langzaam naar een referentieschakelaar en noemt dat punt 0. Zolang de as niet gehomed is, zijn de software-eindstanden niet actief. In TIA Portal wordt een absolute beweging dan geweigerd; in andere systemen kan hij wel starten en naar een verkeerde plaats gaan, dus controleer altijd het homed-bit in je eigen rung. Homen meerdere assen, doe dat dan in een <b>veilige volgorde</b> (eerst de grijper omhoog, dan de horizontale as).</p>\n<h3>De instructies, bij elk merk</h3>\n<div class=\"tbl\"><table>\n<tr><th>Taak</th><th>PLC Start</th><th>TIA Portal / CODESYS (PLCopen)</th><th>Studio 5000</th></tr>\n<tr><td>De aandrijving inschakelen</td><td>MC_POWER(AX0)</td><td>MC_Power</td><td>MSO (uit: MSF)</td></tr>\n<tr><td>Homing</td><td>MC_HOME(MC0,AX0,switch)</td><td>MC_Home</td><td>MAH</td></tr>\n<tr><td>Naar een positie gaan</td><td>MC_ABS(MC1,AX0,pos,vel)</td><td>MC_MoveAbsolute</td><td>MAM (absoluut)</td></tr>\n<tr><td>Een afstand verplaatsen</td><td>MC_REL(MC2,AX0,dist,vel)</td><td>MC_MoveRelative</td><td>MAM (incrementeel)</td></tr>\n<tr><td>Joggen zolang een knop ingedrukt is</td><td>MC_JOG(AX0,vel)</td><td>MC_MoveJog / MC_Jog</td><td>MAJ, daarna MAS</td></tr>\n<tr><td>Stop</td><td>MC_STOP(MC3,AX0)</td><td>MC_Stop / MC_Halt</td><td>MAS</td></tr>\n<tr><td>Een fout wissen</td><td>MC_RESET(MC4,AX0)</td><td>MC_Reset</td><td>MAFR</td></tr>\n<tr><td>Status van een commando</td><td>MC1.DONE, .BUSY, .ERR, .ABORT</td><td>Done, Busy, Error, CommandAborted</td><td>.PC (klaar), .IP (beweegt), .ER (.DN betekent alleen: geaccepteerd)</td></tr>\n</table></div>\n[[sim:servo]]\n<h3>De handshake: Execute, Busy, Done</h3>\n<ul>\n<li>Een beweging <b>start op de rising edge</b> van zijn rung (Execute). De rung waar houden start hem niet opnieuw; de rung moet eerst onwaar en dan weer waar worden.</li>\n<li><b>BUSY</b> zolang hij beweegt, <b>DONE</b> als hij is aangekomen, <b>ERR</b> als hij geweigerd werd of mislukte, <b>ABORT</b> als een ander commando op dezelfde as het overnam.</li>\n<li>DONE / ERR blijven aan zolang de rung waar is en worden gewist als hij onwaar wordt (PLCopen). In Studio 5000 betekent .DN alleen dat de beweging geaccepteerd is: gebruik .PC (process complete) als Done van de beweging.</li>\n<li>Geef elke motion-instructie een <b>eigen commandotag</b> (MC0, MC1, …). Twee instructies met dezelfde tag halen hun DONE-bits door elkaar.</li>\n</ul>\n<div class=\"callout tip\"><b>Veiligheid:</b> MC_Stop is geen noodstop. Noodstoppen en veiligheidsdeuren schakelen de <b>STO</b>-ingang (Safe Torque Off) van de aandrijving via een veiligheidsrelais of veiligheids-PLC.</div>\n<div class=\"callout where\"><b>Waar:</b> pick and place, palletiseerders, afkortlijnen en vliegende zagen, etiketteer- en verpakkingsmachines, CNC-laders, elke as die exact moet stoppen.</div>",
+  "takeaways": [
+   "Een servo = motor + encoder + aandrijving: exacte positie en snelheid.",
+   "Ladder stuurt hem aan met motion-instructies: MC_Power, MC_Home, MC_MoveAbsolute … (Rockwell MSO, MAH, MAM …).",
+   "Eerst homen voor absolute bewegingen; homen van assen in een veilige volgorde.",
+   "Een beweging start op de rising edge; let op BUSY, DONE, ERR.",
+   "Eén commandotag per instructie. Noodstop = STO, niet MC_Stop."
+  ],
+  "mistakes": [
+   "Execute waar houden en verwachten dat een tweede beweging start.",
+   "Naar een absolute positie gaan voor het homen.",
+   "Twee motion-instructies die één commandotag delen.",
+   "MC_Stop als noodstop gebruiken."
+  ],
+  "sims": {
+   "servo": {
+    "note": "Servo aan, probeer dan ‘Naar 300 mm’: geweigerd (niet gehomed: kijk hoe het blok ERR meldt). Home, ga dan naar 300 en terug: MW0 toont hoe de positie op- en afloopt.",
+    "inputs": {
+     "I0.4": "Servo aan",
+     "I0.0": "Home",
+     "I0.1": "Naar 300 mm",
+     "I0.2": "Naar 0 mm"
+    },
+    "outputs": {
+     "Q0.0": "Gereed",
+     "Q0.1": "Beweegt"
+    }
+   }
+  }
+ },
+ {
+  "id": "servo-hmi",
+  "title": "Servo instellen vanaf de HMI: handbediening, homing, teach-in",
+  "summary": "Hoe machines een operator een servo laten joggen, zijn home-positie laten geven, posities laten teachen en snelheden laten instellen op een touchpaneel, en hoe het PLC-programma achter dat scherm werkt.",
+  "body": "\n<h3>Hoe een HMI met de PLC praat</h3>\n<p>Een touchpaneel heeft geen draden naar de ingangen van de PLC. Het leest en schrijft PLC-<b>geheugen</b> via het netwerk:</p>\n<ul>\n<li>Een <b>knop</b> schrijft een bit: 1 zolang je aanraakt, 0 als je loslaat (een momentknop). Je programma behandelt hem als een drukknop, maar het is een M-bit of een bit in een data block, geen I-adres.</li>\n<li>Een <b>getalveld</b> schrijft een word als de operator een waarde typt (jogsnelheid, een positie, een home-waarde).</li>\n<li><b>Weergaven en lampen</b> lezen alleen: positie, modus, ‘gehomed’, storingstekst.</li>\n</ul>\n<p>In TIA Portal wijzen de HMI-tags naar PLC-tags of DB-variabelen, in Studio 5000 (FactoryTalk View) naar controllertags, in CODESYS (visualisatie of een paneel) naar variabelen. Het idee is overal hetzelfde. Noodstoppen lopen nooit via de HMI: ze zijn bedraad.</p>\n<h3>Een typisch asscherm</h3>\n<div class=\"tbl\"><table>\n<tr><th>Element</th><th>Wat het programma doet</th></tr>\n<tr><td>HAND / AUTO</td><td>zet een modusbit. Handcommando’s werken alleen in HAND; een moduswissel stopt de cyclus</td></tr>\n<tr><td>ENABLE</td><td>schakelt de servo aan / uit (MC_Power)</td></tr>\n<tr><td>JOG + / JOG −</td><td>MC_Jog zolang aangeraakt, met de jogsnelheid (langzaam!)</td></tr>\n<tr><td>HOME</td><td>referentiezoekactie met de home-schakelaar (MC_Home)</td></tr>\n<tr><td>SET HOME</td><td>‘dit is de home-positie’, hier, zonder te bewegen (MC_SetPosition)</td></tr>\n<tr><td>TEACH P1, P2 …</td><td>kopieer de huidige positie naar een parameter</td></tr>\n<tr><td>GO P1, P2 …</td><td>beweeg ernaartoe met de verplaatsingssnelheid (MC_MoveAbsolute)</td></tr>\n<tr><td>RESET</td><td>wis de asfout (MC_Reset)</td></tr>\n<tr><td>Status</td><td>positie, ON, HOMED, ERROR en de storingstekst</td></tr>\n</table></div>\n<h3>Manieren om een as zijn home te geven</h3>\n<div class=\"tbl\"><table>\n<tr><th>Methode</th><th>Hoe</th><th>TIA Portal</th><th>Studio 5000</th><th>Wanneer</th></tr>\n<tr><td>Zoeken naar de referentieschakelaar</td><td>de as rijdt langzaam naar een schakelaar en noemt dat punt home</td><td>MC_Home mode 3 (actief)</td><td>MAH (actief)</td><td>incrementele encoder, vrije slag</td></tr>\n<tr><td>Home hier instellen (direct)</td><td>jog naar een markering of een pen, raak SET HOME aan: de huidige positie wordt de home-waarde</td><td>MC_Home mode 0 (direct absoluut)</td><td>MRP (redefine position)</td><td>geen schakelaar, een nieuwe machine instellen, na een mechanische reparatie</td></tr>\n<tr><td>Absolute encoder</td><td>de encoder kent zijn positie altijd; stel de offset eenmalig in bij de inbedrijfstelling</td><td>afstelling absolute encoder (MC_Home mode 7)</td><td>MRP eenmalig, bewaard door de aandrijving</td><td>geen homing na elke inschakeling</td></tr>\n</table></div>\n<p>De <b>home-waarde</b> is de positie die de as op dat punt moet hebben. Zit de markering op de machine op 250 mm, voer dan 250 in en raak daar SET HOME aan.</p>\n<h3>Teach-in</h3>\n<p>In plaats van posities met een liniaal te meten, jogt de instelmonteur de as precies naar de juiste plek en raakt TEACH aan: het programma kopieert <code>AX0.POS</code> naar het positieword. Sta het alleen toe als de as gehomed is: de positie van een niet-gehomede as betekent niets. Toon de geleerde waarden op het scherm, zodat ze ook door typen gecorrigeerd kunnen worden.</p>\n<h3>Parameters</h3>\n<ul>\n<li>Geef elke parameter een verstandige standaardwaarde en een controle: geen snelheid boven het maximum, geen positie buiten de slag.</li>\n<li>Bewaar ze bij stroomuitval: retentive geheugen (TIA Portal: ‘Retain’ in de DB; Studio 5000: tags behouden hun waarden; CODESYS: VAR RETAIN / PERSISTENT).</li>\n<li>Jog langzaam: de instelmonteur staat naast de machine.</li>\n</ul>\n<div class=\"callout where\"><b>Waar:</b> elke servomachine heeft zo’n scherm: bij verpakkingsmachines, palletiseerders, etiketteermachines, afkortlijnen en pick-and-place-units. Hier brengt een onderhoudstechnicus de meeste tijd met een as door.</div>",
+  "takeaways": [
+   "HMI-knoppen schrijven bits, getalvelden schrijven words, weergaven lezen.",
+   "Handcommando’s alleen in HAND; een moduswissel stopt de cyclus.",
+   "Home via het zoeken van een schakelaar, via ‘home hier instellen’ of eenmalig met een absolute encoder.",
+   "Teach = de huidige positie naar een parameter kopiëren, alleen als gehomed.",
+   "Parameters hebben standaardwaarden, grenzen en retentive geheugen nodig."
+  ],
+  "mistakes": [
+   "JOG laten werken in AUTO.",
+   "Teachen voor het homen.",
+   "Een ENABLE-knop die elke scan wisselt zolang hij wordt aangeraakt.",
+   "Een noodstop op het touchpaneel."
+  ]
+ },
+ {
+  "id": "motion-practice",
+  "title": "Motion in de praktijk: sequenties, botsingen en storingen",
+  "summary": "Bouw een cyclus met meerdere assen met stappen en motion-instructies, voorkom dat assen botsen, kies tussen absolute en relatieve bewegingen en herstel van een aandrijvingsstoring zonder het onderdeel te laten vallen.",
+  "body": "\n<h3>Een motion-sequentie</h3>\n<p>Gebruik de stapmethode die je al kent: één geheugenbit per stap. In elke stap start één (of meer) motion-instructie, getriggerd door het stapbit; de overgang naar de volgende stap wacht op hun <b>DONE</b>.</p>\n<pre class=\"code\">NO(M10.4) MC_ABS(MC4,AX1,0,300)         stap 4: Z omhoog\nNO(M10.4) NO(MC4.DONE) → SET M10.5, RST M10.4\nNO(M10.5) MC_ABS(MC5,AX0,350,500)       stap 5: X naar de bak</pre>\n<p>Zet de motion-rungs <b>boven</b> de overgangsrungs, en een rung ‘done → reset-verzoek’ boven de beweging die hij reset, zodat elke nieuwe stap zijn beweging een schone rising edge geeft.</p>\n<h3>Botsingen: alleen het programma staat in de weg</h3>\n<p>Een servo doet wat hem gezegd wordt, met veel kracht. Twee assen die in dezelfde stap starten, bewegen tegelijk. Dat is snel, maar alleen veilig als de baan vrij is. Typische regels:</p>\n<ul>\n<li>Horizontale bewegingen alleen met de grijper op een <b>veilige hoogte</b> (wacht op Z DONE, of controleer AX1.POS &lt; 40 mm).</li>\n<li>Homen van verticale assen eerst.</li>\n<li>Controleer doelen voor het bewegen: de software-eindstanden vangen het ergste op, maar geen doos in de weg.</li>\n</ul>\n<h3>Absoluut of relatief?</h3>\n<p><b>Absoluut</b> (MC_MoveAbsolute): ‘ga naar 350 mm’. Herhaalbaar, vraagt homing. Gebruik het voor stations. <b>Relatief</b> (MC_MoveRelative): ‘beweeg 50 mm vanaf hier’. Gebruik het voor het indexeren van een aanvoer of het langslopen van een rij; kleine fouten tellen op, dus homen opnieuw of gebruik absolute bewegingen voor de referentiepunten.</p>\n<h3>Posities uit data</h3>\n<p>Posities hoeven geen vaste getallen te zijn: beweeg naar een word (MW12). Vul het vanuit een recept, de HMI of een beslissing (metaal → 350, kunststof → 550). Eén bewegingsinstructie bedient dan elke variant.</p>\n<h3>Storingen: vasthouden, bewaren, hervatten</h3>\n<ol>\n<li>Een aandrijvingsstoring (overbelasting, volgfout, vastlopen) zet de as in <b>storing</b>: hij stopt en weigert commando’s.</li>\n<li>Houd de sequentie vast waar hij is. Laat <b>niet</b> vallen wat de grijper vasthoudt: het vacuüm blijft aan.</li>\n<li>Na de reparatie: <b>MC_Reset</b> wist de fout, START gaat verder. Een ‘hold’-contact in elke motion-rung maakt dat de rung tijdens de storing onwaar wordt en bij START weer waar: een verse rising edge herstart de onderbroken beweging.</li>\n</ol>\n<div class=\"callout where\"><b>Waar:</b> elke machine met meerdere assen: portalen, palletiseerders, pick and place, etiketteermachines, case packers. Deze patronen zijn hetzelfde in TIA Portal, Studio 5000 en CODESYS.</div>",
+  "takeaways": [
+   "Stappen starten bewegingen; overgangen wachten op DONE.",
+   "Motion-rungs boven de overgangen: elke beweging krijgt een schone rising edge.",
+   "Horizontaal bewegen alleen op een veilige hoogte; verticale assen eerst homen.",
+   "Absoluut voor stations, relatief voor stappen; posities kunnen uit words komen.",
+   "Bij een storing: vasthouden, het onderdeel bewaren, resetten, hervatten."
+  ],
+  "mistakes": [
+   "X en Z in dezelfde stap starten zonder vrije baan.",
+   "Een beweging herstarten door zijn rung waar te houden.",
+   "Het onderdeel laten vallen als een as in storing gaat.",
+   "Lange ketens van relatieve bewegingen zonder referentie."
+  ]
+ },
+ {
+  "id": "interview-prep",
+  "title": "Voorbereiden op een sollicitatiegesprek voor PLC-programmeur",
+  "summary": "Hoe PLC-sollicitatiegesprekken eruitzien, hoe je een praktische programmeeropdracht aanpakt, de vragen die steeds terugkomen en waar je elke vraag in PLC Start kunt oefenen.",
+  "body": "\n<h3>Wat je kunt verwachten</h3>\n<ul>\n<li><b>Mondelinge vragen</b>: scan cycle, NO / NC, timers, counters, analoge signalen, veiligheid, netwerken. Korte, duidelijke antwoorden met een voorbeeld winnen.</li>\n<li><b>Een praktische opdracht</b>, vaak 30 minuten tot 2 uur op een echte PLC of simulator: start / stop, een sequentie, een stoplicht, een tank, een klok, een quizzer … Meestal 8–10 rungs goede logica.</li>\n<li><b>Het programma van iemand anders lezen of repareren</b>: ‘waarom start deze motor niet?’ Ze willen zien hoe je denkt.</li>\n<li><b>Het merk van de baan</b>: TIA Portal, Studio 5000, Machine Expert, TwinCAT of Sysmac. Ken de namen voor de basis (de knop Andere merken en de merkentabel helpen).</li>\n</ul>\n<h3>Hoe je een praktische opdracht aanpakt</h3>\n<ol>\n<li><b>Vraag</b> wat onduidelijk is: wat gebeurt er bij het inschakelen, bij STOP tijdens een cyclus, als een sensor uitvalt?</li>\n<li><b>Schrijf eerst de I/O-lijst</b>, met NO / NC voor elke ingang. STOP en overload zijn in het veld NC-contacten.</li>\n<li><b>Beschrijf de sequentie</b> in stappen (of een GRAFCET) voordat je rungs tekent.</li>\n<li><b>Programmeer in een duidelijke structuur</b>: ingangen en voorwaarden, modi, sequentie (één bit per stap), uitgangen. Eén coil per uitgang.</li>\n<li><b>Geef elke rung commentaar</b>. De interviewer leest eerst je commentaar.</li>\n<li><b>Test de randgevallen</b> hardop: beide knoppen tegelijk, STOP in elke stap, inschakelen, een ingedrukt gehouden knop, een sensor die nooit komt (watchdog).</li>\n<li><b>Leg je keuzes uit</b> en wat je op een echte machine zou toevoegen (alarmen, veiligheidsrelais, HMI).</li>\n</ol>\n<h3>Vragen die steeds terugkomen</h3>\n<div class=\"tbl\"><table>\n<tr><th>Vraag</th><th>Het korte antwoord</th><th>Oefenen</th></tr>\n<tr><td>Wat gebeurt er in één scan?</td><td>Ingangen lezen → rungs van boven naar beneden uitvoeren → uitgangen schrijven</td><td>Les ‘De scan cycle’</td></tr>\n<tr><td>Waarom is STOP NC bedraad?</td><td>Een draadbreuk moet de machine stoppen (fail-safe)</td><td>De valkuil van de NC-stopknop</td></tr>\n<tr><td>TON, TOF, TP, RTO?</td><td>Inschakelvertraging, uitschakelvertraging, vaste puls, behoudt zijn tijd</td><td>Timertraining in de Quiz</td></tr>\n<tr><td>Wat is een seal-in / latch?</td><td>Het eigen contact van de uitgang houdt hem aan nadat de knop is losgelaten</td><td>Start / stop met seal-in</td></tr>\n<tr><td>Waarom heb je edges nodig?</td><td>Zodat iets één keer per gebeurtenis gebeurt, niet elke scan</td><td>Edges 1–4, Tel de drukken</td></tr>\n<tr><td>Wat is een dubbele coil?</td><td>Dezelfde uitgang in twee rungs: alleen de laatste telt</td><td>Foutzoeken: dubbele coil</td></tr>\n<tr><td>4–20 mA: waarom niet 0–20?</td><td>De live zero toont een draadbreuk (onder 4 mA)</td><td>Een 4–20 mA-signaal schalen</td></tr>\n<tr><td>FB of FC?</td><td>Heeft geheugen nodig (timer, latch, edge) → FB met een instance</td><td>Blocks: FC voor drie cilinders</td></tr>\n<tr><td>P, I en D?</td><td>Nu, het verleden (haalt de afwijking weg), de trend</td><td>PID 1 en 2</td></tr>\n<tr><td>Sinking of sourcing ingang?</td><td>PNP-sensoren schakelen +24 V (sourcing) naar een sinking ingangskaart</td><td>Les ‘Veldapparaten’</td></tr>\n<tr><td>Wat doet een watchdog?</td><td>Geeft een storing als een verwacht signaal niet op tijd komt</td><td>Cilinders met een timeout, heartbeat</td></tr>\n<tr><td>Noodstop in de PLC?</td><td>Nee: veiligheidsrelais of veiligheids-PLC, STO bij aandrijvingen</td><td>Les ‘Basis van veiligheid’</td></tr>\n</table></div>\n<div class=\"callout tip\"><b>Gebruik het Interviewpad:</b> de pagina Leerpaden heeft een pad <b>Voorbereiding sollicitatiegesprek</b> met de klassieke opdrachten op volgorde: opwarmvragen, klassieke programma’s, code lezen en repareren, complete machines en seniorthema’s.</div>\n<div class=\"callout where\"><b>In de ruimte:</b> denk hardop, houd het eerst eenvoudig en verbeter daarna, en verberg nooit een twijfel over veiligheid. ‘Dit zou ik controleren met de risicobeoordeling’ is een goed antwoord.</div>",
+  "takeaways": [
+   "Vraag naar inschakelen, STOP en sensoruitval voordat je begint.",
+   "Eerst de I/O-lijst, sequentie in stappen, één coil per uitgang, overal commentaar.",
+   "Test de randgevallen hardop.",
+   "Ken de basis in het merk van de baan.",
+   "Veiligheid is nooit alleen een PLC-rung."
+  ],
+  "mistakes": [
+   "Rungs beginnen te tekenen voordat je de sequentie begrijpt.",
+   "Een STOP die niet werkt bij een draadbreuk.",
+   "Geen commentaar.",
+   "Vergeten wat er bij het inschakelen gebeurt."
+  ]
+ }
+]

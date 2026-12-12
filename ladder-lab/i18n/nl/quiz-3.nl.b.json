@@ -1,0 +1,746 @@
+[
+ {
+  "bank": "QUIZ_IV",
+  "i": 216,
+  "q": "Een interrupt en het hoofdprogramma gebruiken dezelfde tellerwaarde. Wat is het risico?",
+  "a": [
+   "De waarde verandert midden in het hoofdprogramma",
+   "De interrupt kan een waarde van het hoofdprogramma niet lezen",
+   "De CPU heeft voor die ene waarde dubbel zoveel geheugen nodig",
+   "Het hoofdprogramma wordt gewist als de interrupt eindigt"
+  ],
+  "why": "Kopieer de waarde één keer aan het begin van het hoofdprogramma en werk met de kopie."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 217,
+  "q": "Hoe bepaal je het vereiste performance level van een veiligheidsfunctie?",
+  "a": [
+   "Met de risicograaf: ernst, frequentie, vermijdbaarheid",
+   "Aan de prijs van het veiligheidsrelais dat je wilt kopen",
+   "Aan het aantal noodstopknoppen op de machine",
+   "Aan de voedingsspanning van de motoren van de machine"
+  ],
+  "why": "ISO 13849-1: drie vragen leiden tot PLr a tot e. Daarna ontwerp je een schakeling die minstens dat niveau haalt."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 218,
+  "q": "Waarom hebben hogere performance levels twee kanalen nodig?",
+  "a": [
+   "Eén fout alleen mag de veiligheidsfunctie niet stoppen",
+   "Twee kanalen schakelen de belasting twee keer zo snel uit als één",
+   "Eén kanaal kan de motorstroom niet voeren",
+   "Twee kanalen maken de bedrading goedkoper om te testen"
+  ],
+  "why": "Met twee kanalen en vergelijking wordt een vastgelast contact of een gebroken draad gevonden, en het andere kanaal stopt de machine nog steeds."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 219,
+  "q": "Wat beschrijft de diagnostic coverage (DC)?",
+  "a": [
+   "Hoeveel gevaarlijke fouten het systeem opmerkt",
+   "Hoeveel sensoren één veiligheidsrelais tegelijk kan lezen",
+   "Hoe lang een onderdeel werkt voordat het uitvalt",
+   "Hoe snel de machine stopt na een aanvraag"
+  ],
+  "why": "Terugmeldcontacten en kanaalvergelijking verhogen de DC. Het is een van de vier ingangen voor het behaalde PL."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 220,
+  "q": "Een regelaar moet een zware zaag afremmen voordat de spanning wordt afgeschakeld. Welke stopcategorie is dat?",
+  "a": [
+   "Stopcategorie 1",
+   "Stopcategorie 0",
+   "Stopcategorie 2",
+   "Stopcategorie 3"
+  ],
+  "why": "Categorie 1: gecontroleerde stop, daarna wordt de spanning weggenomen. Categorie 0 laat de zaag lang uitlopen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 221,
+  "q": "De PLC geeft het run-signaal, maar de regelaar start niet en toont geen fout. Wat controleer je eerst?",
+  "a": [
+   "De parameter voor de commandobron van de regelaar",
+   "De parameter voor de oploptijd in de regelaar",
+   "De parameter voor het nominale toerental van de motor",
+   "De kleur van de afscherming van de motorkabel"
+  ],
+  "why": "Als de regelaar nog naar zijn toetsenbord of het netwerk luistert, doet een klemsignaal niets. Controleer daarna de enable- en STO-ingangen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 222,
+  "q": "Waarom kan een te korte afloopramp een regelaar laten uitvallen?",
+  "a": [
+   "De motor wordt een generator en verhoogt de DC-tussenkring",
+   "De motor heeft meer stroom nodig om sneller af te remmen",
+   "De netspanning stijgt als de motor afremt",
+   "Het thermisch relais kan het snel dalende toerental niet volgen"
+  ],
+  "why": "De last duwt de motor. De energie komt terug in de regelaar en de spanning van de DC-tussenkring stijgt tot hij uitvalt."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 223,
+  "q": "Waar dient een remweerstand op een regelaar voor?",
+  "a": [
+   "Hij verbrandt de energie die bij het remmen terugkomt",
+   "Hij begrenst de stroom als de motor start",
+   "Hij beschermt de motorkabel tegen kortsluiting",
+   "Hij houdt de regelaar warm als de motor uit is"
+  ],
+  "why": "Daarmee kan de regelaar een zware last snel afremmen zonder overspanningsfout."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 224,
+  "q": "Wat is in PackML het verschil tussen Held en Suspended?",
+  "a": [
+   "Held: eigen probleem. Suspended: wacht op de lijn",
+   "Held: een veiligheidsstop. Suspended: een normale stop",
+   "Held: de handmatige modus. Suspended: de automatische modus",
+   "Held: einde van de order. Suspended: begin van de order"
+  ],
+  "why": "Het vertelt de lijn en het stilstandrapport wie de stop veroorzaakte: deze machine of zijn buren."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 225,
+  "q": "Waarom vragen fabrieken om PackML op nieuwe machines?",
+  "a": [
+   "Elke machine meldt dezelfde states en tags",
+   "Elke machine gebruikt dan hetzelfde PLC-merk",
+   "Elke machine heeft dan geen veiligheidssysteem nodig",
+   "Elke machine draait dan op dezelfde snelheid"
+  ],
+  "why": "De operators leren één model, en de lijnbesturing en het rapportagesysteem lezen alle machines op dezelfde manier."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 226,
+  "q": "Wat betekenen de letters in de tag FIC-203?",
+  "a": [
+   "Flow, indicating, controller, loop 203",
+   "Frequency, input, contactor, paneel 203",
+   "Fault, interlock, circuit, tekening 203",
+   "Filter, inlet, cooling, leidingnummer 203"
+  ],
+  "why": "ISA 5.1: de eerste letter is de gemeten grootheid, de volgende letters zijn de functies, het nummer is de loop."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 227,
+  "q": "Waar dient een loopschema (loop diagram) voor?",
+  "a": [
+   "Om één signaal te volgen van het veld tot de I/O-kaart",
+   "Om elke leiding, tank en pomp van de hele fabriek te tonen",
+   "Om alle alarmen met hun instelgrenzen op te sommen",
+   "Om de volgorde van de stappen in een sequentie te tonen"
+  ],
+  "why": "Eén pagina per loop met elke klem. Het is het storingzoek-document voor één enkel signaal."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 228,
+  "q": "Wat controleer je voordat je een programma op een draaiende fabriek wijzigt?",
+  "a": [
+   "Online en offline zijn gelijk, en je hebt een back-up",
+   "Op de HMI is het nieuwste kleurenschema geïnstalleerd",
+   "De fabrieksmanager heeft het gebouw voor de hele dag verlaten",
+   "De PLC is een hele minuut uitgeschakeld geweest"
+  ],
+  "why": "Vergelijk eerst. Als de PLC wijzigingen bevat die niet in jouw bestand staan, zou je download ze wissen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 229,
+  "q": "Wat is het verschil tussen FAT en SAT?",
+  "a": [
+   "FAT is bij de bouwer, SAT is op de locatie van de klant",
+   "FAT is voor veiligheid, SAT alleen voor de software",
+   "FAT wordt gedaan door operators, SAT door programmeurs",
+   "FAT is een snelle test, SAT een lange test met volle belasting"
+  ],
+  "why": "Factory acceptance test voor de verzending, site acceptance test na de installatie. Beide volgen een schriftelijke testlijst."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 230,
+  "q": "Noem de belangrijkste stappen van lock-out, tag-out.",
+  "a": [
+   "Scheiden, vergrendelen, opgeslagen energie afvoeren, controleren",
+   "Noodstop indrukken, bordje ophangen, dan aan het werk",
+   "De PLC stoppen, uitgangen geforceerd uit, aan het werk",
+   "De operator bellen, de afscherming openen, naar binnen reiken"
+  ],
+  "why": "Iedereen vergrendelt met een eigen hangslot, en de spanningsloze toestand wordt aangetoond voordat er gewerkt wordt."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 231,
+  "q": "Waarom een ENUM gebruiken voor de stappen van een sequentie?",
+  "a": [
+   "Leesbare namen, gecontroleerd door de compiler",
+   "De sequentie draait dan in een kortere tijd",
+   "De stappen hebben dan geen geheugen in de CPU nodig",
+   "De sequentie kan dan een kapotte stap overslaan"
+  ],
+  "why": "State = Heating is duidelijk in de code en in de watch table. Een typefout wordt een compilatiefout."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 232,
+  "q": "Hoe bestuurt een PLC een industriële robot in een cel?",
+  "a": [
+   "Hij kiest een job en start die met een handshake",
+   "Hij stuurt elke aspositie naar de robotarm",
+   "Hij laadt elke cyclus een nieuw programma in de robot",
+   "Hij schakelt de robotmotoren met magneetschakelaars"
+  ],
+  "why": "De robotcontroller beweegt de arm. De PLC geeft jobnummer en START, en wacht op BUSY, DONE en zonesignalen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 233,
+  "q": "Wat is een interferentiezone-signaal tussen een robot en een machine?",
+  "a": [
+   "Een signaal dat zegt dat de robot buiten de machine is",
+   "Een signaal dat zegt dat de robot nu een interne fout heeft",
+   "Een signaal dat de producten telt die de robot heeft verplaatst",
+   "Een signaal dat de snelheid van de robotarm instelt"
+  ],
+  "why": "Deurbewegingen en machinestarts zijn ermee vergrendeld, zodat robot en machine nooit in dezelfde ruimte zijn."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 234,
+  "q": "Een robotcel stopt en niets beweegt. De PLC staat in stap 20 ‘robotjob’. Wat controleer je?",
+  "a": [
+   "Welk handshake-signaal ontbreekt: BUSY of DONE",
+   "Of het HMI-scherm de juiste kleuren toont",
+   "Of de PLC-batterij eerder dit jaar is vervangen",
+   "Of de celverlichting binnen aan staat"
+  ],
+  "why": "De stap vertelt waarop de PLC wacht. Kijk naar READY, BUSY, DONE aan beide kanten, dan naar de eigen melding van de robot."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 235,
+  "q": "Wat is het verschil tussen een jump en een MCR-zone?",
+  "a": [
+   "Jump: rungs worden niet gescand. MCR: gescand als false",
+   "Jump: voor veiligheidskringen. MCR: alleen voor normale logica",
+   "Jump: gaat alleen achteruit. MCR: gaat alleen vooruit",
+   "Jump: reset alle timers. MCR: houdt alle timers vast"
+  ],
+  "why": "Na een jump behouden de uitgangen hun laatste toestand. In een MCR-zone die uit is, vallen normale coils af en worden TON-timers gereset."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 236,
+  "q": "Kan een MCR-instructie de noodstopkring vervangen?",
+  "a": [
+   "Nee, hij verandert alleen hoe rungs worden opgelost",
+   "Ja, als de zone alle uitgangen omvat",
+   "Ja, als de CPU een snel modern type is",
+   "Ja, maar alleen op machines met één motor"
+  ],
+  "why": "Een noodstop moet bedraad zijn of via veiligheidshardware lopen. Software in een gewone PLC is geen veiligheidsfunctie."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 237,
+  "q": "Een camera keurt producten, en een afkeurarm zit vier producten verder. De producten komen op willekeurige tijden. Hoe volg je het resultaat?",
+  "a": [
+   "Elk resultaat in een FIFO opslaan en bij de arm uitlezen",
+   "Eén geheugenbit gebruiken en bij elk nieuw product overschrijven",
+   "Bij de camera een timer starten en afkeuren als de tijd om is",
+   "Elk vierde product afkeuren dat langs de arm komt"
+  ],
+  "why": "Een FIFO bewaart de resultaten in de volgorde van de producten. Bij een vaste machinecyclus doet een schuifregister hetzelfde."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 238,
+  "q": "Waarom vermijden veel engineers jumps in nieuwe programma’s?",
+  "a": [
+   "Overgeslagen uitgangen behouden hun toestand; moeilijk te volgen",
+   "Jumps maken de scan time van de PLC veel langer",
+   "Jumps zijn volgens de IEC-norm niet toegestaan in ladder",
+   "Jumps slijten het geheugen van de CPU sneller dan coils"
+  ],
+  "why": "Een block met een enable-ingang doet hetzelfde en is online makkelijk te lezen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 239,
+  "q": "Een veiligheidsrelais reset niet nadat een noodstop is losgelaten. Beide ingangs-LED’s branden. Wat controleer je?",
+  "a": [
+   "De terugmeldlus en of beide kanalen geopend zijn",
+   "Alleen de motorstroom en de instelling van het thermisch relais",
+   "Het PLC-programma op een ontbrekende resetrung",
+   "De netspanning op de drie motorfasen"
+  ],
+  "why": "Typische oorzaken: een magneetschakelaar die niet is afgevallen (terugmeldlus open), een fout in de resetknop, of een kanaal dat nooit is geopend (vastgelast contact)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 240,
+  "q": "Wanneer is automatische start van een veiligheidsrelais toegestaan?",
+  "a": [
+   "Alleen als niemand in de gevarenzone kan zijn",
+   "Altijd, want het bespaart de operator wat tijd",
+   "Nooit: elk veiligheidsrelais heeft een resetknop nodig",
+   "Alleen als de machine meer dan één noodstop heeft"
+  ],
+  "why": "Als iemand achter het hek of het lichtgordijn kan staan, mag het sluiten de machine niet herstarten: een handmatige, bewaakte reset is nodig."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 241,
+  "q": "Waarvoor wordt een veiligheidsrelais met vertraagde contacten gebruikt?",
+  "a": [
+   "Een regelaar die eerst moet afremmen",
+   "Een motor die een ster-driehoekstart nodig heeft",
+   "Een lamp die voor de start moet knipperen",
+   "Een PLC die tijd nodig heeft om op te starten"
+  ],
+  "why": "Stopcategorie 1: de directe contacten laten de regelaar afremmen, de vertraagde contacten schakelen na de ingestelde tijd de spanning af."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 0,
+  "q": "Fieldbus of industrieel Ethernet: wat is het belangrijkste verschil?",
+  "a": [
+   "Fieldbussen gebruiken seriële kabels (RS-485, CAN); industrieel Ethernet gebruikt Ethernet-kabels en switches",
+   "Fieldbussen gebruiken Ethernet-kabels en switches; industrieel Ethernet gebruikt seriële RS-485- of CAN-kabels",
+   "Fieldbussen voeren alleen digitale aan/uit-signalen; industrieel Ethernet alleen analoge sensorwaarden",
+   "Fieldbussen hebben helemaal geen apparaatbestand nodig; industrieel Ethernet heeft per apparaat een GSD- of EDS-bestand nodig"
+  ],
+  "why": "Klassieke fieldbussen: PROFIBUS, CANopen, DeviceNet. Industrieel Ethernet: PROFINET, EtherNet/IP, EtherCAT, Modbus TCP. Nieuwe machines gebruiken bijna altijd Ethernet."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 1,
+  "q": "Cyclische (impliciete) of acyclische (expliciete) communicatie?",
+  "a": [
+   "Cyclisch: I/O-data automatisch met een vaste snelheid verstuurd. Acyclisch: alleen op verzoek, bijv. een parameter",
+   "Cyclisch: alleen op verzoek, bijv. een parameter lezen. Acyclisch: I/O-data automatisch met een vaste snelheid verstuurd",
+   "Cyclisch: alleen data voor de HMI-schermen. Acyclisch: alle I/O-data tussen de PLC en zijn apparaten",
+   "Cyclisch: data via koperkabel. Acyclisch: data via glasvezel tussen schakelkasten"
+  ],
+  "why": "Cyclisch = PROFINET RT-data of EtherNet/IP impliciete I/O. Acyclisch = record read / write of een expliciete MSG."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 2,
+  "q": "Wat betekent deterministisch voor een industrieel netwerk?",
+  "a": [
+   "Data komt elke cyclus binnen een bekende, gegarandeerde tijd aan",
+   "Het netwerk verliest nooit één pakket, ook niet met slechte kabels",
+   "Het netwerk draait altijd op topsnelheid, 1 Gbit/s of meer",
+   "Elk apparaat krijgt zijn IP-adres automatisch van een server"
+  ],
+  "why": "Motion control heeft zowel snelheid als determinisme nodig (IRT, EtherCAT)."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 3,
+  "q": "Master / slave, client / server, producer / consumer: wat past bij Modbus TCP?",
+  "a": [
+   "Client / server: de client (PLC of SCADA) vraagt, de server antwoordt",
+   "Producer / consumer: elk apparaat stuurt zijn data elke cyclus zelf",
+   "Publish / subscribe: apparaten sturen naar een broker, anderen abonneren zich op topics",
+   "Token passing: een token gaat rond en alleen wie het vasthoudt mag data sturen"
+  ],
+  "why": "EtherNet/IP gebruikt producer / consumer, MQTT publish / subscribe."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 4,
+  "q": "PLC 192.168.0.10 / 24 en regelaar 192.168.1.20 / 24. Kunnen ze rechtstreeks praten?",
+  "a": [
+   "Nee: verschillende subnets. Ze hebben hetzelfde subnet of een router nodig",
+   "Ja: alle 192.168-adressen zijn privé, dus ze bereiken elkaar altijd",
+   "Ja: een /24-masker controleert alleen de eerste twee getallen van het adres",
+   "Nee: twee apparaten kunnen alleen rechtstreeks praten als hun laatste getallen gelijk zijn"
+  ],
+  "why": "/24 = masker 255.255.255.0: de eerste drie getallen moeten overeenkomen."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 5,
+  "q": "Maximale lengte van één koperen Ethernet-segment (100BASE-TX)?",
+  "a": [
+   "100 m",
+   "10 m",
+   "1000 m",
+   "300 m"
+  ],
+  "why": "Langer: een switch ertussen, of glasvezel."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 6,
+  "q": "Waarom een managed switch in een machinenetwerk?",
+  "a": [
+   "Diagnose, VLAN’s, IGMP snooping, ringredundantie en poortbeveiliging",
+   "Al het verkeer wordt sneller, omdat managed switches helemaal geen vertraging toevoegen",
+   "Unmanaged switches kunnen PROFINET- of EtherNet/IP-frames helemaal niet doorgeven",
+   "Hij vervangt de firewall, dus er zijn geen andere beveiligingsmaatregelen nodig"
+  ],
+  "why": "Unmanaged switches werken voor kleine machines, maar geven geen diagnose."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 7,
+  "q": "Lijn-, ster- of ringtopologie: welke blijft werken als één kabel breekt?",
+  "a": [
+   "Ring met een redundantieprotocol (MRP of DLR)",
+   "Lijn: de apparaten na de breuk werken nog",
+   "Ster: de switch stuurt de data om de breuk heen",
+   "Lijn met een afsluitweerstand aan beide uiteinden"
+  ],
+  "why": "In een lijn raakt alles na de breuk verloren. Een ring (MRP voor PROFINET, DLR voor EtherNet/IP) stuurt de data de andere kant op."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 8,
+  "q": "Welk bestand beschrijft een apparaat voor de engineeringtool?",
+  "a": [
+   "Een apparaatbeschrijvingsbestand: GSDML, EDS, ESI of IODD",
+   "De pdf-handleiding, geïmporteerd in de hardwarecatalogus",
+   "Een Wireshark-opname van het opstarten van het apparaat",
+   "Het firmwarebestand van het apparaat, geladen vanaf een USB-stick"
+  ],
+  "why": "GSD / GSDML: PROFIBUS / PROFINET. EDS: EtherNet/IP, DeviceNet, CANopen. ESI: EtherCAT. IODD: IO-Link. Installeer het voordat je het apparaat toevoegt."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 9,
+  "q": "Waarvoor wordt een VLAN gebruikt?",
+  "a": [
+   "Eén switchnetwerk opsplitsen in aparte logische netwerken",
+   "Wi-Fi sneller maken door meer radiokanalen tegelijk te gebruiken",
+   "24 V-voeding via de datakabel naar alle apparaten sturen",
+   "Alle data versleutelen zodat niemand de pakketten kan lezen"
+  ],
+  "why": "Segmentatie is ook een basismaatregel voor cyberbeveiliging."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 10,
+  "q": "Wat is polling?",
+  "a": [
+   "De master vraagt elk apparaat om beurten; elk antwoordt alleen als het gevraagd wordt",
+   "Elk apparaat stuurt zijn data zelf zodra zijn waarde is veranderd",
+   "Alle apparaten sturen tegelijk en de switch sorteert de data",
+   "De PLC meet de busspanning om te zien welke apparaten aanwezig zijn"
+  ],
+  "why": "Modbus RTU, AS-i en LIN werken zo."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 11,
+  "q": "Wat is een gateway?",
+  "a": [
+   "Een apparaat dat vertaalt tussen twee netwerken, bijv. Modbus RTU naar PROFINET",
+   "Een switch die twee Ethernet-segmenten verbindt die hetzelfde protocol gebruiken",
+   "Een repeater die een RS-485-lijn langer maakt, met hetzelfde protocol",
+   "Een firewall die al het verkeer van het kantoornetwerk naar de PLC blokkeert"
+  ],
+  "why": "Typisch om een oud apparaat of een apparaat van een derde partij op je PLC aan te sluiten."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 12,
+  "q": "Half duplex of full duplex?",
+  "a": [
+   "Half: één richting tegelijk (RS-485, CAN). Full: beide tegelijk (Ethernet)",
+   "Half: de helft van de baudrate (RS-485). Full: de volle baudrate (Ethernet)",
+   "Half: één draadpaar, geen massa nodig. Full: twee draadparen, altijd op glasvezel",
+   "Half: data alleen van master naar slave. Full: data ook van slave terug"
+  ],
+  "why": "Full duplex is één reden dat geschakeld Ethernet geen collisions heeft."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 13,
+  "q": "Waarom zijn er geen collisions op geschakeld industrieel Ethernet?",
+  "a": [
+   "Elke verbinding is full duplex; de switch stuurt elk pakket alleen naar zijn poort",
+   "Ethernet is zo snel dat twee pakketten nooit op dezelfde kabel kunnen samenkomen",
+   "Apparaten geven een token door en alleen het apparaat met het token mag sturen",
+   "Collisions gebeuren nog steeds, maar de PLC verbergt ze en herhaalt elk frame"
+  ],
+  "why": "Elke kabel is een privépad in beide richtingen. Oud Ethernet met hubs had collisions; switches maakten daar een einde aan."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 14,
+  "q": "Wat betekent producer / consumer (PROFINET, EtherNet/IP)?",
+  "a": [
+   "Elk apparaat stuurt zijn data elke cyclus zelf; wie het nodig heeft, gebruikt het",
+   "De PLC vraagt elk apparaat om beurten en elk apparaat antwoordt alleen als het gevraagd wordt",
+   "Alleen de producer mag data ontvangen; consumers mogen er alleen data naartoe sturen",
+   "Data wordt één keer bij het opstarten verstuurd en dan in het geheugen van de consumer bewaard"
+  ],
+  "why": "Sneller en eenvoudiger dan polling, omdat er geen verzoeken nodig zijn."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 15,
+  "q": "Waarom zet EtherCAT elk apparaat in één frame?",
+  "a": [
+   "Een frame is minstens 64 bytes, dus één gedeeld frame verspilt veel minder tijd",
+   "Omdat elk EtherCAT-apparaat maar één frame per seconde kan ontvangen",
+   "Om kabel te besparen, want dan delen alle apparaten één koperen draadpaar",
+   "Voor de beveiliging: één frame is moeilijker te lezen met Wireshark dan veel frames"
+  ],
+  "why": "Eén frame, veel apparaten = zeer korte cyclustijden."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 16,
+  "q": "Big-endian of little-endian?",
+  "a": [
+   "De volgorde van bytes in een word: hoge byte eerst of lage byte eerst",
+   "De volgorde van bits op de lijn: startbit eerst of stopbit eerst",
+   "Welk uiteinde van een RS-485-lijn de afsluitweerstand moet krijgen",
+   "Of een apparaat het eerste of het laatste in een daisy chain is"
+  ],
+  "why": "Modbus stuurt de hoge byte van elk register eerst. De volgorde van twee registers voor 32-bit waarden ligt niet vast."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 17,
+  "q": "Wat is de update time (cyclus / RPI) van een netwerkapparaat?",
+  "a": [
+   "Hoe vaak zijn I/O-data wordt uitgewisseld; sneller betekent meer netwerkbelasting",
+   "Hoe lang het apparaat nodig heeft om op te starten nadat de spanning weer is ingeschakeld",
+   "Hoe vaak het apparaat op de server van de fabrikant naar nieuwe firmware zoekt",
+   "Hoe lang de kabel naar het apparaat mag zijn bij de gekozen snelheid"
+  ],
+  "why": "Kies hem op basis van het proces: een klepeiland heeft ms nodig, voor een temperatuur is 100 ms ruim voldoende."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 18,
+  "q": "Waarom een daisy chain (in en uit bij elk apparaat) op RS-485, CAN en PROFIBUS en geen ster?",
+  "a": [
+   "Signalen weerkaatsen op open kabeluiteinden; een afgesloten lijn houdt ze schoon",
+   "Het is alleen goedkoper; een ster zou de signalen even goed voeren",
+   "Elk apparaat heeft twee kabels nodig om zijn adres van zijn buren te krijgen",
+   "Een ster zou voor elke tak van het netwerk een aparte master nodig hebben"
+  ],
+  "why": "Korte stubs worden getolereerd; lange takken veroorzaken fouten."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 19,
+  "q": "RS-232 of RS-485?",
+  "a": [
+   "RS-232: punt-tot-punt, ongeveer 15 m. RS-485: multi-drop, ongeveer 1200 m",
+   "RS-232: multi-drop, tot ongeveer 1200 m. RS-485: punt-tot-punt, ongeveer 15 m",
+   "RS-232: voor Ethernet-apparaten. RS-485: alleen voor PROFIBUS DP-netwerken",
+   "RS-232: differentieel, twee draden. RS-485: één draad gemeten tegen massa"
+  ],
+  "why": "RS-485 is differentieel en multi-drop. Modbus RTU en PROFIBUS gebruiken het."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 20,
+  "q": "Een apparaat staat ingesteld op 9600 8N1. Wat betekent dat?",
+  "a": [
+   "9600 bits per seconde, 8 databits, geen pariteit, 1 stopbit",
+   "9600 bytes per seconde, 8 bits per word, geen CRC, 1 startbit",
+   "Slave-adres 9600, 8 te lezen registers, knooppuntnummer 1",
+   "Maximaal 9600 apparaten, 8 netwerken, geen gateways, 1 master"
+  ],
+  "why": "Beide kanten moeten precies dezelfde instellingen gebruiken, anders lezen ze alleen onzin."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 21,
+  "q": "Waarom begint elke seriële byte met een startbit?",
+  "a": [
+   "Er is geen klokdraad: het startbit zegt dat nu een byte begint",
+   "Het is een eenvoudige foutcontrole: een beschadigde byte heeft geen startbit",
+   "Het wekt de PLC uit slaap, zodat hij de seriële poort kan lezen",
+   "Het bevat het adres van het apparaat dat de byte moet lezen"
+  ],
+  "why": "Na het startbit bemonstert de ontvanger elk bit in het midden, met zijn eigen klok."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 22,
+  "q": "Hoe verbind je TX en RX tussen twee RS-232-apparaten?",
+  "a": [
+   "TX van de een naar RX van de ander (gekruist), plus massa",
+   "TX naar TX en RX naar RX (recht), plus massa",
+   "Alleen de twee TX-pennen samen; RX wordt niet gebruikt",
+   "Op welke manier dan ook: de poort vindt zelf de juiste pennen"
+  ],
+  "why": "Als beide TX-pennen samenkomen, praten beide in elkaar en luistert niemand. Een nulmodemkabel kruist ze."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 23,
+  "q": "Wat is een UART?",
+  "a": [
+   "De chip die een byte omzet in een rij bits op een draad, en terug",
+   "De speciale kabel die TX en RX tussen twee apparaten kruist",
+   "Een Modbus-functiecode die meerdere registers tegelijk leest",
+   "Een kleine netwerkswitch die in elk seriëel apparaat is ingebouwd"
+  ],
+  "why": "Elke seriële poort heeft er een. RS-232 / RS-485 voegen alleen de spanningen en draden toe."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 24,
+  "q": "Waar dient het pariteitsbit voor?",
+  "a": [
+   "Eén beschadigd bit opsporen: het aantal enen moet even (of oneven) zijn",
+   "Beschadigde bits herstellen, zodat de byte nooit opnieuw verstuurd hoeft te worden",
+   "Het adres bevatten van het apparaat waarnaar de byte wordt gestuurd",
+   "De ontvanger vertellen welke baudrate de zender nu gebruikt"
+  ],
+  "why": "Het vindt één fout bit, niet twee. Protocollen voegen een CRC toe voor betere controle."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 25,
+  "q": "Hoe lang duurt één byte bij 9600 baud met 8N1?",
+  "a": [
+   "Ongeveer 1 ms (10 bits × 104 µs)",
+   "Ongeveer 1 µs (8 bits × 0.1 µs)",
+   "Ongeveer 1 s (10 bits × 0.1 s)",
+   "Ongeveer 8 ms (8 bits × 1 ms)"
+  ],
+  "why": "Start + 8 data + stop = 10 bits. Daarom voelen seriële verbindingen traag met veel apparaten."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 26,
+  "q": "Waarom kan RS-485 veel verder dan RS-232?",
+  "a": [
+   "Het stuurt elk bit als verschil tussen twee draden, zodat storing wegvalt",
+   "Het gebruikt een veel hogere spanning, zodat storing te klein is om iets uit te maken",
+   "Er zit glasvezel in de kabel, zodat elektrische storing er nooit bij kan",
+   "Het is altijd trager, en trage signalen kunnen elke afstand afleggen"
+  ],
+  "why": "Twisted pair + verschil = storingsongevoeligheid. RS-232 meet tegen massa, die storing opvangt."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 27,
+  "q": "Kunnen op een 2-draads RS-485-lijn twee apparaten tegelijk zenden?",
+  "a": [
+   "Nee: één paar betekent één zender tegelijk; het protocol bepaalt wie",
+   "Ja: elk apparaat zendt op zijn eigen frequentie, zoals een radiozender",
+   "Ja, maar alleen als de baudrate op alle apparaten op 9600 of lager staat",
+   "Nee: alleen de master mag ooit zenden; slaves sturen nooit iets terug"
+  ],
+  "why": "Daarom heeft Modbus RTU één master die vraagt."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 28,
+  "q": "Waarom een CRC aan het eind van een Modbus RTU-frame?",
+  "a": [
+   "Zodat de ontvanger kan controleren dat geen enkele byte onderweg is beschadigd",
+   "Zodat de ontvanger weet voor welk slave-adres het frame is",
+   "Zodat beide kanten de baudrate kunnen afspreken voordat ze data sturen",
+   "Zodat niemand de data kan lezen, omdat de CRC ze versleutelt"
+  ],
+  "why": "Als de CRC niet klopt, wordt het frame weggegooid en meldt de master een fout."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 29,
+  "q": "Modbus RTU en Modbus TCP?",
+  "a": [
+   "RTU: serieel met CRC. TCP: dezelfde registers via Ethernet, poort 502",
+   "RTU: via Ethernet, poort 502. TCP: serieel RS-232 met een CRC",
+   "RTU: alleen holding registers. TCP: coils en input registers, maar geen holding",
+   "RTU: alleen om data te lezen. TCP: om data naar de apparaten te schrijven"
+  ],
+  "why": "Gateways zetten het ene om in het andere."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 30,
+  "q": "De vier Modbus-datatabellen?",
+  "a": [
+   "Coils, discrete inputs, holding registers, input registers",
+   "Ingangen, uitgangen, timers en counters, zoals in de PLC",
+   "Bits, bytes, strings en floats, met een tabel per datatype",
+   "Coils, flags, data blocks en diagnoseregisters"
+  ],
+  "why": "Registers zijn 16-bit words."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 31,
+  "q": "Wat doet functiecode 03?",
+  "a": [
+   "Holding registers lezen",
+   "Eén coil schrijven",
+   "Input registers lezen",
+   "Eén register schrijven"
+  ],
+  "why": "01 coils lezen, 02 discrete inputs lezen, 03 holding lezen, 04 input registers lezen, 05 / 06 één coil / register schrijven, 15 / 16 meerdere schrijven."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 32,
+  "q": "Wat doet functiecode 16?",
+  "a": [
+   "Meerdere holding registers schrijven",
+   "Meerdere input registers lezen",
+   "Eén holding register schrijven",
+   "Meerdere discrete inputs lezen"
+  ],
+  "why": "Gebruik 06 voor één register, 16 voor meerdere (bijv. een 32-bit waarde)."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 33,
+  "q": "In een handleiding staat register 40011. Welk adres zet je in het verzoek?",
+  "a": [
+   "Offset 10 (40001 = offset 0); controleer met één testleesactie",
+   "Offset 40011, precies het nummer uit de handleiding",
+   "Offset 11, omdat Modbus-adressen altijd bij 1 beginnen",
+   "Offset 4, omdat de 4 de tabel met holding registers aanduidt"
+  ],
+  "why": "40001 is offset 0, dus 40011 is offset 10. Sommige tools gebruiken 1-gebaseerde nummers: controleer met één testleesactie. De off-by-one is de meest gemaakte Modbus-fout."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 34,
+  "q": "Een 32-bit float via Modbus wordt als onzin gelezen. Meest waarschijnlijk?",
+  "a": [
+   "De woordvolgorde van de twee registers verschilt tussen de apparaten",
+   "Modbus kan helemaal geen floats voeren, alleen 16-bit integerwaarden",
+   "De baudrate klopt niet, dus elk tweede bit gaat onderweg verloren",
+   "De kabel is te lang, dus de hoge bytes komen altijd te laat aan"
+  ],
+  "why": "Probeer word swap in de driverinstellingen en vergelijk met een bekende waarde."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 35,
+  "q": "Hoeveel slaves op één Modbus RTU-lijn, en welke adressen?",
+  "a": [
+   "Adressen 1–247 (0 = broadcast); 32 unit loads per segment",
+   "Adressen 0–125 (126 = standaard); 126 apparaten per segment",
+   "Alleen adressen 1–8; één master en acht slaves per lijn",
+   "Adressen 1–63 (0 = de master); 64 apparaten per segment"
+  ],
+  "why": "Adressen 1–247, 0 = broadcast. Elektrisch 32 unit loads per RS-485-segment. Meer apparaten: repeaters of apparaten met 1/8 unit load."
+ }
+]

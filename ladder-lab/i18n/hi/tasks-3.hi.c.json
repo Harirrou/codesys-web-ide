@@ -1,0 +1,446 @@
+[
+{
+"id": "fixture",
+"level": 6,
+"plant": "fixture",
+"title": "Fixture station 2/5: दो tools, दो sequences",
+"brief": "पूरी machine ladder में। Part 1 की तरह tool की पहचान करें, फिर part लोड होने पर और <b>START</b> पर: <b>Tool A</b> एक-एक करके <b>1 → 2 → 3</b> clamp करता है, <b>2 s</b> process करता है, <b>3 → 2 → 1</b> release करता है। <b>Tool B</b> जोड़ों में <b>1+2 → 3+4 → 5+6</b> clamp करता है, <b>3 s</b> process करता है, <b>सब एक साथ</b> release करता है। फिर “Remove the part” (amber) और हर tool के अच्छे parts को MW24 / MW25 में गिनें। <b>Clamp watchdog</b>: जो clamp 2 s में बंद न हो → alarm 3। Cycle के दौरान <b>STOP</b> → alarm 4। जो clamp tool में है ही नहीं, उसे कभी न चलाएँ। HMI messages 5 clamping, 6 processing, 7 unclamping, 8 part हटाएँ।",
+"hints": [
+"हर tool को steps का अपना block दें: Tool A 10–18, Tool B 30–38। Ready step तय करता है कि कौन-सा block चलेगा।",
+"हर clamp valve को step ranges से decode करें, जैसे clamp 2 = (12…15) OR (31…34)। Clamps 4–6 सिर्फ़ Tool B के steps में आते हैं।",
+"Watchdog: जब भी MW22 पिछले scan से अलग हो तो timer को RST करें (CMP(MW22<>MW23)), clamping steps में TON चलाएँ, और अंत में MOV(MW22,MW23)।"
+],
+"tests": [
+"Power-up पर tool की पहचान करता है",
+"Tool A: clamp 1→2→3, process, release 3→2→1",
+"Tool B: जोड़े 1+2, 3+4, 5+6, process, सब release",
+"Unknown tool और ख़राब label",
+"Clamp watchdog",
+"STOP, फिर RESET"
+]
+},
+{
+"id": "fixture-man",
+"level": 6,
+"plant": "fixture",
+"title": "Fixture station 3/5: HMI पर MANUAL mode",
+"brief": "अपने 2-tool ladder program को (वह starter के रूप में लोड है) <b>mode selector</b> के साथ बढ़ाएँ। <b>OFF</b> (I4.0 = I4.1 = 0): step 0, सारे valves off, HMI message <b>17</b>। <b>AUTO</b> (I4.1): बिल्कुल पहले जैसा। <b>MANUAL</b> (I4.0), tool की पहचान होने के बाद: step <b>80</b>, message <b>10</b>, amber lamp। हर HMI clamp key C1 … C6 (I3.0 … I3.5) अपने clamp को <b>toggle</b> करती है, पर सिर्फ़ वे clamps जो tool में हैं। <b>SCREW</b> key (I3.6) दबाए रखने तक screwdriver चलाती है, <b>सिर्फ़ तब जब tool के सारे clamps बंद हों और part मौजूद हो</b>। Cycle के दौरान MANUAL में जाना: <b>alarm 7</b>, red lamp, process रुकता है, पर <b>clamps बंद रहते हैं</b>। किसी clamp के बंद रहते AUTO पर लौटना: step <b>70</b>, message <b>11</b> (“not home”), START नहीं; <b>RESET clamps खोलता है</b> और tool को फिर पढ़ता है। MANUAL में RESET alarm साफ़ करता है।",
+"hints": [
+"Modes को अपने step numbers दें: 80 = MANUAL, 70 = not home। एक rung NO(I4.0) CMP(MW22>=10) CMP(MW22<=38) MOV(80,MW22) MANUAL में ले जाता है। उससे ठीक पहले NO(I4.0) NO(M3.0) MOV(7,MW26) alarm 7 देता है अगर cycle चल रहा था।",
+"Toggle = हर clamp के लिए edge + memory bit। P(I3.0) COIL(M5.0) हर touch पर एक pulse देता है। फिर step 80 में M4.0 = (M5.0 AND NOT M4.0) OR (NOT M5.0 AND M4.0)। Step 80 के बाहर M4.0 को बस Q0.0 को follow करने दें: इसीलिए MANUAL में जाने पर हर clamp वहीं रहता है जहाँ था।",
+"दूसरा COIL(Q0.0) न जोड़ें! हर clamp valve rung में एक और branch जोड़ें: NO(M7.0), जहाँ M7.0 = step 70…80 AND M4.0। Clamps 4–6 के लिए CMP(MW21==2) जोड़ें ताकि Tool A को उस clamp पर कभी हवा न मिले जो उसमें है ही नहीं।",
+"MANUAL छोड़ना: एक bit “any valve on” (छह NO(Q0.x) parallel में) तय करता है कि step 70 (clamps पकड़े रहो) या step 0 (tool फिर पढ़ो)। OFF rung NC(I4.0) NC(I4.1) MOV(0,MW22) को सारे step rungs के बाद रखें।"
+],
+"tests": [
+"OFF: कुछ नहीं हिलता",
+"MANUAL: keys clamps को toggle करती हैं",
+"MANUAL: जो clamps हैं ही नहीं उनकी keys अनदेखी",
+"MANUAL: screw सिर्फ़ तब जब part के साथ clamped हो",
+"AUTO पर लौटने के लिए home चाहिए: RESET = home जाओ",
+"Cycle के बीच MANUAL clamps को बंद रखता है",
+"AUTO regression: Tool A cycle"
+]
+},
+{
+"id": "fixture-c",
+"level": 6,
+"plant": "fixture",
+"title": "Fixture station 4/5: Tool C जोड़ें",
+"brief": "Production ने तीसरा tool ख़रीदा। 2-tool ladder program को (starter के रूप में लोड है) बढ़ाएँ। <b>Tool C</b>: code <b>4004</b>, <b>4 clamps</b>: clamps <b>1+2</b> साथ, फिर <b>3</b>, फिर <b>4</b>; process <b>1.5 s</b>; <b>सब एक साथ</b> release। MW21 में tool number <b>3</b>, Tool C ready होने पर HMI message <b>15</b>, उसके parts <b>MW27</b> में गिनें। Tool A और Tool B बिल्कुल पहले जैसे चलने चाहिए, और unknown code पर alarm 2 फिर भी आना चाहिए। <i>ध्यान दें कि आपको कितने rungs छूने पड़ते हैं: इसीलिए बड़ी machines recipe tables इस्तेमाल करती हैं (ST version देखें)।</i>",
+"hints": [
+"Tool C को भी बाक़ी की तरह steps का अपना block दें: 50 ready, 51 clamps 1+2, 52 clamp 3, 53 clamp 4, 54 process (नया timer TON(T4,1500ms)), 55 चारों खुले, 58 part हटाएँ।",
+"“Unknown code” rungs से पहले code rung जोड़ें: CMP(MW22==1) NO(I0.5) CMP(AIW2==4004) MOV(50,MW22)।",
+"फिर हर उस rung पर जाएँ जो tool ranges की list बनाता है और Tool C के लिए एक branch जोड़ें: tool number, cycle active (STOP), watchdog, clamp valves 1–4, process, green और amber lamps, messages 5–8। इनमें से एक भूल जाना tool जोड़ते समय की classic bug है।"
+],
+"tests": [
+"Tool C: 1+2, 3, 4, process 1.5 s, एक साथ release",
+"AUTO regression: Tool A cycle",
+"Tool B अभी भी चलता है",
+"Unknown code अभी भी alarm देता है"
+]
+},
+{
+"id": "fixture-orders",
+"level": 6,
+"plant": "fixture",
+"title": "Fixture station 5/5: production orders और changeover",
+"brief": "Station अब एक <b>production plan</b> पर चलता है: <b>Tool A से 2 parts</b>, फिर <b>Tool B से 1</b>, फिर <b>Tool C से 1</b>। अपने 3-tool program से शुरू करें (starter के रूप में लोड है)। मौजूदा order HMI पर दिखाएँ: ज़रूरी tool <b>MW30</b> में, पूरे हुए parts <b>MW31</b> में, quantity <b>MW32</b> में। Order पूरा होने पर machine अगला tool माँगती है: message <b>12 / 13 / 14</b> (Tool A / B / C लगाएँ), amber lamp, green lamp नहीं, START blocked। अगर operator <b>ग़लत tool</b> लगा दे, तो barcode read पर उसे <b>alarm 6</b> से मना कर दें। पूरा plan हो जाने पर: message <b>16</b>, MW30 = 0; फिर HMI की <b>C/O</b> key (I3.7) plan को दोबारा लोड करती है।",
+"hints": [
+"Order index को एक word में रखें: MW33 = 1, 2, 3 (4 = plan पूरा)। इसे CMP(MW33==0) MOV(1,MW33) से शुरू करें। छोटे “table” rungs index को data में बदलते हैं: CMP(MW33==1) MOV(1,MW30) और CMP(MW33==1) MOV(2,MW32), वग़ैरह।",
+"एक bit M8.1 = CMP(MW21==MW30) का मतलब है “लगा हुआ tool वही है जो order को चाहिए”। NO(M8.1) को हर START rung और green lamp के साथ series में रखें। Ready step में जब यह off हो, तो 11 + MW30 (12/13/14) दिखाएँ।",
+"Remove-part steps में ADD(MW31,1,MW31) से गिनें (यह rung steps के “ready” पर लौटने से पहले रखें)। फिर CMP(MW31>=MW32) → ADD(MW33,1,MW33) और MOV(0,MW31)।",
+"ग़लत tool = read OK, code जाना-पहचाना है, पर वह order का tool नहीं है, जैसे CMP(AIW2==1001) CMP(MW30<>1)। इसे ready steps पर कूदने वाले rungs से पहले जाँचें।"
+],
+"tests": [
+"पहला order दिखाता है",
+"2 parts के बाद Tool B माँगता है",
+"ग़लत tool मना कर दिया जाता है (alarm 6)",
+"पूरा plan: A ×2, B, C",
+"C/O key plan को फिर लोड करती है"
+]
+},
+{
+"id": "pp-cycle",
+"level": 6,
+"plant": "pickplace",
+"title": "Pick & place 4/8: एक पूरा cycle",
+"brief": "सब कुछ जोड़ें। Home पर (axis pickup पर, Z ऊपर, ejector home) <b>START</b> दबाएँ: एक part <b>feed</b> करें (अगर part पहले से इंतज़ार में है तो यह छोड़ दें), <b>Z नीचे</b>, <b>grip</b>, <b>Z ऊपर</b>, <b>X दाएँ conveyor तक</b>, तब तक रुकें जब तक <b>place position ख़ाली</b> न हो (I1.6), <b>Z नीचे</b>, <b>release</b>, <b>Z ऊपर</b>, <b>X बाएँ pickup तक</b>। Z ऊपर न हो तो X कभी न चलाएँ। <b>Conveyor</b> (Q0.6) रखे हुए part को तब ले जाता है जब place position भरा हो, पर सिर्फ़ तब जब gripper ऊपर हो।",
+"hints": [
+"पहले step table लिखें। 0 idle, 1 eject, 2 ejector वापस, 3 Z नीचे, 4 grip, 5 Z ऊपर, 6 X conveyor तक, 7 place ख़ाली का इंतज़ार, 8 Z नीचे, 9 release, 10 Z ऊपर, 11 X pickup तक।",
+"Step 0 के दो निकास हैं: pickup ख़ाली हो तो 0 → 1, part पहले से वहाँ हो तो 0 → 3।",
+"“ख़ाली place का इंतज़ार” एक ऐसा step है जिसमें कोई output नहीं। Conveyor एक अलग छोटा rung है: NC(place free) AND Z ऊपर → conveyor ON।",
+"X को उसके target sensor से output rung के अंदर ही बंद करें (CMP(MW0==6) NC(I1.2)), सिर्फ़ step बदलने पर निर्भर न रहें।"
+],
+"tests": [
+"एक part conveyor तक पहुँचाता है",
+"सही क्रम में चलता है",
+"Conveyor पर ख़ाली जगह का इंतज़ार करता है",
+"पहले से इंतज़ार कर रहा part बिना feed किए उठाया जाता है",
+"Parts के बिना कुछ नहीं करना"
+]
+},
+{
+"id": "bug-pp-crash",
+"level": 6,
+"plant": "pickplace",
+"title": "Bug की खोज: gripper टकरा जाता है",
+"brief": "एक साथी ने समय बचाने के लिए pick & place cycle को “optimise” किया। अब station pickup से टकराता है, और वह ठीक होने पर conveyor के ऊपर parts गिरा देता है। Program starter के रूप में लोड है। <b>दोनों</b> bugs खोजें और ठीक करें। Task “Pick & place 4/8” वाला ही है।",
+"hints": [
+"इसे धीरे (¼×) चलाएँ और टकराव के समय step word MW0 देखें। उस step में कौन-से outputs ON हैं?",
+"X को “जब gripper ऊपर जा रहा हो” चलाने का मतलब है gripper के नीचे रहते चलाना। सिर्फ़ step 6 दाएँ चल सकता है।",
+"दूसरा bug: vacuum किस step में off होता है? Part पहले conveyor पर नीचे रखा होना चाहिए (step 9)।"
+],
+"tests": [
+"एक part conveyor तक पहुँचाता है",
+"सही क्रम में चलता है",
+"Conveyor पर ख़ाली जगह का इंतज़ार करता है",
+"पहले से इंतज़ार कर रहा part बिना feed किए उठाया जाता है",
+"Parts के बिना कुछ नहीं करना"
+]
+},
+{
+"id": "pp-sort",
+"level": 6,
+"plant": "pickplace",
+"title": "Pick & place 5/8: अलग parts, अलग जगहें",
+"brief": "अब parts मिले-जुले हैं। <b>Metal</b> parts <b>conveyor</b> पर जाते हैं, <b>plastic</b> parts <b>reject chute</b> में: axis को <b>बीच में</b>, chute sensor पर रुकना होगा। Metal sensor (I0.7) part को सिर्फ़ तब देखता है जब वह pickup पर बैठा हो, इसलिए उठाने से पहले <b>type याद रखें</b>। Metal parts <b>MW10</b> में और rejects <b>MW11</b> में गिनें। हर START पर एक cycle। Conveyor से लौटते समय axis chute sensor के पास से गुज़रता है: उसे वहाँ नहीं रुकना चाहिए।",
+"hints": [
+"Type को step 3 में याद रखें (gripper नीचे जा रहा है, part अभी pickup पर): RST(M1.0), फिर NO(I0.7) SET(M1.0)।",
+"Z ऊपर के बाद branch: step 5 → 6 (conveyor) अगर M1.0, 5 → 20 (chute) अगर NOT M1.0। Chute block 20–23 साझा “go home” step 11 में कूदकर ख़त्म होता है।",
+"Transition पर गिनें: ADD(MW10,1,MW10) को ऐसे rung पर रखें जिसकी शर्त 9 → 10 transition जैसी हो, और उससे पहले रखें।"
+],
+"tests": [
+"Metal part → conveyor",
+"Plastic part → chute पर रुकता है",
+"लौटते समय chute पर नहीं रुकता",
+"Metal, metal, plastic को sort करता है"
+]
+},
+{
+"id": "pp-auto",
+"level": 6,
+"plant": "pickplace",
+"title": "Pick & place 6/8: automatic mode और cycle stop",
+"brief": "Station को अपने आप चलाएँ। <b>START</b> (सिर्फ़ home पर) <b>automatic</b> operation शुरू करता है: cycle पर cycle, 5/8 की तरह sorting के साथ। चलते समय <b>Green lamp</b>। <b>STOP</b> (NC wired) एक <b>cycle stop</b> है: मौजूदा part पूरा होता है और station home पर रुकता है। Parts ख़त्म होने पर (magazine ख़ाली और pickup पर कुछ नहीं) station home पर रुकता है और <b>amber lamp</b> जलता है; parts न होने पर START मना है। Blocked conveyor gripper को उसके ऊपर बिना नीचे उतरे इंतज़ार कराता है।",
+"hints": [
+"एक run latch M0.2: (START AND at home) OR M0.2, STOP और “parts के बिना idle नहीं” के साथ series में।",
+"0 → 1 और 0 → 3 rungs में P(START) की जगह run bit लगाएँ। Sequence ख़ुद नहीं बदलती: STOP सिर्फ़ run bit साफ़ करता है, इसलिए cycle अपने अंत तक चलता है।",
+"Parts ख़त्म: M0.3 = NC(magazine has parts) NC(part at pickup)। उस पर सिर्फ़ step 0 में रुकें, cycle के बीच में कभी नहीं।"
+],
+"tests": [
+"अपने आप चलता है और sort करता है",
+"STOP = cycle stop: part पूरा करता है, home पर रुकता है",
+"Parts ख़त्म होने पर रुकता है",
+"Parts के बिना START कुछ नहीं करता",
+"Conveyor पर ख़ाली जगह का इंतज़ार करता है"
+]
+},
+{
+"id": "pp-home",
+"level": 6,
+"plant": "pickplace",
+"title": "Pick & place 7/8: watchdog, alarms और homing",
+"brief": "असली machines अटक जाती हैं। एक <b>watchdog</b> जोड़ें: गति का इंतज़ार करने वाला हर step <b>3 s</b> में पूरा होना चाहिए, वरना <b>alarm step 90</b> पर जाएँ: red lamp, गतियाँ off, automatic off, और अटका हुआ step <b>MW1</b> में रखें ताकि maintenance वाले को पता रहे कहाँ देखना है। Part कभी न गिराएँ: अगर vacuum ON था तो वह alarm में भी ON रहे। <b>RESET</b> (alarm में, या idle पर पर home में नहीं) station को सुरक्षित क्रम में <b>home</b> करता है: <b>पहले Z ऊपर, फिर X pickup तक</b>, और अगर कोई part अभी पकड़ा है तो उसे pickup पर वापस रख दें। START सिर्फ़ home पर काम करता है। “Jam the magazine”, “Jam the X axis”, “Power cut mid-cycle” और “Stopped between stations” से test करें।",
+"hints": [
+"Watchdog fixture station की तरह: MW0 पिछले scan (MW3) से अलग हो तो RST(T5), चलने वाले steps में TON(T5,3s) (step 0 नहीं, 7 “ख़ाली place का इंतज़ार” नहीं, 90 नहीं), और अंत में MOV(MW0,MW3)।",
+"Homing बस और steps हैं: 30 Z ऊपर → 31 X बाएँ → 32 तय करें: part पकड़ा है? → 33 नीचे → 34 release → 35 ऊपर → 0।",
+"Alarm और homing में vacuum को self-holding branch से रखें: CMP(MW0==90) NO(Q0.5) को सामान्य vacuum ranges के parallel में।"
+],
+"tests": [
+"Magazine jam → step number के साथ alarm",
+"X axis अटका → alarm 6, part कभी नहीं गिरता",
+"Power cut के बाद homing: पहले Z ऊपर, फिर X",
+"Stations के बीच रुका: RESET axis को home करता है",
+"Automatic में अभी भी sort करता है"
+]
+},
+{
+"id": "pp-station",
+"level": 6,
+"plant": "pickplace",
+"title": "Pick & place 8/8: step mode के साथ पूरा station",
+"brief": "अंतिम project: 7/8 की हर चीज़ और साथ में commissioning के लिए <b>step mode</b>। <b>Step mode</b> switch (I1.7) ON होने पर station हर START दबाव पर <b>ठीक एक step</b> आगे बढ़ता है, और मौजूदा step के outputs अगले दबाव तक ON रहते हैं। गतियाँ अब भी अपने sensors पर रुकनी चाहिए (इंतज़ार के दौरान axis को chute से आगे नहीं जाना चाहिए)। Step mode में watchdog off है। Switch off होने पर सब कुछ पहले की तरह automatic चलता है।",
+"hints": [
+"Transition rungs को MW0 की जगह अगला step MW4 में लिखने दें। पहला rung: MOV(MW0,MW4)। आख़िरी transition rung: M0.6 → MOV(MW4,MW0)। तब हर scan में ज़्यादा से ज़्यादा एक step होता है, और step mode को बस उस आख़िरी rung को gate करना है।",
+"M0.6 = NC(Step mode) OR P(START)। गिनने वाले rungs में भी NO(M0.6) जोड़ें, वरना इंतज़ार करता step हर scan में गिनता है।",
+"Homing और alarm rungs सीधे MW0 में लिखते रहें: उन्हें हर mode में काम करना चाहिए।"
+],
+"tests": [
+"Step mode: हर START दबाव पर एक step",
+"Step mode: इंतज़ार के दौरान watchdog alarm नहीं",
+"Step mode: axis chute sensor पर रुकता है",
+"Normal mode अपने आप sort करता है",
+"X axis अटका → alarm 6, part कभी नहीं गिरता",
+"Power cut के बाद homing: पहले Z ऊपर, फिर X"
+]
+},
+{
+"id": "lift-1",
+"level": 6,
+"plant": "lift",
+"title": "Building elevator 1/7: एक floor पर जाएँ",
+"brief": "5-floor building elevator से मिलिए (floors G, 1, 2, 3, 4)। सरल शुरुआत: car का एक बटन car को उस floor पर भेजता है। <b>Target floor</b> को MW1 में और <b>car ने आख़िरी जो floor देखी</b> उसे MW0 में याद रखें (door-zone sensors I2.0 … I2.4 से)। Target ऊपर हो तो hoist UP चलाएँ, नीचे हो तो DOWN, और <b>ठीक तब रुकें जब target floor sensor ON हो</b>। Car display पर floor दिखाएँ: <b>MW20</b> = MW0। सिर्फ़ door closed (I3.5) होने पर चलें; इस task में door बंद रहता है। सिर्फ़ slow speed (FAST को off रहने दें)।",
+"hints": [
+"पाँच rungs NO(I2.k) MOV(k,MW0) position को रखते हैं। पाँच rungs NO(I0.k) MOV(k,MW1) target को store करते हैं।",
+"UP = CMP(MW1>MW0) AND door closed AND NOT hoist DOWN। जब car target sensor पर पहुँचती है, MW0 = MW1 हो जाता है और compare false हो जाता है: car अपने आप रुक जाती है।",
+"Display: NO(SM0.0) MOV(MW0,MW20) (SM0.0 हमेशा ON रहता है)।"
+],
+"tests": [
+"Floor 3 तक जाती है और level पर रुकती है",
+"वापस G पर आती है",
+"Display रास्ते में floors गिनता है",
+"रास्ते में नया target अपना लिया जाता है"
+]
+},
+{
+"id": "lift-2",
+"level": 6,
+"plant": "lift",
+"title": "Building elevator 2/7: door का operator (दरवाज़ा)",
+"brief": "<b>Door</b> जोड़ें। उसकी motor दो दिशाओं में चलती है (OPEN Q0.3, CLOSE Q0.4) और दो limit switches हैं (open I3.4, closed I3.5): हर दिशा <b>अपनी limit तक</b> चलाएँ। इसे <b>MW2</b> में एक छोटी state machine की तरह लिखें: 0 closed, 1 opening, 2 open, 3 closing। जब car अपने target पर <b>पहुँचे</b>, door खोलें, <b>3 s</b> खुली रखें, फिर बंद करें। Car जिस floor पर खड़ी है उसी floor का car बटन भी door खोलता है। <b>Door open बटन</b> (I0.5) उसे खुला रखता है; <b>door close बटन</b> (I0.6) उसे तुरंत बंद करता है। अगर बंद होते समय <b>photo-eye</b> (I3.3) कटे या open बटन दबे, तो <b>दोबारा खोलें</b>। Car सिर्फ़ तब चल सकती है जब door बंद हो और कुछ pending न हो; door खुलते समय एक छोटा <b>gong</b> (Q0.5)।",
+"hints": [
+"एक open request bit M0.2: पहुँचने पर, car जिस floor पर है उसके car बटन पर, या open बटन पर इसे SET करें। Door 0 → 1 request लेता है और उसे reset करता है।",
+"“पहुँची” power-up पर fire नहीं होना चाहिए: याद रखें कि car चली थी (hoist output ON रहते एक bit SET करें) और सिर्फ़ तब खोलें जब वह चलने के बाद target पर level रुकी हो।",
+"Dwell timer TON(T0,3s) state 2 में चलता है, NC(open button) series में: बटन दबाए रखने से timer शून्य पर रहता है।",
+"Travel के लिए तैयार = door state 0 AND closed limit AND कोई request नहीं। इसे दोनों hoist rungs के साथ series में रखें।"
+],
+"tests": [
+"पहुँचती है, खोलती है, 3 s रुकती है, बंद करती है",
+"Door खुला हो तो कभी नहीं चलती",
+"इस floor का बटन door खोलता है",
+"Photo-eye बंद होते door को दोबारा खोलता है",
+"Close बटन इंतज़ार छोटा करता है",
+"Open बटन door को खुला रखता है"
+]
+},
+{
+"id": "lift-3",
+"level": 6,
+"plant": "lift",
+"title": "Building elevator 3/7: calls याद रखें",
+"brief": "असली lift <b>हर</b> call याद रखती है और उन्हें समझदार क्रम में serve करती है। एक अकेले target की जगह <b>call memory</b> लगाएँ: हर car बटन एक bit SET करता है और अपना <b>call lamp</b> (Q2.0 … Q2.4) जलाता है। Car एक <b>travel direction</b> (UP या DOWN) रखती है: जब तक उस दिशा में आगे calls हैं तब तक वह चलती रहती है, हर call वाली floor पर रुकती है, और उसके बाद ही मुड़ती है। Call तब <b>serve</b> होती है (bit और lamp off) जब उस floor पर door खुलता है। Part 2 के door के सारे नियम रखें।",
+"hints": [
+"दो summary bits: “car के ऊपर calls” = (call k AND MW0 < k) का OR, “नीचे calls” = (call k AND MW0 > k) का OR।",
+"Direction latches: ऊपर calls हों और नीचे नहीं जा रही हो तो UP SET; नीचे calls हों और ऊपर नहीं जा रही हो तो DOWN SET। किसी दिशा को तब reset करें जब उस तरफ़ कुछ न बचा हो और car door बंद करके रुकी हो। Door खुला होने तक उसे पकड़े रखें, वरना car भूल जाती है कि क्यों रुकी थी।",
+"“Stop here” = floor k पर level AND call k। इसे hoist rungs से निकालें और door request के लिए इस्तेमाल करें।",
+"Start तभी दें जब उस तरफ़ सच में calls हों (या car पहले से चल रही हो), वरना car पुरानी दिशा में निकल सकती है।"
+],
+"tests": [
+"Calls याद रखी जाती हैं, जलती हैं और क्रम से serve होती हैं",
+"अपनी दिशा रखती है: पहले ऊपर की calls, फिर नीचे की",
+"इस floor का बटन door खोलता है",
+"Photo-eye बंद होते door को दोबारा खोलता है"
+]
+},
+{
+"id": "lift-4",
+"level": 6,
+"plant": "lift",
+"title": "Building elevator 4/7: hall calls, collective selective",
+"brief": "अब <b>hall buttons</b>: G … 3 पर UP, 1 … 4 पर DOWN, हर एक के साथ lamp (Q3.0 … Q3.7)। यह <b>collective selective</b> control है, passenger lifts का standard: ऊपर जाते समय car, car calls और <b>UP</b> hall calls पर रुकती है; DOWN hall calls को छोड़ देती है और लौटते समय serve करती है। ऊपर जाते समय DOWN call तभी serve होती है जब वह <b>सबसे ऊँची</b> call हो (उस floor के ऊपर कुछ नहीं), और नीचे जाते समय UP call तभी जब वह सबसे नीची हो। Hall call तब serve होती है जब उस floor पर उसकी दिशा में door खुलता है। <b>Hall lanterns</b> (Q1.0 ▲, Q1.1 ▼) travel direction दिखाते हैं।",
+"hints": [
+"हर floor के लिए एक “any call here” bit (car OR hall up OR hall down) “car के ऊपर/नीचे calls” को सरल बनाता है।",
+"“Floor k के ऊपर calls” और “floor k के नीचे calls” bits भी बनाएँ। Floor k की DOWN call stop चाहती है अगर ऊपर नहीं जा रही हो, या floor k के ऊपर कोई call न हो (car के ऊपर नहीं!)। “Car के ऊपर” इस्तेमाल करने से तेज़ car देर से notice करती है।",
+"Hall call को उसी शर्त से साफ़ करें जिससे आपने उसके लिए रोका था।"
+],
+"tests": [
+"Hall call car को बुलाती है",
+"ऊपर जाते समय सिर्फ़ UP calls पर रुकती है, DOWN call बाद में",
+"ऊपर की किसी call के लिए जाते समय DOWN call को छोड़ देती है",
+"Lanterns दिशा दिखाते हैं",
+"अपनी दिशा रखती है: पहले ऊपर की calls, फिर नीचे की"
+]
+},
+{
+"id": "lift-5",
+"level": 6,
+"plant": "lift",
+"title": "Building elevator 5/7: दो speeds और slow-down",
+"brief": "Passengers को speed चाहिए। <b>FAST</b> (hoist output के साथ Q0.2, 4× तेज़) पर चलें और जिस floor पर car रुकेगी उससे पहले <b>slow-down vane</b> पर slow speed पर आ जाएँ: I3.0 हर floor के <b>नीचे</b> के आख़िरी 0.35 floor में ON है (ऊपर जाते समय), I3.1 हर floor के <b>ऊपर</b> के आख़िरी 0.35 floor में (नीचे जाते समय)। Full speed पर रुकना <b>hard stop</b> है (machine पर गिना जाता है): एक भी नहीं होना चाहिए। जो call तब आए जब car slow-down point पार कर चुकी हो, वह अभी serve नहीं होती: car गुज़र जाती है और उसके लिए लौटती है।",
+"hints": [
+"ऊपर जाते समय अगला stop = MW0 के ऊपर वाली floor stop चाहती है: (MW0 = k−1 AND floor k stop चाहती है) का OR। नीचे के लिए भी वैसा ही।",
+"जब अगली floor stop चाहती हो तो vane के rising edge पर “slow” latch SET करें। Latch को तभी साफ़ करें जब car किसी floor पर level खड़ी हो।",
+"Car खड़े होने की स्थिति से vane के अंदर भी शुरू हो सकती है (car-stop या inspection के बाद): तब slow शुरू करें।",
+"“Stop here” में NC(FAST) रखें: बहुत देर से आई call hard stop की जगह full speed पर निकल जाती है।"
+],
+"tests": [
+"FAST चलती है और floor 4 पर आराम से रुकती है",
+"Slow-down vane पर slow हो जाती है",
+"दो stops के साथ नीचे, कोई hard stop नहीं",
+"बहुत देर से आई call बाद में serve होती है",
+"ऊपर जाते समय सिर्फ़ UP calls पर रुकती है, DOWN call बाद में"
+]
+},
+{
+"id": "lift-6",
+"level": 6,
+"plant": "lift",
+"title": "Building elevator 6/7: overload, car stop, inspection",
+"brief": "Safety और maintenance functions। <b>Overload</b> (I3.2): door खुला रहता है (और बंद हो रहा हो तो दोबारा खुलता है), <b>buzzer</b> Q0.6 बजता है, car start नहीं होती। <b>Car stop switch</b> (I0.7, NC, safety chain का हिस्सा): दबा = hoist तुरंत रुकता है; छोड़ा = car जारी रखती है। Service technician के लिए <b>Inspection mode</b> (I3.7): सामान्य operation रुकता है, नई calls नहीं ली जातीं, doors अपने आप नहीं खुलते, और car सिर्फ़ तब चलती है जब <b>Inspection UP</b> (I4.0) या <b>DOWN</b> (I4.1) दबा हो, slow speed पर, door बंद होने पर, floor 4 से ऊपर या G से नीचे कभी नहीं।",
+"hints": [
+"Dwell timer, “ready to travel” और close बटन में NC(overload) जोड़ें; “reopen” में एक overload branch जोड़ें।",
+"Car stop switch दोनों hoist outputs के साथ series में, हर rung के आख़िरी contact के रूप में। असली lift में यह switch hard-wired safety chain में होता है और PLC सिर्फ़ उसे पढ़ता है।",
+"Inspection: हर hoist rung में एक अतिरिक्त branch: NO(I3.7) NO(I4.0) NC(level at 4) NO(door closed)। Ready, FAST, call registration और automatic door opening में NC(I3.7) जोड़ें।"
+],
+"tests": [
+"Overload: door खुला रहता है, buzzer, travel नहीं",
+"Overload बंद होते door को दोबारा खोलता है",
+"Car stop switch car को रोकता है",
+"Inspection: दबाए रखने पर चलती है, slow, calls नहीं",
+"Inspection के बाद फिर सामान्य service",
+"FAST चलती है और floor 4 पर आराम से रुकती है"
+]
+},
+{
+"id": "lift-7",
+"level": 6,
+"plant": "lift",
+"title": "Building elevator 7/7: fire service, पूरी lift",
+"brief": "आख़िरी step: <b>fire service recall</b> (Phase I, जैसा EN 81-73 / ASME A17.1 जैसे lift codes माँगते हैं)। Fire service key (I3.6) ON होने पर: fire lamp Q0.7 जलता है, <b>सारी calls रद्द</b> हो जाती हैं और नई calls अनदेखी की जाती हैं, और car <b>बिना रुके G</b> पर लौटती है। ऊपर जाती car अगली संभव floor पर <b>door खोले बिना</b> रुकती है और पलट जाती है। Door खुले खड़ी car उसे बंद करके निकल जाती है। G पर door खुलता है और <b>खुला रहता है</b> (car firefighters के लिए park है)। Key off होने पर सामान्य service फिर शुरू। यह पूरी building elevator है।",
+"hints": [
+"Fire service G को “the call” बना देती है: “calls below” में एक branch NO(I3.6) NC(level at G) जुड़ती है, और fire service में floor G हमेशा stop चाहती है।",
+"ऊपर जाती car चलते समय अपनी दिशा रखती है; fire service AND ऊपर जाते समय हर floor को stop चाहने दें, ताकि वह अगली floor पर रुके (धीरे, vane logic से)।",
+"दो helper bits: fire AND G पर नहीं → door अपने आप नहीं खुलता; fire AND G पर → door को खुला रखें (dwell timer और close बटन के साथ series में)।",
+"एक rung सारे 13 call bits reset कर सकता है: कई RST outputs parallel में।"
+],
+"tests": [
+"Fire recall: door बंद होता है, बिना रुके G, खुला park",
+"Calls रद्द और अनदेखी",
+"ऊपर जाते समय: अगली floor पर बिना खोले रुकती है, लौटती है",
+"G पर door बंद हो तो: खुलता है और park होता है",
+"Key off होने के बाद सामान्य service",
+"Overload: door खुला रहता है, buzzer, travel नहीं",
+"ऊपर जाते समय सिर्फ़ UP calls पर रुकती है, DOWN call बाद में"
+]
+},
+{
+"id": "track-2",
+"level": 6,
+"plant": "tracking",
+"title": "Part tracking 2/3: अच्छे को label, बुरे को reject, गिनती",
+"brief": "<b>Inspection + 3</b> पर <b>label printer</b> जोड़ें: हर <b>अच्छे</b> part पर, जब उसकी pocket aligned हो, print (Q0.1) करें; बुरे parts या ख़ाली pockets पर कभी नहीं। अच्छे parts <b>MW10</b> में और बुरे parts <b>MW11</b> में गिनें (हर pocket पर एक बार)। Part 1 का reject jet रखें।",
+"hints": [
+"अच्छे parts (present AND ok) के लिए दूसरा register इस्तेमाल करें, जैसे SHRB(M0.3,M12.0,8)। Printer M12.3 इस्तेमाल करता है, jet M10.6।",
+"Cam edge पर गिनें: P(I0.2) NO(good) ADD(MW10,1,MW10)। Edge के बिना counter हर scan में जोड़ता।",
+"हर जानकारी के लिए एक register सबसे सरल design है। असली lines part IDs या measurements को words में भी track करती हैं (FIFO)।"
+],
+"tests": [
+"अच्छे parts पर label, बुरे parts उड़ा दिए जाते हैं",
+"ख़ाली pockets को label नहीं मिलता",
+"MW10 में अच्छे parts गिनता है",
+"MW11 में बुरे parts गिनता है",
+"STOP / START के बाद भी सही रहता है"
+]
+},
+{
+"id": "track-3",
+"level": 6,
+"plant": "tracking",
+"title": "Part tracking 3/3: quality alarm",
+"brief": "Quality control को तुरंत पता चलना चाहिए जब production बिगड़े: camera पर <b>लगातार तीन बुरे parts</b> को <b>conveyor रोकना</b> और <b>alarm lamp</b> (Q0.4) को blink कराना चाहिए। <b>RESET</b> (I0.5) दबने तक START मना है। RESET और START के बाद, belt पर पहले से मौजूद बुरे parts अब भी सही तरह reject होने चाहिए। Register इतिहास रखता है: उसके तीन bits एक साथ इस्तेमाल करें।",
+"hints": [
+"लगातार तीन = bad register के तीन सबसे नए bits: M10.0, M10.1 और M10.2 सब ON।",
+"इसे cam edge पर जाँचें, shift rung के बाद। अगर आप इसे हर scan में जाँचेंगे, तो RESET के बाद alarm तुरंत लौट आएगा, क्योंकि तीनों bad bits अभी register में हैं।",
+"Run latch में NC(alarm) रखें ताकि conveyor रुके और START उसे दोबारा चालू न कर सके।"
+],
+"tests": [
+"लगातार तीन बुरे: conveyor रुकता है, alarm blink करता है",
+"RESET, START: batch अब भी सही reject होता है",
+"सामान्य production alarm नहीं देता"
+]
+},
+{
+"id": "furn-4",
+"level": 6,
+"plant": "furnace",
+"title": "Furnace 4/4: blower के साथ heat-treatment cycle (analog output)",
+"brief": "पूरा heat-treatment cycle। <b>START</b>: setpoint तक heat करें, temperature के setpoint − 5 तक पहुँचने के बाद <b>20 s soak</b> करें, फिर variable-speed drive वाले cooling blower से <b>cool</b> करें। Drive अपनी speed <b>analog output AQW4</b> (0 … 27648 = 0 … 100 %) से लेता है: 150 °C और उससे ऊपर <b>100 %</b>, सीधी रेखा में गिरते हुए <b>50 °C पर 20 %</b>। 50 °C से नीचे cycle पूरा: blower off, ready lamp ON। STOP या कोई भी alarm abort करता है। Part 3 के सारे alarms रखें।",
+"hints": [
+"Step word: 0 idle, 1 heat, 2 soak (TON 20 s), 3 cool। Thermostat steps 1 और 2 में चलता है।",
+"(50 °C, 5530) और (150 °C, 27648) से गुज़रती सीधी रेखा: speed = (T − 50) × 221 + 5530। Range जाँचें: (150 − 50) × 221 = 22100, एक word में आता है।",
+"Step 3 में एक word (MW31) में calculate करें, step 3 के बाहर उसे 0 कर दें, और हर scan में AQW4 में copy करें।"
+],
+"tests": [
+"Heat, 20 s soak, फिर blower 100 % पर चलता है",
+"Furnace ठंडी होने पर blower धीमा होता है",
+"50 °C से नीचे: पूरा, blower off, ready lamp",
+"STOP cycle को abort करता है और blower रोकता है",
+"Wire break: heater off, trip, alarm blink करता है"
+]
+},
+{
+"id": "weigh-2",
+"level": 6,
+"plant": "weigher",
+"title": "Bag filling 2/2: automatic, tolerance check, self-learning",
+"brief": "इसे automatic बनाएँ: START के बाद हर नया bag STOP तक अपने आप भरा जाता है। Settle होने के बाद net weight <b>जाँचें</b>: 25.00 ± 0.05 kg के भीतर → <b>OK lamp</b>, <b>MW12</b> में गिनती; वरना → <b>out-of-tolerance lamp</b>, <b>MW13</b> में गिनती। फिर scale को <b>सीखने</b> दें: जब material और गीला होता है तो in-flight मात्रा बदल जाती है (action आज़माएँ)। हर bag के बाद, in-flight allowance को नापी गई error से सुधारें, ताकि अगला bag फिर सही हो।",
+"hints": [
+"In-flight allowance को एक word में रखें (शुरू में 12, यानी 0.12 kg, पहले scan में SM0.1 से set) और fine cut-off point = 2500 − allowance।",
+"Error = settle होने के बाद net − 2500। नया allowance = allowance + error। अगर bag 0.06 kg भारी निकला, तो अगली बार 0.06 kg पहले बंद करें।",
+"बेतुकी errors को अनदेखा करें (गिरा दिया गया bag): सिर्फ़ तब सीखें जब error छोटी हो। असली filling controllers ठीक यही करते हैं, अक्सर नरमी के लिए error का सिर्फ़ आधा।"
+],
+"tests": [
+"Bag पर bag चलता है, सब अच्छे",
+"गीला material: एक bag के बाद अपने आप सुधरता है",
+"Out-of-tolerance bag: red lamp, गिना गया",
+"STOP gates बंद कर देता है"
+]
+},
+{
+"id": "drive-line",
+"level": 6,
+"plant": "vfdline",
+"title": "Reusable blocks 3/3: एक drive block के साथ conveyor line",
+"brief": "अब तीनों conveyors। Part 2 की drive logic हर drive के लिए एक जैसी है, इसलिए उसे एक block <b>FB_Drive</b> में रखें (Ready के साथ run command, minimum speed 20 %, feedback watchdog, alarm, fault-reset pulse) और उसे <b>तीन बार CALL करें</b>। Main program सिर्फ़ <b>line logic</b> करता है: <b>पहले downstream चालू करें</b> (conveyor 3, फिर 3 के 1 s चलने के बाद 2, फिर 2 के 1 s चलने के बाद 1), और अगर कोई conveyor रुके या fault करे, तो <b>उसके upstream का सब कुछ तुरंत रुक जाए</b>, वरना transfer पर boxes ढेर हो जाते हैं। STOP line रोकता है; कोई भी drive alarm उसे रोकता है और fault lamp blink कराता है; RESET reset करता है।",
+"hints": [
+"FB_Drive parameters: IN Run, Speed (INT), Reset, Ready, Running, Fault; OUT Cmd, ResetCmd, SpeedRef (INT), Alarm। उन्हें drive 1 के लिए I1.x / Q1.x / AQW2, drive 2 के लिए I2.x / Q2.x / AQW4, drive 3 के लिए I3.x / Q3.x / AQW6 से जोड़ें।",
+"Start chain: request 3 = line running; request 2 = line AND drive 3 1 s से running; request 1 = request 2 AND drive 2 1 s से running। Downstream conveyor रुकने पर upstream की requests अपने आप हट जाती हैं।",
+"हर drive के लिए एक instance (Drive1, Drive2, Drive3)। अगर आप FB_Drive की कोई bug ठीक करें, तो तीनों drives को वह fix मिलता है: blocks का यही मतलब है।"
+],
+"tests": [
+"पहले downstream चालू करता है: 3, फिर 2, फिर 1",
+"Boxes पूरी line से गुज़रते हैं",
+"Knob से speed, minimum 20 %, तीनों drives पर",
+"Conveyor 2 पर jam: upstream का सब कुछ तुरंत रुकता है",
+"Drive 2 जवाब नहीं देता: alarm, conveyor 1 कभी चालू नहीं होता",
+"STOP line को बिना ढेर लगे रोकता है"
+]
+},
+{
+"id": "pid-1",
+"level": 6,
+"plant": "booster",
+"title": "PID 1/2: P controller से pressure",
+"brief": "एक booster pump building में पानी का pressure बनाए रखता है। Pressure sensor (IO-Link) <b>0.01 bar</b> में पढ़ता है (AIW0 = 400 का मतलब 4.00 bar)। START / STOP pump drive (Q0.0, सिर्फ़ drive ready होने पर) चलाते हैं। <b>PID</b> instruction इस्तेमाल करें: PV = AIW0, SP = <b>400</b> (इसे MW20 में रखें), OUT = pump speed reference AQW0। पहले इसे शुद्ध <b>P controller</b> के रूप में आज़माएँ: Ti = 0, Td = 0, Kp = 1। Pressure को 3.0 और 4.2 bar के बीच रखें, और trend देखें: वह कहाँ ठहरता है?",
+"hints": [
+"एक rung: NO(pump running) PID(AIW0,MW20,AQW0,1,0,0)। Rung false होने पर PID बंद हो जाता है और उसका output 0 हो जाता है।",
+"P controller को output देने के लिए error चाहिए: Kp = 1 % प्रति 0.01 bar पर pump को 80 % पर चलाने के लिए pressure 0.8 bar कम होना चाहिए। वह बची हुई error ही “offset” है।",
+"Lab में बड़ा Kp आज़माएँ: offset घटता है, पर pressure झूलने लगता है। Part 2 offset को ठीक से हटाता है।"
+],
+"tests": [
+"Pressure बनाता है (3.0 और 4.2 bar के बीच)",
+"ज़्यादा taps खुलने पर भी band में रहता है",
+"STOP: pump off, speed reference 0"
+]
+}
+]

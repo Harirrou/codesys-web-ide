@@ -1,0 +1,746 @@
+[
+ {
+  "bank": "QUIZ_IV",
+  "i": 154,
+  "q": "Enkelwerkende of dubbelwerkende cilinder?",
+  "a": [
+   "Enkel: lucht in één richting, een veer brengt hem terug. Dubbel: lucht in beide richtingen",
+   "Enkel: lucht in beide richtingen. Dubbel: lucht in één richting, twee veren brengen hem terug",
+   "Enkelwerkend is altijd sneller, omdat er maar één luchtaansluiting is",
+   "Dubbelwerkend heeft aan elke kant van de zuiger een terugstelveer"
+  ],
+  "why": "Klep: 3/2 voor enkelwerkend, 5/2 of 5/3 voor dubbelwerkend."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 155,
+  "q": "Monostabiele of bistabiele klep: wat gebeurt er bij spanningsuitval?",
+  "a": [
+   "Monostabiel gaat terug naar de rustpositie; bistabiel blijft staan waar hij staat",
+   "Bistabiel gaat terug naar de rustpositie; monostabiel blijft staan waar hij staat",
+   "Beide gaan terug naar de rustpositie, omdat veren ze terugduwen",
+   "Beide blijven precies staan waar ze staan, tot de luchtdruk weg is"
+  ],
+  "why": "Welke veiliger is, hangt van de machine af: een klem moet meestal gesloten blijven."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 156,
+  "q": "Een hydraulische pers wacht boven met draaiende pomp. Wat moet het programma doen?",
+  "a": [
+   "De pomp ontlasten en de kleppen in midden zetten, zodat er geen olie over de overdrukklep gaat",
+   "Volle druk klaar houden, zodat de volgende slag sneller kan starten",
+   "De pompmotor in elke machinecyclus uit- en weer inschakelen",
+   "De klep omhoog aan laten, zodat de ram hard tegen de bovenste aanslag gedrukt blijft"
+  ],
+  "why": "Olie over de overdrukklep wordt warmte. Hydrauliek is geen pneumatiek: een klep die bij de aanslag aan blijft, verwarmt de olie."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 157,
+  "q": "Hoe begin je aan een nieuw machineprogramma?",
+  "a": [
+   "Eerst I/O-lijst en specificatie, dan structuur, dan code, dan testen",
+   "Beginnen met ladder bij rung 1 en de rest toevoegen als je het tegenkomt",
+   "Een oud programma van een andere machine kopiëren en de adressen aanpassen",
+   "De elektricien de I/O-lijst laten maken nadat de code klaar is"
+  ],
+  "why": "Een interviewer wil horen: het proces begrijpen, plannen, structureren, testen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 158,
+  "q": "Wat maakt een programma makkelijk te onderhouden?",
+  "a": [
+   "Duidelijke namen en commentaar, één structuur voor alle stations, duidelijke alarmen",
+   "Zo min mogelijk rungs, met veel trucs in elke rung gepropt",
+   "Alleen SET- en RESET-coils gebruiken, zodat elke uitgang makkelijk te vinden is",
+   "Alleen Structured Text gebruiken, want niemand hoeft nog ladder te lezen"
+  ],
+  "why": "De elektricien van de nachtdienst moet het kunnen begrijpen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 159,
+  "q": "Wat zijn FAT en SAT?",
+  "a": [
+   "Factory Acceptance Test bij de bouwer, Site Acceptance Test bij de klant",
+   "Fast Analog Test en Slow Analog Test van de ingangskaarten in het rek",
+   "File Allocation Table en System Address Table in de PLC-CPU",
+   "Final Assembly Test bij de klant en een wettelijk verplichte Safety Audit Test"
+  ],
+  "why": "Beide volgen een schriftelijk testprotocol dat de klant ondertekent."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 160,
+  "q": "Waarom maak je back-ups en gebruik je versiebeheer voor PLC-programma’s?",
+  "a": [
+   "Om te herstellen na een storing en te weten wie wat en wanneer heeft gewijzigd",
+   "Omdat de PLC zijn programma wist na elke spanningsuitval of herstart",
+   "Om de PLC sneller te laten draaien, want oude versies vertragen hem",
+   "Alleen voor grote bedrijven; één kleine machine heeft helemaal geen back-up nodig"
+  ],
+  "why": "Tools: Siemens Version Control Interface, Rockwell AssetCentre, Git voor geëxporteerde bestanden, versiondog / Octoplant."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 161,
+  "q": "Met welke PLC-merken en software heb je gewerkt? Een goed antwoord…",
+  "a": [
+   "Noemt wat je gebruikte en voor welk werk, en laat zien dat je snel nieuwe merken leert",
+   "Zegt: alle, zodat de interviewer geen zwak punt kan vinden",
+   "Noemt maar één merk en zegt dat je nooit een ander merk zult gebruiken",
+   "Ontwijkt de vraag en gaat het in plaats daarvan over je hobby’s en je nieuwe auto hebben"
+  ],
+  "why": "Bijvoorbeeld: TIA Portal op een S7-1500 voor een verpakkingslijn. De logica is overal hetzelfde; laat de concepten zien."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 162,
+  "q": "De CPU staat in STOP met een rode ERROR-LED. Wat doe je eerst?",
+  "a": [
+   "Online gaan en de diagnosebuffer lezen, de nieuwste regel eerst",
+   "De PLC uit- en weer inschakelen om de fout te wissen",
+   "Het laatste goede programma vanaf je laptop downloaden",
+   "De CPU vervangen, want een rode LED betekent dat hij kapot is"
+  ],
+  "why": "De buffer laat zien wat er gebeurde en wanneer. Uit- en inschakelen of downloaden kan de oorzaak verbergen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 163,
+  "q": "In de diagnosebuffer staat bovenaan STOP. Waar staat de reden?",
+  "a": [
+   "In de oudere regel direct onder de STOP-regel",
+   "In de oudste regel helemaal onderaan de lijst",
+   "Alleen op het CPU-display, niet in de buffer",
+   "In de projectcommentaren van het hoofdprogramma"
+  ],
+  "why": "De nieuwste regel staat bovenaan. De gebeurtenis die de STOP veroorzaakte, vond er vlak voor plaats, dus staat hij er direct onder."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 164,
+  "q": "Een S7-1500 heeft geen OB121. Een array-index valt buiten het bereik. Wat gebeurt er?",
+  "a": [
+   "De CPU gaat naar STOP en schrijft het in de buffer",
+   "De CPU blijft in RUN en gebruikt in plaats daarvan element 0",
+   "De CPU blijft in RUN en alleen de HMI toont een waarschuwing",
+   "De CPU herstart zichzelf na enkele seconden"
+  ],
+  "why": "OB121 is de OB voor programmeerfouten. Zonder OB121 (en zonder lokale foutafhandeling) gaat de S7-1500 naar STOP."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 165,
+  "q": "Een draad breekt op een 4–20 mA-ingang van een S7-1500. OB82 ontbreekt. Wat gebeurt er?",
+  "a": [
+   "De CPU blijft in RUN; de waarde gaat naar 32767",
+   "De CPU gaat meteen naar STOP met een rode LED",
+   "Niets: de waarde blijft gewoon op de laatste meting staan",
+   "De kaart schakelt zichzelf uit en toont niets"
+  ],
+  "why": "Een S7-1500 blijft zonder OB82 in RUN (een oude S7-300 zou stoppen). Het programma moet de waardestatus lezen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 166,
+  "q": "Waarom voeg je code toe aan OB82 / OB86 (of lees je de foutbits) in plaats van hem leeg te laten?",
+  "a": [
+   "Om een duidelijk alarm te geven en de machine veilig te maken",
+   "Om de CPU sneller te maken als een module een fout heeft",
+   "Om de regel uit de diagnosebuffer te wissen",
+   "Omdat een lege OB niet naar de CPU gedownload kan worden"
+  ],
+  "why": "In de OB reageert het programma: alarm, veilige toestand, informatie opslaan. Leeg verbergt hij de fout alleen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 167,
+  "q": "Studio 5000: wat is het verschil tussen een major en een minor fault?",
+  "a": [
+   "Major stopt het programma; minor wordt alleen gelogd",
+   "Major zit in de hardware; minor zit in het programma",
+   "Major vraagt een nieuwe controller; minor vraagt een reset",
+   "Er is geen verschil; beide stoppen de controller"
+  ],
+  "why": "Een major fault stopt het programma (tenzij een fault routine hem wist). Een minor fault, zoals een lege batterij, wordt alleen gelogd."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 168,
+  "q": "Studio 5000 toont major fault Type 4 Code 20. Wat betekent dat?",
+  "a": [
+   "Een array-index lag buiten de array",
+   "De watchdogtijd van de taak is overschreden",
+   "De batterij moet binnenkort vervangen worden",
+   "Een I/O-module heeft de verbinding verloren"
+  ],
+  "why": "Type 4 = programmafout, Code 20 = array-subscript te groot (of een CONTROL .POS / .LEN klopt niet)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 169,
+  "q": "Een CPU gaat naar STOP: maximale cyclustijd overschreden. Een collega wil de tijd verhogen naar 6 s. Goed idee?",
+  "a": [
+   "Nee: zoek wat er in de scan blijft wachten, meestal een lus",
+   "Ja: een langere cyclustijd is altijd de veiligere keuze",
+   "Ja: maar alleen als ook OB80 aan het project wordt toegevoegd",
+   "Nee: verlaag hem naar 10 ms, zodat de CPU harder werkt"
+  ],
+  "why": "Een eindeloze lus is bij 6 s ook eindeloos, en gedurende 6 s verandert er geen enkele uitgang. Een PLC wacht nooit binnen een scan."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 170,
+  "q": "De MAINT- (of FORCE-)LED is geel en de transportband draait zonder producten. Meest waarschijnlijke oorzaak?",
+  "a": [
+   "Er is nog een force actief op de uitgang van de band",
+   "Het programma heeft een eindeloze lus in het hoofdblock",
+   "De uitgangskaart heeft kortsluiting op kanaal 3",
+   "De geheugenkaart van de CPU zit bijna vol met programma’s"
+  ],
+  "why": "Een force wint van het programma en laat MAINT / FORCE branden. Haal na een test alle forces weg."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 171,
+  "q": "Een remote I/O-station valt weg. De CPU blijft in RUN, maar de HMI toont geen alarm. Wat ontbreekt?",
+  "a": [
+   "Het programma leest de stationsstatus niet",
+   "De CPU had zelf naar STOP moeten gaan",
+   "Het station heeft een eigen kopie van het programma nodig",
+   "De HMI moet het station elke seconde pollen"
+  ],
+  "why": "Het programma moet de stationsstatus lezen (OB86, DeviceStates, GSV EntryStatus, slave state) en een alarm geven."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 172,
+  "q": "CODESYS: de applicatie staat in de toestand Exception na een access violation. Wat is de volgorde?",
+  "a": [
+   "Log lezen, code herstellen, Reset warm, dan Start",
+   "Steeds op Start drukken tot de applicatie blijft draaien",
+   "Eerst Reset origin en een nieuw leeg project downloaden",
+   "CheckBounds toevoegen en laten staan om het probleem te verbergen"
+  ],
+  "why": "De log noemt de taak en de POU. Herstel eerst de oorzaak; na een exception heb je een reset nodig vóór Start."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 173,
+  "q": "Een relaiscoil heeft 600 Ω en krijgt 24 V DC. Welke stroom neemt hij op?",
+  "a": [
+   "40 mA",
+   "4 mA",
+   "400 mA",
+   "14.4 A"
+  ],
+  "why": "Wet van Ohm: I = U / R = 24 V / 600 Ω = 0.04 A = 40 mA. Een PLC-uitgang (0.5 A) kan dat makkelijk aan."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 174,
+  "q": "In een werkende 24 V-schakeling meet je over een GESLOTEN contact. Wat toont de meter?",
+  "a": [
+   "Ongeveer 0 V",
+   "Ongeveer 24 V",
+   "Ongeveer 12 V",
+   "OL (open lijn)"
+  ],
+  "why": "Beide zijden van een gesloten contact hebben dezelfde spanning, dus het verschil is 0 V. Een open contact toont de volle 24 V."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 175,
+  "q": "Met de spanning AAN meet je 24 V over een zekering. Wat betekent dat?",
+  "a": [
+   "De zekering is open (doorgebrand)",
+   "De zekering is goed en gesloten",
+   "De zekering heeft kortsluiting",
+   "De voedingsspanning is te hoog"
+  ],
+  "why": "Een goede zekering is als een draad: 0 V erover. 24 V erover betekent dat hij open is, zodat de belasting de andere kant naar 0 V trekt."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 176,
+  "q": "Waarom moet de spanning UIT zijn als je weerstand (Ω) meet?",
+  "a": [
+   "De spanning van de schakeling verstoort de eigen teststroom van de meter",
+   "Weerstand verdubbelt als er spanning op de schakeling staat",
+   "De Ω-stand werkt alleen op AC-schakelingen zonder spanning",
+   "De automaat valt uit als de meter op ohm staat"
+  ],
+  "why": "In de Ω-stand stuurt de meter een kleine stroom en meet de spanning die daardoor ontstaat. Spanning in de schakeling maakt de meting fout en kan de meter beschadigen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 177,
+  "q": "Op het typeplaatje van een motor staat 230/400 V Δ/Y. Je net is 3 × 400 V. Hoe sluit je hem aan?",
+  "a": [
+   "Ster (Y)",
+   "Driehoek (Δ)",
+   "Beide werken",
+   "Alleen ster-driehoek"
+  ],
+  "why": "Elke wikkeling is gemaakt voor 230 V (de kleinste spanning). In ster geeft 400 V net 400 / √3 = 230 V per wikkeling."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 178,
+  "q": "Op het typeplaatje van een motor staat 400/690 V Δ/Y. Je net is 3 × 400 V. Hoe sluit je hem aan voor normaal bedrijf?",
+  "a": [
+   "Driehoek (Δ)",
+   "Ster (Y)",
+   "Ster, met een transformator",
+   "Hij kan niet draaien op 400 V"
+  ],
+  "why": "Elke wikkeling is gemaakt voor 400 V, de kleinste spanning. In driehoek krijgt elke wikkeling de volle 400 V. Deze motor kan ook een ster-driehoekstarter gebruiken."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 179,
+  "q": "Het plaatje toont 13.6/7.9 A voor 230/400 V. De motor draait in ster op 400 V. Op welke waarde stel je het thermisch relais in?",
+  "a": [
+   "7.9 A",
+   "13.6 A",
+   "8.7 A (10 % meer)",
+   "10.8 A (het gemiddelde)"
+  ],
+  "why": "Stel in op de nominale stroom van de schakeling die je gebruikt: 7.9 A bij 400 V. Hoger beschermt de motor niet; lager valt onnodig uit."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 180,
+  "q": "Waarom is 24 V DC de standaardspanning voor stuurstroomkringen?",
+  "a": [
+   "Veilig om aan te raken, maar sterk genoeg voor relais en lange draden",
+   "Het maakt de PLC-scan sneller dan 230 V AC-ingangen",
+   "Bij een lagere spanning kunnen dunne kabels veilig meer stroom voeren",
+   "Het is de enige spanning die een PLC-CPU kan begrijpen"
+  ],
+  "why": "24 V ligt onder de gevaarlijke aanraakspanning, schakelt toch betrouwbaar relais en kleppen, en elk merk gebruikt het."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 181,
+  "q": "Wat beveiligt een zekering of automaat vooral?",
+  "a": [
+   "De draden, tegen overstroom",
+   "Mensen, tegen elektrische schokken",
+   "De PLC, tegen foute programma’s",
+   "De motor, tegen overbelasting"
+  ],
+  "why": "Hij opent voordat de draad te heet wordt. Mensen worden beschermd door de aardlekschakelaar en aarding; de motor door zijn thermisch relais."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 182,
+  "q": "Wat is de taak van de vrijloopdiode over een DC-relaiscoil?",
+  "a": [
+   "Hij vangt de spanningspiek op als de coil uitschakelt",
+   "Hij voorkomt dat de coil aantrekt bij verkeerde polariteit",
+   "Hij laat het relais sneller schakelen bij het inschakelen",
+   "Hij begrenst de coilstroom om de PLC-uitgang te beschermen"
+  ],
+  "why": "Een coil die uitschakelt geeft een piek van honderden volts. De diode laat die energie in de coil uitdoven en beschermt het contact of de PLC-uitgang."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 183,
+  "q": "Waarom is de 0 V (M) van een 24 V-stuurstroomkring vaak met PE verbonden?",
+  "a": [
+   "Een aardsluiting laat dan de zekering doorbranden in plaats van verborgen te blijven",
+   "De PLC heeft de aarde nodig om zijn ingangen goed te lezen",
+   "Het halveert de spanning, zodat de schakeling veiliger is om aan te raken",
+   "Zodat de PE-draad als 0 V-retourdraad gebruikt kan worden"
+  ],
+  "why": "Als een 24 V-draad de geaarde schakelkast raakt, brandt de zekering meteen door. Zonder die verbinding blijft de fout verborgen tot een tweede fout iets vanzelf laat starten."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 184,
+  "q": "Een motor op 400 V-net is in ster geschakeld. Welke spanning krijgt elke wikkeling?",
+  "a": [
+   "Ongeveer 230 V (400 / √3)",
+   "400 V, de volle lijnspanning",
+   "Ongeveer 690 V (400 × √3)",
+   "200 V (de helft van 400 V)"
+  ],
+  "why": "In ster zit elke wikkeling tussen één fase en het sterpunt: 400 V / 1.73 ≈ 230 V. In driehoek krijgt hij de volle 400 V."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 185,
+  "q": "Waarom worden grote motoren niet direct op het net gestart?",
+  "a": [
+   "De hoge stroom laat de voeding inzakken en het koppel slaat hard op de machine",
+   "De motor zou bij de allereerste start in de verkeerde richting draaien",
+   "Een directe start vraagt een duurdere magneetschakelaar dan een starter",
+   "De motor kan zonder starter niet zijn volle toerental bereiken"
+  ],
+  "why": "6–8 × de stroom gedurende seconden, en een harde koppelsprong. Starters verminderen één of beide."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 186,
+  "q": "Waarom kan een ster-driehoekstarter geen belaste transportband starten?",
+  "a": [
+   "In ster heeft de motor maar een derde van zijn koppel",
+   "In ster draait de motor op maar een derde van zijn toerental",
+   "De sterschakelaar is te klein voor een belaste band",
+   "De omschakeltijd is te kort voor een zware belasting"
+  ],
+  "why": "Elke wikkeling krijgt in ster 58 % spanning, en het koppel gaat met het kwadraat van de spanning: een derde."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 187,
+  "q": "Wat veroorzaakt de stroompiek bij de omschakeling van ster naar driehoek?",
+  "a": [
+   "De motor wordt op volle spanning geschakeld terwijl hij nog niet op vol toerental is",
+   "Het tijdrelais stuurt een korte puls in de motorwikkelingen",
+   "Ster en driehoek zijn even tegelijk gesloten",
+   "Het thermisch relais reset tijdens de omschakeling"
+  ],
+  "why": "Als de motor in ster nog niet op toeren is, start driehoek bijna als een directe start. Ook loopt tijdens de korte pauze tussen ster en driehoek de motorspanning uit de pas met het net, wat een korte hoge piek geeft als driehoek sluit."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 188,
+  "q": "Soft starter of VFD: wat is het belangrijkste verschil?",
+  "a": [
+   "Alleen de VFD kan het toerental tijdens bedrijf veranderen",
+   "Alleen de soft starter verlaagt de startstroom",
+   "Alleen de soft starter heeft een motorkabel nodig",
+   "Alleen de VFD heeft overbelastingsbeveiliging nodig"
+  ],
+  "why": "Een soft starter verandert alleen de spanning tijdens start en stop. Een VFD verandert de frequentie, dus regelt hij het toerental."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 189,
+  "q": "Welke delen van een starter blijven hardware als een PLC hem bestuurt?",
+  "a": [
+   "Hoofdstroomkring, overbelastingscontact en interlocks",
+   "Alleen de timers en de sequentierelais van het paneel",
+   "Alleen de start- en de stopdrukknop",
+   "Niets: de PLC vervangt ze allemaal"
+  ],
+  "why": "De PLC vervangt de sequentie- en tijdrelais. Vermogen en beveiliging moeten zonder het programma werken."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 190,
+  "q": "Een autotransformatorstarter gebruikt de 65 %-aftakking. Hoeveel stroom ziet de voeding vergeleken met een directe start?",
+  "a": [
+   "Ongeveer 42 % (0.65 × 0.65)",
+   "Ongeveer 65 % (gelijk aan de aftakking)",
+   "Ongeveer 80 % (iets minder)",
+   "Ongeveer 35 % (100 − 65)"
+  ],
+  "why": "De motorstroom daalt tot 65 %, en de transformator verlaagt hem aan de netzijde nog eens: aftakking in het kwadraat."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 191,
+  "q": "Wat is een sleepringmotor?",
+  "a": [
+   "Een motor waarvan de rotorwikkeling naar sleepringen is uitgevoerd",
+   "Een motor met twee statorwikkelingen voor twee vaste toerentallen",
+   "Een motor met een rem op het rotoras-uiteinde",
+   "Een motor die DC op zijn statorwikkeling nodig heeft"
+  ],
+  "why": "Via de ringen schakel je weerstand in de rotor: hoog aanloopkoppel bij een lage stroom."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 192,
+  "q": "Waarom heeft een soft starter meestal een bypass-magneetschakelaar?",
+  "a": [
+   "Zodat de thyristors tijdens het draaien niet warm worden",
+   "Zodat de motor ook in tegengestelde richting kan draaien",
+   "Zodat de startstroom nog lager wordt",
+   "Zodat de PLC het motortoerental kan meten"
+  ],
+  "why": "Op vol toerental voert de bypass de stroom. De elektronica is alleen nodig voor start en stop."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 193,
+  "q": "Wat betekent closed transition bij een starter?",
+  "a": [
+   "De motor is bij de omschakeling nooit zonder spanning",
+   "Beide magneetschakelaars blijven de hele looptijd gesloten",
+   "De paneeldeur moet dicht zijn voor een start",
+   "Het sterpunt blijft na de start gesloten"
+  ],
+  "why": "Bij een open transition is de motor even zonder spanning, en het opnieuw inschakelen geeft een piek."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 194,
+  "q": "De sterschakelaar is vastgelast in gesloten stand. Het programma vraagt om driehoek. Wat redt het paneel?",
+  "a": [
+   "Het NC-interlockcontact in de driehoekcoilkring",
+   "De sterstarttijd die in de rung van het PLC-programma loopt",
+   "Het seal-in-contact in de eerste rung van de runlatch",
+   "De groene startdrukknop op de paneeldeur"
+  ],
+  "why": "Het NC-contact volgt de echte magneetschakelaar. Het programma kent alleen zijn eigen commando, niet een vastgelast contact."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 195,
+  "q": "Waarom beperkt een PLC het aantal starts per uur?",
+  "a": [
+   "Elke start verwarmt de motor en de starter",
+   "Elke start slijt de PLC-uitgangskaart",
+   "Het energiebedrijf telt en factureert elke start",
+   "De timers in de PLC hebben tijd nodig om te resetten"
+  ],
+  "why": "Wikkelingen, startweerstanden, transformatoren en soft starters hebben tussen de starts tijd nodig om af te koelen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 196,
+  "q": "Welke methode start een motor met ongeveer de nominale stroom en het volle koppel?",
+  "a": [
+   "Een frequentieregelaar (VFD)",
+   "Een ster-driehoekstarter",
+   "Een statorweerstandstarter",
+   "Een autotransformatorstarter"
+  ],
+  "why": "De regelaar verhoogt frequentie en spanning samen, zodat de motor steeds dicht bij zijn normale slip werkt."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 197,
+  "q": "Leg sinking en sourcing uit in één zin.",
+  "a": [
+   "Een sourcing-apparaat levert stroom, een sinking-apparaat neemt hem af",
+   "Een sourcing-apparaat gebruikt AC-voeding, een sinking-apparaat alleen DC",
+   "Een sourcing-apparaat is een ingang, een sinking-apparaat een uitgang",
+   "Een sourcing-apparaat is sneller, een sinking-apparaat robuuster"
+  ],
+  "why": "In elke lus levert de ene kant stroom vanaf +24 V en neemt de andere hem af naar 0 V. PNP is sourcing, NPN is sinking."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 198,
+  "q": "De LED van een transistoruitgang brandt, maar de klep schakelt niet. Wat meet je eerst?",
+  "a": [
+   "De spanning over de klepcoil",
+   "De weerstand van de uitgangskaart",
+   "De stroom in de PLC-voeding",
+   "De spanning op een reserve-uitgang"
+  ],
+  "why": "24 V over de coil en geen werking: de coil is kapot. 0 V: een draad, een zekering of de verkeerde retour."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 199,
+  "q": "Waarom geen relaisuitgang gebruiken voor 5000 pulsen per seconde?",
+  "a": [
+   "Een relais is te traag en slijt snel",
+   "Een relaisuitgang geeft daarvoor te veel stroom",
+   "Een relais kan helemaal geen 24 V DC schakelen",
+   "Een relaisuitgang heeft een AC-voeding nodig"
+  ],
+  "why": "Een relais heeft ongeveer 10 ms nodig om te bewegen en heeft een beperkt aantal schakelingen. Een transistor schakelt in microseconden."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 200,
+  "q": "Waarom mag een noodstop nooit alleen een knop op de HMI zijn?",
+  "a": [
+   "Een scherm kan vastlopen of de verbinding verliezen",
+   "Een schermknop is te klein om snel te vinden",
+   "HMI-knoppen zijn trager dan echte knoppen",
+   "De HMI kan geen bits naar de PLC schrijven"
+  ],
+  "why": "Een noodstop moet een bedraad apparaat zijn in een veiligheidskring. De HMI mag alleen de status tonen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 201,
+  "q": "De HMI verliest de verbinding terwijl de operator een jogknop ingedrukt houdt. Wat moet het PLC-programma doen?",
+  "a": [
+   "De jog stoppen als de HMI-heartbeat wegvalt",
+   "De jog laten doorlopen tot de HMI terugkomt",
+   "De CPU meteen naar STOP zetten",
+   "Negeren: de bit reset zichzelf"
+  ],
+  "why": "De laatst geschreven waarde blijft in de PLC staan. Een heartbeat of een reset van commandobits in de PLC voorkomt een blijvend commando."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 202,
+  "q": "Een operator kan een setpoint op de HMI intypen. Waar controleer je de grenzen?",
+  "a": [
+   "Op de HMI en nogmaals in de PLC",
+   "Alleen op de HMI, dat is genoeg",
+   "Alleen in de PLC, nooit op de HMI",
+   "Nergens: de operator kent het bereik"
+  ],
+  "why": "De HMI geeft een vriendelijke melding. De controle in de PLC beschermt de machine als de waarde van elders komt."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 203,
+  "q": "Hoe start je een regelaar via PROFINET met het standaardtelegram?",
+  "a": [
+   "16#047E sturen, dan 16#047F, met een setpoint",
+   "Eenmaal 16#FFFF sturen, dan het setpoint",
+   "De startingang van de regelaar op 1 zetten",
+   "Alleen het setpoint sturen: de regelaar start vanzelf"
+  ],
+  "why": "Het controlwoord moet de ON-bit laten stijgen, met de enable-bits gezet. 16#4000 is 100 % toerental."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 204,
+  "q": "De regelaar toont een fout. Welke bit van het controlwoord bevestigt hem?",
+  "a": [
+   "Bit 7, met een rising edge",
+   "Bit 0, met een falling edge",
+   "Bit 10, vastgehouden op één",
+   "Bit 3, met een rising edge"
+  ],
+  "why": "Bit 7 is fault acknowledge. De oorzaak moet weg zijn, en de ON-bit moet daarna weer van 0 naar 1 gaan."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 205,
+  "q": "Hoe controleer je of een van de onderste vier alarmbits van een word aan is?",
+  "a": [
+   "AND met 16#000F, vergelijken met 0",
+   "OR met 16#000F, vergelijken met 0",
+   "XOR met 16#FFFF, vergelijken met 0",
+   "Het word vier bits naar links schuiven"
+  ],
+  "why": "Het masker haalt de bits weg waar je niets om geeft. Als de rest niet nul is, staat minstens één alarm aan."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 206,
+  "q": "Een statusword toont −32768 in de watch table. Wat is er gebeurd?",
+  "a": [
+   "Alleen bit 15 is aan: bekijk het in hex",
+   "Het word is overgelopen en verloren",
+   "Het apparaat stuurt een negatief toerental",
+   "De netwerkkabel zit verkeerd aangesloten"
+  ],
+  "why": "In een word met teken is bit 15 het tekenbit. 16#8000 leest als −32768. Bitpatronen horen in hex of binair."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 207,
+  "q": "Wat is de schalingsformule van een ruwe waarde naar technische eenheden?",
+  "a": [
+   "(in − inMin) × outSpan / inSpan + outMin",
+   "(in + inMin) × inSpan / outSpan − outMin",
+   "in × outMax × inMax, dan min outMin",
+   "(in − outMin) / outSpan × inSpan + inMin"
+  ],
+  "why": "Zoek eerst waar de waarde in zijn bereik ligt, rek hem dan op naar het nieuwe bereik. NORM_X en SCALE_X doen deze twee stappen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 208,
+  "q": "Waar wordt in een stuurstroomschema het seal-in-contact van een magneetschakelaar getekend?",
+  "a": [
+   "Parallel aan de START-knop",
+   "Parallel aan de STOP-knop",
+   "In serie onder de contactorcoil",
+   "In serie met het overbelastingscontact"
+  ],
+  "why": "Het overbrugt START, zodat de coil bekrachtigd blijft als START wordt losgelaten. STOP blijft in serie erboven en kan het pad nog openen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 209,
+  "q": "Welke klemmen van het thermisch relais komen in de coilkring van de magneetschakelaar?",
+  "a": [
+   "95-96, het NC-contact",
+   "97-98, het NO-contact",
+   "13-14, het NO-contact",
+   "A1-A2, de coilaansluitingen"
+  ],
+  "why": "95-96 opent als het relais uitvalt en laat de magneetschakelaar afvallen. 97-98 sluit en kan een TRIP-lamp laten branden."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 210,
+  "q": "Hoe worden contacten in een schakelschema getekend?",
+  "a": [
+   "In rust: geen spanning, niets ingedrukt",
+   "Zoals ze zijn terwijl de motor draait",
+   "Altijd open, om het simpel te houden",
+   "Zoals ze waren bij de laatste storing"
+  ],
+  "why": "Het schema toont de spanningsloze toestand. NO-contacten worden open getekend, NC-contacten gesloten."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 211,
+  "q": "Twee lampen zijn in serie tussen L en N aangesloten. Wat gebeurt er?",
+  "a": [
+   "Elke lamp krijgt ongeveer de helft van de spanning",
+   "Beide branden op volle helderheid",
+   "De stuurstroomautomaat valt meteen uit",
+   "Alleen de eerste lamp brandt"
+  ],
+  "why": "Belastingen in serie delen de spanning. Belastingen horen naast elkaar, elk op een eigen pad naar N."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 212,
+  "q": "Waarom wordt een hijsknop meestal zonder seal-in aangesloten?",
+  "a": [
+   "Hij moet stoppen als je de knop loslaat",
+   "Een seal-in zou het hijswerk te snel maken",
+   "Hijsmagneetschakelaars hebben geen extra contacten",
+   "De eindschakelaars doen het werk van de seal-in"
+  ],
+  "why": "Dit is hold-to-run: de hand van de operator is de stop. Gebruikt voor hijswerk, jog en instelbewegingen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 213,
+  "q": "Een tankpomp met één vlotterschakelaar klikt elke seconde aan en uit. Wat ontbreekt?",
+  "a": [
+   "Een tweede niveau en een seal-in",
+   "Een grotere magneetschakelaar voor de pomp",
+   "Een vrijloopdiode op de vlotter",
+   "Een sneller thermisch relais"
+  ],
+  "why": "Starten bij het lage niveau, stoppen bij het hoge niveau, en vasthouden daartussen. Dat verschil (hysterese) geeft lange, rustige looptijden."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 214,
+  "q": "Wat is de scan time, en waarom is hij belangrijk?",
+  "a": [
+   "De tijd van één programmacyclus: kortere signalen worden gemist",
+   "De tijd die de CPU na het inschakelen nodig heeft om te starten, in seconden",
+   "De tijd die een timerblock nodig heeft voordat zijn uitgang aan gaat",
+   "De tijd tussen twee downloads van de laptop naar de PLC"
+  ],
+  "why": "Ingangen worden één keer per cyclus gelezen en uitgangen één keer per cyclus geschreven. Het bepaalt hoe snel de PLC kan reageren."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 215,
+  "q": "Wanneer gebruik je een periodieke taak (cyclic interrupt)?",
+  "a": [
+   "Voor PID, ramps en totalen die een vaste tijd nodig hebben",
+   "Voor elke rung met een timer of counter erin",
+   "Voor de start- en stoplogica van alle motoren",
+   "Voor alarmen die de operator moet bevestigen"
+  ],
+  "why": "Alles wat met verstreken tijd rekent, heeft een constant aanroepinterval nodig."
+ }
+]

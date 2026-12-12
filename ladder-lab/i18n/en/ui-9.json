@@ -1,0 +1,252 @@
+[
+ {
+  "k": "Memory model",
+  "f": "app.js",
+  "at": "memRow() { const on = this.s7on(); return this.lang === 'st' ? '' : `<tr class=\"mem-row\"><td colspan=\"4\">${LL."
+ },
+ {
+  "k": "Language",
+  "f": "app.js",
+  "at": "${ch ? (st ? '<span class=\"chip\">ST</span>' : '') : `<span class=\"langsw\" role=\"group\" aria-label=\"Language\"><"
+ },
+ {
+  "k": "Search (key /)",
+  "f": "app.js",
+  "at": "document.body.insertAdjacentHTML('afterbegin', `\n      <header class=\"top\"><div class=\"wrap\">\n        ${LL.tf("
+ },
+ {
+  "k": "Language · Langue",
+  "f": "app.js",
+  "at": "document.body.insertAdjacentHTML('afterbegin', `\n      <header class=\"top\"><div class=\"wrap\">\n        ${LL.tf("
+ },
+ {
+  "k": "<span class=\"plate\">Tools</span>",
+  "f": "calc.js",
+  "at": "const wrap = el(`<div class=\"wrap cx-head\"><span class=\"plate\">Tools</span><h1 style=\"margin:10px 0 8px\">Calcu"
+ },
+ {
+  "k": "calculators for the numbers you need on a project: fill a tank, size a pump, a pipe, a cable or a power supply, scale an analog value. Each one shows the formula with your numbers in it, and many have a moving picture.",
+  "f": "calc.js"
+ },
+ {
+  "k": "Search: cable, 4–20 mA, hex, encoder…",
+  "f": "calc.js",
+  "at": "const wrap = el(`<div class=\"wrap cx-head\"><span class=\"plate\">Tools</span><h1 style=\"margin:10px 0 8px\">Calcu"
+ },
+ {
+  "k": "Search the calculators",
+  "f": "calc.js",
+  "at": "const wrap = el(`<div class=\"wrap cx-head\"><span class=\"plate\">Tools</span><h1 style=\"margin:10px 0 8px\">Calcu"
+ },
+ {
+  "k": "Group",
+  "f": "calc.js",
+  "at": "const wrap = el(`<div class=\"wrap cx-head\"><span class=\"plate\">Tools</span><h1 style=\"margin:10px 0 8px\">Calcu"
+ },
+ {
+  "k": "<a class=\"btn small ghost\" href=\"#calc\">← All calculators</a>",
+  "f": "calc.js"
+ },
+ {
+  "k": "Your numbers",
+  "f": "calc.js",
+  "at": "const wrap = el(`<div class=\"wrap\"><a class=\"btn small ghost\" href=\"#calc\">← All calculators</a>\n      <h1 sty"
+ },
+ {
+  "k": "Back to the example",
+  "f": "calc.js",
+  "at": "const wrap = el(`<div class=\"wrap\"><a class=\"btn small ghost\" href=\"#calc\">← All calculators</a>\n      <h1 sty"
+ },
+ {
+  "k": "See it",
+  "f": "calc.js",
+  "at": "const wrap = el(`<div class=\"wrap\"><a class=\"btn small ghost\" href=\"#calc\">← All calculators</a>\n      <h1 sty"
+ },
+ {
+  "k": "How it is calculated",
+  "f": "calc.js",
+  "at": "const wrap = el(`<div class=\"wrap\"><a class=\"btn small ghost\" href=\"#calc\">← All calculators</a>\n      <h1 sty"
+ },
+ {
+  "k": "Good to know",
+  "f": "calc.js",
+  "at": "const wrap = el(`<div class=\"wrap\"><a class=\"btn small ghost\" href=\"#calc\">← All calculators</a>\n      <h1 sty"
+ },
+ {
+  "k": ". A calculator helps you check, it does not replace the datasheet, the standard of your country or the engineer who signs the drawing.",
+  "f": "calc.js"
+ },
+ {
+  "k": "<span class=\"plate\">Circuits</span>",
+  "f": "circuit-ui.js",
+  "at": "const page = el(`<div class=\"wrap\"><span class=\"plate\">Circuits</span><h1 style=\"margin:10px 0 6px\">Electrical"
+ },
+ {
+  "k": "Electrical circuits: build them, power them on",
+  "f": "circuit-ui.js"
+ },
+ {
+  "k": "Contactors, push buttons, overload relays, timers and lamps, wired by you, with the 3-phase power circuit beside it. No PLC here: this is the hard-wired control inside every motor starter. Build it, power it on, try it, then run the tests.",
+  "f": "circuit-ui.js"
+ },
+ {
+  "k": "<b>1. Build</b>Pick a part, tap a cell. Current runs from L at the top to N at the bottom. Tap a dot between two paths to link them.",
+  "f": "circuit-ui.js"
+ },
+ {
+  "k": "<b>2. Power on</b>Green wires have voltage. Press the buttons on the panel door, trip the overload, watch the contactors and the motor.",
+  "f": "circuit-ui.js"
+ },
+ {
+  "k": "<b>3. Run the tests</b>They press the buttons for you and check every case, like a commissioning engineer.",
+  "f": "circuit-ui.js"
+ },
+ {
+  "k": "Level {0} ·",
+  "f": "circuit-ui.js",
+  "at": "box.appendChild(el(`<div class=\"sec-head\" style=\"margin:26px 0 0\"><h2>Level ${lv} · ${LEVELS[lv]}</h2><span cl"
+ },
+ {
+  "k": "<span class=\"eyebrow\">Level {0} · {1}</span>",
+  "f": "circuit-ui.js"
+ },
+ {
+  "k": "<a class=\"btn small ghost\" href=\"#circuits\">← All circuits</a>",
+  "f": "circuit-ui.js"
+ },
+ {
+  "k": "Reset breaker F1",
+  "f": "circuit-ui.js",
+  "at": "const page = el(`<div class=\"wrap ec\">\n      <div class=\"ec-top\"><a class=\"btn small ghost\" href=\"#circuits\">←"
+ },
+ {
+  "k": "<span>Power circuit</span><small>{0} · {1}</small>",
+  "f": "circuit-ui.js"
+ },
+ {
+  "k": "<span>Control circuit</span><small>230 V AC · you build this</small>",
+  "f": "circuit-ui.js"
+ },
+ {
+  "k": "Machine behind the panel",
+  "f": "circuit-ui.js",
+  "at": "const cur = task.scn, row = el(`<label class=\"ec-mach\">Machine behind the panel <select aria-label=\"Machine\">$"
+ },
+ {
+  "k": "no power for these modules",
+  "f": "hw-rack.js",
+  "at": "if (over) h += `<i class=\"hwr-pover\" style=\"left:${(sup / scale) * 100}%\" title=\"no power for these modules\"><"
+ },
+ {
+  "k": "<span class=\"plate\">Interview practice</span>",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "In an interview nobody gives you four answers to pick from. Read the question, say your answer aloud as if the interviewer sat in front of you, then compare with the model answer. Questions you did not know come back first.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "<span class=\"chip xo-n\"></span><a class=\"btn small ghost\" href=\"#quiz-iv\">Multiple choice instead</a>",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "<b>1. What it is</b>One clear sentence. No long start.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "<b>2. Why it matters</b>What goes wrong without it.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "<b>3. An example</b>\"On a conveyor, for example…\" A real machine shows you have done it.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "The things to have in your head before an interview or a first day on site. One page: print it, or keep it open on your phone.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "Print this page",
+  "f": "pages-extra.js",
+  "at": "main.appendChild(el(`<div class=\"wrap\"><span class=\"plate\">Reference</span><h1 style=\"margin:10px 0 6px\">Cheat"
+ },
+ {
+  "k": "<a class=\"btn ghost\" href=\"#oral\">Practise interview answers out loud</a><a class=\"btn ghost\" href=\"#glossary\">Glossary</a><a class=\"btn ghost\" href=\"#calc\">Calculators</a>",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "<span class=\"plate\">About</span>",
+  "f": "pages-extra.js",
+  "at": "main.appendChild(el(`<div class=\"wrap xa\"><span class=\"plate\">About</span><h1 style=\"margin:10px 0 6px\">About "
+ },
+ {
+  "k": "About",
+  "f": "pages-extra.js",
+  "at": "main.appendChild(el(`<div class=\"wrap xa\"><span class=\"plate\">About</span><h1 style=\"margin:10px 0 6px\">About "
+ },
+ {
+  "k": "teaches PLC ladder logic by doing: lessons, a simulator with machines, tasks with automatic tests, an electrical wiring bench (Circuits), quizzes and calculators.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "Privacy policy",
+  "f": "pages-extra.js",
+  "at": "main.appendChild(el(`<div class=\"wrap xa\"><span class=\"plate\">About</span><h1 style=\"margin:10px 0 6px\">About "
+ },
+ {
+  "k": "<b>Your data stays on your device.</b> This policy is for the app {0} on Android and on the web.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "No account, no ads, no tracking.",
+  "f": "pages-extra.js",
+  "at": "main.appendChild(el(`<div class=\"wrap xa\"><span class=\"plate\">About</span><h1 style=\"margin:10px 0 6px\">About "
+ },
+ {
+  "k": "The app does not send anything to anyone. Nothing about you or about how you use the app is collected.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "Your progress, your programs and your quiz scores are saved only on this device.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "To keep them or to move them to another device: <a href=\"#home\">Home</a>, then <b>Export my work</b>. To delete them: delete the app, or clear the data of this site in your browser.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "The app asks for no permission on your phone and contains no code from advertising or analytics companies.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "Questions about privacy: write to the developer. The contact address is on the app's page in Google Play.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "For learning only",
+  "f": "pages-extra.js",
+  "at": "main.appendChild(el(`<div class=\"wrap xa\"><span class=\"plate\">About</span><h1 style=\"margin:10px 0 6px\">About "
+ },
+ {
+  "k": "A simulator is not a real machine. Real machines can hurt people. Before you work on one, follow the rules of your workplace, the standards of your country and the instructions of the maker. Values from the calculators help you check and learn: a qualified person must confirm them before anything is ordered or built.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "Names of other companies",
+  "f": "pages-extra.js",
+  "at": "main.appendChild(el(`<div class=\"wrap xa\"><span class=\"plate\">About</span><h1 style=\"margin:10px 0 6px\">About "
+ },
+ {
+  "k": "Siemens, SIMATIC, TIA Portal, Rockwell Automation, Allen-Bradley, Studio 5000, CODESYS, Schneider Electric, EcoStruxure, Beckhoff, TwinCAT, Omron, Sysmac, ABB, Mitsubishi Electric and other product names belong to their owners. {0} is not made, approved or supported by any of them. The names are used only to explain how the same thing is called in each software.",
+  "f": "pages-extra.js"
+ },
+ {
+  "k": "Fonts",
+  "f": "pages-extra.js",
+  "at": "main.appendChild(el(`<div class=\"wrap xa\"><span class=\"plate\">About</span><h1 style=\"margin:10px 0 6px\">About "
+ },
+ {
+  "k": "<a class=\"btn\" href=\"#home\">Back to Home</a>",
+  "f": "pages-extra.js"
+ }
+]

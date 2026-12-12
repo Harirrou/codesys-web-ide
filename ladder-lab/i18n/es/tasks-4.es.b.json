@@ -1,0 +1,562 @@
+[
+ {
+  "id": "prod-3",
+  "level": 6,
+  "plant": "prodcell",
+  "title": "Datos de producción 3: OEE (disponibilidad × rendimiento × calidad)",
+  "brief": "El <b>OEE</b> (Overall Equipment Effectiveness) es el número que pide todo jefe de planta. Calcúlalo en el PLC, en porcentaje entero:<ul><li><b>Disponibilidad</b> MW30 = tiempo de marcha × 100 / tiempo planificado; tiempo planificado MW28 = marcha + falla + falta de material.</li><li><b>Rendimiento</b> MW32 = tiempo de ciclo ideal (2 s) × piezas × 100 / tiempo de marcha, como máximo 100.</li><li><b>Calidad</b> MW34 = piezas buenas × 100 / todas las piezas.</li><li><b>OEE</b> MW36 = A × P × Q / 10 000.</li></ul>Dos trampas: la <b>división por cero</b> al inicio del turno (no dividas mientras el divisor sea 0) y el <b>overflow</b>: 200 piezas × 200 = 40 000 no cabe en una word de 16 bits (máximo 32 767). Multiplica en un <b>MD</b> de 32 bits y luego divide de vuelta a un MW.",
+  "hints": [
+   "ADD(MW20,MW22,MW28) y luego ADD(MW28,MW24,MW28).",
+   "CMP(MW28>0) → MUL(MW20,100,MD40) y DIV(MD40,MW28,MW30) como dos salidas de un mismo rung.",
+   "OEE: MUL(MW30,MW32,MD52), DIV(MD52,100,MW38), MUL(MW38,MW34,MD56), DIV(MD56,100,MW36)."
+  ],
+  "tests": [
+   "Antes de la primera pieza: sin división por cero, el PLC sigue funcionando",
+   "Atasco y rechazos: A ≈ 80 %, P ≈ 100 %, Q = 80 %, OEE ≈ 64 %",
+   "Máquina lenta: rendimiento ≈ 67 %",
+   "Un turno largo: sin overflow (200 piezas, 400 s de marcha, 100 s de falla, 190 buenas)",
+   "El rendimiento nunca supera 100 % (segundos redondeados)"
+  ],
+  "tags": {
+   "MW10": "Piezas totales",
+   "MW12": "Piezas buenas",
+   "MW14": "Rechazos",
+   "M2.0": "Pulso de ciclo terminado",
+   "MW20": "Tiempo de marcha (s)",
+   "MW22": "Tiempo de falla (s)",
+   "MW24": "Tiempo sin material (s)",
+   "MW26": "Último tiempo de ciclo (ms)",
+   "MW28": "Tiempo planificado (s)",
+   "MW30": "Disponibilidad %",
+   "MW32": "Rendimiento %",
+   "MW34": "Calidad %",
+   "MW36": "OEE %",
+   "MW38": "A × P / 100"
+  }
+ },
+ {
+  "id": "prop-2",
+  "level": 6,
+  "plant": "propaxis",
+  "title": "Válvula proporcional 2: ir a una posición (control P)",
+  "brief": "Ahora el eje va solo a una <b>posición objetivo</b>, como el tope trasero de una plegadora o una mesa elevadora. Conserva el jog y la rampa de la parte 1 y agrega:<ul><li>Objetivo <b>MW20</b> en 0.1 mm, escrito desde la HMI (3000 = 300.0 mm al encender), limitado a los límites suaves 50.0 … 450.0 mm.</li><li><b>IR al objetivo</b> (I0.2) inicia el posicionamiento; <b>STOP</b> o un pulsador de jog lo cancelan.</li><li>Consigna de velocidad = <b>error × 20</b> (error = objetivo − posición, limitado a ±690 para que quepa y dé como máximo 50 %): velocidad máxima lejos, cada vez más lenta cerca del objetivo, sin sobreimpulso. Esto es un <b>controlador P</b>.</li><li><b>En posición</b>: error dentro de ±2.0 mm durante 0.3 s → termina el posicionamiento, piloto en posición Q0.1.</li></ul>",
+  "hints": [
+   "SUB(MW20,AIW0,MW16), luego dos rungs CMP que limitan MW16 a −690 … 690. NO(positioning) MUL(MW16,20,MW10) después de los rungs de jog.",
+   "P(I0.2) con STOP sin pulsar → SET(positioning), RST(in position). NC(I0.3), NO(I0.0), NO(I0.1) → RST de ambos.",
+   "NO(positioning) CMP(MW16>=-20) CMP(MW16<=20) TON(T2,300ms); NO(T2) → RST(positioning), SET(in position)."
+  ],
+  "tests": [
+   "IR: a 300.0 mm, se detiene allí (±2 mm) sin sobreimpulso",
+   "Nuevo objetivo desde la HMI, hacia atrás: 150.0 mm",
+   "Un objetivo más allá del límite suave se limita a 450.0 mm",
+   "STOP durante el movimiento: baja con rampa, sin pico de presión",
+   "El jog sigue funcionando y cancela el posicionamiento"
+  ],
+  "tags": {
+   "MW10": "Consigna de velocidad",
+   "MW12": "Salida a la válvula (con rampa)",
+   "MW14": "Consigna − salida",
+   "MW16": "Error de posición (limitado)",
+   "MW20": "Posición objetivo (0.1 mm)",
+   "M1.0": "Posicionando",
+   "M1.1": "En posición"
+  }
+ },
+ {
+  "id": "mb-2",
+  "level": 6,
+  "plant": "modbus",
+  "title": "Modbus 2: dos equipos, escritura de consigna y un esclavo muerto",
+  "brief": "Ahora la línea tiene dos esclavos y el PLC habla con ellos por turnos con un <b>paso de polling</b> MW40 (como máximo una petición cada 200 ms):<ol><li><b>Paso 1</b>: esclavo 1, leer el registro 0 → temperatura <b>MW10</b>.</li><li><b>Paso 2</b>: esclavo 2 (medidor de energía), leer 3 registros desde 0: potencia en 0.1 kW → <b>MW20</b>, y el contador de energía como valor de <b>32 bits</b> en dos registros. El medidor envía primero la <b>low word</b> (registro 1 = low, registro 2 = high): energía = high × 65536 + low → <b>MD22</b>.</li><li><b>Paso 3</b>: solo cuando la consigna de la HMI <b>MW30</b> (600 = 60.0 °C al encender) sea distinta del último valor escrito MW32: escríbela en el registro 1 del esclavo 1 con la <b>función 6</b>. Si no, directo al paso 1.</li></ol>Por esclavo, errores seguidos (MW14, MW24); tres → alarma de comunicación (Q0.1, Q0.2); una respuesta buena la borra. <b>Un esclavo muerto no debe detener al otro</b>: ante un error, sigue con el paso siguiente.",
+  "hints": [
+   "Pon los rungs de petición ANTES de los rungs DONE / ERROR, y quita REQ en los rungs DONE / ERROR: el módulo necesita REQ = 0 entre dos peticiones.",
+   "Cada paso tiene un rung de petición, un rung DONE y un rung ERROR, todos con CMP(MW40==n). DONE y ERROR mueven MW40 al paso siguiente.",
+   "Energía: MUL(AIW3,65536,MD22) y luego ADD(MD22,AIW2,MD22). Escritura: MOV(MW30,AQW3) y MOV(MW30,MW34); con DONE MOV(MW34,MW32)."
+  ],
+  "tests": [
+   "Se leen ambos equipos por turnos",
+   "Energía: 32 bits, low word primero",
+   "Consigna escrita al inicio y otra vez cuando cambia",
+   "Sin escrituras mientras la consigna no cambia",
+   "Medidor de energía desconectado: solo su alarma, la temperatura se sigue leyendo"
+  ],
+  "tags": {
+   "MW10": "Temperatura PV (0.1 °C)",
+   "MW12": "Errores seguidos (esclavo 1)",
+   "MW14": "Errores seguidos (esclavo 1)",
+   "MW20": "Potencia (0.1 kW)",
+   "MD22": "Energía (kWh, 32 bits)",
+   "MW24": "Errores seguidos (esclavo 2)",
+   "MW30": "Consigna de la HMI (0.1 °C)",
+   "MW32": "Última consigna escrita",
+   "MW34": "Consigna en escritura",
+   "MW40": "Paso de polling"
+  }
+ },
+ {
+  "id": "stw-2",
+  "level": 6,
+  "plant": "busdrive",
+  "title": "Accionamiento en la red 2: falla, acuse y velocidad escalada",
+  "brief": "El mismo accionamiento (16#047E = listo, 16#047F = marcha), ahora completo:<ul><li><b>Piloto de falla</b> (Q0.1) = bit 3 del status. Una falla del accionamiento quita la orden de marcha: sin rearranque por sí solo.</li><li><b>RESET</b> (I0.2), sin marcha: envía <b>16#04FE</b> mientras esté pulsado (bit 7 = acuse). Después, otra vez 16#047E.</li><li><b>Piloto de listo</b> (Q0.2) = bit 0 del status y sin falla. <b>Piloto de marcha</b> (Q0.0) = bit 2 del status.</li><li>Velocidad desde el potenciómetro: AIW0 0 … 27648 se convierte en la consigna AQW31 <b>0 … 16384</b>.</li><li>Muestra la velocidad real en <b>rpm</b> en MW20: AIW31 0 … 16384 equivale a 0 … 1500 rpm.</li></ul>",
+  "hints": [
+   "Pon NC(MW100.3) en el rung de la orden de marcha. Tres rungs de control word: listo (sin marcha, RESET sin pulsar), marcha y 16#04FE (sin marcha, RESET pulsado).",
+   "Escalado en dos pasos: NORM_X(0,AIW0,27648,MR0), luego SCALE_X(0,MR0,16384,AQW31).",
+   "rpm: NORM_X(0,AIW31,16384,MR1), SCALE_X(0.0,MR1,1500.0,MR2), ROUND(MR2,MW20). Un REAL necesita ROUND para pasar a una word."
+  ],
+  "tests": [
+   "Arranque y paro con la control word",
+   "El potenciómetro fija la velocidad: 50 % y 100 %",
+   "Falla del accionamiento: piloto encendido, orden de marcha quitada",
+   "RESET envía 16#04FE; sin rearranque sin START",
+   "El acuse no hace nada mientras siga la causa"
+  ],
+  "tags": {
+   "M0.0": "Orden de marcha",
+   "MW100": "Copia de la status word",
+   "MR0": "Potenciómetro 0.0 … 1.0",
+   "MR1": "Velocidad real 0.0 … 1.0",
+   "MR2": "Velocidad real en rpm",
+   "MW20": "rpm para la HMI"
+  }
+ },
+ {
+  "id": "robot-2",
+  "level": 6,
+  "plant": "robotcell",
+  "title": "Handshake con el robot 2: cargar, máquina, descargar, otra vez",
+  "brief": "Toda la celda en automático. <b>START</b> enclava la marcha, <b>STOP</b> deja terminar el ciclo en curso. Un ciclo:<ol><li>Pieza en la entrada, robot READY y en HOME: abre la puerta.</li><li>Job del robot <b>CARGA</b> (Q1.1 = 0) con el handshake: START, espera DONE, START apagado, espera DONE apagado y CLEAR.</li><li>Cierra la puerta. Cuando está cerrada: <b>inicio de ciclo de la máquina</b> (Q0.1).</li><li>Cuando la pieza está terminada (I0.5): abre la puerta.</li><li>Job del robot <b>DESCARGA</b> (Q1.1 = 1) con el mismo handshake.</li><li>Cierra la puerta. Ciclo siguiente.</li></ol>Piloto de marcha Q0.2, piloto de falla Q0.3 = falla del robot (I1.5). La máquina nunca debe arrancar con la puerta abierta o con el robot dentro.",
+  "hints": [
+   "Diez pasos: 10 abrir, 20 CARGA, 30 fin del handshake, 40 cerrar, 50 máquina, 60 abrir, 70 DESCARGA, 80 fin del handshake, 90 cerrar.",
+   "La puerta está abierta en los pasos 10 a 30 y 60 a 80: dos contactos LIM en paralelo.",
+   "Activa el bit del job Q1.1 en los pasos 70 y 80, para que no cambie mientras START está activo."
+  ],
+  "tests": [
+   "Un ciclo completo: una pieza terminada llega a la salida",
+   "Sigue funcionando: 3 piezas terminadas en 45 s, sin choques",
+   "La puerta está abierta mientras trabaja el robot y cerrada mientras trabaja la máquina",
+   "STOP: se termina el ciclo y no empieza nada nuevo",
+   "El piloto de falla indica una falla del robot"
+  ],
+  "tags": {
+   "M0.0": "Enclavamiento de marcha",
+   "MW0": "Número de paso"
+  }
+ },
+ {
+  "id": "bug-robot",
+  "level": 6,
+  "plant": "robotcell",
+  "title": "Caza de errores: la celda robotizada chocó en el turno de noche",
+  "brief": "Un compañero escribió el programa de la celda robotizada y se fue a casa. La primera noche la celda chocó, dos veces, de dos maneras distintas. La secuencia de pasos es correcta. Los errores están en los <b>rungs de salida</b>. Ejecútalo, lee lo que dice la máquina y corrige los dos.",
+  "hints": [
+   "Primer choque: mira la puerta cuando el robot inicia su job. ¿En qué pasos debe estar abierta la puerta?",
+   "La puerta debe seguir abierta desde el paso que la abre hasta que termina el handshake: pasos 10 a 30 y 60 a 80.",
+   "Segundo choque: ¿en qué paso recibe la máquina su arranque? La puerta solo queda cerrada al final del paso 40."
+  ],
+  "tests": [
+   "Un ciclo completo: una pieza terminada llega a la salida",
+   "Sigue funcionando: 3 piezas terminadas en 45 s, sin choques",
+   "La puerta está abierta mientras trabaja el robot y cerrada mientras trabaja la máquina",
+   "STOP: se termina el ciclo y no empieza nada nuevo",
+   "El piloto de falla indica una falla del robot"
+  ],
+  "tags": {
+   "M0.0": "Enclavamiento de marcha",
+   "MW0": "Número de paso"
+  }
+ },
+ {
+  "id": "fifo-1",
+  "level": 6,
+  "plant": "panel",
+  "title": "FIFO: atender las llamadas en el orden correcto",
+  "brief": "Dos estaciones llaman a una carretilla elevadora: la estación A (PB1) y la estación B (PB2). El conductor pulsa <b>SIGUIENTE</b> (PB3) y debe ir a la estación que llamó <b>primero</b>. Es un trabajo para una cola FIFO.<ul><li>LLAMADA A mete un <b>1</b> en la cola, LLAMADA B mete un <b>2</b>. Una entrada por pulsación.</li><li>La cola es la tabla <b>MW100</b>, de tamaño <b>4</b>: MW100 contiene el número de llamadas en espera.</li><li>SIGUIENTE saca la llamada más antigua a <b>MW12</b> (Atender ahora).</li><li>Piloto L1: alguien espera (cuenta mayor que 0). Piloto L2: la cola está llena (cuenta 4).</li></ul>",
+  "hints": [
+   "Tres rungs: PB1 con FIFO in (valor 1, tabla MW100, tamaño 4), PB2 igual con valor 2, PB3 con FIFO out (tabla MW100, tamaño 4, a MW12).",
+   "Los pilotos son dos contactos de comparación sobre la cuenta: MW100 > 0 y MW100 >= 4.",
+   "Las instrucciones FIFO trabajan por sí solas con el flanco de subida: no hace falta un contacto P."
+  ],
+  "tests": [
+   "Las llamadas se cuentan, el piloto indica que alguien espera",
+   "SIGUIENTE atiende en el orden de las llamadas: B, A, B",
+   "SIGUIENTE con la cola vacía no cambia nada",
+   "Un pulsador mantenido es una sola llamada",
+   "Llena con 4: el piloto se enciende y se rechaza una quinta llamada"
+  ],
+  "tags": {
+   "I0.0": "LLAMADA A",
+   "I0.1": "LLAMADA B",
+   "I0.2": "SIGUIENTE",
+   "Q0.0": "Alguien espera",
+   "Q0.1": "Cola llena",
+   "MW12": "Atender ahora",
+   "MW100": "Llamadas en espera"
+  }
+ },
+ {
+  "id": "hb-life",
+  "level": 6,
+  "plant": "remote",
+  "title": "Heartbeat 1/4: la life word",
+  "brief": "Demuestra que tu PLC está vivo: envía una <b>life word</b> al equipo remoto. Suma 1 a <b>LifeWord</b> (AQW30) cada <b>0.1 s</b> y vuelve a <b>0</b> después de 599 (600 × 0.1 s = 1 minuto, y se repite). El equipo la devuelve por AIW30: mira cómo el eco la sigue en la lista de I/O.",
+  "hints": [
+   "Un pulso de 0.1 s: un timer que se reinicia solo. NC(T9) TON(T9,100ms): su bit de cumplido T9 está activo exactamente un scan cada 0.1 s.",
+   "NO(T9) ADD(AQW30,1,AQW30) suma 1 en cada pulso. Luego CMP(AQW30>=600) MOV(0,AQW30)."
+  ],
+  "tests": [
+   "Unos 10 por segundo",
+   "Vuelve a 0 después de 599, nunca llega a 600"
+  ],
+  "tags": {
+   "AQW30": "LifeWord",
+   "T9": "Pulso de 0.1 s"
+  }
+ },
+ {
+  "id": "hb-watch",
+  "level": 6,
+  "plant": "remote",
+  "title": "Heartbeat 2/4: watchdog sobre el eco",
+  "brief": "La life word funciona (rungs 1–3). Ahora vigila el <b>eco</b> AIW30. <b>No</b> compruebes eco = LifeWord (el eco siempre llega un poco tarde): comprueba que el eco sigue <b>cambiando</b>. Si no cambia durante más de <b>1 s</b>, activa <b>CommError</b> (M1.1, piloto Q0.0). En cuanto vuelva a cambiar, borra CommError. Prueba las fallas: congelado, lento, cable cortado.",
+  "hints": [
+   "Cambio detectado: CMP(AIW30<>MW32) COIL(M1.0). Luego NO(M1.0) MOV(AIW30,MW32) recuerda el nuevo valor como LastReply.",
+   "NC(M1.0) TON(T1,1s): el timer corre solo mientras nada cambia; un cambio lo reinicia.",
+   "NO(T1) SET(M1.1), NO(M1.0) RST(M1.1), y el piloto NO(M1.1) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Enlace OK: sin CommError",
+   "El remoto se congela: CommError tras 1 s aproximadamente",
+   "El remoto vuelve a responder: OK otra vez",
+   "Cable cortado (eco = 0): CommError",
+   "Remoto lento (cada 2 s): CommError parpadea"
+  ],
+  "tags": {
+   "AQW30": "LifeWord",
+   "AIW30": "LifeWordReply",
+   "MW32": "LastReply",
+   "M1.0": "Cambio",
+   "T1": "Timer del watchdog",
+   "M1.1": "CommError"
+  }
+ },
+ {
+  "id": "hb-stopwatch",
+  "level": 6,
+  "plant": "remote",
+  "title": "Heartbeat 3/4: cronómetro y tiempo de respuesta",
+  "brief": "Como lo hacen las librerías industriales: en lugar de un TON, un <b>cronómetro</b> TimeAcc (MW34, en décimas de segundo). Con un cambio: guarda <b>ResponseTime</b> := TimeAcc (MW36) y reinicia TimeAcc en 1 (0.1 s). Sin cambio: suma 1 en cada pulso de 0.1 s, pero detente en 100 (10 s). TimeAcc &gt; 10 (1.0 s): activa <b>CommError</b> (M1.1, piloto Q0.0); un cambio lo borra. ResponseTime te dice ahora lo rápido que responde el lado remoto.",
+  "hints": [
+   "El orden importa: con un cambio, primero MOV(MW34,MW36) y después MOV(1,MW34).",
+   "Cuenta solo con el pulso y solo sin cambio: NO(T9) NC(M1.0) ADD(MW34,1,MW34).",
+   "CMP(MW34>100) MOV(100,MW34) evita que el cronómetro corra para siempre. CMP(MW34>10) SET(M1.1)."
+  ],
+  "tests": [
+   "Enlace OK: ResponseTime de 0.1 a 0.3 s, sin CommError",
+   "El remoto se congela: CommError",
+   "Remoto lento: ResponseTime muestra unos 2 s",
+   "El cronómetro se detiene en 10 s"
+  ],
+  "tags": {
+   "AQW30": "LifeWord",
+   "AIW30": "LifeWordReply",
+   "MW32": "LastReply",
+   "M1.0": "Cambio",
+   "MW34": "TimeAcc (0.1 s)",
+   "MW36": "ResponseTime (0.1 s)",
+   "M1.1": "CommError"
+  }
+ },
+ {
+  "id": "hb-two",
+  "level": 6,
+  "plant": "remote",
+  "title": "Heartbeat 4/4: un segundo canal",
+  "brief": "Un segundo equipo (por ejemplo la HMI) necesita su propio watchdog. El canal 1 ya funciona. Envía la life word también por <b>AQW31</b>, vigila su eco <b>AIW31</b> de la misma manera y muestra <b>CommError 2</b> en el piloto <b>Q0.1</b>. Un canal 2 congelado no debe activar CommError 1, y al revés.",
+  "hints": [
+   "Copia los rungs del canal 1 y cambia todas las direcciones: AIW31, MW42, M2.0, T2, M2.1, Q0.1.",
+   "Envía la misma life word por el canal 2: NO(SM0.0) MOV(AQW30,AQW31). SM0.0 siempre está activo."
+  ],
+  "tests": [
+   "Ambos canales OK",
+   "El canal 2 se congela: solo CommError 2",
+   "El canal 1 se congela: solo CommError 1"
+  ],
+  "tags": {
+   "AQW31": "Life word, canal 2",
+   "AIW31": "Eco del canal 2",
+   "MW42": "LastReply 2",
+   "M2.0": "Cambio 2",
+   "T2": "Watchdog 2",
+   "M2.1": "CommError 2"
+  }
+ },
+ {
+  "id": "hb-tower",
+  "level": 6,
+  "plant": "remote",
+  "title": "Proyecto: depósito elevado con enlace por radio",
+  "brief": "Un trabajo real: tu PLC maneja una <b>bomba</b> (Q0.2) que llena un <b>depósito elevado</b> a 3 km. El nivel del depósito vuelve por un <b>enlace por radio</b> en AIW32 (0–1000 = 0–100 %), junto con el eco de tu life word. <ul><li><b>START</b> (I0.1) pone la bomba en automático, <b>STOP</b> (I0.2, NC) la detiene. En automático: bomba encendida por debajo de <b>40 %</b>, apagada a <b>90 %</b>.</li><li>Life word en AQW30, watchdog con cronómetro sobre el eco AIW30. Silencio de más de <b>1 s</b>: <b>CommError</b> (piloto Q0.0), <b>bomba apagada</b>, automático desactivado. El nivel ya es un dato viejo: un enlace congelado o cortado nunca debe desbordar el depósito.</li><li>CommError se mantiene hasta <b>RESET</b> (I0.0), y RESET solo funciona mientras el enlace está vivo. Después el operario pulsa START otra vez: sin rearranque por sí solo.</li><li>Aviso temprano: cuando la respuesta tarda más de <b>0.5 s</b> (ResponseTime &gt; 5), enciende <b>Enlace lento</b> (Q0.3), antes de que el enlace falle.</li></ul>",
+  "hints": [
+   "Parte de tu watchdog con cronómetro (Heartbeat 3/4). CommError debe estar enclavado: SET con TimeAcc > 10, RST solo con RESET Y TimeAcc <= 10.",
+   "El automático es un enclavamiento de marcha/paro con una condición más en serie: NC(M1.1). Así CommError quita el automático y solo START lo devuelve.",
+   "Control de nivel con dos umbrales: CMP(AIW32<400) SET(M2.1) y CMP(AIW32>=900) RST(M2.1). Bomba = automático Y bomba requerida.",
+   "¿Por qué es peligroso el cable cortado? El nivel entonces lee 0: «vacío». Tu control de nivel quiere la bomba encendida, pero CommError debe ganar."
+  ],
+  "tests": [
+   "Un día normal: la bomba mantiene el depósito entre 40 y 90 %",
+   "El enlace se congela mientras se bombea: bomba apagada, sin desborde",
+   "Cable cortado (el nivel lee 0 = «vacío»): la bomba no debe funcionar con eso",
+   "Vuelve el enlace: sin rearranque hasta RESET y START",
+   "RESET no hace nada mientras el enlace está caído",
+   "Radio deficiente (responde cada 0.7 s): aviso, sin CommError"
+  ],
+  "tags": {
+   "AQW30": "LifeWord",
+   "AIW30": "LifeWordReply",
+   "AIW32": "Nivel del depósito elevado",
+   "MW34": "TimeAcc (0.1 s)",
+   "MW36": "ResponseTime (0.1 s)",
+   "M1.1": "CommError",
+   "M2.0": "Automático",
+   "M2.1": "Bomba requerida",
+   "Q0.2": "Bomba",
+   "Q0.3": "Enlace lento"
+  }
+ },
+ {
+  "id": "fb-nested",
+  "level": 6,
+  "plant": "panel",
+  "title": "FB 5/5: un FB dentro de un FB (multi-instancia)",
+  "brief": "Los proyectos reales construyen bloques grandes con bloques pequeños. Crea <b>FB_Line</b> (IN Start, IN Stop, OUT RunA, OUT RunB): por dentro llama a tu <b>FB_StartStop</b> para el motor A, y el motor B sigue <b>2 s</b> después de A. Después usa FB_Line dos veces: línea 1 (PB1 → L1, L2) y línea 2 (PB2 → L3, L4). STOP detiene todo. La instancia de FB_StartStop vive <b>dentro</b> de cada instancia de FB_Line.",
+  "hints": [
+   "Dentro de FB_Line: NO(SM0.0) CALL(FB_StartStop,MotA,Start=#Start,Stop=#Stop,Run=#RunA).",
+   "Después NO(#RunA) TON(#Dly,2s) y NO(#Dly) COIL(#RunB).",
+   "En el programa principal: CALL(FB_Line,Line1,…) y CALL(FB_Line,Line2,…)."
+  ],
+  "tests": [
+   "Línea 1: A de inmediato, B a los 2 s",
+   "La línea 2 por separado",
+   "STOP detiene ambas líneas"
+  ],
+  "tags": {
+   "I0.0": "PB1 marcha línea 1",
+   "I0.1": "PB2 marcha línea 2",
+   "Q0.0": "Línea 1 motor A",
+   "Q0.1": "Línea 1 motor B",
+   "Q0.2": "Línea 2 motor A",
+   "Q0.3": "Línea 2 motor B"
+  }
+ },
+ {
+  "id": "fx-star-delta",
+  "level": 6,
+  "plant": "stardelta",
+  "title": "El interruptor que salta en el cambio",
+  "brief": "<b>START</b>: contactor principal KM (Q0.0) y estrella KY (Q0.1) durante <b>4 s</b>, después triángulo KΔ (Q0.2). Estrella y triángulo no deben estar activos <b>nunca</b> a la vez, ni siquiera durante un scan, y entre la desconexión de la estrella y la conexión del triángulo debe haber una pausa de al menos <b>50 ms</b>. STOP o un disparo por sobrecarga (I0.2 = 0) apaga todo.",
+  "hints": [
+   "Ejecútalo a velocidad lenta y detente con Paso a paso cerca de los 4 s. Mira Q0.1 y Q0.2 scan por scan.",
+   "En el scan en que T0 pasa a verdadero: el rung de la estrella se resuelve ANTES que el del triángulo. ¿Qué ve NC(Q0.2) en ese momento?",
+   "Estrella: NO(M0.0) NC(T0) COIL(Q0.1). Después un timer de pausa NO(T0) TON(T1,100ms), y triángulo: NO(M0.0) NO(T1) NC(Q0.1) COIL(Q0.2)."
+  ],
+  "tests": [
+   "Arranca en estrella; STOP en estrella apaga todo",
+   "Cambia a triángulo a los 4 s, con una pausa",
+   "Funciona en triángulo; un disparo por sobrecarga lo detiene"
+  ],
+  "fix": {
+   "complaint": "El motor arranca en estrella. Justo en el cambio a triángulo salta el interruptor general. El programa tiene un enclavamiento entre estrella y triángulo, lo revisé dos veces.",
+   "why": "El rung de la estrella miraba la SALIDA del triángulo, pero estaba por encima del rung del triángulo. En el scan en que terminó el timer, la estrella todavía se resolvía como activa, y después se activó el triángulo: los dos contactores durante un scan. Y un contactor necesita unos 50 ms para abrir, así que también hace falta una pausa.",
+   "real": "Un scan basta para un cortocircuito. Enclava con la causa (el timer), no solo con la otra salida, y añade siempre un tiempo muerto entre estrella y triángulo."
+  },
+  "never": [
+   "Estrella y triángulo estuvieron activos a la vez: cortocircuito."
+  ]
+ },
+ {
+  "id": "fx-taped-button",
+  "level": 6,
+  "plant": "panel",
+  "title": "El pulsador pegado con cinta",
+  "brief": "Una prensa (L1, Q0.0) con dos pulsadores, <b>PB1</b> y <b>PB2</b>. Funciona solo mientras ambos están pulsados <b>y</b> se pulsaron con menos de <b>0.5 s</b> de diferencia. Si un pulsador estuvo pulsado solo demasiado tiempo, hay que soltar <b>ambos</b> antes de un nuevo intento.",
+  "hints": [
+   "Mantén PB1 dos segundos y luego pulsa PB2. ¿Debe funcionar la prensa?",
+   "Necesitas medir con un timer «solo UN pulsador está pulsado» y recordar «demasiado tarde».",
+   "NO(I0.0) NC(I0.1) | TON(T1,500ms) con NC(I0.0) NO(I0.1) en la rama. NO(T1) SET(M0.1). Ambos soltados: NC(I0.0) NC(I0.1) RST(M0.1). Prensa: NO(I0.0) NO(I0.1) NC(M0.1) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Ambas manos a la vez: la prensa funciona; una mano fuera: se detiene",
+   "Pulsador izquierdo pegado con cinta, derecho pulsado después: sin carrera",
+   "Tras soltar ambos, una pulsación correcta vuelve a funcionar"
+  ],
+  "fix": {
+   "complaint": "Un operario pegó con cinta el pulsador izquierdo y maneja la prensa con una sola mano. El responsable de seguridad paró la línea. El programa comprueba los dos pulsadores: I0.0 AND I0.1.",
+   "why": "AND solo dice «ambos están activos ahora». No dice «ambas manos pulsaron hace un instante». Un mando a dos manos también comprueba el tiempo entre los dos pulsadores (0.5 s) y exige soltar ambos antes de la carrera siguiente.",
+   "real": "Esta es la lógica de un relé de seguridad de dos manos (ISO 13851). En una prensa real debe ser un dispositivo de seguridad certificado, no solo código del PLC."
+  }
+ },
+ {
+  "id": "fx-lazy-pump",
+  "level": 6,
+  "plant": "panel",
+  "title": "La bomba 2 tiene cero horas",
+  "brief": "<b>SW1</b> = demanda. Cada nueva demanda arranca <b>la otra bomba</b>: la primera demanda la bomba 1 (L1), la siguiente la bomba 2 (L2), luego otra vez la bomba 1. Sin demanda las dos están apagadas. Nunca las dos juntas.",
+  "hints": [
+   "Activa y desactiva SW1 varias veces y mira M0.5. Después usa Paso a paso en el scan en que SW1 se apaga.",
+   "En ese único scan: el primer rung activa M0.5. ¿Qué ve el segundo rung?",
+   "Decide antes de cambiar: NO(M1.0) NC(M0.5) COIL(M1.1) y NO(M1.0) NO(M0.5) COIL(M1.2), luego NO(M1.1) SET(M0.5) y NO(M1.2) RST(M0.5)."
+  ],
+  "tests": [
+   "Primera demanda: bomba 1. Sin demanda: ambas apagadas",
+   "Segunda demanda: bomba 2",
+   "Siguen turnándose"
+  ],
+  "fix": {
+   "complaint": "Dos bombas deberían turnarse: un arranque cada una. La bomba 1 hace todo el trabajo y está gastada. La bomba 2 tiene 0 horas de marcha. La lógica de alternancia está en el programa.",
+   "why": "Dos rungs cambiaban el mismo bit: «si está apagado, enciéndelo» y luego «si está encendido, apágalo». Los dos se ejecutaban en el mismo scan con el mismo pulso, así que el bit se encendía y se apagaba enseguida. Un toggle debe decidir primero y cambiar después.",
+   "real": "El doble cambio: toggles, alternancia titular / reserva, un solo pulsador de marcha / paro. Intercambiar los dos rungs tampoco ayuda: entonces cambia a apagado y a encendido."
+  },
+  "never": [
+   "Las dos bombas funcionaron juntas."
+  ]
+ },
+ {
+  "id": "fx-pw-step",
+  "level": 6,
+  "plant": "drill",
+  "title": "Continuó donde se había quedado",
+  "brief": "El ciclo de taladrado: sujetar, husillo + avance abajo, avance arriba, soltar, expulsar. El número de paso está en <b>MW60</b> y las piezas terminadas en <b>MW50</b>. Ambos son retentive. Tras un corte de energía: <b>sin taladrar</b>. El taladro vuelve a subir, el ciclo se cancela y la estación espera <b>START</b>. El contador de piezas debe conservarse.",
+  "hints": [
+   "Inicia un ciclo. Cuando el taladro esté a mitad de bajada, pulsa Corte de energía dos veces (apagar y encender). Mira la sujeción en la imagen de la máquina mientras no hay energía.",
+   "Tras el encendido MW60 sigue valiendo 2. ¿Qué hacen los rungs de salida con el paso 2 en el primerísimo scan? ¿Está sujeta la pieza en ese momento?",
+   "Agrega un primer rung: NO(SM0.1) CMP(MW60>=1) MOV(6,MW60). El paso 6 ya existe: retira el taladro y luego pasa al paso 0."
+  ],
+  "tests": [
+   "Taladra y expulsa una pieza",
+   "El contador de piezas sobrevive a un corte de energía",
+   "Un corte de energía mientras taladra: sin taladrar después",
+   "Luego START hace una pieza buena"
+  ],
+  "fix": {
+   "complaint": "Tras el corte de energía el taladro bajó sobre una pieza que no estaba sujeta. La pieza salió disparada. El programador dijo: «El número de paso es retentive, así que la máquina continúa donde se quedó. Eso es una ventaja».",
+   "why": "El PLC recordó el paso 2 (taladrado). La máquina no se quedó en el paso 2: sin energía se abrió la sujeción. La memoria retentive conserva números, no la máquina. Tras un corte de energía, pasa primero a un estado seguro conocido: en el first scan (SM0.1) manda un ciclo en curso a «retirar» y después espera START.",
+   "real": "Las electroválvulas monoestables y las sujeciones con resorte se mueven cuando se va la energía. Un número de paso anterior al corte describe una máquina que ya no existe. La mayoría de las máquinas cancelan el ciclo y piden una vuelta a home."
+  },
+  "never": [
+   "Avance abajo y arriba a la vez."
+  ]
+ },
+ {
+  "id": "fx-pw-edge",
+  "level": 6,
+  "plant": "panel",
+  "title": "Pidió un flanco. Le dieron uno",
+  "brief": "Una amoladora con un <b>selector</b> SW1 (I0.4) y un interruptor de protección SW2 (I0.5, activo = cerrada). Selector en ON con la protección cerrada: el motor L1 (Q0.0) funciona. Selector en OFF o protección abierta: se detiene. Tras un paro por la protección, y <b>tras un corte de energía</b>, el motor arranca solo cuando el selector se puso en <b>OFF y otra vez en ON</b>.",
+  "hints": [
+   "Cierra la protección (SW2), activa SW1 y pulsa Corte de energía dos veces (apagar y encender). El selector nunca se movió. ¿Por qué funciona el motor?",
+   "Un contacto P necesita el valor del scan anterior. ¿Dónde está ese valor tras un corte de energía? ¿Qué ve el contacto P en el first scan?",
+   "Agrega NC(SM0.1) en el rung de arranque: P(I0.4) NC(SM0.1) NO(I0.5) SET(M0.0). El flanco del first scan se ignora."
+  ],
+  "tests": [
+   "Selector en ON: funciona. Selector en OFF: se detiene",
+   "La protección abierta detiene. Cerrar la protección no arranca",
+   "Vuelve la energía con el selector todavía en ON: sigue apagado",
+   "Selector en OFF y otra vez en ON: funciona"
+  ],
+  "fix": {
+   "complaint": "La amoladora tiene un selector, no un pulsador. Tras un corte de energía debe seguir apagada hasta que alguien ponga el selector en OFF y otra vez en ON. El programador usó un flanco para eso. Ayer volvió la energía y la amoladora arrancó. No hay memoria retentive en todo el programa.",
+   "why": "Un contacto de flanco compara la señal con su valor en el scan anterior. Esa memoria se pierde en un corte de energía. En el first scan el PLC ve «era 0, ahora es 1»: un flanco que ninguna mano ha hecho. Bloquea el arranque en el first scan con SM0.1, o arranca solo cuando el PLC haya visto el selector en OFF desde el encendido.",
+   "real": "El mismo flanco aparece tras un download y tras pasar de STOP a RUN. También cuenta una pieza dos veces cuando la pieza está delante del sensor al encender."
+  }
+ },
+ {
+  "id": "tc-alt",
+  "level": 6,
+  "plant": "panel",
+  "title": "Diagrama: por turnos",
+  "brief": "Cada pulsación de <b>PB1</b> enciende un piloto mientras el pulsador está mantenido: <b>L1</b>, luego <b>L2</b> y otra vez L1. Escribe el programa que genera estos diagramas. Las pruebas reproducen las señales de entrada y comparan tus salidas con el diagrama (un flanco puede adelantarse o retrasarse 0.15 s).",
+  "hints": [
+   "El piloto no debe cambiar durante una pulsación. Entonces, ¿cuál es el momento correcto para cambiar «a quién le toca»?",
+   "Usa el flanco de bajada de PB1 (un contacto N) para invertir un memory bit M0.5. L1 = PB1 Y NO M0.5, L2 = PB1 Y M0.5.",
+   "Invierte en dos pasos para que los dos rungs no se deshagan entre sí en el mismo scan: decide primero (dos bits auxiliares) y luego SET o RST."
+  ],
+  "tests": [
+   "Diagrama 1: cuatro pulsaciones",
+   "Diagrama 2: pulsaciones cortas"
+  ],
+  "charts": [
+   {
+    "title": "cuatro pulsaciones",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1",
+     "Q0.1": "L2"
+    }
+   },
+   {
+    "title": "pulsaciones cortas",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1",
+     "Q0.1": "L2"
+    }
+   }
+  ]
+ },
+ {
+  "id": "day-stop",
+  "level": 6,
+  "plant": "drill",
+  "title": "STOP a mitad de ciclo",
+  "brief": "<b>STOP</b> durante un ciclo: husillo y avance abajo se apagan de inmediato, la sujeción se abre y el <b>taladro vuelve a subir</b>. Después la estación espera START. Se puede volver a taladrar la misma pieza.",
+  "hints": [
+   "Pulsa STOP cuando el taladro esté a mitad de bajada. ¿En qué paso queda el programa después? ¿Qué salidas activa ese paso?",
+   "Crea un paso 6 nuevo = «retirar». STOP escribe 6. En el paso 6 el avance arriba está activo. Cuando llega «Taladro arriba» (I0.4): paso 0.",
+   "Tres cambios: MOV(6,MW0) en el rung de STOP. Un rung nuevo CMP(MW0==6) NO(I0.4) MOV(0,MW0). Y CMP(MW0==6) como rama bajo CMP(MW0==3) en el rung del avance arriba."
+  ],
+  "tests": [
+   "Una cuenta por cada pieza terminada",
+   "STOP mientras taladra: el taladro vuelve a subir",
+   "Tras STOP, START hace una pieza buena"
+  ],
+  "fix": {
+   "complaint": "Pulsé STOP mientras taladraba. Todo se apagó, bien. Pero el taladro se queda dentro de la pieza y ahora START no hace nada.",
+   "why": "STOP escribió el paso 0. El paso 0 apaga todas las salidas, así que el taladro se quedó donde estaba. Y START necesita «taladro arriba»: la máquina quedó bloqueada. STOP debe llevar a un paso de retirada: avance arriba hasta el final y luego paso 0.",
+   "real": "Cada paro necesita una respuesta a «¿y cómo volvemos a home desde aquí?». Una secuencia necesita una salida desde cada paso, no solo el camino bueno.",
+   "who": "El operario dice"
+  },
+  "day": {},
+  "never": [
+   "Avance abajo y arriba a la vez."
+  ]
+ },
+ {
+  "id": "day-power",
+  "level": 6,
+  "plant": "drill",
+  "title": "La última prueba: el interruptor general",
+  "brief": "Tras un corte de energía a mitad de un ciclo: sin taladrar. El <b>taladro vuelve a subir</b> solo y después la estación espera START. El contador de piezas en MW50 debe conservarse. Pruébalo: el botón <b>Corte de energía</b> de la barra de herramientas.",
+  "hints": [
+   "Inicia un ciclo. Con el taladro a mitad de bajada, pulsa Corte de energía dos veces (apagar y encender). ¿En qué paso está el PLC? ¿Dónde está el taladro?",
+   "SM0.1 está activo durante el first scan tras el encendido. ¿Qué entrada te dice en ese scan que la máquina no está en home?",
+   "Agrega un primer rung: NO(SM0.1) NC(I0.4) MOV(6,MW0). El paso 6 retira el taladro y luego pasa al paso 0."
+  ],
+  "tests": [
+   "Una cuenta por cada pieza terminada",
+   "El contador de piezas sobrevive a un corte de energía",
+   "Corte de energía mientras taladra: el taladro vuelve a subir",
+   "Luego START hace una pieza buena"
+  ],
+  "fix": {
+   "complaint": "Antes de firmar: apague el interruptor general a mitad de un ciclo. Y vuelva a encenderlo. ¿Ve? El taladro se queda clavado en la pieza y START no responde. No firmo esto.",
+   "why": "El paso está en memoria normal: tras el corte de energía valía 0. Pero el taladro estaba a mitad de bajada y el paso 0 no lo mueve. START necesita «taladro arriba». En el first scan (SM0.1) mira la máquina: si el taladro no está arriba, pasa al paso de retirada.",
+   "real": "Tras un corte de energía el programa empieza de cero, la máquina no. El first scan debe comparar las dos cosas. La prueba del corte de energía pertenece a toda entrega.",
+   "who": "El cliente dice"
+  },
+  "day": {},
+  "never": [
+   "Avance abajo y arriba a la vez."
+  ]
+ }
+]

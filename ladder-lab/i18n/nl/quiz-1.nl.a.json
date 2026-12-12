@@ -1,0 +1,1106 @@
+[
+ {
+  "bank": "QUIZ",
+  "i": 0,
+  "q": "Op een Siemens-PLC: welke bytes gebruikt MW4?",
+  "a": [
+   "Alleen byte 4",
+   "Byte 4 en 5",
+   "Byte 3 en 4",
+   "Byte 8 en 9"
+  ],
+  "why": "Het nummer is de byte waar het word begint. Een word is 2 bytes: 4 en 5."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 1,
+  "q": "Siemens: een programma gebruikt MW10 en MW11 als twee tellers. Wat gebeurt er?",
+  "a": [
+   "Niets: het zijn twee verschillende words",
+   "Ze delen byte 11: tellen in de ene verandert de andere",
+   "De PLC stopt met een adresfout",
+   "MW11 wordt door de software afgerond naar MW12"
+  ],
+  "why": "MW10 = byte 10 en 11. MW11 = byte 11 en 12. Words moeten 2 uit elkaar liggen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 2,
+  "q": "Siemens: MD20 is een teller. Welk word is het volgende vrije?",
+  "a": [
+   "MW21",
+   "MW22",
+   "MW24",
+   "MW28"
+  ],
+  "why": "Een double word beslaat 4 bytes: 20, 21, 22, 23. De volgende vrije byte is 24."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 3,
+  "q": "Siemens: je schrijft 1 naar MW4. Welk bit gaat aan?",
+  "a": [
+   "M4.0",
+   "M4.7",
+   "M5.0",
+   "M5.7"
+  ],
+  "why": "De high byte komt eerst, dus de low byte van MW4 is byte 5. De waarde 1 is bit 0 van de low byte: M5.0."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 4,
+  "q": "Een teller in MW10 springt met 256 omhoog als een motor start. Geen enkele rung schrijft op dat moment naar MW10. Wat vermoed je?",
+  "a": [
+   "Een defecte ingangskaart",
+   "Een merkerbit in byte 10, zoals M10.0: dat is bit 8 van het word",
+   "Een te trage scan",
+   "Een verkeerde timer"
+  ],
+  "why": "256 is bit 8. In MW10 is dat M10.0. Een waarde die verandert zonder dat er geschreven wordt, wijst op overlap."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 5,
+  "q": "In een tijddiagram is de uitgang een kopie van de ingang, maar het begin komt 2 s later. Het einde valt op hetzelfde moment. Welke instructie?",
+  "a": [
+   "TOF met 2 s",
+   "TON met 2 s",
+   "TP met 2 s",
+   "Een counter"
+  ],
+  "why": "Laat beginnen, direct eindigen: een inschakelvertraging. Een TOF is andersom: direct beginnen, laat eindigen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 6,
+  "q": "In een tijddiagram is de uitgang na elke rising edge van de ingang precies 3 s aan, bij een korte en bij een lange ingang. Welke instructie?",
+  "a": [
+   "TON",
+   "TOF",
+   "TP",
+   "SET"
+  ],
+  "why": "Een vaste duur die niet van de ingang afhangt is een pulse timer."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 7,
+  "q": "Hoe lees je een tijddiagram?",
+  "a": [
+   "Rij na rij, van boven naar beneden",
+   "In kolommen: ga bij elke flank van een uitgang omhoog en zoek het signaal dat op dat moment veranderde",
+   "Van rechts naar links",
+   "Alleen de eerste seconde telt"
+  ],
+  "why": "Alle rijen delen dezelfde tijdas. Oorzaak en gevolg staan boven elkaar. Verandert er bij een flank van een uitgang geen ingang, dan zit er een timer of counter achter."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 8,
+  "q": "Een motor wordt ingeschakeld met SET M50.0 (retentive geheugen). De spanning valt uit en komt terug. Wat gebeurt er?",
+  "a": [
+   "De motor blijft uit tot START",
+   "De motor start uit zichzelf",
+   "De PLC gaat naar STOP",
+   "M50.0 wordt 0 in de first scan"
+  ],
+  "why": "Een retentive bit behoudt zijn waarde. Hij was 1, dus hij is weer 1: de motor start terwijl niemand bij de knop staat. Startcommando’s horen in normaal geheugen, of moet je in de first scan resetten."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 9,
+  "q": "Wat hoort er in retentive geheugen?",
+  "a": [
+   "Het startcommando van een transportband",
+   "Het totaal aantal gemaakte stuks in deze ploegendienst",
+   "Het edge-geheugen van een START-knop",
+   "Het bit ‘start aangevraagd’"
+  ],
+  "why": "Gegevens zoals totalen, draaiuren en recepten moeten blijven bestaan. Commando’s niet: de machine mag niet uit zichzelf starten als de spanning terugkomt."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 10,
+  "q": "Het programma heeft P(I0.4) SET(M0.0). I0.4 is een schakelaar die aan staat. Niets is retentive. De spanning komt terug. Wat doet M0.0?",
+  "a": [
+   "Blijft 0: geen flank, de schakelaar is niet bewogen",
+   "Wordt 1: het edge-geheugen is weg, dus de first scan ziet een flank",
+   "Wordt pas na een seconde 1",
+   "De PLC meldt een fout"
+  ],
+  "why": "Een edge-contact vergelijkt met de vorige scan. Na een spanningsuitval is dat geheugen 0. Was 0, is 1: een flank. Blokkeer dit met NC(SM0.1)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 11,
+  "q": "Het stapnummer van een klem-en-boor-sequence is retentive. De klem heeft een ventiel met veerterugstelling. De spanning valt uit in de boorstap. Wat is het gevaar?",
+  "a": [
+   "Geen: de machine gaat verder waar hij gebleven was",
+   "Na het inschakelen staat de PLC in de boorstap, maar de klem is open gegaan",
+   "Het stapnummer gaat verloren",
+   "De counter wordt gereset"
+  ],
+  "why": "Retentive geheugen bewaart getallen, niet de machine. Het ventiel viel terug, de klem ging open. Breek in de first scan de cyclus af en ga naar een veilige toestand."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 12,
+  "q": "Waar dient SM0.1 (first scan bit) voor na een spanningsuitval?",
+  "a": [
+   "Het houdt de uitgangen aan tijdens de uitval",
+   "Het is één scan aan na het inschakelen: commando’s resetten, een lopende cyclus afbreken, startwaarden laden",
+   "Het maakt al het geheugen retentive",
+   "Het toont dat de batterij leeg is"
+  ],
+  "why": "De first scan is de plek om het programma in een bekende toestand te brengen voordat een andere rung op oude waarden reageert."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 13,
+  "q": "De kabel naar een externe niveauzender wordt doorgesneden en het niveau leest nu 0. Wat kan er misgaan?",
+  "a": [
+   "Niets: 0 is een veilige waarde",
+   "De niveauregeling denkt dat de tank leeg is en start de pomp: overloop",
+   "De PLC gaat naar STOP",
+   "Het niveau toont 100 %"
+  ],
+  "why": "Een dode verbinding lijkt vaak op een echte waarde. Alleen de watchdog kan oude of ontbrekende data van een echte 0 onderscheiden."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 14,
+  "q": "Hoe lang moet de tijd van een communicatie-watchdog zijn?",
+  "a": [
+   "Zo kort mogelijk, 10 ms",
+   "Ongeveer 3 tot 5 keer de normale antwoordtijd",
+   "Altijd precies 1 s",
+   "Zo lang mogelijk, 1 minuut"
+  ],
+  "why": "Kort genoeg om te reageren vóór er schade is, lang genoeg zodat een normaal te laat antwoord geen alarm geeft."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 15,
+  "q": "Waarom controleert een communicatie-watchdog dat de echo VERANDERT, en niet dat echo = life word?",
+  "a": [
+   "De echo komt iets te laat, dus is bijna nooit gelijk, ook niet bij een goede verbinding",
+   "Twee words vergelijken mag niet in ladder",
+   "De echo is op een goede verbinding altijd 0",
+   "Gelijk zou een REAL vragen"
+  ],
+  "why": "Transportvertraging en de scan van de andere kant maken de echo laat. Een veranderende echo bewijst dat de andere kant leeft."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 16,
+  "q": "De andere kant antwoordt maar om de 2 s. De watchdogtijd is 1 s. Wat doet CommError?",
+  "a": [
+   "Blijft uit",
+   "Blijft aan",
+   "Knippert: aan na 1 s stilte, uit bij elk antwoord",
+   "Gaat één keer aan en heeft een reset nodig"
+  ],
+  "why": "1 s zonder verandering zet hem aan, het volgende antwoord reset hem: een knipperend communicatiealarm betekent een trage verbinding."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 17,
+  "q": "Een life word telt elke 0.1 s +1 van 0 tot 599. Hoe lang duurt het tot het zich herhaalt?",
+  "a": [
+   "6 s",
+   "1 minuut",
+   "10 minuten",
+   "600 s"
+  ],
+  "why": "600 × 0.1 s = 60 s."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 18,
+  "q": "Wanneer mag de PLC een onderdeel optillen dat met zuignappen wordt vastgehouden?",
+  "a": [
+   "Na vaste 0.5 s met het vacuüm aan",
+   "Als de vacuümschakelaar meldt dat het vacuüm bereikt is",
+   "Zodra het vacuümventiel is ingeschakeld",
+   "Als de onderdeelsensor onder de zuignap uitgaat"
+  ],
+  "why": "Alleen de vacuümschakelaar bewijst dat het onderdeel vastzit. Een timer tilt ook op met een gescheurde zuignap of zonder lucht."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 19,
+  "q": "Wat is de houdkracht van een zuignap?",
+  "a": [
+   "Vacuüm × zuignapoppervlak",
+   "Luchtdruk × slanglengte",
+   "Gewicht van het onderdeel × 2",
+   "Zuignapdiameter × vacuüm"
+  ],
+  "why": "Kracht = drukverschil × oppervlak. Deel daarna door een veiligheidsfactor van 2 tot 4 voor de bewegingen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 20,
+  "q": "Wat is 1B2 op een pneumatisch schema?",
+  "a": [
+   "Het tweede ventiel van kring 1",
+   "De tweede sensor van kring 1",
+   "De spoel van ventiel 1V1",
+   "Cilinder 2 van kring 1"
+  ],
+  "why": "Het getal ervoor is de kring, de letter het soort component (B = sensor), het laatste getal welke."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 21,
+  "q": "De led op ventiel 1V1 brandt, maar cilinder 1A1 beweegt niet. Met de handbediening beweegt hij wel. Waar zit de fout?",
+  "a": [
+   "In het PLC-programma",
+   "Het ventiel schakelt niet elektrisch: spoel, connector of voorsturing",
+   "De cilinder zit vast",
+   "De luchttoevoer is uit"
+  ],
+  "why": "De handbediening bewijst dat lucht, ventielschuif en cilinder goed zijn; wat overblijft is het elektrisch schakelen van het ventiel."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 22,
+  "q": "Wat betekent 5/2 bij een ventiel?",
+  "a": [
+   "5 bar en 2 spoelen",
+   "5 aansluitingen en 2 standen",
+   "5 mm boring en 2 uitgangen",
+   "5 standen en 2 aansluitingen"
+  ],
+  "why": "Eerst de aansluitingen, dan de standen: 1 toevoer, 2 en 4 naar de cilinder, 3 en 5 afvoer; twee standen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 23,
+  "q": "Een monostabiel 5/2-ventiel houdt een cilinder uitgeschoven. De spanning valt uit. Wat gebeurt er?",
+  "a": [
+   "De cilinder blijft uitgeschoven",
+   "De cilinder stopt halverwege",
+   "De veer zet het ventiel terug en de cilinder trekt in",
+   "De cilinder kan met de hand vrij bewogen worden"
+  ],
+  "why": "Monostabiel = één stabiele stand. Zonder spoel brengt de veer het ventiel terug, dus de cilinder gaat terug."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 24,
+  "q": "Een grijper mag het onderdeel NIET laten vallen bij spanningsuitval. Welk ventiel?",
+  "a": [
+   "5/2 monostabiel",
+   "5/2 bistabiel",
+   "5/3 met open midden",
+   "3/2 normaal gesloten"
+  ],
+  "why": "Een bistabiel ventiel blijft zonder spanning in zijn laatste stand, dus de grijper houdt zijn lucht en het onderdeel vast."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 25,
+  "q": "Welk ventiel kan een cilinder midden in zijn slag stoppen?",
+  "a": [
+   "3/2 NC",
+   "5/2 monostabiel",
+   "5/2 bistabiel",
+   "5/3 met gesloten midden"
+  ],
+  "why": "Alleen een 5/3 heeft een middenstand. Bij een gesloten midden zijn beide aansluitingen geblokkeerd en blijft de cilinder staan waar hij is."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 26,
+  "q": "Waarom is een 5/3-ventiel met open midden (afvoer) gevaarlijk bij een verticale last?",
+  "a": [
+   "Het schakelt te langzaam",
+   "In het midden zijn beide kanten ontlucht, dus niets houdt de last tegen en hij valt",
+   "Het heeft twee voedingen nodig",
+   "Het blokkeert de toevoerlucht"
+  ],
+  "why": "Het open midden haalt alle kracht weg. Goed om een cilinder met de hand te verplaatsen, slecht als de zwaartekracht trekt."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 27,
+  "q": "Hoe stel je de snelheid van een pneumatische cilinder gewoonlijk in?",
+  "a": [
+   "De toevoerdruk verlagen",
+   "Een smoorterugslagklep die de afvoerlucht smoort (meter-out)",
+   "De spoel snel aan- en uitzetten",
+   "Een groter ventiel gebruiken"
+  ],
+  "why": "Meter-out smoort de lucht die de cilinder verlaat: een soepele, constante beweging, ook als de last verandert."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 28,
+  "q": "Een wisselventiel werkt als welke logische functie?",
+  "a": [
+   "AND",
+   "OR",
+   "NOT",
+   "XOR"
+  ],
+  "why": "Lucht op X of op Y geeft lucht op de uitgang. Het tweedrukventiel is de AND."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 29,
+  "q": "Waarom de logica voor 20 gelijke motoren in één block zetten in plaats van rungs te kopiëren?",
+  "a": [
+   "Een block draait sneller dan dezelfde gekopieerde rungs",
+   "Je test het één keer; één verbetering werkt dan voor alle 20 motoren",
+   "Een block gebruikt geen geheugen, gekopieerde rungs veel",
+   "Gekopieerde rungs zijn volgens de norm IEC 61131 niet toegestaan"
+  ],
+  "why": "Eén geteste block, veel aanroepen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 30,
+  "q": "In een block schrijf je #Start. Wat is dat?",
+  "a": [
+   "Een vast ingangsadres dat bij elke aanroep hetzelfde is",
+   "Een parameter of lokale variabele, bij elke aanroep gekoppeld",
+   "Een commentaarteken; de PLC negeert de tekst na #",
+   "Een systeembit dat alleen in de first scan 1 is"
+  ],
+  "why": "De aanroep koppelt #Start aan een echt adres."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 31,
+  "q": "Twee CALL’s van FB_Motor gebruiken dezelfde instance-naam. Wat gebeurt er?",
+  "a": [
+   "De compiler geeft elke aanroep toch een eigen kopie",
+   "Ze delen één geheugen en overschrijven timers en latches",
+   "De PLC gaat naar STOP met een fout wegens dubbele instance",
+   "De tweede aanroep wordt overgeslagen, alleen de eerste draait"
+  ],
+  "why": "Instance = geheugen. Elk apparaat heeft een eigen instance nodig."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 32,
+  "q": "Een aandrijving krijgt een startcommando maar meldt nooit ‘draait’. Wat moet het programma doen?",
+  "a": [
+   "Blijven wachten; de aandrijving meldt vast ooit dat hij draait",
+   "Na enkele seconden een alarm geven (terugmeldingswatchdog)",
+   "Steeds foutresets sturen tot hij meldt dat hij draait",
+   "Het toerentalsetpoint verhogen tot het draaibit komt"
+  ],
+  "why": "Een commando zonder antwoord is altijd een alarm."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 33,
+  "q": "Drie transportbanden achter elkaar: in welke volgorde start je ze?",
+  "a": [
+   "Eerst de aanvoer, dan de volgende langs de lijn",
+   "Alle drie tegelijk, met één gezamenlijk startcommando",
+   "Eerst de afvoerkant, dan stroomopwaarts",
+   "Eerst de middelste band, dan beide uiteinden samen"
+  ],
+  "why": "De band die het product overneemt moet al draaien."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 34,
+  "q": "Een P-regelaar (Ti = 0) stabiliseert 0.4 bar onder het setpoint. Wat lost dat op?",
+  "a": [
+   "Meer D (differentiërende) actie toevoegen",
+   "Het I-deel (integrerende actie) toevoegen",
+   "Kp verlagen zodat de regeling rustiger is",
+   "Een snellere druktransmitter monteren"
+  ],
+  "why": "De integrator blijft duwen tot de fout nul is."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 35,
+  "q": "Je verhoogt Kp en de druk gaat slingeren. Is dit goede afregelpraktijk?",
+  "a": [
+   "Zo laten; slingeren betekent dat de regeling snel is",
+   "Ongeveer de helft van die Kp gebruiken, daarna I toevoegen",
+   "D op maximum zetten om het slingeren te stoppen",
+   "Ti op 0.1 s zetten om de regeling te kalmeren"
+  ],
+  "why": "De helft van de versterking waarbij het slingert is een veilig beginpunt."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 36,
+  "q": "In een GRAFCET betekent een dubbele horizontale lijn…",
+  "a": [
+   "een alternatieve (OR) vertakking",
+   "een gelijktijdige (AND) vertakking",
+   "het einde van het hele programma",
+   "een noodstop voor alle stappen"
+  ],
+  "why": "Alle paden lopen tegelijk en moeten alle klaar zijn voordat het schema verdergaat."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 37,
+  "q": "Wanneer vuurt een GRAFCET-transitie?",
+  "a": [
+   "Zodra de voorwaarde waar is, wat de stappen ook doen",
+   "De stappen erboven zijn actief EN de voorwaarde is waar",
+   "Eén keer per scan, nadat alle stappen zijn verwerkt",
+   "Als de stap eronder al actief en klaar is"
+  ],
+  "why": "Beide regels samen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 38,
+  "q": "Een cilinder is zichtbaar uitgeschoven, maar zijn sensoringang blijft 0. Waar zit de fout?",
+  "a": [
+   "In het programma: de rung voor deze ingang is fout",
+   "Aan de ingangszijde: sensorpositie, sensor of kabel",
+   "In de uitgangskaart die het cilinderventiel stuurt",
+   "In het ventiel, omdat het de cilinder te ver duwt"
+  ],
+  "why": "Wat je ziet en wat de PLC ziet verschilt op de ingang."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 39,
+  "q": "Een uitgang is 1 in de PLC, maar het ventiel beweegt niet. Wat controleer je nu?",
+  "a": [
+   "De rung herschrijven, want de uitgangslogica is fout",
+   "Zekering, draad, spoelspanning bij het ventiel, luchttoevoer",
+   "De ingangssensoren die de PLC melden dat het ventiel bewoog",
+   "De PLC herstarten zodat de uitgangskaart zichzelf reset"
+  ],
+  "why": "Het commando verlaat de PLC; volg het tot aan de actuator."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 40,
+  "q": "Een machine draait alleen zolang STOP ingedrukt wordt gehouden. Meest waarschijnlijk?",
+  "a": [
+   "De START-knop is defect",
+   "STOP is als NO aangesloten in plaats van NC",
+   "Het thermisch relais van de motor is afgevallen",
+   "De PLC-CPU heeft een interne fout"
+  ],
+  "why": "NC/NO is verkeerd: sluit de STOP-knop opnieuw aan, verander het programma niet."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 41,
+  "q": "Wat is ‘bit memory’ (M) in een Siemens-PLC?",
+  "a": [
+   "Het geheugen dat de programmacode zelf opslaat",
+   "Interne bits die je programma gebruikt om dingen te onthouden",
+   "Het ingangsbeeld dat aan het begin van elke scan wordt gekopieerd",
+   "De insteekgeheugenkaart met het project"
+  ],
+  "why": "M = Merker = bitgeheugen: interne vlaggen, aan niets aangesloten."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 42,
+  "q": "Hoeveel bits zitten er in een word?",
+  "a": [
+   "8",
+   "16",
+   "32",
+   "4"
+  ],
+  "why": "Byte = 8, word = 16, double word = 32."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 43,
+  "q": "De byte 0000 0101 heeft de waarde…",
+  "a": [
+   "5",
+   "101",
+   "10",
+   "3"
+  ],
+  "why": "Bitwaarden 4 + 1 = 5."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 44,
+  "q": "Waarom gebruiken programma’s op een echte Siemens-PLC MW10, MW12, MW14 en niet MW10, MW11?",
+  "a": [
+   "Oneven wordnummers zijn voor de CPU niet toegestaan",
+   "MW10 en MW11 overlappen: beide bevatten byte MB11",
+   "Even adressen worden door de CPU sneller gelezen",
+   "Het is alleen gewoonte; MW11 zou net zo goed werken"
+  ],
+  "why": "MW10 = MB10 + MB11 en MW11 = MB11 + MB12."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 45,
+  "q": "De grootste waarde die een INT (16-bit word met teken) kan bevatten is…",
+  "a": [
+   "255",
+   "65535",
+   "32767",
+   "2147483647"
+  ],
+  "why": "−32768 … 32767."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 46,
+  "q": "Een PT100-module geeft AIW4 = 1875. De temperatuur is…",
+  "a": [
+   "1875 °C",
+   "187.5 °C",
+   "18.75 °C",
+   "0.1875 °C"
+  ],
+  "why": "Temperatuurmodules geven eenheden van 0.1 °C."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 47,
+  "q": "Waarom is AIW6 × 300 / 27648 een slecht idee met 16-bit words?",
+  "a": [
+   "PLC’s kunnen niet door zo’n groot getal delen",
+   "AIW6 × 300 loopt over (meer dan 32767)",
+   "De vermenigvuldiging duurt te lang voor één scan",
+   "Het resultaat rondt altijd één eenheid naar boven af"
+  ],
+  "why": "In 16 bits deel je door een vooraf uitgerekende constante (AIW6 / 92). Beter: gebruik 32-bit of REAL-rekenwerk."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 48,
+  "q": "Een temperatuursensor is kortgesloten en leest −32768. Een programma dat dit niet controleert zal…",
+  "a": [
+   "stoppen met verwarmen, want de waarde is te laag",
+   "eindeloos blijven verwarmen, want het lijkt koud",
+   "0 °C tonen en de verwarming uit laten",
+   "meteen naar STOP gaan met een bereikfout"
+  ],
+  "why": "Controleer altijd op onmogelijke ruwe waarden en val terug op een veilige toestand."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 49,
+  "q": "Bruto 26.10 kg, lege zak 0.85 kg. Netto gewicht?",
+  "a": [
+   "26.95 kg",
+   "25.25 kg",
+   "26.10 kg",
+   "22.185 kg"
+  ],
+  "why": "Netto = bruto − tarra."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 50,
+  "q": "Wat is ‘in-flight’ (preact) op een vulweegschaal?",
+  "a": [
+   "Een zak die nog op de band beweegt",
+   "Materiaal dat nog valt als de klep sluit",
+   "Het gewicht van de lege zak op de weegschaal",
+   "Trilling van de weegschaal terwijl de klep open is"
+  ],
+  "why": "Sluit de klep eerder met de in-flight-hoeveelheid; goede regelaars leren die zelf."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 51,
+  "q": "Waarom schakelt een thermostaat in bij 195 °C en uit bij 205 °C in plaats van beide bij 200 °C?",
+  "a": [
+   "Om energie te besparen door maar om de minuut te verwarmen",
+   "Hysterese: één schakelpunt zou doen klapperen",
+   "De wet eist twee schakelpunten bij elke elektrische verwarming",
+   "De sensor kan bij 200 °C geen exacte waarde geven"
+  ],
+  "why": "Twee schakelpunten = rustig schakelen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 52,
+  "q": "Een shift register (SHRB) met lengte 8 krijgt één klokpuls. Wat gebeurt er?",
+  "a": [
+   "Alle acht bits nemen tegelijk de DATA-waarde over",
+   "Elk bit schuift één plaats op; DATA komt in het eerste bit",
+   "Het hele register wordt gewist en DATA gaat naar bit 7",
+   "Alleen het eerste bit verandert; de andere bits blijven gelijk"
+  ],
+  "why": "Eén puls = één shift: alles schuift één plaats door."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 53,
+  "q": "Waarom wordt SHRB bijna altijd geklokt via een P-contact (edge)?",
+  "a": [
+   "De SHRB-syntaxis geeft een fout zonder edge-contact",
+   "Anders schuift hij elke scan zolang de rung waar is",
+   "Een edge-contact maakt de shift sneller voor de PLC",
+   "Het edge-contact inverteert het DATA-bit vóór de shift"
+  ],
+  "why": "Een knop die 200 ms ingedrukt is, is ongeveer 20 scans: 20 shifts in plaats van één."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 54,
+  "q": "Een controle zet ‘slecht’ in bit 0 van een register dat één keer per fles wordt geklokt. De uitwerper zit 5 flessen verderop. Welk bit stuurt hem?",
+  "a": [
+   "bit 0",
+   "bit 4",
+   "bit 5",
+   "bit 6"
+  ],
+  "why": "Bit k bevat de data van k pulsen geleden: 5 flessen later = bit 5."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 55,
+  "q": "Wat moet een tracking-register op een transportband klokken?",
+  "a": [
+   "Een klokpuls van 1 seconde van een vrijlopende timer",
+   "Een puls per vak van een nok of encoder op de band",
+   "Het camerabeeld bij elke gecontroleerde fles",
+   "De uitwerpuitgang bij elk slecht onderdeel dat wordt weggeduwd"
+  ],
+  "why": "Dan stopt het register als de band stopt en blijft de tracking kloppen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 56,
+  "q": "Wanneer is een shift register NIET het juiste gereedschap?",
+  "a": [
+   "Er zitten meerdere onderdelen tussen de sensor en de uitwerparm",
+   "Je moet de laatste drie testresultaten achter elkaar bewaren",
+   "Onderdelen komen met willekeurige tussenruimtes, zonder puls per onderdeel",
+   "Je wilt een looplicht dat over acht lampen loopt"
+  ],
+  "why": "Een shift register heeft per stap één puls nodig. Willekeurige afstanden vragen posities (encoder) en een lijst (FIFO)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 57,
+  "q": "Eén PB2-contact stuurt acht RST-uitgangen die parallel in één rung staan. Als je PB2 indrukt…",
+  "a": [
+   "reset alleen het eerste bit, in de bovenste tak",
+   "worden alle acht bits in dezelfde scan gereset",
+   "wordt één bit per scan gereset, dus acht scans in totaal",
+   "is dat een fout door dubbele coil en wordt niets gereset"
+  ],
+  "why": "Parallelle uitgangen krijgen allemaal dezelfde stroom: één voorwaarde, veel uitgangen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 58,
+  "q": "SHL van het word 3 (0000 0011) met één plaats geeft…",
+  "a": [
+   "1",
+   "6",
+   "4",
+   "12"
+  ],
+  "why": "Eén plaats naar links schuiven verdubbelt de waarde: 0000 0110 = 6."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 59,
+  "q": "SHRB met een negatieve lengte…",
+  "a": [
+   "is een compileerfout, dus het kan helemaal niet gedownload worden",
+   "schuift de andere kant op: DATA komt in het laatste bit",
+   "wist het hele register bij elke klokpuls",
+   "schuift twee plaatsen per puls in plaats van één"
+  ],
+  "why": "Een negatieve lengte keert de richting om (Siemens-conventie)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 60,
+  "q": "In welke volgorde werkt de scan van een PLC?",
+  "a": [
+   "Uitgangen schrijven → rungs van boven naar beneden uitrekenen → ingangen lezen",
+   "Ingangen lezen → rungs van boven naar beneden uitrekenen → uitgangen schrijven",
+   "Een rung direct uitrekenen telkens als een van zijn ingangen verandert",
+   "Ingangen lezen → uitgangen schrijven → daarna de rungs in volgorde uitrekenen"
+  ],
+  "why": "Eerst worden de ingangen gekopieerd, de rungs in volgorde uitgerekend en aan het eind de uitgangen geschreven."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 61,
+  "q": "Een NO-contact -| |- geeft stroom door als zijn bit…",
+  "a": [
+   "0 is",
+   "1 is",
+   "verandert",
+   "geforceerd is"
+  ],
+  "why": "NO-contact = ‘is het bit 1?’."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 62,
+  "q": "Twee contacten in serie komen overeen met…",
+  "a": [
+   "OR",
+   "AND",
+   "XOR",
+   "NAND"
+  ],
+  "why": "De stroom moet door beide heen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 63,
+  "q": "Twee contacten parallel komen overeen met…",
+  "a": [
+   "AND",
+   "OR",
+   "NAND",
+   "een latch"
+  ],
+  "why": "Elk pad laat stroom door."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 64,
+  "q": "I0.3 betekent…",
+  "a": [
+   "Ingang met een signaal van 0.3 V",
+   "Ingangsbyte 0, bit 3",
+   "Uitgangsbyte 0, bit 3",
+   "Ingangsword 0, waarde 3"
+  ],
+  "why": "Siemens-adressering: byte.bit."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 65,
+  "q": "Een STOP-knop is als NC aangesloten. Niemand raakt hem aan. Zijn ingangsbit is…",
+  "a": [
+   "0",
+   "1",
+   "ongedefinieerd",
+   "dat hangt van het programma af"
+  ],
+  "why": "Het NC-contact is in rust gesloten, dus 24 V bereikt de ingang."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 66,
+  "q": "In de rung voor het draaien van de motor moet een STOP-knop die als NC is aangesloten geprogrammeerd worden als…",
+  "a": [
+   "NC-contact -|/|-",
+   "NO-contact -| |-",
+   "een SET-coil -(S)-",
+   "een P-edge-contact -|P|-"
+  ],
+  "why": "Je wilt stroom doorlaten zolang het bit 1 is (niet ingedrukt)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 67,
+  "q": "Waarom worden stopknoppen als NC aangesloten?",
+  "a": [
+   "NC-knoppen zijn goedkoper en makkelijker te krijgen",
+   "Een draadbreuk werkt dan als een stop: fail-safe",
+   "De meeste PLC-ingangskaarten kunnen alleen NC-contacten lezen",
+   "NC-contacten maken de stoprung korter in het programma"
+  ],
+  "why": "Signaalverlies = stop."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 68,
+  "q": "Wat doet een coil -( )- als zijn rung geen stroom meer krijgt?",
+  "a": [
+   "Behoudt zijn laatste waarde",
+   "Schrijft 0 naar zijn bit",
+   "Wisselt zijn bit om",
+   "Houdt 1 vast tot een reset"
+  ],
+  "why": "Een normale coil schrijft elke scan het resultaat van de rung."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 69,
+  "q": "Welk IEC-adres is gelijk aan Siemens Q0.0?",
+  "a": [
+   "%IX0.0",
+   "%QX0.0",
+   "%MX0.0",
+   "Q:0/0"
+  ],
+  "why": "Q = uitgang, X = bit."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 70,
+  "q": "Het houdcontact (seal-in) in een start/stop-rung is…",
+  "a": [
+   "het contact van de STOP-knop in serie met START",
+   "een uitgangscontact parallel aan START",
+   "een korte timer die de rung een tijdje vasthoudt",
+   "een P-edge-contact op START zodat hij één keer draait"
+  ],
+  "why": "De uitgang houdt zijn eigen rung in leven."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 71,
+  "q": "START en STOP worden tegelijk ingedrukt op een standaard seal-in-rung. De motor…",
+  "a": [
+   "start: START wint van de rung",
+   "blijft uit: stop-dominant",
+   "wisselt elke scan",
+   "gaat naar een storingstoestand"
+  ],
+  "why": "STOP staat in serie met alles."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 72,
+  "q": "Wat doet een seal-in-motorschakeling na een spanningsuitval?",
+  "a": [
+   "Hij start vanzelf opnieuw zodra de spanning terugkomt",
+   "Hij blijft uit tot START opnieuw wordt ingedrukt",
+   "Hij draait één scan achteruit en stopt dan",
+   "Hij start alleen opnieuw als de scan time kort is"
+  ],
+  "why": "De coil is bij het inschakelen uit, dus de seal-in is open."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 73,
+  "q": "SET staat in rung 4, RESET voor hetzelfde bit in rung 9, en beide zijn waar. Het bit eindigt als…",
+  "a": [
+   "1",
+   "0",
+   "flikkerend",
+   "ongedefinieerd"
+  ],
+  "why": "De latere rung wint."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 74,
+  "q": "Hoe vergrendel (interlock) je vooruit K1 en achteruit K2?",
+  "a": [
+   "NO van K2 in de K1-rung en NO van K1 in de K2-rung",
+   "NC van K2 in de K1-rung, NC van K1 in de K2-rung",
+   "Een korte timer tussen de twee richtingsrungs",
+   "SET-coils voor K1 en K2 in plaats van normale coils"
+  ],
+  "why": "Elk blokkeert de ander."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 75,
+  "q": "Een software-interlock is genoeg om een gevaarlijke kortsluiting te voorkomen.",
+  "a": [
+   "Waar: het programma blokkeert altijd beide contactoren",
+   "Onwaar: voeg hardware- en mechanische vergrendelingen toe",
+   "Waar, als de scan time kort genoeg is",
+   "Waar, als je er SET- en RESET-coils voor gebruikt"
+  ],
+  "why": "Programma’s kunnen fout zijn of geforceerd worden. Hardwarebeveiliging werkt op zichzelf."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 76,
+  "q": "Een rising edge-contact -|P|- is waar gedurende…",
+  "a": [
+   "de hele tijd dat het bit 1 blijft",
+   "precies één scan als het bit van 0 naar 1 gaat",
+   "precies één seconde nadat het bit van 0 naar 1 ging",
+   "tot een RESET-coil het weer op 0 zet"
+  ],
+  "why": "One-shot."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 77,
+  "q": "Twee rungs hebben allebei COIL(Q0.0). Wat gebeurt er?",
+  "a": [
+   "De twee rungresultaten worden met OR samengevoegd op de uitgang",
+   "Alleen het resultaat van de onderste rung bereikt de uitgang",
+   "De PLC ziet een fout en gaat naar STOP",
+   "Alleen het resultaat van de eerste (bovenste) rung bereikt de uitgang"
+  ],
+  "why": "Dubbele coil: de laatste schrijfactie wint."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 78,
+  "q": "Waarom gebruik je geheugenbits (M)?",
+  "a": [
+   "M-bits worden veel sneller gelezen dan echte ingangen",
+   "Om toestanden op te slaan en tussenresultaten opnieuw te gebruiken",
+   "Omdat een PLC maar acht echte uitgangen heeft",
+   "Alle M-bits behouden altijd hun waarde na spanningsuitval"
+  ],
+  "why": "Interne relais geven je logica structuur."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 79,
+  "q": "Een aan/uit-wisselschakeling met één knop heeft nodig…",
+  "a": [
+   "een gewoon contact en één coil, verder niets",
+   "een edge-puls plus XOR met de uitgang",
+   "een TOF-timer die de uitgang aan houdt",
+   "twee coils die hetzelfde uitgangsbit schrijven"
+  ],
+  "why": "Anders wisselt hij elke scan zolang de knop ingedrukt is."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 80,
+  "q": "TON met PT = 5 s. Ingang 3 s aan, uit, weer 3 s aan. Uitgang?",
+  "a": [
+   "Gaat na 2 s aan",
+   "Gaat nooit aan",
+   "Maar 1 s aan",
+   "Direct aan"
+  ],
+  "why": "Een TON reset als de ingang wegvalt."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 81,
+  "q": "Welke timer houdt een ventilator nog even draaiend nadat de lichtschakelaar uit is?",
+  "a": [
+   "TON",
+   "TOF",
+   "TP",
+   "TONR"
+  ],
+  "why": "Uitschakelvertraging."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 82,
+  "q": "Welke timer behoudt de opgetelde tijd nadat zijn ingang wegvalt?",
+  "a": [
+   "TON",
+   "TOF",
+   "RTO / TONR",
+   "TP (pulse)"
+  ],
+  "why": "Retentive; heeft een RESET nodig."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 83,
+  "q": "Je hebt een vaste magneetpuls van 2 s nodig, hoe lang de knop ook wordt ingedrukt. Gebruik…",
+  "a": [
+   "TON",
+   "TP",
+   "TOF",
+   "CTD"
+  ],
+  "why": "Pulse timer."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 84,
+  "q": "T0.ET is…",
+  "a": [
+   "het done-bit (uitgang)",
+   "de verstreken tijd",
+   "de preset-tijd",
+   "de enable-ingang"
+  ],
+  "why": "ET = elapsed time (ACC bij Allen-Bradley)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 85,
+  "q": "Een goedkope manier om een lamp met 1 Hz te laten knipperen op een Siemens S7-200 is…",
+  "a": [
+   "SM0.0",
+   "SM0.1",
+   "SM0.5",
+   "I0.0"
+  ],
+  "why": "SM0.5 wisselt elke 0.5 s."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 86,
+  "q": "Waarom bestaat er een ster-driehoekstarter?",
+  "a": [
+   "Om de motor om te keren zonder tweede contactor",
+   "Om de aanloopstroom van grote motoren te verlagen",
+   "Om de motor snel af te remmen bij het stoppen",
+   "Om de omwentelingen van de motor bij het starten te tellen"
+  ],
+  "why": "Sterstart ≈ ⅓ van de stroom."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 87,
+  "q": "Een flikkerende sensor ontdenderen (debounce) doe je meestal met…",
+  "a": [
+   "een korte TON op het sensorsignaal",
+   "een CTU die de flikkeringen telt",
+   "een SET-coil die het signaal vergrendelt",
+   "twee coils voor hetzelfde uitgangsbit"
+  ],
+  "why": "Pas geloven als het enkele ms stabiel is."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 88,
+  "q": "Een timeout-timer op een cilinderbeweging dient om…",
+  "a": [
+   "de cilinder sneller te laten bewegen",
+   "te detecteren dat hij niet aankomt",
+   "de slagen van de cilinder te tellen",
+   "lucht te besparen door het ventiel eerder af te sluiten"
+  ],
+  "why": "Maakt van een stille hapering een alarm."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 89,
+  "q": "Een CTU telt…",
+  "a": [
+   "elke scan dat zijn ingang aan is",
+   "rising edges van zijn ingang",
+   "seconden dat zijn ingang aan is",
+   "alleen falling edges van zijn ingang"
+  ],
+  "why": "Edge-detectie zit er ingebouwd in."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 90,
+  "q": "CTU met PV 5 en CV 5. Het done-bit is…",
+  "a": [
+   "0: CV moet boven PV liggen",
+   "1: CV heeft PV bereikt",
+   "0 tot de volgende puls",
+   "1 voor één scan, daarna 0"
+  ],
+  "why": "Done bij CV ≥ PV."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 91,
+  "q": "Hoe tel je auto’s in een parkeergarage met één counter?",
+  "a": [
+   "CTU bij de ingang en RESET bij elke uitgang",
+   "CTU bij de ingang, CTD bij de uitgang, dezelfde counter",
+   "Twee TON-timers, één voor elke slagboom",
+   "Het kan niet met slechts één counter"
+  ],
+  "why": "Op- en neertellen."
+ }
+]

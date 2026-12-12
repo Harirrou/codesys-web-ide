@@ -1,0 +1,583 @@
+[
+{
+"id": "first-light",
+"level": 1,
+"plant": "panel",
+"title": "Eerste licht",
+"brief": "Lamp <b>L1</b> moet AAN zijn zolang <b>PB1</b> ingedrukt wordt gehouden en UIT zodra je loslaat.",
+"hints": [
+"Eén NO-contact op PB1 (I0.0) die één coil op L1 (Q0.0) aanstuurt."
+],
+"tests": [
+"Lamp is uit in rust",
+"Lamp volgt PB1"
+]
+},
+{
+"id": "ready-lamp",
+"level": 1,
+"plant": "panel",
+"title": "Klaarlamp (NC-contact)",
+"brief": "De lamp <b>Klaar</b> L2 (Q0.1) is AAN zolang <b>PB2</b> <i>niet</i> is ingedrukt en gaat UIT zolang PB2 wordt ingedrukt.",
+"hints": [
+"Een NC-contact laat stroom door zolang zijn bit 0 is."
+],
+"tests": [
+"Klaar in rust",
+"PB2 zet Klaar uit"
+],
+"tags": {
+"Q0.1": "Klaar"
+}
+},
+{
+"id": "two-hand",
+"level": 1,
+"plant": "panel",
+"title": "Tweehandenbediening (AND)",
+"brief": "Een pers mag alleen sluiten als de operator <b>beide handen</b> gebruikt: L1 (Pers omlaag) is alleen AAN zolang <b>PB1 AND PB2</b> allebei ingedrukt zijn.<br><i>Dit is alleen een AND-oefening. Een echte tweehandenbediening (ISO 13851) vereist dat beide knoppen binnen 0.5 s worden ingedrukt, dat beide losgelaten worden vóór de volgende slag en dat er een veiligheidsrelais of veiligheids-PLC wordt gebruikt.</i>",
+"hints": [
+"Contacten in serie vormen een AND: de stroom moet door beide heen."
+],
+"tests": [
+"Eén hand is niet genoeg",
+"Twee handen sluiten de pers"
+],
+"tags": {
+"Q0.0": "Pers omlaag"
+}
+},
+{
+"id": "hall-light",
+"level": 1,
+"plant": "panel",
+"title": "Gangverlichting (OR)",
+"brief": "Licht L3 (Q0.2) gaat AAN als <b>SW1 OR SW2</b> aan staat.",
+"hints": [
+"Zet het tweede contact op een parallelle tak onder het eerste en breng de tak vóór de coil weer samen."
+],
+"tests": [
+"Uit met beide schakelaars uit",
+"Elke schakelaar werkt apart",
+"Beide schakelaars aan"
+],
+"tags": {
+"Q0.2": "Gangverlichting",
+"I0.4": "Schakelaar deur",
+"I0.5": "Schakelaar trap"
+}
+},
+{
+"id": "permissive",
+"level": 1,
+"plant": "panel",
+"title": "Permissive + run (AND/OR)",
+"brief": "De pomp L1 (Q0.0) draait alleen in <b>Auto</b> (SW1) en dan wanneer <b>Lokaal starten</b> (PB1) OR <b>Extern starten</b> (SW2) erom vraagt.",
+"hints": [
+"Pomp = Auto AND (Lokaal OR Extern).",
+"Maak alleen een tak om het deel dat met OR wordt gecombineerd. Het Auto-contact blijft in serie."
+],
+"tests": [
+"Niets zonder Auto",
+"Auto + lokaal",
+"Auto + extern"
+],
+"tags": {
+"I0.4": "Auto",
+"I0.0": "Lokaal starten",
+"I0.5": "Extern starten",
+"Q0.0": "Pomp"
+}
+},
+{
+"id": "stop-nc",
+"level": 1,
+"plant": "panel",
+"title": "De valkuil van de NC-stopknop",
+"brief": "De rode <b>STOP</b>-knop (I0.3) is <b>normaal gesloten</b> bedraad, dus zijn ingang is 1 zolang niemand hem aanraakt. Laat lamp L5 (Q0.4) branden terwijl STOP wordt <b>ingedrukt</b>.",
+"hints": [
+"Kijk naar I0.3 in de I/O-lijst: in rust is hij 1 en bij indrukken wordt hij 0.",
+"Je wilt de lamp aan als het bit 0 is, dus het contact dat je nodig hebt is…"
+],
+"tests": [
+"Donker zolang niemand op STOP drukt",
+"Brandt zolang STOP wordt ingedrukt"
+],
+"tags": {
+"Q0.4": "Stop ingedrukt"
+}
+},
+{
+"id": "xor-stairs",
+"level": 1,
+"plant": "panel",
+"title": "Trapverlichting (wisselschakeling)",
+"brief": "Een traplamp heeft een schakelaar beneden (SW1) en boven (SW2). Als je <b>een van beide</b> schakelaars omzet, moet het licht wisselen. Dat is een <b>exclusive OR</b>: aan als precies één schakelaar aan staat.",
+"hints": [
+"XOR = (A AND NOT B) OR (NOT A AND B).",
+"Twee rijen, elk met één NO- en één NC-contact, samengebracht vóór de coil."
+],
+"tests": [
+"Beide uit → donker",
+"Elke schakelaar wisselt het licht"
+],
+"tags": {
+"I0.4": "Schakelaar beneden",
+"I0.5": "Schakelaar boven",
+"Q0.0": "Traplicht"
+}
+},
+{
+"id": "majority",
+"level": 1,
+"plant": "panel",
+"title": "2-uit-3-stemming voor veiligheid",
+"brief": "Drie druksensoren bewaken hetzelfde vat. Eén sensor alleen kan defect zijn, dus de installatie <b>schakelt uit</b> (L1) alleen als <b>minstens twee</b> van de drie (SW1, SW2, SW3) het eens zijn. Dit wordt in echte veiligheidssystemen gebruikt (‘2oo3’).",
+"hints": [
+"Uitschakeling = (A AND B) OR (A AND C) OR (B AND C).",
+"Drie parallelle rijen met elk twee contacten."
+],
+"tests": [
+"Eén sensor is niet genoeg",
+"Elke twee schakelen uit",
+"Alle drie schakelen uit"
+],
+"tags": {
+"I0.4": "Sensor A",
+"I0.5": "Sensor B",
+"I0.6": "Sensor C",
+"Q0.0": "Uitschakeling"
+}
+},
+{
+"id": "bug-or",
+"level": 1,
+"plant": "panel",
+"title": "Bug zoeken: pomp draait in handbedrijf",
+"brief": "De pomp (L1) mag alleen draaien in <b>Auto</b> (SW1) en dan wanneer <b>Lokaal</b> (PB1) of <b>Extern</b> (SW2) erom vraagt. Operators klagen dat Extern de pomp ook in handbedrijf start. Zoek de verkeerd geplaatste tak en herstel hem.",
+"hints": [
+"Lees de rung als Booleaanse formule: nu is het (Auto AND Lokaal) OR Extern.",
+"De tak moet alleen om Lokaal heen lopen, zodat Auto in serie blijft met beide."
+],
+"tests": [
+"Extern alleen doet niets",
+"Auto + extern draait",
+"Auto + lokaal draait"
+],
+"tags": {
+"I0.4": "Auto",
+"I0.0": "Lokaal starten",
+"I0.5": "Extern starten",
+"Q0.0": "Pomp"
+}
+},
+{
+"id": "hyd-b1",
+"level": 1,
+"plant": "hpress",
+"title": "Hydrauliek voor beginners 1: start de pomp",
+"brief": "Je eerste hydraulische machine. Voordat een pers kan bewegen, moet zijn <b>pomp</b> draaien. Programmeer de pompmotor <b>Q0.0</b>:<ul><li><b>START</b> (I0.0) schakelt hem in en hij blijft aan (seal-in); <b>STOP</b> (I0.1) is een NC-knop.</li><li>Hij mag alleen draaien als er <b>olie in de tank</b> is (I1.0 = 1) en de <b>motorbeveiliging</b> in orde is (I0.7 = 1). Valt een van beide weg, dan stopt de pomp en start hij niet vanzelf opnieuw.</li><li>Het <b>storingslamp</b> Q0.6 toont laag oliepeil of overbelasting; het <b>filterlamp</b> Q0.7 toont een verstopt filter (I1.1). Een verstopt filter stopt de pomp niet.</li></ul>Probeer ‘Olielekkage’ en ‘Overbelasting pompmotor’ in het Lab.",
+"hints": [
+"De klassieke seal-in: START parallel aan Q0.0, daarna STOP (NO-contact, omdat de knop NC is), daarna de voorwaarden in serie.",
+"NO(I1.0) NO(I0.7) in serie met de seal-in: als een van beide opent, is de seal-in verbroken en blijft de pomp uit.",
+"Storingslamp: NC(I1.0) OR NC(I0.7)."
+],
+"tests": [
+"START en STOP",
+"Laag oliepeil: de pomp stopt, storingslamp, geen herstart zolang het peil laag is",
+"Na bijvullen wacht hij op START",
+"Motoroverbelasting: stop en storingslamp",
+"Filter verstopt: alleen de lamp, de pomp blijft draaien"
+]
+},
+{
+"id": "start-stop",
+"level": 2,
+"plant": "motor",
+"title": "Start / stop met seal-in",
+"brief": "Tik op <b>FWD</b> om K1 (Q0.0) te starten; de motor blijft draaien nadat je loslaat. <b>STOP</b> (NC bedraad) of een <b>overbelastingsstoring</b> stopt hem. Na een reset van de overbelasting mag de motor <b>niet</b> vanzelf herstarten. Als START en STOP tegelijk worden ingedrukt, wint STOP.",
+"hints": [
+"Zet een contact van de uitgang zelf (Q0.0) parallel aan de startknop. Dat is het seal-in contact (zelfhouding).",
+"STOP en OL zijn NC bedraad, dus ze lezen 1 als alles in orde is: gebruik er NO-contacten voor, in serie."
+],
+"tests": [
+"Start houdt zichzelf vast",
+"Stop zet los",
+"Overbelasting stopt, geen automatische herstart",
+"Stop is dominant"
+]
+},
+{
+"id": "set-reset",
+"level": 2,
+"plant": "panel",
+"title": "SET- en RESET-coils",
+"brief": "Gebruik een <b>SET</b>-coil en een <b>RESET</b>-coil: PB1 zet L1 (Q0.0) aan, PB2 zet hem uit. Als beide worden ingedrukt, moet L1 <b>UIT</b> zijn (reset dominant).",
+"hints": [
+"Als twee rungs hetzelfde bit schrijven, wordt de lagere rung later in de scan uitgevoerd en wint die."
+],
+"tests": [
+"Set blijft gezet",
+"Reset wist",
+"Reset dominant"
+]
+},
+{
+"id": "interlock",
+"level": 2,
+"plant": "motor",
+"title": "Interlock rechtsom / linksom",
+"brief": "<b>FWD</b> houdt K1 (Q0.0) vast, <b>REV</b> houdt K2 (Q0.1) vast. STOP en de overbelasting stoppen beide. K1 en K2 mogen <b>nooit</b> tegelijk aan zijn: REV indrukken tijdens rechtsom draaien wordt genegeerd tot STOP.",
+"hints": [
+"Twee start/stop-schakelingen.",
+"Zet een NC-contact van K2 in de K1-rung en een NC-contact van K1 in de K2-rung. Dat is een elektrische interlock."
+],
+"tests": [
+"Rechtsom draait",
+"Linksom draait",
+"REV genegeerd tijdens FWD",
+"Beide tegelijk ingedrukt",
+"Overbelasting stopt beide"
+],
+"never": [
+"K1 en K2 stonden tegelijk aan: kortsluiting!"
+]
+},
+{
+"id": "toggle",
+"level": 2,
+"plant": "panel",
+"title": "Wisselen met één knop",
+"brief": "Elke <b>druk</b> op PB1 wisselt L1 (Q0.0): eerste druk AAN, volgende druk UIT, enzovoort. Als je de knop ingedrukt houdt, mag de lamp niet gaan flikkeren.",
+"hints": [
+"Gebruik een rising-edge-contact P(I0.0) om een puls van één scan op een memory bit te maken.",
+"Dan is Q0.0 = puls XOR Q0.0: twee takken, (puls AND NOT Q0.0) OR (NOT puls AND Q0.0)."
+],
+"tests": [
+"Drukken → aan",
+"Ingedrukt houden geeft geen geflikker",
+"Nogmaals drukken → uit → aan"
+]
+},
+{
+"id": "fix-double-coil",
+"level": 2,
+"plant": "panel",
+"title": "Bug zoeken: dubbele coil",
+"brief": "L1 moet branden als <b>PB1 OR PB2</b> wordt ingedrukt. De vorige programmeur schreef twee rungs die allebei Q0.0 aansturen en PB1 ‘doet het niet’. Herstel het programma.",
+"hints": [
+"Start het en druk op PB1: rung 1 zet Q0.0 aan, rung 2 zet hem in dezelfde scan meteen weer uit.",
+"Eén uitgang = één coil. Combineer de voorwaarden met een parallelle tak."
+],
+"tests": [
+"PB1 laat L1 branden",
+"PB2 laat L1 branden"
+]
+},
+{
+"id": "fix-stop",
+"level": 2,
+"plant": "motor",
+"title": "Bug zoeken: motor start niet",
+"brief": "Een elektricien heeft de STOP-knop NC bedraad, zoals de tekeningen zeggen. Nu start de motor nooit. Zoek en herstel de bug in het programma (niet omwisselen in de bedrading!).",
+"hints": [
+"Kijk naar I0.2 als er niets is ingedrukt: hij is 1. Wat doet een NC-contact met een 1?"
+],
+"tests": [
+"Motor start",
+"Motor stopt"
+]
+},
+{
+"id": "jog-run",
+"level": 2,
+"plant": "motor",
+"title": "Joggen en draaien",
+"brief": "<b>FWD</b> start de motor en hij blijft draaien (vastgehouden). De <b>JOG</b>-knop (I0.1) laat dezelfde contactor K1 alleen draaien <b>zolang hij wordt ingedrukt</b>, om de machine in te stellen. STOP en de overbelasting stoppen alles. Joggen mag nooit vastgehouden worden.",
+"hints": [
+"Als je met de uitgang Q0.0 zelf een seal-in maakt, wordt ook een jog-druk vastgehouden. Maak de seal-in met een memory bit.",
+"Run-latch: M0.0 = (FWD OR M0.0) AND STOP AND OL. K1 = M0.0 OR (JOG AND STOP AND OL)."
+],
+"tests": [
+"Jog alleen zolang ingedrukt",
+"Run houdt zichzelf vast",
+"Overbelasting stopt jog"
+],
+"tags": {
+"I0.1": "JOG"
+}
+},
+{
+"id": "two-station",
+"level": 2,
+"plant": "panel",
+"title": "Start/stop vanaf twee bedieningsplaatsen",
+"brief": "Een lange transportband heeft aan elk uiteinde een bedieningspost. <b>Start A</b> of <b>Start B</b> start de motor (L1). <b>Stop A</b> (NC bedraad) of <b>Stop B</b> (een oude knop, NO bedraad) stopt hem. Stops winnen van starts.",
+"hints": [
+"Starts parallel aan het seal-in contact; stops in serie.",
+"Stop A leest 1 als alles in orde is (NO-contact), Stop B leest 1 als hij is ingedrukt (NC-contact)."
+],
+"tests": [
+"Start A, stop B",
+"Start B, stop A",
+"Stops winnen"
+],
+"tags": {
+"I0.0": "Start A",
+"I0.1": "Start B",
+"I0.2": "Stop B (NO)",
+"I0.3": "Stop A (NC)",
+"Q0.0": "Motor"
+}
+},
+{
+"id": "bug-latch",
+"level": 2,
+"plant": "motor",
+"title": "Bug zoeken: STOP stopt niet altijd",
+"brief": "Een veiligheidsaudit ontdekte dat de motor blijft draaien als je <b>FWD</b> ingedrukt houdt, ook terwijl <b>STOP</b> wordt ingedrukt. Zoek uit waarom en herstel de rung zodat STOP altijd wint.",
+"hints": [
+"Volg het stroompad door het FWD-contact: loopt het door STOP?",
+"STOP moet in serie staan met de hele start-OR-seal-in-tak."
+],
+"tests": [
+"Start en stop",
+"STOP wint terwijl FWD ingedrukt is"
+]
+},
+{
+"id": "trig-release",
+"level": 2,
+"plant": "panel",
+"title": "Edges 1: start als de knop wordt LOSGELATEN",
+"brief": "Op sommige machines start een motor als je START <b>loslaat</b>, niet als je hem indrukt: dan kan een vastgelopen of vastgeplakte knop de machine nooit starten. Gebruik een <b>falling edge</b> (N-contact).<ul><li>PB1 = START: de motor L1 (Q0.0) start op het moment dat PB1 wordt <b>losgelaten</b>.</li><li>STOP (I0.3) stopt hem.</li><li>Als PB1 langer dan <b>3 s</b> wordt ingedrukt, geldt dat als een vastzittende knop: lamp L4 (Q0.3) brandt zolang hij ingedrukt is en loslaten start de motor <b>niet</b>.</li></ul>",
+"hints": [
+"N(I0.0) is precies één scan lang waar: de scan waarin PB1 van 1 naar 0 gaat. Gebruik hem om de motor te SET-ten.",
+"Vastzittende knop: NO(I0.0) TON(T0,3s). Onthoud ‘deze druk was te lang’ in een memory bit (SET door de timer), gewist bij de volgende druk met P(I0.0).",
+"Startrung: N(I0.0) NC(te lang) NO(I0.3) SET(Q0.0). Stoprung: NC(I0.3) RST(Q0.0)."
+],
+"tests": [
+"Niets zolang PB1 ingedrukt is",
+"Start bij loslaten",
+"STOP stopt",
+"3 s ingedrukt: lamp vastzittende knop, en geen start bij loslaten",
+"Een normale druk daarna werkt weer"
+],
+"tags": {
+"I0.0": "START",
+"Q0.0": "Motor",
+"Q0.3": "Vastzittende knop"
+}
+},
+{
+"id": "trig-own",
+"level": 2,
+"plant": "panel",
+"title": "Edges 2: bouw je eigen one-shot",
+"brief": "Wat doet een P-contact eigenlijk? Hij vergelijkt het signaal <b>nu</b> met het signaal in de <b>vorige scan</b>. Bouw dat zelf na, <b>zonder P- of N-contacten</b> (oudere PLC’s hebben ze niet en elke PLC-programmeur moet dit patroon kunnen lezen):<ul><li>Elke <b>druk</b> op PB1 wisselt L1 (Q0.0): een rising edge.</li><li>Elke <b>loslating</b> van PB2 wisselt L2 (Q0.1): een falling edge.</li></ul>",
+"hints": [
+"Bewaar een memory bit met de waarde van PB1 in de vorige scan: NO(I0.0) COIL(M1.0). Rising edge = NO(I0.0) NC(M1.0).",
+"De volgorde telt: de edge-rung moet BOVEN de ‘onthoud’-rung staan, zodat hij nog de waarde van de vorige scan ziet.",
+"Falling edge = NC(I0.1) NO(M1.1), met M1.1 = PB2 van de vorige scan. Wissel met de gebruikelijke twee takken: (puls AND NOT lamp) OR (NOT puls AND lamp)."
+],
+"tests": [
+"PB1 indrukken wisselt L1",
+"PB1 ingedrukt houden geeft geen geflikker",
+"PB2 wisselt L2 bij LOSLATEN"
+],
+"forbid": [
+"P",
+"N"
+]
+},
+{
+"id": "bug-trig-flicker",
+"level": 2,
+"plant": "panel",
+"title": "Bug zoeken: de lamp flikkert zolang de knop ingedrukt is",
+"brief": "Een collega maakte dat PB3 lamp L3 (Q0.2) met één knop aan- en uitzet. Het werkt ‘soms’: zolang PB3 ingedrukt is, flikkert de lamp en bij loslaten blijft het willekeurig aan of uit. Zoek uit waarom en herstel het. Elke druk moet L3 precies één keer wisselen.",
+"hints": [
+"Hoeveel scans zijn er tijdens één druk? Eén scan duurt hier 10 ms.",
+"De wissel-rung wordt bij elke scan uitgevoerd zolang PB3 ingedrukt is, dus de lamp wisselt elke scan.",
+"Maak met P(I0.2) een puls van één scan op een memory bit en wissel op die puls in plaats van op PB3."
+],
+"tests": [
+"Drukken → aan",
+"Nogmaals drukken → uit (korte en lange drukken)",
+"Stabiel zolang ingedrukt"
+]
+},
+{
+"id": "iv-buzzer",
+"level": 2,
+"plant": "panel",
+"title": "Sollicitatiegesprek: quizzer (eerste druk wint)",
+"brief": "<b>Klassieker bij sollicitatiegesprekken.</b> Een quiz met drie spelers. De <b>eerste</b> speler die drukt (PB1, PB2, PB3) laat zijn lamp (L1, L2, L3) branden en <b>blokkeert</b> de anderen. De zoemer (L8, Q0.7) klinkt <b>1 s</b> als iemand wint. De quizmaster reset met de STOP-knop (I0.3, NC bedraad). Alleen een <b>nieuwe</b> druk telt: een speler die tijdens de reset een knop ingedrukt houdt, wint niet.",
+"hints": [
+"Elk lamp is een seal-in: (druk OR eigen lamp) AND NOT de andere twee lampen AND quizmaster reset niet.",
+"Gebruik P-contacten voor de drukken, zodat een ingedrukt gehouden knop na de reset niet kan winnen.",
+"Zoemer: de rising edge van een willekeurig lamp start een TP van 1 s."
+],
+"tests": [
+"Eerste druk wint, de anderen zijn geblokkeerd",
+"Zoemer 1 s",
+"Reset door de quizmaster, volgende ronde",
+"Een knop ingedrukt houden tijdens de reset wint niet"
+],
+"tags": {
+"I0.0": "Speler 1",
+"I0.1": "Speler 2",
+"I0.2": "Speler 3",
+"I0.3": "Reset quizmaster (NC)",
+"Q0.0": "Lamp 1",
+"Q0.1": "Lamp 2",
+"Q0.2": "Lamp 3",
+"Q0.7": "Zoemer"
+},
+"never": [
+"Twee lampen stonden tegelijk aan.",
+"Twee lampen stonden tegelijk aan.",
+"Twee lampen stonden tegelijk aan."
+]
+},
+{
+"id": "hyd-b2",
+"level": 2,
+"plant": "hpress",
+"title": "Hydrauliek voor beginners 2: de ram omhoog en omlaag joggen",
+"brief": "Beweeg de perssram met de hand, zoals een instelmonteur doet. Het <b>4/3-ventiel</b> heeft twee spoelen: <b>Y1</b> (Q0.2) = omlaag, <b>Y2</b> (Q0.3) = omhoog, <b>beide uit = de ram stopt en blijft staan</b> (olie is niet samendrukbaar). Hier is I0.2 de knop <b>OMLAAG</b> en I0.3 de knop <b>OMHOOG</b>.<ul><li>Pomp START / STOP zoals eerder (I0.0, I0.1; oliepeil I1.0, motorbeveiliging I0.7). De ventielen mogen <b>2 s</b> nadat de pomp is gestart worden gebruikt (hij start onbelast): lamp pomp gereed Q1.0.</li><li>Houd OMLAAG ingedrukt → Y1. Houd OMHOOG ingedrukt → Y2, maar hij stopt <b>vanzelf bovenin</b> (B1, I0.4). Loslaten → stop.</li><li><b>Nooit Y1 en Y2 samen</b>: beide knoppen = niets.</li><li>Bij het zakken op het werkstuk stop je als de <b>drukschakelaar</b> (I0.6) 150 bar meldt, tot OMLAAG wordt losgelaten.</li><li><b>Y0</b> (Q0.1) zet de druk aan: alleen terwijl Y1 of Y2 aan is.</li></ul>",
+"hints": [
+"Jog = geen seal-in: NO(I0.2) … COIL(Q0.2). Voeg NC(I0.3) toe in de omlaag-rung en NC(I0.2) in de omhoog-rung: dat is de interlock.",
+"NO(Q0.0) TON(T0,2s) en NO(T0) in beide jog-rungs. Omhoog-rung: NC(I0.4) zodat hij bovenin stopt.",
+"Drukschakelaar: NO(I0.6) SET(M1.0), NC(I0.2) RST(M1.0), NC(M1.0) in de omlaag-rung. Y0 = Q0.2 OR Q0.3."
+],
+"tests": [
+"OMLAAG ingedrukt: de ram gaat omlaag; loslaten: hij stopt en blijft staan",
+"OMHOOG ingedrukt: weer omhoog, hij stopt vanzelf bovenin",
+"Beide knoppen: niets beweegt",
+"Niet voordat de pomp 2 s heeft gedraaid",
+"Omlaag op het werkstuk: stop bij 150 bar terwijl OMLAAG nog is ingedrukt",
+"STOP tijdens de beweging: alles stopt"
+],
+"tags": {
+"M1.0": "Kracht bereikt"
+}
+},
+{
+"id": "el-ol-trip",
+"level": 2,
+"plant": "motor",
+"title": "Thermisch relais: stop de motor en toon de storing",
+"brief": "De elektricien heeft het <b>NC-contact 95–96</b> van het thermische relais van de motor op <b>I0.3</b> aangesloten: het leest <b>1 zolang de motor gezond is</b> en 0 als het relais afvalt (of een draad breekt). Het oude programma negeert het. Maak het veilig: <ul><li><b>FWD</b> (I0.0) start de motor K1 (Q0.0) met een seal-in. <b>STOP</b> (I0.2) is NC bedraad.</li><li>Een overbelasting stopt de motor meteen en het <b>storingslamp</b> (Q0.3) brandt zolang het relais is afgevallen.</li><li>Na de reset mag de motor <b>niet</b> vanzelf starten: de operator drukt opnieuw op FWD.</li></ul>",
+"hints": [
+"Bekijk I0.3 in de I/O-tabel: 1 = OK. Druk op ‘Overbelasting’ en hij wordt 0.",
+"Zet de overbelastingsingang in serie met STOP, binnen de seal-in-rung: NO(I0.3), omdat 1 OK betekent.",
+"Storingslamp: NC(I0.3) COIL(Q0.3). De seal-in voorkomt al een herstart na de reset."
+],
+"tests": [
+"FWD start en de motor blijft draaien",
+"Een overbelasting stopt de motor en laat de storingslamp branden",
+"Geen herstart na de reset van de overbelasting",
+"Geen start zolang de overbelasting is afgevallen",
+"STOP stopt"
+],
+"tags": {
+"I0.3": "Overbelasting OK (95-96 NC)",
+"Q0.3": "Storingslamp"
+}
+},
+{
+"id": "delay-on",
+"level": 3,
+"plant": "panel",
+"title": "Inschakelvertraging (TON)",
+"brief": "L1 gaat AAN <b>3 s nadat</b> SW1 is ingeschakeld en gaat meteen UIT als SW1 wordt uitgeschakeld. Als SW1 uitgaat vóór 3 s, gaat L1 nooit branden.",
+"hints": [
+"TON(T0, 3s) gevoed door SW1, daarna stuurt een contact T0 (zijn done-bit) de lamp aan."
+],
+"tests": [
+"Wacht 3 s",
+"Meteen uit",
+"Korte aanvraag genegeerd"
+],
+"tags": {
+"I0.4": "Aanvraag draaien",
+"Q0.0": "Draait"
+}
+},
+{
+"id": "fan-overrun",
+"level": 3,
+"plant": "panel",
+"title": "Nalooptijd ventilator (TOF)",
+"brief": "Een badkamerventilator L2 (Q0.1) draait zolang de lichtschakelaar SW1 aan staat en blijft nog <b>5 s</b> doorlopen nadat hij is uitgeschakeld.",
+"hints": [
+"De uitgang van een timer met uitschakelvertraging gaat meteen aan en gaat PT nadat zijn ingang is gevallen uit."
+],
+"tests": [
+"Start meteen",
+"Loopt 5 s na"
+],
+"tags": {
+"I0.4": "Lichtschakelaar",
+"Q0.1": "Ventilator"
+}
+},
+{
+"id": "one-pulse",
+"level": 3,
+"plant": "panel",
+"title": "Vaste puls (TP)",
+"brief": "Elke druk op PB1 activeert de invoer L1 precies <b>2 s</b>, of de knop nu kort wordt aangetikt of lang ingedrukt gehouden.",
+"hints": [
+"Een pulstimer (TP) geeft bij elke rising edge van zijn ingang een uitgang met vaste lengte."
+],
+"tests": [
+"Aantikken geeft 2 s",
+"Ingedrukt houden geeft ook 2 s"
+],
+"tags": {
+"I0.0": "Invoer",
+"Q0.0": "Invoermagneet"
+}
+},
+{
+"id": "service-hours",
+"level": 3,
+"plant": "panel",
+"title": "Bedrijfsurenteller (RTO)",
+"brief": "Tel de totale looptijd van een machine (SW1 aan). Na in totaal <b>5 s</b>, ook als dat over meerdere runs is verdeeld, gaat <b>Onderhoud nodig</b> L8 (Q0.7) branden. PB3 (Onderhoud gedaan) wist het.",
+"hints": [
+"Een retentive timer behoudt zijn verstreken tijd als zijn ingang uitgaat.",
+"Retentive timers worden alleen gewist met een RESET-coil."
+],
+"tests": [
+"Tijd telt op",
+"Onderhoud gedaan wist het"
+],
+"tags": {
+"I0.4": "Machine draait",
+"Q0.7": "Onderhoud nodig",
+"I0.2": "Onderhoud gedaan"
+}
+},
+{
+"id": "flasher",
+"level": 3,
+"plant": "panel",
+"title": "Knipperend zwaailamp",
+"brief": "Zolang SW1 aan staat, knippert zwaailamp L5 (Q0.4) ongeveer <b>0.5 s aan, 0.5 s uit</b>. Als SW1 uitgaat, is de zwaailamp donker.",
+"hints": [
+"Twee timers die elkaar resetten vormen een vrij lopende oscillator.",
+"Of: gebruik het systeemklokbit SM0.5 (1 Hz, 50 % duty) in serie met SW1."
+],
+"tests": [
+"Knippert ~1 Hz",
+"Donker als uit"
+],
+"tags": {
+"I0.4": "Alarm actief",
+"Q0.4": "Zwaailamp"
+}
+}
+]

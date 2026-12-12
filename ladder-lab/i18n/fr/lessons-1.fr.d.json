@@ -1,0 +1,120 @@
+[
+{
+ "id": "timer-patterns",
+ "title": "Astuces de temporisation : clignoteurs, anti-rebond, timeouts",
+ "summary": "Oscillateurs, filtrage des capteurs instables et chiens de garde qui détectent les machines bloquées.",
+ "body": "\n<h3>Clignoteur (oscillateur)</h3>\n<p>Deux temporisations qui se remettent à zéro l’une l’autre forment un clignoteur : T1 compte la phase éteinte, puis T2 la phase allumée, et T2 remet T1 à zéro.</p>\n[[sim:flash]]\n<p>Raccourci : la plupart des automates disposent de bits d’horloge. Chez Siemens, c’est SM0.5 ou un octet de mémentos de cadence ; chez AB, on utilise une temporisation en marche libre ; dans CODESYS, le bloc BLINK. <code>Alarm AND SM0.5 → beacon</code>.</p>\n<h3>Anti-rebond</h3>\n<p>Les contacts mécaniques rebondissent et les capteurs papillotent. Ne croyez un signal que lorsqu’il est stable : <code>Sensor → TON(50ms) → use the done bit</code>.</p>\n<h3>Chien de garde / timeout</h3>\n<p>Lancez une temporisation quand vous commandez un mouvement, et arrêtez-la quand le capteur « arrivé » le confirme. Si la temporisation se termine avant, quelque chose est bloqué : déclenchez une alarme et arrêtez la machine.</p>\n[[sim:wd]]\n<div class=\"callout where\"><b>Où :</b> toute séquence professionnelle surveille la durée de chaque mouvement. « Le vérin A n’est pas sorti en 3 s » vaut bien mieux qu’une machine qui reste simplement bloquée.</div>",
+ "takeaways": [
+  "Deux temporisations qui se remettent à zéro l’une l’autre = oscillateur.",
+  "TON sur un capteur = anti-rebond.",
+  "Les timeouts transforment des blocages silencieux en alarmes claires."
+ ],
+ "mistakes": [
+  "Temporisations de clignoteur qui ne se remettent jamais à zéro, parce que le contact de remise à zéro est sur la mauvaise temporisation."
+ ],
+ "sims": {
+  "flash": {
+   "inputs": {
+    "I0.4": "Alarme"
+   },
+   "outputs": {
+    "Q0.4": "Gyrophare"
+   }
+  },
+  "wd": {
+   "note": "Commandez le distributeur sans activer « Arrivé » : au bout de 3 s, le défaut est mémorisé. RESET l’efface.",
+   "inputs": {
+    "I0.4": "Commande sortie",
+    "I0.5": "Capteur arrivé",
+    "I0.3": "RESET"
+   },
+   "outputs": {
+    "Q0.0": "Distributeur",
+    "Q0.5": "Défaut"
+   }
+  }
+ }
+},
+{
+ "id": "timing-charts",
+ "title": "Chronogrammes : les signaux dans le temps",
+ "summary": "Comment lire un chronogramme, comment en tracer un à partir d’un programme, et comment retrouver l’instruction qui se cache derrière. Ingénieurs et recruteurs s’en servent en permanence.",
+ "body": "\n<p>Un <b>chronogramme</b> représente les signaux par des lignes. Chaque signal a sa propre ligne. <b>En haut, c’est 1 ; en bas, c’est 0.</b> Le temps s’écoule de gauche à droite, le même pour toutes les lignes. On le lit donc en colonnes : « à cet instant, quels signaux sont à 1 ? »</p>\n<h3>1. Le lire en trois étapes</h3>\n<ol>\n<li><b>Repérez les fronts.</b> Une sortie change à un instant donné. Remontez verticalement depuis cet instant : quelle entrée a changé à ce moment-là ? Si aucune, c’est qu’une temporisation ou un compteur est derrière.</li>\n<li><b>Mesurez.</b> Combien de temps après le front de l’entrée la sortie change-t-elle ? Ce temps est-il toujours le même ?</li>\n<li><b>Cherchez une mémoire.</b> La sortie est-elle encore à 1 quand toutes les entrées sont revenues à 0 ? Alors quelque chose mémorise : un auto-maintien, un SET, une temporisation ou un compteur.</li>\n</ol>\n<h3>2. Chaque instruction a son empreinte</h3>\n<p>La même entrée passe par sept instructions. Choisissez-en une et regardez la sortie. Apprenez ces formes : un chronogramme vous dira alors quelle instruction utiliser.</p>\n[[hw:tchart]]\n<div class=\"tbl\"><table>\n<tr><th>Ce que vous voyez sur le chronogramme</th><th>Pensez à</th></tr>\n<tr><td>Sortie = entrée, mais avec un début retardé</td><td>TON</td></tr>\n<tr><td>Sortie = entrée, mais avec une fin retardée</td><td>TOF</td></tr>\n<tr><td>Toujours la même durée, que l’entrée soit longue ou courte</td><td>TP</td></tr>\n<tr><td>Reste à 1 après un appui bref, un second signal l’arrête</td><td>Auto-maintien, ou SET et RST</td></tr>\n<tr><td>Change à chaque appui sur un même bouton</td><td>Front (P) et inversion</td></tr>\n<tr><td>S’active à la n-ième impulsion</td><td>Compteur (CTU)</td></tr>\n<tr><td>Marche, arrêt, marche, arrêt avec des durées fixes</td><td>Deux temporisations qui se remettent à zéro l’une l’autre</td></tr>\n</table></div>\n<h3>3. Du programme au chronogramme</h3>\n<p>Avancez de gauche à droite. À chaque front d’une entrée, arrêtez-vous et exécutez les réseaux de haut en bas, comme le fait l’automate. Entre deux fronts, rien ne change, sauf les temporisations en cours : marquez l’instant où chacune se termine.</p>\n<div class=\"callout tip\"><b>En entretien :</b> tracez d’abord les entrées, puis une sortie à la fois. Dites à voix haute ce qui se passe à chaque front. Un chronogramme avec les fronts au bon endroit en dit plus qu’une page de texte.</div>\n<div class=\"callout where\"><b>Entraînez-vous :</b> la section <a href=\"#timing\">Chronogrammes</a> propose des chronogrammes à tracer et des programmes à écrire à partir d’un chronogramme.</div>",
+ "takeaways": [
+  "En haut = 1, en bas = 0, le temps s’écoule vers la droite.",
+  "Lisez en colonnes : remontez depuis chaque front de sortie et trouvez sa cause.",
+  "Début retardé : TON. Fin retardée : TOF. Durée fixe : TP.",
+  "Une sortie qui reste active sans entrée signale une mémoire."
+ ],
+ "mistakes": [
+  "Lire une ligne isolément au lieu de la colonne.",
+  "Oublier qu’une TON repart de 0 après un signal bref.",
+  "Tracer le changement de sortie d’un compteur à la fin de l’impulsion : il a lieu sur le front montant."
+ ]
+},
+{
+ "id": "timed-sequences",
+ "title": "Séquences temporisées : feux tricolores et étoile-triangle",
+ "summary": "Enchaînez des temporisations pour que chaque phase démarre quand la précédente est terminée.",
+ "body": "\n<h3>Chaînes de temporisations</h3>\n<p>Pour des séquences purement temporelles, enchaînez des temporisations : T1 compte la phase 1, puis le bit terminé de T1 lance T2, T2 lance T3, et T3 remet T1 à zéro pour boucler. Les sorties sont décodées à partir des bits terminés :</p>\n<div class=\"tbl\"><table>\n<tr><th>Phase</th><th>Condition</th><th>Feu</th></tr>\n<tr><td>Vert</td><td>Marche ET NON T1</td><td>Q0.2</td></tr>\n<tr><td>Orange</td><td>T1 ET NON T2</td><td>Q0.1</td></tr>\n<tr><td>Rouge</td><td>T2 (ou à l’arrêt)</td><td>Q0.0</td></tr>\n</table></div>\n<p>Réalisez-le dans l’exercice « Cycle de feux tricolores », avec le carrefour animé.</p>\n<h3>Démarrage étoile-triangle</h3>\n<p>En démarrage direct, les gros moteurs absorbent 6 à 8 fois leur courant nominal. Un démarreur <b>étoile-triangle</b> démarre avec les enroulements en étoile (≈⅓ du courant), puis, après quelques secondes, passe en triangle pour obtenir le plein couple. Trois contacteurs : ligne KM, étoile KY, triangle KΔ. KY et KΔ ne doivent <b>jamais</b> être fermés ensemble : ils sont donc verrouillés.</p>\n<div class=\"callout tip\"><b>Quand les temporisations ne suffisent pas :</b> si une étape doit se terminer quand un capteur confirme quelque chose, et non après une durée fixe, il vous faut une <i>séquence</i> (niveau 5). Les séquences uniquement temporisées sont aveugles : si un vérin se bloque, le programme continue quand même.</div>",
+ "takeaways": [
+  "Chaîne de temporisations : chaque bit terminé lance la suivante ; la dernière remet la première à zéro.",
+  "Verrouillez les contacteurs qui ne doivent jamais se fermer ensemble."
+ ],
+ "mistakes": [
+  "Utiliser des temporisations là où une confirmation par capteur est nécessaire."
+ ]
+},
+{
+ "id": "counters",
+ "title": "Compteurs : CTU et CTD",
+ "summary": "Ils comptent les fronts montants ; bit terminé à la présélection ; remise à zéro par une bobine RESET.",
+ "body": "\n<h3>Ce que c’est</h3>\n<p>Un <b>CTU</b> (compteur) ajoute 1 à sa valeur courante <b>CV</b> à chaque front montant de son réseau. Quand CV ≥ PV (présélection), son bit terminé C0 passe à 1. Un <b>CTD</b> (décompteur) retire 1 à chaque front. Utilisez une bobine <b>RESET</b> sur C0 pour le remettre à zéro.</p>\n[[sim:ctu]]\n<p>Les compteurs comptent des <b>fronts</b>, pas des cycles : maintenir le bouton n’ajoute que 1. La détection de front est intégrée.</p>\n<h3>Comptage et décomptage sur un seul compteur</h3>\n<p>Faites pointer un CTU et un CTD sur le <b>même</b> numéro de compteur : les entrées ajoutent, les sorties retirent. (C’est la méthode de ce simulateur et de Rockwell. Dans TIA Portal, CODESYS et TwinCAT, on utilise un seul bloc <b>CTUD</b> avec une entrée CU et une entrée CD.) Vous obtenez ainsi en temps réel le nombre « à l’intérieur », pour les parkings, les stocks tampons et les convoyeurs d’accumulation.</p>\n<div class=\"callout where\"><b>Où :</b> comptage par lots (5 boîtes par carton), totaux de production, cycles avant maintenance, nombre d’essais avant défaut, personnes ou voitures présentes.</div>\n<div class=\"callout warn\"><b>Attention :</b> un compteur ne compte que si son entrée passe vraiment de 0 → 1. Deux cartons qui se touchent sous une cellule photoélectrique ressemblent à un seul long carton. Un espacement mécanique ou un écart temporisé règle le problème.</div>",
+ "takeaways": [
+  "CTU/CTD comptent les fronts montants.",
+  "Bit terminé à la présélection ; RESET remet à zéro.",
+  "Partagez un numéro pour compter et décompter."
+ ],
+ "mistakes": [
+  "Oublier la remise à zéro : le lot reste « terminé » pour toujours.",
+  "Remettre à zéro avec un signal de niveau qui reste à 1 et bloque le comptage."
+ ],
+ "sims": {
+  "ctu": {
+   "inputs": {
+    "I0.0": "Compter",
+    "I0.1": "RAZ"
+   },
+   "outputs": {
+    "Q0.0": "5 atteint"
+   }
+  }
+ }
+},
+{
+ "id": "compare-math",
+ "title": "Mots, comparaison, MOV et calcul",
+ "summary": "Les nombres en Ladder : contacts de comparaison, MOV pour copier des valeurs, ADD/SUB/MUL/DIV.",
+ "body": "\n<h3>Mots</h3>\n<p>Un <b>mot</b> (MW0, MW2 …) contient un entier sur 16 bits (-32768 … 32767). Les temps écoulés des temporisations (T0.ET) et les valeurs des compteurs (C0.CV) sont aussi des nombres.</p>\n<h3>Contacts de comparaison</h3>\n<p>Une boîte de comparaison se place sur le réseau comme un contact et laisse passer le courant quand la comparaison est vraie : <code>==  &lt;&gt;  &gt;  &gt;=  &lt;  &lt;=</code>.</p>\n[[sim:cmp]]\n<h3>MOV et calculs</h3>\n<p>Les boîtes de sortie s’exécutent à <b>chaque cycle</b> tant que leur réseau est alimenté :</p>\n<ul>\n<li><code>MOV 5 → MW0</code> copie une valeur.</li>\n<li><code>ADD MW0 + 1 → MW0</code>, ainsi que SUB, MUL et DIV (division entière : 7 / 2 = 3).</li>\n</ul>\n<div class=\"callout warn\"><b>Le bug de calcul n° 1 :</b> <code>NO(button) → ADD MW0+1</code> ajoute 1 <b>à chaque cycle</b> (100 fois par seconde). Utilisez un contact de front <code>P</code> pour n’ajouter 1 qu’une fois par appui.</div>\n<div class=\"callout where\"><b>Où :</b> recettes (MOV des consignes), numéros d’étape (machines à états), mise à l’échelle de valeurs analogiques, totaux de production, comparaison de l’ET d’une temporisation pour commuter à plusieurs instants avec une seule temporisation.</div>",
+ "takeaways": [
+  "Les contacts de comparaison testent des nombres.",
+  "MOV/ADD s’exécutent à chaque cycle tant qu’ils sont alimentés : utilisez des fronts."
+ ],
+ "mistakes": [
+  "Comparer des ms (T0.ET) avec des secondes.",
+  "Les surprises de la division entière."
+ ],
+ "sims": {
+  "cmp": {
+   "inputs": {
+    "I0.0": "Compter",
+    "I0.1": "Effacer"
+   },
+   "outputs": {
+    "Q0.0": "≥ 3",
+    "Q0.1": "≥ 6"
+   }
+  }
+ }
+}
+]

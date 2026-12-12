@@ -1,0 +1,185 @@
+[
+ {
+  "id": "ton",
+  "title": "On-delay timer (TON)",
+  "summary": "Input लगातार preset समय तक ON रहे, उसके बाद output ON होता है।",
+  "body": "\n<h3>यह क्या है</h3>\n<p><b>TON</b> तब तक समय गिनता है जब तक उसकी rung powered है। जब बीता हुआ समय (<b>ET</b>) preset (<b>PT</b>) तक पहुँचता है, उसका <b>done bit</b> (T0, जिसे Q या .DN भी कहते हैं) ON हो जाता है। अगर rung की power चली जाए, तो ET तुरंत 0 हो जाता है।</p>\n[[sim:ton]]\n<div class=\"tbl\"><table>\n<tr><th>Signal</th><th>PLC Start</th><th>Allen-Bradley</th><th>CODESYS</th></tr>\n<tr><td>Done</td><td>T0 (= T0.Q)</td><td>T0.DN</td><td>T0.Q</td></tr>\n<tr><td>Timing</td><td>T0.TT</td><td>T0.TT</td><td>T0.IN AND NOT T0.Q</td></tr>\n<tr><td>Elapsed</td><td>T0.ET (ms)</td><td>T0.ACC</td><td>T0.ET</td></tr>\n</table></div>\n<h3>कहाँ इस्तेमाल होता है</h3>\n<ul>\n<li>दूसरे motor का start देर से करना, ताकि inrush currents जुड़ न जाएँ।</li>\n<li>खतरनाक action की पुष्टि के लिए “बटन 3 s तक दबाए रखें”।</li>\n<li>Noisy sensor का <b>debounce</b>: signal पर तभी भरोसा करें जब वह 50 ms तक ON रहे।</li>\n<li>Alarm तभी, जब high level 10 s तक बना रहे।</li>\n<li>Star-delta changeover, conveyor start होने से पहले warning horn।</li>\n</ul>\n<div class=\"callout tip\"><b>Pattern:</b> timer एक rung पर, उसका done bit दूसरी rungs पर। Timers को उनकी अपनी rung पर रखें। इससे पढ़ना आसान होता है और done bit कहीं भी इस्तेमाल हो सकता है।</div>",
+  "takeaways": [
+   "TON: input PT तक लगातार रहे तो ON; तुरंत reset होता है।",
+   "दूसरी जगह T0 (done) contacts इस्तेमाल करें।"
+  ],
+  "mistakes": [
+   "यह उम्मीद करना कि TON रुकावटों के पार समय याद रखेगा (वह RTO है)।"
+  ],
+  "sims": {
+   "ton": {
+    "note": "Switch ON करें और ET को बढ़ते देखें। जल्दी OFF करने पर ET वापस 0 पर कूद जाता है।",
+    "inputs": {
+     "I0.4": "Switch"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "tof-tp-rto",
+  "title": "Off-delay, pulse और retentive timers",
+  "summary": "TOF input गिरने के बाद भी चलता रहता है। TP एक तय लंबाई का pulse बनाता है। RTO जमा करता जाता है।",
+  "body": "\n<h3>TOF: off-delay</h3>\n<p>Output input के साथ <b>तुरंत</b> ON होता है, और input के OFF होने के <b>बाद</b> PT तक ON रहता है। इसे fan overrun, shutdown के बाद cooling pump, आखिरी part निकालने तक conveyor चलाए रखने, या रोशनी को कुछ देर जलाए रखने के लिए इस्तेमाल करें।</p>\n[[sim:tof]]\n<h3>TP: pulse</h3>\n<p>Rising edge पर output ठीक PT तक ON रहता है, input कितना भी लंबा या छोटा हो। इसे तय लंबाई के झटकों के लिए इस्तेमाल करें: feeder solenoid, horn की एक आवाज़, lubrication का एक shot।</p>\n[[sim:tp]]\n<h3>RTO / TONR: retentive on-delay</h3>\n<p>TON जैसा, पर input गिरने पर यह अपना बीता हुआ समय <b>रखता</b> है। उसे सिर्फ़ <b>RESET</b> coil साफ़ करता है। इसे run-hour meters, maintenance intervals, और pause से बाधित batch में कुल heating time के लिए इस्तेमाल करें।</p>\n[[sim:rto]]\n<div class=\"tbl\"><table>\n<tr><th>Timer</th><th>Output ON होता है</th><th>Output OFF होता है</th><th>समय reset होता है</th></tr>\n<tr><td>TON</td><td>input ON के PT बाद</td><td>input के साथ</td><td>input OFF पर</td></tr>\n<tr><td>TOF</td><td>input के साथ</td><td>input OFF के PT बाद</td><td>input ON पर</td></tr>\n<tr><td>TP</td><td>input के rising edge पर</td><td>PT के बाद</td><td>pulse के बाद, input OFF पर</td></tr>\n<tr><td>RTO</td><td>जब जमा समय ≥ PT</td><td>RESET पर</td><td>सिर्फ़ RESET से</td></tr>\n</table></div>",
+  "takeaways": [
+   "TOF = OFF को देर से करना।",
+   "TP = तय लंबाई का pulse।",
+   "RTO = समय याद रखता है; RESET चाहिए।"
+  ],
+  "mistakes": [
+   "Retentive timer का RESET भूल जाना, जिससे वह हमेशा के लिए “done” रहता है।"
+  ],
+  "sims": {
+   "tof": {
+    "inputs": {
+     "I0.4": "Light switch"
+    },
+    "outputs": {
+     "Q0.1": "Fan"
+    }
+   },
+   "tp": {
+    "inputs": {
+     "I0.0": "Feed"
+    },
+    "outputs": {
+     "Q0.0": "Feeder"
+    }
+   },
+   "rto": {
+    "inputs": {
+     "I0.4": "Running",
+     "I0.2": "Service done"
+    },
+    "outputs": {
+     "Q0.7": "Service due"
+    }
+   }
+  }
+ },
+ {
+  "id": "timer-patterns",
+  "title": "Timer tricks: flashers, debounce, timeouts",
+  "summary": "Oscillators, noisy sensors को filter करना, और अटकी मशीनों को पकड़ने वाले watchdogs।",
+  "body": "\n<h3>Flasher (oscillator)</h3>\n<p>एक-दूसरे को reset करने वाले दो timers blinker बनाते हैं: T1 OFF phase गिनता है, फिर T2 ON phase गिनता है, और T2 T1 को reset करता है।</p>\n[[sim:flash]]\n<p>Shortcut: ज़्यादातर PLCs में clock bits होते हैं। Siemens में SM0.5 या clock memory byte, AB में free-running timer, CODESYS में BLINK। <code>Alarm AND SM0.5 → beacon</code>।</p>\n<h3>Debounce</h3>\n<p>Mechanical contacts bounce करते हैं और sensors झिलमिलाते हैं। Signal पर तभी भरोसा करें जब वह स्थिर हो: <code>Sensor → TON(50ms) → done bit इस्तेमाल करें</code>।</p>\n<h3>Watchdog / timeout</h3>\n<p>जब आप कोई movement command करें, तब timer start करें, और जब “arrived” sensor पुष्टि करे तब उसे रोकें। अगर timer पहले खत्म हो जाए, तो कुछ अटका है: alarm दें और रुक जाएँ।</p>\n[[sim:wd]]\n<div class=\"callout where\"><b>कहाँ:</b> हर professional sequence में हर move पर timeout होता है। “Cylinder A 3 s में extend नहीं हुआ” उस मशीन से कहीं बेहतर है जो बस अटक जाती है।</div>",
+  "takeaways": [
+   "एक-दूसरे को reset करने वाले दो timers = oscillator।",
+   "Sensor पर TON = debounce।",
+   "Timeouts चुप अटकने को साफ़ alarms में बदलते हैं।"
+  ],
+  "mistakes": [
+   "Flasher timers जो कभी reset नहीं होते, क्योंकि reset contact गलत timer पर है।"
+  ],
+  "sims": {
+   "flash": {
+    "inputs": {
+     "I0.4": "Alarm"
+    },
+    "outputs": {
+     "Q0.4": "Beacon"
+    }
+   },
+   "wd": {
+    "note": "Valve को command करें लेकिन “Arrived” को ON न करें: 3 s बाद fault latch हो जाता है। RESET उसे साफ़ करता है।",
+    "inputs": {
+     "I0.4": "Extend cmd",
+     "I0.5": "Arrived sensor",
+     "I0.3": "Reset"
+    },
+    "outputs": {
+     "Q0.0": "Valve",
+     "Q0.5": "Fault"
+    }
+   }
+  }
+ },
+ {
+  "id": "timing-charts",
+  "title": "Timing charts: समय के साथ signals",
+  "summary": "Timing chart कैसे पढ़ें, program से कैसे बनाएँ, और chart के पीछे का instruction कैसे पहचानें। Engineers और interviewers इनका लगातार इस्तेमाल करते हैं।",
+  "body": "\n<p><b>Timing chart</b> signals को लाइनों के रूप में दिखाता है। हर signal की अपनी row होती है। <b>ऊपर 1 है, नीचे 0।</b> समय बाएँ से दाएँ चलता है, सभी rows के लिए एक जैसा। इसलिए आप इसे columns में पढ़ते हैं: “इस पल कौन-से signals 1 हैं?”</p>\n<h3>1. तीन steps में पढ़ें</h3>\n<ol>\n<li><b>Edges ढूँढें।</b> Output किसी पल बदलता है। उस पल से सीधे ऊपर जाएँ: वहाँ कौन-सा input बदला? अगर कोई नहीं, तो उसके पीछे timer या counter है।</li>\n<li><b>Measure करें।</b> Input के edge के कितनी देर बाद output बदलता है? क्या यह समय हमेशा एक जैसा है?</li>\n<li><b>Memory देखें।</b> क्या सारे inputs फिर 0 होने पर भी output 1 है? तो कुछ याद रख रहा है: seal-in, SET, timer या counter।</li>\n</ol>\n<h3>2. हर instruction की एक पहचान होती है</h3>\n<p>वही input सात instructions से गुज़रता है। एक चुनें और output देखें। इन आकारों को सीखें: फिर chart आपको बता देगा कि कौन-सा instruction इस्तेमाल करना है।</p>\n[[hw:tchart]]\n<div class=\"tbl\"><table>\n<tr><th>Chart में आप क्या देखते हैं</th><th>इसके बारे में सोचें</th></tr>\n<tr><td>Output = input, पर शुरुआत देर से</td><td>TON</td></tr>\n<tr><td>Output = input, पर अंत देर से</td><td>TOF</td></tr>\n<tr><td>हमेशा एक जैसी लंबाई, लंबे या छोटे input पर भी</td><td>TP</td></tr>\n<tr><td>छोटे दबाव के बाद भी ON रहता है, दूसरा signal उसे खत्म करता है</td><td>Seal-in, या SET और RST</td></tr>\n<tr><td>एक बटन के हर दबाव पर बदलता है</td><td>Edge (P) और एक flip</td></tr>\n<tr><td>n-वें pulse पर ON होता है</td><td>Counter (CTU)</td></tr>\n<tr><td>ON, OFF, ON, OFF तय समयों के साथ</td><td>एक-दूसरे को reset करने वाले दो timers</td></tr>\n</table></div>\n<h3>3. Program से chart तक</h3>\n<p>बाएँ से दाएँ चलें। Input के हर edge पर रुकें और rungs को ऊपर से नीचे solve करें, जैसे PLC करता है। दो edges के बीच कुछ नहीं बदलता, सिवाय चलते हुए timers के: निशान लगाएँ कि हर timer कहाँ खत्म होता है।</p>\n<div class=\"callout tip\"><b>Interview में:</b> पहले inputs बनाएँ, फिर एक बार में एक output। हर edge पर क्या होता है, यह ज़ोर से बोलें। सही जगह edges वाला chart पूरे पन्ने के text से ज़्यादा दिखाता है।</div>\n<div class=\"callout where\"><b>अभ्यास करें:</b> <a href=\"#timing\">Timing charts</a> में बनाने के लिए charts और chart से लिखने के लिए programs हैं।</div>",
+  "takeaways": [
+   "ऊपर 1 है, नीचे 0, समय दाएँ चलता है।",
+   "Columns में पढ़ें: हर output edge से ऊपर जाकर उसका कारण ढूँढें।",
+   "देर से शुरुआत: TON। देर से अंत: TOF। तय लंबाई: TP।",
+   "जो output बिना input के बना रहे, उसका मतलब memory है।"
+  ],
+  "mistakes": [
+   "सिर्फ़ एक row अकेली पढ़ना, column नहीं।",
+   "यह भूलना कि छोटे signal के बाद TON फिर 0 से शुरू होता है।",
+   "Counter का output pulse के अंत पर बनाना: वह rising edge पर बदलता है।"
+  ]
+ },
+ {
+  "id": "timed-sequences",
+  "title": "Timed sequences: traffic light और star-delta",
+  "summary": "Timers को जोड़ें, ताकि हर phase तब शुरू हो जब पिछला पूरा हो।",
+  "body": "\n<h3>Timer chains</h3>\n<p>सिर्फ़ समय पर आधारित sequences के लिए timers को chain करें: T1 phase 1 गिनता है, फिर T1 का done bit T2 को start करता है, T2 T3 को start करता है, और T3 loop के लिए T1 को reset करता है। Outputs done bits से decode होते हैं:</p>\n<div class=\"tbl\"><table>\n<tr><th>Phase</th><th>Condition</th><th>Lamp</th></tr>\n<tr><td>Green</td><td>Run AND NOT T1</td><td>Q0.2</td></tr>\n<tr><td>Yellow</td><td>T1 AND NOT T2</td><td>Q0.1</td></tr>\n<tr><td>Red</td><td>T2 (या running नहीं)</td><td>Q0.0</td></tr>\n</table></div>\n<p>इसे अभ्यास “Traffic light cycle” में बनाएँ, जहाँ crossing animated है।</p>\n<h3>Star-delta starting</h3>\n<p>बड़े motors direct-on-line start होने पर अपने rated current का 6–8× खींचते हैं। <b>Star-delta</b> starter windings को पहले star में start करता है (≈⅓ current), फिर कुछ सेकंड बाद पूरे torque के लिए delta में switch करता है। तीन contactors: main KM, star KY, delta KΔ। KY और KΔ <b>कभी</b> साथ बंद नहीं होने चाहिए, इसलिए इनमें interlock होता है।</p>\n<div class=\"callout tip\"><b>जहाँ timers काफ़ी नहीं हैं:</b> अगर कोई step तय समय के बाद नहीं, बल्कि तब खत्म होना चाहिए जब कोई sensor कुछ पुष्टि करे, तो आपको <i>sequence</i> चाहिए (level 5)। सिर्फ़ समय वाले sequences अंधे होते हैं: अगर cylinder अटक जाए, तो program फिर भी आगे बढ़ता रहता है।</div>",
+  "takeaways": [
+   "Timer chain: हर done bit अगला timer start करता है; आखिरी पहले को reset करता है।",
+   "जो contactors कभी साथ बंद नहीं होने चाहिए, उनमें interlock लगाएँ।"
+  ],
+  "mistakes": [
+   "जहाँ sensor की पुष्टि चाहिए वहाँ timers इस्तेमाल करना।"
+  ]
+ },
+ {
+  "id": "counters",
+  "title": "Counters: CTU और CTD",
+  "summary": "Rising edges गिनो; preset पर done bit; RESET coil से reset।",
+  "body": "\n<h3>यह क्या है</h3>\n<p><b>CTU</b> (count up) अपनी rung के हर rising edge पर अपनी current value <b>CV</b> में 1 जोड़ता है। जब CV ≥ PV (preset) हो जाता है, उसका done bit C0 ON हो जाता है। <b>CTD</b> हर edge पर 1 घटाता है। उसे साफ़ करने के लिए C0 पर <b>RESET</b> coil इस्तेमाल करें।</p>\n[[sim:ctu]]\n<p>Counters <b>edges</b> गिनते हैं, scans नहीं: बटन दबाए रखने से सिर्फ़ 1 जुड़ता है। वह edge detection अंदर बना हुआ है।</p>\n<h3>एक counter पर up/down</h3>\n<p>CTU और CTD को <b>एक ही</b> counter number पर लगाएँ: आना जोड़ता है, जाना घटाता है। (यह इस simulator और Rockwell का तरीका है। TIA Portal, CODESYS और TwinCAT में आप CU और CD inputs वाला एक <b>CTUD</b> block इस्तेमाल करते हैं।) इससे parking lots, buffers और accumulation conveyors के लिए “अंदर कितने हैं” की live गिनती मिलती है।</p>\n<div class=\"callout where\"><b>कहाँ:</b> batch counting (हर carton में 5 boxes), production totals, maintenance तक के cycles, fault से पहले retries, अंदर मौजूद लोग/गाड़ियाँ।</div>\n<div class=\"callout warn\"><b>ध्यान रखें:</b> counter तभी गिनता है जब उसका input सचमुच 0 → 1 हो। Photo-eye के नीचे एक-दूसरे को छूते दो boxes एक लंबे box जैसे दिखते हैं। Mechanical दूरी या timer का gap इसे ठीक करता है।</div>",
+  "takeaways": [
+   "CTU/CTD rising edges गिनते हैं।",
+   "Preset पर done bit; RESET साफ़ करता है।",
+   "Up/down गिनती के लिए एक number साझा करें।"
+  ],
+  "mistakes": [
+   "Reset भूल जाना, जिससे batch हमेशा के लिए “done” रहता है।",
+   "ऐसे level signal से reset करना जो ON रहकर गिनती रोक देता है।"
+  ],
+  "sims": {
+   "ctu": {
+    "inputs": {
+     "I0.0": "Count",
+     "I0.1": "Reset"
+    },
+    "outputs": {
+     "Q0.0": "5 reached"
+    }
+   }
+  }
+ },
+ {
+  "id": "compare-math",
+  "title": "Words, compare, MOV और math",
+  "summary": "Ladder में numbers: compare contacts, values कॉपी करने के लिए MOV, ADD/SUB/MUL/DIV।",
+  "body": "\n<h3>Words</h3>\n<p><b>Word</b> (MW0, MW2 …) 16-bit integer रखता है (-32768 … 32767)। Timer के बीते समय (T0.ET) और counter values (C0.CV) भी numbers हैं।</p>\n<h3>Compare contacts</h3>\n<p>Compare box rung पर contact की तरह बैठता है और तुलना true होने पर power पास करता है: <code>==  &lt;&gt;  &gt;  &gt;=  &lt;  &lt;=</code>।</p>\n[[sim:cmp]]\n<h3>MOV और math</h3>\n<p>Output boxes rung के powered रहने तक <b>हर scan में</b> चलते हैं:</p>\n<ul>\n<li><code>MOV 5 → MW0</code> एक value कॉपी करता है।</li>\n<li><code>ADD MW0 + 1 → MW0</code>, साथ में SUB, MUL और DIV (integer: 7 / 2 = 3)।</li>\n</ul>\n<div class=\"callout warn\"><b>Math का नंबर 1 bug:</b> <code>NO(button) → ADD MW0+1</code> <b>हर scan</b> में 1 जोड़ता है (प्रति सेकंड 100 बार)। हर दबाव पर एक बार जोड़ने के लिए edge contact <code>P</code> इस्तेमाल करें।</div>\n<div class=\"callout where\"><b>कहाँ:</b> recipes (MOV से setpoints), step numbers (state machines), analog values की scaling, production totals, एक ही timer के ET की तुलना करके कई पलों पर चीज़ें switch करना।</div>",
+  "takeaways": [
+   "Compare contacts numbers को जाँचते हैं।",
+   "MOV/ADD powered रहने तक हर scan चलते हैं: edges इस्तेमाल करें।"
+  ],
+  "mistakes": [
+   "ms (T0.ET) की तुलना seconds से करना।",
+   "Integer division से चौंकना।"
+  ],
+  "sims": {
+   "cmp": {
+    "inputs": {
+     "I0.0": "Count",
+     "I0.1": "Clear"
+    },
+    "outputs": {
+     "Q0.0": "≥ 3",
+     "Q0.1": "≥ 6"
+    }
+   }
+  }
+ }
+]

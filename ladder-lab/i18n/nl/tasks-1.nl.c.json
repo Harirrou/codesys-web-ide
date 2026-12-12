@@ -1,0 +1,331 @@
+[
+{
+"id": "sr-clear",
+"level": 4,
+"plant": "panel",
+"title": "Shift register 2/6: wissen (één rung, veel uitgangen)",
+"brief": "Voeg een <b>wisknop</b> toe: <b>PB2</b> zet alle acht lampen tegelijk uit. Doe dat in <b>één rung</b>: één contact links, <b>acht RST-uitgangen parallel</b> rechts. Dit patroon ‘één voorwaarde, veel uitgangen’ komt in echte programma’s heel vaak voor: het betekent precies hetzelfde als acht losse rungs met hetzelfde contact, alleen korter en beter leesbaar.",
+"hints": [
+"Plaats RST(Q0.0) na een NO(PB2)-contact. Selecteer dan de laatste cel vóór de uitgangskolom en gebruik ‘Tak naar beneden vanaf de rechterkant’ om een parallel pad voor de volgende uitgang te openen.",
+"Elke uitgang op dezelfde verticale lijn krijgt dezelfde stroom: als PB2 wordt ingedrukt, handelen ze allemaal in dezelfde scan.",
+"Tekstvorm: NO(I0.1) ~ | RST(Q0.0) op de eerste regel, dan regels met ‘. . . . . . | RST(Q0.1)’, en RST(Q0.7) alleen op de laatste regel."
+],
+"tests": [
+"SW1 aan, één druk: L1 brandt",
+"Elke druk schuift het patroon een lamp op",
+"PB2 wist alle acht lampen tegelijk",
+"Schuiven werkt weer na het wissen"
+]
+},
+{
+"id": "sr-delay",
+"level": 4,
+"plant": "panel",
+"title": "Shift register 3/6: onthoud 3 flessen",
+"brief": "Nu de <b>echte reden</b> dat er shift registers bestaan. Een controleur aan het begin van een lijn kijkt naar elke fles; de <b>afkeurder zit 3 flessen verder</b>. Druk op <b>PB1</b> elke keer dat een fles de controleur passeert, met <b>SW1</b> aan als die fles <b>slecht</b> is. Toon de eerste vier plaatsen van de lijn op <b>L1 … L4</b> (L1 = bij de controleur, L4 = bij de afkeurder). <b>L8 = afkeurder</b>: hij moet precies aan zijn terwijl de <b>slechte</b> fles ervoor staat, 3 flessen nadat hij is gecontroleerd, en nooit voor goede flessen. Gebruik de memory bits M10.0 … M10.7 voor het register.",
+"hints": [
+"Klok: P(PB1), één shift per fles. DATA: SW1 (slecht). Register: SHRB(I0.4,M10.0,8).",
+"Bitnummer = aantal flessen tussen de controleur en het station. De controleur is bit 0, dus de afkeurder 3 flessen later is bit 3.",
+"Dan is het gewoon NO(M10.3) → L8. Het register onthoudt het voor je, ook met meerdere slechte flessen onderweg."
+],
+"tests": [
+"De slechte fles bereikt de afkeurder 3 flessen later",
+"Goede flessen worden nooit afgekeurd",
+"Twee slechte flessen achter elkaar"
+]
+},
+{
+"id": "sr-history",
+"level": 4,
+"plant": "panel",
+"title": "Shift register 4/6: de laatste drie resultaten",
+"brief": "Een testbank controleert het ene product na het andere. Druk na elke test op <b>PB1</b>; <b>SW1</b> geeft het resultaat (<b>1 = afgekeurd</b>). Bewaar de <b>laatste drie resultaten</b> op <b>L1 … L3</b> (L1 = nieuwste). Als de laatste drie tests <b>allemaal zijn afgekeurd</b>, houd je alarm <b>L8</b> vast tot <b>PB2</b> het bevestigt. Een bevestigd alarm mag niet vanzelf terugkomen; alleen een nieuwe afkeur kan het terugbrengen.",
+"hints": [
+"Een register met lengte 3 op de lampen: P(PB1) SHRB(I0.4,Q0.0,3).",
+"Drie op een rij = L1 AND L2 AND L3. Controleer het met dezelfde P(PB1)-edge, in een rung na de shift: P(I0.0) NO(Q0.0) NO(Q0.1) NO(Q0.2) SET(Q0.7).",
+"Waarom de edge? Zonder edge draait de controle bij elke scan en komt het alarm direct terug na PB2, omdat de drie afkeuringen nog in de historie staan."
+],
+"tests": [
+"Afkeur, afkeur, goed, afkeur: geen alarm",
+"Drie afkeuringen op een rij: alarm",
+"Bevestigd alarm blijft uit tot de volgende afkeur",
+"De historie toont de laatste drie resultaten"
+]
+},
+{
+"id": "sr-ring",
+"level": 4,
+"plant": "traffic",
+"title": "Shift register 5/6: een lopend bit als sequencer",
+"brief": "Een shift register kan ook een <b>volgorde</b> sturen: zet <b>één</b> 1-bit in een register van 4 bits en laat het in een <b>ring</b> rondlopen. Elk bit is een stap. Met <b>RUN</b> aan gaat het licht elke <b>2 s</b> naar de volgende stap: <b>0 groen</b> → <b>1 geel</b> → <b>2 rood + oversteken</b> → <b>3 rood</b> → terug naar groen. ‘Wachten’ brandt in elke stap behalve stap 2. Begin meteen met groen als RUN wordt ingeschakeld. RUN uit: alles donker.",
+"hints": [
+"Klok: NO(RUN) NC(T0) TON(T0,2s) maakt elke 2 s een puls van één scan.",
+"Ring: het DATA-bit is het LAATSTE bit (M10.3), zodat de 1 die stap 3 verlaat terugkomt in stap 0. Voeg ‘geen stap actief’ toe aan DATA, zodat de allereerste shift de 1 erin zet.",
+"Decodeer de uitgangen uit de bits: groen = M10.0, geel = M10.1, rood = M10.2 OR M10.3, oversteken = M10.2. Vergelijk dit met de versie met stapnummer in het niveau Timers: dezelfde machine, ander gereedschap."
+],
+"tests": [
+"Meteen groen, geel na 2 s",
+"Rood met oversteken, dan rood alleen, dan weer groen",
+"Blijft doorlopen",
+"RUN uit: donker"
+]
+},
+{
+"id": "binary-switches",
+"level": 4,
+"plant": "panel",
+"title": "Van bits naar een getal: binaire schakelaars",
+"brief": "Zie hoe een getal uit bits wordt opgebouwd. De schakelaars <b>SW1 … SW4</b> zijn de bits 0 … 3 van een getal. Zet het getal in het word <b>MW10</b> (SW1 = 1, SW2 = 2, SW3 = 4, SW4 = 8, bij elkaar opgeteld), toon elk bit op <b>L1 … L4</b> en laat <b>L8</b> branden als het getal groter is dan 9.",
+"hints": [
+"Elk bit is twee keer zoveel waard als het vorige: 1, 2, 4, 8. Dat is alles wat ‘binair’ betekent.",
+"Begin elke scan met MOV(0,MW10), daarna een rung per schakelaar: NO(SW1) ADD(MW10,1,MW10), NO(SW2) ADD(MW10,2,MW10) …",
+"Vier schakelaars kunnen 0 … 15 maken (16 combinaties). Acht bits = één byte kan 0 … 255 maken."
+],
+"tests": [
+"Alle schakelaars uit = 0",
+"SW1 + SW3 = 1 + 4 = 5",
+"SW2 + SW4 = 2 + 8 = 10: geen cijfer",
+"Alle vier = 15",
+"Volgt de schakelaars"
+]
+},
+{
+"id": "furn-1",
+"level": 4,
+"plant": "furnace",
+"title": "Oven 1/4: een PT100 uitlezen en 200 °C houden",
+"brief": "Eindelijk een analoge temperatuursensor. De PT100-module levert de temperatuur in <b>tienden van een graad</b>: AIW4 = 2003 betekent 200.3 °C. Zet de temperatuur in <b>hele °C</b> in <b>MW10</b>. START / STOP laten de oven draaien; terwijl hij draait, loopt de <b>circulatieventilator</b> en houdt een <b>thermostaat met hysteresis</b> ongeveer 200 °C aan: verwarming AAN onder <b>195 °C</b>, UIT bij <b>205 °C</b>. De <b>lamp gereed</b> toont 190 … 210 °C terwijl de oven draait.",
+"hints": [
+"Temperatuur in °C: NO(SM0.0) DIV(AIW4,10,MW10).",
+"Hysteresis = twee verschillende schakelpunten: SET het verwarmingsbit onder 195, RST het bij 205 (of als hij gestopt is). Ertussen behoudt het zijn laatste toestand, zodat de verwarming niet klappert.",
+"Kijk naar de echte temperatuur in de tekening: hij schiet een beetje door omdat de sensor achterloopt. Dat is normaal bij verwarmen."
+],
+"tests": [
+"Toont de temperatuur in °C",
+"Warmt op en houdt ongeveer 200 °C",
+"Hysteresis: de verwarming schakelt rustig",
+"Lamp gereed op temperatuur",
+"STOP: verwarming en ventilator uit"
+]
+},
+{
+"id": "trig-count",
+"level": 4,
+"plant": "panel",
+"title": "Edges 3: drukken tellen",
+"brief": "Een eenvoudige hoeveelheidsinvoer: PB1 telt <b>1</b> op bij MW0, PB2 trekt er 1 af (nooit onder 0), STOP (I0.3) wist het. L1 brandt bij 5 of meer. Een knop ingedrukt houden moet <b>één keer</b> tellen, niet honderden keren.",
+"hints": [
+"ADD en SUB worden bij elke scan uitgevoerd waarin hun rung waar is. Zet er een P-contact voor: P(I0.0) ADD(MW0,1,MW0).",
+"Niet onder 0: P(I0.1) CMP(MW0>0) SUB(MW0,1,MW0).",
+"STOP is NC bedraad: ingedrukt = 0, dus NC(I0.3) MOV(0,MW0)."
+],
+"tests": [
+"Drie drukken = 3",
+"Ingedrukt houden telt één keer",
+"PB2 telt af, nooit onder 0",
+"L1 bij 5, STOP wist"
+],
+"tags": {
+"MW0": "Teller"
+}
+},
+{
+"id": "trig-motor",
+"level": 4,
+"plant": "panel",
+"title": "Edges 4: motorstarts tellen (edge op een uitgang)",
+"brief": "Edges werken op <b>elk</b> bit, niet alleen op knoppen. De motor L1 (Q0.0) draait met PB1 START / STOP (I0.3); SW1 (I0.4) is het thermisch relais en stopt hem ook. Onderhoud wil weten hoe vaak de motor echt <b>gestart</b> (MW10) en <b>gestopt</b> (MW12) is. START indrukken terwijl de motor al draait is <b>geen</b> start.",
+"hints": [
+"Tel de edge van de MOTOR, niet van de knop: P(Q0.0) ADD(MW10,1,MW10).",
+"Een stop is de falling edge van de motor, wat de oorzaak ook was: N(Q0.0) ADD(MW12,1,MW12).",
+"Zet de telrungs na de motorrung."
+],
+"tests": [
+"Een start wordt geteld",
+"START tijdens draaien is geen start",
+"Stops door STOP en door overbelasting worden geteld"
+],
+"tags": {
+"Q0.0": "Motor",
+"I0.4": "Overbelasting",
+"MW10": "Starts",
+"MW12": "Stops"
+}
+},
+{
+"id": "bug-trig-batch",
+"level": 4,
+"plant": "panel",
+"title": "Bug zoeken: duizenden dozen in een minuut",
+"brief": "PB1 is een onderdeelsensor: 5 onderdelen vullen een doos, daarna vraagt lamp L4 (Q0.3) de operator om hem weg te halen (PB2). MW6 moet de <b>volle dozen</b> tellen. Maar na de eerste doos toont MW6 honderden en blijft stijgen tot PB2 wordt ingedrukt. Zoek de bug en herstel hem.",
+"hints": [
+"Hoe lang is C0 (het done-bit) AAN na het 5e onderdeel?",
+"De ADD-rung wordt bij elke scan uitgevoerd zolang de doos vol is.",
+"Tel op het moment dat de doos VOL WORDT: P(C0)."
+],
+"tests": [
+"Eén volle doos = 1",
+"Tweede doos"
+],
+"tags": {
+"MW6": "Volle dozen",
+"Q0.3": "Doos vol"
+}
+},
+{
+"id": "iv-clock",
+"level": 4,
+"plant": "panel",
+"title": "Sollicitatiegesprek: 24-uursklok uit een puls van 1 s",
+"brief": "<b>Klassieker bij sollicitatiegesprekken.</b> Bouw een klok: <b>seconden in MW10</b> (0 … 59), <b>minuten in MW11</b> (0 … 59), <b>uren in MW12</b> (0 … 23), tellend vanaf een puls van 1 seconde (de rising edge van het 1 Hz-klokbit SM0.5). 59 s springt terug naar 0 en telt een minuut op, 59 min naar 0 en telt een uur op, 23 u naar 0. PB1 zet de klok terug op 00:00:00. L1 knippert met de seconden. (Interviewers vragen graag: waarom zou een echte machine in plaats daarvan de real-time clock van de PLC gebruiken? Omdat deze afwijkt en de tijd bij uitschakelen vergeet.)",
+"hints": [
+"Eén seconde: P(SM0.5) ADD(MW10,1,MW10).",
+"Overloop: CMP(MW10>=60) → MOV(0,MW10) en ADD(MW11,1,MW11) in dezelfde rung (twee uitgangen). Daarna hetzelfde voor minuten en uren.",
+"Zet de overloop-rungs na de telrung, seconden vóór minuten vóór uren, zodat een carry in één scan doorloopt."
+],
+"tests": [
+"Telt seconden",
+"59 is de laatste seconde",
+"59 s → volgende minuut",
+"23:59:58 → middernacht",
+"PB1 reset"
+],
+"tags": {
+"MW10": "Seconden",
+"MW11": "Minuten",
+"MW12": "Uren"
+}
+},
+{
+"id": "iv-direction",
+"level": 4,
+"plant": "panel",
+"title": "Sollicitatiegesprek: mensen in en uit tellen (twee sensoren)",
+"brief": "<b>Klassieker bij sollicitatiegesprekken.</b> Twee fotocellen over een deur, A aan de buitenkant (PB1) en B aan de binnenkant (PB2), zo dicht bij elkaar dat een persoon even beide blokkeert. Naar <b>binnen</b> blokkeert A, dan A+B, dan B; naar <b>buiten</b> andersom. Tel de mensen binnen in <b>MW20</b> (nooit onder 0); L1 brandt zolang er iemand binnen is. Iemand die voor A stapt en <b>weer omkeert</b>, wordt niet geteld.",
+"hints": [
+"Onthoud de richting: de rising edge van A terwijl B vrij is, start een bit ‘binnenkomen’; de rising edge van B terwijl A vrij is, start een bit ‘weggaan’.",
+"Binnenkomen is voltooid als B vrijkomt (falling edge) terwijl A al vrij is: +1. Weggaan: als A vrijkomt terwijl B vrij is: −1.",
+"Omgekeerd: het richtingsbit staat nog, maar beide cellen zijn vrij: reset het zonder te tellen (deze rung na de telrungs)."
+],
+"tests": [
+"Eén persoon naar binnen",
+"Twee naar binnen, één naar buiten",
+"Omgekeerd: niet geteld",
+"Omgekeerd van binnenuit, daarna komt iemand binnen",
+"Nooit onder 0"
+],
+"tags": {
+"I0.0": "Cel A (buiten)",
+"I0.1": "Cel B (binnen)",
+"MW20": "Mensen binnen",
+"Q0.0": "Bezet"
+}
+},
+{
+"id": "hyd-1",
+"level": 4,
+"plant": "hpress",
+"title": "Hydrauliek 1: het hydraulisch aggregaat (pomp, olie, koeler)",
+"brief": "Een pneumatische machine neemt lucht af van het fabrieksnet. Een <b>hydraulische</b> machine heeft een eigen <b>aggregaat</b> (HPU) en de PLC bedient dat. Programmeer het (de pers zelf blijft in dit deel stilstaan):<ul><li><b>Pomp START</b> (I0.0) / <b>STOP</b> (I0.1, NC) voor de pompmotor Q0.0.</li><li>De pomp start <b>onbelast</b> (Y0 = Q0.1 blijft uit). Hij mag <b>2 s</b> na de start worden gebruikt: dan gaat de <b>lamp pomp gereed</b> Q1.0 aan.</li><li><b>Oliepeil laag</b> (I1.0 = 0) of <b>motoroverbelasting</b> (I0.7 = 0): stop de pomp <b>meteen</b> en houd het <b>storingslamp</b> Q0.6 vast. <b>RESET</b> (I1.2) wist het pas als de oorzaak weg is; daarna weer START.</li><li><b>Oliekoeler</b> Q0.5 vanuit de temperatuur AIW0 (0.1 °C): <b>aan bij 45.0 °C, uit bij 40.0 °C</b> (hysteresis).</li><li><b>Filter verstopt</b> (I1.1): alleen waarschuwingslamp Q0.7, de pomp blijft draaien.</li></ul>",
+"hints": [
+"Storingslatch: NC(I1.0) OR NC(I0.7) → SET(M3.0); RESET met NO(I1.0) NO(I0.7) → RST(M3.0). Zet NC(M3.0) NO(I1.0) NO(I0.7) in de seal-in-rung van de pomp.",
+"Gereed: NO(M0.0) TON(T0,2s), NO(T0) → gereed-bit en lamp.",
+"Hysteresis = twee compares: CMP(AIW0>=450) SET(Q0.5) en CMP(AIW0<=400) RST(Q0.5). Eén compare zou de ventilator elke seconde aan- en uitzetten."
+],
+"tests": [
+"START: de pomp draait, gereed na 2 s; STOP",
+"Oliepeil laag: de pomp stopt meteen; RESET pas na bijvullen",
+"Motoroverbelasting: stop, storing tot RESET",
+"Oliekoeler: aan bij 45.0 °C, uit bij 40.0 °C",
+"Filter verstopt: waarschuwingslamp, de pomp blijft draaien"
+],
+"tags": {
+"M0.0": "Pomp draait",
+"M0.1": "Pomp gereed (druk mag worden gebruikt)",
+"M3.0": "Storing vastgehouden",
+"M1.0": "Cyclus bezig",
+"M1.1": "Stap snel omlaag",
+"M1.2": "Stap langzaam omlaag",
+"M1.3": "Stap persen (verblijftijd)",
+"M1.4": "Stap decompressie",
+"M1.5": "Stap terug omhoog",
+"M1.6": "Startpuls",
+"M1.7": "Sluitslag",
+"M5.0": "Beide handen ingedrukt",
+"M5.1": "Tweehandenbediening OK"
+}
+},
+{
+"id": "cio-plaus",
+"level": 4,
+"plant": "cylinders",
+"title": "Inbedrijfstelling in het programma: plausibiliteit van sensoren en watchdogs",
+"brief": "Goede programma’s vinden bedradings- en sensorfouten zelf, bij de inbedrijfstelling en jarenlang daarna. Voeg toe aan de volgorde A+ B+ C+ C− B− A−:<ul><li><b>Plausibiliteit</b>: een cilinder kan nooit tegelijk thuis en uit zijn. Thuissensor en uitsensor van één cilinder allebei 0.3 s aan → <b>sensoralarm</b>.</li><li><b>Watchdog</b> per cilinder: ventiel aan maar de uitsensor niet bereikt binnen <b>3 s</b>, of ventiel uit maar de thuissensor niet bereikt binnen 3 s → sensoralarm.</li><li>Het alarm wordt <b>vastgehouden</b>, laat Q0.3 branden, beëindigt de lopende cyclus (alle ventielen uit) en blokkeert START. Zet de keuzeschakelaar op <b>OFF</b> om te bevestigen.</li></ul>Probeer ‘Sensor B1 verkeerd afgesteld: altijd aan’ en ‘Sensor C1 kabel gebroken’. Met ‘Cilinder C smoren’ (slag van 2 s) mag er geen alarm komen.",
+"hints": [
+"Plausibiliteit: (A0 AND A1) OR (B0 AND B1) OR (C0 AND C1) → TON 300 ms. Drie rijen van twee contacten parallel.",
+"Watchdog A: (Q0.0 AND NOT A1) OR (NOT Q0.0 AND NOT A0) → TON 3 s. Tijdens het bewegen loopt hij; hij reset als de sensor aankomt.",
+"Zet NC(alarm) in de START-rung en het alarm parallel aan STOP in de rung einde-cyclus. Bevestigen: NC(I1.0) NC(I1.1) (OFF) → RST."
+],
+"tests": [
+"De normale cyclus werkt nog, geen alarm (ook met een trage C)",
+"Sensor B1 altijd aan: alarm, geen start",
+"Sensor C1 gebroken: alarm na 3 s, de cyclus eindigt, ventielen uit",
+"Vastgehouden tot OFF; daarna werkt het weer"
+],
+"tags": {
+"M3.0": "Sensoralarm"
+}
+},
+{
+"id": "tod-2",
+"level": 4,
+"plant": "building",
+"title": "PLC-klok 2: verwarming, buitenverlichting en kantoorverlichting op schema",
+"brief": "De facilitair manager wil dat het gebouw zichzelf bedient. Behoud de ploegenbel en voeg toe (reken de tijd om naar <b>minuten sinds middernacht</b> = uur × 60 + minuut, dan is elk tijdvenster twee compares):<ul><li><b>Verwarming en ventilatie</b> Q0.1: maandag–vrijdag <b>05:30–18:00</b>, zaterdag <b>07:00–12:00</b>, nooit op zondag of als de <b>vakantieschakelaar</b> I0.1 aan staat.</li><li><b>Buitenverlichting</b> Q0.2: als het donker is (schemersensor I0.2), maar alleen tussen <b>05:00 en 23:00</b> (’s nachts is er niemand).</li><li><b>Kantoorverlichting</b> Q0.0: automatisch maandag–vrijdag <b>07:00–17:00</b> als het donker is (niet tijdens vakantie) en de <b>lichtknop</b> I0.0 geeft op elk moment <b>30 minuten</b> licht.</li></ul>Gebruik ‘Klok +1 uur’, ‘Klok +1 dag’ en ‘Donkere wolken’ om te testen.",
+"hints": [
+"MUL(AIW10,60,MW10) en dan ADD(MW10,AIW11,MW10). 05:30 = 330, 18:00 = 1080: CMP(MW10>=330) CMP(MW10<1080). Gebruik >= voor het begin en < voor het einde.",
+"Eén bit per venster (werkdagen, zaterdag), daarna OR ze, AND NOT vakantie.",
+"Lichtknop: NO(I0.0) TOF(T2,30s), 30 s = hier 30 klokminuten. Kantoorverlichting = T2 OR (kantooruren AND donker AND NOT vakantie)."
+],
+"tests": [
+"Verwarming op werkdagen: aan om 05:30, uit om 18:00",
+"Zaterdag alleen 07:00–12:00, zondag nooit",
+"Vakantie: geen verwarming, geen automatische kantoorverlichting",
+"Buitenverlichting: donker, en alleen 05:00–23:00",
+"Kantoorverlichting: de knop geeft 30 minuten; automatisch 07:00–17:00 als het donker is",
+"De ploegenbel rinkelt nog steeds"
+],
+"tags": {
+"M1.0": "Minuut 0 op een werkdag",
+"M1.1": "Ploegwissel nu",
+"MW10": "Minuten sinds middernacht",
+"M2.0": "Kantooruren en donker",
+"M2.1": "Verwarmingsvenster ma–vr",
+"M2.2": "Verwarmingsvenster zaterdag"
+}
+},
+{
+"id": "soft-1",
+"level": 4,
+"plant": "softstart",
+"title": "Softstarter met bypasscontactor",
+"brief": "Een pompmotor die door een <b>softstarter</b> wordt gestart: die verhoogt de spanning langzaam (aanloop van 3 s) en verlaagt hem bij stoppen langzaam, zodat de waterkolom niet klapt (waterslag). Programmeer de gebruikelijke schakeling:<ul><li><b>START</b>: lijncontactor <b>KM1</b> (Q0.0) en softstarter <b>RUN</b> (Q0.1).</li><li>Bij <b>top of ramp</b> (I0.2): sluit de <b>bypass KM2</b> (Q0.2). De starter mag de volle stroom niet lang voeren: hij raakt oververhit.</li><li><b>STOP</b>: open eerst KM2, houd RUN nog <b>0.3 s</b> langer (de starter neemt de stroom terug) en haal dan RUN weg: de starter maakt zijn <b>uitloop van 3 s</b>. KM1 blijft aan tot de uitloop voorbij is (4 s) en opent dan.</li><li><b>Storing softstarter</b> (I0.3): KM1, KM2, RUN meteen uit, storingslamp vastgehouden tot <b>RESET</b> (I0.4) als de storing weg is. Looplamp Q0.3.</li></ul>",
+"hints": [
+"KM2 = run-aanvraag AND top of ramp. Nooit eerder: dat is een directe start via KM2.",
+"Vertraagd UIT = TOF. NO(Q0.2) TOF(T2,300ms) → RUN = run-aanvraag OR T2. NO(run-aanvraag) TOF(T1,4s) → KM1 = T1.",
+"Zet NC(storing) in de run-seal-in, in KM1, KM2 en RUN."
+],
+"tests": [
+"START: KM1 + RUN, de aanloop, dan de bypass",
+"STOP: eerst bypass uit, RUN even later, KM1 na de uitloop",
+"STOP tijdens de aanloop",
+"Storing softstarter: alles uit, storingslamp tot RESET"
+],
+"tags": {
+"M0.0": "Run-aanvraag",
+"M3.0": "Storing vastgehouden",
+"T1": "Uitlooptijd (KM1 blijft aan)",
+"T2": "RUN blijft na het openen van KM2"
+}
+}
+]

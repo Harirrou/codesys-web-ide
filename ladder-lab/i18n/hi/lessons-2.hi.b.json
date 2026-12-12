@@ -1,0 +1,124 @@
+[
+ {
+  "id": "io-wiring",
+  "title": "Inputs और outputs की wiring: PNP, NPN, relays और transistors",
+  "summary": "Input और output circuit में current कहाँ बहता है: sinking और sourcing, 2-wire sensors, output card के चार प्रकार, flyback diodes और interposing relays। एक wiring simulator के साथ, जहाँ हर गलती मुफ़्त है।",
+  "body": "\n<h3>Programmer के लिए wiring क्यों मायने रखती है</h3>\n<p>आपका program एकदम सही हो सकता है और फिर भी मशीन कुछ न करे, क्योंकि कोई sensor गलत तरह के card पर wire हुआ है। Interview में और अपने पहले commissioning में आपको हर input और हर output के लिए बताना आना चाहिए कि <b>current कहाँ बहता है</b>।</p>\n<div class=\"callout tip\"><b>एक ही idea:</b> current को बंद loop चाहिए: +24 V से, devices से होकर, वापस 0 V तक। Loop नहीं, तो signal नहीं। हर loop में एक device current <b>देता</b> है (source करता है) और दूसरा उसे <b>लेता</b> है (sink करता है)।</div>\n\n<h3>Inputs: PNP और NPN, sinking और sourcing</h3>\n<div class=\"tbl\"><table>\n<tr><th>Sensor</th><th>क्या switch करता है</th><th>कौन-सा card चाहिए</th><th>Card का common कहाँ जाता है</th><th>कहाँ मिलता है</th></tr>\n<tr><td><b>PNP</b> (sourcing)</td><td>Input पर +24 V</td><td><b>Sinking</b> input</td><td>0 V</td><td>Europe: Siemens, Schneider, Beckhoff</td></tr>\n<tr><td><b>NPN</b> (sinking)</td><td>Input पर 0 V</td><td><b>Sourcing</b> input</td><td>+24 V</td><td>Asia: Omron, Mitsubishi, पुरानी मशीनें</td></tr>\n</table></div>\n<p>ऐसे याद रखें: <b>एक देता है, एक लेता है</b>। PNP sensor देता है, इसलिए card को लेना होगा। दो देने वाले, या दो लेने वाले, current नहीं बनाते।</p>\n<p>3-wire sensor के wire colours: <b>brown</b> = +24 V, <b>blue</b> = 0 V, <b>black</b> = signal।</p>\n\n<h3>2-wire sensor और उसका leakage current</h3>\n<p>2-wire sensor में अपना supply wire नहीं होता। वह बंद होने पर भी <b>input से होकर</b> थोड़ा current लेता है: लगभग 1.5 mA। कुछ input cards इसे 1 पढ़ लेते हैं। तब input कभी बंद नहीं होता।</p>\n<p>इसका हल input से 0 V तक लगा <b>bleeder resistor</b> है। छोटा current input की जगह resistor से बह जाता है।</p>\n\n<h3>Outputs: card के चार प्रकार</h3>\n<div class=\"tbl\"><table>\n<tr><th>Output</th><th>क्या switch करता है</th><th>अच्छा</th><th>बुरा</th><th>किसके लिए</th></tr>\n<tr><td><b>Relay</b></td><td>AC या DC, लगभग 2 A</td><td>कोई भी voltage, मिले-जुले loads</td><td>धीमा (10 ms), घिसता है</td><td>Lamps, छोटे contactors, मिले-जुले voltages</td></tr>\n<tr><td><b>Transistor PNP</b></td><td>+24 V DC, 0.5 A</td><td>तेज़, घिसता नहीं</td><td>सिर्फ़ DC, coil के spike से मर जाता है</td><td>Valves, lamps, pulses। Europe में standard</td></tr>\n<tr><td><b>Transistor NPN</b></td><td>0 V (24 V DC), 0.5 A</td><td>तेज़, घिसता नहीं</td><td>Load +24 V पर जाना चाहिए</td><td>Asian मशीनें, drive inputs</td></tr>\n<tr><td><b>Triac</b></td><td>सिर्फ़ AC, 0.5 A</td><td>घिसता नहीं</td><td>बंद होने पर थोड़ा leak करता है</td><td>AC valves और AC lamps जो बार-बार switch होते हैं</td></tr>\n</table></div>\n<p>Load का दूसरा सिरा: <b>PNP</b> output +24 V देता है, इसलिए load <b>0 V</b> पर जाता है। <b>NPN</b> output 0 V देता है, इसलिए load <b>+24 V</b> पर जाता है। अगर card का LED जल रहा है पर load मरा पड़ा है, तो सबसे पहले यह जाँचें।</p>\n\n<h3>तीन protections जो आपको आनी चाहिए</h3>\n<ul>\n<li>हर DC coil (valve, relay, contactor) पर <b>flyback diode</b>। Coil बंद होने पर सैकड़ों volts का voltage spike बनाती है। Diode उस current को घूमकर निकलने का सुरक्षित रास्ता देता है। उसके बिना transistor मर जाता है, आज या एक महीने में।</li>\n<li><b>Interposing relay या contactor</b>, जब load को card से ज़्यादा current या दूसरा voltage चाहिए। PLC सिर्फ़ छोटी coil switch करता है। Contact heater या motor को उसकी अपनी supply और fuse से switch करता है।</li>\n<li>outputs के <b>हर group के लिए एक fuse</b>, और commons drawing के अनुसार wire हों। Common का छूट जाना नए panel पर सबसे आम wiring fault है।</li>\n</ul>\n\n<h3>आज़माएँ: wire करें, power on करें, current देखें</h3>\n<p>एक card और एक device चुनें, फिर <b>Power on</b> दबाएँ। हरी dashes current दिखाती हैं। यहाँ हर गलत चुनाव सुरक्षित है, और simulator बताता है कि असली मशीन पर क्या जल जाता। आठ missions आपको classic गलतियों से गुज़ारते हैं।</p>\n[[hw:wiring]]\n\n<h3>Multimeter से fault ढूँढना</h3>\n<ol>\n<li><b>Input ON नहीं होता:</b> input terminal और common के बीच नापें। PNP sensor ON हो तो: 24 V। अगर 0 V है, तो sensor तक वापस जाएँ: supply (brown से blue = 24 V?), फिर signal wire।</li>\n<li><b>Output LED ON, load मरा हुआ:</b> load के आर-पार नापें। उसके आर-पार 24 V है और वह कुछ नहीं करता: load ख़राब है। उसके आर-पार 0 V है: कोई wire, fuse, या गलत return (0 V / +24 V)।</li>\n<li><b>Input कभी बंद नहीं होता:</b> bleeder के बिना 2-wire sensor, या input से जुड़ा triac output।</li>\n</ol>\n<div class=\"callout where\"><b>कहाँ:</b> हर panel में। Electrician wire करता है, पर जब “PLC को sensor दिखता ही नहीं”, तब programmer को बुलाया जाता है। <a href=\"#lesson-commissioning\">Commissioning</a> में I/O check ये faults एक-एक करके पकड़ता है।</div>",
+  "takeaways": [
+   "Current को +24 V से वापस 0 V तक बंद loop चाहिए।",
+   "एक देता है, एक लेता है: PNP sensor को sinking input चाहिए, NPN sensor को sourcing input।",
+   "PNP output: load 0 V पर। NPN output: load +24 V पर।",
+   "हर DC coil पर flyback diode।",
+   "बड़े या AC loads: PLC relay को switch करता है, relay load को।"
+  ],
+  "mistakes": [
+   "Sinking card पर NPN sensor: sensor का LED जलता है, input OFF रहता है।",
+   "Transistor output पर valve coil बिना diode के।",
+   "Transistor output पर 230 V AC।",
+   "2 A relay output पर सीधे 10 A heater: contact weld हो जाता है।",
+   "तेज़ pulses के लिए relay output।"
+  ]
+ },
+ {
+  "id": "analog",
+  "title": "Analog signals और scaling (4–20 mA)",
+  "summary": "Levels, pressures और temperatures numbers बनकर आते हैं। Raw counts को engineering units में बदलें।",
+  "body": "\n<h3>यह क्या है</h3>\n<p>Switch या तो ON होता है या OFF। <b>Transmitter</b> किसी quantity (level, pressure, temperature, flow) को मापता है और लगातार बदलता signal भेजता है, अक्सर <b>4–20 mA</b> (कभी 0–10 V)। Analog input card उसे एक number में बदल देता है, यानी <b>raw value</b>। Siemens S7-200 style में: 0…20 mA के लिए <code>AIW0</code> = 0…32000, इसलिए <b>4 mA = 6400</b> और <b>20 mA = 32000</b>।</p>\n<h3>0 नहीं, 4 mA क्यों?</h3>\n<p>“Live zero”। 0 % पर भी ठीक transmitter 4 mA भेजता है। अगर wire टूट जाए, तो current <b>0 mA</b> पर गिर जाता है, जो 4 mA से साफ़ नीचे है। PLC “0 % level” और “टूटा cable” में फ़र्क़ कर सकता है और झूठी reading पर भरोसा करने की जगह fault उठा सकता है। फिर से fail-safe।</p>\n<h3>Scaling</h3>\n<p>Counts को engineering units में सीधी रेखा से बदलें:</p>\n<pre class=\"code\">value = (raw − raw_min) × (span) ÷ (raw_max − raw_min) + eng_min\nlevel % = (AIW0 − 6400) × 100 ÷ 25600\n        = (AIW0 − 6400) ÷ 256          ← integer-friendly</pre>\n<p>16-bit words में integer math 32767 के ऊपर overflow हो जाता है, इसलिए पहले <code>× 100</code> करना गलत होगा (25600 × 100)। 256 से भाग देने पर यह नहीं होता। असली projects में 32-bit integers या REAL (floating point) maths, या बना-बनाया scaling block इस्तेमाल होता है (TIA Portal में SCALE_X/NORM_X, CODESYS में LIN_TRAFO, Allen-Bradley में SCP)।</p>\n[[sim:scale]]\n<h3>Analog outputs</h3>\n<p>Analog outputs उल्टी तरफ़ काम करते हैं: <code>AQW0</code> में 0…32000 लिखें और card <b>control valve</b> positioner या VFD speed reference को 0…20 mA (या 4…20 mA) देता है।</p>\n<h3>Analog values पर alarms</h3>\n<ul>\n<li>Compare instructions से high / low alarms (<code>MW0 ≥ 90</code>)।</li>\n<li><b>Deadband</b> या delay timer जोड़ें, ताकि 90.0 % के आसपास टिकी value alarm को टिमटिमाने न दे।</li>\n<li>Range से बाहर की raw values (लगभग 3.6 mA से नीचे) का मतलब sensor fault है, reading नहीं।</li>\n</ul>\n<div class=\"callout where\"><b>कहाँ:</b> tank levels, line pressure, oven temperature, flow totals, motor speed references। लगभग हर process plant में।</div>",
+  "takeaways": [
+   "4–20 mA → 6400…32000 counts; 4 mA = 0 %।",
+   "Percent के लिए (raw − 6400) ÷ 256 से scale करें।",
+   "4 mA से नीचे का मतलब sensor या wire fault है।"
+  ],
+  "mistakes": [
+   "भाग देने से पहले गुणा करना और 16 bits overflow कर देना।",
+   "0 mA को “empty” समझना, “टूटा” नहीं।"
+  ],
+  "sims": {
+   "scale": {
+    "note": "Slider खींचें: 19200 = 12 mA = 50 %। Wire-break fault देखने के लिए 4 mA से नीचे खिसकाएँ।",
+    "inputs": {
+     "AIW0": "Level transmitter"
+    },
+    "outputs": {
+     "Q0.0": "High alarm",
+     "Q0.1": "Sensor fault"
+    }
+   }
+  }
+ },
+ {
+  "id": "control-loops",
+  "title": "Closed-loop control: on/off, P, PI, PID",
+  "summary": "मापें, setpoint से मिलाएँ, सुधारें, लगातार। हर PID block के पीछे का idea।",
+  "body": "\n<h3>Open loop बनाम closed loop</h3>\n<p><b>Open loop:</b> “valve 40 % खोल दो” और उम्मीद रखो। <b>Closed loop:</b> नतीजे को मापो (<b>process value</b>, PV), लक्ष्य (<b>setpoint</b>, SP) से मिलाओ, और output (<b>controller output</b>, CV) को हर समय सुधारो। SP − PV का अंतर <b>error</b> है।</p>\n<h3>1. On/off (two-point) control</h3>\n<p>LOW से नीचे pump ON, HIGH से ऊपर OFF: level 5 का tank project। सरल और मज़बूत, पर value दोनों limits के बीच झूलती रहती है। दोनों के बीच का gap, यानी <b>hysteresis</b>, pump को बार-बार on/off होने से रोकता है।</p>\n<h3>2. Proportional (P)</h3>\n<p><code>output = Kp × error</code>। बड़ा error valve को ज़्यादा खोलता है। सहज है, पर हमेशा थोड़ा <b>offset</b> छोड़ देता है: outflow के विरुद्ध valve को खुला रखने के लिए कुछ error ज़रूरी है। Analog-tank project में Kp = 10 पर level 50 % की जगह लगभग 46 % पर टिकता है। ज़्यादा demand से ज़्यादा offset; ऊँचा Kp offset कम करता है पर oscillation का ख़तरा बढ़ाता है।</p>\n<h3>3. Integral (I): offset हटाता है</h3>\n<p>I हिस्सा समय के साथ error जोड़ता जाता है: <code>output += error × Kp × dt ÷ Ti</code>। जब तक कोई भी error बचा है, output खिसकता रहता है, जब तक error शून्य न हो जाए। Levels, flows, pressures और temperatures के लिए PI ही मुख्य साधन है।</p>\n<h3>4. Derivative (D): damping</h3>\n<p>D हिस्सा इस पर प्रतिक्रिया करता है कि error कितनी तेज़ी से बदल रहा है, और overshoot को रोकता है। यह temperatures जैसे धीमे, भारी processes के लिए उपयोगी है, और flow जैसे noisy signals पर आम तौर पर बंद रखा जाता है।</p>\n<h3>असली PLCs में</h3>\n<div class=\"tbl\"><table>\n<tr><th>Platform</th><th>PID block</th></tr>\n<tr><td>Siemens S7-200 / 1200 / 1500</td><td>PID wizard / PID_Compact</td></tr>\n<tr><td>CODESYS</td><td>PID (Util library), PID_FIXCYCLE</td></tr>\n<tr><td>Allen-Bradley</td><td>PID, PIDE</td></tr>\n</table></div>\n<p>आप उसे SP, PV और tuning (Kp, Ti, Td) देते हैं, और वह output लिखता है। यह एक तय cycle (cyclic interrupt) में चलता है, बदलते scan time में नहीं।</p>\n<h3>Tuning एक अनुच्छेद में</h3>\n<p>सिर्फ़ P से शुरू करें और Kp तब तक बढ़ाएँ जब तक value oscillate न करने लगे, फिर उसे आधा कर दें। I जोड़ें (लंबे Ti से शुरू करें) और Ti तब तक छोटा करें जब तक offset बिना बड़े overshoot के जल्दी ख़त्म न हो जाए। D सिर्फ़ ज़रूरत हो तो जोड़ें। Output को हमेशा 0…100 % पर clamp करें और clamp होने के दौरान integral को बढ़ने से रोकें (<b>anti-windup</b>)।</p>\n<div class=\"callout tip\">Project <b>“Analog level control”</b> में P controller बनाएँ और trend देखें: level dashed setpoint से नीचे टिकता है। यह gap ठीक वही है जो I हिस्सा हटा देता।</div>",
+  "takeaways": [
+   "Error = SP − PV।",
+   "P offset छोड़ता है, I उसे हटाता है, D damping करता है।",
+   "Output को clamp करें और anti-windup इस्तेमाल करें।"
+  ],
+  "mistakes": [
+   "P controller से उम्मीद करना कि वह setpoint तक ठीक पहुँचेगा।",
+   "बदलते cycle time वाले सामान्य scan में PID चलाना।"
+  ]
+ },
+ {
+  "id": "analog-practice",
+  "title": "Practice में analog sensors: temperature, weight, knobs और drives",
+  "summary": "अलग-अलग sensors अपनी values अलग तरह से देते हैं। उन्हें overflow के बिना scale कैसे करें, noisy values को शांत कैसे रखें, sensor faults कैसे पकड़ें और analog outputs कैसे चलाएँ।",
+  "body": "\n<h3>हर analog value एक जैसी नहीं दिखती</h3>\n<div class=\"tbl\"><table>\n<tr><th>Signal</th><th>PLC क्या पढ़ता है</th><th>Lab में example</th></tr>\n<tr><td>4–20 mA transmitter (level, pressure, flow)</td><td>Raw counts, जैसे 0 … 27648 (S7-1200) या 6400 … 32000 (S7-200 style)</td><td>Analog tank AIW0</td></tr>\n<tr><td>0–10 V (potentiometer, drive feedback)</td><td>0 … 27648</td><td>Setpoint knob AIW6</td></tr>\n<tr><td>Temperature module पर PT100 / thermocouple</td><td>सीधे temperature, 0.1 °C में</td><td>Furnace AIW4</td></tr>\n<tr><td>Weighing module पर load cell</td><td>सीधे वज़न (यहाँ 10 g इकाइयाँ), gross</td><td>Scale AIW8</td></tr>\n<tr><td>Drive / valve को analog output</td><td>आप 0 … 27648 = 0 … 100 % लिखते हैं</td><td>Blower AQW4, tank valve AQW0</td></tr>\n</table></div>\n<p>हर analog signal का पहला सवाल: <b>raw number का मतलब क्या है?</b> Module का manual बताता है।</p>\n<h3>Overflow के बिना scaling</h3>\n<p>सीधी रेखा: <code>value = raw × (max − min) / raw_span + min</code>। 16-bit words में फंदा गुणा में है: 27648 × 300, 32767 से बहुत ऊपर है और नतीजा बेकार निकलता है। पहले भाग दें (27648 / 300 ≈ 92), या 32-bit / REAL maths इस्तेमाल करें (TIA Portal में <b>NORM_X + SCALE_X</b>, Rockwell में <b>SCP</b>, CODESYS ST में REAL)।</p>\n<h3>Noisy values: hysteresis, settling, filtering</h3>\n<ul>\n<li><b>Hysteresis</b>: दो अलग values पर ON और OFF करें, ताकि एक value के आसपास का noise output को chatter न करा सके (thermostat 195 / 205 °C)।</li>\n<li><b>Settling time</b>: value को तभी परखें जब वह शांत हो (gate बंद होने के बाद scale)।</li>\n<li><b>Filtering</b>: कई readings का average लें (ST moving-average project)।</li>\n</ul>\n<h3>Sensor faults: fail safe</h3>\n<p>टूटा wire या short circuit असंभव value देता है (Siemens: 32767 और −32768; 4–20 mA: 3.6 mA से नीचे)। <b>Raw</b> value जाँचें और उसे fault मानें। सोचें कि वह किस तरफ़ fail होता है: shorted temperature sensor <b>ठंडा</b> दिखता है, इसलिए जो program इसे नहीं जाँचता वह हमेशा गर्म करता रहेगा। ज़रूरी limits को <b>स्वतंत्र</b> shutdown दें (safety trip / temperature limiter), क्योंकि सामान्य output भी fail हो सकता है (weld हुआ contactor)।</p>\n<h3>Weighing के शब्द</h3>\n<ul>\n<li><b>Gross</b> = scale पर सब कुछ, <b>tare</b> = ख़ाली container, <b>net</b> = gross − tare।</li>\n<li><b>Coarse / fine</b>: तेज़ी से भरें, सटीकता के लिए धीरे ख़त्म करें।</li>\n<li><b>In-flight (preact)</b>: gate बंद होते समय जो material अभी गिर रहा है। उतना पहले बंद करें, और controller को हर fill के error से उसे <b>सीखने</b> दें।</li>\n</ul>\n<h3>Analog outputs</h3>\n<p>Drives के speed references, valve positions, heater power। Value को एक word में calculate करें, 0 … 27648 पर <b>clamp</b> करें, और हर scan में output पर लिखें। दो points के बीच की सीधी रेखा (यहाँ 50 °C पर 20 %, 150 °C पर 100 %) ज़्यादातर कामों के लिए काफ़ी है।</p>\n<div class=\"callout where\"><b>कहाँ:</b> furnaces और ovens, kilns, plastic machines (zone temperatures), filling और bagging lines, batching plants, dosing pumps, drives पर HVAC fans और pumps।</div>",
+  "takeaways": [
+   "जानें कि raw value का मतलब क्या है: counts, 0.1 °C, 10 g …",
+   "Overflow के बिना scale करें: पहले भाग दें या 32-bit / REAL इस्तेमाल करें।",
+   "Hysteresis और settling time noisy values को शांत करते हैं।",
+   "असंभव raw values को wire break / short के लिए जाँचें; fail safe रखें; स्वतंत्र trip जोड़ें।",
+   "Net = gross − tare; coarse/fine; in-flight मात्रा सीखें।",
+   "Analog outputs: calculate करें, clamp करें, हर scan में लिखें।"
+  ],
+  "mistakes": [
+   "Raw value को भाग देने से पहले गुणा करना (overflow)।",
+   "Noisy value पर एक ही switching point (chatter)।",
+   "Sensor पर भरोसा करना: short circuit “ठंडा” या “ख़ाली” जैसा दिख सकता है।",
+   "जब material अभी गिर रहा हो, तब वज़न परखना।"
+  ]
+ },
+ {
+  "id": "video-circuit",
+  "title": "आपका video, decode किया हुआ: 3-cylinder sequence",
+  "summary": "आपके शेयर किए short का circuit, rung दर rung दोबारा बनाया हुआ, और वह जो वह आपको नहीं बताता।",
+  "body": "\n<p>यह “3 Cylinder Sequential” video का ladder है, जिसे PLC Start की cylinder machine पर दोबारा बनाया गया है। उनके नाम हमारे नामों से ऐसे मिलते हैं:</p>\n<div class=\"tbl\"><table>\n<tr><th>Video</th><th>यहाँ</th><th>मतलब</th></tr>\n<tr><td>Stop I0.0, Start I0.1</td><td>STOP I0.1 (NC), START I0.0</td><td>Operator buttons</td></tr>\n<tr><td>Sensor 1 / 2 / 3</td><td>A1 I0.3, B1 I0.5, C1 I0.7</td><td>Cylinder पूरा बाहर</td></tr>\n<tr><td>Sensor 4</td><td>C0 I0.6</td><td>Cylinder C वापस home पर</td></tr>\n<tr><td>Solenoid valve 1/2/3</td><td>Y1/Y2/Y3 Q0.0–Q0.2</td><td>A / B / C को extend करें</td></tr>\n<tr><td>M0.1, M0.2, M0.3</td><td>वही</td><td>Running, retract-all, retract-done</td></tr>\n</table></div>\n<h3>Rung दर rung</h3>\n<ol>\n<li><b>Running latch:</b> Stop · (Start ∥ M0.1) → M0.1। Level 2 वाला seal-in।</li>\n<li><b>Valve 1:</b> M0.1 · NOT M0.2 → Y1। System के चलते ही A बाहर आता है।</li>\n<li><b>Valve 2:</b> Sensor 1 · M0.1 · NOT M0.2 → Y2। B तब तक रुकता है जब तक A पूरा बाहर न आ जाए।</li>\n<li><b>Valve 3:</b> Sensor 2 · M0.1 · NOT M0.2 → Y3। C, B का इंतज़ार करता है।</li>\n<li><b>Retract all:</b> (Sensor 3 · M0.1 ∥ M0.2) · NOT M0.3 → M0.2। जब C बाहर होता है, M0.2 latch हो जाता है और rungs 2–4 में उसके NC contacts तीनों valves गिरा देते हैं, इसलिए सब एक साथ retract होते हैं।</li>\n<li><b>Retract done:</b> Sensor 4 · M0.2 → M0.3। जब C home पर होता है, M0.3 M0.2 का latch तोड़ देता है, और क्योंकि M0.1 अभी ON है, A फिर बाहर आता है: <b>cycle हमेशा दोहराता रहता है</b>।</li>\n</ol>\n<p><b>इसे simulator में खोलें</b>, START दबाएँ और power flow देखें:</p>\n<div class=\"open-row\" data-open=\"video\"></div>\n<h3>एक pro क्या जोड़ेगा</h3>\n<ul>\n<li><b>Home check:</b> START तभी चलना चाहिए जब सभी cylinders retracted हों। जैसा लिखा है, वह किसी भी position से शुरू हो जाता है।</li>\n<li><b>Cycle stop:</b> STOP, stroke के बीच में M0.1 गिरा देता है। अक्सर आप चाहते हैं “cycle पूरी करो, फिर रुको”, साथ में अलग emergency stop।</li>\n<li><b>Timeouts:</b> अगर A कभी Sensor 1 तक न पहुँचे, तो मशीन चुपचाप हमेशा इंतज़ार करती रहती है।</li>\n<li><b>Retract की पुष्टि सिर्फ़ sensor 4 करता है:</b> A और B को home मान लिया गया है। अटका हुआ B अगली cycle में टकरा सकता है।</li>\n<li><b>Step logic छिपी हुई है</b>, sensor states में। लंबे sequences के लिए step-number state machine (अगला पाठ) बढ़ाना और debug करना कहीं आसान है।</li>\n</ul>\n<div class=\"callout tip\">Challenge <b>“Cylinder sequence A+ B+ C+ C− B− A−”</b> आज़माएँ: ऐसा version जो home positions जाँचता है और उल्टे क्रम में retract करता है।</div>",
+  "takeaways": [
+   "Sequences sensor की पुष्टि पर आगे बढ़ते हैं।",
+   "Memory bits याद रखते हैं कि “हम किस phase में हैं”।",
+   "हमेशा home checks, stop behaviour और timeouts जोड़ें।"
+  ],
+  "mistakes": [
+   "यह मान लेना कि cylinder पहुँच गया क्योंकि समय बीत गया।"
+  ]
+ },
+ {
+  "id": "state-machine",
+  "title": "Step number वाली state machines",
+  "summary": "एक word में मौजूदा step रहता है। Transitions उसे बदलते हैं; outputs उसी से decode होते हैं।",
+  "body": "\n<h3>Idea</h3>\n<p>मौजूदा step को एक word, <b>MW0</b>, में रखें। एक समय में ठीक एक step active होता है। दो तरह के rungs:</p>\n<ul>\n<li><b>Transitions:</b> <code>CMP(MW0 == 2) AND B_out → MOV 3 → MW0</code>। “Step 2 में, जब B बाहर हो, step 3 पर जाओ।”</li>\n<li><b>Actions:</b> <code>CMP(MW0 == 1) OR CMP(MW0 == 2) → Y1</code>। “Valve A steps 1 और 2 में ON है।”</li>\n</ul>\n[[sim:sm]]\n<h3>Pros इसे क्यों पसंद करते हैं</h3>\n<ul>\n<li><b>Debugging:</b> “मशीन step 7 में अटकी है” आपको ठीक बता देता है कि वह किसका इंतज़ार कर रही है।</li>\n<li><b>बढ़ाना:</b> step डालना rungs जोड़ना है, latches सुलझाना नहीं।</li>\n<li><b>Safety:</b> सिर्फ़ एक step active हो सकता है, इसलिए latches आपस में overlap नहीं करते।</li>\n<li><b>HMI:</b> operator को step number और हर step का text दिखाएँ।</li>\n<li>यह <b>SFC</b> (Sequential Function Chart) और Structured Text के <code>CASE</code> statement से 1:1 मिलता है।</li>\n</ul>\n<pre class=\"code\">CASE Step OF\n  0: IF Start AND A_home AND B_home THEN Step := 1; END_IF\n  1: Y1 := TRUE;  IF A_out THEN Step := 2; END_IF\n  2: Y2 := TRUE;  IF B_out THEN Step := 3; END_IF\n  …\nEND_CASE</pre>\n<div class=\"callout tip\">असली projects में <b>steps को 10 के अंतर से number करें</b> (0, 10, 20, 30 …)। फिर आप बाद में सब कुछ दोबारा number किए बिना step 15 डाल सकते हैं।</div>",
+  "takeaways": [
+   "एक step word, transition rungs (CMP + MOV), action rungs (CMP → coil)।",
+   "SFC और CASE statement जैसा ही structure।"
+  ],
+  "mistakes": [
+   "Transition rungs के अंदर outputs चलाना।",
+   "एक step से कई transitions बिना priority के।"
+  ],
+  "sims": {
+   "sm": {
+    "note": "Values panel में MW0 देखें: 0 → 1 → 2 → 0।",
+    "inputs": {
+     "I0.0": "START"
+    },
+    "outputs": {
+     "Q0.0": "Step 1",
+     "Q0.1": "Step 2"
+    }
+   }
+  }
+ }
+]

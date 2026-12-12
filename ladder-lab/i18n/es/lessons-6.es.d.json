@@ -1,0 +1,126 @@
+[
+ {
+  "id": "st-basics",
+  "title": "Fundamentos de Structured Text: VAR, :=, IF",
+  "summary": "La misma lógica que el ladder, escrita como texto. Variables, direcciones, asignaciones e IF.",
+  "body": "\n<h3>¿Por qué ST?</h3>\n<p>Structured Text es el lenguaje de texto de IEC 61131-3 (CODESYS, el SCL de TIA Portal, ST de Studio 5000). El ladder es excelente para enclavamientos y para diagnosticar rápido. ST es mejor para matemáticas, bucles, datos y secuencias largas. La mayoría de los proyectos reales mezclan ambos.</p>\n<h3>Estructura del programa</h3>\n<pre class=\"code\">PROGRAM PLC_PRG\nVAR\n  Start  AT %IX0.0 : BOOL;   (* una entrada real *)\n  StopOK AT %IX0.3 : BOOL;   (* cableado NC *)\n  Motor  AT %QX0.0 : BOOL;   (* una salida real *)\n  Speed  : INT := 0;         (* variable interna con un valor inicial *)\nEND_VAR\n\nMotor := (Start OR Motor) AND StopOK;   (* el rung de seal-in *)\nEND_PROGRAM</pre>\n<ul>\n<li><code>VAR … END_VAR</code> declara cada variable con un <b>tipo</b>: BOOL, INT, DINT, REAL, TIME, BYTE, WORD, ARRAY o un function block como TON.</li>\n<li><code>AT %IX0.0</code> vincula una variable a una dirección. <code>%IX</code> = bit de entrada, <code>%QX</code> = bit de salida, <code>%MX</code> = bit de memoria, <code>%IW/%QW/%MW</code> = palabras, <code>%IB/%QB</code> = bytes. (PLC Start también acepta I0.0 / Q0.0.)</li>\n<li><code>:=</code> asigna. <code>=</code> solo compara. Cada sentencia termina en <code>;</code></li>\n<li>Comentarios: <code>(* … *)</code> o <code>// …</code></li>\n</ul>\n<h3>Ladder ↔ ST</h3>\n<div class=\"tbl\"><table>\n<tr><th>Ladder</th><th>ST</th></tr>\n<tr><td>Contactos en serie</td><td><code>A AND B</code></td></tr>\n<tr><td>Rama en paralelo</td><td><code>A OR B</code></td></tr>\n<tr><td>Contacto NC</td><td><code>NOT A</code></td></tr>\n<tr><td>Coil</td><td><code>Q := …;</code></td></tr>\n<tr><td>Coil SET / RESET</td><td><code>IF S THEN Q := TRUE; END_IF</code></td></tr>\n</table></div>\n<h3>IF / ELSIF / ELSE</h3>\n[[sim:latch]]\n<div class=\"callout warn\"><b>Error clásico en ST:</b> una asignación dentro de un IF sin ELSE <b>mantiene</b> su valor cuando la condición pasa a falsa. Se comporta como un coil SET, no como un coil normal. Añade un ELSE, o escribe la asignación simple <code>Lamp := Motor;</code>.</div>\n<div class=\"callout tip\">En el Lab, cambia la barra de herramientas a <b>ST</b> para escribir tus propios programas para cualquier máquina. <b>File → Insert I/O declarations</b> escribe el bloque VAR por ti.</div>",
+  "takeaways": [
+   "VAR … END_VAR con un tipo para todo.",
+   ":= asigna, = compara, ; termina una sentencia.",
+   "AND/OR/NOT son los contactos en serie, en paralelo y NC."
+  ],
+  "mistakes": [
+   "Escribir = en lugar de :=.",
+   "IF sin ELSE que enclava una salida sin querer."
+  ],
+  "sims": {
+   "latch": {
+    "note": "El mismo comportamiento que el seal-in en ladder: pulsa START y luego STOP. Observa Speed en los valores.",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "Motor",
+     "Q0.1": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-fb",
+  "title": "Timers, counters y flancos en ST",
+  "summary": "Los function blocks son objetos: declara una instancia, llámala en cada scan y lee .Q y .ET.",
+  "body": "\n<h3>Instancias de function block</h3>\n<pre class=\"code\">VAR\n  Delay : TON;        (* una instancia = un timer *)\n  Count : CTU;\n  Edge  : R_TRIG;\nEND_VAR\n\nDelay(IN := Switch, PT := T#3s);   (* llámalo EN CADA scan *)\nLamp := Delay.Q;                   (* las salidas se leen con un punto *)\n\nEdge(CLK := Button);\nIF Edge.Q THEN Presses := Presses + 1; END_IF   (* una vez por pulsación *)</pre>\n<ul>\n<li>Cada instancia tiene su propia memoria, así que necesitas una instancia nueva para cada timer.</li>\n<li>Llama al bloque <b>de forma incondicional en cada scan</b>. Un timer llamado dentro de un IF que pasa a falso deja de actualizarse.</li>\n<li>Literales de tiempo: <code>T#500ms</code>, <code>T#3s</code>, <code>T#1m30s</code>.</li>\n<li>Salidas: TON/TOF/TP tienen <code>.Q .ET</code>, CTU/CTD tienen <code>.Q .CV</code>, R_TRIG/F_TRIG tienen <code>.Q</code> y RS/SR tienen <code>.Q1</code>.</li>\n</ul>\n[[sim:fb]]\n<div class=\"callout tip\"><b>Truco del generador de pulsos:</b> <code>Blink(IN := NOT Blink.Q, PT := T#500ms);</code> se reinicia solo y da un pulso de un scan cada 0.5 s. Conmutar una lámpara con ese pulso la hace parpadear.</div>",
+  "takeaways": [
+   "Declara una instancia, llámala en cada scan, lee .Q / .ET / .CV.",
+   "R_TRIG da un scan por cada pulsación."
+  ],
+  "mistakes": [
+   "Llamar a un timer solo dentro de un IF.",
+   "Compartir una instancia de timer entre dos tareas."
+  ],
+  "sims": {
+   "fb": {
+    "inputs": {
+     "I0.0": "Count",
+     "I0.4": "Switch"
+    },
+    "outputs": {
+     "Q0.0": "Delayed",
+     "Q0.1": "Flasher"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-case",
+  "title": "CASE: state machines en ST",
+  "summary": "La forma más limpia de escribir una secuencia: una rama CASE por paso.",
+  "body": "\n<h3>Sintaxis</h3>\n<pre class=\"code\">CASE Step OF\n  0:      (* reposo *)\n          IF Start THEN Step := 10; END_IF\n  10:     IF A_out THEN Step := 20; END_IF\n  20, 30: Lamp := TRUE;            (* varios valores *)\n  40..49: Alarm := TRUE;           (* un rango *)\nELSE\n  Step := 0;                       (* cualquier caso inesperado *)\nEND_CASE</pre>\n<p>Solo se ejecuta la rama que coincide con el valor actual, una vez por scan. El CASE nunca espera: un paso «espera» simplemente no cambiando <code>Step</code> hasta que su condición es verdadera, scan tras scan.</p>\n<h3>El patrón que usan los profesionales</h3>\n<ol>\n<li>Una variable INT de paso, numerada de diez en diez (10, 20, 30…) para poder insertar pasos después.</li>\n<li>Dentro de cada rama, solo <b>transiciones</b>: <code>IF condition THEN Step := next; END_IF</code></li>\n<li>Después del CASE, <b>decodifica las salidas</b> a partir del paso: <code>Y1 := Step &gt;= 10 AND Step &lt;= 50;</code> Una asignación por salida, así ninguna salida se queda encendida por error.</li>\n<li>El manejo de paro / falla va después del CASE: <code>IF NOT StopOK THEN Step := 0; END_IF</code></li>\n</ol>\n[[sim:traffic]]\n<h3>El circuito de tu vídeo, en ST</h3>\n<p>El circuito de 3 cilindros del vídeo (A+ B+ C+, luego todos retroceden, repetir), escrito con CASE. Compáralo con la versión en ladder del nivel 5: la misma máquina, mucho más fácil de ampliar.</p>\n<div class=\"open-row\" data-open=\"st-video\"></div>",
+  "takeaways": [
+   "CASE ejecuta una rama por scan; los pasos esperan sin cambiar Step.",
+   "Transiciones dentro del CASE, salidas decodificadas después.",
+   "Numera los pasos 10, 20, 30…"
+  ],
+  "mistakes": [
+   "Escribir WHILE NOT sensor DO dentro de un paso (ver la lección siguiente).",
+   "Activar salidas dentro de las ramas y olvidar desactivarlas."
+  ],
+  "sims": {
+   "traffic": {
+    "note": "Un timer, reutilizado en cada estado. Activa RUN y observa State en los valores.",
+    "inputs": {
+     "I0.4": "RUN"
+    },
+    "outputs": {
+     "Q0.4": "Red",
+     "Q0.2": "Yellow",
+     "Q0.0": "Green"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-loops",
+  "title": "FOR, WHILE, REPEAT y arrays",
+  "summary": "Los bucles se ejecutan por completo dentro de un scan. Úsalos para datos, nunca para esperar.",
+  "body": "\n<h3>Arrays</h3>\n<pre class=\"code\">VAR\n  Levels : ARRAY[1..10] OF INT;\n  Occ    : ARRAY[0..3] OF BOOL := [FALSE, TRUE, FALSE, FALSE];\nEND_VAR\nLevels[3] := 42;</pre>\n<p>Un índice fuera de los límites es una <b>falla en ejecución</b>. Algunos PLC se detienen (S7-1500, Studio 5000) y PLC Start lo muestra así. Otros (CODESYS, TwinCAT sin comprobación de límites) siguen funcionando y sobrescriben otros datos en silencio, que es peor.</p>\n<h3>FOR: un número conocido de veces</h3>\n<pre class=\"code\">Sum := 0;\nFOR i := 1 TO 10 DO\n  Sum := Sum + Levels[i];\nEND_FOR\nAverage := Sum / 10;\n\nFOR i := 10 TO 1 BY -1 DO … END_FOR   (* contando hacia atrás *)</pre>\n[[sim:for]]\n<h3>WHILE: mientras se cumpla una condición</h3>\n<pre class=\"code\">i := 0;\nWHILE i &lt; 4 DO\n  IF NOT Occ[i] THEN EXIT; END_IF   (* EXIT sale del bucle *)\n  i := i + 1;\nEND_WHILE\n(* i = primer hueco libre, o 4 si todos están ocupados *)</pre>\n<h3>REPEAT: al menos una vez</h3>\n<pre class=\"code\">REPEAT\n  n := n * 2;\nUNTIL n &gt; 1000\nEND_REPEAT</pre>\n<h3>La regla que más importa</h3>\n<p>Un bucle se ejecuta <b>por completo dentro de un scan</b>. Mientras corre, el PLC no lee entradas nuevas ni escribe salidas, así que <code>WHILE NOT Sensor DO … END_WHILE</code> nunca puede ver que el sensor cambia. El bucle se ejecuta hasta que el <b>watchdog</b> detiene la CPU. Pruébalo:</p>\n[[sim:wd]]\n<div class=\"callout warn\"><b>Nunca esperes en un bucle.</b> Para esperar algo, usa un paso CASE (o un timer) que compruebe la condición una vez por scan.</div>\n<div class=\"callout where\"><b>Dónde los bucles son correctos:</b> sumar o promediar muestras, buscar en una tabla de recetas, desplazar datos de seguimiento a lo largo de una cinta, copiar bloques de datos, revisar todas las alarmas de un array.</div>",
+  "takeaways": [
+   "FOR = número conocido, WHILE = condición primero, REPEAT = al menos una vez, EXIT = salir.",
+   "Los bucles terminan dentro de un scan, así que nunca esperes entradas en un bucle.",
+   "Índice de array fuera de rango = falla del PLC."
+  ],
+  "mistakes": [
+   "WHILE i < 4 AND Occ[i] … lee Occ[4], porque ST evalúa los dos lados del AND.",
+   "Esperar un sensor en un WHILE: parada por watchdog."
+  ],
+  "sims": {
+   "for": {
+    "note": "Activa dos cualesquiera: se encienden dos lámparas. El primer FOR cuenta, el segundo construye el patrón de barra.",
+    "inputs": {
+     "I0.4": "S1",
+     "I0.5": "S2",
+     "I0.6": "S3",
+     "I0.7": "S4"
+    },
+    "outputs": {
+     "Q0.0": "L1",
+     "Q0.1": "L2",
+     "Q0.2": "L3",
+     "Q0.3": "L4"
+    }
+   },
+   "wd": {
+    "note": "Pulsa Go con Sensor apagado: el watchdog detiene el PLC. Pulsa reset (↺) para reiniciarlo.",
+    "inputs": {
+     "I0.0": "Go",
+     "I0.4": "Sensor"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ }
+]

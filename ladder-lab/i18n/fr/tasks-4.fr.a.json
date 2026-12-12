@@ -1,0 +1,192 @@
+[
+ {
+  "id": "pid-2",
+  "level": 6,
+  "plant": "booster",
+  "title": "PID 2/2 : régulation PI, 4.00 bar pile",
+  "brief": "Ajoutez l’action <b>I</b> (intégrale) : elle continue à modifier la sortie tant qu’il reste un écart, si bien que la pression finit à <b>exactement 4.00 bar</b> (± 0.08) quelle que soit la demande. Réglez-la pour qu’elle soit stable (pas d’oscillation) et ne dépasse pas 4.30 bar au démarrage. Ajoutez une <b>alarme pression basse</b> (Q0.2) : sous 2.00 bar pendant 5 s alors que la pompe tourne (rupture de canalisation).",
+  "hints": [
+   "Partez de Kp = 0.8 et Ti = 2 s. Ti plus petit = action intégrale plus forte = plus rapide, mais trop petit, la boucle se met à osciller.",
+   "Réglage à la main : avec Ti = 0, augmentez Kp jusqu’à ce que la pression commence à osciller, puis prenez environ la moitié de ce Kp. Ajoutez ensuite l’action I : commencez avec Ti proche de la période d’oscillation et diminuez-le avec prudence.",
+   "Alarme pression basse : NO(running) CMP(AIW0<200) TON(T0,5s) → Q0.2."
+  ],
+  "tests": [
+   "4.00 bar pile, sans gros dépassement",
+   "Tient 4.00 bar quand on ouvre et ferme les robinets",
+   "Stable : pas d’oscillation",
+   "Rupture de canalisation : alarme pression basse après 5 s",
+   "STOP : pompe arrêtée, consigne de vitesse à 0"
+  ]
+ },
+ {
+  "id": "alarm-2",
+  "level": 6,
+  "plant": "alarms",
+  "title": "Alarmes 2/3 : trois alarmes, un seul klaxon",
+  "brief": "Passez maintenant aux trois alarmes : pression d’huile (I0.0 → voyant Q0.0), surcharge moteur (I0.1 → Q0.1) et palier chaud (I0.2 → Q0.2). Chacune fonctionne exactement comme dans la partie 1. Écrivez la logique d’alarme <b>une seule fois</b> dans un bloc <b>FB_Alarm</b> et <b>appelez-le trois fois</b> (CALL). Un seul klaxon pour toutes : il sonne tant qu’<b>une</b> alarme au moins n’est pas acquittée, si bien qu’une <b>nouvelle</b> alarme le fait sonner de nouveau même si une autre était déjà acquittée. Un seul bouton ACK acquitte tout. Toute alarme active arrête la pompe.",
+  "hints": [
+   "Paramètres de FB_Alarm : IN Cond, IN Ack ; OUT Active, OUT Unack, OUT Lamp. La temporisation de filtrage est statique (#Filt) : chaque instance a la sienne.",
+   "Programme principal : trois CALL (AlmOil, AlmOvl, AlmTemp), puis « une alarme active » = OU des trois bits Active, et klaxon = OU des trois bits Unack.",
+   "Dans le bloc, le front de l’alarme filtrée est P(#Filt.Q)."
+  ],
+  "tests": [
+   "Chaque alarme a son propre voyant",
+   "Une nouvelle alarme refait sonner le klaxon",
+   "Un seul ACK acquitte tout",
+   "Retour à la normale après réparation et ACK",
+   "Les chutes brèves sont ignorées"
+  ]
+ },
+ {
+  "id": "alarm-3",
+  "level": 6,
+  "plant": "alarms",
+  "title": "Alarmes 3/3 : premier défaut (qui a commencé ?)",
+  "brief": "Quand la pompe à huile tombe en panne, les alarmes arrivent l’une après l’autre : d’abord la <b>pression d’huile</b>, puis le <b>palier</b> chauffe, puis le moteur passe en <b>surcharge</b>. Après le déclenchement, les trois voyants sont allumés et l’équipe de maintenance demande : <i>laquelle est arrivée en premier ?</i> C’est elle, la cause. Ajoutez un affichage du <b>premier défaut</b> (first-out) : <b>MW20</b> = numéro de la première alarme (1 = huile, 2 = surcharge, 3 = palier) depuis le dernier retour à la normale. Les alarmes suivantes ne le modifient pas. Il revient à 0 quand toutes les alarmes ont disparu et sont acquittées.",
+  "hints": [
+   "Sur le front montant de chaque bit « Active » : si MW20 vaut encore 0, faites un MOV du numéro de l’alarme dans MW20. La comparaison MW20 == 0 bloque les suivantes.",
+   "Si deux alarmes arrivent dans le même cycle, c’est le réseau placé en premier dans le programme qui l’emporte. Cela ne pose pas de problème.",
+   "Effacement : aucune alarme active (tous les bits Active à 0) → MOV(0,MW20). Essayez « Panne de la pompe à huile » dans le Labo et observez la ligne de l’IHM."
+  ],
+  "tests": [
+   "Alarmes en cascade : c’est la PREMIÈRE qui s’affiche",
+   "Reste affiché jusqu’au retour à la normale et à l’acquittement",
+   "Une autre première alarme",
+   "Une alarme non acquittée conserve le premier défaut"
+  ]
+ },
+ {
+  "id": "dint-scale",
+  "level": 6,
+  "plant": "atank",
+  "title": "Calcul sur 32 bits : des litres sans débordement",
+  "brief": "La cuve contient <b>5000 litres</b>. Le transmetteur de niveau donne AIW0 = 6400 (vide) … 32000 (pleine). Affichez le contenu en litres dans <b>MW10</b>, à <b>1 litre</b> près. Alarme haute (Q0.0) à ≥ 4500 l, alarme basse (Q0.1) à ≤ 500 l.<br>Le piège : (AIW0 − 6400) × 5000 monte jusqu’à 128 000 000, bien au-delà d’un mot de 16 bits (32 767). Diviser d’abord fait perdre la précision (pas de 50 l). Utilisez un <b>double mot de 32 bits</b> (<b>MD</b>, un DINT) pour le résultat intermédiaire.",
+  "hints": [
+   "SUB(AIW0,6400,MW0) donne 0 … 25600. Puis MUL(MW0,5000,MD100) : MD fait 32 bits, jusqu’à 2 147 483 647.",
+   "Puis DIV(MD100,25600,MW10). Multipliez d’abord, divisez en dernier : vous gardez toute la précision.",
+   "Pourquoi pas DIV en premier ? 5248 ÷ 256 = 20 (le .5 est perdu), × 50 = 1000 l, alors que la vraie valeur est 1025 l."
+  ],
+  "tests": [
+   "Litres justes à 1 l près, en permanence",
+   "Toujours exact pendant le remplissage",
+   "Alarme haute à 4500 l",
+   "Alarme basse à 500 l"
+  ]
+ },
+ {
+  "id": "enc-1",
+  "level": 6,
+  "plant": "feeder",
+  "title": "Codeur 1/3 : avancer de 500 mm, pas un de plus",
+  "brief": "La roue de mesure donne <b>10 impulsions par mm</b>. À pleine vitesse, cela fait 4000 impulsions par seconde : une entrée normale, lue une fois par cycle, en raterait la plupart. Le <b>compteur rapide HC0</b> compte chaque impulsion de façon matérielle, et votre programme se contente de lire sa valeur.<br>START (seulement avec le couteau en haut) : faites avancer la bande et coupez une pièce de <b>500 mm ± 1.5</b>. Avancez en <b>rapide</b> (Q0.0) jusqu’à 480 mm, puis en <b>petite vitesse</b> (Q0.1) jusqu’à 500 mm, arrêtez, descendez le couteau (Q0.2) jusqu’en bas (I0.2) et remontez-le. Après la coupe, <b>remettez HC0 à zéro</b> (Q0.3, pendant un cycle) : la nouvelle extrémité de la bande se trouve maintenant au couteau. STOP arrête l’avance.",
+  "hints": [
+   "500 mm = 5000 impulsions, 480 mm = 4800. Contacts de comparaison sur HC0 : CMP(HC0<4800) pour le rapide, CMP(HC0>=4800) pour la petite vitesse, CMP(HC0>=5000) pour l’arrêt.",
+   "Pourquoi une petite vitesse ? À 400 mm/s, le rouleau a besoin d’environ 18 mm pour s’arrêter. Arrêter depuis la vitesse rapide à 500 mm donne une pièce de 518 mm.",
+   "Placez le réseau « longueur atteinte » avant les réseaux d’avance. Remettez le compteur à zéro quand le couteau arrive en bas : NO(cutting) NO(I0.2) → RST cutting et COIL Q0.3. N’avancez jamais avec le couteau en bas."
+  ],
+  "tests": [
+   "Un START = une pièce de 500 mm",
+   "Ralentit 20 mm avant la longueur",
+   "La deuxième pièce est juste aussi (compteur remis à zéro après la coupe)",
+   "STOP arrête l’avance"
+  ]
+ },
+ {
+  "id": "enc-2",
+  "level": 6,
+  "plant": "feeder",
+  "title": "Codeur 2/3 : lot automatique, longueur saisie sur l’IHM",
+  "brief": "Automatisez le tout. L’opérateur saisit la longueur en mm dans <b>MW10</b> sur l’IHM (500 mm à la mise sous tension). START lance un <b>lot de 5 pièces</b>, l’une après l’autre, puis s’arrête. STOP est un <b>arrêt en fin de cycle</b> : la pièce en cours d’avance est terminée et coupée, puis la ligne s’arrête. Ralentissez 20 mm avant chaque longueur. Voyant en marche Q0.4 pendant le lot.",
+  "hints": [
+   "Convertissez la longueur à chaque cycle : MUL(MW10,10,MW12) = cible en impulsions, SUB(MW12,200,MW14) = point de ralentissement. Comparez ensuite HC0 avec MW12 et MW14 au lieu de valeurs fixes.",
+   "Un bit « lot en cours » (SET par START, RST par STOP ou par le compteur de lot C0). « Pièce suivante » lance une avance dès que le lot est en cours et que la machine est au repos, couteau en haut.",
+   "Comptez les pièces avec CTU(C0,5) sur le réseau « coupe terminée » ; RST(C0) sur START."
+  ],
+  "tests": [
+   "Lot de 5 pièces de 500 mm, puis arrêt",
+   "Longueur saisie sur l’IHM : 300 mm",
+   "Pièces longues : 2500 mm",
+   "STOP termine la pièce, puis arrête",
+   "Un nouveau START lance un nouveau lot"
+  ]
+ },
+ {
+  "id": "enc-3",
+  "level": 6,
+  "plant": "feeder",
+  "title": "Codeur 3/3 : total de l’équipe en mètres (32 bits)",
+  "brief": "Le chef d’équipe veut la <b>longueur totale coupée</b> pendant le poste. Ajoutez la longueur de chaque pièce à un total en mm. Une équipe coupe des kilomètres : un mot de 16 bits (32 767 mm maxi = 32 m) ne sert à rien. Utilisez un <b>double mot de 32 bits MD20</b>. Pour l’IHM, séparez-le en <b>mètres entiers dans MW30</b> et en <b>mm restants dans MW32</b> (pour 35 100 mm : MW30 = 35, MW32 = 100).",
+  "hints": [
+   "À chaque coupe (front montant de « couteau en bas », P(I0.2)) : ADD(MD20,MW10,MD20).",
+   "Mètres = DIV(MD20,1000,MW30). Le reste = MOD(MD20,1000,MW32) : MOD donne le reste d’une division.",
+   "Testez dans le Labo : dans la table des valeurs, vous voyez MD20 dépasser 32 767 sans s’arrêter."
+  ],
+  "tests": [
+   "Ajoute chaque pièce",
+   "Dépasse 32 767 mm sans débordement",
+   "Des kilomètres",
+   "Les pièces restent justes"
+  ]
+ },
+ {
+  "id": "comm-1",
+  "level": 6,
+  "plant": "handover",
+  "title": "Réseau 1/3 : bit de vie et chien de garde de communication",
+  "brief": "La machine A a son propre automate. Par PROFINET, ses signaux apparaissent dans votre automate comme des entrées (I8.x, AIW20), et vos sorties Q8.x / AQW20 apparaissent dans A. Si le câble est débranché, les entrées passent simplement à 0 : votre programme doit <b>détecter</b> que la liaison est morte. C’est le rôle du <b>bit de vie</b> (heartbeat).<ul><li>Envoyez votre propre bit de vie à A sur <b>Q8.0</b> : un bit qui change d’état toutes les 0.5 s.</li><li>Surveillez le bit de vie de A sur <b>I8.0</b> : s’il ne change pas pendant <b>2 s</b>, mettez un <b>défaut de communication</b> (voyant Q0.1), mémorisé.</li><li>RESET (I0.2) efface le défaut, mais seulement quand le bit de vie de A est de nouveau vivant.</li></ul>",
+  "hints": [
+   "Votre bit de vie : NO(SM0.5) COIL(Q8.0). SM0.5 est un bit d’horloge à 1 Hz.",
+   "Un bit de vie est mort quand il reste à 1 pendant 2 s OU reste à 0 pendant 2 s : NO(I8.0) TON(T1,2s) et NC(I8.0) TON(T2,2s).",
+   "L’une ou l’autre temporisation écoulée → SET du défaut. RESET avec les deux temporisations non écoulées → RST."
+  ],
+  "tests": [
+   "Liaison OK : pas de défaut, et A voit votre bit de vie",
+   "Câble débranché : défaut de communication en moins de 2.5 s",
+   "Le défaut reste jusqu’au RESET, même quand la liaison revient",
+   "RESET reste sans effet tant que la liaison est coupée"
+  ]
+ },
+ {
+  "id": "comm-2",
+  "level": 6,
+  "plant": "handover",
+  "title": "Réseau 2/3 : échange de signaux pour le transfert",
+  "brief": "Prenez maintenant les pièces de A. Une pièce ne peut bouger que si les <b>deux</b> automates sont d’accord, et chaque côté doit savoir que l’autre a vu son signal. C’est un <b>échange de signaux</b> (handshake) :<ol><li>A : <b>pièce prête</b> (I8.1).</li><li>Vous : <b>prêt à recevoir</b> (Q8.1), seulement si vous êtes en marche (START / STOP, voyant Q0.2), si la liaison est OK et si votre convoyeur est <b>vide</b>.</li><li>A pousse la pièce sur votre entrée (I0.0).</li><li>Vous : <b>pièce reçue</b> (Q8.2).</li><li>A retombe « pièce prête », puis vous retombez « pièce reçue ». Terminé : A peut proposer la pièce suivante.</li></ol>Amenez chaque pièce jusqu’à la sortie (I0.1) et arrêtez-vous là : un robot la prend au bout de 1 s. Gardez le bit de vie et le chien de garde de communication de la partie 1 : pas d’échange en cas de défaut de communication.",
+  "hints": [
+   "« Pièce sur mon convoyeur » : SET sur le front montant du capteur d’entrée, RST sur le front descendant du capteur de sortie (le robot l’a prise).",
+   "Prêt à recevoir = en marche ET pas de défaut de communication ET convoyeur vide ET NON « pièce reçue ».",
+   "Pièce reçue = (front montant de l’entrée OU pièce reçue) ET « pièce prête » de A. Ce signal retombe tout seul quand A retombe « pièce prête »."
+  ],
+  "tests": [
+   "Les pièces passent : au moins 3 en 20 s",
+   "L’échange de signaux dans le bon ordre",
+   "Pas prêt tant qu’une pièce est sur le convoyeur",
+   "STOP : plus aucune pièce acceptée",
+   "Câble débranché : défaut de communication, pas prêt"
+  ],
+  "never": [
+   "Vous étiez « prêt à recevoir » alors qu’une pièce était encore sur votre convoyeur."
+  ]
+ },
+ {
+  "id": "comm-3",
+  "level": 6,
+  "plant": "handover",
+  "title": "Réseau 3/3 : des données avec l’échange",
+  "brief": "Chaque pièce arrive avec des <b>données</b> : A met le type de pièce dans <b>AIW20</b> (1 = rouge, 2 = bleue). Cette valeur n’est valide que pendant que A propose la pièce (I8.1) ; sinon elle vaut 0. Comptez les pièces rouges dans <b>MW10</b> et les bleues dans <b>MW12</b>, et renvoyez votre total à A dans <b>AQW20</b>. Le piège : la liaison peut tomber pendant un transfert, et I8.1 et AIW20 valent alors 0 à l’arrivée de la pièce. Prenez la donnée au <b>début</b> du transfert, quand elle est valide à coup sûr, et gardez-la jusqu’à l’arrivée de la pièce.",
+  "hints": [
+   "Tant que A propose ET que vous êtes prêt (I8.1 · Q8.1), copiez AIW20 dans un mot (MW14). Une fois la pièce arrivée, vous n’êtes plus prêt : MW14 garde donc le type.",
+   "Sur le front montant de l’entrée : CMP(MW14==1) ADD(MW10,1,MW10), et de même pour 2 → MW12.",
+   "AQW20 = MW10 + MW12 à chaque cycle."
+  ],
+  "tests": [
+   "Compte correctement les rouges et les bleues",
+   "Transmet le total à A",
+   "Câble débranché pendant un transfert : le comptage reste juste",
+   "L’échange de signaux fonctionne toujours"
+  ],
+  "never": [
+   "Vous étiez « prêt à recevoir » alors qu’une pièce était encore sur votre convoyeur."
+  ]
+ }
+]

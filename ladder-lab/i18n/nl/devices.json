@@ -1,0 +1,3657 @@
+{
+ "panel": {
+  "machine": [
+   "Trainer panel",
+   "Trainer panel"
+  ],
+  "inputs": {
+   "I0.0": [
+    "PB1",
+    "PB1"
+   ],
+   "I0.1": [
+    "PB2",
+    "PB2"
+   ],
+   "I0.2": [
+    "PB3",
+    "PB3"
+   ],
+   "I0.3": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.4": [
+    "SW1",
+    "SW1"
+   ],
+   "I0.5": [
+    "SW2",
+    "SW2"
+   ],
+   "I0.6": [
+    "SW3",
+    "SW3"
+   ],
+   "I0.7": [
+    "SW4",
+    "SW4"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "L1",
+    "L1"
+   ],
+   "Q0.1": [
+    "L2",
+    "L2"
+   ],
+   "Q0.2": [
+    "L3",
+    "L3"
+   ],
+   "Q0.3": [
+    "L4",
+    "L4"
+   ],
+   "Q0.4": [
+    "L5",
+    "L5"
+   ],
+   "Q0.5": [
+    "L6",
+    "L6"
+   ],
+   "Q0.6": [
+    "L7",
+    "L7"
+   ],
+   "Q0.7": [
+    "L8",
+    "L8"
+   ]
+  }
+ },
+ "oldpanel": {
+  "machine": [
+   "Worn operator panel",
+   "Versleten bedieningspaneel"
+  ],
+  "inputs": {
+   "I0.0": [
+    "PB1",
+    "PB1"
+   ],
+   "I0.1": [
+    "PB2",
+    "PB2"
+   ],
+   "I0.2": [
+    "PB3",
+    "PB3"
+   ],
+   "I0.3": [
+    "STOP",
+    "STOP"
+   ],
+   "AIW0": [
+    "Speed knob",
+    "Snelheidsknop"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "L1",
+    "L1"
+   ],
+   "Q0.1": [
+    "L2",
+    "L2"
+   ],
+   "Q0.2": [
+    "L3",
+    "L3"
+   ],
+   "Q0.3": [
+    "L4",
+    "L4"
+   ]
+  }
+ },
+ "motor": {
+  "machine": [
+   "Reversing motor",
+   "Reversing motor"
+  ],
+  "inputs": {
+   "I0.0": [
+    "FWD",
+    "FWD"
+   ],
+   "I0.1": [
+    "REV",
+    "REV"
+   ],
+   "I0.2": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.3": [
+    "OL ok",
+    "TR ok"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "K1 Forward",
+    "K1 Rechtsom"
+   ],
+   "Q0.1": [
+    "K2 Reverse",
+    "K2 Linksom"
+   ],
+   "Q0.2": [
+    "Run lamp",
+    "Looplamp"
+   ],
+   "Q0.3": [
+    "Fault lamp",
+    "Storingslamp"
+   ]
+  }
+ },
+ "conveyor": {
+  "machine": [
+   "Box conveyor",
+   "Dozentransportband"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Photo-eye",
+    "Fotocel"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Belt motor",
+    "Bandmotor"
+   ],
+   "Q0.1": [
+    "Batch done",
+    "Batch klaar"
+   ],
+   "Q0.2": [
+    "Feeder",
+    "Invoer"
+   ]
+  }
+ },
+ "tank": {
+  "machine": [
+   "Water tank",
+   "Watertank"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Low level",
+    "Laag niveau"
+   ],
+   "I0.3": [
+    "High level",
+    "Hoog niveau"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Fill pump",
+    "Vulpomp"
+   ],
+   "Q0.1": [
+    "Drain valve",
+    "Aftapklep"
+   ],
+   "Q0.2": [
+    "Mixer",
+    "Mixer"
+   ],
+   "Q0.3": [
+    "Alarm",
+    "Alarm"
+   ]
+  }
+ },
+ "traffic": {
+  "machine": [
+   "Traffic crossing",
+   "Verkeerskruising"
+  ],
+  "inputs": {
+   "I0.0": [
+    "RUN",
+    "RUN"
+   ],
+   "I0.1": [
+    "Ped button",
+    "Voetgangersknop"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Red",
+    "Red"
+   ],
+   "Q0.1": [
+    "Yellow",
+    "Geel"
+   ],
+   "Q0.2": [
+    "Green",
+    "Green"
+   ],
+   "Q0.3": [
+    "Walk",
+    "Oversteken"
+   ],
+   "Q0.4": [
+    "Don't walk",
+    "Wachten"
+   ]
+  }
+ },
+ "cylinders": {
+  "machine": [
+   "Three pneumatic cylinders",
+   "Drie pneumatische cilinders"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "A0 A home",
+    "A0 A in"
+   ],
+   "I0.3": [
+    "A1 A out",
+    "A1 A uit"
+   ],
+   "I0.4": [
+    "B0 B home",
+    "B0 B in"
+   ],
+   "I0.5": [
+    "B1 B out",
+    "B1 B uit"
+   ],
+   "I0.6": [
+    "C0 C home",
+    "C0 C in"
+   ],
+   "I0.7": [
+    "C1 C out",
+    "C1 C uit"
+   ],
+   "I1.0": [
+    "Mode",
+    "Mode"
+   ],
+   "I1.2": [
+    "Jog A",
+    "Jog A"
+   ],
+   "I1.3": [
+    "Jog B",
+    "Jog B"
+   ],
+   "I1.4": [
+    "Jog C",
+    "Jog C"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Y1 valve A",
+    "Y1 ventiel A"
+   ],
+   "Q0.1": [
+    "Y2 valve B",
+    "Y2 ventiel B"
+   ],
+   "Q0.2": [
+    "Y3 valve C",
+    "Y3 ventiel C"
+   ],
+   "Q0.3": [
+    "Alarm lamp",
+    "Alarmlamp"
+   ]
+  }
+ },
+ "pickplace": {
+  "machine": [
+   "Pick & place station",
+   "Pick-and-place-station"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ],
+   "I0.3": [
+    "A0 ejector home",
+    "A0 uitstoter thuis"
+   ],
+   "I0.4": [
+    "A1 ejector out",
+    "A1 uitstoter uit"
+   ],
+   "I0.5": [
+    "Part at pickup",
+    "Onderdeel bij oppakpunt"
+   ],
+   "I0.6": [
+    "Magazine has parts",
+    "Magazijn heeft onderdelen"
+   ],
+   "I0.7": [
+    "Metal part",
+    "Metalen onderdeel"
+   ],
+   "I1.0": [
+    "X at pickup",
+    "X bij oppakpunt"
+   ],
+   "I1.1": [
+    "X at chute",
+    "X bij goot"
+   ],
+   "I1.2": [
+    "X at conveyor",
+    "X bij band"
+   ],
+   "I1.3": [
+    "Z up",
+    "Z boven"
+   ],
+   "I1.4": [
+    "Z down",
+    "Z onder"
+   ],
+   "I1.5": [
+    "Vacuum OK",
+    "Vacuüm OK"
+   ],
+   "I1.6": [
+    "Conveyor place free",
+    "Plaats op band vrij"
+   ],
+   "I1.7": [
+    "Step mode",
+    "Stapmodus"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Ejector valve",
+    "Uitstotersventiel"
+   ],
+   "Q0.1": [
+    "X right",
+    "X rechts"
+   ],
+   "Q0.2": [
+    "X left",
+    "X links"
+   ],
+   "Q0.3": [
+    "Z down coil",
+    "Spoel Z omlaag"
+   ],
+   "Q0.4": [
+    "Z up coil",
+    "Spoel Z omhoog"
+   ],
+   "Q0.5": [
+    "Vacuum",
+    "Vacuum"
+   ],
+   "Q0.6": [
+    "Conveyor motor",
+    "Bandmotor"
+   ],
+   "Q0.7": [
+    "Green lamp (running)",
+    "Groene lamp (draait)"
+   ],
+   "Q1.0": [
+    "Red lamp (alarm)",
+    "Rode lamp (alarm)"
+   ],
+   "Q1.1": [
+    "Amber lamp (no parts)",
+    "Oranje lamp (geen onderdelen)"
+   ]
+  }
+ },
+ "hpress": {
+  "machine": [
+   "Hydraulic press with power unit",
+   "Hydraulische pers met aggregaat"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Pump START",
+    "Pomp START"
+   ],
+   "I0.1": [
+    "Pump STOP",
+    "Pomp STOP"
+   ],
+   "I0.2": [
+    "Cycle START (left hand)",
+    "Cyclus START (linkerhand)"
+   ],
+   "I0.3": [
+    "Right hand button",
+    "Knop rechterhand"
+   ],
+   "I0.4": [
+    "B1 ram at top",
+    "B1 ram boven"
+   ],
+   "I0.5": [
+    "B2 slow-down point",
+    "B2 vertraagpunt"
+   ],
+   "I0.6": [
+    "Pressure switch 150 bar",
+    "Drukschakelaar 150 bar"
+   ],
+   "I0.7": [
+    "Pump motor overload OK",
+    "Overbelastingsbeveiliging pompmotor OK"
+   ],
+   "I1.0": [
+    "Oil level OK",
+    "Oliepeil OK"
+   ],
+   "I1.1": [
+    "Filter clogged",
+    "Filter verstopt"
+   ],
+   "I1.2": [
+    "RESET",
+    "RESET"
+   ],
+   "AIW0": [
+    "Oil temperature",
+    "Olietemperatuur"
+   ],
+   "AIW2": [
+    "Cylinder pressure",
+    "Cilinderdruk"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Pump motor",
+    "Pump motor"
+   ],
+   "Q0.1": [
+    "Y0 unloading valve (1 = pressure on)",
+    "Y0 ontlastklep (1 = druk aan)"
+   ],
+   "Q0.2": [
+    "Y1 ram DOWN",
+    "Y1 ram OMLAAG"
+   ],
+   "Q0.3": [
+    "Y2 ram UP",
+    "Y2 ram OMHOOG"
+   ],
+   "Q0.4": [
+    "Y3 fast approach",
+    "Y3 snelle nadering"
+   ],
+   "Q0.5": [
+    "Oil cooler fan",
+    "Ventilator oliekoeler"
+   ],
+   "Q0.6": [
+    "Fault lamp",
+    "Storingslamp"
+   ],
+   "Q0.7": [
+    "Filter warning lamp",
+    "Waarschuwingslamp filter"
+   ],
+   "Q1.0": [
+    "Pump ready lamp",
+    "Lamp pomp gereed"
+   ],
+   "Q1.1": [
+    "Batch complete lamp",
+    "Lamp batch compleet"
+   ]
+  }
+ },
+ "accu": {
+  "machine": [
+   "Hydraulic accumulator and clamps",
+   "Hydraulische accumulator en klemmen"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Pump START",
+    "Pomp START"
+   ],
+   "I0.1": [
+    "Pump STOP",
+    "Pomp STOP"
+   ],
+   "I0.2": [
+    "Clamp switch",
+    "Klemschakelaar"
+   ],
+   "I0.3": [
+    "Oil level OK",
+    "Oliepeil OK"
+   ],
+   "I0.4": [
+    "Pump motor overload OK",
+    "Overbelastingsbeveiliging pompmotor OK"
+   ],
+   "I0.5": [
+    "Clamps closed",
+    "Klemmen gesloten"
+   ],
+   "I0.6": [
+    "RESET",
+    "RESET"
+   ],
+   "AIW0": [
+    "Accumulator pressure",
+    "Accumulatordruk"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Pump motor",
+    "Pump motor"
+   ],
+   "Q0.1": [
+    "Y0 charge (unloading valve, 1 = charging)",
+    "Y0 laden (ontlastklep, 1 = laden)"
+   ],
+   "Q0.2": [
+    "Y1 clamp valve",
+    "Y1 klemventiel"
+   ],
+   "Q0.3": [
+    "Pressure OK lamp",
+    "Lamp druk OK"
+   ],
+   "Q0.4": [
+    "Fault lamp",
+    "Storingslamp"
+   ],
+   "Q0.5": [
+    "Y9 dump valve closed (1 = hold pressure)",
+    "Y9 afblaasklep dicht (1 = druk vasthouden)"
+   ]
+  }
+ },
+ "propaxis": {
+  "machine": [
+   "Hydraulic axis with a proportional valve",
+   "Hydraulische as met proportionaalventiel"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Jog FORWARD",
+    "Jog VOORUIT"
+   ],
+   "I0.1": [
+    "Jog BACKWARD",
+    "Jog ACHTERUIT"
+   ],
+   "I0.2": [
+    "GO to target",
+    "GA naar doel"
+   ],
+   "I0.3": [
+    "STOP",
+    "STOP"
+   ],
+   "AIW0": [
+    "Position transducer",
+    "Positieopnemer"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Valve amplifier enable",
+    "Vrijgave ventielversterker"
+   ],
+   "Q0.1": [
+    "In position lamp",
+    "Lamp in positie"
+   ],
+   "AQW0": [
+    "Proportional valve",
+    "Proportionaalventiel"
+   ]
+  }
+ },
+ "garage": {
+  "machine": [
+   "Garage door",
+   "Garagedeur"
+  ],
+  "inputs": {
+   "I0.0": [
+    "OPEN",
+    "OPEN"
+   ],
+   "I0.1": [
+    "CLOSE",
+    "CLOSE"
+   ],
+   "I0.2": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.3": [
+    "LS open",
+    "EL open"
+   ],
+   "I0.4": [
+    "LS closed",
+    "EL dicht"
+   ],
+   "I0.5": [
+    "Beam clear",
+    "Straal vrij"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Motor UP",
+    "Motor OMHOOG"
+   ],
+   "Q0.1": [
+    "Motor DOWN",
+    "Motor OMLAAG"
+   ],
+   "Q0.2": [
+    "Warning light",
+    "Waarschuwingslamp"
+   ]
+  }
+ },
+ "parking": {
+  "machine": [
+   "Parking lot",
+   "Parkeerplaats"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Entry sensor",
+    "Ingangssensor"
+   ],
+   "I0.1": [
+    "Exit sensor",
+    "Uitgangssensor"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "FULL sign",
+    "Bord VOL"
+   ],
+   "Q0.1": [
+    "SPACES sign",
+    "Bord VRIJ"
+   ]
+  }
+ },
+ "stardelta": {
+  "machine": [
+   "Star-delta starter",
+   "Ster-driehoekstarter"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "OL ok",
+    "TR ok"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "KM main",
+    "KM hoofd"
+   ],
+   "Q0.1": [
+    "KY star",
+    "KY ster"
+   ],
+   "Q0.2": [
+    "KΔ delta",
+    "KΔ driehoek"
+   ],
+   "Q0.3": [
+    "Fault lamp",
+    "Storingslamp"
+   ]
+  }
+ },
+ "softstart": {
+  "machine": [
+   "Pump with a soft starter and bypass",
+   "Pomp met een softstarter en bypass"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Top of ramp",
+    "Top of ramp"
+   ],
+   "I0.3": [
+    "Soft starter fault",
+    "Storing softstarter"
+   ],
+   "I0.4": [
+    "RESET",
+    "RESET"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "KM1 line contactor",
+    "KM1 lijncontactor"
+   ],
+   "Q0.1": [
+    "Soft starter RUN",
+    "Softstarter RUN"
+   ],
+   "Q0.2": [
+    "KM2 bypass contactor",
+    "KM2 bypasscontactor"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Looplamp"
+   ],
+   "Q0.4": [
+    "Fault lamp",
+    "Storingslamp"
+   ]
+  }
+ },
+ "bottling": {
+  "machine": [
+   "Bottle filling line",
+   "Bottelarij"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Bottle in place",
+    "Fles op positie"
+   ],
+   "I0.3": [
+    "Bottle full",
+    "Fles vol"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Conveyor",
+    "Transportband"
+   ],
+   "Q0.1": [
+    "Fill valve",
+    "Vulklep"
+   ],
+   "Q0.2": [
+    "Running lamp",
+    "Looplamp"
+   ]
+  }
+ },
+ "mixer": {
+  "machine": [
+   "Batch mixer",
+   "Batchmenger"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Level 40%",
+    "Niveau 40%"
+   ],
+   "I0.3": [
+    "Level 80%",
+    "Niveau 80%"
+   ],
+   "I0.4": [
+    "Not empty",
+    "Niet leeg"
+   ],
+   "I0.5": [
+    "Temp ≥ 60 °C",
+    "Temp ≥ 60 °C"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Valve A",
+    "Klep A"
+   ],
+   "Q0.1": [
+    "Valve B",
+    "Klep B"
+   ],
+   "Q0.2": [
+    "Mixer",
+    "Mixer"
+   ],
+   "Q0.3": [
+    "Heater",
+    "Verwarming"
+   ],
+   "Q0.4": [
+    "Drain valve",
+    "Aftapklep"
+   ],
+   "Q0.5": [
+    "Batch done",
+    "Batch klaar"
+   ]
+  }
+ },
+ "elevator": {
+  "machine": [
+   "3-floor elevator",
+   "Lift met 3 verdiepingen"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Call 1",
+    "Call 1"
+   ],
+   "I0.1": [
+    "Call 2",
+    "Call 2"
+   ],
+   "I0.2": [
+    "Call 3",
+    "Call 3"
+   ],
+   "I0.3": [
+    "At floor 1",
+    "Op etage 1"
+   ],
+   "I0.4": [
+    "At floor 2",
+    "Op etage 2"
+   ],
+   "I0.5": [
+    "At floor 3",
+    "Op etage 3"
+   ],
+   "I0.6": [
+    "Door closed",
+    "Deur dicht"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Motor UP",
+    "Motor OMHOOG"
+   ],
+   "Q0.1": [
+    "Motor DOWN",
+    "Motor OMLAAG"
+   ],
+   "Q0.2": [
+    "Door open",
+    "Deur open"
+   ]
+  }
+ },
+ "lift": {
+  "machine": [
+   "Building elevator (5 floors)",
+   "Personenlift (5 etages)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Car button G",
+    "Car button G"
+   ],
+   "I0.1": [
+    "Car button 1",
+    "Car button 1"
+   ],
+   "I0.2": [
+    "Car button 2",
+    "Car button 2"
+   ],
+   "I0.3": [
+    "Car button 3",
+    "Car button 3"
+   ],
+   "I0.4": [
+    "Car button 4",
+    "Car button 4"
+   ],
+   "I0.5": [
+    "Door open button",
+    "Knop deur open"
+   ],
+   "I0.6": [
+    "Door close button",
+    "Knop deur dicht"
+   ],
+   "I0.7": [
+    "Car stop switch",
+    "Stopschakelaar kooi"
+   ],
+   "I1.0": [
+    "Hall G UP",
+    "Hall G UP"
+   ],
+   "I1.1": [
+    "Hall 1 UP",
+    "Hall 1 UP"
+   ],
+   "I1.2": [
+    "Hall 2 UP",
+    "Hall 2 UP"
+   ],
+   "I1.3": [
+    "Hall 3 UP",
+    "Hall 3 UP"
+   ],
+   "I1.4": [
+    "Hall 1 DOWN",
+    "Hall 1 DOWN"
+   ],
+   "I1.5": [
+    "Hall 2 DOWN",
+    "Hall 2 DOWN"
+   ],
+   "I1.6": [
+    "Hall 3 DOWN",
+    "Hall 3 DOWN"
+   ],
+   "I1.7": [
+    "Hall 4 DOWN",
+    "Hall 4 DOWN"
+   ],
+   "I2.0": [
+    "Level at G",
+    "Level at G"
+   ],
+   "I2.1": [
+    "Level at 1",
+    "Level at 1"
+   ],
+   "I2.2": [
+    "Level at 2",
+    "Level at 2"
+   ],
+   "I2.3": [
+    "Level at 3",
+    "Level at 3"
+   ],
+   "I2.4": [
+    "Level at 4",
+    "Level at 4"
+   ],
+   "I3.0": [
+    "Slow-down vane UP",
+    "Vertraagvaan OMHOOG"
+   ],
+   "I3.1": [
+    "Slow-down vane DOWN",
+    "Vertraagvaan OMLAAG"
+   ],
+   "I3.2": [
+    "Overload",
+    "Overload"
+   ],
+   "I3.3": [
+    "Door photo-eye clear",
+    "Deurfotocel vrij"
+   ],
+   "I3.4": [
+    "Door open limit",
+    "Eindschakelaar deur open"
+   ],
+   "I3.5": [
+    "Door closed limit",
+    "Eindschakelaar deur dicht"
+   ],
+   "I3.6": [
+    "Fire service key",
+    "Brandweersleutel"
+   ],
+   "I3.7": [
+    "Inspection mode",
+    "Inspectiebediening"
+   ],
+   "I4.0": [
+    "Inspection UP",
+    "Inspectie OMHOOG"
+   ],
+   "I4.1": [
+    "Inspection DOWN",
+    "Inspectie OMLAAG"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Hoist UP",
+    "Hijsmotor OMHOOG"
+   ],
+   "Q0.1": [
+    "Hoist DOWN",
+    "Hijsmotor OMLAAG"
+   ],
+   "Q0.2": [
+    "FAST speed",
+    "Hoge snelheid"
+   ],
+   "Q0.3": [
+    "Door OPEN motor",
+    "Deurmotor OPEN"
+   ],
+   "Q0.4": [
+    "Door CLOSE motor",
+    "Deurmotor DICHT"
+   ],
+   "Q0.5": [
+    "Arrival gong",
+    "Aankomstgong"
+   ],
+   "Q0.6": [
+    "Overload buzzer",
+    "Overbelastingszoemer"
+   ],
+   "Q0.7": [
+    "Fire service lamp",
+    "Brandweerlamp"
+   ],
+   "Q1.0": [
+    "Lantern UP",
+    "Lantaarn OMHOOG"
+   ],
+   "Q1.1": [
+    "Lantern DOWN",
+    "Lantaarn OMLAAG"
+   ],
+   "Q2.0": [
+    "Car call lamp G",
+    "Car call lamp G"
+   ],
+   "Q2.1": [
+    "Car call lamp 1",
+    "Car call lamp 1"
+   ],
+   "Q2.2": [
+    "Car call lamp 2",
+    "Car call lamp 2"
+   ],
+   "Q2.3": [
+    "Car call lamp 3",
+    "Car call lamp 3"
+   ],
+   "Q2.4": [
+    "Car call lamp 4",
+    "Car call lamp 4"
+   ],
+   "Q3.0": [
+    "Hall G UP lamp",
+    "Hall G UP lamp"
+   ],
+   "Q3.1": [
+    "Hall 1 UP lamp",
+    "Hall 1 UP lamp"
+   ],
+   "Q3.2": [
+    "Hall 2 UP lamp",
+    "Hall 2 UP lamp"
+   ],
+   "Q3.3": [
+    "Hall 3 UP lamp",
+    "Hall 3 UP lamp"
+   ],
+   "Q3.4": [
+    "Hall 1 DOWN lamp",
+    "Hall 1 DOWN lamp"
+   ],
+   "Q3.5": [
+    "Hall 2 DOWN lamp",
+    "Hall 2 DOWN lamp"
+   ],
+   "Q3.6": [
+    "Hall 3 DOWN lamp",
+    "Hall 3 DOWN lamp"
+   ],
+   "Q3.7": [
+    "Hall 4 DOWN lamp",
+    "Hall 4 DOWN lamp"
+   ]
+  }
+ },
+ "sorter": {
+  "machine": [
+   "Box sorter",
+   "Dozensorteerder"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Box at check",
+    "Doos bij controle"
+   ],
+   "I0.3": [
+    "Tall box",
+    "Hoge doos"
+   ],
+   "I0.4": [
+    "Box at pusher",
+    "Doos bij duwer"
+   ],
+   "I0.5": [
+    "Pusher out",
+    "Duwer uit"
+   ],
+   "I0.6": [
+    "Pusher home",
+    "Duwer thuis"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Conveyor",
+    "Transportband"
+   ],
+   "Q0.1": [
+    "Pusher",
+    "Duwer"
+   ]
+  }
+ },
+ "tracking": {
+  "machine": [
+   "Inspection conveyor (part tracking)",
+   "Inspectieband (onderdelen volgen)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Pitch cam",
+    "Vaknok"
+   ],
+   "I0.3": [
+    "Part present",
+    "Onderdeel aanwezig"
+   ],
+   "I0.4": [
+    "Part OK (camera)",
+    "Onderdeel OK (camera)"
+   ],
+   "I0.5": [
+    "RESET",
+    "RESET"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Conveyor motor",
+    "Bandmotor"
+   ],
+   "Q0.1": [
+    "Label printer",
+    "Labelprinter"
+   ],
+   "Q0.2": [
+    "Reject air jet",
+    "Afkeur-luchtstraal"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Looplamp"
+   ],
+   "Q0.4": [
+    "Alarm lamp",
+    "Alarmlamp"
+   ]
+  }
+ },
+ "carwash": {
+  "machine": [
+   "Automatic car wash",
+   "Automatische wasstraat"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START (coin)",
+    "START (munt)"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Car in position",
+    "Auto op positie"
+   ],
+   "I0.3": [
+    "Gantry home",
+    "Portaal thuis"
+   ],
+   "I0.4": [
+    "Gantry at end",
+    "Portaal aan einde"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Gantry forward",
+    "Portaal vooruit"
+   ],
+   "Q0.1": [
+    "Gantry back",
+    "Portaal terug"
+   ],
+   "Q0.2": [
+    "Soap spray",
+    "Zeepspuit"
+   ],
+   "Q0.3": [
+    "Brushes",
+    "Borstels"
+   ],
+   "Q0.4": [
+    "Rinse",
+    "Spoelen"
+   ],
+   "Q0.5": [
+    "Dryer",
+    "Droger"
+   ],
+   "Q0.6": [
+    "Green light",
+    "Groen licht"
+   ],
+   "Q0.7": [
+    "Red light",
+    "Rood licht"
+   ]
+  }
+ },
+ "pumps": {
+  "machine": [
+   "Two-pump station",
+   "Pompstation met twee pompen"
+  ],
+  "inputs": {
+   "I0.0": [
+    "AUTO",
+    "AUTO"
+   ],
+   "I0.1": [
+    "Level > 20%",
+    "Niveau > 20%"
+   ],
+   "I0.2": [
+    "Level > 70%",
+    "Niveau > 70%"
+   ],
+   "I0.3": [
+    "Level > 85%",
+    "Niveau > 85%"
+   ],
+   "I0.4": [
+    "Pump 1 OK",
+    "Pomp 1 OK"
+   ],
+   "I0.5": [
+    "Pump 2 OK",
+    "Pomp 2 OK"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Pump 1",
+    "Pomp 1"
+   ],
+   "Q0.1": [
+    "Pump 2",
+    "Pomp 2"
+   ],
+   "Q0.2": [
+    "High-level alarm",
+    "Alarm hoog niveau"
+   ]
+  }
+ },
+ "atank": {
+  "machine": [
+   "Analog level tank",
+   "Tank met analoog niveau"
+  ],
+  "inputs": {
+   "I0.0": [
+    "AUTO",
+    "AUTO"
+   ],
+   "AIW0": [
+    "Level transmitter",
+    "Niveauzender"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "High alarm",
+    "Alarm hoog"
+   ],
+   "Q0.1": [
+    "Low alarm",
+    "Alarm laag"
+   ],
+   "AQW0": [
+    "Inlet valve",
+    "Inlaatklep"
+   ]
+  }
+ },
+ "furnace": {
+  "machine": [
+   "Heat-treatment furnace (analog)",
+   "Warmtebehandelingsoven (analoog)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ],
+   "I0.3": [
+    "Door closed",
+    "Deur dicht"
+   ],
+   "AIW4": [
+    "Temperature (PT100)",
+    "Temperatuur (PT100)"
+   ],
+   "AIW6": [
+    "Setpoint knob",
+    "Setpointknop"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Heater contactor",
+    "Verwarmingscontactor"
+   ],
+   "Q0.1": [
+    "Circulation fan",
+    "Circulatieventilator"
+   ],
+   "Q0.2": [
+    "Alarm lamp",
+    "Alarmlamp"
+   ],
+   "Q0.3": [
+    "Ready lamp",
+    "Lamp gereed"
+   ],
+   "Q0.4": [
+    "Safety trip",
+    "Veiligheidsuitschakeling"
+   ],
+   "AQW4": [
+    "Cooling blower speed",
+    "Snelheid koelventilator"
+   ]
+  }
+ },
+ "weigher": {
+  "machine": [
+   "Bag-filling scale (load cell)",
+   "Zakkenvulweger (weegcel)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ],
+   "I0.3": [
+    "Bag in place",
+    "Zak aanwezig"
+   ],
+   "AIW8": [
+    "Weight (load cell)",
+    "Gewicht (weegcel)"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Coarse gate",
+    "Grove schuif"
+   ],
+   "Q0.1": [
+    "Fine gate",
+    "Fijne schuif"
+   ],
+   "Q0.2": [
+    "Release bag",
+    "Zak vrijgeven"
+   ],
+   "Q0.3": [
+    "OK lamp",
+    "OK-lamp"
+   ],
+   "Q0.4": [
+    "Out of tolerance lamp",
+    "Lamp buiten tolerantie"
+   ]
+  }
+ },
+ "vfdline": {
+  "machine": [
+   "Conveyor line with 3 drives (VFD)",
+   "Transportbandlijn met 3 aandrijvingen (VFD)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ],
+   "AIW0": [
+    "Speed knob",
+    "Snelheidsknop"
+   ],
+   "I1.0": [
+    "Drive 1 ready",
+    "Drive 1 ready"
+   ],
+   "I1.1": [
+    "Drive 1 running",
+    "Drive 1 running"
+   ],
+   "I1.2": [
+    "Drive 1 fault",
+    "Drive 1 fault"
+   ],
+   "I2.0": [
+    "Drive 2 ready",
+    "Drive 2 ready"
+   ],
+   "I2.1": [
+    "Drive 2 running",
+    "Drive 2 running"
+   ],
+   "I2.2": [
+    "Drive 2 fault",
+    "Drive 2 fault"
+   ],
+   "I3.0": [
+    "Drive 3 ready",
+    "Drive 3 ready"
+   ],
+   "I3.1": [
+    "Drive 3 running",
+    "Drive 3 running"
+   ],
+   "I3.2": [
+    "Drive 3 fault",
+    "Drive 3 fault"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Line running lamp",
+    "Lamp lijn draait"
+   ],
+   "Q0.1": [
+    "Fault lamp",
+    "Storingslamp"
+   ],
+   "Q1.0": [
+    "Drive 1 run",
+    "Drive 1 run"
+   ],
+   "Q1.1": [
+    "Drive 1 fault reset",
+    "Drive 1 fault reset"
+   ],
+   "AQW2": [
+    "Drive 1 speed ref",
+    "Drive 1 speed ref"
+   ],
+   "Q2.0": [
+    "Drive 2 run",
+    "Drive 2 run"
+   ],
+   "Q2.1": [
+    "Drive 2 fault reset",
+    "Drive 2 fault reset"
+   ],
+   "AQW4": [
+    "Drive 2 speed ref",
+    "Drive 2 speed ref"
+   ],
+   "Q3.0": [
+    "Drive 3 run",
+    "Drive 3 run"
+   ],
+   "Q3.1": [
+    "Drive 3 fault reset",
+    "Drive 3 fault reset"
+   ],
+   "AQW6": [
+    "Drive 3 speed ref",
+    "Drive 3 speed ref"
+   ]
+  }
+ },
+ "booster": {
+  "machine": [
+   "Booster pump station (PID)",
+   "Drukverhogingsinstallatie (PID)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Drive ready",
+    "Aandrijving gereed"
+   ],
+   "AIW0": [
+    "Pressure (0.01 bar)",
+    "Druk (0.01 bar)"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Pump drive run",
+    "Run pompaandrijving"
+   ],
+   "Q0.1": [
+    "Running lamp",
+    "Looplamp"
+   ],
+   "Q0.2": [
+    "Low pressure alarm",
+    "Alarm lage druk"
+   ],
+   "AQW0": [
+    "Pump speed ref",
+    "Snelheidsref pomp"
+   ]
+  }
+ },
+ "gantry": {
+  "machine": [
+   "Servo gantry (motion control)",
+   "Servoportaal (motion control)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "X home switch",
+    "Home-schakelaar X"
+   ],
+   "I0.1": [
+    "Z home switch",
+    "Home-schakelaar Z"
+   ],
+   "I0.2": [
+    "Vacuum OK",
+    "Vacuüm OK"
+   ],
+   "I0.3": [
+    "Part at pick",
+    "Onderdeel bij oppakpunt"
+   ],
+   "I0.4": [
+    "Metal part",
+    "Metalen onderdeel"
+   ],
+   "I0.5": [
+    "START",
+    "START"
+   ],
+   "I0.6": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.7": [
+    "RESET",
+    "RESET"
+   ],
+   "I1.0": [
+    "SERVO ON",
+    "SERVO ON"
+   ],
+   "I1.1": [
+    "JOG X+",
+    "JOG X+"
+   ],
+   "I1.2": [
+    "JOG X−",
+    "JOG X−"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Vacuum",
+    "Vacuum"
+   ],
+   "Q0.1": [
+    "Ready lamp",
+    "Lamp gereed"
+   ],
+   "Q0.2": [
+    "Fault lamp",
+    "Storingslamp"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Looplamp"
+   ]
+  }
+ },
+ "servohmi": {
+  "machine": [
+   "Servo axis station with HMI",
+   "Servoas-station met HMI"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Home switch",
+    "Home-schakelaar"
+   ],
+   "M30.0": [
+    "HMI MAN",
+    "HMI MAN"
+   ],
+   "M30.1": [
+    "HMI AUTO",
+    "HMI AUTO"
+   ],
+   "M30.2": [
+    "HMI ENABLE",
+    "HMI ENABLE"
+   ],
+   "M30.3": [
+    "HMI JOG −",
+    "HMI JOG −"
+   ],
+   "M30.4": [
+    "HMI JOG +",
+    "HMI JOG +"
+   ],
+   "M30.7": [
+    "HMI RESET",
+    "HMI RESET"
+   ],
+   "M30.5": [
+    "HMI HOME",
+    "HMI HOME"
+   ],
+   "M30.6": [
+    "HMI SET HOME",
+    "HMI SET HOME"
+   ],
+   "M31.5": [
+    "HMI STOP",
+    "HMI STOP"
+   ],
+   "M31.0": [
+    "HMI TEACH P1",
+    "HMI TEACH P1"
+   ],
+   "M31.1": [
+    "HMI TEACH P2",
+    "HMI TEACH P2"
+   ],
+   "M31.4": [
+    "HMI START",
+    "HMI START"
+   ],
+   "M31.2": [
+    "HMI GO P1",
+    "HMI GO P1"
+   ],
+   "M31.3": [
+    "HMI GO P2",
+    "HMI GO P2"
+   ],
+   "MW20": [
+    "HMI Jog speed (mm/s)",
+    "HMI Jog speed (mm/s)"
+   ],
+   "MW22": [
+    "HMI Move speed (mm/s)",
+    "HMI Move speed (mm/s)"
+   ],
+   "MW24": [
+    "HMI P1 position (mm)",
+    "HMI P1 position (mm)"
+   ],
+   "MW28": [
+    "HMI P2 position (mm)",
+    "HMI P2 position (mm)"
+   ],
+   "MW26": [
+    "HMI Home value (mm)",
+    "HMI Home value (mm)"
+   ]
+  },
+  "outputs": {}
+ },
+ "safecell": {
+  "machine": [
+   "Safety cell with a safety relay",
+   "Veiligheidscel met veiligheidsrelais"
+  ],
+  "inputs": {
+   "I0.0": [
+    "E-stop channel A",
+    "Noodstop kanaal A"
+   ],
+   "I0.1": [
+    "E-stop channel B",
+    "Noodstop kanaal B"
+   ],
+   "I0.2": [
+    "Guard door channel A",
+    "Veiligheidsdeur kanaal A"
+   ],
+   "I0.3": [
+    "Guard door channel B",
+    "Veiligheidsdeur kanaal B"
+   ],
+   "I0.4": [
+    "Safety relay OK",
+    "Veiligheidsrelais OK"
+   ],
+   "I0.5": [
+    "K1 feedback",
+    "Terugmelding K1"
+   ],
+   "I0.6": [
+    "K2 feedback",
+    "Terugmelding K2"
+   ],
+   "I0.7": [
+    "RESET",
+    "RESET"
+   ],
+   "I1.0": [
+    "START",
+    "START"
+   ],
+   "I1.1": [
+    "STOP",
+    "STOP"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "K1 contactor",
+    "Contactor K1"
+   ],
+   "Q0.1": [
+    "K2 contactor",
+    "Contactor K2"
+   ],
+   "Q0.2": [
+    "Reset lamp",
+    "Resetlamp"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Looplamp"
+   ],
+   "Q0.5": [
+    "Safety fault lamp",
+    "Lamp veiligheidsstoring"
+   ]
+  }
+ },
+ "safeplc": {
+  "machine": [
+   "Safety cell with a safety PLC",
+   "Veiligheidscel met veiligheids-PLC"
+  ],
+  "inputs": {
+   "I0.0": [
+    "E-stop channel A",
+    "Noodstop kanaal A"
+   ],
+   "I0.1": [
+    "E-stop channel B",
+    "Noodstop kanaal B"
+   ],
+   "I0.2": [
+    "Guard door channel A",
+    "Veiligheidsdeur kanaal A"
+   ],
+   "I0.3": [
+    "Guard door channel B",
+    "Veiligheidsdeur kanaal B"
+   ],
+   "I0.5": [
+    "K1 feedback",
+    "Terugmelding K1"
+   ],
+   "I0.6": [
+    "K2 feedback",
+    "Terugmelding K2"
+   ],
+   "I0.7": [
+    "RESET",
+    "RESET"
+   ],
+   "I1.0": [
+    "START",
+    "START"
+   ],
+   "I1.1": [
+    "STOP",
+    "STOP"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "K1 contactor",
+    "Contactor K1"
+   ],
+   "Q0.1": [
+    "K2 contactor",
+    "Contactor K2"
+   ],
+   "Q0.2": [
+    "Reset lamp",
+    "Resetlamp"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Looplamp"
+   ],
+   "Q0.5": [
+    "Safety fault lamp",
+    "Lamp veiligheidsstoring"
+   ]
+  }
+ },
+ "curtain": {
+  "machine": [
+   "Light curtain with muting (palletizer exit)",
+   "Lichtgordijn met muting (uitgang palletiseerder)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Curtain OSSD1",
+    "Gordijn OSSD1"
+   ],
+   "I0.1": [
+    "Curtain OSSD2",
+    "Gordijn OSSD2"
+   ],
+   "I0.2": [
+    "Muting sensor A",
+    "Mutingsensor A"
+   ],
+   "I0.3": [
+    "Muting sensor B",
+    "Mutingsensor B"
+   ],
+   "I0.4": [
+    "RESET",
+    "RESET"
+   ],
+   "I0.5": [
+    "START",
+    "START"
+   ],
+   "I0.6": [
+    "STOP",
+    "STOP"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Palletizer (safe output)",
+    "Palletiseerder (veilige uitgang)"
+   ],
+   "Q0.1": [
+    "Exit conveyor (safe output)",
+    "Uitvoerband (veilige uitgang)"
+   ],
+   "Q0.2": [
+    "Muting lamp",
+    "Mutinglamp"
+   ],
+   "Q0.3": [
+    "Reset lamp",
+    "Resetlamp"
+   ],
+   "Q0.4": [
+    "Running lamp",
+    "Looplamp"
+   ]
+  }
+ },
+ "labeler": {
+  "machine": [
+   "Labelling line: scanner, printer, check scanner",
+   "Etiketteerlijn: scanner, printer, controlescanner"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Box at scanner",
+    "Doos bij scanner"
+   ],
+   "I0.3": [
+    "BCR read OK",
+    "BCR lezing OK"
+   ],
+   "I0.4": [
+    "BCR no read",
+    "BCR geen lezing"
+   ],
+   "I0.5": [
+    "Box at printer",
+    "Doos bij printer"
+   ],
+   "I0.6": [
+    "Printer ready",
+    "Printer gereed"
+   ],
+   "I0.7": [
+    "Label applied",
+    "Label aangebracht"
+   ],
+   "I1.0": [
+    "Box at check scanner",
+    "Doos bij controlescanner"
+   ],
+   "I1.1": [
+    "Check read OK",
+    "Controlelezing OK"
+   ],
+   "I1.2": [
+    "Box at reject",
+    "Doos bij afkeur"
+   ],
+   "I1.3": [
+    "Check no read",
+    "Controle geen lezing"
+   ],
+   "ISTR0": [
+    "BCR data",
+    "BCR-data"
+   ],
+   "ISTR1": [
+    "Check scanner data",
+    "Data controlescanner"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Conveyor",
+    "Transportband"
+   ],
+   "Q0.1": [
+    "BCR trigger",
+    "BCR-trigger"
+   ],
+   "Q0.2": [
+    "Print & apply",
+    "Print and apply"
+   ],
+   "Q0.3": [
+    "Reject pusher",
+    "Afkeurduwer"
+   ],
+   "Q0.4": [
+    "Running lamp",
+    "Looplamp"
+   ],
+   "Q0.5": [
+    "Alarm lamp",
+    "Alarmlamp"
+   ],
+   "Q0.6": [
+    "Check scanner trigger",
+    "Trigger controlescanner"
+   ],
+   "QSTR0": [
+    "Print data",
+    "Printdata"
+   ]
+  }
+ },
+ "alarms": {
+  "machine": [
+   "Pump station: alarm panel",
+   "Pompstation: alarmpaneel"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Oil pressure low",
+    "Oliedruk laag"
+   ],
+   "I0.1": [
+    "Motor overload",
+    "Motoroverbelasting"
+   ],
+   "I0.2": [
+    "Bearing hot",
+    "Lager te heet"
+   ],
+   "I0.3": [
+    "START",
+    "START"
+   ],
+   "I0.4": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.5": [
+    "ACK",
+    "ACK"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Oil lamp",
+    "Olielamp"
+   ],
+   "Q0.1": [
+    "Overload lamp",
+    "Overbelastingslamp"
+   ],
+   "Q0.2": [
+    "Bearing lamp",
+    "Lagerlamp"
+   ],
+   "Q0.4": [
+    "Pump motor",
+    "Pump motor"
+   ],
+   "Q0.5": [
+    "Horn",
+    "Horn"
+   ]
+  }
+ },
+ "feeder": {
+  "machine": [
+   "Cut-to-length line (encoder)",
+   "Afkortlijn (encoder)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Encoder track A",
+    "Encoder spoor A"
+   ],
+   "I0.1": [
+    "Knife up",
+    "Mes omhoog"
+   ],
+   "I0.2": [
+    "Knife down",
+    "Mes omlaag"
+   ],
+   "I0.3": [
+    "START",
+    "START"
+   ],
+   "I0.4": [
+    "STOP",
+    "STOP"
+   ],
+   "HC0": [
+    "High-speed counter",
+    "High-speed counter"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Feed fast",
+    "Invoer snel"
+   ],
+   "Q0.1": [
+    "Feed slow (creep)",
+    "Invoer langzaam (kruipsnelheid)"
+   ],
+   "Q0.2": [
+    "Knife down",
+    "Mes omlaag"
+   ],
+   "Q0.3": [
+    "Reset counter HC0",
+    "Counter HC0 resetten"
+   ],
+   "Q0.4": [
+    "Running lamp",
+    "Looplamp"
+   ]
+  }
+ },
+ "handover": {
+  "machine": [
+   "Two machines on a network",
+   "Twee machines op een netwerk"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Part at infeed",
+    "Onderdeel bij aanvoer"
+   ],
+   "I0.1": [
+    "Part at outfeed",
+    "Onderdeel bij uitvoer"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ],
+   "I0.3": [
+    "START",
+    "START"
+   ],
+   "I0.4": [
+    "STOP",
+    "STOP"
+   ],
+   "I8.0": [
+    "From A: heartbeat",
+    "Van A: heartbeat"
+   ],
+   "I8.1": [
+    "From A: part ready",
+    "Van A: onderdeel klaar"
+   ],
+   "AIW20": [
+    "From A: part type",
+    "Van A: onderdeeltype"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Conveyor B",
+    "Band B"
+   ],
+   "Q0.1": [
+    "Comm fault lamp",
+    "Lamp communicatiestoring"
+   ],
+   "Q0.2": [
+    "Running lamp",
+    "Looplamp"
+   ],
+   "Q8.0": [
+    "To A: heartbeat",
+    "Naar A: heartbeat"
+   ],
+   "Q8.1": [
+    "To A: ready to receive",
+    "Naar A: klaar voor ontvangst"
+   ],
+   "Q8.2": [
+    "To A: part received",
+    "Naar A: onderdeel ontvangen"
+   ],
+   "AQW20": [
+    "To A: parts counted",
+    "Naar A: onderdelen geteld"
+   ]
+  }
+ },
+ "modbus": {
+  "machine": [
+   "Modbus RTU line (RS-485)",
+   "Modbus RTU-lijn (RS-485)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "DONE",
+    "DONE"
+   ],
+   "I0.1": [
+    "BUSY",
+    "BUSY"
+   ],
+   "I0.2": [
+    "ERROR",
+    "ERROR"
+   ],
+   "AIW0": [
+    "STATUS",
+    "STATUS"
+   ],
+   "AIW1": [
+    "DATA 1",
+    "DATA 1"
+   ],
+   "AIW2": [
+    "DATA 2",
+    "DATA 2"
+   ],
+   "AIW3": [
+    "DATA 3",
+    "DATA 3"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "REQ (start request)",
+    "REQ (aanvraag starten)"
+   ],
+   "Q0.1": [
+    "Comm alarm: temperature controller",
+    "Communicatiealarm: temperatuurregelaar"
+   ],
+   "Q0.2": [
+    "Comm alarm: energy meter",
+    "Communicatiealarm: energiemeter"
+   ],
+   "AQW0": [
+    "Slave address",
+    "Slave-adres"
+   ],
+   "AQW1": [
+    "Function code (3 = read, 6 = write)",
+    "Functiecode (3 = lezen, 6 = schrijven)"
+   ],
+   "AQW2": [
+    "Register address (0 = 40001)",
+    "Registeradres (0 = 40001)"
+   ],
+   "AQW3": [
+    "Count (read) or value (write)",
+    "Aantal (lezen) of waarde (schrijven)"
+   ]
+  }
+ },
+ "drill": {
+  "machine": [
+   "Drilling station",
+   "Boorstation"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Part present",
+    "Onderdeel aanwezig"
+   ],
+   "I0.3": [
+    "Clamped",
+    "Geklemd"
+   ],
+   "I0.4": [
+    "Drill up",
+    "Boor boven"
+   ],
+   "I0.5": [
+    "Drill down",
+    "Drill down"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Clamp",
+    "Clamp"
+   ],
+   "Q0.1": [
+    "Spindle",
+    "Spindel"
+   ],
+   "Q0.2": [
+    "Feed down",
+    "Voeding omlaag"
+   ],
+   "Q0.3": [
+    "Feed up",
+    "Voeding omhoog"
+   ],
+   "Q0.4": [
+    "Ejector",
+    "Uitstoter"
+   ],
+   "Q0.5": [
+    "Cycle lamp",
+    "Cyclus-lamp"
+   ]
+  }
+ },
+ "oven": {
+  "machine": [
+   "Industrial oven",
+   "Industriële oven"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Door closed",
+    "Deur dicht"
+   ],
+   "I0.3": [
+    "Temp ≥ 180 °C",
+    "Temp ≥ 180 °C"
+   ],
+   "I0.4": [
+    "Temp ≥ 170 °C",
+    "Temp ≥ 170 °C"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Heater",
+    "Verwarming"
+   ],
+   "Q0.1": [
+    "Fan",
+    "Ventilator"
+   ],
+   "Q0.2": [
+    "Baking lamp",
+    "Baklamp"
+   ],
+   "Q0.3": [
+    "Buzzer",
+    "Zoemer"
+   ]
+  }
+ },
+ "washer": {
+  "machine": [
+   "Washing machine",
+   "Wasmachine"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Door closed",
+    "Deur dicht"
+   ],
+   "I0.3": [
+    "Door locked",
+    "Deur vergrendeld"
+   ],
+   "I0.4": [
+    "Water level OK",
+    "Waterniveau OK"
+   ],
+   "I0.5": [
+    "Drum empty",
+    "Trommel leeg"
+   ],
+   "I0.6": [
+    "Water ≥ 40 °C",
+    "Water ≥ 40 °C"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Door lock",
+    "Deurslot"
+   ],
+   "Q0.1": [
+    "Water valve",
+    "Waterklep"
+   ],
+   "Q0.2": [
+    "Heater",
+    "Verwarming"
+   ],
+   "Q0.3": [
+    "Drum left",
+    "Trommel links"
+   ],
+   "Q0.4": [
+    "Drum right",
+    "Trommel rechts"
+   ],
+   "Q0.5": [
+    "Drain pump",
+    "Afvoerpomp"
+   ],
+   "Q0.6": [
+    "Spin (fast)",
+    "Centrifugeren (snel)"
+   ],
+   "Q0.7": [
+    "End lamp",
+    "Lamp einde"
+   ]
+  }
+ },
+ "crane": {
+  "machine": [
+   "Overhead crane",
+   "Bovenloopkraan"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "At station A",
+    "Bij station A"
+   ],
+   "I0.3": [
+    "At station B",
+    "Bij station B"
+   ],
+   "I0.4": [
+    "At station C",
+    "Bij station C"
+   ],
+   "I0.5": [
+    "Hook up",
+    "Haak boven"
+   ],
+   "I0.6": [
+    "Hook down",
+    "Haak onder"
+   ],
+   "I0.7": [
+    "Load waiting at A",
+    "Last wacht bij A"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Travel left",
+    "Rijden links"
+   ],
+   "Q0.1": [
+    "Travel right",
+    "Rijden rechts"
+   ],
+   "Q0.2": [
+    "Hoist up",
+    "Hijsen omhoog"
+   ],
+   "Q0.3": [
+    "Hoist down",
+    "Hijsen omlaag"
+   ],
+   "Q0.4": [
+    "Magnet",
+    "Magneet"
+   ],
+   "Q0.5": [
+    "Beacon",
+    "Zwaailamp"
+   ]
+  }
+ },
+ "indexer": {
+  "machine": [
+   "Rotary indexing table",
+   "Roterende indextafel"
+  ],
+  "inputs": {
+   "I0.0": [
+    "AUTO",
+    "AUTO"
+   ],
+   "I0.1": [
+    "Table in position",
+    "Tafel in positie"
+   ],
+   "I0.2": [
+    "Part at load",
+    "Onderdeel bij laden"
+   ],
+   "I0.3": [
+    "Part at press",
+    "Onderdeel bij pers"
+   ],
+   "I0.4": [
+    "Press up",
+    "Pers boven"
+   ],
+   "I0.5": [
+    "Press down",
+    "Pers onder"
+   ],
+   "I0.6": [
+    "Part at eject",
+    "Onderdeel bij uitwerpen"
+   ],
+   "I0.7": [
+    "Ejector home",
+    "Uitstoter thuis"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Index motor",
+    "Indexmotor"
+   ],
+   "Q0.1": [
+    "Press down",
+    "Pers onder"
+   ],
+   "Q0.2": [
+    "Ejector",
+    "Uitstoter"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Looplamp"
+   ]
+  }
+ },
+ "greenhouse": {
+  "machine": [
+   "Greenhouse climate",
+   "Kasklimaat"
+  ],
+  "inputs": {
+   "I0.0": [
+    "AUTO",
+    "AUTO"
+   ],
+   "AIW0": [
+    "Temperature",
+    "Temperature"
+   ],
+   "I0.2": [
+    "Vent open",
+    "Luik open"
+   ],
+   "I0.3": [
+    "Vent closed",
+    "Luik dicht"
+   ],
+   "I0.4": [
+    "Soil dry",
+    "Grond droog"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Heater",
+    "Verwarming"
+   ],
+   "Q0.1": [
+    "Vent open motor",
+    "Luikmotor open"
+   ],
+   "Q0.2": [
+    "Vent close motor",
+    "Luikmotor dicht"
+   ],
+   "Q0.3": [
+    "Fan",
+    "Ventilator"
+   ],
+   "Q0.4": [
+    "Irrigation valve",
+    "Irrigatieklep"
+   ],
+   "Q0.5": [
+    "Temp alarm",
+    "Temperatuuralarm"
+   ]
+  }
+ },
+ "gate": {
+  "machine": [
+   "Automatic sliding gate",
+   "Automatische schuifpoort"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Remote",
+    "Remote"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Gate open",
+    "Poort open"
+   ],
+   "I0.3": [
+    "Gate closed",
+    "Poort dicht"
+   ],
+   "I0.4": [
+    "Photocell clear",
+    "Fotocel vrij"
+   ],
+   "I0.5": [
+    "Safety edge OK",
+    "Veiligheidslijst OK"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Motor open",
+    "Motor open"
+   ],
+   "Q0.1": [
+    "Motor close",
+    "Motor dicht"
+   ],
+   "Q0.2": [
+    "Flashing lamp",
+    "Knipperlamp"
+   ]
+  }
+ },
+ "compressor": {
+  "machine": [
+   "Air compressor station",
+   "Perslucht-compressorstation"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP / reset",
+    "STOP / reset"
+   ],
+   "I0.2": [
+    "P ≥ 6 bar",
+    "P ≥ 6 bar"
+   ],
+   "I0.3": [
+    "P ≥ 8 bar",
+    "P ≥ 8 bar"
+   ],
+   "I0.4": [
+    "OL ok",
+    "TR ok"
+   ],
+   "I0.5": [
+    "P ≥ 10 bar",
+    "P ≥ 10 bar"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Motor",
+    "Motor"
+   ],
+   "Q0.1": [
+    "Load valve",
+    "Load valve"
+   ],
+   "Q0.2": [
+    "Fault lamp",
+    "Storingslamp"
+   ],
+   "Q0.3": [
+    "Running lamp",
+    "Looplamp"
+   ]
+  }
+ },
+ "capline": {
+  "machine": [
+   "Filling & capping line",
+   "Vul- en sluitlijn"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Bottle at filler",
+    "Fles bij vuller"
+   ],
+   "I0.3": [
+    "Bottle full",
+    "Fles vol"
+   ],
+   "I0.4": [
+    "Bottle at capper",
+    "Fles bij sluiter"
+   ],
+   "I0.5": [
+    "Capper up",
+    "Sluiter omhoog"
+   ],
+   "I0.6": [
+    "Capper down",
+    "Sluiter omlaag"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Conveyor",
+    "Transportband"
+   ],
+   "Q0.1": [
+    "Fill valve",
+    "Vulklep"
+   ],
+   "Q0.2": [
+    "Capper down",
+    "Sluiter omlaag"
+   ],
+   "Q0.3": [
+    "Capper twist",
+    "Sluiter draaien"
+   ],
+   "Q0.4": [
+    "Running lamp",
+    "Looplamp"
+   ]
+  }
+ },
+ "palletizer": {
+  "machine": [
+   "Palletizer",
+   "Palletiseerder"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Box at pusher",
+    "Doos bij duwer"
+   ],
+   "I0.3": [
+    "Box pusher home",
+    "Dozenduwer thuis"
+   ],
+   "I0.4": [
+    "Box pusher out",
+    "Dozenduwer uit"
+   ],
+   "I0.5": [
+    "Row pusher home",
+    "Rijenduwer thuis"
+   ],
+   "I0.6": [
+    "Row pusher out",
+    "Rijenduwer uit"
+   ],
+   "I0.7": [
+    "Elevator at layer",
+    "Heftafel op laag"
+   ],
+   "I1.0": [
+    "Pallet present",
+    "Pallet aanwezig"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Infeed conveyor",
+    "Aanvoerband"
+   ],
+   "Q0.1": [
+    "Box pusher",
+    "Dozenduwer"
+   ],
+   "Q0.2": [
+    "Row pusher",
+    "Rijenduwer"
+   ],
+   "Q0.3": [
+    "Elevator down",
+    "Heftafel omlaag"
+   ],
+   "Q0.4": [
+    "Pallet out",
+    "Pallet eruit"
+   ],
+   "Q0.5": [
+    "Pallet full lamp",
+    "Lamp pallet vol"
+   ]
+  }
+ },
+ "fixture": {
+  "machine": [
+   "Flexible fixture station (3 tools)",
+   "Flexibel opspanstation (3 gereedschappen)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "HMI START",
+    "HMI START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "HMI RESET",
+    "HMI RESET"
+   ],
+   "I0.3": [
+    "Part present",
+    "Onderdeel aanwezig"
+   ],
+   "I0.4": [
+    "Tool present",
+    "Gereedschap aanwezig"
+   ],
+   "I0.5": [
+    "Scanner read OK",
+    "Scanner lezing OK"
+   ],
+   "I0.6": [
+    "Scanner no read",
+    "Scanner geen lezing"
+   ],
+   "AIW2": [
+    "Barcode value",
+    "Barcodewaarde"
+   ],
+   "I1.0": [
+    "Clamp 1 closed",
+    "Clamp 1 closed"
+   ],
+   "I1.1": [
+    "Clamp 2 closed",
+    "Clamp 2 closed"
+   ],
+   "I1.2": [
+    "Clamp 3 closed",
+    "Clamp 3 closed"
+   ],
+   "I1.3": [
+    "Clamp 4 closed",
+    "Clamp 4 closed"
+   ],
+   "I1.4": [
+    "Clamp 5 closed",
+    "Clamp 5 closed"
+   ],
+   "I1.5": [
+    "Clamp 6 closed",
+    "Clamp 6 closed"
+   ],
+   "I2.0": [
+    "Clamp 1 open",
+    "Clamp 1 open"
+   ],
+   "I2.1": [
+    "Clamp 2 open",
+    "Clamp 2 open"
+   ],
+   "I2.2": [
+    "Clamp 3 open",
+    "Clamp 3 open"
+   ],
+   "I2.3": [
+    "Clamp 4 open",
+    "Clamp 4 open"
+   ],
+   "I2.4": [
+    "Clamp 5 open",
+    "Clamp 5 open"
+   ],
+   "I2.5": [
+    "Clamp 6 open",
+    "Clamp 6 open"
+   ],
+   "I4.0": [
+    "Mode",
+    "Mode"
+   ],
+   "I3.0": [
+    "HMI clamp 1",
+    "HMI clamp 1"
+   ],
+   "I3.1": [
+    "HMI clamp 2",
+    "HMI clamp 2"
+   ],
+   "I3.2": [
+    "HMI clamp 3",
+    "HMI clamp 3"
+   ],
+   "I3.3": [
+    "HMI clamp 4",
+    "HMI clamp 4"
+   ],
+   "I3.4": [
+    "HMI clamp 5",
+    "HMI clamp 5"
+   ],
+   "I3.5": [
+    "HMI clamp 6",
+    "HMI clamp 6"
+   ],
+   "I3.6": [
+    "HMI screw (hold)",
+    "HMI schroef (vasthouden)"
+   ],
+   "I3.7": [
+    "HMI changeover",
+    "HMI omstellen"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Clamp 1 valve",
+    "Clamp 1 valve"
+   ],
+   "Q0.1": [
+    "Clamp 2 valve",
+    "Clamp 2 valve"
+   ],
+   "Q0.2": [
+    "Clamp 3 valve",
+    "Clamp 3 valve"
+   ],
+   "Q0.3": [
+    "Clamp 4 valve",
+    "Clamp 4 valve"
+   ],
+   "Q0.4": [
+    "Clamp 5 valve",
+    "Clamp 5 valve"
+   ],
+   "Q0.5": [
+    "Clamp 6 valve",
+    "Clamp 6 valve"
+   ],
+   "Q0.6": [
+    "Process (screwdriver)",
+    "Proces (schroefmachine)"
+   ],
+   "Q0.7": [
+    "Scanner trigger",
+    "Trigger scanner"
+   ],
+   "Q1.0": [
+    "Green lamp (ready)",
+    "Groene lamp (gereed)"
+   ],
+   "Q1.1": [
+    "Red lamp (alarm)",
+    "Rode lamp (alarm)"
+   ],
+   "Q1.2": [
+    "Amber lamp (operator)",
+    "Oranje lamp (operator)"
+   ]
+  }
+ },
+ "prodcell": {
+  "machine": [
+   "Production cell with andon light",
+   "Productiecel met andonlamp"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START production",
+    "START productie"
+   ],
+   "I0.1": [
+    "STOP production",
+    "STOP productie"
+   ],
+   "I0.2": [
+    "Cycle done",
+    "Cyclus klaar"
+   ],
+   "I0.3": [
+    "Part OK",
+    "Onderdeel OK"
+   ],
+   "I0.4": [
+    "Machine fault",
+    "Machinestoring"
+   ],
+   "I0.5": [
+    "Material present",
+    "Materiaal aanwezig"
+   ],
+   "I0.6": [
+    "New shift",
+    "Nieuwe ploeg"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Production enabled",
+    "Productie vrijgegeven"
+   ],
+   "Q0.1": [
+    "Andon green: producing",
+    "Andon groen: produceert"
+   ],
+   "Q0.2": [
+    "Andon amber: waiting for material",
+    "Andon oranje: wacht op materiaal"
+   ],
+   "Q0.3": [
+    "Andon red: machine fault",
+    "Andon rood: machinestoring"
+   ],
+   "Q0.4": [
+    "Slow cycle lamp",
+    "Lamp trage cyclus"
+   ]
+  }
+ },
+ "building": {
+  "machine": [
+   "Factory building on a time schedule",
+   "Fabriekshal op tijdschema"
+  ],
+  "inputs": {
+   "I0.0": [
+    "Office light button",
+    "Knop kantoorverlichting"
+   ],
+   "I0.1": [
+    "Holiday switch",
+    "Vakantieschakelaar"
+   ],
+   "I0.2": [
+    "Twilight sensor",
+    "Schemersensor"
+   ],
+   "AIW10": [
+    "Clock: hour",
+    "Klok: uur"
+   ],
+   "AIW11": [
+    "Clock: minute",
+    "Klok: minuut"
+   ],
+   "AIW12": [
+    "Clock: weekday",
+    "Klok: weekdag"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Office lights",
+    "Kantoorverlichting"
+   ],
+   "Q0.1": [
+    "Heating and ventilation",
+    "Verwarming en ventilatie"
+   ],
+   "Q0.2": [
+    "Outdoor lights",
+    "Buitenverlichting"
+   ],
+   "Q0.3": [
+    "Shift bell",
+    "Ploegenbel"
+   ]
+  }
+ },
+ "robotcell": {
+  "machine": [
+   "Robot cell: machine tending",
+   "Robotcel: machinebediening"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "Part at infeed",
+    "Onderdeel bij aanvoer"
+   ],
+   "I0.3": [
+    "Door open",
+    "Deur open"
+   ],
+   "I0.4": [
+    "Door closed",
+    "Deur dicht"
+   ],
+   "I0.5": [
+    "Machine: part finished",
+    "Machine: onderdeel klaar"
+   ],
+   "I0.6": [
+    "RESET",
+    "RESET"
+   ],
+   "I1.0": [
+    "Robot READY",
+    "Robot READY"
+   ],
+   "I1.1": [
+    "Robot at HOME",
+    "Robot op HOME"
+   ],
+   "I1.2": [
+    "Robot BUSY",
+    "Robot BUSY"
+   ],
+   "I1.3": [
+    "Robot job DONE",
+    "Robotjob DONE"
+   ],
+   "I1.4": [
+    "Robot CLEAR of machine",
+    "Robot CLEAR van machine"
+   ],
+   "I1.5": [
+    "Robot FAULT",
+    "Robot FAULT"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Open door",
+    "Deur openen"
+   ],
+   "Q0.1": [
+    "Machine cycle start",
+    "Start machinecyclus"
+   ],
+   "Q0.2": [
+    "Running lamp",
+    "Looplamp"
+   ],
+   "Q0.3": [
+    "Fault lamp",
+    "Storingslamp"
+   ],
+   "Q1.0": [
+    "Robot START job",
+    "START robotjob"
+   ],
+   "Q1.1": [
+    "Robot job: 0 = LOAD, 1 = UNLOAD",
+    "Robotjob: 0 = LOAD, 1 = UNLOAD"
+   ],
+   "Q1.3": [
+    "Robot fault RESET",
+    "Robotstoring RESET"
+   ]
+  }
+ },
+ "resstart": {
+  "machine": [
+   "Stator resistance starter",
+   "Stator resistance starter"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "OL ok",
+    "TR ok"
+   ],
+   "I0.3": [
+    "KM2 closed",
+    "KM2 gesloten"
+   ],
+   "I0.4": [
+    "RESET",
+    "RESET"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "KM1 line contactor",
+    "KM1 lijncontactor"
+   ],
+   "Q0.1": [
+    "KM2 bypass contactor",
+    "KM2 bypasscontactor"
+   ],
+   "Q0.2": [
+    "Fault lamp",
+    "Storingslamp"
+   ]
+  }
+ },
+ "autotrafo": {
+  "machine": [
+   "Autotransformer starter",
+   "Autotransformatorstarter"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "OL ok",
+    "TR ok"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "KM1 run contactor",
+    "KM1 draaicontactor"
+   ],
+   "Q0.1": [
+    "KM2 transformer contactor",
+    "KM2 transformatorcontactor"
+   ],
+   "Q0.2": [
+    "KM3 star point contactor",
+    "KM3 sterpuntcontactor"
+   ],
+   "Q0.3": [
+    "Fault lamp",
+    "Storingslamp"
+   ]
+  }
+ },
+ "rotorres": {
+  "machine": [
+   "Slip-ring motor with rotor resistance",
+   "Sleepringmotor met rotorweerstand"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "OL ok",
+    "TR ok"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "KM1 line contactor",
+    "KM1 lijncontactor"
+   ],
+   "Q0.1": [
+    "K11 bridges step 1",
+    "K11 overbrugt stap 1"
+   ],
+   "Q0.2": [
+    "K12 bridges step 2",
+    "K12 overbrugt stap 2"
+   ],
+   "Q0.3": [
+    "K13 bridges step 3",
+    "K13 overbrugt stap 3"
+   ],
+   "Q0.4": [
+    "Fault lamp",
+    "Storingslamp"
+   ]
+  }
+ },
+ "busdrive": {
+  "machine": [
+   "Drive on a fieldbus (control word)",
+   "Aandrijving op een veldbus (control word)"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "RESET",
+    "RESET"
+   ],
+   "AIW0": [
+    "Speed knob",
+    "Snelheidsknop"
+   ],
+   "AIW30": [
+    "From drive: status word ZSW1",
+    "Van aandrijving: status word ZSW1"
+   ],
+   "AIW31": [
+    "From drive: actual speed",
+    "Van aandrijving: actuele snelheid"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Running lamp",
+    "Looplamp"
+   ],
+   "Q0.1": [
+    "Fault lamp",
+    "Storingslamp"
+   ],
+   "Q0.2": [
+    "Ready lamp",
+    "Lamp gereed"
+   ],
+   "AQW30": [
+    "To drive: control word STW1",
+    "Naar aandrijving: control word STW1"
+   ],
+   "AQW31": [
+    "To drive: speed setpoint",
+    "Naar aandrijving: snelheidssetpoint"
+   ]
+  }
+ },
+ "valvebench": {
+  "machine": [
+   "Valve test bench",
+   "Ventieltestbank"
+  ],
+  "inputs": {
+   "I0.0": [
+    "START",
+    "START"
+   ],
+   "I0.1": [
+    "STOP",
+    "STOP"
+   ],
+   "I0.2": [
+    "A0 A back",
+    "A0 A terug"
+   ],
+   "I0.3": [
+    "A1 A out",
+    "A1 A uit"
+   ],
+   "I0.4": [
+    "B0 B back",
+    "B0 B terug"
+   ],
+   "I0.5": [
+    "B1 B out",
+    "B1 B uit"
+   ],
+   "I0.6": [
+    "C0 lift up",
+    "C0 lift boven"
+   ],
+   "I0.7": [
+    "C1 lift down",
+    "C1 lift beneden"
+   ],
+   "I1.0": [
+    "Jog UP",
+    "Jog OMHOOG"
+   ],
+   "I1.1": [
+    "Jog DOWN",
+    "Jog OMLAAG"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "Y1 A out (14)",
+    "Y1 A uit (14)"
+   ],
+   "Q0.1": [
+    "Y2 A back (12)",
+    "Y2 A terug (12)"
+   ],
+   "Q0.2": [
+    "Y3 B out (14)",
+    "Y3 B uit (14)"
+   ],
+   "Q0.3": [
+    "Y4 B back (12)",
+    "Y4 B terug (12)"
+   ],
+   "Q0.4": [
+    "Y5 lift up",
+    "Y5 lift omhoog"
+   ],
+   "Q0.5": [
+    "Y6 lift down",
+    "Y6 lift omlaag"
+   ],
+   "Q0.6": [
+    "Alarm lamp",
+    "Alarmlamp"
+   ]
+  }
+ },
+ "remote": {
+  "machine": [
+   "Remote device: life word echo",
+   "Extern apparaat: life word-echo"
+  ],
+  "inputs": {
+   "I0.0": [
+    "RESET",
+    "RESET"
+   ],
+   "I0.1": [
+    "START (pump in auto)",
+    "START (pomp in auto)"
+   ],
+   "I0.2": [
+    "STOP",
+    "STOP"
+   ],
+   "AIW30": [
+    "LifeWordReply (echo, channel 1)",
+    "LifeWordReply (echo, kanaal 1)"
+   ],
+   "AIW31": [
+    "Echo of channel 2",
+    "Echo van kanaal 2"
+   ],
+   "AIW32": [
+    "Tower level (per mille, by radio)",
+    "Torenniveau (promille, via radio)"
+   ]
+  },
+  "outputs": {
+   "Q0.0": [
+    "CommError channel 1",
+    "CommError kanaal 1"
+   ],
+   "Q0.1": [
+    "CommError channel 2",
+    "CommError kanaal 2"
+   ],
+   "Q0.2": [
+    "Pump to the water tower",
+    "Pomp naar de watertoren"
+   ],
+   "Q0.3": [
+    "Warning: link slow",
+    "Waarschuwing: verbinding traag"
+   ],
+   "AQW30": [
+    "LifeWord to the remote device",
+    "LifeWord naar het externe apparaat"
+   ],
+   "AQW31": [
+    "Life word, channel 2",
+    "Life word, kanaal 2"
+   ]
+  }
+ }
+}

@@ -1,0 +1,1082 @@
+[
+ {
+  "bank": "QUIZ",
+  "i": 184,
+  "q": "Een storing duurde 0.5 s en verdween voordat iemand keek. Een goed alarm…",
+  "a": [
+   "blijft knipperen tot ACK",
+   "gaat meteen vanzelf uit",
+   "wordt als vals alarm verborgen",
+   "reset de PLC om het te wissen"
+  ],
+  "why": "Vergrendeld tot bevestiging, zodat niemand het mist."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 185,
+  "q": "Waarom een filter van 1 s (TON) op een alarm van een drukschakelaar zetten?",
+  "a": [
+   "zodat korte dalen de installatie niet stoppen",
+   "om het alarm sneller te laten reageren",
+   "om geheugen in de alarmlijst te besparen",
+   "omdat de wet een filter van 1 s eist"
+  ],
+  "why": "Ruis filteren; maar niet bij trips die tegen directe schade beschermen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 186,
+  "q": "Drie alarmen komen binnen 2 s. Welke is het meest waarschijnlijk de oorzaak?",
+  "a": [
+   "de eerste (first-out)",
+   "de laatste (nieuwste)",
+   "die met het laagste nummer",
+   "alle drie zijn even waarschijnlijk"
+  ],
+  "why": "Latere alarmen zijn vaak gevolgen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 187,
+  "q": "(AIW0 − 6400) × 5000 ÷ 25600 in 16-bit gehele getallen geeft onzin omdat…",
+  "a": [
+   "het product 32 767 overschrijdt",
+   "gehele deling niet is toegestaan",
+   "AIW0 een REAL is, geen INT",
+   "de scan te traag is voor rekenwerk"
+  ],
+  "why": "Gebruik een 32-bit DINT voor het tussenresultaat."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 188,
+  "q": "Gehele getallen met een 32-bit tussenresultaat: de beste volgorde is…",
+  "a": [
+   "eerst vermenigvuldigen, als laatste delen",
+   "eerst delen, als laatste vermenigvuldigen",
+   "de volgorde maakt niet uit",
+   "eerst optellen, dan vermenigvuldigen"
+  ],
+  "why": "Eerst delen gooit de breuk weg."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 189,
+  "q": "35 100 MOD 1000 =",
+  "a": [
+   "100",
+   "351",
+   "350",
+   "35.1"
+  ],
+  "why": "35100 / 1000 = 35, rest 100. MOD geeft de rest."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 190,
+  "q": "Waarom een REAL niet vergelijken met = 0.3?",
+  "a": [
+   "resultaten met drijvende komma zijn zelden exact",
+   "het =-contact werkt alleen met BOOL-waarden",
+   "een REAL-vergelijking kost te veel scans",
+   "een REAL-vergelijking laat de accumulator overlopen"
+  ],
+  "why": "Tel 0.1 tien keer op in een REAL en je krijgt 1.0000001, niet 1.0. Gebruik een band, of >= / <=."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 191,
+  "q": "Een encoder geeft 4000 pulsen/s. Tellen met een gewone ingang en CTU…",
+  "a": [
+   "mist de meeste pulsen",
+   "telt elke puls",
+   "telt elke puls dubbel",
+   "is sneller dan een HSC"
+  ],
+  "why": "Een gewone ingang wordt één keer per scan gelezen. Gebruik een high-speed counter."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 192,
+  "q": "Waarom vóór de doellengte terugschakelen naar kruipsnelheid?",
+  "a": [
+   "een stop vanaf volle snelheid kost veel mm",
+   "kruipsnelheid verbruikt minder energie per snede",
+   "de encoder kan niet tellen op volle snelheid",
+   "het mes heeft tijd nodig om gereed te komen"
+  ],
+  "why": "Vanaf kruipsnelheid is de stop bijna direct en altijd gelijk."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 193,
+  "q": "Een A/B-encoder (quadrature) geeft, vergeleken met één spoor…",
+  "a": [
+   "de richting en tot 4× resolutie",
+   "de absolute positie na het inschakelen",
+   "een twee keer zo groot toerentalbereik, geen richting",
+   "een reservespoor als één draad breekt"
+  ],
+  "why": "De volgorde van de A- en B-flanken geeft de richting."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 194,
+  "q": "De netwerkkabel naar de partner-PLC wordt eruit getrokken. De ingangen ervan in jouw PLC…",
+  "a": [
+   "gaan meestal naar 0 of blijven staan: alleen een heartbeat laat het zien",
+   "schakelen naar 1 zodat de partnermachine veilig stopt",
+   "blijven wisselen met het laatste patroon dat ze hadden",
+   "springen naar de maximale waarde, zodat je een storing ziet"
+  ],
+  "why": "Zonder heartbeat kun je ‘niets te doen’ niet onderscheiden van ‘verbinding dood’."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 195,
+  "q": "Bij een handshake voor het overdragen van een onderdeel zet B ‘onderdeel ontvangen’ wanneer…",
+  "a": [
+   "het onderdeel echt bij B is aangekomen",
+   "een vaste tijd nadat A ‘onderdeel gereed’ meldt",
+   "zodra A ‘onderdeel gereed’ zet",
+   "één keer bij het inschakelen, om de cyclus te starten"
+  ],
+  "why": "Elke kant antwoordt alleen op wat hij echt heeft gezien."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 196,
+  "q": "Wanneer moet B de onderdeelgegevens (bijv. het onderdeeltype) van A lezen?",
+  "a": [
+   "zolang A zegt dat de data geldig is, en ze bewaren",
+   "als het onderdeel aankomt, ook als A ‘geldig’ al heeft laten vallen",
+   "één keer bij het inschakelen, en ze dan voor alle onderdelen gebruiken",
+   "elke scan, ook als A zegt dat de data niet geldig is"
+  ],
+  "why": "Data is alleen geldig zolang A ze aanbiedt. Kopieer ze dan en bewaar ze."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 197,
+  "q": "Een noodstop tussen twee machines moet lopen via…",
+  "a": [
+   "PROFIsafe / CIP Safety, of bedrading",
+   "een gewoon PROFINET- of EtherNet/IP-bit",
+   "een Modbus TCP-register dat elke scan wordt gelezen",
+   "een HMI-knop die een PLC-bit schrijft"
+  ],
+  "why": "Gewone bits zijn niet veiligheidsgecertificeerd."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 198,
+  "q": "Een falling-edge-contact N(I0.0) is waar…",
+  "a": [
+   "gedurende één scan als I0.0 van 1 naar 0 gaat",
+   "de hele tijd dat I0.0 op 0 blijft",
+   "gedurende één scan als I0.0 van 0 naar 1 gaat",
+   "gedurende één seconde nadat I0.0 van 1 naar 0 ging"
+  ],
+  "why": "N = het moment dat het signaal wegvalt. Hij is maar één scan waar."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 199,
+  "q": "Waarom een machine starten bij het LOSLATEN van START?",
+  "a": [
+   "een vastzittende of vastgeplakte knop kan hem nooit starten",
+   "het loslaten wordt sneller gedetecteerd dan het indrukken",
+   "de knopcontacten slijten zo minder",
+   "het heeft één ingang minder nodig dan een rising edge"
+  ],
+  "why": "Een falling edge vraagt dat de knop wordt losgelaten."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 200,
+  "q": "Een zelfgemaakte rising edge is NO(I0.0) NC(M1.0) COIL(M0.0) met NO(I0.0) COIL(M1.0). Waar moet de tweede rung staan?",
+  "a": [
+   "na de eerste",
+   "vóór de eerste",
+   "overal in het programma",
+   "in een apart block (FC)"
+  ],
+  "why": "Als hij eerst komt, heeft M1.0 al de waarde van deze scan en vuurt de flank nooit."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 201,
+  "q": "Je wilt tellen hoe vaak een motor echt is gestart. Zet het P-contact op…",
+  "a": [
+   "de motoruitgang",
+   "de START-drukknop",
+   "de STOP-knop",
+   "het first-scan-bit"
+  ],
+  "why": "START indrukken terwijl de motor draait is geen nieuwe start."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 202,
+  "q": "Een versleten knop geeft 4 flanken per druk. Beste oplossing in het programma?",
+  "a": [
+   "een filter met een TON van 50 ms, en dan de flank van de timer",
+   "een falling edge (N-contact) gebruiken in plaats van een P-flank",
+   "alleen elke vierde flank van de knop tellen",
+   "de scan sneller maken zodat geen dender wordt gemist"
+  ],
+  "why": "Filter eerst het signaal, neem dan de flank."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 203,
+  "q": "Veranderingen van een draaiknop loggen: waarom vergelijken met een deadband?",
+  "a": [
+   "analoge ruis zou de hele tijd triggeren",
+   "een deadband gebruikt minder geheugen in het log",
+   "het maakt de vergelijking sneller in de scan",
+   "het log kan maar één waarde per seconde opslaan"
+  ],
+  "why": "Alleen een echte beweging van de knop moet tellen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 204,
+  "q": "Bij korte, lange en dubbele klik op één knop: waarom wordt de enkele klik wat laat herkend?",
+  "a": [
+   "hij moet afwachten of er een tweede klik volgt",
+   "de scan is te traag om een korte druk te zien",
+   "de knop heeft 1 s nodig om te ontdenderen",
+   "de PLC leest de knop maar om de 100 ms of zo"
+  ],
+  "why": "Het venster voor de dubbele klik moet eerst verstrijken."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 205,
+  "q": "Kan een PLC een servomotor aansturen vanuit ladder?",
+  "a": [
+   "Ja: motion-instructies, pulsuitgangen of een drive",
+   "Nee, servobewegingen hebben altijd een aparte robotbesturing nodig",
+   "Alleen vanuit Structured Text, nooit vanuit ladder",
+   "Alleen via een VFD met vaste snelheidsstappen"
+  ],
+  "why": "Alle grote merken hebben motion-instructies in ladder (MC_… in IEC, MAM… bij Rockwell)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 206,
+  "q": "Waarom moet een as gehomed zijn vóór MC_MoveAbsolute?",
+  "a": [
+   "een incrementele encoder vergeet de nul bij uitschakelen",
+   "homing warmt de motor en de tandwielkast op",
+   "de beweging is sneller na een homing-run",
+   "MC_MoveAbsolute werkt alleen als de as op positie 0 staat"
+  ],
+  "why": "Homing vindt het referentiepunt opnieuw."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 207,
+  "q": "Een move-instructie start…",
+  "a": [
+   "op de rising edge van zijn rung (Execute)",
+   "elke scan zolang de Execute-ingang waar is",
+   "als zijn DONE-bit van de vorige beweging aan is",
+   "één keer bij het inschakelen, als de as is vrijgegeven"
+  ],
+  "why": "Om hem opnieuw te starten moet de rung eerst onwaar en dan weer waar worden."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 208,
+  "q": "Twee motion-instructies gebruiken dezelfde commandotag MC1. Wat gaat er mis?",
+  "a": [
+   "hun DONE- / BUSY- / ERR-bits raken door elkaar",
+   "niets, één tag kan veel instructies bedienen",
+   "de as beweegt twee keer zo snel als ingesteld",
+   "de PLC gaat naar STOP met een tagfout"
+  ],
+  "why": "Gebruik één commandotag per instructie."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 209,
+  "q": "De Rockwell-instructie voor een absolute beweging is…",
+  "a": [
+   "MAM",
+   "MSO",
+   "MAH",
+   "MAFR"
+  ],
+  "why": "MAM = Motion Axis Move (absoluut of incrementeel). MSO = servo aan, MAH = home, MAFR = foutreset."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 210,
+  "q": "X en Z starten in dezelfde stap en de grijper raakt de doos. De oplossing:",
+  "a": [
+   "X pas bewegen nadat Z DONE meldt op de veilige hoogte",
+   "X langzamer maken zodat Z altijd tijd heeft om eerst omhoog te gaan",
+   "de softwarelimiet van de Z-as wat verhogen",
+   "een timer van 1 s tussen de starts van Z en X zetten"
+  ],
+  "why": "Wacht op de echte positie, niet op een tijd."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 211,
+  "q": "Een drive-storing stopt X terwijl de grijper een onderdeel vasthoudt. Goede praktijk:",
+  "a": [
+   "de sequence vasthouden, het vacuüm aan laten, resetten en hervatten",
+   "alles meteen uitschakelen, ook het vacuüm",
+   "het onderdeel in de afvalbak laten vallen en opnieuw beginnen",
+   "de PLC herstarten om de storing te wissen en dan elke as homen"
+  ],
+  "why": "Laat het onderdeel nooit vallen. Vasthouden, herstellen, hervatten."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 212,
+  "q": "De noodstop van een servomachine moet werken op…",
+  "a": [
+   "de STO-ingang van de drive via een veiligheidsapparaat",
+   "een MC_Stop-block dat eerst in het hoofdprogramma wordt aangeroepen",
+   "MC_Power, om de drive-enable uit te schakelen",
+   "een HMI-knop die een stopbit schrijft"
+  ],
+  "why": "Veiligheid is hardware, geen motion-commando."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 213,
+  "q": "Een block moet een timerwaarde van scan tot scan onthouden. Het moet dan zijn…",
+  "a": [
+   "een FB (met een instance)",
+   "een FC, in elke scan aangeroepen",
+   "een coil met een retentive bit",
+   "alleen het hoofdprogramma OB1"
+  ],
+  "why": "Een FC heeft geen eigen geheugen. Een FB bewaart zijn data in de instance."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 214,
+  "q": "In Studio 5000 is het equivalent van een Siemens-FB met zijn instance-DB…",
+  "a": [
+   "een Add-On Instruction met een backing tag",
+   "een JSR naar een subroutine met zijn parameters",
+   "een ONS-instructie met een opslagbit",
+   "een MOV naar een DINT-tag met controllerbereik"
+  ],
+  "why": "AOI + backing tag = FB + instance-DB."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 215,
+  "q": "Een HMI-JOG-knop is meestal…",
+  "a": [
+   "een momentaan bit dat de HMI in het PLC-geheugen schrijft",
+   "een bedrade kabel van de HMI naar een PLC-ingangskaart",
+   "een analoge waarde van 0 tot 100 procent",
+   "een veiligheidssignaal via PROFIsafe"
+  ],
+  "why": "Hij is 1 zolang hij wordt aangeraakt en 0 als hij wordt losgelaten."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 216,
+  "q": "De instelmonteur jogt naar een markering op 250 mm op het frame en drukt op SET HOME. Wat moet de home-waarde zijn?",
+  "a": [
+   "250",
+   "0",
+   "-250",
+   "125"
+  ],
+  "why": "De home-waarde is de positie die de as op dat punt moet hebben: de markering ligt op 250 mm."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 217,
+  "q": "Waarom TEACH alleen toestaan als de as gehomed is?",
+  "a": [
+   "de positie van een niet-gehomede as betekent niets",
+   "teachen is te traag vóór het homen klaar is",
+   "de HMI kan de positie niet tonen vóór het homen",
+   "teachwaarden gaan bij elk inschakelen verloren"
+  ],
+  "why": "Na het homen kloppen de getallen met de machine."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 218,
+  "q": "Welke homing heeft bij elk inschakelen geen beweging nodig?",
+  "a": [
+   "een absolute encoder, eenmaal ingesteld",
+   "een zoekactie naar een referentieschakelaar (MC_Home)",
+   "jogging naar een markering, dan SET HOME",
+   "een zoekactie naar de nulpuls van de encoder"
+  ],
+  "why": "Een absolute encoder weet altijd waar hij is."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 219,
+  "q": "Bij een sollicitatiegesprek moet je start / stop schrijven. Wat controleer je eerst?",
+  "a": [
+   "STOP is als NC aangesloten, dus een draadbreuk stopt hem",
+   "de START-knop is rood, dus goed zichtbaar",
+   "de scan time is kort genoeg, onder 10 ms",
+   "de HMI toont de draaiende motor in groen"
+  ],
+  "why": "Eerst de fail-safe stop."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 220,
+  "q": "Drie motoren starten 3 s na elkaar. Welke timer houdt motor 2 nog 3 s draaiend nadat motor 3 stopt?",
+  "a": [
+   "TOF",
+   "TON",
+   "TP",
+   "TONR"
+  ],
+  "why": "Uitschakelvertraging: de uitgang blijft de ingestelde tijd aan nadat de ingang uitgaat."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 221,
+  "q": "Een 24-uursklok gemaakt van een puls van 1 s loopt uit de pas. Wat gebruikt een echte machine?",
+  "a": [
+   "de real-time clock van de PLC",
+   "een snellere timer van 1 s",
+   "een keten van TOF-timers",
+   "een counter van scancycli"
+  ],
+  "why": "Timerklokken lopen uit de pas en vergeten de tijd bij uitschakelen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 222,
+  "q": "Quizzer: waarom P-contacten gebruiken voor de spelersknoppen?",
+  "a": [
+   "zodat een knop die tijdens de reset ingedrukt blijft niet kan winnen",
+   "zodat de PLC de druk een scan sneller ziet",
+   "omdat de spelersknoppen NC zijn aangesloten, niet NO",
+   "zodat twee spelers tegelijk kunnen winnen"
+  ],
+  "why": "Alleen een nieuwe druk telt."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 223,
+  "q": "Welk merk noemt een block met geheugen een Add-On Instruction?",
+  "a": [
+   "Rockwell Studio 5000",
+   "Siemens TIA Portal",
+   "Schneider Machine Expert",
+   "Omron Sysmac Studio"
+  ],
+  "why": "TIA: FB. CODESYS / TwinCAT / Machine Expert: FUNCTION_BLOCK. Sysmac: FB."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 224,
+  "q": "Op een Omron CP1 de counter CNT…",
+  "a": [
+   "telt af vanaf zijn ingestelde waarde",
+   "telt op van 0 tot zijn ingestelde waarde",
+   "is een timer, geen counter",
+   "heeft helemaal geen reset-ingang nodig"
+  ],
+  "why": "CNT telt af. CNTR telt beide kanten op."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 225,
+  "q": "TwinCAT 3 en Schneider Machine Expert zijn allebei gebaseerd op…",
+  "a": [
+   "CODESYS",
+   "TIA Portal",
+   "Studio 5000",
+   "CX-Programmer"
+  ],
+  "why": "Dus IEC ST en FB’s gaan bijna ongewijzigd mee."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 226,
+  "q": "Waarom heeft een noodstop twee contacten op twee ingangen?",
+  "a": [
+   "als één contact vastlast, stopt het andere nog steeds",
+   "zodat het stopsignaal de PLC twee keer zo snel bereikt",
+   "het ene contact is voor de HMI, het andere voor de PLC",
+   "het ene contact gaat naar de HMI, het andere naar de alarmlamp"
+  ],
+  "why": "Redundantie: één fout mag de veiligheidsfunctie niet uitschakelen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 227,
+  "q": "Nadat de noodstop is ontgrendeld, moet de machine…",
+  "a": [
+   "uit blijven tot RESET en dan START",
+   "na 5 seconden vanzelf herstarten",
+   "alleen herstarten als hij daarvoor draaide",
+   "vanzelf herstarten als de knop eruit is"
+  ],
+  "why": "Geen automatische herstart."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 228,
+  "q": "Wat vindt EDM (terugmeldbewaking)?",
+  "a": [
+   "een vastgelaste contactor, vóór de volgende start",
+   "een defecte PLC-uitgangskaart, tijdens het draaien",
+   "een te trage PLC-scan, voordat de watchdog afslaat",
+   "een HMI-fout, voordat de operator hem ziet"
+  ],
+  "why": "Het NC-hulpcontact moet ‘open’ tonen voordat er wordt ingeschakeld."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 229,
+  "q": "Een veiligheidsrelais of een veiligheids-PLC? Een machine met 8 veiligheidsdeuren, 4 noodstoppen en veilige snelheid op 3 drives:",
+  "a": [
+   "een veiligheids-PLC",
+   "één veiligheidsrelais",
+   "een gewone PLC",
+   "een tijdrelais"
+  ],
+  "why": "Veel functies en drives: een veiligheidsbesturing. Een veiligheidsrelais is voor een of twee eenvoudige functies."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 230,
+  "q": "In een machine met een veiligheidsrelais moet het normale PLC-programma…",
+  "a": [
+   "zijn startcommando’s laten vallen als het relais afvalt",
+   "het veiligheidsrelais zelf in- en uitschakelen",
+   "het veiligheidsrelais omzeilen als de instelmonteur jogt",
+   "niets doen, het relais doet al alles"
+  ],
+  "why": "Zodat niets vanzelf herstart na de reset."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 231,
+  "q": "Het serienummer op een label moet altijd 4 cijfers hebben. Nummer 7 wordt…",
+  "a": [
+   "0007",
+   "7",
+   "00007",
+   "07"
+  ],
+  "why": "4 cijfers met voorloopnullen: ITOS(MW10,4,…)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 232,
+  "q": "De barcodelezer meldt ‘geen lezing’. Wat moet de lijn doen?",
+  "a": [
+   "het product niet labelen en afkeuren",
+   "een leeg label printen en het laten passeren",
+   "de laatste goede code er opnieuw op printen",
+   "het negeren en het product als goed tellen"
+  ],
+  "why": "Een product zonder geldige code mag nooit ongecontroleerd doorgaan."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 233,
+  "q": "Waarom stuurt de PLC een berichtnummer naar de HMI en niet de tekst?",
+  "a": [
+   "teksten staan in de HMI: makkelijk te wijzigen en te vertalen",
+   "een PLC mag geen STRING-data naar een HMI sturen",
+   "getallen zijn sneller voor de operator in te typen",
+   "het maakt niet uit, beide manieren werken hetzelfde"
+  ],
+  "why": "Tekstlijsten in de HMI kunnen veranderen zonder PLC-download."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 234,
+  "q": "Waar moet de serienummerteller van een labelprinter worden bewaard?",
+  "a": [
+   "in retentive geheugen, zodat hij een spanningsuitval overleeft",
+   "in een normaal M-word, bij elke herstart gewist",
+   "alleen in de printer, nooit in de PLC zelf",
+   "in een timer-preset, zodat hij vanzelf optelt"
+  ],
+  "why": "Unieke nummers mogen zich na een spanningsuitval nooit herhalen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 235,
+  "q": "De operator typt recept 7, maar de array is Length[1..3]. Length[MW30] lezen…",
+  "a": [
+   "kan de PLC stoppen (index buiten bereik): controleer hem eerst",
+   "leest gewoon 0, dus controleren is niet nodig",
+   "leest in plaats daarvan het laatste element, Length[3]",
+   "is prima: de PLC rolt 7 rond naar element 1"
+  ],
+  "why": "Controleer de index altijd voordat je hem gebruikt."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 236,
+  "q": "Wat gebruikt Rockwell in plaats van data blocks?",
+  "a": [
+   "tags, met UDT’s en arrays",
+   "genummerde DB’s, zoals DB10",
+   "alleen M-bits en M-words",
+   "tabellen in de HMI"
+  ],
+  "why": "Tags met controllerbereik of programmabereik."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 237,
+  "q": "Je wijzigt de structuur van een data block en downloadt hem, zodat hij opnieuw wordt geïnitialiseerd. Wat gebeurt er met waarden die de operator in de HMI heeft gewijzigd?",
+  "a": [
+   "ze worden teruggezet naar de startwaarden (tenzij bewaard)",
+   "niets, de DB behoudt alle HMI-waarden",
+   "ze worden verdubbeld en teruggeschreven naar de HMI",
+   "ze verhuizen naar M-geheugen tot de volgende stop"
+  ],
+  "why": "Waarden die niet retentive zijn bewaard, worden opnieuw geïnitialiseerd. Download met zorg."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 238,
+  "q": "Een lichtgordijn heeft OSSD1 en OSSD2. Het veiligheidsprogramma moet…",
+  "a": [
+   "beide gebruiken: alleen draaien als beide aan zijn",
+   "alleen OSSD1 gebruiken, OSSD2 is een reserve",
+   "alleen OSSD2 gebruiken, die is de veilige",
+   "ze gebruiken als teller van straalonderbrekingen"
+  ],
+  "why": "Eén kortgesloten draad mag de stop niet teniet doen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 239,
+  "q": "Waarom vraagt muting eerst sensor A, dan B binnen enkele seconden?",
+  "a": [
+   "zodat alleen bewegend materiaal de muting start",
+   "zodat de sensoren in stand-by minder energie gebruiken",
+   "zodat de PLC elke pallet die passeert kan tellen",
+   "dat hoeft niet: elke volgorde van A en B is goed"
+  ],
+  "why": "Volgorde en timing herkennen het materiaal, niet een persoon."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 240,
+  "q": "Veiligheidsafstand S = K × T + C. Als de machine langzamer stopt (T groter), moet het gordijn…",
+  "a": [
+   "verder van het gevaar staan",
+   "dichter bij de gevarenzone staan",
+   "op dezelfde afstand blijven als nu",
+   "worden weggehaald en vervangen door een deur"
+  ],
+  "why": "Meer stoptijd vraagt meer afstand."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 241,
+  "q": "Nadat iemand het lichtgordijn verlaat, de machine…",
+  "a": [
+   "blijft stilstaan tot RESET en START",
+   "herstart meteen, want de straal is vrij",
+   "herstart vanzelf na 2 seconden",
+   "herstart alleen als hij daarvoor draaide"
+  ],
+  "why": "Herstartvergrendeling."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 242,
+  "q": "Een hydraulische pers wacht bovenaan met de pomp draaiend. Wat moet de PLC met het ontlastventiel doen?",
+  "a": [
+   "het uitschakelen: de pomp draait onbelast, geen warmte",
+   "de volle druk aanhouden, zodat de pers altijd klaar is",
+   "de pompmotor elke cyclus uit- en inschakelen",
+   "niets, het overdrukventiel regelt het wel"
+  ],
+  "why": "Olie over het overdrukventiel zet al het motorvermogen om in warmte."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 243,
+  "q": "Waarom start de pomp van een hydraulisch aggregaat onbelast?",
+  "a": [
+   "starten op volle druk vraagt te veel stroom",
+   "om olie te besparen terwijl de pomp op toeren komt",
+   "om de ventielen te laten opwarmen vóór de eerste cyclus begint",
+   "dat doet hij niet: een pomp start altijd belast"
+  ],
+  "why": "Onbelast starten en na ongeveer 2 s belasten."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 244,
+  "q": "Het 4/3-ventiel van een pers is veergecentreerd met gesloten midden. Beide spoelen uit betekent…",
+  "a": [
+   "de cilinder stopt en houdt zijn positie",
+   "de cilinder gaat terug naar zijn beginpositie",
+   "de cilinder zweeft en kan met de hand worden geduwd",
+   "de pomp stopt omdat de olie niet kan stromen"
+  ],
+  "why": "Olie is niet samendrukbaar, dus de plunjer blijft waar hij is."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 245,
+  "q": "De plunjer heeft met 200 bar geperst. Waarom 0.3 s wachten met het ventiel in het midden voordat je omhoog gaat?",
+  "a": [
+   "decompressie: om een drukschok (knal) te voorkomen",
+   "om de hete olie te laten afkoelen vóór de volgende slag",
+   "om de counter tijd te geven het onderdeel te tellen",
+   "er is geen reden, het kost alleen cyclustijd"
+  ],
+  "why": "Laat eerst de druk zakken, schakel dan naar omhoog."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 246,
+  "q": "Het ventiel van een pneumatische cilinder blijft aan bij de eindaanslag. Een hydraulisch ventiel moet…",
+  "a": [
+   "uitgaan, anders gaat de olie over het overdrukventiel en wordt warm",
+   "ook aan blijven: hydrauliek werkt als pneumatiek",
+   "steeds aan en uit pulseren om de cilinder aangedrukt te houden",
+   "beide spoelen inschakelen om de cilinder daar te vergrendelen"
+  ],
+  "why": "Hydrauliek is geen pneumatiek."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 247,
+  "q": "Tweehandenbediening: één knop wordt vastgetaped, de andere wordt 2 s later ingedrukt. De druk…",
+  "a": [
+   "start niet: beide moeten binnen 0.5 s komen",
+   "start, want beide knoppen zijn nu ingedrukt",
+   "start langzaam, op een veilige kruipsnelheid",
+   "start 0.5 s na de tweede knop"
+  ],
+  "why": "Gelijktijdige bediening voorkomt vastzettrucs."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 248,
+  "q": "Een accumulator wordt geladen met ÉÉN setpoint: laden onder 150 bar, stoppen bij 150 bar. Wat gebeurt er?",
+  "a": [
+   "het ontlastventiel schakelt de hele tijd in en uit",
+   "het werkt perfect en houdt de hele dag precies 150 bar",
+   "de pomp draait nooit, dus de druk zakt naar 0",
+   "de accumulator wordt overvuld en barst meteen"
+  ],
+  "why": "Dit is klapperen. Gebruik twee setpoints: laden bij 140, stoppen bij 160."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 249,
+  "q": "Waarom heeft een hydraulisch aggregaat een afblaasventiel op de accumulator?",
+  "a": [
+   "om opgeslagen druk bij stop af te laten vóór leidingen worden geopend",
+   "om de olie te koelen door hem van de accumulator naar de tank te sturen",
+   "om de tank bij de start weer uit de accumulator te vullen",
+   "om de pomp bij elke inschakeling onbelast te laten starten"
+  ],
+  "why": "Opgeslagen energie blijft in de accumulator nadat de pomp stopt."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 250,
+  "q": "Jog-knoppen op een 4/3-ventiel: OMLAAG en OMHOOG tegelijk ingedrukt. Het programma moet…",
+  "a": [
+   "beide spoelen uitschakelen",
+   "beide spoelen inschakelen",
+   "degene houden die als eerste is ingedrukt",
+   "de pompmotor meteen stoppen"
+  ],
+  "why": "Nooit Y1 en Y2 samen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 251,
+  "q": "Een pers bereikt zijn drukschakelaar pas na 9 s in plaats van 2 s. Een perswatchdog van 6 s zou…",
+  "a": [
+   "stoppen, alarm geven en weer omhoog gaan: versleten pomp, lekkage of geen onderdeel",
+   "niets doen, want de drukschakelaar kwam uiteindelijk wel aan",
+   "harder persen door de druk-setpoint te verhogen",
+   "de pomp herstarten en de perslag opnieuw proberen"
+  ],
+  "why": "Een watchdog vindt trage of ontbrekende gebeurtenissen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 252,
+  "q": "Een nieuwe machine is bedraad. Wat doe je vóór de eerste AUTO-cyclus?",
+  "a": [
+   "een I/O-check: elke ingang en uitgang tegen de I/O-lijst",
+   "AUTO op lage snelheid starten en goed kijken wat er gebeurt",
+   "niets, het programma is al offline getest",
+   "alleen de noodstop testen, de rest wordt in AUTO gecontroleerd"
+  ],
+  "why": "Nieuwe bedrading bevat fouten. Vind ze voordat de machine zelf gaat bewegen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 253,
+  "q": "Tijdens de I/O-check beweegt het forceren van Q0.1 (ventiel B) cilinder C. Meest waarschijnlijk…",
+  "a": [
+   "de spoeldraden van B en C zijn verwisseld",
+   "de programmalogica voor ventiel B is fout",
+   "sensor B1 is defect en leest onwaar",
+   "de PLC-uitgangskaart Q0.1 is defect"
+  ],
+  "why": "Een force slaat het programma over. De uitgang bereikt het verkeerde apparaat."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 254,
+  "q": "De thuis-sensor en de uit-sensor van de cilinder staan allebei aan. Het programma moet…",
+  "a": [
+   "een sensoralarm geven (plausibiliteitscontrole)",
+   "het negeren tot de volgende cyclus start",
+   "de uit-sensor vertrouwen en de sequence voortzetten",
+   "aannemen dat de cilinder thuis is en doorgaan"
+  ],
+  "why": "Een cilinder kan niet op twee plaatsen zijn."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 255,
+  "q": "‘Cyclus klaar’ duurt 200 ms. NO(I0.2) ADD(MW10,1,MW10) telt…",
+  "a": [
+   "elke scan dat hij aan is: veel te veel",
+   "precies één keer per onderdeel, zoals het hoort",
+   "één keer per seconde zolang het signaal aan is",
+   "niets, want ADD werkt alleen op een flank"
+  ],
+  "why": "Tel de rising edge: P(I0.2)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 256,
+  "q": "Beschikbaarheid 90 %, prestatie 80 %, kwaliteit 95 %. OEE is ongeveer…",
+  "a": [
+   "68 %",
+   "90 %",
+   "80 %",
+   "265 %"
+  ],
+  "why": "OEE = A × P × Q = 0.9 × 0.8 × 0.95 = 0.684."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 257,
+  "q": "Looptijd 500 s × 100 in een 16-bit INT geeft…",
+  "a": [
+   "een overloop: 50 000 past niet (max 32 767)",
+   "precies 50 000, want het INT-bereik is groot genoeg",
+   "5 000, want INT laat het laatste cijfer vallen",
+   "alleen een fout in de HMI, de PLC is in orde"
+  ],
+  "why": "Gebruik een 32-bit DINT / MD."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 258,
+  "q": "Waarom moet de uitgang naar een proportionaalventiel oplopen via een ramp?",
+  "a": [
+   "een sprong in debiet geeft een drukpiek en een schok",
+   "het ventiel kan snelle veranderingen van zijn analoge waarde niet volgen",
+   "een ramp bespaart olie en houdt het tankniveau constant",
+   "het hoeft niet, een sprong is prima veilig"
+  ],
+  "why": "Olie is niet samendrukbaar, dus een sprong geeft een schok."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 259,
+  "q": "Positioneren met P-regeling: snelheid = fout × versterking. Dicht bij het doel wordt de snelheid…",
+  "a": [
+   "kleiner en kleiner",
+   "blijft volle snelheid tot het einde",
+   "keert van richting om",
+   "is vanaf het begin nul"
+  ],
+  "why": "De fout wordt klein, dus de snelheid wordt klein. Daarom schiet hij niet door."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 260,
+  "q": "Een verwarmingsvenster van 05:30 tot 18:00 in minuten sinds middernacht is…",
+  "a": [
+   "t >= 330 AND t < 1080",
+   "t >= 5.30 AND t < 18.00",
+   "t > 530 AND t < 1800",
+   "t >= 330 OR t < 1080"
+  ],
+  "why": "Minuten = uur × 60 + minuut: 5×60+30 = 330, 18×60 = 1080."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 261,
+  "q": "‘Minuut = 0 en uur = 6’ is een hele minuut waar. Om 3 s een bel te laten rinkelen gebruik je…",
+  "a": [
+   "een TP (of een flank) gestart door de voorwaarde",
+   "een coil die rechtstreeks door de voorwaarde wordt gestuurd",
+   "een TON-timer van 3 s met de voorwaarde op zijn ingang",
+   "een counter die de voorwaarde optelt"
+  ],
+  "why": "Eén puls per gebeurtenis."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 262,
+  "q": "Een softstarter: wanneer sluit je de bypasscontactor?",
+  "a": [
+   "bij ‘top of ramp’, als de motor op volle snelheid is",
+   "bij START, zodat de softstarter zijn aanloop kan beginnen",
+   "direct na STOP, om de motor snel af te remmen",
+   "nooit, hij wordt alleen bij onderhoud gebruikt"
+  ],
+  "why": "Eerder sluiten is een directe start (DOL)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 263,
+  "q": "Welke starter kan het motortoerental tijdens bedrijf veranderen?",
+  "a": [
+   "frequentieregelaar (VFD)",
+   "softstarter",
+   "ster-driehoekstarter",
+   "directe start (DOL)"
+  ],
+  "why": "Alleen een frequentieregelaar verandert de frequentie, en dus het toerental."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 264,
+  "q": "Een motor wordt direct op het net gestart (DOL). Hoeveel stroom neemt hij ongeveer op in het eerste moment?",
+  "a": [
+   "6 tot 8 keer zijn nominale stroom",
+   "1 tot 2 keer zijn nominale stroom",
+   "Precies zijn nominale stroom, 1 ×",
+   "De helft van zijn nominale stroom"
+  ],
+  "why": "Stilstaand is de motor bijna een kortsluiting. De stroom daalt pas als hij bijna op volle snelheid is."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 265,
+  "q": "De spanning op de motor wordt tijdens de start gehalveerd. Wat gebeurt er met het moment?",
+  "a": [
+   "Het daalt naar een kwart",
+   "Het daalt naar ongeveer de helft",
+   "Het blijft bijna gelijk",
+   "Het verdubbelt even"
+  ],
+  "why": "Het moment gaat met het kwadraat van de spanning. Daarom zijn starters met verlaagde spanning zwak bij de start."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 266,
+  "q": "Wat doet het ladderprogramma in een ster-driehoekstarter met een PLC?",
+  "a": [
+   "Het bepaalt wanneer elke contactor sluit",
+   "Het verlaagt zelf de motorstroom",
+   "Het voert de motorstroom in ster",
+   "Het vervangt het thermisch relais helemaal"
+  ],
+  "why": "De sterschakeling verlaagt de stroom. Het programma doet alleen de volgorde en de timing."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 267,
+  "q": "Waarom wordt de ster/driehoek-interlock ook met NC-contacten bedraad, terwijl de PLC hem al in het programma heeft?",
+  "a": [
+   "Een vastgelaste contact of PLC-fout kan nog steeds beide laten sluiten",
+   "De PLC-uitgangen zijn te zwak om de twee spoelen alleen te sturen",
+   "De bedrading maakt de omschakeling iets sneller",
+   "Een programma-interlock is volgens de PLC-norm niet toegestaan"
+  ],
+  "why": "De hardware-interlock werkt zonder het programma en reageert op de echte contactor, niet op het commando."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 268,
+  "q": "Welke oude startmethode geeft een HOOG moment met een LAGE stroom?",
+  "a": [
+   "Rotorweerstand op een sleepringmotor",
+   "Statorweerstand in de drie lijndraden",
+   "Ster-driehoek met een lange sterschakeltijd",
+   "Autotransformator op de aftakking van 50 %"
+  ],
+  "why": "Weerstand in de rotor verplaatst de momentpiek naar stilstand. Alle methoden aan de statorzijde verliezen moment met de spanning."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 269,
+  "q": "Een statorweerstandstarter: KM1 sluit, de timer loopt, maar de bypass KM2 sluit nooit. Wat gebeurt er?",
+  "a": [
+   "De startweerstanden worden te heet",
+   "De motor draait sneller dan nominaal",
+   "De automaat valt meteen af",
+   "De motor verandert van draairichting"
+  ],
+  "why": "De weerstanden zijn maar voor enkele seconden gemaakt. Terugmeldbewaking in de PLC stopt de motor op tijd."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 270,
+  "q": "Wat is de juiste volgorde bij een rotorweerstandstarter?",
+  "a": [
+   "Eerst de lijncontactor, dan stap voor stap",
+   "Eerst alle stapcontactoren, dan de lijn",
+   "Lijn en alle stappen tegelijk gesloten",
+   "De laatste stap eerst, dan terug naar de eerste"
+  ],
+  "why": "De motor moet starten met alle weerstand erin. Elke stap wordt pas overbrugd nadat het toerental is gestegen."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 271,
+  "q": "De PLC stuurt een contactor aan, maar zijn hulpcontact komt niet binnen 1 s terug. Wat moet het programma doen?",
+  "a": [
+   "De starter stoppen en een alarm geven",
+   "Nog een minuut wachten en dan opnieuw proberen",
+   "Het negeren en met de start doorgaan",
+   "De PLC zelf op STOP zetten"
+  ],
+  "why": "Commando zonder terugmelding betekent een defecte spoel, draad of contactor. Doorgaan kan weerstanden of een transformator laten doorbranden."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 272,
+  "q": "Een NPN-sensor is aangesloten op een sinking-ingangskaart. De sensor-led brandt, maar de ingang blijft 0. Waarom?",
+  "a": [
+   "0 V staat aan beide kanten van de ingang",
+   "De sensor geeft te veel stroom",
+   "De ingangskaart staat in STOP-stand",
+   "+24 V staat aan beide kanten van de ingang"
+  ],
+  "why": "Een NPN-sensor schakelt 0 V, en de common van een sinking-kaart is ook 0 V. Geen spanningsverschil, geen stroom."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 273,
+  "q": "Een PNP-transistoruitgang stuurt een lamp. Waar gaat het andere uiteinde van de lamp heen?",
+  "a": [
+   "Naar 0 V",
+   "Naar +24 V",
+   "Naar de volgende uitgang",
+   "Naar de ingangscommon"
+  ],
+  "why": "Een PNP-uitgang geeft +24 V. De kring sluit via de belasting naar 0 V."
+ }
+]

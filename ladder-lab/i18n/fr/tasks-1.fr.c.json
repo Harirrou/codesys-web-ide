@@ -1,0 +1,335 @@
+[
+ {
+  "id": "iv-reverse",
+  "level": 3,
+  "plant": "motor",
+  "title": "Entretien : inversion du sens avec pause",
+  "brief": "<b>Grand classique des entretiens.</b> Un moteur à deux sens de marche, mais l’opérateur peut changer de sens <b>sans appuyer sur STOP</b> : un appui sur REV pendant la marche avant coupe K1, attend <b>2 s</b> que le moteur ralentisse, puis enclenche K2 (et de même dans l’autre sens). À l’arrêt, le moteur démarre aussitôt. STOP et le relais thermique (I0.3) arrêtent tout ; le voyant défaut (Q0.3) signale un relais thermique déclenché ; le voyant marche (Q0.2) signale l’un ou l’autre sens. K1 et K2 ne doivent jamais être enclenchés ensemble, et un appui sur les deux boutons ne fait rien.",
+  "hints": [
+   "Deux bits de demande (demande AV, demande AR). L’autre bouton coupe chaque demande : demande AV = (FWD OU demande) ET NON REV ET STOP ET relais thermique OK.",
+   "Une TOF sur chaque contacteur reste à 1 pendant 2 s après sa retombée : « ce sens est encore en train de ralentir ».",
+   "K1 = demande AV ET NON K2 ET NON (arrière encore en rotation). K2 de façon symétrique."
+  ],
+  "tests": [
+   "Marche avant immédiate depuis l’arrêt",
+   "REV en marche avant : arrêt, pause de 2 s, puis marche arrière",
+   "Et retour en marche avant de la même façon",
+   "STOP et relais thermique",
+   "Les deux boutons ensemble : rien"
+  ],
+  "never": [
+   "K1 et K2 étaient enclenchés en même temps : court-circuit !"
+  ]
+ },
+ {
+  "id": "iv-seqstop",
+  "level": 3,
+  "plant": "panel",
+  "title": "Entretien : démarrage en séquence, arrêt en sens inverse",
+  "brief": "<b>Grand classique des entretiens.</b> Trois moteurs (L1, L2, L3). START (PB1) : moteur 1 immédiatement, moteur 2 après <b>3 s</b>, moteur 3 encore <b>3 s</b> plus tard. STOP (I0.3, NF) : moteur 3 arrêté immédiatement, moteur 2 <b>3 s</b> plus tard, moteur 1 encore <b>3 s</b> plus tard (ordre inverse, pour évacuer la matière). Un nouveau START pendant la séquence d’arrêt relance le démarrage.",
+  "hints": [
+   "Un bit de marche (auto-maintien START / STOP).",
+   "Démarrage : TON sur le bit de marche pour le moteur 2 (3 s) et sur le moteur 2 pour le moteur 3 (3 s).",
+   "Arrêt : le moteur 2 reste en marche tant que marche OU (moteur 3 arrêté depuis moins de 3 s) : une TOF sur le moteur 3. Même chose pour le moteur 1 avec une TOF sur le moteur 2."
+  ],
+  "tests": [
+   "Démarrage 1 → 2 → 3, à 3 s d’intervalle",
+   "Arrêt 3 → 2 → 1, à 3 s d’intervalle",
+   "STOP pendant le démarrage"
+  ],
+  "tags": {
+   "Q0.0": "Moteur 1",
+   "Q0.1": "Moteur 2",
+   "Q0.2": "Moteur 3"
+  }
+ },
+ {
+  "id": "iv-testbench",
+  "level": 3,
+  "plant": "panel",
+  "title": "Entretien : banc d’essai temporisé",
+  "brief": "<b>Grand classique des entretiens.</b> Un banc d’essai exécute trois essais l’un après l’autre. START (PB1) : essai 1 (L1) pendant <b>10 s</b>, une pause de <b>5 s</b>, essai 2 (L2) pendant 10 s, une pause de 5 s, essai 3 (L3) pendant 10 s. Ensuite, le voyant <b>Terminé</b> (L8) s’allume jusqu’au START suivant. STOP (I0.3) interrompt tout. Un seul essai à la fois.",
+  "hints": [
+   "Les bits d’étape sont la solution la plus propre : M10.1 essai 1, M10.2 pause, M10.3 essai 2, M10.4 pause, M10.5 essai 3, M10.6 terminé.",
+   "Une temporisation par étape, lancée par son bit d’étape ; son bit de fin fait passer à l’étape suivante (SET de la suivante, RST de celle-ci).",
+   "Ou bien une seule longue temporisation avec des contacts de comparaison sur T0.ET (0–10 s essai 1, 15–25 s essai 2, …) : c’est aussi valable si vous savez l’expliquer."
+  ],
+  "tests": [
+   "Le cycle complet : 10 s, 5 s, 10 s, 5 s, 10 s, terminé",
+   "Ordre des événements",
+   "STOP interrompt ; START recommence"
+  ],
+  "tags": {
+   "Q0.0": "Essai 1",
+   "Q0.1": "Essai 2",
+   "Q0.2": "Essai 3",
+   "Q0.7": "Terminé"
+  }
+ },
+ {
+  "id": "cio-1",
+  "level": 3,
+  "plant": "cylinders",
+  "title": "Mise en service : le test des E/S d’un nouveau poste à vérins",
+  "brief": "Première mise sous tension d’un nouveau poste. Le programme est la séquence A+ B+ C+ C− B− A− déjà testée, mais l’électricien vient tout juste de terminer le câblage. Avant la production, le metteur en service fait un <b>test des E/S</b> : chaque capteur et chaque distributeur une fois, comparés à la liste des E/S. Appuyez sur START et observez : l’ordre est faux. Vérifiez ensuite les capteurs un par un (déplacez un vérin, regardez quelle entrée s’allume dans la table des E/S) et trouvez l’erreur.",
+  "hints": [
+   "Appuyez sur START. Quel vérin bouge en deuxième ? Quelle entrée a provoqué ce mouvement ?",
+   "Dans la table des E/S : quand seul le vérin A est sorti, quelle entrée est à 1 ? D’après la liste des E/S, A sorti = A1 = I0.3.",
+   "Le programme attend I0.3 avant de déplacer B, et I0.5 avant de déplacer C."
+  ],
+  "tests": [
+   "Séquence correcte",
+   "STOP interrompt"
+  ],
+  "options": [
+   {
+    "t": "Le distributeur B est en panne",
+    "why": "On ne demande même pas à B de bouger : Q0.1 ne passe jamais à 1, car le programme ne voit jamais A1 (I0.3)."
+   },
+   {
+    "t": "Les câbles des capteurs A1 et B1 sont inversés sur les bornes d’entrée",
+    "why": "Avec A sorti, c’est I0.5 (B1 dans la liste des E/S) qui passe à 1 au lieu de I0.3. Le programme croit alors que B est sorti et déplace C."
+   },
+   {
+    "t": "La séquence du programme est fausse",
+    "why": "C’est le programme testé, et il fonctionne correctement sur une machine bien câblée. La table des E/S montre la mauvaise entrée pour le vérin A."
+   },
+   {
+    "t": "Le vérin C est câblé sur la sortie du distributeur B",
+    "why": "C bouge quand Q0.2 passe à 1, comme l’indique la liste des E/S. Le problème est côté entrées."
+   }
+  ],
+  "proof": "Le vérin A sorti allume I0.5, le vérin B sorti allumerait I0.3 : les deux fils des capteurs sont inversés sur le bornier. Remettez-les en place (ou corrigez le schéma si c’est le schéma qui était faux), cochez les deux lignes sur la fiche de test des E/S et relancez la séquence. Voilà pourquoi on vérifie chaque entrée une fois, en actionnant le vrai composant, avant le premier cycle automatique."
+ },
+ {
+  "id": "cio-2",
+  "level": 3,
+  "plant": "cylinders",
+  "title": "Mise en service : un distributeur qui déplace le mauvais vérin",
+  "brief": "Le même poste, un autre jour : l’îlot de distributeurs a été remplacé. Appuyez sur START : le vérin A sort, puis le mauvais vérin bouge et la séquence s’arrête. Faites la partie sorties du test des E/S : activez une seule sortie à la fois (en la forçant, ou en observant la table des E/S pendant le cycle) et regardez ce qui bouge.",
+  "hints": [
+   "Quelle sortie le programme active-t-il après A1 ? Quel vérin bouge ?",
+   "Comparez la sortie dans la table des E/S (Q0.1 = distributeur B) avec ce que vous voyez sur la machine.",
+   "Un test des sorties se fait avec une pression d’air réduite et personne dans la machine, une sortie à la fois."
+  ],
+  "tests": [
+   "Séquence correcte",
+   "STOP interrompt"
+  ],
+  "options": [
+   {
+    "t": "Le capteur B1 est en panne",
+    "why": "Le vérin B n’a jamais bougé, B1 ne peut donc pas passer à 1. La question est : pourquoi B n’a-t-il pas bougé quand Q0.1 est passé à 1 ?"
+   },
+   {
+    "t": "Les bobines des distributeurs B et C sont câblées chacune sur la sortie de l’autre",
+    "why": "Q0.1 (distributeur B dans la liste des E/S) est à 1, mais c’est le vérin C qui bouge : les deux fils de sortie sont inversés."
+   },
+   {
+    "t": "Le programme active la mauvaise sortie",
+    "why": "Le programme active Q0.1 après A1, c’est-à-dire le distributeur B d’après la liste des E/S. C’est la sortie qui arrive sur le mauvais distributeur."
+   },
+   {
+    "t": "Le vérin B est bloqué",
+    "why": "C bouge au moment où B devrait bouger : un blocage de B ne ferait pas bouger C."
+   }
+  ],
+  "proof": "Q0.1 est à 1 dans la table des E/S et le vérin C sort : les fils des bobines Y2 et Y3 sont inversés sur le nouvel îlot de distributeurs. Corrigez le câblage et vérifiez chaque sortie une fois : forcez-la, vérifiez que le bon composant bouge, cochez la ligne sur la fiche de test des E/S."
+ },
+ {
+  "id": "prod-1",
+  "level": 3,
+  "plant": "prodcell",
+  "title": "Données de production 1 : compteurs de pièces et andon",
+  "brief": "Le chef d’équipe veut voir sur l’IHM combien de pièces ont été produites. Programmez :<ul><li><b>START</b> (I0.0) / <b>STOP</b> (I0.1, NF) valident la production (Q0.0).</li><li>À chaque <b>cycle terminé</b> (I0.2, une impulsion de 200 ms), comptez une pièce dans <b>MW10</b>, et avec <b>Pièce bonne</b> (I0.3) une pièce bonne dans <b>MW12</b>, sinon un rebut dans <b>MW14</b>. Ne comptez chaque cycle qu’<b>une fois</b> : utilisez le front montant.</li><li><b>Nouvelle équipe</b> (I0.6) remet les trois compteurs à 0.</li><li>Colonne lumineuse <b>andon</b> : vert Q0.1 = en production (validée, pas de défaut I0.4, matière présente I0.5), orange Q0.2 = validée mais sans matière, rouge Q0.3 = défaut machine.</li></ul>",
+  "hints": [
+   "P(I0.2) → un bit d’impulsion, puis trois réseaux ADD. Un simple NO(I0.2) ajouterait 1 à chaque cycle automate pendant l’impulsion de 200 ms.",
+   "Bonne : impulsion ET I0.3 ; rebut : impulsion ET NON I0.3.",
+   "Un seul réseau à trois sorties pour la nouvelle équipe : MOV(0,MW10), MOV(0,MW12), MOV(0,MW14)."
+  ],
+  "tests": [
+   "Chaque pièce comptée une fois : 5 pièces en 10 s",
+   "Rebuts comptés à part (outil usé)",
+   "Pas de comptage à l’arrêt",
+   "Nouvelle équipe : compteurs à 0, le comptage continue",
+   "Andon : vert en production, orange sans matière, rouge en défaut"
+  ],
+  "tags": {
+   "MW10": "Total pièces",
+   "MW12": "Pièces bonnes",
+   "MW14": "Rebuts",
+   "M2.0": "Impulsion cycle terminé",
+   "MW20": "Temps de marche (s)",
+   "MW22": "Temps en défaut (s)",
+   "MW24": "Temps sans matière (s)",
+   "MW26": "Dernier temps de cycle (ms)",
+   "MW28": "Temps requis (s)",
+   "MW30": "Disponibilité %",
+   "MW32": "Performance %",
+   "MW34": "Qualité %",
+   "MW36": "TRS %",
+   "MW38": "D × P / 100"
+  }
+ },
+ {
+  "id": "tod-1",
+  "level": 3,
+  "plant": "building",
+  "title": "Horloge de l’automate 1 : la sonnerie d’équipe",
+  "brief": "Chaque automate possède une <b>horloge temps réel</b>. Ici, elle est déjà lue dans trois mots : <b>AIW10</b> = heure (0–23), <b>AIW11</b> = minute, <b>AIW12</b> = jour de la semaine (1 = lundi … 7 = dimanche). L’horloge tourne 60 × plus vite : une minute d’horloge par seconde. Elle démarre le lundi à 05:00.<br>Faites retentir la <b>sonnerie d’équipe</b> Q0.3 pendant <b>3 s</b> à <b>06:00, 14:00 et 22:00</b>, du <b>lundi au vendredi</b> seulement, une fois par changement d’équipe.",
+  "hints": [
+   "Minute 0 un jour ouvré : CMP(AIW11==0) CMP(AIW12<=5).",
+   "L’heure : trois CMP en parallèle (==6, ==14, ==22), en série avec le bit « minute 0 ».",
+   "La condition dure une minute d’horloge entière : utilisez TP(T1,3s) pour produire une seule sonnerie de 3 s à son début, et NO(T1) pour la sonnerie."
+  ],
+  "tests": [
+   "Lundi 06:00 : la sonnerie retentit 3 s",
+   "Seulement au changement d’équipe : une fois en deux heures",
+   "À 14:00 et 22:00 aussi",
+   "Pas de sonnerie le samedi ni le dimanche"
+  ],
+  "tags": {
+   "M1.0": "Minute 0 un jour ouvré",
+   "M1.1": "Changement d’équipe maintenant",
+   "MW10": "Minutes depuis minuit",
+   "M2.0": "Heures de bureau et nuit",
+   "M2.1": "Plage chauffage lun–ven",
+   "M2.2": "Plage chauffage samedi"
+  }
+ },
+ {
+  "id": "diag-el-ol",
+  "level": 3,
+  "plant": "motor",
+  "title": "Dépannage : le moteur ne démarre pas, et pourtant le relais thermique va bien",
+  "brief": "Après le remplacement d’un câble dans l’armoire, <b>FWD ne démarre plus le moteur</b> et le <b>voyant défaut</b> rouge est allumé. L’électricien contrôle le relais thermique : il n’est <b>pas déclenché</b>, et son bouton de réarmement ne change rien. <i>Le programme est correct et n’a pas été modifié. Faites fonctionner la machine, comparez la vue machine avec la table des E/S, puis choisissez la cause.</i>",
+  "hints": [
+   "Regardez le relais thermique dans la vue machine : est-il déclenché ?",
+   "Regardez maintenant I0.3 dans la table des E/S. L’automate voit-il la même chose que ce que montre la machine ?",
+   "Si le contact du relais est fermé mais que l’entrée lit 0, c’est que le 24 V n’arrive pas. Au multimètre : 24 V sur la borne 96, 0 V sur la borne d’entrée."
+  ],
+  "tests": [
+   "FWD démarre et le moteur continue de tourner",
+   "Un déclenchement du relais thermique arrête le moteur et allume le voyant défaut",
+   "Pas de redémarrage après le réarmement du relais thermique",
+   "Pas de démarrage tant que le relais thermique est déclenché",
+   "STOP arrête"
+  ],
+  "options": [
+   {
+    "t": "Le fil entre le contact 96 et l’entrée I0.3 est coupé",
+    "why": "Le relais n’est pas déclenché, donc 95–96 est fermé, et pourtant l’automate voit 0 sur I0.3. Le 24 V se perd en chemin : un fil coupé ou desserré. Le câblage en NF a rendu cette panne sûre : le moteur ne peut pas démarrer."
+   },
+   {
+    "t": "Le relais thermique a déclenché et doit être réarmé à la main",
+    "why": "La vue machine montre le relais OK, et son réarmement ne change rien."
+   },
+   {
+    "t": "Le programme doit désormais utiliser un contact NF pour I0.3",
+    "why": "N’adaptez jamais le programme à un défaut de câblage. Avec un contact NF, le moteur tournerait alors que le relais thermique est déclenché."
+   },
+   {
+    "t": "La bobine du contacteur moteur K1 a grillé",
+    "why": "Q0.0 ne passe jamais à 1 : l’automate n’essaie même pas d’enclencher K1, car I0.3 lit 0."
+   }
+  ],
+  "proof": "Relais thermique non déclenché (contact 95–96 fermé), mais I0.3 = 0 dans la table des E/S. Au multimètre, pointe noire sur le 0 V : 24 V sur la borne 96, 0 V sur la borne d’entrée de l’automate. Le fil entre les deux est coupé : réparez-le, I0.3 repasse à 1 et le moteur démarre."
+ },
+ {
+  "id": "res-1",
+  "level": 3,
+  "plant": "resstart",
+  "title": "Démarrage par résistances statoriques",
+  "brief": "Un moteur de ventilateur démarre à travers des <b>résistances</b>, pour absorber moins de courant. <ul><li><b>START</b> enclenche en auto-maintien le contacteur de ligne <b>KM1</b> (Q0.0). Le courant passe alors par les résistances.</li><li>Après <b>4 s</b>, le contacteur de bypass <b>KM2</b> (Q0.1) se ferme et court-circuite les résistances.</li><li><b>STOP</b> ou un déclenchement du relais thermique (I0.2 = 0) coupe tout.</li></ul>KM2 trop tôt, c’est un démarrage direct : le disjoncteur déclenche.",
+  "hints": [
+   "Premier réseau : l’auto-maintien habituel pour Q0.0, avec STOP (I0.1) et le contact du relais thermique (I0.2) en série.",
+   "NO(Q0.0) TON(T0,4s) mesure le temps passé sur les résistances.",
+   "Réseau de bypass : NO(Q0.0) NO(T0) COIL(Q0.1). Quand Q0.0 retombe, la tempo et KM2 retombent aussi."
+  ],
+  "tests": [
+   "Démarre à travers les résistances",
+   "Bypass après 4 s, pleine vitesse, sans défaut",
+   "STOP coupe les deux contacteurs",
+   "Un déclenchement du relais thermique coupe tout",
+   "Le démarrage suivant repasse par les résistances"
+  ],
+  "tags": {
+   "T0": "Temps sur résistances"
+  }
+ },
+ {
+  "id": "fx-hold-start",
+  "level": 3,
+  "plant": "conveyor",
+  "title": "Le doigt sur START, sinon rien",
+  "brief": "Un appui bref sur <b>START</b> : le <b>klaxon</b> (Q0.1) retentit pendant <b>3 s</b>, puis le <b>tapis</b> (Q0.0) tourne jusqu’à <b>STOP</b>. STOP pendant l’avertissement annule le démarrage.",
+  "hints": [
+   "Appuyez brièvement sur START et observez la tempo T0 dans la liste des E/S : jusqu’où va-t-elle ?",
+   "Qu’est-ce qui alimente la tempo ? Un bouton-poussoir n’est à 1 qu’une fraction de seconde.",
+   "Mémorisez un bit de demande : NO(I0.0) | NO(I0.1) COIL(M0.0) avec NO(M0.0) en dessous. Alimentez la tempo et le klaxon depuis M0.0, et le tapis depuis T0."
+  ],
+  "tests": [
+   "START maintenu 3 s : klaxon, puis tapis",
+   "Un appui bref suffit",
+   "STOP arrête le tapis, STOP pendant l’avertissement annule"
+  ],
+  "fix": {
+   "complaint": "Le tapis ne démarre que si je garde le doigt sur START pendant trois secondes. L’ancienne machine démarrait avec un seul appui bref.",
+   "why": "La tempo d’avertissement était alimentée directement par le bouton START : elle ne comptait donc que tant que le bouton était maintenu. Une tempo a besoin d’un signal qui reste : un bit mémorisé « démarrage demandé ».",
+   "real": "Très courant après un « ajoute juste un avertissement avant démarrage » : la nouvelle tempo est placée sur le bouton au lieu d’un bit mémoire."
+  }
+ },
+ {
+  "id": "fx-one-more",
+  "level": 3,
+  "plant": "conveyor",
+  "title": "Un carton de trop",
+  "brief": "<b>START</b> lance le tapis (Q0.0). La cellule photoélectrique (I0.2) compte les cartons. Au <b>3e carton</b>, le tapis s’arrête et <b>Lot terminé</b> (Q0.1) s’allume. Le START suivant commence un nouveau lot.",
+  "hints": [
+   "Ajoutez des cartons à la main (pupitre de la machine) et observez MW0 dans la liste des E/S. À quel nombre le tapis s’arrête-t-il ?",
+   "Lisez la comparaison à voix haute : « MW0 est supérieur à 3 ». Quand est-ce vrai pour la première fois ?"
+  ],
+  "tests": [
+   "Le tapis démarre et transporte des cartons",
+   "S’arrête au 3e carton",
+   "START commence un nouveau lot"
+  ],
+  "fix": {
+   "complaint": "Chaque palette doit recevoir 3 cartons. Toutes les palettes en ont 4. Le client les compte.",
+   "why": "La comparaison était « compteur > 3 ». C’est vrai à 4, pas à 3. Pour « quand il atteint 3 », utilisez >= (ou ==).",
+   "real": "L’erreur d’une unité : > au lieu de >=. Elle se cache bien, car la machine fonctionne, simplement avec une pièce de retard."
+  }
+ },
+ {
+  "id": "tc-delay",
+  "level": 3,
+  "plant": "panel",
+  "title": "Chronogramme : allumage en retard, extinction immédiate",
+  "brief": "Le voyant <b>L1</b> suit le commutateur <b>SW1</b>, mais il s’allume en retard. Écrivez le programme qui produit ces chronogrammes. Les tests jouent les signaux d’entrée et comparent vos sorties au chronogramme (un front peut être en avance ou en retard de 0.15 s).",
+  "hints": [
+   "Mesurez sur le chronogramme : combien de temps après SW1 le voyant L1 s’allume-t-il ? Et combien de temps après la retombée de SW1 s’éteint-il ?",
+   "La première mise à 1 est plus courte que le retard : rien ne se passe. Quelle temporisation repart de 0 quand son entrée retombe ?",
+   "NO(I0.4) TON(T0,2s), puis NO(T0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Chronogramme 1 : une mise à 1 courte et une longue",
+   "Chronogramme 2 : trois mises à 1"
+  ],
+  "charts": [
+   {
+    "title": "une mise à 1 courte et une longue",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "trois mises à 1",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ }
+]

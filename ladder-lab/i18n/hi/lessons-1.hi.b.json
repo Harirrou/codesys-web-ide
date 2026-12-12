@@ -1,0 +1,145 @@
+[
+ {
+  "id": "memory-map",
+  "title": "Memory wall: हर address कहाँ रहता है",
+  "summary": "Siemens, CODESYS, Schneider, Omron और Rockwell में address का मतलब क्या है, वह कौन-सी memory इस्तेमाल करता है, दो addresses एक ही memory क्यों हो सकते हैं, और इस bug से कैसे बचें। आज़माने के लिए lamps की दीवार के साथ।",
+  "body": "\n<p>हर PLC की memory एक ही चीज़ है: <b>bits</b> की एक लंबी कतार। 8 bits से एक <b>byte</b> बनता है, 16 bits से एक <b>word</b>, 32 bits से एक <b>double word</b>। Address सिर्फ़ दो बातें बताता है: <b>आप कहाँ से शुरू करते हैं</b> और <b>कितना लेते हैं</b>। Brands इसे अलग-अलग तरह से लिखते हैं। उसके नीचे की memory नहीं बदलती।</p>\n<div class=\"tbl\"><table>\n<tr><th>आप लेते हैं</th><th>Siemens</th><th>CODESYS</th><th>Schneider</th><th>Omron</th><th>Rockwell</th></tr>\n<tr><td>1 bit</td><td><code>M1.4</code></td><td><code>%MX1.4</code></td><td><code>%M5</code>, <code>%MW0.12</code></td><td><code>W0.12</code></td><td>एक BOOL tag</td></tr>\n<tr><td>1 word (16 bits)</td><td><code>MW4</code></td><td><code>%MW2</code></td><td><code>%MW2</code></td><td><code>W2</code>, <code>D2</code></td><td>एक INT tag</td></tr>\n<tr><td>1 double word (32 bits)</td><td><code>MD4</code></td><td><code>%MD1</code></td><td><code>%MD2</code></td><td><code>W2</code> + <code>W3</code></td><td>एक DINT tag</td></tr>\n<tr><td>Number क्या गिनता है</td><td>bytes</td><td>type का size</td><td>words</td><td>words</td><td>कुछ नहीं: नाम</td></tr>\n</table></div>\n<p>एक line की पाँचों entries memory में <b>एक ही जगह</b> हैं। इसीलिए number अलग है: Siemens bytes गिनता है (word byte 4 पर), Schneider और Omron words गिनते हैं (word number 2), CODESYS type के size में गिनता है (double word number 1)।</p>\n<h3>1. दीवार</h3>\n<p>अपना brand चुनें। Lamps पर tap करें, addresses टाइप करें, numbers लिखें। हर tag के नीचे आपको बाकी brands में वही जगह दिखती है। फिर missions करें: ये किसी असली project के सवाल हैं।</p>\n[[hw:memwall]]\n<p>ज़्यादा हिस्सों वाला यही tool अपने पेज पर है: <a href=\"#memory\">Memory और addresses</a> (variables declare करना, I/O card, tag tables)।</p>\n<h3>2. तीन नियम जो हर brand में लागू हैं</h3>\n<ol>\n<li><b>बड़ी value एक से ज़्यादा जगह लेती है।</b> Double word दो words है, या चार bytes। Address सिर्फ़ शुरुआत दिखाता है। इसलिए अगला खाली address “+1” नहीं है।</li>\n<li><b>दो addresses एक ही memory हो सकते हैं।</b> Siemens: MW4 और MW5। Schneider: %MD2 और %MD3। Omron: W2 पर 32-bit value, और W3। CODESYS: %MD1 और %MW3। एक में लिखने से दूसरा बदल जाता है।</li>\n<li><b>Bit किसी number के अंदर रह सकता है।</b> Siemens का M4.0 MW4 में, Omron का W4.08 W4 में, CODESYS का %MX8.0 %MW4 में। वहाँ flag बदलने से number बदल जाता है। सिर्फ़ Schneider के %M bits और tags की अपनी अलग memory होती है।</li>\n</ol>\n<div class=\"tbl\"><table>\n<tr><th>Brand</th><th>जाल</th><th>सुरक्षित तरीका</th></tr>\n<tr><td>Siemens</td><td>MW10 और MW11 में byte 11 साझा है। MD20 में MW22 आ जाता है। M10.0 MW10 का एक bit है। High byte पहले: MW4 = 1 से M5.0 ON हो जाता है</td><td>MW 2 के steps में, MD 4 के steps में</td></tr>\n<tr><td>CODESYS, TwinCAT, Schneider M241</td><td>%MD1 यानी %MW2 और %MW3: numbers दूर-दूर दिखते हैं। %MX4.0 %MW2 का एक bit है</td><td>%MD और %MW areas को न मिलाएँ। बेहतर: बिना address वाले variables</td></tr>\n<tr><td>Schneider M221, M340, M580</td><td>%MD2 यानी %MW2 और %MW3, इसलिए %MD2 और %MD3 overlap करते हैं</td><td>%MD 2 के steps में। %M bits सुरक्षित हैं</td></tr>\n<tr><td>Omron CP / CJ</td><td>D100 पर 32-bit value D101 भी लेती है, और address में कुछ नहीं दिखता। W10.05 W10 का एक bit है</td><td>32-bit words की list रखें। Flags और numbers अलग-अलग words में</td></tr>\n<tr><td>Rockwell, Omron NJ / NX</td><td>Overlap नहीं होता। जोखिम दूसरा है: गलत type या अस्पष्ट नाम</td><td>हर tag के लिए एक साफ़ नाम और सही type</td></tr>\n</table></div>\n<h3>3. यह bug दिखना इतना मुश्किल क्यों है</h3>\n<p>हर rung सही है। हर rung अकेले test करने पर काम करती है। Program में कोई error या warning नहीं है। सिर्फ़ दोनों साथ मिलकर टूटते हैं, और values random दिखती हैं: 256, 257, दो गुना गिनने वाला counter, alarm reset करने पर रुकने वाला motor। जब numbers बदल रहे हों और कोई rung उन्हें न लिख रही हो, तो सबसे पहले <b>overlap</b> के बारे में सोचें।</p>\n<h3>4. Professionals इससे कैसे बचते हैं</h3>\n<ul>\n<li><b>Addresses बिल्कुल इस्तेमाल न करें।</b> हर value को नाम और type दें: Siemens में data block, Rockwell में tag, CODESYS या Sysmac Studio में variable। जगह software खुद ढूँढता है। आज हर brand में यही सामान्य तरीका है।</li>\n<li>अगर addresses इस्तेमाल करने ही पड़ें: <b>एक list</b> रखें, blocks में। Flags एक area में, words दूसरे में, 32-bit values तीसरे में, हर एक का अपना step।</li>\n<li>वह tool इस्तेमाल करें जो memory दिखाता है: TIA Portal में assignment list, CX-Programmer में memory view या address usage, आपके software का cross-reference। PLC Start के Lab में: <b>Cross-ref</b> और <b>Live memory</b>।</li>\n</ul>\n<div class=\"callout where\"><b>PLC Start के Lab में</b> bits और words सामान्यतः अलग रखे जाते हैं, ताकि शुरुआत करने वाला flag से counter न बिगाड़ दे। असली चीज़ पाने के लिए I/O list खोलें और M memory को <b>Real S7</b> पर कर दें। तीन <b>Fault खोजें</b> cases असली S7 memory पर चलते हैं। I/O list में <b>Live memory</b> आपका program चलते समय lamps दिखाती है।</div>\n<details class=\"callout tip\"><summary>अभ्यास (Siemens): क्या यह list overlap से मुक्त है? M10.0, MW10, MW12, MD14, MW16</summary><p>नहीं, दो बार। <b>M10.0</b> byte 10 में है, और MW10 bytes 10 और 11 इस्तेमाल करता है। और <b>MD14</b> bytes 14, 15, 16, 17 इस्तेमाल करता है, इसलिए <b>MW16</b> उसके अंदर है। एक साफ़ list: M0.0, MW10, MW12, MD14, MW18।</p></details>\n<details class=\"callout tip\"><summary>अभ्यास (Schneider): क्या यह list overlap से मुक्त है? %MW10, %MD11, %MD12, %M11</summary><p>नहीं, एक बार। <b>%MD11</b> यानी %MW11 और %MW12। <b>%MD12</b> यानी %MW12 और %MW13। दोनों में %MW12 साझा है। %MW10 दोनों से मुक्त है, और %M11 अपनी memory वाला bit है। एक साफ़ list: %MW10, %MD11, %MD13, %M11।</p></details>\n<details class=\"callout tip\"><summary>अभ्यास (Omron): D100 में 32-bit total है। अगला 16-bit counter कहाँ रखा जा सकता है?</summary><p><b>D102।</b> Total D100 (low हिस्सा) और D101 इस्तेमाल करता है। Program में D101 खाली दिखता है, पर वह total का ऊपरी आधा हिस्सा है।</p></details>",
+  "takeaways": [
+   "Address = कहाँ से शुरू + कितना लेता है। Brand बदलने पर सिर्फ़ लिखने का तरीका बदलता है।",
+   "32-bit value दो words या चार bytes लेती है: अगला खाली स्थान +1 नहीं है।",
+   "Siemens bytes गिनता है, Schneider और Omron words गिनते हैं, CODESYS type के size में गिनता है।",
+   "Bit किसी number के अंदर बैठ सकता है (Schneider के %M bits और tags में नहीं)।",
+   "हर brand में सबसे अच्छा: नाम और types, जगह software तय करे।"
+  ],
+  "mistakes": [
+   "Siemens: MW10 और MW11 को दो counters की तरह इस्तेमाल करना, या MD20 के ठीक बाद MW22।",
+   "Schneider: %MD2 और %MD3 को दो totals की तरह।",
+   "Omron: D100 में 32-bit value होने पर D101 इस्तेमाल करना। Counter word के अंदर flag bit रखना।",
+   "CODESYS: एक ही area में %MD और %MW मिलाना।",
+   "एक word में 0 लिखकर 8 flags साफ़ करना: 16 bits साफ़ हो जाते हैं।"
+  ]
+ },
+ {
+  "id": "memory-bits",
+  "title": "Internal memory bits (M)",
+  "summary": "ऐसे relays जो सिर्फ़ PLC के अंदर होते हैं, मुफ़्त इस्तेमाल करने के लिए, और logic को structure देने का तरीका।",
+  "body": "\n<h3>यह क्या है</h3>\n<p><b>M bits</b> (internal relays, markers, flags, BOOL variables) ऐसे bits हैं जिनसे कोई terminal जुड़ा नहीं होता। इन्हें कहीं भी coils और contacts की तरह इस्तेमाल करें।</p>\n<h3>इन्हें क्यों इस्तेमाल करें</h3>\n<ul>\n<li><b>किसी state को नाम दें:</b> M0.1 “system running” को समझना आसान है, बजाय हर जगह पूरी start/stop logic दोहराने के (आपका video ठीक यही करता है)।</li>\n<li><b>नतीजा दोबारा इस्तेमाल करें:</b> “सारे guards बंद AND हवा OK AND कोई fault नहीं” एक बार calculate करें, बीस rungs में इस्तेमाल करें।</li>\n<li><b>फ़ैसलों को outputs से अलग करें:</b> फ़ैसला M bits में लें, फिर outputs उन फ़ैसलों से चलाएँ। बाद में बदलना आसान होता है।</li>\n<li><b>Steps और modes:</b> step bits, auto/manual mode, alarm flags।</li>\n</ul>\n[[sim:mem]]\n<div class=\"callout tip\"><b>Professionals का pattern:</b> Inputs → <i>conditions</i> (M bits) → <i>sequence/steps</i> (M bits) → <i>outputs</i> (Q)। हर layer सिर्फ़ अपनी पिछली layer को देखती है।</div>",
+  "takeaways": [
+   "M bits मुफ़्त internal relays हैं।",
+   "Condition एक बार calculate करें, कई बार इस्तेमाल करें।"
+  ],
+  "mistakes": [
+   "एक ही M bit को दो coils से चलाना (double coil)।"
+  ],
+  "sims": {
+   "mem": {
+    "inputs": {
+     "I0.4": "Guard 1",
+     "I0.5": "Guard 2",
+     "I0.6": "Air OK",
+     "I0.0": "Jog"
+    },
+    "outputs": {
+     "Q0.0": "Ready",
+     "Q0.1": "Motor"
+    }
+   }
+  }
+ },
+ {
+  "id": "interlock",
+  "title": "Interlocking",
+  "summary": "ऐसी दो चीज़ों को एक साथ होने से रोकना जो कभी साथ नहीं होनी चाहिए, जैसे forward और reverse।",
+  "body": "\n<h3>यह क्या है</h3>\n<p><b>Interlock</b> किसी एक action को तब रोकता है जब उसका टकराने वाला दूसरा action active हो। क्लासिक उदाहरण: reversing motor के दो contactors होते हैं, K1 forward और K2 reverse। अगर दोनों बंद हो जाएँ, तो दो phases short हो जाती हैं। धमाका।</p>\n<p>K1 की rung में <b>K2 का NC contact</b> लगाएँ, और K2 की rung में <b>K1 का NC contact</b>।</p>\n[[sim:il]]\n<h3>सुरक्षा की परतें</h3>\n<ol>\n<li><b>Software interlock</b> (यह पाठ): program में NC contacts।</li>\n<li><b>Hardware interlock:</b> K1/K2 के auxiliary NC contacts दूसरे coil के series में wired होते हैं, ताकि program गलत होने पर भी PLC दोनों को बंद न कर सके।</li>\n<li><b>Mechanical interlock:</b> दोनों contactors के बीच एक lever।</li>\n</ol>\n<p>असली मशीनें तीनों इस्तेमाल करती हैं। जो भी चीज़ उपकरण नष्ट कर सकती है या लोगों को चोट पहुँचा सकती है, उसके लिए सिर्फ़ software पर भरोसा कभी न करें।</p>\n<div class=\"callout where\"><b>कहाँ:</b> forward/reverse, star/delta, up/down hoists, valves का open/close, दो cylinders जो टकरा सकते हैं, वह door जो press चलने से पहले बंद होना चाहिए।</div>",
+  "takeaways": [
+   "Interlock = टकराने वाले output का NC contact।",
+   "जो भी खतरनाक हो उसके लिए software + hardware + mechanical।"
+  ],
+  "mistakes": [
+   "सिर्फ़ एक दिशा में interlock लगाना।",
+   "सुरक्षा के लिए सिर्फ़ program पर निर्भर रहना।"
+  ],
+  "sims": {
+   "il": {
+    "note": "Forward start करें, फिर REV दबाएँ: STOP दबाने तक कुछ नहीं होता।",
+    "inputs": {
+     "I0.0": "FWD",
+     "I0.1": "REV",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "K1 fwd",
+     "Q0.1": "K2 rev"
+    }
+   }
+  }
+ },
+ {
+  "id": "edges",
+  "title": "Edges और one-shots (triggers)",
+  "summary": "किसी signal के बदलने के पल पर एक बार कुछ करना, जब तक वह ON रहे तब तक नहीं। Rising और falling edges, अंदर से ये कैसे काम करते हैं, outputs और timers पर edges, और क्लासिक जाल।",
+  "body": "\n<h3>Level या edge?</h3>\n<p>सामान्य contact <b>level</b>-sensitive होता है: जितने scans तक bit 1 है, उतने scans तक true। <b>Edge</b> contact (एक <b>trigger</b>, एक <b>one-shot</b>) ठीक <b>एक scan</b> के लिए true होता है:</p>\n<ul>\n<li><code>-|P|-</code> <b>rising edge</b>: वह scan जिसमें bit 0 → 1 होता है (जिस पल आप दबाते हैं)।</li>\n<li><code>-|N|-</code> <b>falling edge</b>: वह scan जिसमें bit 1 → 0 होता है (जिस पल आप छोड़ते हैं)।</li>\n</ul>\n<div class=\"sfc-wrap\"><svg class=\"sfc\" viewBox=\"0 0 560 250\" width=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"NO, P और N contacts का timing diagram\"><g font-family=\"IBM Plex Mono, monospace\" font-size=\"11\" fill=\"currentColor\"><line x1=\"120.0\" y1=\"14\" x2=\"120.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"146.2\" y1=\"14\" x2=\"146.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"172.5\" y1=\"14\" x2=\"172.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"198.8\" y1=\"14\" x2=\"198.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"225.0\" y1=\"14\" x2=\"225.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"251.2\" y1=\"14\" x2=\"251.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"277.5\" y1=\"14\" x2=\"277.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"303.8\" y1=\"14\" x2=\"303.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"330.0\" y1=\"14\" x2=\"330.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"356.2\" y1=\"14\" x2=\"356.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"382.5\" y1=\"14\" x2=\"382.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"408.8\" y1=\"14\" x2=\"408.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"435.0\" y1=\"14\" x2=\"435.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"461.2\" y1=\"14\" x2=\"461.2\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"487.5\" y1=\"14\" x2=\"487.5\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"513.8\" y1=\"14\" x2=\"513.8\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><line x1=\"540.0\" y1=\"14\" x2=\"540.0\" y2=\"216\" stroke=\"currentColor\" stroke-opacity=\".15\"/><text x=\"120\" y=\"236\" font-size=\"10\" fill-opacity=\".7\">हर column = एक scan (10 ms)</text><text x=\"8\" y=\"48\" font-weight=\"700\">बटन I0.0</text><path d=\"M120.0 56.0 L146.2 56.0 L146.2 56.0 L172.5 56.0 L172.5 56.0 L198.8 56.0 L198.8 56.0 L198.8 30.0 L225.0 30.0 L225.0 30.0 L251.2 30.0 L251.2 30.0 L277.5 30.0 L277.5 30.0 L303.8 30.0 L303.8 30.0 L330.0 30.0 L330.0 30.0 L356.2 30.0 L356.2 30.0 L382.5 30.0 L382.5 30.0 L408.8 30.0 L408.8 30.0 L408.8 56.0 L435.0 56.0 L435.0 56.0 L461.2 56.0 L461.2 56.0 L487.5 56.0 L487.5 56.0 L513.8 56.0 L513.8 56.0 L540.0 56.0\" fill=\"none\" stroke=\"#1a9b4b\" stroke-width=\"2.5\"/><text x=\"8\" y=\"98\" font-weight=\"700\">NO(I0.0)</text><path d=\"M120.0 106.0 L146.2 106.0 L146.2 106.0 L172.5 106.0 L172.5 106.0 L198.8 106.0 L198.8 106.0 L198.8 80.0 L225.0 80.0 L225.0 80.0 L251.2 80.0 L251.2 80.0 L277.5 80.0 L277.5 80.0 L303.8 80.0 L303.8 80.0 L330.0 80.0 L330.0 80.0 L356.2 80.0 L356.2 80.0 L382.5 80.0 L382.5 80.0 L408.8 80.0 L408.8 80.0 L408.8 106.0 L435.0 106.0 L435.0 106.0 L461.2 106.0 L461.2 106.0 L487.5 106.0 L487.5 106.0 L513.8 106.0 L513.8 106.0 L540.0 106.0\" fill=\"none\" stroke=\"#1a9b4b\" stroke-width=\"2.5\"/><text x=\"8\" y=\"148\" font-weight=\"700\">P(I0.0)</text><path d=\"M120.0 156.0 L146.2 156.0 L146.2 156.0 L172.5 156.0 L172.5 156.0 L198.8 156.0 L198.8 156.0 L198.8 130.0 L225.0 130.0 L225.0 130.0 L225.0 156.0 L251.2 156.0 L251.2 156.0 L277.5 156.0 L277.5 156.0 L303.8 156.0 L303.8 156.0 L330.0 156.0 L330.0 156.0 L356.2 156.0 L356.2 156.0 L382.5 156.0 L382.5 156.0 L408.8 156.0 L408.8 156.0 L435.0 156.0 L435.0 156.0 L461.2 156.0 L461.2 156.0 L487.5 156.0 L487.5 156.0 L513.8 156.0 L513.8 156.0 L540.0 156.0\" fill=\"none\" stroke=\"#e9a100\" stroke-width=\"2.5\"/><text x=\"8\" y=\"198\" font-weight=\"700\">N(I0.0)</text><path d=\"M120.0 206.0 L146.2 206.0 L146.2 206.0 L172.5 206.0 L172.5 206.0 L198.8 206.0 L198.8 206.0 L225.0 206.0 L225.0 206.0 L251.2 206.0 L251.2 206.0 L277.5 206.0 L277.5 206.0 L303.8 206.0 L303.8 206.0 L330.0 206.0 L330.0 206.0 L356.2 206.0 L356.2 206.0 L382.5 206.0 L382.5 206.0 L408.8 206.0 L408.8 206.0 L408.8 180.0 L435.0 180.0 L435.0 180.0 L435.0 206.0 L461.2 206.0 L461.2 206.0 L487.5 206.0 L487.5 206.0 L513.8 206.0 L513.8 206.0 L540.0 206.0\" fill=\"none\" stroke=\"#2c6cc4\" stroke-width=\"2.5\"/><text x=\"229.0\" y=\"142\" font-size=\"10\">0 → 1 पर एक scan</text><text x=\"439.0\" y=\"192\" font-size=\"10\">1 → 0 पर एक scan</text></g></svg></div>\n<h3>यह क्यों ज़रूरी है</h3>\n<p>बटन दबाना लगभग 200 ms चलता है: 20 scans। जो भी चीज़ <i>जोड़ती है</i>, <i>toggle करती है</i>, <i>shift करती है</i> या <i>अगले step पर जाती है</i>, वह 20 बार हो जाएगी। Edges उसे एक बार होने देते हैं।</p>\n[[sim:edge]]\n<h3>Falling edge कब इस्तेमाल करें</h3>\n<ul>\n<li><b>छोड़ने पर start</b>: टेप से चिपका या अटका हुआ START बटन मशीन को कभी start नहीं कर सकता।</li>\n<li><b>कोई part sensor से हट गया</b>: box तब गिनें जब वह पूरी तरह निकल जाए, या अगला box तभी छोड़ें जब पिछला जा चुका हो।</li>\n<li><b>कुछ रुक गया</b>: motor output पर N कारण चाहे जो हो, रुकने की गिनती करता है।</li>\n</ul>\n<h3>P contact अंदर से कैसे काम करता है</h3>\n<p>PLC signal की <b>पिछले scan</b> की value एक memory bit में रखता है। Rising edge = “अभी 1 AND पिछले scan में 0”। आप इसे खुद दो rungs से बना सकते हैं, और आपको इसे पढ़ना आना चाहिए: पुराने programs में यह भरा पड़ा है।</p>\n[[sim:own]]\n<p>क्रम मायने रखता है: edge वाली rung उस rung से <b>पहले</b> आनी चाहिए जो signal को store करती है, वरना वह signal की तुलना खुद से करती है और कभी fire नहीं होती। Falling edge के लिए: NC(signal) NO(पिछला scan)।</p>\n<h3>Edges किसी भी bit पर काम करते हैं</h3>\n<p>सिर्फ़ buttons पर नहीं: output पर (motor पर P = “motor अभी-अभी start हुआ”), timer के done bit पर (“समय अभी-अभी पूरा हुआ”), counter के done bit पर (“box अभी-अभी full हुआ”), step bit पर (“हम अभी step 3 में आए”)। Timer या counter के done bit का edge, उनके खत्म होने पर कुछ <b>एक बार</b> करने का बहुत आम तरीका है।</p>\n<h3>Toggle trick (एक बटन से ON/OFF)</h3>\n<p>Rung 1 एक scan का pulse बनाती है। Rung 2 उस pulse पर lamp को पलट देती है: <code>Lamp := Pulse XOR Lamp</code>।</p>\n[[sim:toggle]]\n<h3>हर brand में वही चीज़</h3>\n<div class=\"tbl\"><table>\n<tr><th>PLC Start</th><th>TIA Portal</th><th>Studio 5000</th><th>CODESYS</th></tr>\n<tr><td>P(I0.0)</td><td>-|P|- अपने edge memory bit के साथ (contact के नीचे लिखा), या R_TRIG</td><td>XIC(I0.0)ONS(storage bit), या OSR</td><td>-|P|- या एक R_TRIG instance</td></tr>\n<tr><td>N(I0.0)</td><td>-|N|- अपने edge memory bit के साथ, या F_TRIG</td><td>XIO(I0.0)ONS(storage bit), या OSF</td><td>-|N|- या एक F_TRIG instance</td></tr>\n</table></div>\n<h3>जाल</h3>\n<ul>\n<li><b>Edge नहीं</b>: level contact पर ADD, MOV, SHRB या toggle बटन दबे रहने तक हर scan चलता है।</li>\n<li><b>साझा edge memory</b>: TIA Portal और Studio 5000 में हर edge की अपनी memory (storage) bit होती है। दो edges के लिए एक ही इस्तेमाल करने से एक कभी fire नहीं होता। PLC Start हर edge को अपने आप अलग bit देता है।</li>\n<li><b>Lamp पर एक scan का pulse</b>: 10 ms के लिए ON, किसी को दिखता नहीं। Pulse को SET, toggle, count या timer start करने के लिए इस्तेमाल करें।</li>\n<li><b>Bounce करते contacts और noisy signals</b>: एक दबाव के लिए कई edges। पहले filter करें, फिर edge लें (“Triggers in practice” देखें)।</li>\n</ul>\n<div class=\"callout where\"><b>कहाँ:</b> parts गिनना, totals में जोड़ना, एक बटन से modes toggle करना, alarms acknowledge करना, sequence का step ठीक एक बार आगे बढ़ाना, events log करना, छोड़ने पर start करना।</div>",
+  "takeaways": [
+   "P = 0→1 पर एक scan, N = 1→0 पर एक scan।",
+   "गिनने, जोड़ने, toggle करने, shift करने और steps के लिए edges इस्तेमाल करें।",
+   "अंदर से edge signal की तुलना पिछले scan की उसकी value से करता है।",
+   "Edges किसी भी bit पर काम करते हैं: outputs, timers, counters, steps।",
+   "हर edge को अपनी memory चाहिए।"
+  ],
+  "mistakes": [
+   "Level contact के साथ ADD या MOV: हर scan चलता है।",
+   "दो जगह एक ही edge memory इस्तेमाल करना।",
+   "हाथ से बनाए edge में “याद रखो” वाली rung को edge वाली rung के ऊपर रखना।",
+   "Lamp पर एक scan का pulse लगाना।"
+  ],
+  "sims": {
+   "edge": {
+    "note": "एक बार दबाकर रखें। MW0 तेज़ी से बढ़ता है (हर scan में +1), MW2 दबाने पर ठीक 1 जोड़ता है, MW4 छोड़ने पर 1 जोड़ता है।",
+    "inputs": {
+     "I0.0": "बटन"
+    },
+    "outputs": {}
+   },
+   "own": {
+    "note": "बटन दबाए रखते हुए एक बार में एक scan चलाने के लिए Step इस्तेमाल करें: M0.0 सिर्फ़ पहले scan में 1 है, क्योंकि उसके बाद M1.0 याद रखता है कि बटन पहले से दबा है।",
+    "inputs": {
+     "I0.0": "बटन"
+    },
+    "outputs": {}
+   },
+   "toggle": {
+    "inputs": {
+     "I0.0": "ON/OFF"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "scan-traps",
+  "title": "Scan traps: rung का क्रम और double coils",
+  "summary": "एक output के लिए एक ही coil क्यों होना चाहिए, और rung का क्रम व्यवहार क्यों बदल देता है।",
+  "body": "\n<h3>Double coil syndrome</h3>\n<p>दो rungs में एक ही address वाले दो सामान्य coils: rung 1 Q0.0 = 1 करती है, rung 2 उसे तुरंत वापस 0 कर देती है, और terminal तक सिर्फ़ <b>आखिरी</b> rung का जवाब पहुँचता है। ऐसा लगता है कि PB1 दबाने से कुछ नहीं होता।</p>\n[[sim:dbl]]\n<p>हल: <b>हर output के लिए एक coil</b>। सारी conditions को branches के साथ एक rung में मिलाएँ, या हिस्सों को M bits में calculate करके उन्हें OR करें।</p>\n<p>PLC Start का checker इसे <b>“Double coil”</b> के रूप में flag करता है। कई असली tools चेतावनी नहीं देते (TIA Portal और Studio 5000 आम तौर पर इसे चुपचाप होने देते हैं): cross-reference list इस्तेमाल करें।</p>\n<h3>Rung का क्रम</h3>\n<p>क्योंकि rungs ऊपर से नीचे solve होती हैं, rung 5 में लिखा bit rung 6 को <i>उसी</i> scan में दिखता है, पर rung 4 को सिर्फ़ <i>अगले</i> scan में। आम तौर पर यह नुकसानदेह नहीं है, पर इनमें मायने रखता है:</p>\n<ul>\n<li>Set/reset की priority (नीचे वाली जीतती है)।</li>\n<li>एक scan के pulses: जो pulse उसे इस्तेमाल करने वाली rung के <i>नीचे</i> बनता है, वह कभी दिखता नहीं।</li>\n<li>वे sequences जिन्हें हर scan में सिर्फ़ एक step आगे बढ़ना चाहिए।</li>\n</ul>\n<div class=\"callout tip\"><b>Trick:</b> Simulator में <b>Step</b> इस्तेमाल करके rung-दर-rung चलें, और scan के बीच में bit को बदलते देखें।</div>",
+  "takeaways": [
+   "एक output, एक coil।",
+   "बाद की rungs जीतती हैं; ऊपर की rungs बदलाव अगले scan में ही देखती हैं।"
+  ],
+  "mistakes": [
+   "Bug ठीक करते समय उसी output के लिए “बस एक और rung” जोड़ देना।"
+  ],
+  "sims": {
+   "dbl": {
+    "note": "PB2 काम करता है, PB1 कुछ नहीं करता: rung 2 हर scan में उसे overwrite कर देती है।",
+    "inputs": {
+     "I0.0": "PB1",
+     "I0.1": "PB2"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ }
+]

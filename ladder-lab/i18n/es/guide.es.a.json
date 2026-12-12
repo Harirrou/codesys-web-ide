@@ -1,0 +1,213 @@
+{
+ "remote": {
+  "how": [
+   "Tu PLC envía una life word por AQW30; el dispositivo remoto la devuelve por AIW30 unos 60 ms después. El canal 2 hace lo mismo en AQW31 / AIW31.",
+   "Las fallas: el remoto se congela (el eco deja de cambiar), responde solo cada 2 s o se corta el cable (el eco lee 0). El canal 2 puede congelarse por sí solo.",
+   "Un buen watchdog comprueba que el eco siga CAMBIANDO, no que sea igual a la life word: el eco siempre llega un poco tarde."
+  ]
+ },
+ "valvebench": {
+  "how": [
+   "El cilindro A va con una válvula 5/2 biestable: Y1 sale, Y2 entra. La válvula recuerda su posición, así que basta un pulso.",
+   "El cilindro B va con una válvula 5/3 de centro cerrado: Y3 sale, Y4 entra, las dos apagadas = se detiene y se mantiene en cualquier punto.",
+   "La elevación C cuelga una carga de una válvula 5/3 de centro cerrado: Y5 sube, Y6 baja, las dos apagadas = la carga se mantiene. Prueba la falla «la válvula C pierde»: la carga baja poco a poco.",
+   "Activar a la vez las dos bobinas de una misma válvula es siempre un error de programa: el dibujo lo marca en rojo."
+  ]
+ },
+ "panel": {
+  "how": [
+   "Un banco de pruebas para lógica pequeña: pulsadores PB1–PB3 (cableados NO), un pulsador STOP cableado NC (lee 1 hasta que se pulsa), interruptores con enclavamiento SW1–SW4 y pilotos L1–L8.",
+   "Aquí nada se puede romper, así que úsalo para probar cualquier rung de las lecciones."
+  ]
+ },
+ "motor": {
+  "how": [
+   "Dos contactores alimentan el motor: K1 giro adelante, K2 giro inverso (K2 intercambia dos fases). Los dos a la vez son un cortocircuito, una falla.",
+   "El contacto del relé térmico (I0.3) lee 1 mientras está sano. «Disparar térmico» lo abre, como un motor sobrecalentado.",
+   "Programa habitual: dos rungs de seal-in con STOP y el térmico en serie, cada uno con un contacto NC de enclavamiento del otro contactor."
+  ]
+ },
+ "conveyor": {
+  "how": [
+   "La cinta se mueve mientras Q0.0 está activa y tarda 4 s de extremo a extremo. Las cajas caen en el cajón al final.",
+   "La fotocélula I0.2 vale 1 mientras una caja tapa el haz. Q0.2 pone en marcha un alimentador que deja caer una caja cada 1.5 s, o pulsa «Soltar una caja».",
+   "Programa habitual: un latch de marcha y paro más un CTU que cuenta la fotocélula."
+  ]
+ },
+ "tank": {
+  "how": [
+   "La bomba de llenado sube el nivel un 10 %/s. La válvula de vaciado y la «Demanda del consumidor» lo bajan.",
+   "Interruptores de nivel: I0.2 = por encima del 20 %, I0.3 = por encima del 80 %. Hacer funcionar la bomba al 100 % es una falla de desbordamiento.",
+   "Programa habitual: un latch de automático, SET de la bomba por debajo de LOW y RESET en HIGH (histéresis)."
+  ]
+ },
+ "traffic": {
+  "how": [
+   "Semáforo de coches: Q0.0 rojo, Q0.1 amarillo, Q0.2 verde. Peatones: Q0.3 cruzar, Q0.4 no cruzar. Los coches se detienen en la línea si no hay verde.",
+   "Cruzar a la vez que el verde o el amarillo es una falla.",
+   "Programa habitual: tres timers TON encadenados, o un CASE con un timer en ST."
+  ]
+ },
+ "cylinders": {
+  "how": [
+   "Tres cilindros neumáticos con retorno por muelle. Válvula activada = salir (1 s), válvula desactivada = entrar.",
+   "Sensores reed en ambos extremos: A0 = A en reposo, A1 = A fuera, y lo mismo para B y C.",
+   "Programa habitual: una secuencia de pasos en la que cada movimiento espera su sensor de final. El circuito de tu vídeo está cargado como ejemplo.",
+   "Selector de modo OFF / MAN / AUTO en I1.0 (MAN) e I1.1 (AUTO), más pulsadores de jog A, B, C (I1.2 … I1.4) para movimientos manuales. Los programas que no los leen funcionan en cualquier posición. Mira el proyecto «Modos de operación»."
+  ]
+ },
+ "garage": {
+  "how": [
+   "Los motores SUBIR / BAJAR mueven la puerta en 4 s. Los finales de carrera I0.3 (abierta) e I0.4 (cerrada) indican dónde está. Llegar a un extremo con el motor en marcha es una falla de bloqueo.",
+   "La barrera de seguridad I0.5 vale 1 cuando está libre y 0 cuando hay algo en el hueco de la puerta. Cerrar sobre el obstáculo es una falla.",
+   "Programa habitual: latches de motor reversible + finales de carrera + «invertir si la barrera se bloquea mientras cierra»."
+  ]
+ },
+ "parking": {
+  "how": [
+   "«Entra un coche» / «Sale un coche» dan un pulso de 0.3 s al sensor de entrada / salida y mueven un coche hacia dentro o hacia fuera.",
+   "Carteles: Q0.0 COMPLETO, Q0.1 LIBRE.",
+   "Programa habitual: CTU en la entrada y CTD en la salida con el mismo número de counter."
+  ]
+ },
+ "stardelta": {
+  "how": [
+   "KM principal + KY estrella arrancan el motor con aproximadamente un tercio de la corriente; después de unos segundos KY se abre y KΔ se cierra para dar plena potencia.",
+   "KY y KΔ juntos son un cortocircuito. Arrancar directamente en triángulo dispara el magnetotérmico. El amperímetro muestra la corriente.",
+   "Programa habitual: latch de marcha, TON para el tiempo en estrella, rungs de estrella y triángulo con enclavamiento."
+  ]
+ },
+ "bottling": {
+  "how": [
+   "Las botellas avanzan por la cinta. I0.2 = botella en posición bajo la llenadora, I0.3 = esa botella está llena.",
+   "Abrir la válvula sin botella derrama; avanzar mientras se llena salpica; llenar de más desborda.",
+   "Programa habitual: empezar a llenar en el RISING EDGE de «en posición». La botella sigue ahí después de llenar."
+  ]
+ },
+ "mixer": {
+  "how": [
+   "Las válvulas A y B llenan el depósito, el agitador mezcla, la resistencia añade 10 °C/s (¡solo con líquido dentro!) y el vaciado lo deja vacío.",
+   "Sensores: nivel 40 %, nivel 80 %, no vacío, temperatura ≥ 60 °C.",
+   "Cada lote vaciado se evalúa: receta 50/50, mezclado al menos 4 s, calentado a 60 °C."
+  ]
+ },
+ "elevator": {
+  "how": [
+   "La cabina se mueve media planta por segundo. Los sensores de planta I0.3–I0.5 están activos en cada planta. La puerta se abre en 1 s; I0.6 = puerta cerrada.",
+   "Moverse con la puerta abierta, o pasar de la planta 1 o 3, es una falla.",
+   "Programa habitual: llamadas memorizadas, última planta en una word, «llamada por encima / por debajo» decide el sentido."
+  ]
+ },
+ "lift": {
+  "how": [
+   "Cinco plantas: G, 1, 2, 3, 4. Los sensores de zona de puerta I2.0 … I2.4 están activos solo mientras la cabina está a nivel con una planta. Levas de reducción: I3.0 en los últimos 0.35 de planta por debajo de cada planta, I3.1 por encima de cada planta.",
+   "Izado: SUBIR Q0.0 / BAJAR Q0.1, lento (0.25 planta/s) o con RÁPIDA Q0.2 (1 planta/s, con aceleración y deceleración). Apagar el izado a plena velocidad es una parada brusca (se cuenta). Pasar de G o de 4 golpea el final de carrera extremo.",
+   "Operador de puerta: ABRIR Q0.3 / CERRAR Q0.4 con finales I3.4 (abierta) e I3.5 (cerrada). Abrir entre plantas, desplazarse con la puerta abierta y cerrar sobre un pasajero (fotocélula I3.3) son fallas.",
+   "Botones: botonera de cabina I0.0 … I0.4 (G … 4), abrir puerta I0.5, cerrar puerta I0.6; llamadas de rellano SUBIR I1.0 … I1.3 (G … 3), BAJAR I1.4 … I1.7 (1 … 4). También puedes tocarlos en el dibujo. Pilotos de llamada Q2.x (cabina) y Q3.x (rellano), linternas Q1.0 / Q1.1, indicador MW20.",
+   "Paro de cabina I0.7 (NC), sobrecarga I3.2, llave de bomberos I3.6, inspección I3.7 con marcha por pulsación mantenida I4.0 / I4.1."
+  ]
+ },
+ "tracking": {
+  "how": [
+   "Alvéolos a un paso de distancia; la cinta avanza un paso cada 0.6 s. La leva de paso I0.2 está activa mientras un alvéolo está alineado con las estaciones: un rising edge por alvéolo.",
+   "Cámara en la estación de inspección: Pieza presente I0.3 y Pieza OK I0.4, válidas mientras la leva está activa. Algunos alvéolos están vacíos.",
+   "La impresora de etiquetas Q0.1, en inspección + 3, y la boquilla de aire de rechazo Q0.2, en inspección + 6, actúan sobre el alvéolo alineado frente a ellas mientras la leva está activa.",
+   "Se evalúa al final de la cinta: una pieza mala con etiqueta, una etiqueta en un alvéolo vacío, una pieza buena expulsada o una pieza mala que escapa cuenta como error. Las piezas buenas sin etiqueta se cuentan aparte.",
+   "Programa habitual: un shift register (SHRB) activado por la leva de paso lleva el resultado de la inspección a las estaciones siguientes."
+  ]
+ },
+ "furnace": {
+  "how": [
+   "Horno eléctrico. El contactor de resistencia Q0.0 calienta unos 12 °C/s; el calor se pierde hacia el local, más rápido con la puerta abierta. El sensor PT100 va unos 1 s por detrás de la temperatura real.",
+   "AIW4 = temperatura en 0.1 °C (2003 = 200.3 °C). Un cable roto lee 32767, un cortocircuito −32768.",
+   "Mando de consigna AIW6: 0–10 V = 0 … 27648 (= 0 … 300 °C en los proyectos).",
+   "El disparo de seguridad Q0.4 activo corta la alimentación de la resistencia con independencia de Q0.0 (prueba la acción de contactor soldado). Velocidad del ventilador de enfriamiento desde AQW4 (0 … 27648 = 0 … 100 %). Por encima de 400 °C las piezas se pierden."
+  ]
+ },
+ "weigher": {
+  "how": [
+   "Célula de carga bajo el saco: AIW8 = peso bruto en unidades de 10 g (2500 = 25.00 kg), incluido el saco vacío (0.70 … 1.00 kg).",
+   "La compuerta gruesa Q0.0 aporta 3 kg/s, la fina Q0.1 0.4 kg/s. El material tarda 0.3 s en caer: lo que sale de la compuerta llega 0.3 s después (en vuelo).",
+   "El flujo grueso hace vibrar la lectura; solo con flujo fino es estable.",
+   "Soltar Q0.2 (0.3 s) retira el saco y lo evalúa: 25.00 ± 0.05 kg netos es bueno. Un nuevo saco vacío llega 1.5 s después."
+  ]
+ },
+ "vfdline": {
+  "how": [
+   "Tres cintas en fila, cada una con un variador de velocidad. Flujo de cajas: cinta 1 → 2 → 3.",
+   "Por cada variador k: I k.0 listo, I k.1 en marcha (recibió la orden de marcha), I k.2 falla; Q k.0 marcha, Q k.1 reset de falla (rising edge); referencia de velocidad AQW 2k (0 … 27648 = 0 … 50 Hz). El motor acelera y frena con rampa (2 s de 0 a plena velocidad).",
+   "Una cinta atascada sobrecarga su variador: dispara a los 0.8 s y necesita un reset de falla cuando se despeja el atasco. Un cable de marcha roto: el variador nunca responde.",
+   "Una cinta en marcha mientras la siguiente aguas abajo está parada acumula cajas en el traspaso (falla a los 1.5 s)."
+  ]
+ },
+ "alarms": {
+  "how": [
+   "Tres señales de protección del campo: presión de aceite baja (I0.0), sobrecarga del motor (I0.1), rodamiento caliente (I0.2). 1 = falla. Usa las acciones para crear fallas; «Cae la presión de aceite» es un pico de 0.3 s que NO debe ser una alarma.",
+   "«Se avería la bomba de aceite» provoca una cadena: primero la presión de aceite, luego el rodamiento se calienta (0.6 s después) y después el motor se sobrecarga (1.2 s después). «Reparar la bomba de aceite» la termina.",
+   "La bomba debe detenerse con una alarma: funcionar 2.5 s sin aceite gripa los rodamientos. La línea de la HMI muestra MW20 como la alarma first-out."
+  ]
+ },
+ "feeder": {
+  "how": [
+   "Q0.0 avanza rápido (400 mm/s), Q0.1 avanza lento (40 mm/s). El rollo necesita unos 18 mm para detenerse desde plena velocidad, y casi nada desde la marcha lenta.",
+   "HC0 = contador rápido: 10 pulsos por mm desde el último reset (Q0.3). I0.0 muestra la pista cruda del encoder: demasiado rápida para una entrada normal a plena velocidad.",
+   "Cuchilla: Q0.2 baja, I0.1 arriba, I0.2 abajo. La longitud de corte es la tira que pasó por la cuchilla desde el último corte; es buena si está dentro de ±1.5 mm de MW10 (500 mm si MW10 es 0). Nunca avances con la cuchilla abajo."
+  ]
+ },
+ "handover": {
+  "how": [
+   "La máquina A (otro PLC) fabrica una pieza cada 2.5 s. Sus señales llegan por la red: I8.0 heartbeat, I8.1 pieza lista, AIW20 tipo de pieza. Tu Q8.0 heartbeat, Q8.1 listo para recibir, Q8.2 pieza recibida y AQW20 van a A.",
+   "A empuja solo después de «listo para recibir», espera hasta 5 s la «pieza recibida», baja «pieza lista» y espera a que «pieza recibida» se apague. A deja de ofrecer piezas si tu heartbeat se detiene durante 2 s.",
+   "«Desconectar el cable de red»: todas las señales de A leen 0 y A no ve nada de ti. La cinta B lleva una pieza hasta la salida; el robot la toma después de que lleve 1 s allí."
+  ]
+ },
+ "oldpanel": {
+  "how": [
+   "La misma disposición que el panel de prácticas, pero desgastado: PB1 … PB3 rebotan unos 60 ms al pulsar y al soltar (on, off, on, off). La traza muestra PB2 tal como lo ve el PLC, scan a scan.",
+   "AIW0 es un mando de velocidad (0 … 27648) con un poco de ruido en el cable: el valor se mueve unas pocas cuentas todo el tiempo.",
+   "«Poner pulsadores nuevos» y «Cable de mando apantallado» eliminan los problemas, para que puedas comparar."
+  ]
+ },
+ "gantry": {
+  "how": [
+   "Dos ejes servo controlados con instrucciones de motion: AX0 = X (0 … 600 mm, izquierda / derecha), AX1 = Z (0 = arriba … 200 mm abajo). El dibujo muestra dónde cree el PLC que está cada eje y dónde está en realidad: solo coinciden después del homing.",
+   "Estación de recogida en X = 100 (parte superior de la pieza en Z = 170), caja A en X = 350, caja B en X = 550 (soltar con Z ≥ 100). X nunca debe moverse con Z por debajo de 40 mm, y Z nunca debe bajar de 185 mm.",
+   "Acciones: «Cinta X atascada» hace que el variador de X dispare cuando se mueve (AX0.ERR); «Corte de energía con Z abajo» deja la pinza a 80 mm antes del homing; «Fuga de vacío» hace caer las piezas."
+  ]
+ },
+ "servohmi": {
+  "how": [
+   "Un eje servo: una corredera de 0 a 500 mm con un final de referencia en el extremo izquierdo (I0.0). La estación de CARGA está a 120 mm, la de TRABAJO a 380 mm (posiciones reales en el bastidor).",
+   "El panel táctil de la derecha escribe bits M (botones: M30.0 … M31.5, activos mientras los tocas) y words (toca un campo numérico: MW20 velocidad de jog, MW22 velocidad de movimiento, MW24 / MW28 posiciones, MW26 valor de home). Muestra M40.0 (AUTO), M40.1 (habilitado), M40.2 (ciclo en marcha), el estado del eje y el último mensaje de error.",
+   "«Corredera atascada» hace que el variador dispare por sobrecarga en cuanto la corredera se mueve."
+  ]
+ },
+ "safecell": {
+  "how": [
+   "Paro de emergencia de dos canales (I0.0, I0.1) y puerta de protección (I0.2, I0.3), 1 = seguro. Van al relé de seguridad, que conmuta por hardware la alimentación de K1 y K2 y necesita su RESET (I0.7) después de cada disparo. El PLC ve el estado del relé en I0.4.",
+   "La cuchilla funciona solo cuando K1 Y K2 están cerrados. Los contactos de realimentación I0.5 / I0.6 leen 1 cuando un contactor está abierto.",
+   "La máquina detiene la prueba con «PELIGRO» si la cuchilla recibe tensión con el paro de emergencia pulsado o la puerta abierta, o si arranca de nuevo sin RESET y START."
+  ]
+ },
+ "safeplc": {
+  "how": [
+   "La misma máquina, pero sin relé de seguridad: K1 (Q0.0) y K2 (Q0.1) se conmutan con las salidas del PLC de seguridad, así que la lógica de seguridad está en tu programa. En una máquina real esta lógica está en blocks certificados del programa de seguridad, no en ladder normal.",
+   "Acciones: pulsar el paro de emergencia, abrir la puerta, romper un cable del canal A, soldar el canal A cerrado, soldar K1. Un buen programa de seguridad se detiene en todos los casos y se niega a rearrancar hasta que se corrige la falla y se pulsa RESET.",
+   "La cuchilla funciona solo cuando K1 Y K2 están cerrados; con un contactor soldado, el otro sigue cortando la alimentación."
+  ]
+ },
+ "labeler": {
+  "how": [
+   "Llega una caja cada 3 s. El lector (BCR) de la izquierda lee el código de producto cuando lo disparas (Q0.1): a los 150 ms I0.3 (OK, texto en ISTR0) o I0.4 (sin lectura). El escáner de control funciona igual con Q0.6, I1.1 / I1.3 e ISTR1.",
+   "La impresora toma el texto de QSTR0 en el rising edge de Q0.2, imprime y aplica la etiqueta en 0.6 s (la caja debe estar parada) y después I0.7 = etiqueta aplicada. I0.6 = impresora lista.",
+   "La línea de la HMI muestra el texto del número de MW50 tomado de su lista de textos: 1 parada, 2 en marcha, 3 esperando la impresora, 4 sin lectura, 5 falló el control de etiqueta, 6 impresora no lista. Un número sin texto aparece en rojo."
+  ]
+ },
+ "curtain": {
+  "how": [
+   "Un paletizador (Q0.0) hace un palé completo cada pocos segundos; la cinta de salida (Q0.1) lo saca por la abertura. La cortina de luz da OSSD1 / OSSD2 (I0.0, I0.1) = 1 mientras su campo está libre.",
+   "Los sensores de muting A (I0.2) y B (I0.3) están delante de la cortina: un palé tapa A, luego A + B y después la cortina. Una persona parada en la abertura corta la cortina y solo la ve el sensor B.",
+   "La máquina detiene la prueba con PELIGRO si el paletizador o la cinta siguen funcionando mientras hay una persona en la cortina."
+  ]
+ }
+}

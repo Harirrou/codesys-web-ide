@@ -1,0 +1,420 @@
+{
+ "remote": {
+  "how": [
+   "आपका PLC AQW30 पर एक life word भेजता है; remote device लगभग 60 ms बाद उसे AIW30 पर वापस copy करता है। Channel 2 यही AQW31 / AIW31 पर करता है।",
+   "Faults: remote freeze हो जाता है (echo बदलना बंद), सिर्फ़ हर 2 s में जवाब देता है, या cable कट जाती है (echo 0 पढ़ता है)। Channel 2 अपने आप भी freeze हो सकता है।",
+   "अच्छा watchdog यह जाँचता है कि echo बदलता रहे (CHANGING), यह नहीं कि वह life word के बराबर हो: echo हमेशा थोड़ा देर से आता है।"
+  ]
+ },
+ "valvebench": {
+  "how": [
+   "Cylinder A एक 5/2 bistable valve पर है: Y1 बाहर, Y2 वापस। Valve अपनी position याद रखता है, इसलिए एक pulse काफ़ी है।",
+   "Cylinder B एक 5/3 closed-centre valve पर है: Y3 बाहर, Y4 वापस, दोनों off = कहीं भी रुकना और पकड़े रखना।",
+   "Lift C एक 5/3 closed-centre valve पर load लटकाता है: Y5 ऊपर, Y6 नीचे, दोनों off = load पकड़ा रहता है। Fault “valve C leaks” आज़माएँ: load धीरे-धीरे नीचे खिसकता है।",
+   "एक valve के दोनों coils एक साथ ON करना हमेशा program की गलती है: drawing इसे लाल रंग में दिखाती है।"
+  ]
+ },
+ "panel": {
+  "how": [
+   "छोटे logic के लिए test bench: push buttons PB1–PB3 (NO wired), एक STOP button NC wired (दबाने तक 1 पढ़ता है), maintained switches SW1–SW4 और lamps L1–L8।",
+   "यहाँ कुछ टूट नहीं सकता, इसलिए पाठों की कोई भी rung यहाँ आज़माएँ।"
+  ]
+ },
+ "motor": {
+  "how": [
+   "दो contactors motor को चलाते हैं: K1 forward, K2 reverse (K2 दो phases बदल देता है)। दोनों एक साथ ON होना short circuit है, यानी fault।",
+   "Overload relay का contact (I0.3) ठीक रहने पर 1 पढ़ता है। “Trip overload” उसे खोल देता है, जैसे motor ज़्यादा गर्म हो गया हो।",
+   "आम program: दो seal-in rungs, जिनमें STOP और OL series में हों, और हर एक में दूसरे contactor का NC interlock contact।"
+  ]
+ },
+ "conveyor": {
+  "how": [
+   "Q0.0 ON रहने तक belt चलती है और एक सिरे से दूसरे तक 4 s लेती है। Boxes अंत में bin में गिरते हैं।",
+   "Photo-eye I0.2 तब 1 है जब कोई box beam रोके। Q0.2 एक feeder चलाता है जो हर 1.5 s में एक box गिराता है, या “Drop a box” दबाएँ।",
+   "आम program: start/stop latch और photo-eye को गिनने वाला CTU।"
+  ]
+ },
+ "tank": {
+  "how": [
+   "Fill pump level को 10 %/s बढ़ाता है। Drain valve और “Consumer demand” उसे घटाते हैं।",
+   "Level switches: I0.2 = 20 % से ऊपर, I0.3 = 80 % से ऊपर। Pump को 100 % पर चलाते रहना overflow fault है।",
+   "आम program: एक auto latch, LOW से नीचे pump को SET करें और HIGH पर RESET करें (hysteresis)।"
+  ]
+ },
+ "traffic": {
+  "how": [
+   "Car signal: Q0.0 लाल, Q0.1 पीला, Q0.2 हरा। Pedestrian: Q0.3 walk, Q0.4 don't walk। हरे के बिना cars line पर रुकती हैं।",
+   "हरे या पीले के साथ walk होना fault है।",
+   "आम program: तीन chained TON timers, या ST में एक timer वाला CASE।"
+  ]
+ },
+ "cylinders": {
+  "how": [
+   "तीन spring-return pneumatic cylinders। Valve ON = बाहर निकलना (1 s), valve OFF = वापस आना।",
+   "दोनों सिरों पर reed switches: A0 = A home, A1 = A बाहर, और B तथा C के लिए भी यही।",
+   "आम program: step sequence, जिसमें हर move अपने end sensor का इंतज़ार करता है। आपके video वाला circuit उदाहरण के रूप में load है।",
+   "I1.0 (MAN) और I1.1 (AUTO) पर mode selector OFF / MAN / AUTO, और manual moves के लिए jog buttons A, B, C (I1.2 … I1.4)। जो programs इन्हें नहीं पढ़ते, वे हर position में चलते हैं। “Operating modes” project देखें।"
+  ]
+ },
+ "garage": {
+  "how": [
+   "Motor UP / DOWN door को 4 s में चलाते हैं। Limit switches I0.3 (open) और I0.4 (closed) बताते हैं कि door कहाँ है। किसी सिरे में ज़बरदस्ती चलाना stall fault है।",
+   "Safety beam I0.5 रास्ता साफ़ होने पर 1 और door के रास्ते में कुछ होने पर 0 है। Obstacle पर door बंद करना fault है।",
+   "आम program: reversing-motor latches + limit switches + “बंद होते समय beam रुके तो reverse करें”।"
+  ]
+ },
+ "parking": {
+  "how": [
+   "“Car enters” / “Car leaves” entry / exit sensor को 0.3 s का pulse देते हैं और एक car अंदर या बाहर करते हैं।",
+   "Signs: Q0.0 FULL, Q0.1 SPACES।",
+   "आम program: एक ही counter number के साथ entry पर CTU और exit पर CTD।"
+  ]
+ },
+ "stardelta": {
+  "how": [
+   "KM main + KY star motor को लगभग एक तिहाई current से start करते हैं; कुछ seconds बाद KY छूटता है और पूरी power के लिए KΔ पकड़ता है।",
+   "KY और KΔ साथ में short circuit हैं। सीधे delta में start करने से breaker trip होता है। Ammeter current दिखाता है।",
+   "आम program: run latch, star time के लिए TON, और interlocked star और delta rungs।"
+  ]
+ },
+ "bottling": {
+  "how": [
+   "Bottles conveyor पर चलती हैं। I0.2 = bottle filler के नीचे अपनी जगह पर, I0.3 = वह bottle भर गई।",
+   "Bottle के बिना valve खोलने पर फैलता है; भरते समय चलने पर छींटे उड़ते हैं; ज़्यादा भरने पर overflow होता है।",
+   "आम program: “in place” की RISING EDGE पर भरना शुरू करें। भरने के बाद भी bottle वहीं रहती है।"
+  ]
+ },
+ "mixer": {
+  "how": [
+   "Valves A और B vessel भरते हैं, mixer घोलता है, heater 10 °C/s जोड़ता है (सिर्फ़ तब जब अंदर liquid हो!), drain उसे खाली करता है।",
+   "Sensors: level 40 %, level 80 %, not-empty, temperature ≥ 60 °C।",
+   "निकाले गए हर batch को grade मिलता है: 50/50 recipe, कम से कम 4 s mixed, 60 °C तक गर्म।"
+  ]
+ },
+ "elevator": {
+  "how": [
+   "Car प्रति second आधी floor चलती है। Floor sensors I0.3–I0.5 हर floor पर ON होते हैं। Door 1 s में खुलता है; I0.6 = door closed।",
+   "Door खुला रखकर चलना, या floor 1 या 3 से आगे जाना fault है।",
+   "आम program: याद रखी गई calls, आख़िरी floor एक word में, और “call above / below” से direction तय होती है।"
+  ]
+ },
+ "lift": {
+  "how": [
+   "पाँच floors: G, 1, 2, 3, 4। Door-zone sensors I2.0 … I2.4 सिर्फ़ तब ON होते हैं जब car किसी floor के बराबर हो। Slow-down vanes: I3.0 हर floor के नीचे आख़िरी 0.35 floor में, I3.1 हर floor के ऊपर।",
+   "Hoist: UP Q0.0 / DOWN Q0.1, धीमा (0.25 floor/s) या FAST Q0.2 के साथ (1 floor/s, यह accelerate और decelerate होता है)। पूरी speed पर hoist बंद करना hard stop है (गिना जाता है)। G या 4 से आगे जाने पर final limit लगती है।",
+   "Door operator: OPEN Q0.3 / CLOSE Q0.4, limits I3.4 open और I3.5 closed। Floors के बीच door खोलना, door खुला रखकर चलना और यात्री पर door बंद करना (photo-eye I3.3) faults हैं।",
+   "Buttons: car panel I0.0 … I0.4 (G … 4), door open I0.5, door close I0.6; hall UP I1.0 … I1.3 (G … 3), hall DOWN I1.4 … I1.7 (1 … 4)। इन्हें drawing पर भी tap करें। Call lamps Q2.x (car) और Q3.x (hall), lanterns Q1.0/Q1.1, display MW20।",
+   "Car stop switch I0.7 (NC), overload I3.2, fire service key I3.6, inspection I3.7 और hold-to-run I4.0 / I4.1।"
+  ]
+ },
+ "tracking": {
+  "how": [
+   "Pockets एक pitch की दूरी पर हैं; conveyor हर 0.6 s में एक pitch चलती है। Pitch cam I0.2 तब ON है जब pocket stations के सामने aligned हो: हर pocket पर एक rising edge।",
+   "Inspection station पर camera: Part present I0.3 और Part OK I0.4, cam ON रहने तक valid। कुछ pockets खाली हैं।",
+   "Inspection + 3 पर Label printer Q0.1 और inspection + 6 पर reject air jet Q0.2, cam ON रहते अपने सामने aligned pocket पर काम करते हैं।",
+   "Belt के अंत में grade होता है: labelled खराब part, खाली pocket में label, उड़ा दिया गया अच्छा part या निकल गया खराब part error गिना जाता है। बिना label के अच्छे parts अलग गिने जाते हैं।",
+   "आम program: pitch cam से clock होने वाला shift register (SHRB) inspection का नतीजा आगे के stations तक ले जाता है।"
+  ]
+ },
+ "furnace": {
+  "how": [
+   "Electric furnace। Heater contactor Q0.0 लगभग 12 °C/s गर्म करता है; कमरे में heat निकलती है, door खुला हो तो ज़्यादा तेज़। PT100 sensor असली temperature से लगभग 1 s पीछे रहता है।",
+   "AIW4 = temperature, 0.1 °C की unit में (2003 = 200.3 °C)। Wire break 32767 और short circuit −32768 पढ़ता है।",
+   "Setpoint knob AIW6: 0–10 V = 0 … 27648 (projects में = 0 … 300 °C)।",
+   "Safety trip Q0.4 ON होने पर Q0.0 से अलग heater की power काट देता है (welded-contactor action आज़माएँ)। Cooling blower की speed AQW4 से (0 … 27648 = 0 … 100 %)। 400 °C से ऊपर parts खराब हो जाते हैं।"
+  ]
+ },
+ "weigher": {
+  "how": [
+   "Bag के नीचे load cell: AIW8 = gross weight, 10 g की unit में (2500 = 25.00 kg), खाली bag समेत (0.70 … 1.00 kg)।",
+   "Coarse gate Q0.0 3 kg/s देता है, fine gate Q0.1 0.4 kg/s। Material को गिरने में 0.3 s लगता है: gate से जो निकला वह 0.3 s बाद पहुँचता है (in flight)।",
+   "Coarse flow reading को हिला देता है; सिर्फ़ fine flow के साथ reading स्थिर रहती है।",
+   "Release Q0.2 (0.3 s) bag हटाता है और उसे grade करता है: net 25.00 ± 0.05 kg अच्छा है। नया खाली bag 1.5 s बाद आता है।"
+  ]
+ },
+ "vfdline": {
+  "how": [
+   "एक कतार में तीन conveyors, हर एक variable-speed drive पर। Box flow: conveyor 1 → 2 → 3।",
+   "हर drive k के लिए: I k.0 ready, I k.1 running (उसे run command मिल गया), I k.2 fault; Q k.0 run, Q k.1 fault reset (rising edge); speed reference AQW 2k (0 … 27648 = 0 … 50 Hz)। Motor ramp up और ramp down करता है (0 से पूरी speed तक 2 s)।",
+   "Jam हुई conveyor अपने drive को overload करती है: वह 0.8 s बाद trip होता है और jam हटाने के बाद fault reset चाहिए। टूटी run wire: drive कभी जवाब नहीं देता।",
+   "जब अगली conveyor रुकी हो और पिछली चलती रहे, तो transfer पर boxes जमा होते हैं (1.5 s बाद fault)।"
+  ]
+ },
+ "alarms": {
+  "how": [
+   "Field से तीन protection signals: oil pressure low (I0.0), motor overload (I0.1), bearing hot (I0.2)। 1 = fault। Faults बनाने के लिए actions इस्तेमाल करें; “Oil pressure dips” 0.3 s की झलक है जो alarm नहीं बननी चाहिए।",
+   "“Oil pump breaks” एक chain बनाता है: पहले oil pressure, फिर bearing गर्म (0.6 s बाद), फिर motor overload (1.2 s बाद)। “Repair the oil pump” इसे ख़त्म करता है।",
+   "Alarm पर pump रुकना चाहिए: बिना oil के 2.5 s चलने पर bearings जाम हो जाते हैं। HMI line में MW20 पहले आने वाले (first-out) alarm के रूप में दिखता है।"
+  ]
+ },
+ "feeder": {
+  "how": [
+   "Q0.0 तेज़ feed करता है (400 mm/s), Q0.1 धीरे सरकता है (40 mm/s)। Roll को पूरी speed से रुकने में लगभग 18 mm चाहिए, और creep से लगभग कुछ नहीं।",
+   "HC0 = high-speed counter: पिछले reset (Q0.3) के बाद 10 pulses प्रति mm। I0.0 raw encoder track दिखाता है: पूरी speed पर सामान्य input के लिए बहुत तेज़।",
+   "Knife: Q0.2 नीचे, I0.1 ऊपर, I0.2 नीचे। Cut length वह पट्टी है जो पिछली cut के बाद knife के पास से गुज़री; MW10 के ±1.5 mm के अंदर = अच्छा (MW10 0 हो तो 500 mm)। Knife नीचे हो तो कभी feed न करें।"
+  ]
+ },
+ "handover": {
+  "how": [
+   "Machine A (दूसरा PLC) हर 2.5 s में एक part बनाती है। उसके signals network पर आते हैं: I8.0 heartbeat, I8.1 part ready, AIW20 part type। आपके Q8.0 heartbeat, Q8.1 ready to receive, Q8.2 part received और AQW20 A को जाते हैं।",
+   "A सिर्फ़ “ready to receive” के बाद push करती है, “part received” के लिए 5 s तक रुकती है, “part ready” हटाती है, और “part received” के बंद होने का इंतज़ार करती है। अगर आपका heartbeat 2 s रुके तो A offer करना बंद कर देती है।",
+   "“Unplug the network cable”: A के सारे signals 0 पढ़ते हैं और A को आपसे कुछ नहीं दिखता। Conveyor B part को outfeed तक ले जाती है; robot उसे वहाँ 1 s खड़ा रहने के बाद उठाता है।"
+  ]
+ },
+ "oldpanel": {
+  "how": [
+   "Trainer panel जैसा ही layout, पर घिसा हुआ: PB1 … PB3 दबाने और छोड़ने पर लगभग 60 ms bounce करते हैं (on, off, on, off)। Trace PB2 को वैसा दिखाता है जैसा PLC उसे scan दर scan देखता है।",
+   "AIW0 एक speed knob है (0 … 27648), cable पर थोड़े noise के साथ: value हर समय कुछ counts हिलती रहती है।",
+   "“Fit new buttons” और “Shielded knob cable” समस्याएँ हटा देते हैं, ताकि आप तुलना कर सकें।"
+  ]
+ },
+ "gantry": {
+  "how": [
+   "Motion instructions से चलने वाले दो servo axes: AX0 = X (0 … 600 mm, बाएँ / दाएँ), AX1 = Z (0 = ऊपर … 200 mm नीचे)। Drawing दिखाती है कि PLC हर axis को कहाँ मानता है और वह असल में कहाँ है: दोनों सिर्फ़ homing के बाद मेल खाते हैं।",
+   "Pick station X = 100 पर (part का top Z = 170 पर), box A X = 350 पर, box B X = 550 पर (release Z ≥ 100 पर)। Z के 40 mm से नीचे होने पर X कभी नहीं चलना चाहिए, और Z कभी 185 mm से नीचे नहीं जाना चाहिए।",
+   "Actions: “X belt jammed” चलते समय X drive को trip करा देता है (AX0.ERR); “Power cut left Z down” homing से पहले gripper को 80 mm पर रख देता है; “Vacuum leak” parts गिरा देता है।"
+  ]
+ },
+ "servohmi": {
+  "how": [
+   "एक servo axis: 0 से 500 mm की slide, बाएँ सिरे पर home switch (I0.0) के साथ। LOAD station 120 mm पर है, WORK station 380 mm पर (frame पर असली positions)।",
+   "दाईं ओर का touch panel M bits लिखता है (buttons: M30.0 … M31.5, छूने तक ON) और words (number field पर tap करें: MW20 jog speed, MW22 move speed, MW24 / MW28 positions, MW26 home value)। वह M40.0 (AUTO), M40.1 (enabled), M40.2 (cycle running), axis state और आख़िरी error message दिखाता है।",
+   "“Slide jammed” slide के चलते ही drive को overload के साथ trip करा देता है।"
+  ]
+ },
+ "safecell": {
+  "how": [
+   "दो-channel E-stop (I0.0, I0.1) और guard door (I0.2, I0.3), 1 = safe। ये safety relay में जाते हैं, जो K1 और K2 की power hardware में switch करता है और हर trip के बाद उसे अपना RESET (I0.7) चाहिए। PLC को relay का status I0.4 पर दिखता है।",
+   "Blade तभी चलता है जब K1 AND K2 दोनों closed हों। Feedback contacts I0.5 / I0.6 तब 1 पढ़ते हैं जब contactor खुला हो।",
+   "अगर E-stop दबा होने या door खुला होने पर blade को power मिले, या RESET और START के बिना वह फिर चल पड़े, तो machine test को “DANGER” के साथ रोक देती है।"
+  ]
+ },
+ "safeplc": {
+  "how": [
+   "वही machine, पर safety relay के बिना: K1 (Q0.0) और K2 (Q0.1) को safety PLC के outputs switch करते हैं, इसलिए safety logic आपके program में है। असली machine पर यह logic safety program के certified blocks में होता है, सामान्य ladder में नहीं।",
+   "Actions: E-stop दबाएँ, door खोलें, channel A की एक wire तोड़ें, channel A को weld करके बंद कर दें, K1 को weld करें। अच्छा safety program हर case में रुकता है और fault ठीक होने और RESET दबाने तक फिर चलने से मना करता है।",
+   "Blade तभी चलता है जब K1 AND K2 दोनों closed हों; एक contactor weld हो जाए तब भी दूसरा power काट देता है।"
+  ]
+ },
+ "labeler": {
+  "how": [
+   "Boxes हर 3 s में आते हैं। बाईं ओर का reader (BCR) trigger करने पर (Q0.1) product code पढ़ता है: 150 ms बाद I0.3 (OK, text ISTR0 में) या I0.4 (no read)। Check scanner भी ऐसे ही काम करता है: Q0.6, I1.1 / I1.3 और ISTR1।",
+   "Printer Q0.2 की rising edge पर QSTR0 का text लेता है, print करके 0.6 s में label लगाता है (box को स्थिर रहना चाहिए), फिर I0.7 = label applied। I0.6 = printer ready।",
+   "HMI line अपनी text list से MW50 के number का text दिखाती है: 1 stopped, 2 running, 3 waiting for the printer, 4 no read, 5 label check failed, 6 printer not ready। बिना text वाला number लाल दिखता है।"
+  ]
+ },
+ "curtain": {
+  "how": [
+   "एक palletizer (Q0.0) हर कुछ seconds में पूरा pallet बनाता है; exit conveyor (Q0.1) उसे opening से बाहर ले जाती है। Light curtain का OSSD1 / OSSD2 (I0.0, I0.1) = 1 है जब उसका field साफ़ हो।",
+   "Muting sensors A (I0.2) और B (I0.3) curtain के सामने लगे हैं: pallet पहले A को ढकता है, फिर A + B को, फिर curtain को। Opening में खड़ा व्यक्ति curtain तोड़ता है और सिर्फ़ sensor B को दिखता है।",
+   "अगर curtain में व्यक्ति के होते हुए palletizer या conveyor चलती रहे, तो machine test को DANGER के साथ रोक देती है।"
+  ]
+ },
+ "hpress": {
+  "how": [
+   "Power unit: pump motor Q0.0, unloading valve Y0 (Q0.1): off = pump का flow ~5 bar पर tank में लौटता है; on = press के लिए pressure। Y0 ON हो और कुछ न चल रहा हो, तो oil 200 bar पर relief valve से गुज़रता है और गर्म होता है।",
+   "4/3 valve का centre closed है: Y1 (Q0.2) नीचे, Y2 (Q0.3) ऊपर, दोनों off = ram रुककर पकड़े रखता है। Y3 (Q0.4) = fast approach। B1 (I0.4) top, B2 (I0.5) slow-down point, pressure switch (I0.6) 150 bar पर, transducer AIW2।",
+   "Machine इन पर fault देती है: load के साथ pump start, Y1 + Y2 साथ में, part में fast speed से घुसना, ऊँचे pressure पर Y2 का खुलना (decompression नहीं), बिना oil के pump चलना, oil का 70 °C से ऊपर जाना। Part 1 s तक ≥ 150 bar रहने पर अच्छा माना जाता है।"
+  ]
+ },
+ "accu": {
+  "how": [
+   "Pump motor Q0.0 और unloading valve Y0 (Q0.1): on = pump accumulator को charge करता है (30 bar/s, time-lapse), off = वह unloaded चलता है। Accumulator leakage से लगभग 1 bar/s खोता है।",
+   "हर clamp stroke (Y1 on या off) लगभग 20 bar oil लेता है। Clamps सिर्फ़ कम से कम 60 bar पर चलते हैं। Y9 (Q0.5) = dump valve: off = accumulator tank में खाली हो जाता है।",
+   "Machine के faults: motor start के पहले 0.8 s में charging, relief pressure (200 bar) पर 3 s charging, बिना oil के pump चलना।"
+  ]
+ },
+ "prodcell": {
+  "how": [
+   "जब “production enabled” (Q0.0) ON हो और machine के पास material हो और fault न हो, तो वह हर 2 s में एक part बनाती है (“Machine runs slow” के साथ 3 s में)।",
+   "हर cycle के अंत में: “cycle done” I0.2, 200 ms के लिए, और “part OK” I0.3 के साथ (reject के लिए 0; “Worn tool” हर 4th part को reject बनाता है)।",
+   "Jam → I0.4 = 1 और machine रुक जाती है; feeder खाली → I0.5 = 0। Machine नीचे अपने run / fault / starved seconds खुद गिनती है, ताकि आप तुलना कर सकें।"
+  ]
+ },
+ "propaxis": {
+  "how": [
+   "AQW0 = −27648 … +27648 valve को −100 से +100 % flow पर सेट करता है; 100 % = 200 mm/s। Q0.0 valve amplifier को enable करता है (उसके बिना valve बंद रहता है)।",
+   "AIW0 = position, 0.1 mm की unit में (0 … 5000)। Cylinder 100 mm से शुरू होता है।",
+   "Faults: valve command का 0.1 s में 25 % से ज़्यादा बदलना (pressure peak), cylinder के किसी सिरे पर 30 mm/s से तेज़ टकराना।"
+  ]
+ },
+ "building": {
+  "how": [
+   "PLC clock AIW10 (hour), AIW11 (minute), AIW12 (weekday, 1 = Monday) में पढ़ी जाती है। यह 60 × तेज़ चलती है: हर second एक clock minute, Monday 05:00 से शुरू।",
+   "Twilight sensor I0.2 06:30 से पहले और 18:00 से, या “Dark clouds” के साथ, अँधेरा बताता है।",
+   "Machine shift bell की घंटियाँ और heating hours गिनती है; bell 10 s से ज़्यादा बजे तो fault देती है।"
+  ]
+ },
+ "softstart": {
+  "how": [
+   "KM1 (Q0.0) soft starter को supply देता है; RUN (Q0.1) उसकी 3 s की ramp शुरू करता है; motor पूरी speed पर पहुँचे तो starter अपना “top of ramp” relay (I0.2) बंद करता है। KM2 (Q0.2) starter को bypass करता है।",
+   "KM1 ON रहते RUN हटाने पर 3 s की stop ramp मिलती है। KM2 के contacts उसके coil के लगभग 60 ms बाद खुलते हैं।",
+   "Faults: top of ramp से पहले KM2, KM2 closed होते RUN हटाना, motor के घूमते रहते KM1 खोलना (stop ramp नहीं), starter का 8 s से ज़्यादा current उठाना।"
+  ]
+ },
+ "modbus": {
+  "how": [
+   "PLC request को AQW0–AQW3 में लिखता है (slave, function, register, count या value) और REQ (Q0.0) सेट करता है। Module उसे 19200 baud पर भेजता है, जवाब का इंतज़ार करता है और DONE (data AIW1–AIW3 में) या ERROR (कारण AIW0 में) सेट करता है। दोनों REQ के 0 होने तक ON रहते हैं; नई request के लिए REQ की नई rising edge चाहिए।",
+   "Slave 1 (temperature controller): register 0 = temperature, 1 = setpoint (function 6 से लिखा जा सकता है), 2 = output %, 3 = heating। Slave 2 (energy meter): register 0 = power, 0.1 kW की unit में, 1 = energy low word, 2 = energy high word। बाकी registers exception 2 (illegal address) देते हैं।",
+   "Actions: slave निकालें (300 ms बाद timeout), noise (हर 3rd जवाब का CRC गलत)। Drawing के ऊपर आख़िरी frames hex में दिखते हैं: CRC amber रंग में है।"
+  ]
+ },
+ "resstart": {
+  "how": [
+   "KM1 (Q0.0) fan motor को तीन resistors से होकर supply देता है, इसलिए वह कम voltage और लगभग 4 × current से start होता है। कुछ seconds बाद KM2 (Q0.1) resistors को bridge कर देता है। I0.3 KM2 का auxiliary contact है: 1 = सच में closed।",
+   "Resistors छोटे start के लिए बने हैं। KM2 बंद न हो तो वे कुछ seconds में जल जाते हैं। Motor के अभी धीमा होते KM2 का बंद होना direct start है: breaker trip होता है।",
+   "आम program: KM1 के लिए seal-in, resistor time के लिए TON, KM2 = KM1 AND timer। बेहतर: KM2 के command की उसके feedback से तुलना करें और अलग होने पर alarm के साथ रुकें।"
+  ]
+ },
+ "autotrafo": {
+  "how": [
+   "KM3 (Q0.2) autotransformer का star point बंद करता है और KM2 (Q0.1) उसे line से जोड़ता है: motor को tap से 65 % voltage मिलता है, और supply को direct starting current का सिर्फ़ 42 % दिखता है।",
+   "Changeover: KM3 खुलता है, run contactor KM1 (Q0.0) बंद होता है, फिर KM2 खुलता है। Motor कभी बिना voltage के नहीं रहता (closed transition)। KM1 और KM3 साथ में winding का हिस्सा short करते हैं। KM2 ON रहे तो transformer ज़्यादा गर्म होता है।",
+   "आम program: run latch, start time के लिए TON, NC contacts से interlocked star point और run contactor, और KM1 के बाद KM2 गिराने के लिए छोटा TON।"
+  ]
+ },
+ "rotorres": {
+  "how": [
+   "Slip-ring motor की rotor winding तीन rings पर होती है। उस circuit में resistors कम current पर high torque देते हैं: crusher पूरे load के साथ rated current के 2 × से कम पर start होता है।",
+   "KM1 (Q0.0) motor को सारे resistance के साथ start करता है। फिर K11, K12 और K13 (Q0.1 से Q0.3) resistors को एक के बाद एक bridge करते हैं। बहुत जल्दी बंद होने वाला step breaker की सीमा (लाल रेखा) से ऊपर current surge बनाता है।",
+   "आम program: KM1 के लिए seal-in और timers की chain, जिसमें हर step अगले का timer शुरू करता है। Circuit में छोड़े गए resistors गर्म हो जाते हैं, और motor धीमा रहता है।"
+  ]
+ },
+ "busdrive": {
+  "how": [
+   "PLC drive को दो words भेजता है: control word AQW30 और speed setpoint AQW31 (16384 = 100 % = 1500 rpm)। Drive status word AIW30 और actual speed AIW31 वापस भेजता है। Drawing दोनों words bit दर bit दिखाती है।",
+   "Drive एक तय क्रम मानता है: 16#047E उसे ready करता है (status bit 0), 16#047F उसे चलाता है (status bit 2)। Fault (status bit 3) के बाद उसे bit 7 पर rising edge चाहिए, जैसे 16#04FE, और कारण ख़त्म हो चुका होना चाहिए। Bit 10 के बिना वह PLC को अनदेखा करता है।",
+   "आम program: status word को memory word में copy करें और उसके bits इस्तेमाल करें; हर control word के लिए एक MOV rung; setpoint को NORM_X और SCALE_X से scale करें।"
+  ]
+ },
+ "robotcell": {
+  "how": [
+   "Robot का अपना controller है और दो jobs हैं: LOAD (infeed से machine) और UNLOAD (machine से outfeed)। PLC job Q1.1 से चुनता है और START (Q1.0) देता है। Robot BUSY, फिर DONE से जवाब देता है। PLC START हटाता है, robot DONE गिराता है: यही handshake है।",
+   "Machine का door (Q0.0) और machine cycle (Q0.1) PLC के पास हैं। CLEAR (I1.4) बताता है कि arm machine के बाहर है। Arm के अंदर जाते समय door का पूरा न खुला होना, या door खुले होते या robot अंदर होते machine start करना, crash है।",
+   "आम program: एक step word। Open, robot job, handshake का अंत, close, machine cycle के steps, और फिर वही unload के लिए। Outputs सिर्फ़ step number पढ़ते हैं।"
+  ]
+ },
+ "booster": {
+  "how": [
+   "Variable-speed drive पर pump (Q0.0 run, AQW0 speed 0 … 27648)। ज़्यादा speed = ज़्यादा pressure और flow।",
+   "AIW0 = pressure, 0.01 bar की unit में (IO-Link sensor, 400 = 4.00 bar)। Drawing का trend आख़िरी 24 s दिखाता है; dashed line 4 bar है।",
+   "Taps खुलते और बंद होते हैं (actions) और एक छोटा leak हमेशा कुछ पानी खींचता है। Pipe burst pressure गिरा देता है। 6.5 bar से ऊपर safety valve खुल जाता है।"
+  ]
+ },
+ "sorter": {
+  "how": [
+   "Boxes tall/short pattern में आते हैं। Check station में एक low eye (कोई भी box) और एक high eye (सिर्फ़ tall boxes) है।",
+   "Tall boxes को pusher पर धकेलकर हटाना है (0.5 s stroke)। Pushing के समय conveyor स्थिर रहनी चाहिए।",
+   "आम program: check station पर “tall” याद रखें (tracking), और जब वह box pusher पर पहुँचे तब push करें।"
+  ]
+ },
+ "carwash": {
+  "how": [
+   "Action buttons से car को अंदर और बाहर चलाएँ। Gantry soap, brushes या rinse के साथ हर दिशा में 4 s चलता है; फिर dryer।",
+   "Car के बिना पानी, या धुलाई के दौरान बाहर निकलना, fault है।",
+   "बाहर निकलने वाली हर car को soap, brush और rinse coverage और drying time के लिए grade मिलता है।"
+  ]
+ },
+ "pumps": {
+  "how": [
+   "Wastewater 6 %/s से आता है (storm: 16 %/s)। हर pump 10 %/s निकालता है।",
+   "Level switches 20 / 70 / 85 %। Pump trip होने पर “Pump OK” inputs 0 हो जाते हैं। Overflow या dry-running pump fault है।",
+   "आम program: demand latch 70 → 20 %, हर cycle के अंत में duty/standby toggle, 85 % से ऊपर standby मदद करता है।"
+  ]
+ },
+ "atank": {
+  "how": [
+   "4–20 mA level transmitter AIW0 पर पढ़ता है (6400 = 0 %, 32000 = 100 %)। Control valve AQW0 (0–32000) से 0–100 % खुलता है।",
+   "पानी हर समय निकाला जाता रहता है। Trend 50 % setpoint के मुकाबले level दिखाता है।",
+   "आम program: % में scale करें, compares से alarms, फिर P controller (error × gain, clamped)।"
+  ]
+ },
+ "drill": {
+  "how": [
+   "Clamp, spindle, feed slide (नीचे 4 s, ऊपर 2 s) top/bottom limits के साथ, और एक ejector।",
+   "Drilling के लिए spindle का चलना AND part का clamp होना ज़रूरी है। Eject करने के लिए clamp खुला और drill ऊपर होना चाहिए।",
+   "आम program: step sequence; STOP drill को safe position पर वापस ले जाता है।"
+  ]
+ },
+ "oven": {
+  "how": [
+   "Heater लगभग 25 °C/s जोड़ता है; oven धीरे ठंडा होता है, door खुला हो तो बहुत तेज़। Thermostats 170 और 180 °C पर switch करते हैं।",
+   "Door खुला होते हुए, या fan के बिना, heater चलाना fault है।",
+   "Door खुलने पर हर tray को grade मिलता है: baking temperature पर लगभग 10 s, कभी 205 °C से ऊपर नहीं।"
+  ]
+ },
+ "washer": {
+  "how": [
+   "Door lock, water valve (12 %/s), heater (पानी चाहिए), drum left/right, drain pump (20 %/s) और fast spin।",
+   "Door unlocked होते पानी या drum, पानी के साथ spin करना, या भरे होते unlock करना faults हैं।",
+   "Door खुलने पर हर load को grade मिलता है: ≥ 8 s गुनगुना, drum reverse होते हुए धुला; ≥ 3 s spin।"
+  ]
+ },
+ "crane": {
+  "how": [
+   "Bridge stations A, B और C के बीच चलता है (runway पर sensors)। Hoist hook को नीचे और ऊपर करता है; magnet load पकड़ता है।",
+   "Hook नीचे रखकर चलना, हवा में magnet छोड़ना, या end stops से टकराना faults हैं।",
+   "आम program: नौ-step sequence; STOP motion रोकता है पर magnet पकड़े रखता है।"
+  ]
+ },
+ "indexer": {
+  "how": [
+   "3 pockets वाली turntable: LOAD → PRESS → EJECT। “In position” तब ON है जब pockets stations के सामने aligned हों।",
+   "Press नीचे होते या ejector बाहर होते घुमाना crash है। बिना press हुए part को eject करना bad गिना जाता है।",
+   "आम program: in position रहते stations पर काम करें, फिर एक pitch index करें (“in position” की rising edge)।"
+  ]
+ },
+ "greenhouse": {
+  "how": [
+   "Temperature AIW0 पर (0–50 °C, प्रति °C 512 counts)। Heater, open/closed limits वाला roof vent motor, fan, drip irrigation।",
+   "“Sunny day” house को गर्म करता है, “Cold night” ठंडा। मिट्टी समय के साथ सूखती है; ज़्यादा पानी देने से क्यारियाँ डूब जाती हैं।",
+   "आम program (ST): scaling, heater 20/22 °C और vent 26/23 °C hysteresis, irrigation pulses, alarm।"
+  ]
+ },
+ "gate": {
+  "how": [
+   "Gate 5 s में पूरा खुलता है। Limits: I0.2 open, I0.3 closed। Photocell I0.4 = 0 जब रास्ता रुका हो; safety edge I0.5 = 0 जब gate किसी चीज़ को छुए।",
+   "Car पर gate बंद करना fault है।",
+   "आम program: एक remote button जो open → stop → close → reverse चक्र चलाए, auto-close, safety reversal।"
+  ]
+ },
+ "compressor": {
+  "how": [
+   "Load valve compressor से pressure बनवाता है (+0.6 bar/s); unloaded होने पर वह सिर्फ़ idle चलता है। Air हर समय इस्तेमाल होती है।",
+   "Loaded start करने पर motor stall होता है; प्रति minute 3 से ज़्यादा starts से वह गर्म होता है; 10.6 bar पर safety valve खुलता है।",
+   "आम program: 6/8 bar hysteresis, unloaded start, 15 s run-on, fault latch।"
+  ]
+ },
+ "capline": {
+  "how": [
+   "Bottles एक बार में एक pitch चलती हैं। जब एक bottle filler पर खड़ी होती है, तो उसके आगे वाली capper पर खड़ी होती है।",
+   "भरते समय या capper नीचे होते चलना, और खाली bottle को cap करना faults हैं। बाहर निकलने वाली हर bottle भरी हुई AND capped होनी चाहिए।",
+   "आम program: आने पर dwell, दोनों stations parallel में काम करें, दोनों पूरे होने पर आगे बढ़ें।"
+  ]
+ },
+ "pickplace": {
+  "how": [
+   "Ejector A (spring return, Q0.0) magazine से सबसे निचला part pickup तक धकेलता है। A0/A1 बताते हैं कि वह कहाँ है। भरे हुए pickup में धकेलना jam है।",
+   "X axis: 5/3 closed-centre valve पर rodless cylinder। Q0.1 दाएँ, Q0.2 बाएँ, दोनों off = जहाँ है वहीं रुकता है। Station sensors: I1.0 pickup, I1.1 reject chute, I1.2 conveyor। Gripper नीचे होते X चलाना crash है।",
+   "Z axis: bistable 5/2 valve, Q0.3 DOWN coil, Q0.4 UP coil। Valve आख़िरी coil याद रखता है। Z up I1.3, Z down I1.4। दोनों coils साथ में fault है।",
+   "Vacuum gripper Q0.5, vacuum switch I1.5 = part पकड़ा है। हवा में vacuum बंद करने पर part गिर जाता है। Metal sensor I0.7 part को सिर्फ़ pickup पर देखता है।",
+   "Conveyor Q0.6 रखे गए parts को ले जाती है; I1.6 = place position खाली है। Metal parts conveyor पर जाते हैं, plastic parts chute में (good / wrong counters)।"
+  ]
+ },
+ "fixture": {
+  "how": [
+   "एक station, तीन tools। हर tool पर barcode है: 1001 = Tool A (3 clamps), 2002 = Tool B (6 clamps), 4004 = Tool C (4 clamps: 1+2, 3, 4, 1.5 s, साथ में release)। “Unknown tool” का code 3003 है; “damaged label” पढ़ा नहीं जा सकता।",
+   "Scanner: Q0.7 ON करें; 0.3 s बाद वह “read OK” (I0.5) के साथ code AIW2 (%IW2) में देता है, या “no read” (I0.6)।",
+   "हर clamp में closed (I1.x) और open (I2.x) sensor है। ऐसे clamp को चलाना जो tool में नहीं है, clamped होते tool हटाना, या clamp खुला होते process करना faults हैं।",
+   "HMI वह दिखाता है जो आपका program लिखता है: MW20 message, MW21 tool, MW22 step, MW24/MW25 part counts, MW26 alarm। हर part को clamp order, process time और release order पर grade मिलता है।",
+   "Mode selector OFF / MAN / AUTO I4.0 (MAN) और I4.1 (AUTO) पर। HMI touch keys: clamp 1 … 6 (I3.0 … I3.5), screw (I3.6, दबाए रखें), C/O (I3.7)। MANUAL में clamp keys HMI screen पर दिखती हैं। Production orders: MW30 ज़रूरी tool, MW31 पूरे, MW32 quantity; MW27 Tool C गिनता है। Load किया गया ladder उदाहरण OFF / MAN / AUTO वाला 2-tool version है; Fixture station projects 1/5 … 5/5 इसे step by step बनाते हैं।"
+  ]
+ },
+ "palletizer": {
+  "how": [
+   "Infeed boxes लाती है; box pusher table पर 3 के rows बनाता है; row pusher एक row को pallet पर ले जाता है; elevator हर 2 rows पर एक layer नीचे करता है।",
+   "ज़्यादा भरे rows या layers और pushers का आपस में टकराना faults हैं। भरे pallets (3 × 2 × 3) pallet conveyor पर बाहर जाते हैं।",
+   "आम program: step sequence + तीन nested counters।"
+  ]
+ }
+}

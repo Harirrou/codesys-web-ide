@@ -1,0 +1,121 @@
+[
+ {
+  "id": "alarm-handling",
+  "title": "Alarmen op de professionele manier",
+  "summary": "Een alarm is meer dan een lamp. Filter het, latch het, laat de operator het bevestigen, laat bij nieuwe alarmen een hoorn klinken en toon welk alarm als eerste kwam.",
+  "body": "\n<h3>Wat een alarm moet doen</h3>\n<p>Een alarm vertelt iemand dat er actie nodig is. Het mag nooit gemist worden, ook niet als het probleem maar even duurde, en het mag ook niet voor niets afgaan. Elke installatie gebruikt hetzelfde patroon (de norm ISA-18.2 beschrijft het):</p>\n<div class=\"tbl\"><table>\n<tr><th>Toestand</th><th>Oorzaak nog aanwezig?</th><th>Bevestigd?</th><th>Lamp</th><th>Hoorn</th></tr>\n<tr><td>Normaal</td><td>nee</td><td>–</td><td>uit</td><td>uit</td></tr>\n<tr><td>Nieuw alarm</td><td>ja</td><td>nee</td><td><b>knippert</b></td><td><b>aan</b></td></tr>\n<tr><td>Bevestigd</td><td>ja</td><td>ja</td><td>continu</td><td>uit</td></tr>\n<tr><td>Verdwenen, niet bevestigd</td><td>nee</td><td>nee</td><td>knippert</td><td>aan</td></tr>\n<tr><td>Verdwenen en bevestigd</td><td>nee</td><td>ja</td><td>uit (normaal)</td><td>uit</td></tr>\n</table></div>\n[[sim:alarm]]\n<h3>De bouwstenen</h3>\n<ul>\n<li><b>Filter</b>: een TON van 0.5 … 5 s op het ruwe signaal, zodat een spatter of een drukdip de installatie niet stopt. Trips die mensen of machines tegen directe schade beschermen krijgen geen vertraging.</li>\n<li><b>Latch</b>: SET ‘actief’ op de rising edge van het gefilterde signaal. Zonder latch laat een storing van 0.2 s geen spoor na.</li>\n<li><b>Niet bevestigd</b>: een tweede bit, samen met ‘actief’ gezet (SET) en door ACK gereset (RESET).</li>\n<li><b>Wissen</b>: ‘actief’ wordt pas gereset als de oorzaak weg is <b>en</b> het alarm bevestigd is.</li>\n<li><b>Lamp</b> = (niet bevestigd EN klok) OF (actief EN bevestigd). <b>Hoorn</b> = elk niet-bevestigd alarm, dus een nieuw alarm laat hem opnieuw klinken.</li>\n</ul>\n<h3>Trip of waarschuwing?</h3>\n<p>Geef elk alarm een klasse: een <b>trip</b> stopt de machine (te lage oliedruk), een <b>waarschuwing</b> informeert alleen (filter raakt vuil). Het programma gebruikt een bit ‘een trip actief’ om te stoppen en de herstart te blokkeren.</p>\n<h3>First-out</h3>\n<p>Als een machine trip, veroorzaakt één storing vaak binnen een seconde andere: geen olie → heet lager → overload. Alle lampen branden, maar alleen de <b>eerste</b> is de oorzaak. Een first-out-geheugen bewaart het nummer van het eerste alarm sinds alles weer rustig was: de edge van elk alarm schrijft zijn nummer alleen weg als het geheugen nog 0 is.</p>\n<h3>Eén keer schrijven</h3>\n<p>Alarmlogica is bij uitstek iets voor een block: FB_Alarm met Cond en Ack als ingang en Active, Unack en Lamp als uitgang, één keer per alarm aangeroepen. Vaak worden de alarmbits voor de HMI in words verzameld (16 alarmen per word).</p>\n<div class=\"callout tip\"><b>In de echte software:</b> HMI’s in TIA Portal lezen alarmbits en tonen teksten, tijdstempels en bevestiging (ProDiag kan ze genereren). Rockwell heeft de instructies ALMD / ALMA en FactoryTalk-alarmen. CODESYS heeft een alarm manager. Ze implementeren allemaal dezelfde toestandstabel.</div>\n<div class=\"callout where\"><b>Waar:</b> elke machine en procesinstallatie. Te veel alarmen tegelijk (een alarmvloed) verbergen het belangrijke alarm: filter goed, gebruik first-out en geef alleen een alarm voor wat een actie vraagt.</div>",
+  "takeaways": [
+   "Filteren, latchen, bevestigen: mis nooit een korte storing, geef nooit loos alarm.",
+   "Knipperen = nieuw, continu = bevestigd maar nog aanwezig.",
+   "De hoorn klinkt bij elk niet-bevestigd alarm, dus een nieuw alarm laat hem opnieuw klinken.",
+   "First-out toont de oorzaak van een trip.",
+   "Eén alarmblock, één keer per alarm aangeroepen."
+  ],
+  "mistakes": [
+   "Lamp rechtstreeks op de sensor: een korte storing laat geen spoor na.",
+   "ACK wist het alarm terwijl de oorzaak er nog is.",
+   "Geen filter: spatten en dips stoppen de installatie.",
+   "Eén algemene storingslamp voor alles."
+  ],
+  "sims": {
+   "alarm": {
+    "note": "Schakel de storing 2 s in: hoorn en knipperende lamp. ACK: lamp continu. Storing uit: lamp uit. Schakel hem nu 2 s in en weer uit VOOR ACK: hij blijft knipperen tot je bevestigt.",
+    "inputs": {
+     "I0.0": "Storing in het veld",
+     "I0.5": "ACK"
+    },
+    "outputs": {
+     "Q0.0": "Alarmlamp",
+     "Q0.5": "Hoorn"
+    }
+   }
+  }
+ },
+ {
+  "id": "hmi-design",
+  "title": "Een HMI-scherm bouwen: tags, knoppen, grenzen en ontwerpregels",
+  "summary": "Wat een HMI wel en niet is, welke tag achter elk element zit, waarom START een momentknop is, vijf ontwerpregels, gebruikersniveaus en de namen in WinCC, FactoryTalk View, Vijeo Designer, CODESYS en Sysmac. Met een schermbouwer die je kunt laten draaien.",
+  "body": "\n<h3>Wat een HMI echt is</h3>\n<p>De HMI is het aanraakscherm van de machine. Hij <b>bestuurt niets</b>. Hij doet maar twee dingen: hij <b>schrijft</b> waarden naar PLC-tags (een knop schrijft een bit, een invoerveld schrijft een getal) en hij <b>leest</b> PLC-tags en toont ze (lampen, getallen, balken, alarmen).</p>\n<div class=\"callout tip\"><b>Regel:</b> alle logica blijft in de PLC. Als het scherm bevriest of losgekoppeld wordt, moet de machine veilig blijven en haar regels blijven volgen. De HMI is een raam, niet het brein.</div>\n\n<h3>De elementen en de tag erachter</h3>\n<div class=\"tbl\"><table>\n<tr><th>Element</th><th>Leest of schrijft</th><th>Tagtype</th><th>Let op</th></tr>\n<tr><td>Drukknop</td><td>Schrijft een bit</td><td>BOOL (een M-bit, nooit een ingang I)</td><td>Gebruik <b>moment</b>: alleen 1 zolang je drukt</td></tr>\n<tr><td>Schakelaar</td><td>Schrijft een bit dat blijft staan</td><td>BOOL</td><td>Goed voor auto / hand, niet voor start</td></tr>\n<tr><td>Lamp</td><td>Leest een bit</td><td>BOOL</td><td>Toon de echte uitgang, niet het knopbit</td></tr>\n<tr><td>Getalweergave</td><td>Leest een getal</td><td>INT, REAL</td><td>Toon altijd de eenheid</td></tr>\n<tr><td>Getalinvoer</td><td>Schrijft een getal</td><td>INT, REAL</td><td>Min en Max, en controleer opnieuw in de PLC</td></tr>\n<tr><td>Balkgrafiek, trend</td><td>Leest een getal</td><td>INT, REAL</td><td>Schaal het in echte eenheden</td></tr>\n<tr><td>Alarmbalk</td><td>Leest alarmbits</td><td>BOOL of een word met bits</td><td>Eén duidelijke tekst per alarm</td></tr>\n<tr><td>Schermknop</td><td>Niets in de PLC</td><td>geen</td><td>Vergrendel instellingen met een gebruikersniveau</td></tr>\n</table></div>\n\n<h3>Probeer het: bouw het scherm voor een pomp en laat het draaien</h3>\n<p>Je krijgt een leeg scherm en de tags van een klein pompprogramma. Voeg een START- en een STOP-knop toe, een lamp, een balkgrafiek, een invoer voor het setpoint en een alarmbalk. Druk dan op <b>Starten</b> en bedien je scherm als een operator. De checklist toont wat er ontbreekt, en de vijf ontwerpregels laten zien wat een goed scherm nodig heeft.</p>\n[[hw:hmi]]\n\n<h3>Waarom START een momentknop moet zijn</h3>\n<p>Een ‘set’-knop schrijft een 1 en laat hem staan. Dan ziet de PLC START voor altijd ingedrukt. Na een stop of een stroomuitval <b>start de machine uit zichzelf weer</b>. Bij een momentknop is het bit alleen 1 zolang je vinger op het scherm ligt, net als bij een echte drukknop. De seal-in in de PLC houdt de pomp draaiende.</p>\n<p>Nog een valkuil: het scherm kan de verbinding verliezen <b>terwijl je vinger op de knop ligt</b>. Dan blijft het bit in de PLC 1. Goede programma’s resetten HMI-commandobits in de PLC nadat ze gebruikt zijn.</p>\n\n<h3>Vijf ontwerpregels (regel 3 komt uit ISA-101; de andere zijn goede praktijk en veiligheidsnormen)</h3>\n<ol>\n<li><b>Momentknoppen</b> voor start- en stopcommando’s.</li>\n<li><b>Geen noodstop op het scherm.</b> Een scherm kan bevriezen. Een noodstop is een echte, bedrade knop.</li>\n<li><b>Grijze achtergrond, kleur alleen voor afwijkende toestanden.</b> Als alles kleurrijk is, valt het rode alarm niet op. Normaal = grijs, alarm = rood, waarschuwing = geel.</li>\n<li><b>Een eenheid bij elk getal.</b> 60 wat? Procent, liter, bar?</li>\n<li><b>Grenzen op elke invoer</b>, en dezelfde grenzen nog een keer in de PLC. De HMI is niet de enige weg waarlangs een verkeerd getal kan binnenkomen.</li>\n</ol>\n\n<h3>Gebruikers en vergrendelde schermen</h3>\n<p>De operator mag starten, stoppen en het setpoint wijzigen. Alleen een technicus mag alarmgrenzen en timers wijzigen. Instellingenschermen krijgen dus een <b>gebruikersniveau</b>, en de HMI vraagt om een login voordat ze opengaan.</p>\n\n<h3>Hetzelfde bij elk merk</h3>\n<div class=\"tbl\"><table>\n<tr><th>Merk</th><th>HMI-software</th><th>Een scherm heet</th><th>Een tagkoppeling heet</th></tr>\n<tr><td>Siemens</td><td>WinCC in TIA Portal (Basic, Comfort, Unified)</td><td>Screen</td><td>HMI-tag gekoppeld aan een PLC-tag</td></tr>\n<tr><td>Rockwell</td><td>FactoryTalk View ME / SE (PanelView)</td><td>Display</td><td>Tag via een shortcut naar de controller</td></tr>\n<tr><td>Schneider</td><td>Vijeo Designer / EcoStruxure Operator Terminal Expert</td><td>Panel</td><td>Variabele</td></tr>\n<tr><td>CODESYS, TwinCAT</td><td>Ingebouwde visualisatie (TwinCAT HMI)</td><td>Visualisatie</td><td>De programmavariabele zelf</td></tr>\n<tr><td>Omron</td><td>Sysmac Studio met een NA-paneel</td><td>Pagina</td><td>Variabelenkoppeling</td></tr>\n</table></div>\n<div class=\"callout where\"><b>Waar:</b> bijna elke machine heeft minstens één paneel. In een sollicitatiegesprek krijg je vaak de vragen: ‘Waarom zet je de noodstop niet op de HMI?’ en ‘Wat gebeurt er als de HMI de verbinding verliest?’ Volgende stap: <a href=\"#lesson-alarm-handling\">alarmen op de professionele manier</a> en <a href=\"#lesson-hmi-texts\">HMI-tekstlijsten</a>.</div>",
+  "takeaways": [
+   "De HMI leest en schrijft alleen PLC-tags. De logica blijft in de PLC.",
+   "Start en stop zijn momentknoppen.",
+   "Een lamp toont de echte uitgang, niet het commando.",
+   "Grijze schermen, kleur alleen voor afwijkende toestanden.",
+   "Eenheden en grenzen bij elk getal, en de grenzen nog een keer in de PLC."
+  ],
+  "mistakes": [
+   "Een set- of tuimelknop voor START: de machine herstart uit zichzelf.",
+   "Een noodstopknop op het scherm getekend.",
+   "Een lamp gekoppeld aan het knopbit: hij brandt terwijl de pomp niet draait.",
+   "Een invoer zonder grenzen: de operator typt 9999.",
+   "Instellingen open voor elke gebruiker."
+  ]
+ },
+ {
+  "id": "dint-real",
+  "title": "Grotere getallen: 32-bit DINT en REAL",
+  "summary": "Een 16-bit word houdt op bij 32 767. Wanneer je 32-bit double words (DINT) en floating point (REAL) gebruikt, de regel eerst vermenigvuldigen, MOD en de valkuilen van beide.",
+  "body": "\n<h3>De datatypes</h3>\n<div class=\"tbl\"><table>\n<tr><th>Type</th><th>Grootte</th><th>Bereik</th><th>PLC Start</th><th>Gebruik voor</th></tr>\n<tr><td>BOOL</td><td>1 bit</td><td>0 / 1</td><td>I-, Q-, M-bits</td><td>signalen</td></tr>\n<tr><td>INT</td><td>16 bit</td><td>−32 768 … 32 767</td><td>MW, AIW, AQW</td><td>analoge waarden, kleine aantallen, stappen</td></tr>\n<tr><td>DINT</td><td>32 bit</td><td>−2 147 483 648 … 2 147 483 647</td><td><b>MD</b>, HC</td><td>totalen, encoderposities, grote tussenresultaten</td></tr>\n<tr><td>REAL</td><td>32 bit</td><td>±3.4·10<sup>38</sup>, ongeveer 7 cijfers</td><td>MR0 … MR99</td><td>natuurkunde, PID, debiettotalen</td></tr>\n</table></div>\n<h3>Overflow: de stille sluipmoordenaar</h3>\n<p>(AIW0 − 6400) × 5000 is maximaal 128 000 000. Dat past niet in een 16-bit word. Afhankelijk van het merk <b>slaat het resultaat om</b> (32 767 + 1 = −32 768) en wordt een overflowvlag gezet, of het wordt begrensd; PLC Start begrenst op de limiet. In beide gevallen is het getal onzin, en het programma rekent er gewoon mee verder.</p>\n[[sim:dint]]\n<h3>Drie regels voor rekenen met gehele getallen</h3>\n<ol>\n<li><b>Eerst vermenigvuldigen, als laatste delen.</b> Een deling met gehele getallen gooit de breuk weg: 5248 ÷ 256 = 20, niet 20.5. Eerst delen kost precisie; eerst vermenigvuldigen behoudt die.</li>\n<li><b>Maak het tussenresultaat groot genoeg</b>: zet het product in een DINT (MD), deel, en het resultaat past weer in een INT.</li>\n<li><b>Gebruik MOD voor de rest</b>: 35 100 ÷ 1000 = 35 meter, 35 100 MOD 1000 = 100 mm.</li>\n</ol>\n<h3>Vaste komma: decimalen zonder REAL</h3>\n<p>Blijf bij gehele getallen, maar kies een kleine eenheid: temperatuur in 0.1 °C (215 = 21.5 °C), druk in 0.01 bar, gewicht in 10 g. Snel, exact en eenvoudig te vergelijken. Veel sensoren (IO-Link) sturen waarden al zo.</p>\n<h3>REAL (floating point)</h3>\n<p>Echte PLC’s rekenen ook met REAL: in TIA Portal maken NORM_X en SCALE_X van 0 … 27648 een waarde van 0.0 … 100.0 %; in Studio 5000 en CODESYS schrijf je REAL-tags in CPT of ST. Twee valkuilen:</p>\n<ul>\n<li><b>Vergelijk REAL’s nooit met =</b>: 0.1 tien keer optellen is niet precies 1.0. Gebruik ≥ / ≤ of een band.</li>\n<li><b>REAL-totalen blijven staan</b>: met ongeveer 7 cijfers is 16 777 216 + 1 nog steeds 16 777 216. Bewaar totalen in een DINT (of LREAL).</li>\n</ul>\n<div class=\"callout tip\"><b>Siemens-geheugen:</b> MD20 is MW20 + MW22. Gebruik je MD20, houd MW20 en MW22 dan vrij. In PLC Start zijn MD en MW gescheiden.</div>\n<div class=\"callout where\"><b>Waar:</b> productietotalen, energietellers, encoderposities, receptberekeningen met grote factoren, debiettotalen. Telkens als een getal boven 32 767 kan komen, gebruik je een DINT.</div>",
+  "takeaways": [
+   "INT stopt bij 32 767; DINT gaat tot 2.1 miljard.",
+   "Eerst vermenigvuldigen, als laatste delen, met een DINT ertussen.",
+   "MOD geeft de rest.",
+   "Vaste komma (0.1 °C, 0.01 bar) geeft decimalen met gehele getallen.",
+   "Vergelijk REAL’s nooit met =; bewaar totalen in een DINT."
+  ],
+  "mistakes": [
+   "Eerst delen en de breuk kwijtraken.",
+   "Een 16-bit totaal dat stopt (of omslaat) bij 32 767.",
+   "Een REAL vergelijken met = 0.3.",
+   "Bij Siemens: MD20 en MW22 voor verschillende dingen gebruiken."
+  ],
+  "sims": {
+   "dint": {
+    "note": "MW10 = liters (0 … 5000), juist. MW12 = dezelfde formule in 16 bit: bijna overal fout. Beweeg de schuifregelaar en vergelijk.",
+    "inputs": {
+     "AIW0": "Niveauzender"
+    },
+    "outputs": {}
+   }
+  }
+ },
+ {
+  "id": "real-scaling",
+  "title": "REAL-getallen: schalen met NORM_X en SCALE_X, daarna afronden",
+  "summary": "Getallen met decimalen in de PLC: het REAL-geheugen, een ruwe analoge waarde in twee stappen schalen, terug naar een geheel getal met ROUND of TRUNC en de vier klassieke valkuilen.",
+  "body": "\n<h3>Waarom REAL?</h3>\n<p>Gehele getallen verliezen alles achter de komma: 7 / 2 = 3. Voor schalen, debiet, temperatuur en PID wil je 3.5. Een <b>REAL</b> is een getal met decimalen (floating point, 32 bit). In het Lab is het REAL-geheugen <code>MR0</code> … <code>MR99</code>, en je kunt REAL-getallen zoals <code>12.5</code> schrijven.</p>\n\n<h3>Schalen in twee stappen: NORM_X, dan SCALE_X</h3>\n<p>Een analoge ingang geeft een ruw getal, bijvoorbeeld 0 … 27648 voor 0 … 10 V. Je wilt 0.0 … 100.0 %. Siemens doet dat in twee kleine stappen, en het Lab doet hetzelfde:</p>\n<ol>\n<li><code>NORM_X(0,AIW0,27648,MR0)</code>: ‘waar ligt de waarde tussen min en max?’ Het antwoord ligt altijd tussen <b>0.0 … 1.0</b>. Halverwege geeft 0.5.</li>\n<li><code>SCALE_X(0.0,MR0,100.0,MR1)</code>: rek 0.0 … 1.0 uit tot het bereik dat je wilt. 0.5 geeft 50.0.</li>\n</ol>\n<p>De formule achter beide stappen:</p>\n<p><code>out = (in − inMin) × (outMax − outMin) / (inMax − inMin) + outMin</code></p>\n<p>Bij een 4–20 mA-sensor hangt het ruwe minimum af van de kanaalinstelling. Kanaal ingesteld op 4–20 mA: 4 mA is al 0. Kanaal ingesteld op 0–20 mA: 4 mA is 5530, dus gebruik <code>NORM_X(5530,AIW0,27648,MR0)</code>. Onder 4 mA wordt het resultaat negatief: een goed teken van een draadbreuk.</p>\n<div class=\"tbl\"><table>\n<tr><th>Software</th><th>Hoe je schaalt</th></tr>\n<tr><td>TIA Portal</td><td>NORM_X + SCALE_X</td></tr>\n<tr><td>Studio 5000</td><td>CPT met de formule (SCP bij SLC en MicroLogix)</td></tr>\n<tr><td>CODESYS, TwinCAT</td><td>De formule in ST, of LIN_TRAFO uit de Util-bibliotheek</td></tr>\n<tr><td>Schneider, Omron</td><td>De formule in ST, of het schaalblock van de analoge kaart</td></tr>\n</table></div>\n\n<h3>Terug naar een geheel getal: CONV, ROUND, TRUNC</h3>\n<p>De HMI, een counter-preset of een analoge uitgang heeft vaak weer een geheel getal nodig. Een REAL gaat niet vanzelf in een word: je moet zeggen <b>hoe</b>.</p>\n<div class=\"tbl\"><table>\n<tr><th>Instructie</th><th>2.4</th><th>2.5</th><th>3.5</th><th>2.9</th><th>−2.9</th></tr>\n<tr><td><code>ROUND</code> (en <code>CONV</code>)</td><td>2</td><td>2</td><td>4</td><td>3</td><td>−3</td></tr>\n<tr><td><code>TRUNC</code></td><td>2</td><td>2</td><td>3</td><td>2</td><td>−2</td></tr>\n</table></div>\n<p>Kijk naar 2.5 → 2 en 3.5 → 4: Siemens en Rockwell ronden een half af naar het <b>even</b> getal. TRUNC knipt de decimalen gewoon af.</p>\n<p>Als je een REAL met MOV in een word zet, toont het Lab een typefout, net als TIA Portal. Dat is een hulp: stille conversie is een klassieke bug.</p>\n\n<h3>Vier valkuilen met REAL</h3>\n<ul>\n<li><b>Vergelijk nooit op ‘gelijk’.</b> 0.1 tien keer optellen is 1.0000001, niet 1.0. Gebruik ≥ en ≤, of een klein venster met <code>LIM</code>.</li>\n<li><b>Maar ongeveer 7 cijfers.</b> Een totalizer in een REAL telt kleine hoeveelheden niet meer mee als hij groot wordt: 16 777 216 + 1 is nog steeds 16 777 216. Tel in een DINT.</li>\n<li><b>Deling door nul.</b> NORM_X met min = max deelt door nul. In het Lab stopt de PLC dan met een fout, zoals een echte CPU kan doen.</li>\n<li><b>REAL is niet om te tellen.</b> Stuks, stappen en indexen blijven gehele getallen.</li>\n</ul>\n<div class=\"callout where\"><b>Waar:</b> elke analoge waarde: niveau in %, druk in bar, toerental in rpm, PID. De opdracht ‘Aandrijving op het netwerk 2’ gebruikt NORM_X en SCALE_X twee keer: de snelheidsknop naar het setpoint van de aandrijving, en de werkelijke snelheid naar rpm voor de HMI.</div>",
+  "takeaways": [
+   "NORM_X geeft 0.0 … 1.0. SCALE_X rekt dat uit tot jouw bereik.",
+   "Een REAL gaat alleen met CONV, ROUND of TRUNC in een word.",
+   "ROUND gaat naar het dichtstbijzijnde gehele getal (een half gaat naar het even getal). TRUNC knipt af.",
+   "Vergelijk REAL-waarden nooit op ‘gelijk’.",
+   "Tel met gehele getallen, reken in REAL."
+  ],
+  "mistakes": [
+   "MOV van een REAL naar een word.",
+   "Een REAL vergelijken met = en eindeloos wachten.",
+   "Een totalizer in een REAL die niet meer groeit.",
+   "NORM_X met min gelijk aan max.",
+   "Vergeten dat een 4–20 mA-sensor niet bij ruw 0 begint."
+  ]
+ },
+ {
+  "id": "encoders",
+  "title": "Encoders en high-speed counters",
+  "summary": "Hoe een PLC lengte en positie nauwkeurig meet: encoderpulsen, waarom gewone ingangen ze missen, de high-speed counter en hoe je nauwkeurig stopt met snelle gang en kruipgang.",
+  "body": "\n<h3>Wat een encoder is</h3>\n<p>Een schijf met sleuven draait mee met de as; een lichtsensor geeft een <b>puls</b> voor elke sleuf. Tel de pulsen en je weet hoever de as gedraaid is. Bij een meetwiel of een invoerrol is dat hoever het materiaal verplaatst is.</p>\n<div class=\"tbl\"><table>\n<tr><th>Type</th><th>Geeft</th><th>Gebruik</th></tr>\n<tr><td>Incrementeel, één spoor (A)</td><td>pulsen</td><td>lengte, snelheid, één richting</td></tr>\n<tr><td>Incrementeel, A + B (kwadratuur)</td><td>pulsen + richting (welk spoor eerst komt)</td><td>positie die heen en weer kan gaan</td></tr>\n<tr><td>Spoor Z (nul)</td><td>één puls per omwenteling</td><td>exacte referentie voor homing</td></tr>\n<tr><td>Absoluut (SSI, PROFINET, EtherCAT)</td><td>de positie zelf, als getal</td><td>geen homing nodig na spanningsuitval</td></tr>\n</table></div>\n<p><b>Resolutie</b>: een encoder met 1000 pulsen op een wiel met 100 mm omtrek geeft 10 pulsen per mm. Met kwadratuur (alle flanken van A en B tellen) krijg je 4× meer.</p>\n<h3>Waarom een gewone ingang niet genoeg is</h3>\n<p>Een gewone ingang wordt één keer per scan gelezen (5 … 20 ms) en heeft een ingangsfilter van enkele ms. Hij kan misschien 25 … 50 pulsen per seconde volgen. Een band met 400 mm/s en 10 pulsen per mm levert <b>4000 pulsen per seconde</b>: een gewone ingang ziet een willekeurig patroon en de telling is waardeloos.</p>\n<p>Een <b>high-speed counter (HSC)</b> telt in hardware, naast de ingangsklem, met 100 kHz en meer. Het programma leest alleen de waarde (HC0 in het Lab, zoals bij de S7-200), vergelijkt hem en reset of preload hem.</p>\n<h3>Nauwkeurig stoppen</h3>\n<ol>\n<li><b>Snel</b> tot een vertragingspunt.</li>\n<li><b>Kruipgang</b> (langzaam) voor de laatste mm: vanuit kruipsnelheid stop je bijna direct.</li>\n<li><b>Stop</b> bij de doeltelling. Doe dan het werk (snijden, ponsen, etiketteren).</li>\n<li><b>Reset</b> (of preload) de counter op het referentiepunt, bijvoorbeeld na elke snede.</li>\n</ol>\n<p>Waarom die kruipgang? Bij 400 mm/s heeft de aandrijving ongeveer 18 mm nodig om te stoppen. Zonder kruipgang is elk stuk 18 mm te lang, en de fout verandert met de belasting. Voor nog meer nauwkeurigheid gebruiken echte systemen de hardwarevergelijkingsuitgangen van de counter of een positioneeraandrijving.</p>\n<h3>In de echte software</h3>\n<ul>\n<li><b>Siemens</b>: de S7-1200 heeft ingebouwde HSC’s (configureren in de apparaatweergave, de telling lezen, sturen met CTRL_HSC); de S7-1500 gebruikt Technology Modules (TM Count; de compacte CPU’s 1511C / 1512C hebben ingebouwde counters).</li>\n<li><b>Rockwell</b>: CompactLogix met ingebouwde of modulaire HSC’s (bijvoorbeeld 1734-VHSC).</li>\n<li><b>CODESYS</b>: een encoderingangsmodule of een EtherCAT-encoderklem; de telling verschijnt als DINT-variabele.</li>\n</ul>\n<div class=\"callout tip\"><b>Tellingen zijn DINT’s:</b> bij 10 pulsen/mm is 32 767 al na 3.3 m gepasseerd. Bewaar tellingen en posities in 32 bit, of reset bij elk stuk.</div>\n<div class=\"callout where\"><b>Waar:</b> afkortlijnen, etiketpositionering, vliegende scharen, liften van palletiseerders, transportbanden met tracking, snelheidsmeting (pulsen per seconde).</div>",
+  "takeaways": [
+   "Een encoder geeft pulsen; pulsen per mm maken er lengte van.",
+   "Gewone ingangen missen snelle pulsen; een high-speed counter telt ze in hardware.",
+   "Snel → kruipgang → stop: nauwkeurig bij elke snelheid.",
+   "Reset of preload de counter op een bekend punt.",
+   "Tellingen zijn 32-bit."
+  ],
+  "mistakes": [
+   "Encoderpulsen tellen met een gewone ingang en CTU.",
+   "Vanaf volle snelheid stoppen en je afvragen waarom elk stuk te lang is.",
+   "De counter nooit resetten, zodat het tweede stuk fout is.",
+   "Aanvoeren terwijl het mes (of gereedschap) niet in zijn home-positie staat."
+  ]
+ }
+]

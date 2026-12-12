@@ -1,0 +1,1118 @@
+[
+ {
+  "bank": "QUIZ_NET",
+  "i": 4,
+  "q": "PLC 192.168.0.10 / 24 और drive 192.168.1.20 / 24। क्या वे सीधे बात कर सकते हैं?",
+  "a": [
+   "नहीं: अलग subnets हैं। उन्हें एक ही subnet या router चाहिए",
+   "हाँ: सभी 192.168 addresses private हैं, इसलिए वे हमेशा एक-दूसरे तक पहुँचते हैं",
+   "हाँ: /24 mask सिर्फ़ address के पहले दो नंबर जाँचता है",
+   "नहीं: दो devices तभी सीधे बात कर सकते हैं जब उनके आखिरी नंबर बराबर हों"
+  ],
+  "why": "/24 = mask 255.255.255.0: पहले तीन नंबर मिलने चाहिए।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 5,
+  "q": "Copper Ethernet के एक segment (100BASE-TX) की अधिकतम length?",
+  "a": [
+   "100 m",
+   "10 m",
+   "1000 m",
+   "300 m"
+  ],
+  "why": "इससे लंबा चाहिए तो बीच में switch, या fibre।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 6,
+  "q": "Machine network में managed switch क्यों?",
+  "a": [
+   "Diagnostics, VLANs, IGMP snooping, ring redundancy और port security",
+   "सारा traffic तेज़ हो जाता है, क्योंकि managed switches कोई delay नहीं जोड़ते",
+   "Unmanaged switches PROFINET या EtherNet/IP frames ले ही नहीं जा सकते",
+   "यह firewall की जगह ले लेता है, इसलिए और किसी security उपाय की ज़रूरत नहीं"
+  ],
+  "why": "Unmanaged switches छोटी मशीनों के लिए चलते हैं, लेकिन diagnostics नहीं देते।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 7,
+  "q": "Line, star या ring topology: एक cable टूटने पर कौन सी चलती रहती है?",
+  "a": [
+   "Redundancy protocol (MRP या DLR) वाली ring",
+   "Line: टूट के बाद वाले devices फिर भी काम करते हैं",
+   "Star: switch data को टूट के आसपास से भेज देता है",
+   "दोनों सिरों पर terminating resistor वाली line"
+  ],
+  "why": "Line में टूट के बाद सब कुछ खो जाता है। Ring (PROFINET के लिए MRP, EtherNet/IP के लिए DLR) data को दूसरी तरफ़ से भेजती है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 8,
+  "q": "कौन सी file engineering tool को device के बारे में बताती है?",
+  "a": [
+   "Device description file: GSDML, EDS, ESI या IODD",
+   "PDF manual, जिसे hardware catalog में import किया गया",
+   "Device के start होने का Wireshark capture",
+   "USB stick से load की गई device firmware file"
+  ],
+  "why": "GSD / GSDML: PROFIBUS / PROFINET। EDS: EtherNet/IP, DeviceNet, CANopen। ESI: EtherCAT। IODD: IO-Link। Device जोड़ने से पहले इसे install करें।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 9,
+  "q": "VLAN किसके लिए इस्तेमाल होता है?",
+  "a": [
+   "एक switch network को अलग-अलग logical networks में बाँटने के लिए",
+   "एक साथ ज़्यादा radio channels इस्तेमाल करके Wi-Fi तेज़ करने के लिए",
+   "Data cable के ज़रिए सभी devices को 24 V power भेजने के लिए",
+   "सारा data encrypt करने के लिए, ताकि कोई packets न पढ़ सके"
+  ],
+  "why": "Segmentation बुनियादी cyber-security उपाय भी है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 10,
+  "q": "“Polling” क्या है?",
+  "a": [
+   "Master हर device से बारी-बारी पूछता है; हर device सिर्फ़ पूछे जाने पर जवाब देता है",
+   "हर device अपनी value बदलते ही अपना data खुद भेज देता है",
+   "सभी devices एक ही समय पर भेजते हैं और switch data को छाँट देता है",
+   "PLC bus voltage नापकर देखता है कि कौन से devices मौजूद हैं"
+  ],
+  "why": "Modbus RTU, AS-i और LIN इसी तरह काम करते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 11,
+  "q": "Gateway क्या है?",
+  "a": [
+   "दो networks के बीच अनुवाद करने वाला device, जैसे Modbus RTU से PROFINET",
+   "दो Ethernet segments जोड़ने वाला switch, जो दोनों में ठीक वही protocol इस्तेमाल करते हैं",
+   "RS-485 line को लंबा करने वाला repeater, उसी protocol के साथ",
+   "Firewall जो office network से PLC का सारा traffic रोक देता है"
+  ],
+  "why": "पुराने या किसी और कंपनी के device को अपने PLC से जोड़ने के लिए आम है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 12,
+  "q": "Half duplex या full duplex?",
+  "a": [
+   "Half: एक समय में एक दिशा (RS-485, CAN)। Full: दोनों साथ (Ethernet)",
+   "Half: आधा baud rate (RS-485)। Full: पूरा baud rate (Ethernet)",
+   "Half: एक wire pair, ground की ज़रूरत नहीं। Full: दो wire pairs, हमेशा fibre पर",
+   "Half: data सिर्फ़ master से slave को। Full: data slave से वापस भी"
+  ],
+  "why": "Full duplex एक कारण है कि switched Ethernet में collisions नहीं होते।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 13,
+  "q": "Switched industrial Ethernet में collisions क्यों नहीं होते?",
+  "a": [
+   "हर link full duplex है; switch हर packet सिर्फ़ उसके port पर भेजता है",
+   "Ethernet इतना तेज़ है कि एक ही cable पर दो packets कभी नहीं मिल सकते",
+   "Devices token घुमाते हैं, और सिर्फ़ token वाला device भेज सकता है",
+   "Collisions होते हैं, लेकिन PLC उन्हें छिपाता है और हर frame दोहराता है"
+  ],
+  "why": "हर cable दोनों दिशाओं में निजी रास्ता है। Hubs वाले पुराने Ethernet में collisions होते थे; switches ने इसे खत्म किया।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 14,
+  "q": "Producer / consumer का क्या मतलब है (PROFINET, EtherNet/IP)?",
+  "a": [
+   "हर device अपना data हर cycle में खुद भेजता है; जिसे चाहिए वह इस्तेमाल करता है",
+   "PLC हर device से बारी-बारी पूछता है, और हर device सिर्फ़ पूछे जाने पर जवाब देता है",
+   "सिर्फ़ producer data पा सकता है; consumers सिर्फ़ उसे data भेज सकते हैं",
+   "Data start-up पर एक बार भेजा जाता है और फिर consumer की memory में रखा जाता है"
+  ],
+  "why": "Polling से तेज़ और सरल, क्योंकि requests की ज़रूरत नहीं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 15,
+  "q": "EtherCAT हर device को एक ही frame में क्यों रखता है?",
+  "a": [
+   "Frame कम से कम 64 bytes का होता है, इसलिए एक साझा frame में बहुत कम समय बर्बाद होता है",
+   "क्योंकि हर EtherCAT device प्रति सेकंड सिर्फ़ एक frame पा सकता है",
+   "Cable बचाने के लिए, क्योंकि तब सभी devices एक copper wire pair साझा कर सकते हैं",
+   "Security के लिए: एक frame को Wireshark से पढ़ना कई frames से मुश्किल है"
+  ],
+  "why": "एक frame, कई devices = बहुत छोटे cycle times।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 16,
+  "q": "Big-endian या little-endian?",
+  "a": [
+   "Word में bytes का क्रम: पहले high byte या पहले low byte",
+   "Wire पर bits का क्रम: पहले start bit या पहले stop bit",
+   "RS-485 line के किस सिरे पर terminating resistor लगे",
+   "Device daisy chain में पहला है या आखिरी"
+  ],
+  "why": "Modbus हर register का high byte पहले भेजता है। 32-bit values के लिए दो registers का क्रम तय नहीं है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 17,
+  "q": "Network device का “update time” (cycle / RPI) क्या है?",
+  "a": [
+   "उसका I/O data कितनी बार exchange होता है; तेज़ का मतलब ज़्यादा network load",
+   "Power दोबारा ON होने के बाद device को boot होने में कितना समय लगता है",
+   "Device कितनी बार vendor के server पर नए firmware की जाँच करता है",
+   "चुनी हुई speed पर device तक cable कितनी लंबी हो सकती है"
+  ],
+  "why": "इसे process के हिसाब से चुनें: valve island को ms चाहिए, temperature के लिए 100 ms काफ़ी है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 18,
+  "q": "RS-485, CAN और PROFIBUS पर star के बजाय daisy chain (हर device में in और out) क्यों?",
+  "a": [
+   "खुले cable सिरों से signals लौटकर टकराते हैं; terminated line उन्हें साफ़ रखती है",
+   "यह सिर्फ़ सस्ता है; star भी signals उतनी ही अच्छी तरह ले जाता",
+   "हर device को दो cables चाहिए ताकि वह पड़ोसियों से अपना address पा सके",
+   "Star में network की हर शाखा के लिए अलग master चाहिए"
+  ],
+  "why": "छोटे stubs चल जाते हैं; लंबी शाखाएँ errors पैदा करती हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 19,
+  "q": "RS-232 या RS-485?",
+  "a": [
+   "RS-232: point-to-point, लगभग 15 m। RS-485: multi-drop, लगभग 1200 m",
+   "RS-232: multi-drop, लगभग 1200 m तक। RS-485: point-to-point, लगभग 15 m",
+   "RS-232: Ethernet devices के लिए। RS-485: सिर्फ़ PROFIBUS DP networks के लिए",
+   "RS-232: differential, दो wires। RS-485: एक wire, ground के सापेक्ष नापी जाती है"
+  ],
+  "why": "RS-485 differential और multi-drop है। Modbus RTU और PROFIBUS इसे इस्तेमाल करते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 20,
+  "q": "Device “9600 8N1” पर set है। इसका क्या मतलब है?",
+  "a": [
+   "9600 bits प्रति सेकंड, 8 data bits, कोई parity नहीं, 1 stop bit",
+   "9600 bytes प्रति सेकंड, प्रति word 8 bits, कोई CRC नहीं, 1 start bit",
+   "Slave address 9600, पढ़ने के लिए 8 registers, node number 1",
+   "अधिकतम 9600 devices, 8 networks, कोई gateway नहीं, 1 master"
+  ],
+  "why": "दोनों तरफ़ ठीक एक जैसी settings होनी चाहिए, वरना वे सिर्फ़ बेकार data पढ़ते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 21,
+  "q": "हर serial byte start bit से क्यों शुरू होता है?",
+  "a": [
+   "Clock wire नहीं है: start bit बताता है कि अब byte शुरू हो रहा है",
+   "यह सरल error check है: खराब byte में start bit नहीं होता",
+   "यह PLC को sleep से जगाता है ताकि वह serial port पढ़ सके",
+   "इसमें उस device का address होता है जिसे byte पढ़ना है"
+  ],
+  "why": "Start bit के बाद receiver अपनी clock से हर bit को उसके बीच में sample करता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 22,
+  "q": "दो RS-232 devices के बीच TX और RX कैसे जोड़ते हैं?",
+  "a": [
+   "एक का TX दूसरे के RX से (crossed), और ground",
+   "TX से TX और RX से RX (straight), और ground",
+   "सिर्फ़ दोनों TX pins आपस में; RX इस्तेमाल नहीं होता",
+   "किसी भी तरह: port खुद सही pins ढूँढ लेता है"
+  ],
+  "why": "अगर दोनों TX pins मिल जाएँ, तो दोनों एक-दूसरे में बोलते हैं और कोई नहीं सुनता। “Null modem” cable उन्हें cross करती है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 23,
+  "q": "UART क्या है?",
+  "a": [
+   "वह chip जो byte को wire पर bits की कतार में बदलती है, और वापस भी",
+   "वह खास cable जो दो devices के बीच TX और RX को cross करती है",
+   "Modbus का function code जो एक साथ कई registers पढ़ता है",
+   "हर serial device में बना छोटा network switch"
+  ],
+  "why": "हर serial port में एक होता है। RS-232 / RS-485 सिर्फ़ voltages और wires जोड़ते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 24,
+  "q": "Parity bit किसलिए होता है?",
+  "a": [
+   "एक खराब bit पकड़ने के लिए: 1s की गिनती even (या odd) होनी चाहिए",
+   "किसी भी खराब bits को ठीक करने के लिए, ताकि byte दोबारा भेजना न पड़े",
+   "उस device का address रखने के लिए जिसे byte भेजा जा रहा है",
+   "Receiver को बताने के लिए कि sender अब कौन सा baud rate इस्तेमाल कर रहा है"
+  ],
+  "why": "यह एक गलत bit पकड़ता है, दो नहीं। बेहतर जाँच के लिए protocols CRC जोड़ते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 25,
+  "q": "8N1 के साथ 9600 baud पर एक byte में कितना समय लगता है?",
+  "a": [
+   "लगभग 1 ms (10 bits × 104 µs)",
+   "लगभग 1 µs (8 bits × 0.1 µs)",
+   "लगभग 1 s (10 bits × 0.1 s)",
+   "लगभग 8 ms (8 bits × 1 ms)"
+  ],
+  "why": "Start + 8 data + stop = 10 bits। इसीलिए कई devices होने पर serial links धीमे लगते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 26,
+  "q": "RS-485, RS-232 से इतना ज़्यादा दूर क्यों जा सकता है?",
+  "a": [
+   "वह हर bit को दो wires के अंतर के रूप में भेजता है, इसलिए noise कट जाता है",
+   "वह बहुत ऊँचा voltage इस्तेमाल करता है, इसलिए noise इतना छोटा होता है कि फ़र्क नहीं पड़ता",
+   "Cable के अंदर fibre होता है, इसलिए electrical noise कभी नहीं पहुँचता",
+   "वह हमेशा धीमा होता है, और धीमे signals किसी भी दूरी तक जा सकते हैं"
+  ],
+  "why": "Twisted pair + अंतर = noise से सुरक्षा। RS-232 ground के सापेक्ष नापता है, जो noise पकड़ लेता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 27,
+  "q": "2-wire RS-485 line पर क्या दो devices एक ही समय पर भेज सकते हैं?",
+  "a": [
+   "नहीं: एक pair का मतलब एक समय में एक बोलने वाला; protocol तय करता है कि कौन",
+   "हाँ: हर device अपनी frequency पर भेजता है, radio station की तरह",
+   "हाँ, लेकिन तभी जब सभी devices पर baud rate 9600 या कम हो",
+   "नहीं: सिर्फ़ master भेज सकता है; slaves कभी कुछ वापस नहीं भेजते"
+  ],
+  "why": "इसीलिए Modbus RTU में एक master होता है जो पूछता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 28,
+  "q": "Modbus RTU frame के अंत में CRC क्यों रखते हैं?",
+  "a": [
+   "ताकि receiver जाँच सके कि रास्ते में कोई byte खराब नहीं हुआ",
+   "ताकि receiver जान सके कि frame किस slave address के लिए है",
+   "ताकि दोनों तरफ़ data भेजने से पहले baud rate पर सहमत हो सकें",
+   "ताकि कोई data न पढ़ सके, क्योंकि CRC उसे encrypt करता है"
+  ],
+  "why": "अगर CRC मेल न खाए, तो frame फेंक दिया जाता है और master error रिपोर्ट करता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 29,
+  "q": "Modbus RTU और Modbus TCP?",
+  "a": [
+   "RTU: CRC के साथ serial। TCP: वही registers Ethernet पर, port 502",
+   "RTU: Ethernet पर, port 502। TCP: CRC के साथ serial RS-232",
+   "RTU: सिर्फ़ holding registers। TCP: coils और input registers, holding नहीं",
+   "RTU: सिर्फ़ data पढ़ने के लिए। TCP: devices में data लिखने के लिए"
+  ],
+  "why": "Gateways एक को दूसरे में बदलते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 30,
+  "q": "Modbus की चार data tables?",
+  "a": [
+   "Coils, discrete inputs, holding registers, input registers",
+   "Inputs, outputs, timers और counters, जैसे PLC में",
+   "Bits, bytes, strings और floats, हर data type के लिए एक table",
+   "Coils, flags, data blocks और diagnostic registers"
+  ],
+  "why": "Registers 16-bit words होते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 31,
+  "q": "Function code 03 क्या करता है?",
+  "a": [
+   "Holding registers पढ़ता है",
+   "एक coil लिखता है",
+   "Input registers पढ़ता है",
+   "एक register लिखता है"
+  ],
+  "why": "01 coils पढ़ना, 02 discrete inputs पढ़ना, 03 holding पढ़ना, 04 input registers पढ़ना, 05 / 06 एक coil / register लिखना, 15 / 16 कई लिखना।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 32,
+  "q": "Function code 16 क्या करता है?",
+  "a": [
+   "कई holding registers लिखता है",
+   "कई input registers पढ़ता है",
+   "एक holding register लिखता है",
+   "कई discrete inputs पढ़ता है"
+  ],
+  "why": "एक register के लिए 06 इस्तेमाल करें, कई के लिए 16 (जैसे 32-bit value)।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 33,
+  "q": "Manual में लिखा है “register 40011”। Request में कौन सा address डालेंगे?",
+  "a": [
+   "Offset 10 (40001 = offset 0); एक test read से जाँचें",
+   "Offset 40011, ठीक वही नंबर जो manual में लिखा है",
+   "Offset 11, क्योंकि Modbus addresses हमेशा 1 से शुरू होते हैं",
+   "Offset 4, क्योंकि 4 holding register table को दर्शाता है"
+  ],
+  "why": "40001 offset 0 है, इसलिए 40011 offset 10 है। कुछ tools 1 से शुरू होने वाले नंबर इस्तेमाल करते हैं: एक test read से जाँचें। यह off-by-one सबसे आम Modbus गलती है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 34,
+  "q": "Modbus पर 32-bit float बेतुका पढ़ा जा रहा है। सबसे संभावित कारण?",
+  "a": [
+   "दोनों devices में दो registers का word order अलग है",
+   "Modbus floats ले ही नहीं जा सकता, सिर्फ़ 16-bit integer values",
+   "Baud rate गलत है, इसलिए रास्ते में हर दूसरा bit खो जाता है",
+   "Cable बहुत लंबी है, इसलिए high bytes हमेशा देर से पहुँचते हैं"
+  ],
+  "why": "Driver settings में “word swap” आज़माएँ और किसी जानी हुई value से compare करें।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 35,
+  "q": "एक Modbus RTU line पर कितने slaves हो सकते हैं, और कौन से addresses?",
+  "a": [
+   "Addresses 1–247 (0 = broadcast); हर segment पर 32 unit loads",
+   "Addresses 0–125 (126 = default); हर segment पर 126 devices",
+   "सिर्फ़ addresses 1–8; हर line पर एक master और आठ slaves",
+   "Addresses 1–63 (0 = master); हर segment पर 64 devices"
+  ],
+  "why": "Addresses 1–247, 0 = broadcast। Electrical रूप से हर RS-485 segment पर 32 unit loads। ज़्यादा devices के लिए: repeaters या 1/8 unit load वाले devices।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 36,
+  "q": "RS-485 line: termination resistors कहाँ लगाते हैं?",
+  "a": [
+   "Line के दोनों physical सिरों पर (लगभग 120 Ω)",
+   "Line के हर device पर (हर एक लगभग 120 Ω)",
+   "सिर्फ़ master पर, line की शुरुआत में (1 kΩ)",
+   "Line के बीच में, ताकि दोनों हिस्से बराबर हों"
+  ],
+  "why": "साथ में एक जगह biasing resistors, और daisy chain, star नहीं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 37,
+  "q": "हर device पर सभी serial settings मेल खानी चाहिए। वे कौन सी हैं?",
+  "a": [
+   "Baud rate, data bits, parity और stop bits",
+   "IP address, subnet mask और default gateway",
+   "Device name, slave address और firmware version",
+   "Baud rate, RPI, update time और watchdog time"
+  ],
+  "why": "एक parity गलत हुई तो कोई जवाब नहीं देगा।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 38,
+  "q": "Modbus master / slave है। धीमे device के लिए इसका क्या मतलब है?",
+  "a": [
+   "Master हर जवाब या timeout का इंतज़ार करता है, इसलिए एक मरा हुआ slave सबको धीमा कर देता है",
+   "धीमा slave अपना जवाब बाद में, जब तैयार हो, भेज देता है",
+   "सभी slaves एक ही समय पर जवाब देते हैं, इसलिए एक धीमा slave कुछ नहीं बदलता",
+   "Master धीमे slave को हमेशा के लिए छोड़ देता है और दोबारा नहीं पूछता"
+  ],
+  "why": "समझदारी भरे timeouts और retries रखें; कम ज़रूरी data को कम बार poll करें।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 39,
+  "q": "PROFIBUS DP की physical layer और speed?",
+  "a": [
+   "RS-485, 9.6 kbit/s से 12 Mbit/s; तेज़ का मतलब छोटे segments",
+   "Ethernet, 100 Mbit/s; दो devices के बीच 100 m तक copper",
+   "CAN, 10 kbit/s से 1 Mbit/s; तेज़ का मतलब छोटे segments",
+   "RS-232, हमेशा 9.6 kbit/s; दो devices के बीच 15 m तक"
+  ],
+  "why": "12 Mbit/s: हर segment 100 m; 187.5 kbit/s: 1000 m।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 40,
+  "q": "PROFIBUS की termination?",
+  "a": [
+   "पहले और आखिरी device के plug में resistor ON, बीच में OFF",
+   "Segment के हर device के plug में resistor ON, सुरक्षा के लिए",
+   "सिर्फ़ master के plug में resistor ON; slave plugs को कभी नहीं चाहिए",
+   "किसी resistor की ज़रूरत नहीं, क्योंकि PROFIBUS cables shielded होती हैं"
+  ],
+  "why": "गलत termination PROFIBUS की नंबर एक गलती है; बीच में plug को ON करने से बाकी हिस्सा कट जाता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 41,
+  "q": "PROFIBUS के अधिकतम addresses?",
+  "a": [
+   "126 (0–125); हर segment पर 32 devices",
+   "247 (1–247); हर segment पर 32 devices",
+   "64 (0–63); हर segment पर 16 devices",
+   "256 (0–255); हर segment पर 64 devices"
+  ],
+  "why": "नए devices के लिए address 126 default होता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 42,
+  "q": "CANopen में PDO और SDO?",
+  "a": [
+   "PDO: तेज़ process data। SDO: parameters पढ़ना और लिखना",
+   "PDO: parameters पढ़ना और लिखना। SDO: तेज़ process data",
+   "PDO: safety PLC के लिए data। SDO: HMI screens के लिए data",
+   "PDO: सिर्फ़ master का भेजा data। SDO: सिर्फ़ slaves का भेजा data"
+  ],
+  "why": "PDO = Process Data Object, SDO = Service Data Object (object dictionary)। NMT device states को control करता है; heartbeat दिखाता है कि वह ज़िंदा है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 43,
+  "q": "CAN bus की termination?",
+  "a": [
+   "Bus के दोनों सिरों पर 120 Ω",
+   "Bus के हर node पर 120 Ω",
+   "सिर्फ़ master पर 50 Ω",
+   "Bus के दोनों सिरों पर 1 kΩ"
+  ],
+  "why": "Power बंद करके CAN-H और CAN-L के बीच लगभग 60 Ω नापें: दोनों सिरे terminated हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 44,
+  "q": "दो CAN nodes ठीक एक ही पल में भेजना शुरू करते हैं। क्या होता है?",
+  "a": [
+   "छोटा ID bit-दर-bit जीतता है; दूसरा रुक जाता है और बाद में फिर कोशिश करता है",
+   "दोनों messages नष्ट हो जाते हैं और दोनों nodes random समय इंतज़ार करते हैं",
+   "बड़ा ID जीतता है, क्योंकि bus wires पर उसके dominant 1 bits ज़्यादा होते हैं",
+   "Bus का master तय करता है कि कौन सा node अपना message भेजे"
+  ],
+  "why": "0 bit “dominant” है: वह 1 को overwrite कर देता है। जिस node ने 1 भेजा और 0 सुना, वह जान जाता है कि वह हार गया।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 45,
+  "q": "CAN पर कौन सा message पहले निकलता है?",
+  "a": [
+   "जिसका ID सबसे छोटा हो",
+   "जिसका ID सबसे बड़ा हो",
+   "जिसमें सबसे ज़्यादा data हो",
+   "जो master से आया हो"
+  ],
+  "why": "इसलिए ज़रूरी messages (network commands, SYNC, drive error messages) को छोटे IDs मिलते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 46,
+  "q": "एक classic CAN message में कितने data bytes आते हैं?",
+  "a": [
+   "8 तक (CAN FD: 64 तक)",
+   "64 तक (CAN FD: 512 तक)",
+   "1500 तक, Ethernet की तरह",
+   "ठीक 2 (एक register)"
+  ],
+  "why": "छोटे messages, जो अक्सर और तेज़ी से भेजे जाते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 47,
+  "q": "CANopen और DeviceNet: क्या एक जैसा है, क्या अलग?",
+  "a": [
+   "दोनों CAN पर चलते हैं; DeviceNet (Rockwell) cable में 24 V भी ले जाता है",
+   "दोनों Ethernet पर चलते हैं; CANopen switches इस्तेमाल करता है, DeviceNet पुराने hubs",
+   "CAN पर वे एक ही protocol हैं; सिर्फ़ vendor के हिसाब से नाम अलग है",
+   "CANopen cable में 24 V ले जाता है; DeviceNet को अलग power चाहिए"
+  ],
+  "why": "वही “सड़क” (CAN), ऊपर अलग “भाषा”। CANopen drives, robots, medical और mobile machines में इस्तेमाल होता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 48,
+  "q": "DeviceNet पर कितने nodes हो सकते हैं?",
+  "a": [
+   "64 तक (MAC ID 0–63)",
+   "126 तक (MAC ID 0–125)",
+   "247 तक (MAC ID 1–247)",
+   "16 तक (MAC ID 0–15)"
+  ],
+  "why": "हर node का MAC ID switches या software से set होता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 49,
+  "q": "CANopen heartbeat क्या है?",
+  "a": [
+   "एक छोटा message जो हर node नियमित रूप से भेजता है, यह दिखाने के लिए कि वह ज़िंदा है",
+   "अलग wire पर clock signal जो सभी nodes को time में रखता है",
+   "वह bus speed जो सभी nodes को इस्तेमाल करनी है, जैसे 500 kbit/s",
+   "वह message जो master एक बार भेजकर bus के सभी nodes को start करता है"
+  ],
+  "why": "अगर यह रुक जाए, तो master जान लेता है कि node चला गया।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 50,
+  "q": "LIN कहाँ मिलता है?",
+  "a": [
+   "कारों में: खिड़कियाँ, mirrors, seats; CAN के नीचे सस्ता, धीमा sub-bus",
+   "PROFINET switches में, ports को आपस में जोड़ने के लिए",
+   "Safety PLCs में, दो CPUs के बीच तेज़ backplane link के रूप में",
+   "बड़े process plants में, PLCs के बीच तेज़ fibre backbone के रूप में"
+  ],
+  "why": "एक wire, अधिकतम 19.2 kbit/s। Factory machines में दुर्लभ।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 51,
+  "q": "LIN bus में कितने masters होते हैं?",
+  "a": [
+   "एक",
+   "दो",
+   "दस",
+   "कोई नहीं"
+  ],
+  "why": "Master हर header भेजता है; slaves सिर्फ़ जवाब देते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 52,
+  "q": "हर LIN header में sync byte 0x55 क्यों होता है?",
+  "a": [
+   "उसका 01010101 pattern slaves को अपनी clock master से मिलाने देता है",
+   "यह master का address है, ताकि slaves जानें कि कौन पूछ रहा है",
+   "यह frame का अंत बताता है, ताकि slaves जानें कि वे जवाब दे सकते हैं",
+   "यह checksum है, ताकि slaves जाँच सकें कि header खराब नहीं हुआ"
+  ],
+  "why": "0x55 = 01010101। Slaves में अक्सर crystal नहीं होता, इसलिए वे इस byte से अपनी clock मिलाते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 53,
+  "q": "LIN frame में data कौन भेजता है?",
+  "a": [
+   "वह node जिसके पास header वाला ID है",
+   "हमेशा master; slaves सिर्फ़ bus को सुनते हैं",
+   "सभी slaves मिलकर, हर एक अपने time slot में",
+   "सबसे छोटे address वाला slave, arbitration से"
+  ],
+  "why": "Header master से, response एक slave से।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 54,
+  "q": "AS-Interface (AS-i) cable में क्या खास है?",
+  "a": [
+   "पीली दो-तार वाली flat cable, जो power और data दोनों ले जाती है",
+   "Fibre-optic cable, इसलिए motor noise से पूरी तरह मुक्त",
+   "हरी 8-तार वाली shielded cable, हर device पर RJ45 plugs के साथ",
+   "सिर्फ़ data वाली cable; हर device को अपना 24 V supply चाहिए"
+  ],
+  "why": "कई सरल sensors, buttons और valves के लिए सस्ती wiring।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 55,
+  "q": "एक AS-i network पर कितने slaves हो सकते हैं?",
+  "a": [
+   "62 तक (A/B addressing), classic में 31",
+   "247 तक (A/B addressing), classic में 126",
+   "126 तक (A/B addressing), classic में 64",
+   "16 तक (A/B addressing), classic में 8"
+  ],
+  "why": "Master उन सबको लगभग 5–10 ms में poll करता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 56,
+  "q": "HART क्या है?",
+  "a": [
+   "4–20 mA loop के ऊपर एक digital signal, settings और diagnostics के लिए",
+   "अपनी cable वाला fieldbus, जो 4–20 mA loop और उसकी wires की पूरी जगह ले लेता है",
+   "Safety protocol जो 4–20 mA loop को SIL 3 signal बना देता है",
+   "कई analog inputs वाले process plants के लिए बना एक छोटा PLC"
+  ],
+  "why": "4–20 mA अब भी मुख्य value ले जाता है; HART उन्हीं दो wires पर जानकारी जोड़ता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 57,
+  "q": "PROFIBUS PA किसके लिए इस्तेमाल होता है…",
+  "a": [
+   "Process instruments के लिए, Ex areas में भी, 2 wires पर power और data के साथ",
+   "तेज़ multi-axis motion control के लिए, 1 ms से बहुत छोटे cycle times और µs jitter के साथ",
+   "Office networks के लिए, PLC को ERP system और e-mail से जोड़ने के लिए",
+   "कार electronics के लिए: खिड़कियाँ, mirrors और seats, CAN bus के नीचे"
+  ],
+  "why": "वही PROFIBUS protocol, धीमा (31.25 kbit/s), intrinsically safe।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 58,
+  "q": "IO-Link क्या है?",
+  "a": [
+   "Master port से एक sensor तक point-to-point link, 3-wire cable",
+   "Fieldbus जो एक लंबी shielded line पर 100 sensors तक जोड़ता है",
+   "Wireless protocol जो sensor data को radio से PLC तक भेजता है",
+   "Safety network जो light curtains को safety PLC से जोड़ता है"
+  ],
+  "why": "IEC 61131-9; 20 m तक; master PROFINET, EtherNet/IP, EtherCAT … पर बैठता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 59,
+  "q": "Switching sensor की जगह IO-Link sensor से आपको क्या मिलता है?",
+  "a": [
+   "नापी हुई values, PLC से parameters, diagnostics, आसान replacement",
+   "बहुत लंबी sensor cables, 1000 m तक, बिना shielding के",
+   "PLC की ज़रूरत ही नहीं: sensor खुद machine logic चलाता है",
+   "तेज़ PLC scan time, क्योंकि sensor PLC का कुछ काम कर देता है"
+  ],
+  "why": "Master parameters सहेजता है (data storage) और उन्हें एक जैसे नए sensor में लिख देता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 60,
+  "q": "कौन सी file IO-Link device का वर्णन करती है?",
+  "a": [
+   "IODD",
+   "GSDML",
+   "ESI",
+   "EDS"
+  ],
+  "why": "IO-Link Device Description, IODDfinder से।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 61,
+  "q": "क्या IO-Link port सामान्य switching sensor भी पढ़ सकता है?",
+  "a": [
+   "हाँ, standard digital input (SIO) mode में",
+   "नहीं, वह सिर्फ़ IO-Link sensors के साथ काम करता है",
+   "सिर्फ़ खास analog adapter plug के साथ",
+   "हाँ, लेकिन सिर्फ़ analog 4–20 mA sensors"
+  ],
+  "why": "Mixed ports wiring को आसान बनाते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 62,
+  "q": "PROFINET controller अपने devices को कैसे ढूँढता है?",
+  "a": [
+   "Device name से; फिर controller उसे उसका IP address देता है",
+   "उस IP address से जो आप हर device में हाथ से डालते हैं",
+   "हर device के label पर छपे serial number से",
+   "सिर्फ़ MAC address से; device names और IPs इस्तेमाल नहीं होते"
+  ],
+  "why": "नए या बदले गए device को उसका नाम देना होगा (“assign device name”), जब तक topology-based replacement इस्तेमाल न हो।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 63,
+  "q": "PROFINET device का “update time” क्या है?",
+  "a": [
+   "Cyclic I/O data कितनी बार exchange होता है, जैसे हर 1, 2 या 4 ms",
+   "Device कितनी बार vendor server पर नए firmware की जाँच करता है",
+   "Power आने के बाद device को boot होने में कितना समय लगता है",
+   "HMI screen device से कितनी बार नई values पढ़ती है"
+  ],
+  "why": "छोटा update time = ज़्यादा network load। RT लगभग 1 ms तक काम करता है, IRT 1 ms से नीचे।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 64,
+  "q": "PROFINET RT या IRT?",
+  "a": [
+   "RT: ms range में सामान्य I/O। IRT: motion, µs jitter, खास switches",
+   "RT: सिर्फ़ safety data के लिए। IRT: सारे सामान्य I/O data के लिए, किसी भी standard switch पर",
+   "RT: µs jitter वाले motion के लिए। IRT: temperatures जैसे धीमे I/O के लिए",
+   "वे एक ही हैं; IRT सिर्फ़ fibre-optic cable पर इस्तेमाल होने वाला नाम है"
+  ],
+  "why": "IRT bandwidth आरक्षित करता है और IRT-capable switches चाहिए। Conformance class C में IRT शामिल है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 65,
+  "q": "I-Device क्या है?",
+  "a": [
+   "ऐसा PLC जो दूसरे controller के लिए PROFINET device की तरह भी काम करता है",
+   "IO-Link master जो सीधे PROFINET port में लगाया जाता है",
+   "HMI जो PROFINET पर खुद PLC data पढ़ता और लिखता है",
+   "Diagnostic tool जो सभी PROFINET devices और उनके नाम दिखाता है"
+  ],
+  "why": "Machine-to-line communication के लिए आम।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 66,
+  "q": "MRP है…",
+  "a": [
+   "Media Redundancy Protocol: ring जो एक cable टूटने से उबर जाती है",
+   "Motion Reference Profile: PROFINET IRT पर servo drives का standard",
+   "Monitored Relay Protocol: PROFINET पर चलने वाली safety layer",
+   "Main Router Port: office से जुड़ने वाला switch port"
+  ],
+  "why": "Recovery आम तौर पर 200 ms या कम। एक device ring manager होता है, बाकी clients।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 67,
+  "q": "बिना PG के device replacement: यह कैसे संभव है?",
+  "a": [
+   "Topology set होने पर controller उसे उसके port पड़ोसियों से पहचान लेता है",
+   "नए device पर reset button को दस सेकंड दबाकर",
+   "यह संभव नहीं: device name assign करने के लिए हमेशा PG चाहिए",
+   "नया device switch की MAC table से पुराने device का नाम ले लेता है"
+  ],
+  "why": "Controller नए device को उसके port पड़ोसियों से पहचानता है और उसे नाम देता है। नया device factory settings पर reset होना चाहिए (कोई नाम नहीं)।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 68,
+  "q": "Siemens S7 GET / PUT communication fail हो रहा है। आम कारण?",
+  "a": [
+   "CPU की protection settings में PUT / GET access enabled नहीं है",
+   "PROFINET दो CPUs के बीच S7 communication को support नहीं करता",
+   "HMI बंद है, और GET / PUT HMI के ज़रिए जाता है",
+   "दोनों CPUs TIA Portal में एक ही PROFINET IO system में नहीं हैं"
+  ],
+  "why": "Option है “Permit access with PUT / GET from remote partner”। S7-1200 / 1500 इसे default रूप से रोकते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 69,
+  "q": "आम PROFINET cable का रंग और wires?",
+  "a": [
+   "हरी, 100 Mbit/s के लिए 4 wires (2 pairs), M12 या RJ45",
+   "बैंगनी, 2 wires (1 pair), 9-pin Sub-D plugs के साथ",
+   "पीली flat cable, 2 wires, piercing contacts के साथ",
+   "नारंगी, 10 Gbit/s के लिए 8 wires (4 pairs), सिर्फ़ RJ45"
+  ],
+  "why": "Fast-connect plugs field में strip करके जुड़ जाते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 70,
+  "q": "EtherNet/IP किस protocol पर बना है?",
+  "a": [
+   "CIP (Common Industrial Protocol), DeviceNet की तरह",
+   "Modbus TCP, I/O के लिए अतिरिक्त function codes के साथ",
+   "PROFIBUS DP, standard Ethernet frames में पैक किया हुआ",
+   "HTTP, वही protocol जो web browsers इस्तेमाल करते हैं"
+  ],
+  "why": "ODVA द्वारा संचालित; Rockwell / Allen-Bradley का मुख्य network।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 71,
+  "q": "RPI क्या है?",
+  "a": [
+   "Requested Packet Interval: cyclic I/O data कितनी बार भेजा जाता है",
+   "Remote Programming Interface: online edits के लिए इस्तेमाल होने वाला port",
+   "Rockwell Product Identifier: device का catalog number",
+   "Ring Protection Interval: DLR ring को उबरने में लगने वाला समय"
+  ],
+  "why": "आम तौर पर 2–50 ms; तेज़ RPI = ज़्यादा load।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 72,
+  "q": "Implicit और explicit messaging?",
+  "a": [
+   "Implicit: cyclic I/O (UDP 2222)। Explicit: request / response, जैसे MSG",
+   "Implicit: request / response, जैसे MSG। Explicit: cyclic I/O data",
+   "Implicit: सादा, unencrypted data। Explicit: TLS से encrypted data",
+   "Implicit: copper cable पर data। Explicit: fibre-optic cable पर data"
+  ],
+  "why": "Implicit UDP 2222 इस्तेमाल करता है, explicit TCP 44818। Drive का parameter MSG से पढ़ें; drive को implicit I/O से चलाएँ।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 73,
+  "q": "Produced / consumed tags किसके लिए इस्तेमाल होते हैं…",
+  "a": [
+   "दो Logix controllers के बीच cyclic data exchange के लिए",
+   "PLC से panel तक HMI alarm messages भेजने के लिए",
+   "Rack के I/O modules में नया firmware load करने के लिए",
+   "सिर्फ़ दो GuardLogix controllers के बीच safety data के लिए"
+  ],
+  "why": "एक controller tag produce करता है, दूसरा उसे एक RPI पर consume करता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 74,
+  "q": "EtherNet/IP वाले switches पर IGMP snooping क्यों enable करें?",
+  "a": [
+   "वरना multicast I/O हर port पर बाढ़ की तरह जाता है और devices को overload कर देता है",
+   "यह सारे I/O traffic को encrypt करता है, ताकि network पर कोई उसे न पढ़ सके",
+   "यह network के हर नए device को अपने आप IP address देता है",
+   "इसकी ज़रूरत इसलिए है कि PLC अपने devices को device name से ढूँढ सके"
+  ],
+  "why": "या unicast connections इस्तेमाल करें, जिन्हें ज़्यादातर नए devices support करते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 75,
+  "q": "DLR है…",
+  "a": [
+   "Device Level Ring: EtherNet/IP के लिए ring redundancy, recovery लगभग 3 ms में",
+   "Data Logging Record: file जो network के सभी messages log करती है",
+   "Dual Loop Relay: emergency stops के लिए दो channels वाला safety relay",
+   "Direct Link Request: explicit message जो दूसरे PLC को पढ़ता है"
+  ],
+  "why": "दो ports और built-in switch वाले devices ring बनाते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 76,
+  "q": "Ethernet module एक device के लिए “connection timed out” दिखाता है। आम कारण?",
+  "a": [
+   "गलत IP, device बंद, खराब cable या port, बहुत तेज़ RPI, गलत keying",
+   "Program की main routine के ladder logic में bug",
+   "HMI screens पर बहुत सारे tags, इसलिए PLC CPU requests से overload हो जाता है",
+   "Controller की battery कम है, इसलिए module अपनी settings खो देता है"
+  ],
+  "why": "Module properties, device की web page और switch port जाँचें। Electronic keying असली device से मेल खानी चाहिए।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 77,
+  "q": "EtherCAT को तेज़ क्या बनाता है?",
+  "a": [
+   "एक frame सभी devices से गुज़रता है; हर device चलते-चलते अपना data पढ़ता और लिखता है",
+   "वह अपने सभी devices के बीच हमेशा 10 Gbit/s fibre-optic cable इस्तेमाल करता है",
+   "हर device को अपना frame मिलता है, और master उन सबको parallel में भेजता है",
+   "वह सिर्फ़ बदली हुई values भेजता है, इसलिए ज़्यादातर cycles में कोई data नहीं होता"
+  ],
+  "why": "सैकड़ों I/O के साथ 100 µs और उससे छोटे cycle times।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 78,
+  "q": "EtherCAT में distributed clocks किसके लिए हैं…",
+  "a": [
+   "सभी devices को एक समय पर synchronise करने के लिए, jitter 1 µs से बहुत कम",
+   "Line के हर HMI panel पर एक ही तारीख और समय दिखाने के लिए",
+   "Diagnostics के लिए हर EtherCAT frame को time stamp के साथ log करने के लिए",
+   "हर device को अपना cycle time देने के लिए, ताकि वे स्वतंत्र चलें"
+  ],
+  "why": "Multi-axis motion के लिए ज़रूरी।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 79,
+  "q": "क्या EtherCAT devices के बीच सामान्य Ethernet switch लगा सकते हैं?",
+  "a": [
+   "नहीं: segment के अंदर devices chain में जुड़ते हैं; junction modules इस्तेमाल करें",
+   "हाँ: कोई भी standard unmanaged switch चलता है, PROFINET RT की तरह",
+   "हाँ, लेकिन सिर्फ़ IGMP snooping ON वाला managed switch",
+   "नहीं: EtherCAT Ethernet frames इस्तेमाल नहीं करता, इसलिए switch उन्हें गिरा देता है"
+  ],
+  "why": "EtherCAT standard Ethernet frames इस्तेमाल करता है, लेकिन हर device उन्हें चलते-चलते process करता है। शाखाओं के लिए junction modules, switches नहीं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 80,
+  "q": "कौन सी file EtherCAT device का वर्णन करती है?",
+  "a": [
+   "ESI (EtherCAT Slave Information, XML)",
+   "GSDML (Generic Station Description, XML)",
+   "EDS (Electronic Data Sheet, text)",
+   "IODD (IO Device Description, XML)"
+  ],
+  "why": "Beckhoff TwinCAT, Omron Sysmac और CODESYS bus को scan करके ESI से मिलाते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 81,
+  "q": "Safety over EtherCAT का नाम है…",
+  "a": [
+   "FSoE (Fail Safe over EtherCAT)",
+   "PROFIsafe, जैसे PROFINET पर",
+   "CIP Safety, जैसे EtherNet/IP पर",
+   "SafetyBUS p over EtherCAT"
+  ],
+  "why": "PROFIsafe और CIP Safety की तरह यह भी black channel सिद्धांत इस्तेमाल करता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 82,
+  "q": "OPC UA ज़्यादातर किसके लिए इस्तेमाल होता है?",
+  "a": [
+   "PLCs, SCADA, MES और IT के बीच structured, सुरक्षित data के आदान-प्रदान के लिए",
+   "PLC और उसके sensors के बीच तेज़ cyclic I/O के लिए, 100 µs cycles के साथ",
+   "दो safety PLCs के बीच emergency stops जैसे safety signals के लिए",
+   "Microsecond jitter और sync के साथ servo drives के motion control के लिए"
+  ],
+  "why": "S7-1500, Logix (नए 5580 / 5380 firmware में built in; पुराने में FactoryTalk Linx या gateway से), CODESYS, TwinCAT, Omron NX में built in।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 83,
+  "q": "OPC UA server (opc.tcp) का default port?",
+  "a": [
+   "4840",
+   "502",
+   "1883",
+   "44818"
+  ],
+  "why": "सुरक्षित connection काम करने से पहले दोनों तरफ़ certificates trusted होने चाहिए।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 84,
+  "q": "OPC UA connection refused, “certificate untrusted”। आप क्या करते हैं?",
+  "a": [
+   "हर तरफ़ का certificate trust करें: server पर client का, client पर server का",
+   "Server का IP address बदलें, ताकि client उसे नया समझे",
+   "PLC firewall हमेशा के लिए बंद करें, ताकि सभी clients जुड़ सकें",
+   "PLC firmware दोबारा install करें, ताकि उस पर नया certificate बने"
+  ],
+  "why": "Security mode None सिर्फ़ tests के लिए है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 85,
+  "q": "MQTT काम करता है…",
+  "a": [
+   "Broker के साथ: devices topics पर publish करते हैं, बाकी उन्हें subscribe करते हैं",
+   "Polling के साथ: client हर server से बारी-बारी registers पढ़ता है",
+   "Token ring के साथ: सिर्फ़ token वाला device data भेज सकता है",
+   "Device names के साथ: controller IPs देता है और फिर I/O exchange करता है"
+  ],
+  "why": "हल्का, cloud और IIoT के लिए अच्छा। Sparkplug B उद्योग के लिए topics और payload तय करता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 86,
+  "q": "MQTT के default ports?",
+  "a": [
+   "1883 (plain), 8883 (TLS)",
+   "502 (plain), 802 (TLS)",
+   "80 (plain), 443 (TLS)",
+   "44818 (plain), 2222 (TLS)"
+  ],
+  "why": "Machine network के बाहर TLS और authentication इस्तेमाल करें।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 87,
+  "q": "OPC Classic (DA) बनाम OPC UA?",
+  "a": [
+   "OPC DA: सिर्फ़ Windows, DCOM इस्तेमाल करता है। OPC UA: कोई भी platform, built-in security",
+   "OPC DA: नया वाला, कोई भी platform। OPC UA: पुराना, सिर्फ़ Windows, DCOM इस्तेमाल करता है",
+   "वे एक जैसे हैं; UA उसी protocol का नया नाम है",
+   "OPC DA: सिर्फ़ Siemens PLCs के लिए। OPC UA: सिर्फ़ Rockwell PLCs के लिए"
+  ],
+  "why": "कई पुराने SCADA systems अब भी gateways के ज़रिए OPC DA इस्तेमाल करते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 88,
+  "q": "“Black channel” सिद्धांत क्या है?",
+  "a": [
+   "Safety layer अपनी जाँचें जोड़ती है, इसलिए नीचे के network का सुरक्षित होना ज़रूरी नहीं",
+   "Safety data को सामान्य data से अलग, अपनी काली cable में चलना चाहिए",
+   "Safety data encrypted होता है, इसलिए network पर कोई उसे बदल नहीं सकता",
+   "Safety signals सीधे wire होते हैं, इसलिए वे कोई network इस्तेमाल नहीं करते"
+  ],
+  "why": "जाँचें: counter, CRC, timeout, addresses। PROFIsafe, CIP Safety और FSoE सब इसी तरह काम करते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 89,
+  "q": "PROFINET पर कौन सा safety protocol चलता है?",
+  "a": [
+   "PROFIsafe",
+   "CIP Safety",
+   "openSAFETY",
+   "SafetyBUS p"
+  ],
+  "why": "हर safety device का एक F-address (PROFIsafe address) होता है, जो device पर और configuration में set किया जाता है।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 90,
+  "q": "Network पर safety device “watchdog time exceeded” पर trip होता है। इसका क्या मतलब है?",
+  "a": [
+   "Safety message बहुत देर से आया; device अपनी safe state में चला गया",
+   "Safety program में logic error है और उसे फिर compile करना होगा",
+   "Device hardware खराब है और उसे तुरंत बदलना होगा",
+   "Configured update time के लिए safety cable बहुत छोटी है"
+  ],
+  "why": "Network load, update time और watchdog setting जाँचें। Watchdog, सबसे खराब network delay से लंबा होना चाहिए।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 91,
+  "q": "PROFINET device में लाल BF (bus fault) LED दिख रही है। पहली जाँचें?",
+  "a": [
+   "Cable और port LEDs, device name और IP, project में सही GSDML",
+   "पहले CPU बदलें, क्योंकि BF LED का मतलब है कि CPU खराब है",
+   "PLC program बदलें, क्योंकि BF LED का मतलब है कि logic में bug है",
+   "Scan time छोटा करें, ताकि CPU device से फिर तेज़ बात कर सके"
+  ],
+  "why": "सही device / GSDML version भी जाँचें। Online diagnostics और topology view दिखाते हैं कि कौन सा device और port।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 92,
+  "q": "दो devices का IP address एक ही है। लक्षण?",
+  "a": [
+   "दोनों कभी-कभी connection छोड़ देते हैं; device बीच-बीच में fail होता है",
+   "कुछ नहीं होता: switch हर एक को नया address दे देता है",
+   "Network तेज़ हो जाता है, क्योंकि दोनों devices काम बाँट लेते हैं",
+   "सिर्फ़ HMI काम करना बंद करता है; PLC और उसका सारा I/O सामान्य चलता रहता है"
+  ],
+  "why": "दोनों devices एक ही IP के लिए जवाब देते हैं, इसलिए packets कभी एक के पास जाते हैं, कभी दूसरे के पास। IP list रखें; कई devices duplicates पकड़ लेते हैं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 93,
+  "q": "Industrial Ethernet network पर असली packets कौन सा tool दिखाता है?",
+  "a": [
+   "Wireshark, mirror port या network tap पर",
+   "Excel, PLC data को CSV file के रूप में export करके",
+   "PLC watch table, online monitoring mode में",
+   "Multimeter, plug के TX और RX pins पर"
+  ],
+  "why": "Filters: pn_rt (PROFINET), enip / cip, mbtcp (Modbus TCP)।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 94,
+  "q": "RS-485 network में errors सिर्फ़ तब आते हैं जब बड़ी motor start होती है। संभावित कारण?",
+  "a": [
+   "Noise: shielding, grounding, cable routing और termination जाँचें",
+   "Baud rate बहुत कम है, motor से आने वाले extra data के लिए",
+   "गलत IP address, जो सिर्फ़ बड़ी motor के चलने पर मायने रखता है",
+   "Motor के start होते समय PLC bus को scan करने में बहुत धीमा है"
+  ],
+  "why": "Bus cables को motor cables से 20 cm या ज़्यादा दूर रखें, और उन्हें समकोण पर cross करें।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 95,
+  "q": "Machine network की सुरक्षा (cyber security) कैसे करते हैं?",
+  "a": [
+   "Segment करें, बेकार ports बंद करें, passwords और updates इस्तेमाल करें (IEC 62443)",
+   "उसे सीधे internet से जोड़ दें, ताकि machine builder जल्दी मदद कर सके",
+   "Default passwords रखें, ताकि service staff हमेशा login कर सके",
+   "कुछ ज़रूरत नहीं: PLCs ऐसे protocols इस्तेमाल करते हैं जो hackers नहीं जानते"
+  ],
+  "why": "IEC 62443: defense in depth। Cell zones, office की तरफ़ firewall, certificates, firmware updates: कई परतें, एक नहीं।"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 96,
+  "q": "Builder के लिए machine तक remote access। सुरक्षित तरीका?",
+  "a": [
+   "VPN gateway, सिर्फ़ ज़रूरत पर ON, logged, customer द्वारा मंज़ूर",
+   "Office router पर port forwarding, सीधे PLC के IP address तक",
+   "HMI पर स्थायी TeamViewer, बिना password, तेज़ मदद के लिए",
+   "Control cabinet में Wi-Fi hotspot, default password के साथ"
+  ],
+  "why": "कई घटनाएँ खुले remote connection से शुरू होती हैं।"
+ }
+]

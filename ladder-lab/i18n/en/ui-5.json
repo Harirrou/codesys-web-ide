@@ -1,0 +1,5417 @@
+[
+ {
+  "k": "Level = {0} → \"Level alarm\", pump OFF. A FALSE alarm: the tank is half full. The program uses a value that the card already marked as bad.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Level = 46.3 %, the pump runs. OK for now, but the next wire break gives the same false alarm.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "IF Recipe_No &gt;= 0 AND Recipe_No &lt;= 9 THEN",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Recipe_No = 12 → not used. HMI: \"Recipe 12 does not exist\". The old recipe stays, the CPU stays in RUN.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The program is fixed. The CPU is still in STOP: restart it (step 4).",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Recipe_No = 12, but Recipes has only the elements 0 … 9 →",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "programming error → STOP (no OB121).",
+  "f": "hw-diag.js",
+  "at": "sees = 'Recipe_No = 12, but Recipes has only the elements 0 … 9 → ' + P(b, 'programming error → STOP (no OB121"
+ },
+ {
+  "k": "major fault Type 04 Code 20.",
+  "f": "hw-diag.js",
+  "at": "sees = 'Recipe_No = 12, but Recipes has only the elements 0 … 9 → ' + P(b, 'programming error → STOP (no OB121"
+ },
+ {
+  "k": "exception: access violation.",
+  "f": "hw-diag.js",
+  "at": "sees = 'Recipe_No = 12, but Recipes has only the elements 0 … 9 → ' + P(b, 'programming error → STOP (no OB121"
+ },
+ {
+  "k": "IF Part_Found THEN",
+  "f": "hw-diag.js",
+  "at": "L = [c('// step 10: wait for the part, one check per scan'), ln('IF Part_Found THEN', 'new'), ln('  Step := 20"
+ },
+ {
+  "k": "Each scan checks Part_Found once: scan time 8 ms. No part yet? Step 10 simply waits, scan after scan.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "WHILE NOT Part_Found DO",
+  "f": "hw-diag.js",
+  "at": "L = [c('// step 10: wait for the part'), ln('WHILE NOT Part_Found DO        ' + c('// waits INSIDE the scan'),"
+ },
+ {
+  "k": "Part_Found stays FALSE, the loop never ends → scan time over",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "ms →",
+  "f": "hw-diag.js",
+  "at": "sees = 'Part_Found stays FALSE, the loop never ends → scan time over ' + B.wd + ' ms → ' + P(b, 'time error → "
+ },
+ {
+  "k": "time error → STOP (no OB80).",
+  "f": "hw-diag.js",
+  "at": "sees = 'Part_Found stays FALSE, the loop never ends → scan time over ' + B.wd + ' ms → ' + P(b, 'time error → "
+ },
+ {
+  "k": "major fault Type 06 Code 01 (watchdog).",
+  "f": "hw-diag.js",
+  "at": "sees = 'Part_Found stays FALSE, the loop never ends → scan time over ' + B.wd + ' ms → ' + P(b, 'time error → "
+ },
+ {
+  "k": "exception: task watchdog.",
+  "f": "hw-diag.js",
+  "at": "sees = 'Part_Found stays FALSE, the loop never ends → scan time over ' + B.wd + ' ms → ' + P(b, 'time error → "
+ },
+ {
+  "k": "Part_Found stays FALSE, the loop never ends → scan time over {0} ms →",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "GSV(Module, Remote_Station, EntryStatus, St3);",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "IF NOT Station3_OK THEN",
+  "f": "hw-diag.js",
+  "at": "L = stl.map((x) => ln(x, 'new')).concat([ln('IF NOT Station3_OK THEN', 'new'), ln('  Line_Stop := TRUE;  Alarm"
+ },
+ {
+  "k": "Station lost → the line stops in order. HMI: \"Remote station 3 lost\". The operator knows at once whom to call.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Station 3 OK: the infeed runs. And a lost station now gives a clear alarm.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The program writes Infeed_Motor = TRUE, but the station is lost: the real motor is OFF. HMI: \"AUTO, running\", no alarm. Nobody knows why.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The infeed runs again. But the next lost station gives the same silent stop.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "= TRUE (wins over the program)</span>",
+  "f": "hw-diag.js",
+  "at": "if (H.forced) { L.push(ln('<span class=\"c\">// FORCE: ' + esc(B.q3) + ' = TRUE (wins over the program)</span>',"
+ },
+ {
+  "k": "The program writes FALSE. The force writes TRUE → the motor RUNS with no parts.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "LED yellow.",
+  "f": "hw-diag.js",
+  "at": "if (H.forced) { L.push(ln('<span class=\"c\">// FORCE: ' + esc(B.q3) + ' = TRUE (wins over the program)</span>',"
+ },
+ {
+  "k": "The program writes FALSE. The force writes TRUE → the motor RUNS with no parts. {0} LED yellow.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The program writes FALSE → the motor is off until a part is ready. The program is in control again.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The CPU is in STOP: the program does not run and the outputs are off. Switch back to RUN.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "<b>PLC sees</b><span>{0}</span>",
+  "f": "hw-diag.js",
+  "at": "progEl.innerHTML = `<pre class=\"hwd-code\">${L.join('\\n')}</pre><div class=\"hwd-sees ${kind}\"><b>PLC sees</b><s"
+ },
+ {
+  "k": "<b>Mission checklist · fault {0} of {1} <span class=\"chip{2}\" style=\"font-family:var(--f-body);letter-spacing:0;text-transform:none;margin-left:6px\">{3} / {4}</span></b>",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Start this fault again",
+  "f": "hw-diag.js",
+  "at": "let h = `<div class=\"hwd-h\"><b>Mission checklist · fault ${cur + 1} of ${SC.length} <span class=\"chip${all ? '"
+ },
+ {
+  "k": "not yet",
+  "f": "hw-diag.js",
+  "at": "C.forEach((c) => (h += `<li class=\"${c.ok ? 'ok' : 'no'}\"><i aria-hidden=\"true\">${c.ok ? '✓' : '✗'}</i><span><"
+ },
+ {
+  "k": "All {0} faults fixed! The routine:",
+  "f": "hw-diag.js",
+  "at": "if (nDone === SC.length) h += `<div class=\"hwd-win\"><p>All ${SC.length} faults fixed! The routine:<ol><li>Make"
+ },
+ {
+  "k": "Make it safe, look: LEDs, HMI, ask the operator.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Go online, read the buffer: newest first.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Name the cause with the help text.",
+  "f": "hw-diag.js",
+  "at": "if (nDone === SC.length) h += `<div class=\"hwd-win\"><p>All ${SC.length} faults fixed! The routine:<ol><li>Make"
+ },
+ {
+  "k": "Restart, test, remove forces, write it down.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Play fault 1 again",
+  "f": "hw-diag.js",
+  "at": "if (nDone === SC.length) h += `<div class=\"hwd-win\"><p>All ${SC.length} faults fixed! The routine:<ol><li>Make"
+ },
+ {
+  "k": "Fault {0} solved! {1} of {2} done.",
+  "f": "hw-diag.js",
+  "at": "else h += `<div class=\"hwd-win\"><p>Fault ${cur + 1} solved! ${nDone} of ${SC.length} done.</p><button type=\"bu"
+ },
+ {
+  "k": "Next fault ▶",
+  "f": "hw-diag.js",
+  "at": "else h += `<div class=\"hwd-win\"><p>Fault ${cur + 1} solved! ${nDone} of ${SC.length} done.</p><button type=\"bu"
+ },
+ {
+  "k": "<b>Next:</b>",
+  "f": "hw-diag.js",
+  "at": "} else h += `<p class=\"hwd-next\"><b>Next:</b> ${nw(C.find((c) => !c.ok).hint)}</p>`;"
+ },
+ {
+  "k": "<small>Fault {0} of {1} · the call</small>",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "less ▴",
+  "f": "hw-diag.js",
+  "at": "moreEl.textContent = capOpen ? 'less ▴' : 'more ▾';"
+ },
+ {
+  "k": "Fault solved: every check is green!",
+  "f": "hw-diag.js",
+  "at": "const WIN = ' Fault solved: every check is green!';"
+ },
+ {
+  "k": "The CPU is in STOP (red LED).",
+  "f": "hw-diag.js",
+  "at": "const lead = D.stops ? 'The CPU is in STOP (red LED). ' : D.id === 'force' ? 'The CPU runs, but a yellow LED i"
+ },
+ {
+  "k": "The CPU runs, but a yellow LED is on.",
+  "f": "hw-diag.js",
+  "at": "const lead = D.stops ? 'The CPU is in STOP (red LED). ' : D.id === 'force' ? 'The CPU runs, but a yellow LED i"
+ },
+ {
+  "k": "The CPU runs, but a red LED flashes.",
+  "f": "hw-diag.js",
+  "at": "const lead = D.stops ? 'The CPU is in STOP (red LED). ' : D.id === 'force' ? 'The CPU runs, but a yellow LED i"
+ },
+ {
+  "k": "Fault",
+  "f": "hw-diag.js",
+  "at": "return 'Fault ' + (cur + 1) + ': ' + lead + 'Step 1: read the ' + B.buf.toLowerCase() + '. The newest entry is"
+ },
+ {
+  "k": "Step 1: read the",
+  "f": "hw-diag.js",
+  "at": "return 'Fault ' + (cur + 1) + ': ' + lead + 'Step 1: read the ' + B.buf.toLowerCase() + '. The newest entry is"
+ },
+ {
+  "k": ". The newest entry is at the top.",
+  "f": "hw-diag.js",
+  "at": "return 'Fault ' + (cur + 1) + ': ' + lead + 'Step 1: read the ' + B.buf.toLowerCase() + '. The newest entry is"
+ },
+ {
+  "k": "Fault {0}: {1}Step 1: read the {2}. The newest entry is at the top.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Good: this entry names the problem.",
+  "f": "hw-diag.js",
+  "at": "t = (wasRead ? '' : 'Good: this entry names the problem. ') + E.h.split('. ').slice(0, 2).join('. ') + '.' + ("
+ },
+ {
+  "k": "Now pick the cause (step 2).",
+  "f": "hw-diag.js",
+  "at": "t = (wasRead ? '' : 'Good: this entry names the problem. ') + E.h.split('. ').slice(0, 2).join('. ') + '.' + ("
+ },
+ {
+  "k": "A green entry: a fault went away (outgoing event).",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "A normal entry (",
+  "f": "hw-diag.js",
+  "at": "else t = 'A normal entry (' + E.t + '). ' + (S.read ? '' : 'Look for the newest red or yellow entry: it is at "
+ },
+ {
+  "k": "Look for the newest red or yellow entry: it is at the top, because the newest entry comes first.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "A normal entry ({0}).",
+  "f": "hw-diag.js",
+  "at": "else t = 'A normal entry (' + E.t + '). ' + (S.read ? '' : 'Look for the newest red or yellow entry: it is at "
+ },
+ {
+  "k": "First read the diagnostics: click the newest red or yellow entry in the",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": ". Guessing wastes time, and the PLC already knows the answer.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "First read the diagnostics: click the newest red or yellow entry in the {0}. Guessing wastes time, and the PLC already knows the answer.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Yes, that is the cause. Now step 3: apply the fix.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "You already found the cause:",
+  "f": "hw-diag.js",
+  "at": "if (S.cause) { renderAll(); return say(S.cause === id ? 'Yes, that is the cause. Now step 3: apply the fix.' :"
+ },
+ {
+  "k": "You already found the cause: {0}.",
+  "f": "hw-diag.js",
+  "at": "if (S.cause) { renderAll(); return say(S.cause === id ? 'Yes, that is the cause. Now step 3: apply the fix.' :"
+ },
+ {
+  "k": "Now step 3: apply the fix.",
+  "f": "hw-diag.js",
+  "at": "if (c.ok) { S.cause = id; return finish(txt(c.yes, brand) + ' Now step 3: apply the fix.', 'ok'); }"
+ },
+ {
+  "k": "First name the cause (step 2). Changing things at random can make it worse, and you would not know what helped.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Already done:",
+  "f": "hw-diag.js",
+  "at": "if (S.fixed[id]) { renderAll(); return say('Already done: ' + txt(f.t, b) + '.', 'info'); }"
+ },
+ {
+  "k": "Already done: {0}.",
+  "f": "hw-diag.js",
+  "at": "if (S.fixed[id]) { renderAll(); return say('Already done: ' + txt(f.t, b) + '.', 'info'); }"
+ },
+ {
+  "k": "One more fix is needed:",
+  "f": "hw-diag.js",
+  "at": "if (left.length) t += ' One more fix is needed: ' + (left[0].id === 'prog' ? 'the hardware works again, but th"
+ },
+ {
+  "k": "the hardware works again, but the PROGRAM still trusts bad values.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "the program is ready, but the HARDWARE fault is still there.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Now restart (step 4):",
+  "f": "hw-diag.js",
+  "at": "else if (D.stops && S.cpu !== 'run') t += ' Now restart (step 4): ' + BR[b].restart;"
+ },
+ {
+  "k": "The switch is already at",
+  "f": "hw-diag.js",
+  "at": "if (m === 'run' && S.cpu === 'fault') return say('The switch is already at ' + B.sw.run + ', but the CPU stopp"
+ },
+ {
+  "k": ", but the CPU stopped by itself because of an error. To restart: switch to",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": ", then back to",
+  "f": "hw-diag.js",
+  "at": "if (m === 'run' && S.cpu === 'fault') return say('The switch is already at ' + B.sw.run + ', but the CPU stopp"
+ },
+ {
+  "k": "The switch is already at {0}, but the CPU stopped by itself because of an error. To restart: switch to {1}, then back to {2}.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The switch is already at {0}.",
+  "f": "hw-diag.js",
+  "at": "return say('The switch is already at ' + B.sw[m] + '.', 'info');"
+ },
+ {
+  "k": "The switch is at",
+  "f": "hw-diag.js",
+  "at": "if (prev === 'fault') return finish('The switch is at ' + B.sw.stop + '. ' + (allFixed() ? 'Now switch to ' + "
+ },
+ {
+  "k": "Now switch to",
+  "f": "hw-diag.js",
+  "at": "if (prev === 'fault') return finish('The switch is at ' + B.sw.stop + '. ' + (allFixed() ? 'Now switch to ' + "
+ },
+ {
+  "k": ": the cause is fixed, so the CPU should start.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "Now switch to {0}: the cause is fixed, so the CPU should start.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "You can switch to",
+  "f": "hw-diag.js",
+  "at": "if (prev === 'fault') return finish('The switch is at ' + B.sw.stop + '. ' + (allFixed() ? 'Now switch to ' + "
+ },
+ {
+  "k": "now, but the cause is not fixed yet.",
+  "f": "hw-diag.js",
+  "at": "if (prev === 'fault') return finish('The switch is at ' + B.sw.stop + '. ' + (allFixed() ? 'Now switch to ' + "
+ },
+ {
+  "k": "You can switch to {0} now, but the cause is not fixed yet.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "The switch is at {0}.",
+  "f": "hw-diag.js",
+  "at": "if (prev === 'fault') return finish('The switch is at ' + B.sw.stop + '. ' + (allFixed() ? 'Now switch to ' + "
+ },
+ {
+  "k": "You stopped a running machine! The program stops and every output goes off. Only do this when you must. Switch back to",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "You stopped a running machine! The program stops and every output goes off. Only do this when you must. Switch back to {0}.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "for a moment, then STOP again: two new red entries at the top.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "A restart does not fix a cause. Read, fix, THEN restart.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "for a moment, then STOP again: two new red entries at the top. {0} A restart does not fix a cause. Read, fix, THEN restart.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": ": the RUN LED is green, the program runs again.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "But a red LED still flashes: the fault is still there.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "But the yellow LED is still on: the force is still there.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "You are already in",
+  "f": "hw-diag.js",
+  "at": "if (k === brand) { renderAll(); return say('You are already in ' + BR[k].name + '.', 'info'); }"
+ },
+ {
+  "k": "You are already in {0}.",
+  "f": "hw-diag.js",
+  "at": "if (k === brand) { renderAll(); return say('You are already in ' + BR[k].name + '.', 'info'); }"
+ },
+ {
+  "k": ": the",
+  "f": "hw-diag.js",
+  "at": "say(B.name + ': the ' + B.buf.toLowerCase() + ', the LEDs (' + B.leds.join(', ') + ') and the mode switch (' +"
+ },
+ {
+  "k": ", the LEDs (",
+  "f": "hw-diag.js",
+  "at": "say(B.name + ': the ' + B.buf.toLowerCase() + ', the LEDs (' + B.leds.join(', ') + ') and the mode switch (' +"
+ },
+ {
+  "k": ") and the mode switch (",
+  "f": "hw-diag.js",
+  "at": "say(B.name + ': the ' + B.buf.toLowerCase() + ', the LEDs (' + B.leds.join(', ') + ') and the mode switch (' +"
+ },
+ {
+  "k": ") now use",
+  "f": "hw-diag.js",
+  "at": "say(B.name + ': the ' + B.buf.toLowerCase() + ', the LEDs (' + B.leds.join(', ') + ') and the mode switch (' +"
+ },
+ {
+  "k": "words. Same fault, same routine.",
+  "f": "hw-diag.js",
+  "at": "say(B.name + ': the ' + B.buf.toLowerCase() + ', the LEDs (' + B.leds.join(', ') + ') and the mode switch (' +"
+ },
+ {
+  "k": ": the {0}, the LEDs ({1}) and the mode switch ({2} / {3}) now use {4} words. Same fault, same routine.",
+  "f": "hw-diag.js"
+ },
+ {
+  "k": "starts again.",
+  "f": "hw-diag.js",
+  "at": "else if (act === 'again') { startSc(cur); renderAll(); say('Fault ' + (cur + 1) + ' starts again. ' + intro(),"
+ },
+ {
+  "k": "Fault {0} starts again.",
+  "f": "hw-diag.js",
+  "at": "else if (act === 'again') { startSc(cur); renderAll(); say('Fault ' + (cur + 1) + ' starts again. ' + intro(),"
+ },
+ {
+  "k": "Welcome back:",
+  "f": "hw-diag.js",
+  "at": "say((restored ? 'Welcome back: ' + nd + ' of ' + SC.length + ' faults solved. ' : '') + intro(), sc().stops ? "
+ },
+ {
+  "k": "faults solved.",
+  "f": "hw-diag.js",
+  "at": "say((restored ? 'Welcome back: ' + nd + ' of ' + SC.length + ' faults solved. ' : '') + intro(), sc().stops ? "
+ },
+ {
+  "k": "Welcome back: {0} of {1} faults solved.",
+  "f": "hw-diag.js",
+  "at": "say((restored ? 'Welcome back: ' + nd + ' of ' + SC.length + ' faults solved. ' : '') + intro(), sc().stops ? "
+ },
+ {
+  "k": "PLC Start",
+  "f": "engine.js",
+  "at": "LL.APP = { name: 'PLC Start', version: '1.14.0' };"
+ },
+ {
+  "k": "Cannot read \"",
+  "f": "engine.js",
+  "at": "if (!m) throw new Error('Cannot read \"' + tok + '\"');"
+ },
+ {
+  "k": "Cannot read \"{0}\"",
+  "f": "engine.js",
+  "at": "if (!m) throw new Error('Cannot read \"' + tok + '\"');"
+ },
+ {
+  "k": "Bad compare \"",
+  "f": "engine.js",
+  "at": "if (!c) throw new Error('Bad compare \"' + tok + '\"');"
+ },
+ {
+  "k": "Bad compare \"{0}\"",
+  "f": "engine.js",
+  "at": "if (!c) throw new Error('Bad compare \"' + tok + '\"');"
+ },
+ {
+  "k": "Unknown element \"",
+  "f": "engine.js",
+  "at": "default: throw new Error('Unknown element \"' + t + '\"');"
+ },
+ {
+  "k": "Unknown element \"{0}\"",
+  "f": "engine.js",
+  "at": "default: throw new Error('Unknown element \"' + t + '\"');"
+ },
+ {
+  "k": "Rung row too long: \"",
+  "f": "engine.js",
+  "at": "if (c >= cols - 1) throw new Error('Rung row too long: \"' + line.trim() + '\"');"
+ },
+ {
+  "k": "Rung row too long: \"{0}\"",
+  "f": "engine.js",
+  "at": "if (c >= cols - 1) throw new Error('Rung row too long: \"' + line.trim() + '\"');"
+ },
+ {
+  "k": "the drive reports a fault (overload / following error)",
+  "f": "engine.js"
+ },
+ {
+  "k": "CALL: block \"",
+  "f": "engine.js",
+  "at": "if (!b) { this.error = 'CALL: block \"' + cell.block + '\" does not exist.'; return; }"
+ },
+ {
+  "k": "\" does not exist.",
+  "f": "engine.js",
+  "at": "if (!b) { this.error = 'CALL: block \"' + cell.block + '\" does not exist.'; return; }"
+ },
+ {
+  "k": "CALL: block \"{0}\" does not exist.",
+  "f": "engine.js",
+  "at": "if (!b) { this.error = 'CALL: block \"' + cell.block + '\" does not exist.'; return; }"
+ },
+ {
+  "k": "Blocks call each other too deeply (recursion?).",
+  "f": "engine.js"
+ },
+ {
+  "k": "Unknown data-block field",
+  "f": "engine.js",
+  "at": "if (!d || !d.f) { this.error = 'Unknown data-block field ' + a + '.'; return null; }"
+ },
+ {
+  "k": "Unknown data-block field {0}.",
+  "f": "engine.js",
+  "at": "if (!d || !d.f) { this.error = 'Unknown data-block field ' + a + '.'; return null; }"
+ },
+ {
+  "k": "Array index out of range:",
+  "f": "engine.js",
+  "at": "if (i == null || i < d.f.lo || i > d.f.hi) { this.error = 'Array index out of range: ' + a + (d.idx && !RE.int"
+ },
+ {
+  "k": "with {0} =",
+  "f": "engine.js",
+  "at": "if (i == null || i < d.f.lo || i > d.f.hi) { this.error = 'Array index out of range: ' + a + (d.idx && !RE.int"
+ },
+ {
+  "k": "). A real PLC stops here or calls its error routine.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Array index out of range: {0}{1} (allowed {2} … {3}). A real PLC stops here or calls its error routine.",
+  "f": "engine.js"
+ },
+ {
+  "k": "the axis is in error: reset it first (MC_RESET)",
+  "f": "engine.js"
+ },
+ {
+  "k": "the axis is not powered (MC_POWER)",
+  "f": "engine.js",
+  "at": "if (!ax.on) return fail('the axis is not powered (MC_POWER)');"
+ },
+ {
+  "k": "the axis is not homed, so it does not know where it is: home it first",
+  "f": "engine.js"
+ },
+ {
+  "k": "the velocity must be above 0",
+  "f": "engine.js",
+  "at": "if ((cmd.type === 'ABS' || cmd.type === 'REL') && !(cmd.vel > 0)) return fail('the velocity must be above 0');"
+ },
+ {
+  "k": "mm is outside the software limits (",
+  "f": "engine.js",
+  "at": "if ((cmd.type === 'ABS' || cmd.type === 'REL') && ax.homed && (cmd.target < cfg.min || cmd.target > cfg.max)) "
+ },
+ {
+  "k": "target {0} mm is outside the software limits ({1} … {2} mm)",
+  "f": "engine.js"
+ },
+ {
+  "k": "the axis was switched off",
+  "f": "engine.js",
+  "at": "if (!ax.on) { ax.v = 0; if (ax.cmd) this.mcFinish(ax, false, wasOn ? 'the axis was switched off' : 'the axis i"
+ },
+ {
+  "k": "the axis is not powered",
+  "f": "engine.js",
+  "at": "if (!ax.on) { ax.v = 0; if (ax.cmd) this.mcFinish(ax, false, wasOn ? 'the axis was switched off' : 'the axis i"
+ },
+ {
+  "k": "software limit reached (",
+  "f": "engine.js",
+  "at": "ax.pos = Math.max(cfg.min, Math.min(cfg.max, ax.pos)); ax.v = 0; ax.err = 1; ax.msg = 'software limit reached "
+ },
+ {
+  "k": "software limit reached ({0} … {1} mm)",
+  "f": "engine.js",
+  "at": "ax.pos = Math.max(cfg.min, Math.min(cfg.max, ax.pos)); ax.v = 0; ax.err = 1; ax.msg = 'software limit reached "
+ },
+ {
+  "k": "set the position only while the axis stands still",
+  "f": "engine.js"
+ },
+ {
+  "k": "home value",
+  "f": "engine.js",
+  "at": "case 'MC_SETPOS': if (rise) { const T = this.mcTag(cell.addr); T.done = 0; T.err = 0; T.abort = 0; T.keep = 0;"
+ },
+ {
+  "k": "is outside the travel (",
+  "f": "engine.js",
+  "at": "case 'MC_SETPOS': if (rise) { const T = this.mcTag(cell.addr); T.done = 0; T.err = 0; T.abort = 0; T.keep = 0;"
+ },
+ {
+  "k": "home value {0} is outside the travel ({1} … {2} mm)",
+  "f": "engine.js"
+ },
+ {
+  "k": "the drive still reports a fault: remove the cause first",
+  "f": "engine.js"
+ },
+ {
+  "k": "Division by zero: DIV(",
+  "f": "engine.js",
+  "at": "case 'DIV': if (p) { const d = this.word(cell.b); if (d === 0) { this.error = this.error || 'Division by zero:"
+ },
+ {
+  "k": ") with",
+  "f": "engine.js",
+  "at": "case 'DIV': if (p) { const d = this.word(cell.b); if (d === 0) { this.error = this.error || 'Division by zero:"
+ },
+ {
+  "k": "= 0. A real PLC stops or logs a fault here (CODESYS: exception, Studio 5000: math overflow fault, TIA: ENO = FALSE). Check the divisor first.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Division by zero: DIV({0},{1},{2}) with {3} = 0. A real PLC stops or logs a fault here (CODESYS: exception, Studio 5000: math overflow fault, TIA: ENO = FALSE). Check the divisor first.",
+  "f": "engine.js"
+ },
+ {
+  "k": "): MIN and MAX are equal, so it would divide by zero.",
+  "f": "engine.js"
+ },
+ {
+  "k": "NORM_X({0},{1},{2},{3}): MIN and MAX are equal, so it would divide by zero.",
+  "f": "engine.js"
+ },
+ {
+  "k": ": the table must be a memory word like MW100 (MW100 = count, MW101 … = data).",
+  "f": "engine.js"
+ },
+ {
+  "k": ": there is no rung with LBL",
+  "f": "engine.js",
+  "at": "if (this.jmp != null) { this.error = this.error || 'JMP ' + this.jmp + ': there is no rung with LBL ' + this.j"
+ },
+ {
+  "k": "below the jump. A real PLC goes to STOP or will not download this.",
+  "f": "engine.js"
+ },
+ {
+  "k": "JMP {0}: there is no rung with LBL {1} below the jump. A real PLC goes to STOP or will not download this.",
+  "f": "engine.js"
+ },
+ {
+  "k": "\" is not a valid data-block address: write DB10.NAME or DB10.NAME[index].",
+  "f": "engine.js"
+ },
+ {
+  "k": "\"{0}\" is not a valid data-block address: write DB10.NAME or DB10.NAME[index].",
+  "f": "engine.js"
+ },
+ {
+  "k": "There is no DB",
+  "f": "engine.js",
+  "at": "if (!d.db) return msg('There is no DB ' + d.m[1] + ' in this program (add it with + DB).');"
+ },
+ {
+  "k": "in this program (add it with + DB).",
+  "f": "engine.js",
+  "at": "if (!d.db) return msg('There is no DB ' + d.m[1] + ' in this program (add it with + DB).');"
+ },
+ {
+  "k": "There is no DB {0} in this program (add it with + DB).",
+  "f": "engine.js"
+ },
+ {
+  "k": ") has no field",
+  "f": "engine.js",
+  "at": "if (!d.f) return msg('DB' + d.db.num + ' (' + d.db.name + ') has no field ' + d.m[2] + '.');"
+ },
+ {
+  "k": "DB{0} ({1}) has no field {2}.",
+  "f": "engine.js",
+  "at": "if (!d.f) return msg('DB' + d.db.num + ' (' + d.db.name + ') has no field ' + d.m[2] + '.');"
+ },
+ {
+  "k": "is an array: give an index, e.g.",
+  "f": "engine.js",
+  "at": "if (d.f.lo != null && d.idx == null) return msg(v + ' is an array: give an index, e.g. ' + v + '[' + d.f.lo + "
+ },
+ {
+  "k": "] or",
+  "f": "engine.js",
+  "at": "if (d.f.lo != null && d.idx == null) return msg(v + ' is an array: give an index, e.g. ' + v + '[' + d.f.lo + "
+ },
+ {
+  "k": "is an array: give an index, e.g. {0}[{1}] or {2}[MW30].",
+  "f": "engine.js"
+ },
+ {
+  "k": "is not an array: remove the [ ].",
+  "f": "engine.js",
+  "at": "if (d.f.lo == null && d.idx != null) return msg(d.f.name + ' is not an array: remove the [ ].');"
+ },
+ {
+  "k": "Index",
+  "f": "engine.js",
+  "at": "if (d.idx != null && RE.int.test(d.idx) && (+d.idx < d.f.lo || +d.idx > d.f.hi)) msg('Index ' + d.idx + ' is o"
+ },
+ {
+  "k": "is outside",
+  "f": "engine.js",
+  "at": "if (d.idx != null && RE.int.test(d.idx) && (+d.idx < d.f.lo || +d.idx > d.f.hi)) msg('Index ' + d.idx + ' is o"
+ },
+ {
+  "k": "Index {0} is outside {1}[{2}..{3}].",
+  "f": "engine.js",
+  "at": "if (d.idx != null && RE.int.test(d.idx) && (+d.idx < d.f.lo || +d.idx > d.f.hi)) msg('Index ' + d.idx + ' is o"
+ },
+ {
+  "k": "Instance \"",
+  "f": "engine.js",
+  "at": "const visit = (rungs, where) => rungs.forEach((r, i) => r.cells.forEach((row) => row.forEach((c) => { if (c &&"
+ },
+ {
+  "k": "\" is called twice. Every call needs its own instance (its own memory), e.g.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Instance \"{0}\" is called twice. Every call needs its own instance (its own memory), e.g. {1}b.",
+  "f": "engine.js"
+ },
+ {
+  "k": "type mismatch — use CONV, ROUND or TRUNC",
+  "f": "engine.js"
+ },
+ {
+  "k": "is a REAL (a number with decimals), but",
+  "f": "engine.js",
+  "at": "if (r) err(T + ': ' + MIS + '. ' + r + ' is a REAL (a number with decimals), but ' + c.dst + ' holds whole num"
+ },
+ {
+  "k": "holds whole numbers only, so the decimals would be lost. TIA Portal refuses this too. Example: ROUND(",
+  "f": "engine.js"
+ },
+ {
+  "k": ": {0}. {1} is a REAL (a number with decimals), but {2} holds whole numbers only, so the decimals would be lost. TIA Portal refuses this too. Example: ROUND({3},{4}).",
+  "f": "engine.js"
+ },
+ {
+  "k": "DIV of two whole numbers gives a whole number: 7 / 2 = 3, also into",
+  "f": "engine.js"
+ },
+ {
+  "k": ". For 3.5, divide REAL values: CONV(",
+  "f": "engine.js",
+  "at": "if (T === 'DIV' && R(c.dst) && num(c.a) && num(c.b) && !R(c.a) && !R(c.b)) warn('DIV of two whole numbers give"
+ },
+ {
+  "k": ",MR…) first, or write 2.0.",
+  "f": "engine.js",
+  "at": "if (T === 'DIV' && R(c.dst) && num(c.a) && num(c.b) && !R(c.a) && !R(c.b)) warn('DIV of two whole numbers give"
+ },
+ {
+  "k": "DIV of two whole numbers gives a whole number: 7 / 2 = 3, also into {0}. For 3.5, divide REAL values: CONV({1},MR…) first, or write 2.0.",
+  "f": "engine.js"
+ },
+ {
+  "k": "works on whole numbers (INT) only, not on REAL values (MRn, 1.5).",
+  "f": "engine.js"
+ },
+ {
+  "k": "ITOS turns a whole number into text.",
+  "f": "engine.js",
+  "at": "if (T === 'ITOS' && R(c.a)) err('ITOS turns a whole number into text. ' + c.a + ' is a REAL: ROUND or TRUNC it"
+ },
+ {
+  "k": "is a REAL: ROUND or TRUNC it into a word first.",
+  "f": "engine.js"
+ },
+ {
+  "k": "ITOS turns a whole number into text. {0} is a REAL: ROUND or TRUNC it into a word first.",
+  "f": "engine.js"
+ },
+ {
+  "k": "LIM(low,value,high) needs three numbers or words, e.g. LIM(10,MW0,20): it passes power while 10 ≤ MW0 ≤ 20.",
+  "f": "engine.js"
+ },
+ {
+  "k": "LIM: the low limit",
+  "f": "engine.js",
+  "at": "else if (isNumLit(c.a) && isNumLit(c.b) && litVal(c.a) > litVal(c.b)) warn('LIM: the low limit ' + c.a + ' is "
+ },
+ {
+  "k": "is above the high limit",
+  "f": "engine.js",
+  "at": "else if (isNumLit(c.a) && isNumLit(c.b) && litVal(c.a) > litVal(c.b)) warn('LIM: the low limit ' + c.a + ' is "
+ },
+ {
+  "k": ", so it is never true here (like TIA IN_RANGE). Careful: Rockwell LIM then tests OUTSIDE the range.",
+  "f": "engine.js"
+ },
+ {
+  "k": "LIM: the low limit {0} is above the high limit {1}, so it is never true here (like TIA IN_RANGE). Careful: Rockwell LIM then tests OUTSIDE the range.",
+  "f": "engine.js"
+ },
+ {
+  "k": "a word",
+  "f": "engine.js",
+  "at": "if (!ins.every(num) || !isWritableWord(c.dst || '')) err(T + ' needs ' + (T === 'WNOT' ? 'a word' : 'two words"
+ },
+ {
+  "k": "two words or numbers (MW10, 16#00FF, 2#0000_0101)",
+  "f": "engine.js"
+ },
+ {
+  "k": "and a word for the result (MW, MD, AQW).",
+  "f": "engine.js"
+ },
+ {
+  "k": "needs {0} and a word for the result (MW, MD, AQW).",
+  "f": "engine.js"
+ },
+ {
+  "k": "works on the 16 bits of a whole-number word. A REAL (MRn, 1.5) has no bits you can use like this.",
+  "f": "engine.js"
+ },
+ {
+  "k": "needs a word or number and a word for the result, e.g.",
+  "f": "engine.js"
+ },
+ {
+  "k": "needs a word or number and a word for the result, e.g. {0}(MW10,MW12).",
+  "f": "engine.js"
+ },
+ {
+  "k": "works on whole-number words (INT), not on REAL values.",
+  "f": "engine.js"
+ },
+ {
+  "k": "I_BCD: four BCD digits hold 0 … 9999 only.",
+  "f": "engine.js"
+ },
+ {
+  "k": "needs numbers or words, and a word for the result (MR, MW, MD, AQW).",
+  "f": "engine.js"
+ },
+ {
+  "k": "is already a whole number, so there is nothing to",
+  "f": "engine.js"
+ },
+ {
+  "k": "cut off",
+  "f": "engine.js",
+  "at": "if ((T === 'ROUND' || T === 'TRUNC') && !R(c.src)) warn(T + ': ' + c.src + ' is already a whole number, so the"
+ },
+ {
+  "k": ". Use MOV.",
+  "f": "engine.js",
+  "at": "if ((T === 'ROUND' || T === 'TRUNC') && !R(c.src)) warn(T + ': ' + c.src + ' is already a whole number, so the"
+ },
+ {
+  "k": ": {0} is already a whole number, so there is nothing to {1}. Use MOV.",
+  "f": "engine.js"
+ },
+ {
+  "k": "have the same type (",
+  "f": "engine.js",
+  "at": "if (T === 'CONV' && numType(c.src) === numType(c.dst)) warn('CONV: ' + c.src + ' and ' + c.dst + ' have the sa"
+ },
+ {
+  "k": "), so nothing is converted. Use MOV.",
+  "f": "engine.js",
+  "at": "if (T === 'CONV' && numType(c.src) === numType(c.dst)) warn('CONV: ' + c.src + ' and ' + c.dst + ' have the sa"
+ },
+ {
+  "k": "CONV: {0} and {1} have the same type ({2}), so nothing is converted. Use MOV.",
+  "f": "engine.js"
+ },
+ {
+  "k": ". The result is 0.0 … 1.0, so it must go to a REAL (MR0 … MR99), not to",
+  "f": "engine.js"
+ },
+ {
+  "k": "NORM_X: {0}. The result is 0.0 … 1.0, so it must go to a REAL (MR0 … MR99), not to {1}.",
+  "f": "engine.js"
+ },
+ {
+  "k": "NORM_X: MIN and MAX are the same, so it would divide by zero.",
+  "f": "engine.js"
+ },
+ {
+  "k": "SCALE_X expects a REAL value from 0.0 to 1.0 (for example the result of NORM_X), not the whole number",
+  "f": "engine.js"
+ },
+ {
+  "k": "SCALE_X expects a REAL value from 0.0 to 1.0 (for example the result of NORM_X), not the whole number {0}.",
+  "f": "engine.js"
+ },
+ {
+  "k": "is only allowed in the main program here, not inside a block.",
+  "f": "engine.js"
+ },
+ {
+  "k": "needs a label name like L1.",
+  "f": "engine.js",
+  "at": "if ((c.type === 'JMP' || c.type === 'LBL') && !/^L\\d{1,2}$/.test(c.addr || '')) issues.push({ level: 'error', "
+ },
+ {
+  "k": "Label",
+  "f": "engine.js",
+  "at": "if (c.type === 'LBL') { if (lbl[c.addr]) issues.push({ level: 'error', rung: n, msg: 'Label ' + c.addr + ' is "
+ },
+ {
+  "k": "is used twice (rung",
+  "f": "engine.js",
+  "at": "if (c.type === 'LBL') { if (lbl[c.addr]) issues.push({ level: 'error', rung: n, msg: 'Label ' + c.addr + ' is "
+ },
+ {
+  "k": "and here). A label must be unique.",
+  "f": "engine.js",
+  "at": "if (c.type === 'LBL') { if (lbl[c.addr]) issues.push({ level: 'error', rung: n, msg: 'Label ' + c.addr + ' is "
+ },
+ {
+  "k": "Label {0} is used twice (rung {1} and here). A label must be unique.",
+  "f": "engine.js"
+ },
+ {
+  "k": ": the table must be a memory word like MW100. MW100 then holds the count and MW101 … the data.",
+  "f": "engine.js"
+ },
+ {
+  "k": ": the size must be 1 … 32.",
+  "f": "engine.js",
+  "at": "if (!(c.n >= 1 && c.n <= 32)) issues.push({ level: 'error', rung: n, msg: c.type + ': the size must be 1 … 32."
+ },
+ {
+  "k": ": the value to load must be a word or a number.",
+  "f": "engine.js"
+ },
+ {
+  "k": ": the value must go to a word like MW12.",
+  "f": "engine.js"
+ },
+ {
+  "k": "JMP {0}: there is no rung with LBL {1}.",
+  "f": "engine.js",
+  "at": "jmps.forEach(([a, n]) => { if (!lbl[a]) issues.push({ level: 'error', rung: n, msg: 'JMP ' + a + ': there is n"
+ },
+ {
+  "k": "jumps backwards (the label is in rung",
+  "f": "engine.js",
+  "at": "jmps.forEach(([a, n]) => { if (!lbl[a]) issues.push({ level: 'error', rung: n, msg: 'JMP ' + a + ': there is n"
+ },
+ {
+  "k": "). A loop that never ends stops a real PLC: put the label below the jump.",
+  "f": "engine.js"
+ },
+ {
+  "k": "JMP {0} jumps backwards (the label is in rung {1}). A loop that never ends stops a real PLC: put the label below the jump.",
+  "f": "engine.js"
+ },
+ {
+  "k": "An MCR zone needs two MCR instructions: one starts the zone (with its condition), one ends it. There",
+  "f": "engine.js"
+ },
+ {
+  "k": "is 1",
+  "f": "engine.js",
+  "at": "if (mcr % 2) issues.push({ level: 'error', rung: mcrAt, msg: 'An MCR zone needs two MCR instructions: one star"
+ },
+ {
+  "k": "An MCR zone needs two MCR instructions: one starts the zone (with its condition), one ends it. There {0}.",
+  "f": "engine.js"
+ },
+ {
+  "k": "has no address.",
+  "f": "engine.js",
+  "at": "if (!c.addr) issues.push({ level: 'error', rung: n, msg: c.type + ' has no address.' });"
+ },
+ {
+  "k": "\" is not a valid block variable name.",
+  "f": "engine.js",
+  "at": "else if (c.addr[0] === '#' && blk && !RE.loc.test(c.addr)) issues.push({ level: 'error', rung: n, msg: '\"' + c"
+ },
+ {
+  "k": "\"{0}\" is not a valid block variable name.",
+  "f": "engine.js"
+ },
+ {
+  "k": "\" is not a valid bit address.",
+  "f": "engine.js",
+  "at": "issues.push({ level: 'error', rung: n, msg: '\"' + c.addr + '\" is not a valid bit address.' });"
+ },
+ {
+  "k": "\"{0}\" is not a valid bit address.",
+  "f": "engine.js",
+  "at": "issues.push({ level: 'error', rung: n, msg: '\"' + c.addr + '\" is not a valid bit address.' });"
+ },
+ {
+  "k": "Cannot write to",
+  "f": "engine.js",
+  "at": "issues.push({ level: 'error', rung: n, msg: 'Cannot write to ' + c.addr + '. Coils drive outputs (Q) or memory"
+ },
+ {
+  "k": ". Coils drive outputs (Q) or memory bits (M) only.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Cannot write to {0}. Coils drive outputs (Q) or memory bits (M) only.",
+  "f": "engine.js"
+ },
+ {
+  "k": "needs a timer name like T0",
+  "f": "engine.js",
+  "at": "if (!(RE.tBit.test(c.addr) || (blk && RE.locBase.test(c.addr))) || /\\./.test(c.addr)) issues.push({ level: 'er"
+ },
+ {
+  "k": "or #Delay",
+  "f": "engine.js",
+  "at": "if (!(RE.tBit.test(c.addr) || (blk && RE.locBase.test(c.addr))) || /\\./.test(c.addr)) issues.push({ level: 'er"
+ },
+ {
+  "k": "needs a timer name like T0{0}.",
+  "f": "engine.js",
+  "at": "if (!(RE.tBit.test(c.addr) || (blk && RE.locBase.test(c.addr))) || /\\./.test(c.addr)) issues.push({ level: 'er"
+ },
+ {
+  "k": "needs a preset time above zero.",
+  "f": "engine.js",
+  "at": "if (!(c.pt > 0)) issues.push({ level: 'error', rung: n, msg: c.addr + ' needs a preset time above zero.' });"
+ },
+ {
+  "k": "needs a counter name like C0",
+  "f": "engine.js",
+  "at": "if (!(RE.cBit.test(c.addr) || (blk && RE.locBase.test(c.addr))) || /\\./.test(c.addr)) issues.push({ level: 'er"
+ },
+ {
+  "k": "or #Count",
+  "f": "engine.js",
+  "at": "if (!(RE.cBit.test(c.addr) || (blk && RE.locBase.test(c.addr))) || /\\./.test(c.addr)) issues.push({ level: 'er"
+ },
+ {
+  "k": "needs a counter name like C0{0}.",
+  "f": "engine.js",
+  "at": "if (!(RE.cBit.test(c.addr) || (blk && RE.locBase.test(c.addr))) || /\\./.test(c.addr)) issues.push({ level: 'er"
+ },
+ {
+  "k": ": the result must go to a string: STR0 … STR31, or QSTR0 (to a device such as a printer).",
+  "f": "engine.js"
+ },
+ {
+  "k": "SMOV copies a string: STRn, ISTRn (from a device) or a text in quotes like 'ABC'.",
+  "f": "engine.js"
+ },
+ {
+  "k": "CONCAT joins two strings (STRn, ISTRn or a text in quotes).",
+  "f": "engine.js"
+ },
+ {
+  "k": "ITOS turns a word into text: ITOS(MW10,4,STR1) gives 0007 for 7 (4 = number of digits, 0 = no leading zeros).",
+  "f": "engine.js"
+ },
+ {
+  "k": "SMID(source,start,length,destination): take part of a string, start counts from 1.",
+  "f": "engine.js"
+ },
+ {
+  "k": "A string can only be compared with another string, e.g. CMP(STR0==ISTR1).",
+  "f": "engine.js"
+ },
+ {
+  "k": "Compare needs numbers or words (MW0, T0.ET, C0.CV).",
+  "f": "engine.js"
+ },
+ {
+  "k": "MOV copies a number or word into an MW, MD or AQW word.",
+  "f": "engine.js"
+ },
+ {
+  "k": "needs two operands and an MW, MD or AQW destination.",
+  "f": "engine.js"
+ },
+ {
+  "k": "is a block variable: names with # only work inside a block.",
+  "f": "engine.js"
+ },
+ {
+  "k": "needs memory that lasts from scan to scan, and an FC has none. Change the block to an FB (it then gets an instance).",
+  "f": "engine.js"
+ },
+ {
+  "k": "FC {0}: a {1} needs memory that lasts from scan to scan, and an FC has none. Change the block to an FB (it then gets an instance).",
+  "f": "engine.js"
+ },
+ {
+  "k": ": an edge must remember the signal of the last scan, and an FC has no memory. Change the block to an FB, or make the edge outside and pass the pulse in.",
+  "f": "engine.js"
+ },
+ {
+  "k": "FC {0}: an edge must remember the signal of the last scan, and an FC has no memory. Change the block to an FB, or make the edge outside and pass the pulse in.",
+  "f": "engine.js"
+ },
+ {
+  "k": ": a PID keeps its integral from scan to scan, so it needs an FB.",
+  "f": "engine.js"
+ },
+ {
+  "k": "FC {0}: a PID keeps its integral from scan to scan, so it needs an FB.",
+  "f": "engine.js"
+ },
+ {
+  "k": ": it cannot hold the instance of FB",
+  "f": "engine.js",
+  "at": "if (c.type === 'CALL' && blocks[c.block] && blocks[c.block].kind !== 'FC') issues.push({ level: 'error', rung:"
+ },
+ {
+  "k": ". Call the FB from an FB or from the main program.",
+  "f": "engine.js"
+ },
+ {
+  "k": "FC {0}: it cannot hold the instance of FB {1}. Call the FB from an FB or from the main program.",
+  "f": "engine.js"
+ },
+ {
+  "k": "CALL: there is no block called \"",
+  "f": "engine.js",
+  "at": "if (!b) issues.push({ level: 'error', rung: n, msg: 'CALL: there is no block called \"' + c.block + '\".' });"
+ },
+ {
+  "k": "CALL: there is no block called \"{0}\".",
+  "f": "engine.js",
+  "at": "if (!b) issues.push({ level: 'error', rung: n, msg: 'CALL: there is no block called \"' + c.block + '\".' });"
+ },
+ {
+  "k": "A block cannot call itself.",
+  "f": "engine.js",
+  "at": "if (blk && b.name === blk.name) issues.push({ level: 'error', rung: n, msg: 'A block cannot call itself.' });"
+ },
+ {
+  "k": ": an FB needs an instance name (its own memory: letters, digits, _), e.g.",
+  "f": "engine.js"
+ },
+ {
+  "k": "CALL {0}: an FB needs an instance name (its own memory: letters, digits, _), e.g. {1}1.",
+  "f": "engine.js"
+ },
+ {
+  "k": ": an FC has no instance (no memory of its own), so the name \"",
+  "f": "engine.js"
+ },
+ {
+  "k": "\" is ignored.",
+  "f": "engine.js",
+  "at": "if (b.kind === 'FC' && c.inst) issues.push({ level: 'warn', rung: n, msg: 'CALL ' + b.name + ': an FC has no i"
+ },
+ {
+  "k": "CALL {0}: an FC has no instance (no memory of its own), so the name \"{1}\" is ignored.",
+  "f": "engine.js"
+ },
+ {
+  "k": ": parameter",
+  "f": "engine.js",
+  "at": "if (v == null || v === '') { issues.push({ level: 'error', rung: n, msg: 'CALL ' + b.name + ': parameter ' + p"
+ },
+ {
+  "k": "is not connected.",
+  "f": "engine.js",
+  "at": "if (v == null || v === '') { issues.push({ level: 'error', rung: n, msg: 'CALL ' + b.name + ': parameter ' + p"
+ },
+ {
+  "k": "CALL {0}: parameter {1} is not connected.",
+  "f": "engine.js"
+ },
+ {
+  "k": "a word or number",
+  "f": "engine.js",
+  "at": "if (!okType) issues.push({ level: 'error', rung: n, msg: 'CALL ' + b.name + ': ' + pp.name + ' needs ' + (pp.t"
+ },
+ {
+  "k": "a bit address",
+  "f": "engine.js",
+  "at": "if (!okType) issues.push({ level: 'error', rung: n, msg: 'CALL ' + b.name + ': ' + pp.name + ' needs ' + (pp.t"
+ },
+ {
+  "k": ", not \"",
+  "f": "engine.js",
+  "at": "if (!okType) issues.push({ level: 'error', rung: n, msg: 'CALL ' + b.name + ': ' + pp.name + ' needs ' + (pp.t"
+ },
+ {
+  "k": "CALL {0}: {1} needs {2}, not \"{3}\".",
+  "f": "engine.js",
+  "at": "if (!okType) issues.push({ level: 'error', rung: n, msg: 'CALL ' + b.name + ': ' + pp.name + ' needs ' + (pp.t"
+ },
+ {
+  "k": ": output",
+  "f": "engine.js",
+  "at": "else if (pp.dir !== 'IN' && !(pp.type === 'INT' ? isWritableWord(v) : isWritableBit(v))) issues.push({ level: "
+ },
+ {
+  "k": "must go to something writable (Q, M, MW, AQW), not \"",
+  "f": "engine.js"
+ },
+ {
+  "k": "CALL {0}: output {1} must go to something writable (Q, M, MW, AQW), not \"{2}\".",
+  "f": "engine.js"
+ },
+ {
+  "k": ": it has no parameter called",
+  "f": "engine.js",
+  "at": "Object.keys(c.args || {}).forEach((k) => { if (!b.params.some((pp) => pp.name === k)) issues.push({ level: 'wa"
+ },
+ {
+  "k": "CALL {0}: it has no parameter called {1}.",
+  "f": "engine.js"
+ },
+ {
+  "k": ": the axis must be AX0 … AX3.",
+  "f": "engine.js",
+  "at": "if (!RE.ax.test(c.ax || '')) issues.push({ level: 'error', rung: n, msg: c.type + ': the axis must be AX0 … AX"
+ },
+ {
+  "k": "needs a command tag like MC1 (it holds .DONE, .BUSY, .ERR).",
+  "f": "engine.js"
+ },
+ {
+  "k": "MC_HOME: the reference (home) switch must be a bit, e.g. I0.0.",
+  "f": "engine.js"
+ },
+ {
+  "k": "MC_SETPOS: the home position value must be a number or a word.",
+  "f": "engine.js"
+ },
+ {
+  "k": ": position / distance and velocity must be numbers or words.",
+  "f": "engine.js"
+ },
+ {
+  "k": "PID needs PV and SP as words or numbers and OUT as a writable word (MW, AQW).",
+  "f": "engine.js"
+ },
+ {
+  "k": "PID: the gain Kp must be above 0.",
+  "f": "engine.js",
+  "at": "if (!(c.kp > 0)) issues.push({ level: 'error', rung: n, msg: 'PID: the gain Kp must be above 0.' });"
+ },
+ {
+  "k": "SHRB: the data input must be a bit address, e.g. I0.3.",
+  "f": "engine.js"
+ },
+ {
+  "k": "SHRB: the register must start at an M or Q bit, e.g. M10.0.",
+  "f": "engine.js"
+ },
+ {
+  "k": "SHRB: length must be 1 … 64 (negative = shift the other way).",
+  "f": "engine.js"
+ },
+ {
+  "k": "SHRB shifts on EVERY scan while its rung is true. Put an edge (P) or a one-scan pulse in front so it shifts once per event.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Outputs belong in the right-most column.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Row",
+  "f": "engine.js",
+  "at": "issues.push({ level: 'warn', rung: n, msg: 'Row ' + (r + 1) + ': ' + (c.addr || c.type) + ' is not connected o"
+ },
+ {
+  "k": "is not connected on its left side, so it never gets power. Add a vertical link (Branch tool) or a wire.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Row {0}: {1} is not connected on its left side, so it never gets power. Add a vertical link (Branch tool) or a wire.",
+  "f": "engine.js"
+ },
+ {
+  "k": "This rung has no output, so it does nothing.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Double coil:",
+  "f": "engine.js",
+  "at": "issues.push({ level: 'warn', rung: coils[a][0], msg: 'Double coil: ' + a + ' is driven in rungs ' + coils[a].j"
+ },
+ {
+  "k": "is driven in rungs",
+  "f": "engine.js",
+  "at": "issues.push({ level: 'warn', rung: coils[a][0], msg: 'Double coil: ' + a + ' is driven in rungs ' + coils[a].j"
+ },
+ {
+  "k": ". Only the last one wins each scan.",
+  "f": "engine.js",
+  "at": "issues.push({ level: 'warn', rung: coils[a][0], msg: 'Double coil: ' + a + ' is driven in rungs ' + coils[a].j"
+ },
+ {
+  "k": "Double coil: {0} is driven in rungs {1}. Only the last one wins each scan.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Command tag",
+  "f": "engine.js",
+  "at": "issues.push({ level: 'warn', rung: timers[a][0], msg: /^mc:/.test(a) ? 'Command tag ' + a.slice(3) + ' is used"
+ },
+ {
+  "k": "is used by rungs",
+  "f": "engine.js",
+  "at": "issues.push({ level: 'warn', rung: timers[a][0], msg: /^mc:/.test(a) ? 'Command tag ' + a.slice(3) + ' is used"
+ },
+ {
+  "k": ". Give every motion instruction its own MC tag, or their DONE / BUSY bits get mixed up.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Command tag {0} is used by rungs {1}. Give every motion instruction its own MC tag, or their DONE / BUSY bits get mixed up.",
+  "f": "engine.js"
+ },
+ {
+  "k": ". Give each timer instruction its own number.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Timer {0} is used by rungs {1}. Give each timer instruction its own number.",
+  "f": "engine.js"
+ },
+ {
+  "k": "The same counter instruction appears in rungs",
+  "f": "engine.js"
+ },
+ {
+  "k": "The same counter instruction appears in rungs {0}.",
+  "f": "engine.js"
+ },
+ {
+  "k": ": Sysmac ST has no jump. Put the rungs from here down to the label",
+  "f": "engine.js"
+ },
+ {
+  "k": "inside IF NOT (",
+  "f": "engine.js",
+  "at": "if (brand === 'sysmac') out.push('(* JMP ' + cell.addr + ': Sysmac ST has no jump. Put the rungs from here dow"
+ },
+ {
+  "k": "(* label",
+  "f": "engine.js",
+  "at": "if (T === 'LBL') { out.push(brand === 'sysmac' ? '(* label ' + cell.addr + ': the part that the jump skips end"
+ },
+ {
+  "k": ": the part that the jump skips ends here *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "(* label {0}: the part that the jump skips ends here *)",
+  "f": "engine.js"
+ },
+ {
+  "k": ":   (* the jump lands here *)",
+  "f": "engine.js",
+  "at": "if (T === 'LBL') { out.push(brand === 'sysmac' ? '(* label ' + cell.addr + ': the part that the jump skips end"
+ },
+ {
+  "k": "(* MCR: end of the zone *)",
+  "f": "engine.js",
+  "at": "out.push(zoneEnd ? '(* MCR: end of the zone *)' : '(* MCR: zone start. ST has no MCR: write the rungs of the z"
+ },
+ {
+  "k": "(* MCR: zone start. ST has no MCR: write the rungs of the zone inside IF",
+  "f": "engine.js"
+ },
+ {
+  "k": "(* MCR: zone start. ST has no MCR: write the rungs of the zone inside IF {0} THEN … ELSE",
+  "f": "engine.js"
+ },
+ {
+  "k": "on a rising edge of:",
+  "f": "engine.js",
+  "at": "out.push('(* ' + T + ' on a rising edge of: ' + e + '. Table ' + tbl + ': ' + cnt + ' = count, the next ' + sz"
+ },
+ {
+  "k": ". Table",
+  "f": "engine.js",
+  "at": "out.push('(* ' + T + ' on a rising edge of: ' + e + '. Table ' + tbl + ': ' + cnt + ' = count, the next ' + sz"
+ },
+ {
+  "k": "= count, the next",
+  "f": "engine.js",
+  "at": "out.push('(* ' + T + ' on a rising edge of: ' + e + '. Table ' + tbl + ': ' + cnt + ' = count, the next ' + sz"
+ },
+ {
+  "k": "words = data. In ST use an ARRAY[1..",
+  "f": "engine.js",
+  "at": "out.push('(* ' + T + ' on a rising edge of: ' + e + '. Table ' + tbl + ': ' + cnt + ' = count, the next ' + sz"
+ },
+ {
+  "k": "] OF INT and a count: *)",
+  "f": "engine.js",
+  "at": "out.push('(* ' + T + ' on a rising edge of: ' + e + '. Table ' + tbl + ': ' + cnt + ' = count, the next ' + sz"
+ },
+ {
+  "k": "(* {0} on a rising edge of: {1}. Table {2}: {3} = count, the next {4} words = data. In ST use an ARRAY[1..{5}] OF INT and a count: *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "(*   IF edge AND Count <",
+  "f": "engine.js",
+  "at": "if (T === 'FFL') out.push('(*   IF edge AND Count < ' + sz + ' THEN Count := Count + 1; Data[Count] := ' + n(c"
+ },
+ {
+  "k": "(*   IF edge AND Count > 0 THEN",
+  "f": "engine.js",
+  "at": "else if (T === 'FFU') out.push('(*   IF edge AND Count > 0 THEN ' + n(cell.dst) + ' := Data[1]; FOR i := 1 TO "
+ },
+ {
+  "k": "whole-number division first: 7 / 2 = 3",
+  "f": "engine.js",
+  "at": "else put(cell.dst, conv(n(cell.a) + ' ' + op + ' ' + n(cell.b), numType(cell.a) === 'DINT' || numType(cell.b) "
+ },
+ {
+  "k": "bit by bit, on all 16 bits",
+  "f": "engine.js",
+  "at": "if (WORDLOGIC.includes(T)) { put(cell.dst, T === 'WNOT' ? 'NOT ' + n(cell.a) : n(cell.a) + ' ' + { WAND: 'AND'"
+ },
+ {
+  "k": "INT → BCD, 1234 → 16#1234: every digit takes 4 bits (4096 = 16#1000)",
+  "f": "engine.js"
+ },
+ {
+  "k": ". LAD: CONV Int → Bcd16",
+  "f": "engine.js",
+  "at": "put(cell.dst, '(' + s + ' / 1000) * 4096 + (' + s + ' / 100 MOD 10) * 256 + (' + s + ' / 10 MOD 10) * 16 + ' +"
+ },
+ {
+  "k": "THEN   (* BCD → INT, 16#1234 → 1234: every 4 bits hold one decimal digit",
+  "f": "engine.js"
+ },
+ {
+  "k": ". LAD: CONV Bcd16 → Int",
+  "f": "engine.js",
+  "at": "out.push('IF ' + e + ' THEN   (* BCD → INT, 16#1234 → 1234: every 4 bits hold one decimal digit' + (dia === 't"
+ },
+ {
+  "k": "IF {0} THEN   (* BCD → INT, 16#1234 → 1234: every 4 bits hold one decimal digit{1} *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "REAL → whole number: rounds to the nearest",
+  "f": "engine.js"
+ },
+ {
+  "k": "to the nearest whole number",
+  "f": "engine.js",
+  "at": "put(cell.dst, x, T === 'ROUND' ? 'to the nearest whole number' : 'cut off the decimals: 2.9 → 2, -2.9 → -2');"
+ },
+ {
+  "k": "cut off the decimals: 2.9 → 2, -2.9 → -2",
+  "f": "engine.js"
+ },
+ {
+  "k": "NORM_X: 0.0 at MIN, 1.0 at MAX",
+  "f": "engine.js",
+  "at": "put(cell.dst, t === 'REAL' ? x : 'REAL_TO_' + t + '(' + x + ')', T === 'NORM_X' ? 'NORM_X: 0.0 at MIN, 1.0 at "
+ },
+ {
+  "k": "SCALE_X: 0.0 gives MIN, 1.0 gives MAX",
+  "f": "engine.js",
+  "at": "put(cell.dst, t === 'REAL' ? x : 'REAL_TO_' + t + '(' + x + ')', T === 'NORM_X' ? 'NORM_X: 0.0 at MIN, 1.0 at "
+ },
+ {
+  "k": "— Structured Text equivalent generated from the ladder *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "(* {0} — Structured Text equivalent generated from the ladder *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "(* Rung",
+  "f": "engine.js",
+  "at": "out.push('(* Rung ' + (i + 1) + (rung.comment ? ': ' + rung.comment : '') + ' *)');"
+ },
+ {
+  "k": "(* Rung {0}{1} *)",
+  "f": "engine.js",
+  "at": "out.push('(* Rung ' + (i + 1) + (rung.comment ? ': ' + rung.comment : '') + ' *)');"
+ },
+ {
+  "k": "(* bit",
+  "f": "engine.js",
+  "at": "const note = '   (* bit ' + cell.addr.split('.')[1] + ' of ' + sb.w + ': Sysmac has no Word.3 on an INT *)';"
+ },
+ {
+  "k": ": Sysmac has no Word.3 on an INT *)",
+  "f": "engine.js",
+  "at": "const note = '   (* bit ' + cell.addr.split('.')[1] + ' of ' + sb.w + ': Sysmac has no Word.3 on an INT *)';"
+ },
+ {
+  "k": "(* bit {0} of {1}: Sysmac has no Word.3 on an INT *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "(* reset of the retentive timer",
+  "f": "engine.js",
+  "at": "if (tt === 'RTO') out.push('(* reset of the retentive timer ' + nme + ': it is the ' + (tia ? 'R' : sys ? 'Res"
+ },
+ {
+  "k": ": it is the",
+  "f": "engine.js",
+  "at": "if (tt === 'RTO') out.push('(* reset of the retentive timer ' + nme + ': it is the ' + (tia ? 'R' : sys ? 'Res"
+ },
+ {
+  "k": "input of its call *)",
+  "f": "engine.js",
+  "at": "if (tt === 'RTO') out.push('(* reset of the retentive timer ' + nme + ': it is the ' + (tia ? 'R' : sys ? 'Res"
+ },
+ {
+  "k": "(* reset of the retentive timer {0}: it is the {1} input of its call *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "(* reset of",
+  "f": "engine.js",
+  "at": "else if (tt) out.push('(* reset of ' + nme + ': the IEC ' + tt + ' block has no reset input. If you need it, s"
+ },
+ {
+  "k": ": the IEC",
+  "f": "engine.js",
+  "at": "else if (tt) out.push('(* reset of ' + nme + ': the IEC ' + tt + ' block has no reset input. If you need it, s"
+ },
+ {
+  "k": "block has no reset input. If you need it, stop its IN input with: AND NOT (",
+  "f": "engine.js"
+ },
+ {
+  "k": "(* reset of {0}: the IEC {1} block has no reset input. If you need it, stop its IN input with: AND NOT ({2}) *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "(* reset of the counter",
+  "f": "engine.js",
+  "at": "else if (ck) out.push('(* reset of the counter ' + nme + ': it is the ' + (ck === 'CTD' ? LOADIN + ' input (lo"
+ },
+ {
+  "k": "input (load PV)",
+  "f": "engine.js",
+  "at": "else if (ck) out.push('(* reset of the counter ' + nme + ': it is the ' + (ck === 'CTD' ? LOADIN + ' input (lo"
+ },
+ {
+  "k": "of its call *)",
+  "f": "engine.js",
+  "at": "else if (ck) out.push('(* reset of the counter ' + nme + ': it is the ' + (ck === 'CTD' ? LOADIN + ' input (lo"
+ },
+ {
+  "k": "(* reset of the counter {0}: it is the {1} of its call *)",
+  "f": "engine.js"
+ },
+ {
+  "k": ": this",
+  "f": "engine.js",
+  "at": "else if (RE.tBit.test(a) || RE.cBit.test(a)) out.push('(* reset of ' + a + ': this ' + (a[0] === 'T' ? 'timer'"
+ },
+ {
+  "k": "is not called here. Reset it where it is called, with the reset input of its call *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "(* reset of {0}: this {1} is not called here. Reset it where it is called, with the reset input of its call *)",
+  "f": "engine.js"
+ },
+ {
+  "k": ");   (* retentive timer: IEC has no TONR, so",
+  "f": "engine.js"
+ },
+ {
+  "k": "is an FB_RTO, the small block at the end *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "here: it is the",
+  "f": "engine.js",
+  "at": "if (cFirst[a] !== cell) { out.push('(* ' + nme + ' counts ' + (cell.type === 'CTU' ? 'up' : 'down') + ' here: "
+ },
+ {
+  "k": "input of the CTUD call above *)",
+  "f": "engine.js",
+  "at": "if (cFirst[a] !== cell) { out.push('(* ' + nme + ' counts ' + (cell.type === 'CTU' ? 'up' : 'down') + ' here: "
+ },
+ {
+  "k": "(* {0} counts {1} here: it is the {2} input of the CTUD call above *)",
+  "f": "engine.js"
+ },
+ {
+  "k": ");   (* up / down counter: one CTUD, its output is",
+  "f": "engine.js"
+ },
+ {
+  "k": ");   (* a CTD starts at 0:",
+  "f": "engine.js",
+  "at": "else out.push(nme + '(CD := ' + e + ', ' + LOADIN + ' := ' + orAll(['FirstScan'].concat(rs || [])) + ', PV := "
+ },
+ {
+  "k": "loads PV, at the first scan and at every reset *)",
+  "f": "engine.js"
+ },
+ {
+  "k": ");   (* reference switch",
+  "f": "engine.js",
+  "at": "case 'MC_HOME': used.mc = used.mc || {}; used.mc[cell.addr] = 'MC_Home'; out.push(cell.addr + '(Axis := ' + ce"
+ },
+ {
+  "k": "is set in the axis configuration *)",
+  "f": "engine.js",
+  "at": "case 'MC_HOME': used.mc = used.mc || {}; used.mc[cell.addr] = 'MC_Home'; out.push(cell.addr + '(Axis := ' + ce"
+ },
+ {
+  "k": "THEN  (* PID: Kp",
+  "f": "engine.js",
+  "at": "case 'PID': used.pid = (used.pid || 0) + 1; out.push('IF ' + e + ' THEN  (* PID: Kp ' + cell.kp + ', Ti ' + ce"
+ },
+ {
+  "k": ", Ti",
+  "f": "engine.js",
+  "at": "case 'PID': used.pid = (used.pid || 0) + 1; out.push('IF ' + e + ' THEN  (* PID: Kp ' + cell.kp + ', Ti ' + ce"
+ },
+ {
+  "k": "s, Td",
+  "f": "engine.js",
+  "at": "case 'PID': used.pid = (used.pid || 0) + 1; out.push('IF ' + e + ' THEN  (* PID: Kp ' + cell.kp + ', Ti ' + ce"
+ },
+ {
+  "k": "IF {0} THEN  (* PID: Kp {1}, Ti {2} s, Td {3} s *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "THEN  (* shift register",
+  "f": "engine.js",
+  "at": "out.push('IF ' + e + ' THEN  (* shift register ' + cell.addr + ', ' + cell.n + ' bits *)'); lines.forEach((l) "
+ },
+ {
+  "k": "bits *)",
+  "f": "engine.js",
+  "at": "out.push('IF ' + e + ' THEN  (* shift register ' + cell.addr + ', ' + cell.n + ' bits *)'); lines.forEach((l) "
+ },
+ {
+  "k": "IF {0} THEN  (* shift register {1}, {2} bits *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "(* R_TRIG / F_TRIG: each edge contact needs its own trigger instance *)",
+  "f": "engine.js"
+ },
+ {
+  "k": ";   (* instance = its own memory *)",
+  "f": "engine.js",
+  "at": "Object.keys(used.inst || {}).forEach((k) => decl.push('  ' + k + ' : ' + used.inst[k] + ';   (* instance = its"
+ },
+ {
+  "k": ": {0};   (* instance = its own memory *)",
+  "f": "engine.js"
+ },
+ {
+  "k": ";   (* PLCopen motion block *)",
+  "f": "engine.js",
+  "at": "Object.keys(used.mc || {}).forEach((k) => decl.push('  ' + k + ' : ' + used.mc[k] + ';   (* PLCopen motion blo"
+ },
+ {
+  "k": ": {0};   (* PLCopen motion block *)",
+  "f": "engine.js",
+  "at": "Object.keys(used.mc || {}).forEach((k) => decl.push('  ' + k + ' : ' + used.mc[k] + ';   (* PLCopen motion blo"
+ },
+ {
+  "k": ": a number with decimals *)",
+  "f": "engine.js",
+  "at": "[...mrs].sort((x, y) => +x.slice(2) - +y.slice(2)).forEach((a) => decl.push('  ' + stName(a, tags) + ' : REAL;"
+ },
+ {
+  "k": ": REAL;   (* {0}: a number with decimals *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "Q : BOOL;    (* TRUE when ET has reached PT *)",
+  "f": "engine.js"
+ },
+ {
+  "k": "ELSIF IN AND WasOn AND ET < PT THEN",
+  "f": "engine.js",
+  "at": "'IF RESET THEN', '  ET := T#0s;', 'ELSIF IN AND WasOn AND ET < PT THEN', '  ET := ET + (TIME() - Last);   (* a"
+ },
+ {
+  "k": ":   (* data block DB",
+  "f": "engine.js",
+  "at": "dbs += '\\nTYPE ST_' + d.name + ' :   (* data block DB' + d.num + (d.comment ? ': ' + d.comment : '') + ' *)\\nS"
+ },
+ {
+  "k": "(* ═════ Data blocks ═════ *)",
+  "f": "engine.js",
+  "at": "return (dbs ? '(* ═════ Data blocks ═════ *)' + dbs + '\\n' : '') + (decl.length > 2 ? decl.join('\\n') + '\\n\\n'"
+ },
+ {
+  "k": "(* ═════ Function blocks ═════ *)",
+  "f": "engine.js",
+  "at": "return (dbs ? '(* ═════ Data blocks ═════ *)' + dbs + '\\n' : '') + (decl.length > 2 ? decl.join('\\n') + '\\n\\n'"
+ },
+ {
+  "k": "Logix has no negated coil: invert the conditions (XIC ↔ XIO) in front of an OTE.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Logix ladder has no pulse timer (TP): use a one-shot (ONS) that latches a bit, and a TON that unlatches it.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Logix strings are STRING tags: copy one with COP(src,dest,1), or MOV the .LEN and COP the .DATA.",
+  "f": "engine.js"
+ },
+ {
+  "k": "DTOS turns a number into a string; add the leading zeros with CONCAT, or CPT the number + 10000 and MID the last digits.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Logix has no word shift in ladder: use CPT with a multiplication / division by a power of 2.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Bit shift: BSL / BSR work on a DINT array. Create an array for the register and a CONTROL tag for it; .LEN =",
+  "f": "engine.js"
+ },
+ {
+  "k": "Bit shift: BSL / BSR work on a DINT array. Create an array for the register and a CONTROL tag for it; .LEN = {0}.",
+  "f": "engine.js"
+ },
+ {
+  "k": "SR_{0}[0],SR_{1}_Ctl,{2},{3})",
+  "f": "engine.js",
+  "at": "case 'SHRB': notes.push('Bit shift: BSL / BSR work on a DINT array. Create an array for the register and a CON"
+ },
+ {
+  "k": "= a routine called with JSR: input parameters, then return parameters (SBR / RET inside the routine).",
+  "f": "engine.js"
+ },
+ {
+  "k": "FC {0} = a routine called with JSR: input parameters, then return parameters (SBR / RET inside the routine).",
+  "f": "engine.js"
+ },
+ {
+  "k": "Logix: MSO switches the servo on (once, on the rung going true) and MSF switches it off.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Logix: MAJ jogs, MAS stops it when the button is released. Operands shortened: Logix also asks for units, acceleration and profile.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Reverse",
+  "f": "engine.js",
+  "at": "case 'MC_JOG': notes.push('Logix: MAJ jogs, MAS stops it when the button is released. Operands shortened: Logi"
+ },
+ {
+  "k": "Forward",
+  "f": "engine.js",
+  "at": "case 'MC_JOG': notes.push('Logix: MAJ jogs, MAS stops it when the button is released. Operands shortened: Logi"
+ },
+ {
+  "k": "Logix MAM: move type 0 = absolute, 1 = incremental. Operands shortened: Logix also asks for units, acceleration, deceleration and profile.",
+  "f": "engine.js"
+ },
+ {
+  "k": "MAS({0},{1},All)",
+  "f": "engine.js",
+  "at": "case 'MC_STOP': return 'MAS(' + cell.ax + ',' + cell.addr + ',All)';"
+ },
+ {
+  "k": "MRP({0},{1},Absolute,Actual,{2})",
+  "f": "engine.js",
+  "at": "case 'MC_SETPOS': return 'MRP(' + cell.ax + ',' + cell.addr + ',Absolute,Actual,' + tg(cell.a) + ')';"
+ },
+ {
+  "k": "FFL / FFU / LFU need an array tag and a CONTROL tag (its .POS is the count, .EM = empty, .DN = full).",
+  "f": "engine.js"
+ },
+ {
+  "k": "FFL({0},Fifo[0],FifoCtl,{1},0)",
+  "f": "engine.js",
+  "at": "case 'FFL': notes.push('FFL / FFU / LFU need an array tag and a CONTROL tag (its .POS is the count, .EM = empt"
+ },
+ {
+  "k": "(Fifo[0],{0},FifoCtl,{1},0)",
+  "f": "engine.js",
+  "at": "case 'FFU': case 'LFU': notes.push('FFL / FFU / LFU need an array tag and a CONTROL tag (its .POS is the count"
+ },
+ {
+  "k": "TOD = \"to BCD\": 1234 becomes 16#1234. FRD = \"from BCD\" does the opposite.",
+  "f": "engine.js"
+ },
+ {
+  "k": "FRD = \"from BCD\": 16#1234 becomes 1234. TOD = \"to BCD\" does the opposite.",
+  "f": "engine.js"
+ },
+ {
+  "k": "Logix converts by itself when MOV copies between INT, DINT and REAL tags. REAL → INT rounds to the nearest (x.5 to the even number).",
+  "f": "engine.js"
+ },
+ {
+  "k": "Logix 5000 has no SCP instruction (SCP is SLC 500 / MicroLogix): scale with CPT and the formula. Write the limits with a decimal point (0.0, 27648.0), or Logix divides in whole numbers.",
+  "f": "engine.js"
+ },
+ {
+  "k": "PID: put SP =",
+  "f": "engine.js",
+  "at": "case 'PID': notes.push('PID: put SP = ' + tg(cell.b) + ', KP = ' + cell.kp + ', KI and KD in the PID tag (' + "
+ },
+ {
+  "k": ", KI and KD in the PID tag (",
+  "f": "engine.js",
+  "at": "case 'PID': notes.push('PID: put SP = ' + tg(cell.b) + ', KP = ' + cell.kp + ', KI and KD in the PID tag (' + "
+ },
+ {
+  "k": "); many plants use PIDE in a function block diagram instead.",
+  "f": "engine.js"
+ },
+ {
+  "k": "PID: put SP = {0}, KP = {1}, KI and KD in the PID tag (PID_{2}); many plants use PIDE in a function block diagram instead.",
+  "f": "engine.js"
+ },
+ {
+  "k": "XIC({0})ONS(Ons_{1})",
+  "f": "engine.js",
+  "at": "case 'P': e = AND(cur[r], V('XIC(' + tg(cell.addr) + ')ONS(Ons_' + (++ons) + ')')); break;"
+ },
+ {
+  "k": "XIO({0})ONS(Ons_{1})",
+  "f": "engine.js",
+  "at": "case 'N': e = AND(cur[r], V('XIO(' + tg(cell.addr) + ')ONS(Ons_' + (++ons) + ')')); break;"
+ },
+ {
+  "k": ": Studio 5000 / Logix Designer rung text (neutral text)",
+  "f": "engine.js"
+ },
+ {
+  "k": ". Create them with the data type REAL.",
+  "f": "engine.js",
+  "at": "if (mr.length) out.push('// REAL tags (numbers with decimals): ' + [...new Set(mr)].map(tg).join(', ') + '. Cr"
+ },
+ {
+  "k": "= bit",
+  "f": "engine.js",
+  "at": "if (mb.length) out.push('// Bit of a word: ' + [...new Set(mb)].map((a) => { const m = RE.mwBit.exec(a); retur"
+ },
+ {
+  "k": "of the INT tag",
+  "f": "engine.js",
+  "at": "if (mb.length) out.push('// Bit of a word: ' + [...new Set(mb)].map((a) => { const m = RE.mwBit.exec(a); retur"
+ },
+ {
+  "k": "= bit {0} of the INT tag",
+  "f": "engine.js",
+  "at": "if (mb.length) out.push('// Bit of a word: ' + [...new Set(mb)].map((a) => { const m = RE.mwBit.exec(a); retur"
+ },
+ {
+  "k": "(bit 0 = the lowest bit).",
+  "f": "engine.js",
+  "at": "if (mb.length) out.push('// Bit of a word: ' + [...new Set(mb)].map((a) => { const m = RE.mwBit.exec(a); retur"
+ },
+ {
+  "k": "Routine (called with JSR)",
+  "f": "engine.js",
+  "at": "out.push('// ═════ ' + (b.kind === 'FC' ? 'Routine (called with JSR) ' : 'Add-On Instruction ') + b.name + (b."
+ },
+ {
+  "k": "Add-On Instruction",
+  "f": "engine.js",
+  "at": "out.push('// ═════ ' + (b.kind === 'FC' ? 'Routine (called with JSR) ' : 'Add-On Instruction ') + b.name + (b."
+ },
+ {
+  "k": "Input",
+  "f": "engine.js",
+  "at": "b.params.forEach((pp) => out.push('//   ' + (pp.dir === 'IN' ? 'Input ' : pp.dir === 'OUT' ? 'Output' : 'InOut"
+ },
+ {
+  "k": "Output",
+  "f": "engine.js",
+  "at": "b.params.forEach((pp) => out.push('//   ' + (pp.dir === 'IN' ? 'Input ' : pp.dir === 'OUT' ? 'Output' : 'InOut"
+ },
+ {
+  "k": "Logic",
+  "f": "engine.js",
+  "at": "rungs(b.rungs, b.name + ' Logic');"
+ },
+ {
+  "k": "→ map in the I/O Map",
+  "f": "engine.js",
+  "at": "out.push('  ' + v.name + at + ' : ' + v.type + ';   // ' + v.a + (sysmac && v.kind !== 'M' ? ' → map in the I/"
+ },
+ {
+  "k": "bClock1Hz : BOOL;   // 1 Hz clock, made with the two timers below (or write your own blink FB)",
+  "f": "engine.js"
+ },
+ {
+  "k": "MD{0} (Real)",
+  "f": "engine.js",
+  "at": "const tiaAddr = (a) => { const m = RE.mr.exec(a); return m ? 'MD' + (1000 + 4 * +m[1]) + ' (Real)' : a.replace"
+ },
+ {
+  "k": "\"AX{0}\".StatusBits.Enable",
+  "f": "engine.js",
+  "at": "c2 = c2.replace(/\\bAX(\\d)\\.(ON|HOMED|ERR|MOVING|POS|VEL)\\b/g, (m, n, f) => ({ ON: '\"AX' + n + '\".StatusBits.En"
+ },
+ {
+  "k": "\"AX{0}\".StatusBits.HomingDone",
+  "f": "engine.js",
+  "at": "c2 = c2.replace(/\\bAX(\\d)\\.(ON|HOMED|ERR|MOVING|POS|VEL)\\b/g, (m, n, f) => ({ ON: '\"AX' + n + '\".StatusBits.En"
+ },
+ {
+  "k": "\"AX{0}\".StatusBits.Error",
+  "f": "engine.js",
+  "at": "c2 = c2.replace(/\\bAX(\\d)\\.(ON|HOMED|ERR|MOVING|POS|VEL)\\b/g, (m, n, f) => ({ ON: '\"AX' + n + '\".StatusBits.En"
+ },
+ {
+  "k": "NOT \"AX{0}\".StatusBits.StandStill",
+  "f": "engine.js",
+  "at": "c2 = c2.replace(/\\bAX(\\d)\\.(ON|HOMED|ERR|MOVING|POS|VEL)\\b/g, (m, n, f) => ({ ON: '\"AX' + n + '\".StatusBits.En"
+ },
+ {
+  "k": "\"AX{0}\".ActualPosition",
+  "f": "engine.js",
+  "at": "c2 = c2.replace(/\\bAX(\\d)\\.(ON|HOMED|ERR|MOVING|POS|VEL)\\b/g, (m, n, f) => ({ ON: '\"AX' + n + '\".StatusBits.En"
+ },
+ {
+  "k": "\"AX{0}\".ActualVelocity",
+  "f": "engine.js",
+  "at": "c2 = c2.replace(/\\bAX(\\d)\\.(ON|HOMED|ERR|MOVING|POS|VEL)\\b/g, (m, n, f) => ({ ON: '\"AX' + n + '\".StatusBits.En"
+ },
+ {
+  "k": "the addresses used below",
+  "f": "engine.js",
+  "at": "'// Create in the PLC tag table: ' + (Object.keys(tags).length ? Object.keys(tags).map((a) => '\"' + tags[a] + "
+ },
+ {
+  "k": "] of",
+  "f": "engine.js",
+  "at": "(prog.dbs || []).forEach((d) => out.push('// Global DB \"' + d.name + '\" (DB' + d.num + '): ' + d.fields.map((f"
+ },
+ {
+  "k": "Array[{0}..{1}] of",
+  "f": "engine.js",
+  "at": "(prog.dbs || []).forEach((d) => out.push('// Global DB \"' + d.name + '\" (DB' + d.num + '): ' + d.fields.map((f"
+ },
+ {
+  "k": "String",
+  "f": "engine.js",
+  "at": "(prog.dbs || []).forEach((d) => out.push('// Global DB \"' + d.name + '\" (DB' + d.num + '): ' + d.fields.map((f"
+ },
+ {
+  "k": "Bool",
+  "f": "engine.js",
+  "at": "(prog.dbs || []).forEach((d) => out.push('// Global DB \"' + d.name + '\" (DB' + d.num + '): ' + d.fields.map((f"
+ },
+ {
+  "k": "Int",
+  "f": "engine.js",
+  "at": "(prog.dbs || []).forEach((d) => out.push('// Global DB \"' + d.name + '\" (DB' + d.num + '): ' + d.fields.map((f"
+ },
+ {
+  "k": "(start values in the DB editor).",
+  "f": "engine.js",
+  "at": "(prog.dbs || []).forEach((d) => out.push('// Global DB \"' + d.name + '\" (DB' + d.num + '): ' + d.fields.map((f"
+ },
+ {
+  "k": "LD P_On",
+  "f": "engine.js",
+  "at": "if (n.t === 'true') { lines.push('LD P_On'); return; }"
+ },
+ {
+  "k": "JME(005) {0}   // the jump lands here (JME needs no condition)",
+  "f": "engine.js"
+ },
+ {
+  "k": "ILC(003)   // end of the zone (no condition)",
+  "f": "engine.js"
+ },
+ {
+  "k": "LD P_Off",
+  "f": "engine.js",
+  "at": "if (!cur[r]) { lines.push('LD P_Off', 'IL(002)   // zone start with nothing in front: this zone is always off'"
+ },
+ {
+  "k": "IL(002)   // zone start with nothing in front: this zone is always off",
+  "f": "engine.js"
+ },
+ {
+  "k": "LD P_Off   // second input of TTIM = its reset input (here the reset is done with CNR elsewhere)",
+  "f": "engine.js"
+ },
+ {
+  "k": "TTIM(087) {0} #{1}   // accumulative timer",
+  "f": "engine.js"
+ },
+ {
+  "k": "LD P_Off   // reset input of the counter (use CNR elsewhere)",
+  "f": "engine.js"
+ },
+ {
+  "k": ": done at 0",
+  "f": "engine.js",
+  "at": "case 'CTU': case 'CTD': lines.push('LD P_Off   // reset input of the counter (use CNR elsewhere)'); lines.push"
+ },
+ {
+  "k": "while the condition is ON. (JMP(004) is the opposite: it jumps while the condition is OFF)",
+  "f": "engine.js"
+ },
+ {
+  "k": "CJP(510) {0}   // jumps to JME {1} while the condition is ON. (JMP(004) is the opposite: it jumps while the condition is OFF)",
+  "f": "engine.js"
+ },
+ {
+  "k": "IL(002)   // zone start; the zone end is ILC(003), without a condition",
+  "f": "engine.js"
+ },
+ {
+  "k": "PUSH(632) {0} {1}   // the stack must be set up once with SSET(630)",
+  "f": "engine.js"
+ },
+ {
+  "k": "COM(029) {0}   // invert all 16 bits",
+  "f": "engine.js",
+  "at": "case 'WNOT': lines.push('MOV(021) ' + omAddr(cell.a) + ' ' + omAddr(cell.dst)); lines.push('COM(029) ' + omAdd"
+ },
+ {
+  "k": "BCD(024) {0} {1}   // binary → BCD",
+  "f": "engine.js",
+  "at": "case 'I_BCD': lines.push('BCD(024) ' + omAddr(cell.src) + ' ' + omAddr(cell.dst) + '   // binary → BCD'); brea"
+ },
+ {
+  "k": "BIN(023) {0} {1}   // BCD → binary",
+  "f": "engine.js",
+  "at": "case 'BCD_I': lines.push('BIN(023) ' + omAddr(cell.src) + ' ' + omAddr(cell.dst) + '   // BCD → binary'); brea"
+ },
+ {
+  "k": "(value − min) / (max − min)",
+  "f": "engine.js",
+  "at": "lines.push('// ' + T + ': ' + (T === 'NORM_X' ? '(value − min) / (max − min)' : 'value × (max − min) + min') +"
+ },
+ {
+  "k": "value × (max − min) + min",
+  "f": "engine.js",
+  "at": "lines.push('// ' + T + ': ' + (T === 'NORM_X' ? '(value − min) / (max − min)' : 'value × (max − min) + min') +"
+ },
+ {
+  "k": "in floating point. A REAL takes 2 words; D2980 … D2991 are work words",
+  "f": "engine.js"
+ },
+ {
+  "k": "FLT(452) {0} {1}   // whole number → REAL",
+  "f": "engine.js"
+ },
+ {
+  "k": "D2986   // max − min",
+  "f": "engine.js",
+  "at": "lines.push('-F(455) ' + hi + ' ' + lo + ' D2986   // max − min');"
+ },
+ {
+  "k": "-F(455) {0} {1} D2986   // max − min",
+  "f": "engine.js",
+  "at": "lines.push('-F(455) ' + hi + ' ' + lo + ' D2986   // max − min');"
+ },
+ {
+  "k": "D2988   // value − min",
+  "f": "engine.js",
+  "at": "if (T === 'NORM_X') lines.push('-F(455) ' + v + ' ' + lo + ' D2988   // value − min', '/F(457) D2988 D2986 ' +"
+ },
+ {
+  "k": "-F(455) {0} {1} D2988   // value − min",
+  "f": "engine.js",
+  "at": "if (T === 'NORM_X') lines.push('-F(455) ' + v + ' ' + lo + ' D2988   // value − min', '/F(457) D2988 D2986 ' +"
+ },
+ {
+  "k": "FIX(450) D2990 {0}   // REAL → whole number (FIX cuts the decimals)",
+  "f": "engine.js"
+ },
+ {
+  "k": "MOV$(664) {0} {1}   // string move",
+  "f": "engine.js",
+  "at": "case 'SMOV': lines.push('MOV$(664) ' + cell.src + ' ' + cell.dst + '   // string move'); break;"
+ },
+ {
+  "k": "+$(656) {0} {1} {2}   // string concatenation",
+  "f": "engine.js"
+ },
+ {
+  "k": "STR4(601) {0} {1}   // number to ASCII",
+  "f": "engine.js",
+  "at": "case 'ITOS': lines.push('STR4(601) ' + omAddr(cell.a) + ' ' + cell.dst + '   // number to ASCII'); break;"
+ },
+ {
+  "k": "*(420) {0}{1}   // the product takes 2 words",
+  "f": "engine.js"
+ },
+ {
+  "k": ", D2981): do not let it overwrite the word after",
+  "f": "engine.js"
+ },
+ {
+  "k": "*(420) {0}{1}   // the product takes 2 words ({2}, D2981): do not let it overwrite the word after",
+  "f": "engine.js"
+ },
+ {
+  "k": ", remainder in D2981",
+  "f": "engine.js",
+  "at": "else lines.push('/(430) ' + ab + W + '   // quotient in ' + W + ', remainder in D2981', 'MOV(021) ' + (T === '"
+ },
+ {
+  "k": "MOV(021) {0} {1}   // the shift works in the word itself: copy the source first",
+  "f": "engine.js"
+ },
+ {
+  "k": "SFT(010) {0} {1}   // data and reset inputs before it",
+  "f": "engine.js"
+ },
+ {
+  "k": ": place the FB instance",
+  "f": "engine.js",
+  "at": "case 'CALL': lines.push('// CALL ' + cell.block + ': place the FB instance ' + (cell.inst || '') + ' in the la"
+ },
+ {
+  "k": "in the ladder",
+  "f": "engine.js",
+  "at": "case 'CALL': lines.push('// CALL ' + cell.block + ': place the FB instance ' + (cell.inst || '') + ' in the la"
+ },
+ {
+  "k": "PIDAT(191) {0} D100 {1}   // set point and gains in the parameter words D100 …",
+  "f": "engine.js"
+ },
+ {
+  "k": ": use the motion / positioning instructions of the unit (e.g. PLS2, ACC on CP1)",
+  "f": "engine.js"
+ },
+ {
+  "k": "Siemens TIA",
+  "f": "hw-meter.js",
+  "at": "tia: { b: 'Siemens', s: 'TIA', n: 'Siemens TIA', card: 'DI 16 × 24 V DC', a: ['%I0.0', '%I0.1', '%I0.2'], ol: "
+ },
+ {
+  "k": "Siemens 3RU2",
+  "f": "hw-meter.js",
+  "at": "tia: { b: 'Siemens', s: 'TIA', n: 'Siemens TIA', card: 'DI 16 × 24 V DC', a: ['%I0.0', '%I0.1', '%I0.2'], ol: "
+ },
+ {
+  "k": "In TIA Portal go online: the contact of \"EStop_OK\" turns green, or watch %I0.0 in a watch table.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Schneider Machine Expert",
+  "f": "hw-meter.js",
+  "at": "sch: { b: 'Schneider', s: '', n: 'Schneider Machine Expert', card: 'M241 inputs', a: ['%IX0.0', '%IX0.1', '%IX"
+ },
+ {
+  "k": "M241 inputs",
+  "f": "hw-meter.js",
+  "at": "sch: { b: 'Schneider', s: '', n: 'Schneider Machine Expert', card: 'M241 inputs', a: ['%IX0.0', '%IX0.1', '%IX"
+ },
+ {
+  "k": "Schneider TeSys LRD",
+  "f": "hw-meter.js",
+  "at": "sch: { b: 'Schneider', s: '', n: 'Schneider Machine Expert', card: 'M241 inputs', a: ['%IX0.0', '%IX0.1', '%IX"
+ },
+ {
+  "k": "In Machine Expert log in: the I/O mapping of the controller shows %IX0.0 = TRUE. (M221 in Machine Expert Basic: %I0.0.)",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Beckhoff TwinCAT",
+  "f": "hw-meter.js",
+  "at": "tc: { b: 'TwinCAT', s: '', n: 'Beckhoff TwinCAT', card: 'EL1008 terminal', a: ['In 1', 'In 2', 'In 3'], ol: 'a"
+ },
+ {
+  "k": "EL1008 terminal",
+  "f": "hw-meter.js",
+  "at": "tc: { b: 'TwinCAT', s: '', n: 'Beckhoff TwinCAT', card: 'EL1008 terminal', a: ['In 1', 'In 2', 'In 3'], ol: 'a"
+ },
+ {
+  "k": "In 1",
+  "f": "hw-meter.js",
+  "at": "tc: { b: 'TwinCAT', s: '', n: 'Beckhoff TwinCAT', card: 'EL1008 terminal', a: ['In 1', 'In 2', 'In 3'], ol: 'a"
+ },
+ {
+  "k": "In 2",
+  "f": "hw-meter.js",
+  "at": "tc: { b: 'TwinCAT', s: '', n: 'Beckhoff TwinCAT', card: 'EL1008 terminal', a: ['In 1', 'In 2', 'In 3'], ol: 'a"
+ },
+ {
+  "k": "In 3",
+  "f": "hw-meter.js",
+  "at": "tc: { b: 'TwinCAT', s: '', n: 'Beckhoff TwinCAT', card: 'EL1008 terminal', a: ['In 1', 'In 2', 'In 3'], ol: 'a"
+ },
+ {
+  "k": "any brand (Beckhoff makes none)",
+  "f": "hw-meter.js",
+  "at": "tc: { b: 'TwinCAT', s: '', n: 'Beckhoff TwinCAT', card: 'EL1008 terminal', a: ['In 1', 'In 2', 'In 3'], ol: 'a"
+ },
+ {
+  "k": "In TwinCAT the EL1008 has an LED per channel; online, the linked variable bEStopOk (AT %I*) shows TRUE.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "CJ / CP inputs",
+  "f": "hw-meter.js",
+  "at": "om: { b: 'Omron', s: '', n: 'Omron', card: 'CJ / CP inputs', a: ['0.00', '0.01', '0.02'], ol: 'Omron J7TKN',"
+ },
+ {
+  "k": "Omron J7TKN",
+  "f": "hw-meter.js",
+  "at": "om: { b: 'Omron', s: '', n: 'Omron', card: 'CJ / CP inputs', a: ['0.00', '0.01', '0.02'], ol: 'Omron J7TKN',"
+ },
+ {
+  "k": "In CX-Programmer go online: CIO 0.00 shows 1. In Sysmac Studio (NX/NJ) the I/O Map shows TRUE.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Rockwell Studio 5000",
+  "f": "hw-meter.js",
+  "at": "rk: { b: 'Studio 5000', s: '', n: 'Rockwell Studio 5000', card: 'Local:1:I', a: ['Data.0', 'Data.1', 'Data.2']"
+ },
+ {
+  "k": "Allen-Bradley 193-T1",
+  "f": "hw-meter.js",
+  "at": "rk: { b: 'Studio 5000', s: '', n: 'Rockwell Studio 5000', card: 'Local:1:I', a: ['Data.0', 'Data.1', 'Data.2']"
+ },
+ {
+  "k": "In Studio 5000 go online: Local:1:I.Data.0 = 1 in the tag monitor. US drawings name the relay CR1 and the lamp PL1.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "DI card",
+  "f": "hw-meter.js",
+  "at": "cds: { b: 'CODESYS', s: '', n: 'CODESYS', card: 'DI card', a: ['%IX0.0', '%IX0.1', '%IX0.2'], ol: 'any brand ("
+ },
+ {
+  "k": "any brand (e.g. Siemens 3RU2)",
+  "f": "hw-meter.js",
+  "at": "cds: { b: 'CODESYS', s: '', n: 'CODESYS', card: 'DI card', a: ['%IX0.0', '%IX0.1', '%IX0.2'], ol: 'any brand ("
+ },
+ {
+  "k": "In CODESYS log in: the I/O mapping of the card shows %IX0.0 = TRUE.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "mains L (input of the power supply)",
+  "f": "hw-meter.js",
+  "at": "L: { n: 'L', wx: 76, wy: 190, bx: 76, by: 176, d: 'mains L (input of the power supply)' },"
+ },
+ {
+  "k": "mains N (input of the power supply)",
+  "f": "hw-meter.js",
+  "at": "N: { n: 'N', wx: 76, wy: 220, bx: 76, by: 206, d: 'mains N (input of the power supply)' },"
+ },
+ {
+  "k": "PE, the protective earth",
+  "f": "hw-meter.js",
+  "at": "PE: { n: 'n8', wx: 76, wy: 250, bx: 76, by: 236, d: 'PE, the protective earth' },"
+ },
+ {
+  "k": "+24 V terminal of the power supply (L+)",
+  "f": "hw-meter.js",
+  "at": "1: { n: 'n1', wx: 220, wy: 110, bx: 241, by: 110, d: '+24 V terminal of the power supply (L+)' },"
+ },
+ {
+  "k": "after the fuse -F1",
+  "f": "hw-meter.js",
+  "at": "2: { n: 'n2', wx: 330, wy: 60, bx: 330, by: 39, d: 'after the fuse -F1' },"
+ },
+ {
+  "k": "after the E-stop -S1 (also PLC input 1 and -K1 contact 13)",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "START -S2, terminal 14",
+  "f": "hw-meter.js",
+  "at": "4: { n: 'n4', wx: 360, wy: 240, bx: 338, by: 240, d: 'START -S2, terminal 14' },"
+ },
+ {
+  "k": "relay coil -K1, terminal A1",
+  "f": "hw-meter.js",
+  "at": "5: { n: 'n5', wx: 360, wy: 272, bx: 338, by: 272, d: 'relay coil -K1, terminal A1' },"
+ },
+ {
+  "k": "relay coil -K1, terminal A2",
+  "f": "hw-meter.js",
+  "at": "6: { n: 'n6', wx: 360, wy: 352, bx: 338, by: 352, d: 'relay coil -K1, terminal A2' },"
+ },
+ {
+  "k": "after the contact -K1 13–14 (lamp -H1 and PLC input 2)",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "the 0 V rail (M)",
+  "f": "hw-meter.js",
+  "at": "8: { n: 'n8', wx: 220, wy: 360, bx: 241, by: 360, d: 'the 0 V rail (M)' },"
+ },
+ {
+  "k": "-F1 fuse",
+  "f": "hw-meter.js",
+  "at": "fuse: { t: '-F1 fuse', a: '1', b: '2', k: 'sw' },"
+ },
+ {
+  "k": "-S1 E-stop",
+  "f": "hw-meter.js",
+  "at": "estop: { t: '-S1 E-stop', a: '2', b: '3', k: 'sw' },"
+ },
+ {
+  "k": "wire 4–5",
+  "f": "hw-meter.js",
+  "at": "wire: { t: 'wire 4–5', a: '4', b: '5', k: 'sw' },"
+ },
+ {
+  "k": "-K1 coil",
+  "f": "hw-meter.js",
+  "at": "coil: { t: '-K1 coil', a: '5', b: '6', k: 'load' },"
+ },
+ {
+  "k": "-K1 contact 13–14",
+  "f": "hw-meter.js",
+  "at": "contact: { t: '-K1 contact 13–14', a: '3', b: '7', k: 'sw' },"
+ },
+ {
+  "k": "-H1 lamp",
+  "f": "hw-meter.js",
+  "at": "lamp: { t: '-H1 lamp', a: '7', b: '8', k: 'load' },"
+ },
+ {
+  "k": "-G1 power supply",
+  "f": "hw-meter.js",
+  "at": "psu: { t: '-G1 power supply', a: '1', b: '8', k: 'psu' },"
+ },
+ {
+  "k": "Working circuit",
+  "f": "hw-meter.js",
+  "at": "ok: { t: 'Working circuit', sym: 'Everything works. Hold START: the relay -K1 pulls in, the lamp -H1 lights an"
+ },
+ {
+  "k": "Everything works. Hold START: the relay -K1 pulls in, the lamp -H1 lights and the PLC sees input 2. Use it to learn what GOOD readings look like.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Fault A",
+  "f": "hw-meter.js",
+  "at": "A: { t: 'Fault A', part: 'fuse', sym: 'The operator says: \"Nothing works.\" The lamp is off and no PLC input LE"
+ },
+ {
+  "k": "The operator says: \"Nothing works.\" The lamp is off and no PLC input LED is on, not even input 1 (E-stop OK). The green DC OK LED of the power supply is on.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Start at the power supply. Measure each point against point 8 (0 V): 1, 2, 3 … Where does the 24 V stop?",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Right: the fuse -F1 is blown. 24 V before it, 0 V after it (or OL with Ω). Before you put in a new fuse, ask WHY it blew: look for a short circuit (Ω from point 2 to point 8, power OFF).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Fault B",
+  "f": "hw-meter.js",
+  "at": "B: { t: 'Fault B', part: 'wire', sym: 'The operator says: \"I press START, but the relay does not click.\" Input"
+ },
+ {
+  "k": "The operator says: \"I press START, but the relay does not click.\" Input 1 (E-stop OK) is on.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Ask the colleague to hold START. Then measure points 3, 4, 5 and 6 against point 8. Where does the 24 V stop?",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Right: the wire from START (4) to the coil (5) is broken. Point 4 has 24 V, point 5 has 0 V, so there are 24 V across the wire. A good wire shows 0 V.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Fault C",
+  "f": "hw-meter.js",
+  "at": "C: { t: 'Fault C', part: 'coil', sym: 'The operator says: \"I press START, but the relay does not click.\" (Yes,"
+ },
+ {
+  "k": "The operator says: \"I press START, but the relay does not click.\" (Yes, the same complaint as fault B. Only measuring tells the difference!)",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Hold START and find out if 24 V reaches the coil (points 5 and 6). If it gets 24 V and still does not pull in, check the coil with Ω (power OFF).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Right: the coil of -K1 is burnt (open). It gets 24 V but does not pull in, and Ω shows OL instead of about 600 Ω. Change the relay.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Fault D",
+  "f": "hw-meter.js",
+  "at": "D: { t: 'Fault D', part: 'contact', sym: 'The operator says: \"The relay clicks and its LED is on, but the lamp"
+ },
+ {
+  "k": "The operator says: \"The relay clicks and its LED is on, but the lamp stays off.\" The PLC input 2 (K1 on) stays off too.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "The relay pulls in, so its coil circuit is fine. Hold START and measure across the contact -K1 13–14 (points 3 and 7), or points 3 and 7 against point 8.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Right: the contact -K1 13–14 does not close. The relay pulls in, but you measure 24 V across the contact: it is open. Change the relay. (The lamp was fine: the PLC input 2 was off too, and both get their 24 V through point 7.)",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Off",
+  "f": "hw-meter.js",
+  "at": "{ k: 'off', t: 'OFF', a: -80, l: 'Off' },"
+ },
+ {
+  "k": "Volts AC",
+  "f": "hw-meter.js",
+  "at": "{ k: 'vac', t: 'V AC', a: -40, l: 'Volts AC' },"
+ },
+ {
+  "k": "Volts DC",
+  "f": "hw-meter.js",
+  "at": "{ k: 'vdc', t: 'V DC', a: 0, l: 'Volts DC' },"
+ },
+ {
+  "k": "Ohms",
+  "f": "hw-meter.js",
+  "at": "{ k: 'ohm', t: 'Ω', a: 40, l: 'Ohms' },"
+ },
+ {
+  "k": "Continuity beep",
+  "f": "hw-meter.js",
+  "at": "{ k: 'cont', t: '•)))', a: 80, l: 'Continuity beep' },"
+ },
+ {
+  "k": "Motor 1 · pump",
+  "f": "hw-meter.js",
+  "at": "1: { name: 'Motor 1 · pump', type: '112M-4', v: '230/400 V', vv: 'Δ/Y', a: '13.6/7.9 A', kw: '4.0', cos: '0.83"
+ },
+ {
+  "k": "Motor 2 · fan",
+  "f": "hw-meter.js",
+  "at": "2: { name: 'Motor 2 · fan', type: '160M-4', v: '400/690 V', vv: 'Δ/Y', a: '20.4/11.8 A', kw: '11', cos: '0.85'"
+ },
+ {
+  "k": "Measure",
+  "f": "hw-meter.js",
+  "at": "{ id: 'm24', g: 'Measure', t: '24 V DC at the power supply', d: 'V DC, red on 1, black on 8.', hint: 'Turn the"
+ },
+ {
+  "k": "24 V DC at the power supply",
+  "f": "hw-meter.js",
+  "at": "{ id: 'm24', g: 'Measure', t: '24 V DC at the power supply', d: 'V DC, red on 1, black on 8.', hint: 'Turn the"
+ },
+ {
+  "k": "V DC, red on 1, black on 8.",
+  "f": "hw-meter.js",
+  "at": "{ id: 'm24', g: 'Measure', t: '24 V DC at the power supply', d: 'V DC, red on 1, black on 8.', hint: 'Turn the"
+ },
+ {
+  "k": "Turn the dial to V DC. Click point 1 (red probe), then point 8 (black probe).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "230 V AC at the supply input",
+  "f": "hw-meter.js",
+  "at": "{ id: 'm230', g: 'Measure', t: '230 V AC at the supply input', d: 'V AC between L and N.', hint: 'Turn the dia"
+ },
+ {
+  "k": "V AC between L and N.",
+  "f": "hw-meter.js",
+  "at": "{ id: 'm230', g: 'Measure', t: '230 V AC at the supply input', d: 'V AC between L and N.', hint: 'Turn the dia"
+ },
+ {
+  "k": "Turn the dial to V AC and put the probes on L and N (the mains input of the power supply).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Closed contact = 0 V",
+  "f": "hw-meter.js",
+  "at": "{ id: 'mClosed', g: 'Measure', t: 'Closed contact = 0 V', d: 'Working circuit: V DC across the E-stop (2 and 3"
+ },
+ {
+  "k": "Working circuit: V DC across the E-stop (2 and 3).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Working circuit, power ON, E-stop released: measure V DC between points 2 and 3, across the E-stop.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Open contact = 24 V",
+  "f": "hw-meter.js",
+  "at": "{ id: 'mOpen', g: 'Measure', t: 'Open contact = 24 V', d: 'Working circuit: V DC across START (3 and 4), not p"
+ },
+ {
+  "k": "Working circuit: V DC across START (3 and 4), not pressed.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Working circuit, nobody holds START: measure V DC between points 3 and 4, across the START button.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Coil resistance with power OFF",
+  "f": "hw-meter.js",
+  "at": "{ id: 'mCoil', g: 'Measure', t: 'Coil resistance with power OFF', d: 'Working circuit: Ω across the coil (5 an"
+ },
+ {
+  "k": "Working circuit: Ω across the coil (5 and 6).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Switch the main switch -Q1 OFF. Turn the dial to Ω and measure between points 5 and 6 (the coil -K1).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Find the fault",
+  "f": "hw-meter.js",
+  "at": "{ id: 'fA', g: 'Find the fault', t: 'Fault A solved', d: 'Prove it, then name the part.', hint: 'Choose Fault "
+ },
+ {
+  "k": "Fault A solved",
+  "f": "hw-meter.js",
+  "at": "{ id: 'fA', g: 'Find the fault', t: 'Fault A solved', d: 'Prove it, then name the part.', hint: 'Choose Fault "
+ },
+ {
+  "k": "Prove it, then name the part.",
+  "f": "hw-meter.js",
+  "at": "{ id: 'fA', g: 'Find the fault', t: 'Fault A solved', d: 'Prove it, then name the part.', hint: 'Choose Fault "
+ },
+ {
+  "k": "Choose Fault A above the drawing, measure, then name the faulty part.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Fault B solved",
+  "f": "hw-meter.js",
+  "at": "{ id: 'fB', g: 'Find the fault', t: 'Fault B solved', d: 'Prove it, then name the part.', hint: 'Choose Fault "
+ },
+ {
+  "k": "Choose Fault B above the drawing, measure, then name the faulty part.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Fault C solved",
+  "f": "hw-meter.js",
+  "at": "{ id: 'fC', g: 'Find the fault', t: 'Fault C solved', d: 'Prove it, then name the part.', hint: 'Choose Fault "
+ },
+ {
+  "k": "Choose Fault C. It has the same complaint as B: measure to tell them apart.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Fault D solved",
+  "f": "hw-meter.js",
+  "at": "{ id: 'fD', g: 'Find the fault', t: 'Fault D solved', d: 'Prove it, then name the part.', hint: 'Choose Fault "
+ },
+ {
+  "k": "Choose Fault D, measure, then name the faulty part.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Motor nameplate",
+  "f": "hw-meter.js",
+  "at": "{ id: 'mot1', g: 'Motor nameplate', t: 'Motor 1 runs correctly', d: 'Right connection for 400 V, overload = na"
+ },
+ {
+  "k": "Motor 1 runs correctly",
+  "f": "hw-meter.js",
+  "at": "{ id: 'mot1', g: 'Motor nameplate', t: 'Motor 1 runs correctly', d: 'Right connection for 400 V, overload = na"
+ },
+ {
+  "k": "Right connection for 400 V, overload = nameplate current.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Open the tab \"2 · Motor nameplate\": connect Motor 1 for 400 V mains, set its overload relay, press Test run.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Motor 2 runs correctly",
+  "f": "hw-meter.js",
+  "at": "{ id: 'mot2', g: 'Motor nameplate', t: 'Motor 2 runs correctly', d: 'Right connection for 400 V, overload = na"
+ },
+ {
+  "k": "In the tab \"2 · Motor nameplate\" choose Motor 2: it has a different nameplate voltage. Connect it, set the overload, press Test run.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Err",
+  "f": "hw-meter.js",
+  "at": "if (m.live) return { v: 'Err', u: '' };"
+ },
+ {
+  "k": "Dial:",
+  "f": "hw-meter.js",
+  "at": "return `<button type=\"button\" class=\"hwm-mode\" style=\"left:${x.toFixed(0)}px;top:${y.toFixed(0)}px\" data-act=\""
+ },
+ {
+  "k": "Measure like an electrician",
+  "f": "hw-meter.js",
+  "at": "root.innerHTML = `\n<div class=\"hwm-head\"><h4 class=\"hwm-title\">Measure like an electrician</h4>\n<div class=\"hw"
+ },
+ {
+  "k": "A 24 V control circuit with numbered test points, and a multimeter. Turn the dial, then click a point for the <b style=\"color:var(--hwm-red)\">red probe</b> and another point for the <b>black probe</b>. Learn what good readings look like, then find four hidden faults.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "<b>The rule</b><span>{0} Volts: power <b>ON</b>.</span><span>Ω and beep: power <b>OFF</b>.</span>",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Part of the exercise",
+  "f": "hw-meter.js",
+  "at": "root.innerHTML = `\n<div class=\"hwm-head\"><h4 class=\"hwm-title\">Measure like an electrician</h4>\n<div class=\"hw"
+ },
+ {
+  "k": "1 · Measure the circuit",
+  "f": "hw-meter.js",
+  "at": "root.innerHTML = `\n<div class=\"hwm-head\"><h4 class=\"hwm-title\">Measure like an electrician</h4>\n<div class=\"hw"
+ },
+ {
+  "k": "2 · Motor nameplate",
+  "f": "hw-meter.js",
+  "at": "root.innerHTML = `\n<div class=\"hwm-head\"><h4 class=\"hwm-title\">Measure like an electrician</h4>\n<div class=\"hw"
+ },
+ {
+  "k": "<b>Circuit</b><span>Choose the working circuit or a fault.</span>",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "The drawing is wide: swipe it sideways. Or use the point buttons under the meter.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Multimeter",
+  "f": "hw-meter.js",
+  "at": "root.innerHTML = `\n<div class=\"hwm-head\"><h4 class=\"hwm-title\">Measure like an electrician</h4>\n<div class=\"hw"
+ },
+ {
+  "k": "⇄ Swap probes",
+  "f": "hw-meter.js",
+  "at": "root.innerHTML = `\n<div class=\"hwm-head\"><h4 class=\"hwm-title\">Measure like an electrician</h4>\n<div class=\"hw"
+ },
+ {
+  "k": "Take probes off",
+  "f": "hw-meter.js",
+  "at": "root.innerHTML = `\n<div class=\"hwm-head\"><h4 class=\"hwm-title\">Measure like an electrician</h4>\n<div class=\"hw"
+ },
+ {
+  "k": "What you see on the machine",
+  "f": "hw-meter.js",
+  "at": "root.innerHTML = `\n<div class=\"hwm-head\"><h4 class=\"hwm-title\">Measure like an electrician</h4>\n<div class=\"hw"
+ },
+ {
+  "k": "Your readings",
+  "f": "hw-meter.js",
+  "at": "root.innerHTML = `\n<div class=\"hwm-head\"><h4 class=\"hwm-title\">Measure like an electrician</h4>\n<div class=\"hw"
+ },
+ {
+  "k": "<span class=\"hwm-k\">What happened</span>",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": ": what is it?",
+  "f": "hw-meter.js",
+  "at": "const part = (id, label, inner, hl) => `<g class=\"part\" data-act=\"info\" data-part=\"${id}\" data-f=\"part-${id}\" "
+ },
+ {
+  "k": "24 V control circuit with test points",
+  "f": "hw-meter.js",
+  "at": "let h = `<svg class=\"hwm-svg\" viewBox=\"0 0 720 412\" role=\"group\" aria-label=\"24 V control circuit with test po"
+ },
+ {
+  "k": "Main switch -Q1",
+  "f": "hw-meter.js",
+  "at": "h += part('q1', 'Main switch -Q1', q(190) + q(220) + `<path class=\"w dash\" d=\"M${S.power ? 37 : 35} ${S.power "
+ },
+ {
+  "k": "Power supply -G1",
+  "f": "hw-meter.js",
+  "at": "h += part('psu', 'Power supply -G1', `<rect class=\"box\" x=\"100\" y=\"170\" width=\"90\" height=\"100\" rx=\"6\"/><text "
+ },
+ {
+  "k": "Earth connection of M",
+  "f": "hw-meter.js",
+  "at": "h += part('pe', 'Earth connection of M', `<path class=\"w\" d=\"M262 380 V394 M250 394 H274 M254 399 H270 M258 40"
+ },
+ {
+  "k": "PE (M is earthed)",
+  "f": "hw-meter.js",
+  "at": "h += part('pe', 'Earth connection of M', `<path class=\"w\" d=\"M262 380 V394 M250 394 H274 M254 399 H270 M258 40"
+ },
+ {
+  "k": "Fuse -F1",
+  "f": "hw-meter.js",
+  "at": "h += part('fuse', 'Fuse -F1', `<rect class=\"box\" x=\"250\" y=\"53\" width=\"50\" height=\"14\" rx=\"2\"/><path class=\"w "
+ },
+ {
+  "k": "E-stop -S1",
+  "f": "hw-meter.js",
+  "at": "h += part('estop', 'E-stop -S1', `${nc(360, 95, 130)}<path class=\"w dash\" d=\"M366 113 H333\"/><path class=\"w\" d"
+ },
+ {
+  "k": "START button -S2",
+  "f": "hw-meter.js",
+  "at": "h += part('start', 'START button -S2', `${no(360, 188, 222)}<path class=\"w dash\" d=\"M353 205 H333\"/><path clas"
+ },
+ {
+  "k": "Relay coil -K1",
+  "f": "hw-meter.js",
+  "at": "h += part('coil', 'Relay coil -K1', `<rect class=\"coil${C.k1 ? ' on' : ''}\" x=\"346\" y=\"292\" width=\"28\" height="
+ },
+ {
+  "k": "relay coil",
+  "f": "hw-meter.js",
+  "at": "h += part('coil', 'Relay coil -K1', `<rect class=\"coil${C.k1 ? ' on' : ''}\" x=\"346\" y=\"292\" width=\"28\" height="
+ },
+ {
+  "k": "pulled in",
+  "f": "hw-meter.js",
+  "at": "if (C.k1) h += badge(262, 335, 'pulled in', 'g');"
+ },
+ {
+  "k": "Flyback diode -V1",
+  "f": "hw-meter.js",
+  "at": "h += part('diode', 'Flyback diode -V1', `<path class=\"w\" d=\"M360 284 H418 V302 M418 322 V340 H360\"/><path clas"
+ },
+ {
+  "k": "Relay contact -K1 13–14",
+  "f": "hw-meter.js",
+  "at": "h += part('contact', 'Relay contact -K1 13–14', `${no(490, 190, 222)}<text x=\"470\" y=\"203\" text-anchor=\"end\" c"
+ },
+ {
+  "k": "Lamp -H1",
+  "f": "hw-meter.js",
+  "at": "h += part('lamp', 'Lamp -H1', `<circle class=\"lamp${C.lamp ? ' on' : ''}\" cx=\"490\" cy=\"310\" r=\"16\"/><path clas"
+ },
+ {
+  "k": "PLC input card -A1",
+  "f": "hw-meter.js",
+  "at": "h += part('plc', 'PLC input card -A1', `<rect class=\"box\" x=\"620\" y=\"112\" width=\"90\" height=\"248\" rx=\"6\"/><tex"
+ },
+ {
+  "k": "0 V common",
+  "f": "hw-meter.js",
+  "at": "h += part('plc', 'PLC input card -A1', `<rect class=\"box\" x=\"620\" y=\"112\" width=\"90\" height=\"248\" rx=\"6\"/><tex"
+ },
+ {
+  "k": ", red probe here",
+  "f": "hw-meter.js",
+  "at": "h += `<g class=\"hwm-tp${who ? ' ' + who : ''}${p === 'PE' ? ' pe' : ''}\" data-act=\"pt\" data-pt=\"${p}\" data-f=\""
+ },
+ {
+  "k": ", black probe here",
+  "f": "hw-meter.js",
+  "at": "h += `<g class=\"hwm-tp${who ? ' ' + who : ''}${p === 'PE' ? ' pe' : ''}\" data-act=\"pt\" data-pt=\"${p}\" data-f=\""
+ },
+ {
+  "k": "Test point {0}:",
+  "f": "hw-meter.js",
+  "at": "h += `<g class=\"hwm-tp${who ? ' ' + who : ''}${p === 'PE' ? ' pe' : ''}\" data-act=\"pt\" data-pt=\"${p}\" data-f=\""
+ },
+ {
+  "k": "· E-stop pressed",
+  "f": "hw-meter.js",
+  "at": "return (rec.power ? 'ON' : 'OFF') + (rec.estop ? ' · E-stop pressed' : '') + (rec.start ? ' · START held' : ''"
+ },
+ {
+  "k": "· START held",
+  "f": "hw-meter.js",
+  "at": "return (rec.power ? 'ON' : 'OFF') + (rec.estop ? ' · E-stop pressed' : '') + (rec.start ? ' · START held' : ''"
+ },
+ {
+  "k": "<i aria-hidden=\"true\">✓</i><span class=\"hwm-sr\"> (solved)</span>",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "· solved ✓",
+  "f": "hw-meter.js",
+  "at": "symEl.innerHTML = `<b>${esc(Cs.t)}${solved ? ' · solved ✓' : ''}:</b> ${nw(esc(Cs.sym))}`;"
+ },
+ {
+  "k": "Main switch -Q1:",
+  "f": "hw-meter.js",
+  "at": "sw($('[data-act=\"power\"]'), S.power, S.power ? 'I' : 'O', 'Main switch -Q1: ' + (S.power ? 'ON' : 'OFF'), S.po"
+ },
+ {
+  "k": "click: switch OFF",
+  "f": "hw-meter.js",
+  "at": "sw($('[data-act=\"power\"]'), S.power, S.power ? 'I' : 'O', 'Main switch -Q1: ' + (S.power ? 'ON' : 'OFF'), S.po"
+ },
+ {
+  "k": "click: switch ON",
+  "f": "hw-meter.js",
+  "at": "sw($('[data-act=\"power\"]'), S.power, S.power ? 'I' : 'O', 'Main switch -Q1: ' + (S.power ? 'ON' : 'OFF'), S.po"
+ },
+ {
+  "k": "E-stop -S1:",
+  "f": "hw-meter.js",
+  "at": "sw($('[data-act=\"estop\"]'), S.estop, '', 'E-stop -S1: ' + (S.estop ? 'PRESSED' : 'released'), S.estop ? 'click"
+ },
+ {
+  "k": "click: release it",
+  "f": "hw-meter.js",
+  "at": "sw($('[data-act=\"estop\"]'), S.estop, '', 'E-stop -S1: ' + (S.estop ? 'PRESSED' : 'released'), S.estop ? 'click"
+ },
+ {
+  "k": "click: press it",
+  "f": "hw-meter.js",
+  "at": "sw($('[data-act=\"estop\"]'), S.estop, '', 'E-stop -S1: ' + (S.estop ? 'PRESSED' : 'released'), S.estop ? 'click"
+ },
+ {
+  "k": "not pressed",
+  "f": "hw-meter.js",
+  "at": "sw($('[data-act=\"start\"]'), S.start, S.start ? LL.SYM.hold : '▶', 'START -S2: ' + (S.start ? 'held' : 'not pre"
+ },
+ {
+  "k": "a colleague holds it · click: let go",
+  "f": "hw-meter.js",
+  "at": "sw($('[data-act=\"start\"]'), S.start, S.start ? LL.SYM.hold : '▶', 'START -S2: ' + (S.start ? 'held' : 'not pre"
+ },
+ {
+  "k": "click: a colleague holds it",
+  "f": "hw-meter.js",
+  "at": "sw($('[data-act=\"start\"]'), S.start, S.start ? LL.SYM.hold : '▶', 'START -S2: ' + (S.start ? 'held' : 'not pre"
+ },
+ {
+  "k": "rotate({0}deg)",
+  "f": "hw-meter.js",
+  "at": "$('.hwm-knob').style.transform = 'rotate(' + MBY[mode].a + 'deg)';"
+ },
+ {
+  "k": "<span class=\"hwm-pt r\"><i aria-hidden=\"true\"></i>Red +: <em>{0}</em></span><span class=\"hwm-pt b\"><i aria-hidden=\"true\"></i>Black COM: <em>{1}</em></span><span style=\"color:var(--muted);font-size:var(--t-13)\">Next click: {2} probe</span>",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Red +",
+  "f": "hw-meter.js",
+  "at": "padEl.innerHTML = [['r', 'red', 'Red +'], ['b', 'black', 'Black'], ].map(([c, k, t]) => `<div class=\"hwm-padro"
+ },
+ {
+  "k": "probe on",
+  "f": "hw-meter.js",
+  "at": "padEl.innerHTML = [['r', 'red', 'Red +'], ['b', 'black', 'Black'], ].map(([c, k, t]) => `<div class=\"hwm-padro"
+ },
+ {
+  "k": "probe on point",
+  "f": "hw-meter.js",
+  "at": "padEl.innerHTML = [['r', 'red', 'Red +'], ['b', 'black', 'Black'], ].map(([c, k, t]) => `<div class=\"hwm-padro"
+ },
+ {
+  "k": "Your readings appear here (newest on top).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Solved ✓",
+  "f": "hw-meter.js",
+  "at": "let h = `<div class=\"hwm-diag\"><div class=\"hwm-h\"><b>Your verdict</b><span>${solved ? 'Solved ✓' : 'Measure fi"
+ },
+ {
+  "k": "Measure first, then choose",
+  "f": "hw-meter.js",
+  "at": "let h = `<div class=\"hwm-diag\"><div class=\"hwm-h\"><b>Your verdict</b><span>${solved ? 'Solved ✓' : 'Measure fi"
+ },
+ {
+  "k": "<b>Your verdict</b><span>{0}</span>",
+  "f": "hw-meter.js",
+  "at": "let h = `<div class=\"hwm-diag\"><div class=\"hwm-h\"><b>Your verdict</b><span>${solved ? 'Solved ✓' : 'Measure fi"
+ },
+ {
+  "k": "Which part is faulty? Prove it with the meter before you change a part.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Stop! Ω and the beep need the power OFF. The meter sends its own small test current; the 24 V of the circuit spoils the reading and can damage the meter. Switch -Q1 OFF first.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": ": the main switch -Q1 is OFF. This is how you prove a circuit dead before you touch it: measure L–N, L–PE and N–PE.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "between L and N: the mains input of the power supply. Danger! Only trained electricians measure here, with a meter rated CAT III.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "between L and PE (earth). L is the live wire.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "between N and PE: N is earthed at the transformer, so it is almost 0 V.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "between L and the 24 V side. M is earthed, so the whole 24 V side sits at earth potential and L is 230 V against it.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "in V AC: this is a DC circuit, and in V AC the meter ignores DC. Wrong mode = wrong conclusion! Turn the dial to V DC.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": ": the main switch is OFF, so there is no voltage anywhere. Volts need the power ON.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": ": L and N carry AC (alternating) voltage. In V DC the meter averages it to almost nothing. For the mains, turn the dial to V AC.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "The minus sign: the probes are the wrong way round (red on the lower voltage). The size of the number is still right.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across {0}, but careful: there is no voltage on either side. 0 V across a part means \"closed\" only when 24 V is present.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across the fuse -F1: both sides have the same voltage, so the fuse is good (closed).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across the fuse -F1: it is OPEN (blown)! A good fuse shows 0 V.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across the closed E-stop -S1: the same 24 V is on both sides. Closed contact = 0 V.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across the E-stop: it is open (pressed). One side has 24 V; the other side is pulled to 0 V through the PLC input. Open contact = 24 V.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across START: a colleague holds it, so it is closed. Closed contact = 0 V.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across the open START button. One side has 24 V; the other side is pulled to 0 V through the coil -K1. Open contact = 24 V: this is the key idea!",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across the wire 4–5: the wire is good.",
+  "f": "hw-meter.js",
+  "at": "wire: [`${rd} across the wire 4–5: the wire is good.`, `${rd} across a wire! A good wire shows 0 V. This wire "
+ },
+ {
+  "k": "across a wire! A good wire shows 0 V. This wire is broken (open).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across the contact -K1 13–14: it is closed (K1 is pulled in).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across -K1 13–14 although K1 is pulled in: the contact does NOT close. It is faulty!",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across -K1 13–14: the contact is open because K1 is off. Normal.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across the coil, and -K1 is pulled in: normal. A load uses the whole voltage.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across the coil, but -K1 does NOT pull in! The coil gets its voltage and does not work. Check it with Ω (power OFF).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across the coil: no voltage reaches it. Something before it is open (is START held?).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across the lamp: it gets its voltage and lights.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "across the lamp: no voltage reaches it. Look before it: the contact -K1 13–14.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "between A2 and 0 V: the wire from the coil to M is good.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "at the power supply: it works. A 24 V supply may show 23–28 V; many are set a little higher to make up for long wires.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "has 24 V against 0 V (M): the 24 V arrives here.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "has 0 V against 0 V (M): no 24 V here. If the point before has 24 V, the fault is between them.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "The meter shows the DIFFERENCE between the two points: {0}. Tip: measure each point against point 8 (0 V) to see where the 24 V is.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "between mains points: the input of the power supply has electronics inside, no simple resistance. Use Ω on the 24 V parts.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Beep! ({0} {1})",
+  "f": "hw-meter.js",
+  "at": "const pre = mode === 'cont' ? (beep ? `Beep! (${f.v} ${f.u}) ` : `No beep (${f.v} ${f.u}). `) : rd + ': ';"
+ },
+ {
+  "k": "No beep ({0} {1}).",
+  "f": "hw-meter.js",
+  "at": "const pre = mode === 'cont' ? (beep ? `Beep! (${f.v} ${f.u}) ` : `No beep (${f.v} ${f.u}). `) : rd + ': ';"
+ },
+ {
+  "k": "OL across the coil: the coil wire is broken (burnt coil). A good coil shows about 600 Ω.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "No beep, but the coil is fine! 600 Ω is too high for the beeper. Use Ω for coils.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "a good relay coil. Ohm's law: I = U / R = 24 V / 600 Ω = 0.04 A = 40 mA.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "is closed / good. (About 0.2 Ω are the test leads themselves.)",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "OL = open: the fuse -F1 is blown.",
+  "f": "hw-meter.js",
+  "at": "const T = { fuse: 'OL = open: the fuse -F1 is blown.', estop: 'OL: the E-stop is open (pressed). Released, it "
+ },
+ {
+  "k": "OL: the E-stop is open (pressed). Released, it shows about 0 Ω.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "OL: START is open, because nobody presses it. A good NO button shows OL at rest and about 0 Ω when pressed.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "OL across a wire: the wire is broken!",
+  "f": "hw-meter.js",
+  "at": "wire: 'OL across a wire: the wire is broken!', contact: 'OL: the contact is open. With the power OFF the relay"
+ },
+ {
+  "k": "OL: the contact is open. With the power OFF the relay is off, so its NO contact 13–14 is open anyway. To test it you need K1 pulled in: power ON, measure volts.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "an LED lamp (like a PLC input) has electronics inside: a meter shows no clear resistance. Test lamps with volts, power ON.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "with the power OFF, the output of the supply looks open. Fine.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "the wire from A2 to 0 V is good.",
+  "f": "hw-meter.js",
+  "at": "if (part === 'a2') return [pre + 'the wire from A2 to 0 V is good.', 'ok'];"
+ },
+ {
+  "k": "no connection between these points (OL = \"over limit\", open).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "there is a path between {0} and {1} of {2} {3}.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "<b>Mission checklist <span class=\"chip{0}\" style=\"font-family:var(--f-body);letter-spacing:0;text-transform:none;margin-left:6px\">{1} / {2}</span></b>",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Reset mission",
+  "f": "hw-meter.js",
+  "at": "let h = `<div class=\"hwm-h\"><b>Mission checklist <span class=\"chip${all ? ' ok' : ''}\" style=\"font-family:var("
+ },
+ {
+  "k": "Mission complete! You measure like an electrician: volts with power ON, ohms with power OFF, 0 V across a closed contact, 24 V across an open one, and you prove a fault before you change a part.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Mission complete: every check is green!",
+  "f": "hw-meter.js",
+  "at": "const WIN = ' Mission complete: every check is green!';"
+ },
+ {
+  "k": "The meter is OFF. Turn the dial to V DC to start.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Click a test point for the red probe.",
+  "f": "hw-meter.js",
+  "at": "else if (!red || !black) { t += (t ? ' ' : '') + (!red && !black ? 'Click a test point for the red probe.' : !"
+ },
+ {
+  "k": "Now click a point for the red probe.",
+  "f": "hw-meter.js",
+  "at": "else if (!red || !black) { t += (t ? ' ' : '') + (!red && !black ? 'Click a test point for the red probe.' : !"
+ },
+ {
+  "k": "Now click a second point for the black probe (COM).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "✓ Checklist:",
+  "f": "hw-meter.js",
+  "at": "t += ' ✓ Checklist: ' + hit.map((id) => CHECKS.find((c) => c.id === id).t).join(', ') + '.';"
+ },
+ {
+  "k": "✓ Checklist: {0}.",
+  "f": "hw-meter.js",
+  "at": "t += ' ✓ Checklist: ' + hit.map((id) => CHECKS.find((c) => c.id === id).t).join(', ') + '.';"
+ },
+ {
+  "k": "Working circuit: no fault. Learn the good readings here.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": ": listen to the operator (blue box), then measure. The main switch is ON.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "No: {0} is not the faulty part.",
+  "f": "hw-meter.js",
+  "at": "return say(`No: ${PARTS[part].t} is not the faulty part. ${C.hint}`, 'warn');"
+ },
+ {
+  "k": "while K1 is pulled in",
+  "f": "hw-meter.js",
+  "at": "return say(`Maybe, but you have not PROVEN it yet. An electrician never changes a part on a guess. Measure acr"
+ },
+ {
+  "k": "or check it with Ω (power OFF: an open part shows OL)",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Maybe, but you have not PROVEN it yet. An electrician never changes a part on a guess. Measure across {0} (V DC, power ON: an open part shows 24 V){1}.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "✓ Checklist: {0} solved.",
+  "f": "hw-meter.js",
+  "at": "const t = C.win + (fresh ? ' ✓ Checklist: ' + C.t + ' solved.' : '') + (all && !wasAll ? WIN : '');"
+ },
+ {
+  "k": "Main switch -Q1 switches the 230 V to the power supply. Switch it OFF (and lock it) before you work on the circuit or measure Ω. The incoming side of a main switch stays live!",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Power supply -G1: it makes 24 V DC from 230 V AC. L+ is +24 V, M is 0 V. Why 24 V? It is safe to touch (no electric shock), it is enough for relays, sensors and PLC inputs, and every brand uses it.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "M (0 V) is connected to earth (PE). This is common in control cabinets (PELV): if a 24 V wire touches the earthed cabinet, the fuse blows at once instead of the fault staying hidden.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Fuse -F1, 2 A: it protects the WIRES. If too much current flows (a short circuit), it melts and opens the circuit. A miniature circuit breaker (MCB) does the same job, and you can switch it on again. A blown fuse looks the same as a good one: measure it!",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "E-stop -S1: an NC contact (normally closed). Pressed, it opens and removes the 24 V from everything after it. NC is fail-safe: a broken wire acts like a pressed E-stop. The PLC watches it on input",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "E-stop -S1: an NC contact (normally closed). Pressed, it opens and removes the 24 V from everything after it. NC is fail-safe: a broken wire acts like a pressed E-stop. The PLC watches it on input {0} (EStop_OK).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "START -S2: an NO contact (normally open). Pressed, it closes and the coil -K1 gets 24 V. Use \"a colleague holds it\" to keep it pressed while you measure.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Relay coil -K1 (A1 +, A2 −), about 600 Ω. With 24 V it takes I = 24 V / 600 Ω = 40 mA and pulls in: its contacts change over. The relay LED shows when the coil has voltage.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Flyback diode -V1 across the coil. When the coil switches off, it makes a voltage spike of hundreds of volts. The diode lets this energy circle through the coil and protects the contact or the PLC output. It points \"backwards\" (cathode at A1+), so in normal operation no current flows through it. Fitted the wrong way it is a short circuit: the fuse blows.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Contact -K1 13–14: an NO contact of the relay. It closes when the coil pulls in, and gives 24 V to the lamp -H1 and to PLC input",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "(K1_On). Contacts can burn or wear out: then the relay clicks but the contact stays open.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Contact -K1 13–14: an NO contact of the relay. It closes when the coil pulls in, and gives 24 V to the lamp -H1 and to PLC input {0} (K1_On). Contacts can burn or wear out: then the relay clicks but the contact stays open.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Lamp -H1: an LED pilot light, 24 V, about 20 mA. It lights when K1 is pulled in.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "PLC input card -A1 ({0}: {1} and {2}). An input sees \"1\" above about 15 V and \"0\" below 5 V. Each input takes about 5 mA, so it also pulls its wire to 0 V when the contact before it is open.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "<i aria-hidden=\"true\">✓</i><span class=\"hwm-sr\"> (done)</span>",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "<b>Motor</b><span>Your mains: 3 × 400 V, 50 Hz</span>",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Mains in this plant: <b>3 × 400 V</b> between the phases L1, L2, L3. Read the nameplate (click any field), connect the motor in the terminal box, set the overload relay, then press <b>Test run</b>.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Protection",
+  "f": "hw-meter.js",
+  "at": "${fld('type', 'Type', M.type, '')}${fld('hz', 'Hz', '50', '')}${fld('ip', 'Protection', M.ip, '')}"
+ },
+ {
+  "k": "cos φ",
+  "f": "hw-meter.js",
+  "at": "${fld('a', 'Current', M.a, 'w2')}${fld('cos', 'cos φ', M.cos, '')}"
+ },
+ {
+  "k": "Ins. class · duty",
+  "f": "hw-meter.js",
+  "at": "${fld('rpm', 'Speed', M.rpm + ' min⁻¹', '')}${fld('eff', 'Efficiency', 'IE3 ' + M.eff + ' %', '')}${fld('ins',"
+ },
+ {
+  "k": "<span>3~ Mot.</span><span>IEC 60034</span>",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Click a field: what it means.",
+  "f": "hw-meter.js",
+  "at": "h += `<div class=\"hwm-mgrid2\"><div><div class=\"hwm-plate\" role=\"group\" aria-label=\"Motor nameplate\"><div class"
+ },
+ {
+  "k": "<b>The rule:</b> the SMALLER voltage on the plate is the voltage of ONE winding. Your mains = the bigger voltage → <b>star (Y)</b>. Your mains = the smaller voltage → <b>delta (Δ)</b>.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "star bridge",
+  "f": "hw-meter.js",
+  "at": "let tb = `<svg class=\"hwm-tbsvg\" viewBox=\"0 0 330 170\" role=\"img\" aria-label=\"Terminal box: ${c === 'Y' ? 'sta"
+ },
+ {
+  "k": "three delta bridges",
+  "f": "hw-meter.js",
+  "at": "let tb = `<svg class=\"hwm-tbsvg\" viewBox=\"0 0 330 170\" role=\"img\" aria-label=\"Terminal box: ${c === 'Y' ? 'sta"
+ },
+ {
+  "k": "no bridges yet",
+  "f": "hw-meter.js",
+  "at": "let tb = `<svg class=\"hwm-tbsvg\" viewBox=\"0 0 330 170\" role=\"img\" aria-label=\"Terminal box: ${c === 'Y' ? 'sta"
+ },
+ {
+  "k": "Terminal box:",
+  "f": "hw-meter.js",
+  "at": "let tb = `<svg class=\"hwm-tbsvg\" viewBox=\"0 0 330 170\" role=\"img\" aria-label=\"Terminal box: ${c === 'Y' ? 'sta"
+ },
+ {
+  "k": "terminal box",
+  "f": "hw-meter.js",
+  "at": "tb += `<rect class=\"tb\" x=\"8\" y=\"8\" width=\"174\" height=\"154\" rx=\"10\"/><text x=\"95\" y=\"24\" text-anchor=\"middle\""
+ },
+ {
+  "k": "wd ok",
+  "f": "hw-meter.js",
+  "at": "const wc = c ? (good ? 'wd ok' : 'wd bad') : 'wd';"
+ },
+ {
+  "k": "wd bad",
+  "f": "hw-meter.js",
+  "at": "const wc = c ? (good ? 'wd ok' : 'wd bad') : 'wd';"
+ },
+ {
+  "k": "per winding",
+  "f": "hw-meter.js",
+  "at": "if (c === 'Y') tb += `<g transform=\"translate(255 85)\"><path class=\"w\" d=\"M0 0 V-34 M0 0 L29 17 M0 0 L-29 17\"/"
+ },
+ {
+  "k": "star or delta",
+  "f": "hw-meter.js",
+  "at": "else tb += `<text x=\"255\" y=\"80\" text-anchor=\"middle\" class=\"sm\">choose</text><text x=\"255\" y=\"94\" text-anchor"
+ },
+ {
+  "k": "Terminal box: star or delta?",
+  "f": "hw-meter.js",
+  "at": "h += `<div><div class=\"hwm-card\"><h5>Terminal box: star or delta?</h5><div class=\"hwm-btns\" role=\"group\" aria-"
+ },
+ {
+  "k": "Connection",
+  "f": "hw-meter.js",
+  "at": "h += `<div><div class=\"hwm-card\"><h5>Terminal box: star or delta?</h5><div class=\"hwm-btns\" role=\"group\" aria-"
+ },
+ {
+  "k": "Star (Y)",
+  "f": "hw-meter.js",
+  "at": "h += `<div><div class=\"hwm-card\"><h5>Terminal box: star or delta?</h5><div class=\"hwm-btns\" role=\"group\" aria-"
+ },
+ {
+  "k": "Delta (Δ)",
+  "f": "hw-meter.js",
+  "at": "h += `<div><div class=\"hwm-card\"><h5>Terminal box: star or delta?</h5><div class=\"hwm-btns\" role=\"group\" aria-"
+ },
+ {
+  "k": "Overload relay -F2 <small style=\"font-weight:400;color:var(--muted)\">({0})</small>",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "<span class=\"hwm-k\">Setting · range {0}–{1} A</span>",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Overload relay setting in ampere",
+  "f": "hw-meter.js",
+  "at": "h += `<div class=\"hwm-card\"><h5>Overload relay -F2 <small style=\"font-weight:400;color:var(--muted)\">(${esc(B."
+ },
+ {
+  "k": "0.1 A less",
+  "f": "hw-meter.js",
+  "at": "h += `<div class=\"hwm-card\"><h5>Overload relay -F2 <small style=\"font-weight:400;color:var(--muted)\">(${esc(B."
+ },
+ {
+  "k": "0.1 A more",
+  "f": "hw-meter.js",
+  "at": "h += `<div class=\"hwm-card\"><h5>Overload relay -F2 <small style=\"font-weight:400;color:var(--muted)\">(${esc(B."
+ },
+ {
+  "k": "Reset the overload",
+  "f": "hw-meter.js",
+  "at": "<div class=\"hwm-btns\" style=\"margin-top:10px\"><button type=\"button\" class=\"btn small primary\" data-act=\"run\" d"
+ },
+ {
+  "k": "Test run",
+  "f": "hw-meter.js",
+  "at": "h += `<div class=\"hwm-card\"><h5>Test run</h5><div class=\"hwm-run\"><svg class=\"hwm-motor ${spin}\" viewBox=\"0 0 "
+ },
+ {
+  "k": "<span><em>Clamp meter L1</em><b class=\"{0}\">{1}</b></span><span><em>Speed</em><b>{2}</b></span><span><em>Overload</em><b class=\"{3}\">{4}</b></span>",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "▶ Test run",
+  "f": "hw-meter.js",
+  "at": "h += `<div class=\"hwm-card\"><h5>Test run</h5><div class=\"hwm-run\"><svg class=\"hwm-motor ${spin}\" viewBox=\"0 0 "
+ },
+ {
+  "k": "3~ Mot. = three-phase motor. {0}: frame size {1}, \"-4\" = 4 poles. IEC 60034 is the standard for electric motors.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Made for 50 Hz mains. On 60 Hz it turns about 20 % faster.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "IP55: the first 5 = protected against dust, the second 5 = protected against water jets.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": ": two voltages for two connections. Delta (Δ) for {0} V mains, star (Y) for {1} V mains. Each winding is made for {2} V, the smaller number. Your mains is 400 V: {3} gives each winding {4}.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "kW is the MECHANICAL power at the shaft, not what it takes from the mains. Check: √3 × 400 V × {0} A × {1} = {2} kW electrical; × efficiency {3} % ≈ {4} kW at the shaft.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": ": the rated (full-load) current for each connection: {0} at {1} V in delta, {2} at {3} V in star. On 400 V mains the motor takes {4} A. Set the overload relay to the current of YOUR connection.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "cos φ {0} (power factor): the motor also needs current for its magnetic field. This current does no work. Only {1} % of the current does useful work.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "rpm at full load. A 4-pole motor at 50 Hz has a synchronous speed of 1500 rpm; the {0} rpm difference is the slip. Unloaded it turns almost 1500 rpm.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "IE3 = efficiency class \"premium\". {0} % of the electrical power becomes shaft power; the rest becomes heat.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Insulation class F: the windings may get up to 155 °C. S1 = continuous duty: it may run at full power all day.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Star (Y) on 400 V: each winding gets 400 / √3 = 231 V. This motor's windings are made for 230 V (the smaller voltage on the plate). Right!",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Delta (Δ) on 400 V: each winding gets the full 400 V, but it is made for 230 V. Far too much: the current would be about 3 times too high and the motor burns. Delta is right only on 3 × 230 V mains.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Delta (Δ) on 400 V: each winding gets 400 V, and this motor's windings are made for 400 V (the smaller voltage on the plate). Right! A motor like this can also use a star-delta starter.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Star (Y) on 400 V: each winding gets only 231 V, but it is made for 400 V. The motor has only 1/3 of its torque: under load it cannot reach speed, the current rises and it overheats. Star is only used for a star-delta START.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Overload relay set to {0} A. It must match the motor current for YOUR connection (read it on the plate).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Choose star or delta in the terminal box first. Without bridges the windings are not connected.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Starting… For a moment the motor takes about 6–7 × its rated current ({0} A): the inrush current. That is normal and too short to trip the overload.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Watch the overload relay…",
+  "f": "hw-meter.js",
+  "at": "say(`Running: the clamp meter shows ${Irun.toFixed(1)} A, speed ${rpm} rpm.${trip ? ' Watch the overload relay"
+ },
+ {
+  "k": "Running: the clamp meter shows {0} A, speed {1} rpm.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "The overload TRIPPED after a few seconds. In delta each winding got 400 V instead of 230 V: the motor hummed and took {0} A, 3 × too much. The overload saved the motor. Fix the connection: star for this motor on 400 V.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "The overload TRIPPED. In star each winding got only 231 V instead of 400 V: the fan could not reach full speed ({0} rpm) and took {1} A. Connect it in delta.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Right connection, but the overload TRIPPED after about a minute of normal running: it is set too low ({0} A, the motor takes {1} A). Set it to the nameplate current: {2} A.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "It runs ({0} A, {1} rpm), but the overload is set to {2} A, higher than the nameplate current {3} A. If the {4} blocks, it trips too late and the winding gets too hot. Set it exactly to {5} A.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "It runs for now ({0} A), but {1} A is below the nameplate current {2} A: on a hot day or at full load it will trip for no good reason. Set it exactly to {3} A.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Perfect: {0} on 400 V, overload {1} A = nameplate current. The motor runs at {2} rpm and takes {3} A, a little below rated, because the {4} does not need the full {5} kW. The overload's NC contact 95–96 stays closed: the PLC input Motor_OL_OK ({6}) = 1.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "The trip opens 95–96: the PLC sees Motor_OL_OK ({0}) = 0 and must switch the contactor off and show an alarm.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "✓ Checklist: Motor {0} runs correctly.",
+  "f": "hw-meter.js",
+  "at": "if (fresh) t += ` ✓ Checklist: Motor ${k} runs correctly.`;"
+ },
+ {
+  "k": "Motor nameplate: your mains is 3 × 400 V. Read the plate of Motor 1, choose star or delta, set the overload relay, then press Test run.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Measure the circuit: turn the dial, then click a point for the red probe and one for the black probe.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": ": the overload relay could be a {0}. Its NC contact 95–96 goes to the PLC input {1}. Star, delta and the nameplate are the same for every brand.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": ": the PLC inputs are {0} (EStop_OK) and {1} (K1_On). The 24 V wiring and the meter readings are the same for every brand.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Mission reset. Start with the working circuit: V DC, red probe on point 1, black probe on point 8.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Red probe taken off {0}.",
+  "f": "hw-meter.js",
+  "at": "if (red === p) { red = null; next = 'red'; lead = `Red probe taken off ${ptLabel(p)}.`; return act1(lead); }"
+ },
+ {
+  "k": "Black probe taken off {0}.",
+  "f": "hw-meter.js",
+  "at": "if (black === p) { black = null; next = 'black'; lead = `Black probe taken off ${ptLabel(p)}.`; return act1(le"
+ },
+ {
+  "k": "Main switch -Q1 ON: the power supply makes 24 V.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Main switch -Q1 OFF: no voltage anywhere now (in a real cabinet: lock it and prove it dead before you touch).",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "E-stop -S1 pressed: its NC contact opens.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "K1 drops out; the diode -V1 catches the voltage spike of the coil.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "E-stop -S1 released (turned back): its contact closes again.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "A colleague holds START -S2: its NO contact closes.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "The colleague lets go of START: its contact opens.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Click! K1 pulls in.",
+  "f": "hw-meter.js",
+  "at": "if (!was && now) t += ' Click! K1 pulls in.';"
+ },
+ {
+  "k": "But K1 does not pull in…",
+  "f": "hw-meter.js",
+  "at": "if (S.start && !now && S.power && !S.estop) t += ' But K1 does not pull in…';"
+ },
+ {
+  "k": "Dial on {0}.",
+  "f": "hw-meter.js",
+  "at": "act1(m === 'off' ? '' : `Dial on ${MBY[m].l}.`, 'info');"
+ },
+ {
+  "k": "Probes swapped.",
+  "f": "hw-meter.js",
+  "at": "else if (a === 'swap') { const t = red; red = black; black = t; act1('Probes swapped.', 'info'); }"
+ },
+ {
+  "k": "Probes taken off.",
+  "f": "hw-meter.js",
+  "at": "else if (a === 'clearp') { red = null; black = null; next = 'red'; act1('Probes taken off.', 'info'); }"
+ },
+ {
+  "k": ", {0} kW, {1} {2}. Your mains: 3 × 400 V. Star or delta?",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Overload reset (the blue button). Contact 95–96 is closed again. Fix the cause first, then try again.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Welcome back: your mission progress is restored. The meter is on V DC: click a point for the red probe.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Start here: the dial is on V DC. Click point 1 (red probe), then point 8 (black probe): the voltage of the power supply.",
+  "f": "hw-meter.js"
+ },
+ {
+  "k": "Connects left to right. Carries power straight through.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "NO contact",
+  "f": "ladderview.js",
+  "at": "NO: ['NO contact', 'Passes power while its bit is 1 (\"is it on?\").'],"
+ },
+ {
+  "k": "Passes power while its bit is 1 (\"is it on?\").",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Passes power while its bit is 0 (\"is it off?\"). This is NOT.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Rising edge",
+  "f": "ladderview.js",
+  "at": "P: ['Rising edge', 'Passes power for one scan when its bit goes 0 → 1.'],"
+ },
+ {
+  "k": "Passes power for one scan when its bit goes 0 → 1.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Falling edge",
+  "f": "ladderview.js",
+  "at": "N: ['Falling edge', 'Passes power for one scan when its bit goes 1 → 0.'],"
+ },
+ {
+  "k": "Passes power for one scan when its bit goes 1 → 0.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Inverts the power flow at this point.",
+  "f": "ladderview.js",
+  "at": "NOT: ['NOT', 'Inverts the power flow at this point.'],"
+ },
+ {
+  "k": "Passes power while the comparison of two numbers is true.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Coil",
+  "f": "ladderview.js",
+  "at": "COIL: ['Coil', 'Writes the rung result (1 or 0) to its bit every scan.'],"
+ },
+ {
+  "k": "Writes the rung result (1 or 0) to its bit every scan.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Negated coil",
+  "f": "ladderview.js",
+  "at": "NCOIL: ['Negated coil', 'Writes the inverse of the rung result.'],"
+ },
+ {
+  "k": "Writes the inverse of the rung result.",
+  "f": "ladderview.js",
+  "at": "NCOIL: ['Negated coil', 'Writes the inverse of the rung result.'],"
+ },
+ {
+  "k": "Set coil",
+  "f": "ladderview.js",
+  "at": "SET: ['Set coil', 'Writes 1 when powered; otherwise leaves the bit alone.'],"
+ },
+ {
+  "k": "Writes 1 when powered; otherwise leaves the bit alone.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Reset coil",
+  "f": "ladderview.js",
+  "at": "RST: ['Reset coil', 'Writes 0 when powered. Also clears timers, counters and words.'],"
+ },
+ {
+  "k": "Writes 0 when powered. Also clears timers, counters and words.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "On-delay timer",
+  "f": "ladderview.js",
+  "at": "TON: ['On-delay timer', 'Done bit Q turns on after the rung has been powered for PT. Read it with a contact on"
+ },
+ {
+  "k": "Done bit Q turns on after the rung has been powered for PT. Read it with a contact on T0 (same as T0.Q, or T0.DN in Rockwell); read the elapsed time as T0.ET.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Off-delay timer",
+  "f": "ladderview.js",
+  "at": "TOF: ['Off-delay timer', 'Done bit on immediately; turns off PT after the rung loses power.'],"
+ },
+ {
+  "k": "Done bit on immediately; turns off PT after the rung loses power.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Pulse timer",
+  "f": "ladderview.js",
+  "at": "TP: ['Pulse timer', 'Gives a fixed PT-long pulse on each rising edge.'],"
+ },
+ {
+  "k": "Gives a fixed PT-long pulse on each rising edge.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Retentive timer",
+  "f": "ladderview.js",
+  "at": "RTO: ['Retentive timer', 'Accumulates powered time, keeps it when off. Clear with RST.'],"
+ },
+ {
+  "k": "Accumulates powered time, keeps it when off. Clear with RST.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Count up",
+  "f": "ladderview.js",
+  "at": "CTU: ['Count up', '+1 on each rising edge; done when CV ≥ PV. Clear with RST.'],"
+ },
+ {
+  "k": "+1 on each rising edge; done when CV ≥ PV. Clear with RST.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Count down",
+  "f": "ladderview.js",
+  "at": "CTD: ['Count down', '−1 on each rising edge; done when CV ≤ 0. RST reloads PV.'],"
+ },
+ {
+  "k": "−1 on each rising edge; done when CV ≤ 0. RST reloads PV.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Copies a value into a word while powered.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Jump to a label",
+  "f": "ladderview.js",
+  "at": "JMP: ['Jump to a label', 'While powered, the PLC jumps to the rung with the same label (LBL). The rungs in bet"
+ },
+ {
+  "k": "While powered, the PLC jumps to the rung with the same label (LBL). The rungs in between are NOT scanned: their outputs keep the last state and their timers are not checked (here they stand still; on many real PLCs the time still runs). The label must be below the jump. Never use a jump to switch something off.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "The place where a jump (JMP) with the same name lands. This rung and everything below it is scanned again. Studio 5000: LBL. TIA: a jump label. Omron: JME.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "MCR zone",
+  "f": "ladderview.js",
+  "at": "MCR: ['MCR zone', 'Two MCR instructions make a zone. The first one has the condition; the second one ends the "
+ },
+ {
+  "k": "Two MCR instructions make a zone. The first one has the condition; the second one ends the zone. While the condition is false, every rung in the zone is solved as FALSE: coils drop and TON timers reset, but latched (S) bits stay. Not a safety function. Omron: IL / ILC.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "FIFO load",
+  "f": "ladderview.js",
+  "at": "FFL: ['FIFO load', 'On each rising edge, puts the value at the end of a queue. The queue lives in a word table"
+ },
+ {
+  "k": "On each rising edge, puts the value at the end of a queue. The queue lives in a word table: the first word is the count, the next words are the data (MW100 = count, MW101 … = data). A full table refuses the load. Studio 5000: FFL.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "FIFO unload (oldest)",
+  "f": "ladderview.js",
+  "at": "FFU: ['FIFO unload (oldest)', 'On each rising edge, takes the OLDEST value out of the queue and moves the rest"
+ },
+ {
+  "k": "On each rising edge, takes the OLDEST value out of the queue and moves the rest one place up. First in, first out. An empty table gives nothing: check that the count is above 0. Studio 5000: FFU.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "LIFO unload (newest)",
+  "f": "ladderview.js",
+  "at": "LFU: ['LIFO unload (newest)', 'On each rising edge, takes the NEWEST value out of the queue. Last in, first ou"
+ },
+ {
+  "k": "On each rising edge, takes the NEWEST value out of the queue. Last in, first out, like a stack of plates. Studio 5000: LFU.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "dst = a + b while powered (use an edge to do it once).",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Subtract",
+  "f": "ladderview.js",
+  "at": "SUB: ['Subtract', 'dst = a − b while powered.'],"
+ },
+ {
+  "k": "dst = a − b while powered.",
+  "f": "ladderview.js",
+  "at": "SUB: ['Subtract', 'dst = a − b while powered.'],"
+ },
+ {
+  "k": "Multiply",
+  "f": "ladderview.js",
+  "at": "MUL: ['Multiply', 'dst = a × b while powered.'],"
+ },
+ {
+  "k": "dst = a × b while powered.",
+  "f": "ladderview.js",
+  "at": "MUL: ['Multiply', 'dst = a × b while powered.'],"
+ },
+ {
+  "k": "Divide",
+  "f": "ladderview.js",
+  "at": "DIV: ['Divide', 'dst = a ÷ b (integer) while powered.'],"
+ },
+ {
+  "k": "dst = a ÷ b (integer) while powered.",
+  "f": "ladderview.js",
+  "at": "DIV: ['Divide', 'dst = a ÷ b (integer) while powered.'],"
+ },
+ {
+  "k": "Shift left",
+  "f": "ladderview.js",
+  "at": "SHL: ['Shift left', 'OUT = IN shifted left by N bits (16-bit word). Each place = ×2. Runs every scan while pow"
+ },
+ {
+  "k": "OUT = IN shifted left by N bits (16-bit word). Each place = ×2. Runs every scan while powered.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Modulo (remainder)",
+  "f": "ladderview.js",
+  "at": "MOD: ['Modulo (remainder)', 'Result = A MOD B, the remainder of the division A ÷ B. 1234 MOD 1000 = 234. Use i"
+ },
+ {
+  "k": "Result = A MOD B, the remainder of the division A ÷ B. 1234 MOD 1000 = 234. Use it to split a number into digits or to do something every Nth part.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Shift right",
+  "f": "ladderview.js",
+  "at": "SHR: ['Shift right', 'OUT = IN shifted right by N bits (16-bit word). Each place = ÷2. Runs every scan while p"
+ },
+ {
+  "k": "OUT = IN shifted right by N bits (16-bit word). Each place = ÷2. Runs every scan while powered.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Call a block",
+  "f": "ladderview.js",
+  "at": "CALL: ['Call a block', 'Runs a reusable block (FB) while the rung is true. Each call has an instance name: its"
+ },
+ {
+  "k": "Runs a reusable block (FB) while the rung is true. Each call has an instance name: its own memory. Connect every parameter to an address of this machine.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Move a string",
+  "f": "ladderview.js",
+  "at": "SMOV: ['Move a string', \"Copies text: SMOV(ISTR0,STR1) or SMOV('ABC',QSTR0). Strings live in STR0 … STR31; IST"
+ },
+ {
+  "k": "Join two strings",
+  "f": "ladderview.js",
+  "at": "CONCAT: ['Join two strings', \"CONCAT(STR1,'-',STR2): STR2 = STR1 followed by '-'. TIA / Rockwell / CODESYS: CO"
+ },
+ {
+  "k": "CONCAT(STR1,'-',STR2): STR2 = STR1 followed by '-'. TIA / Rockwell / CODESYS: CONCAT.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Number to text",
+  "f": "ladderview.js",
+  "at": "ITOS: ['Number to text', 'ITOS(MW10,4,STR3): 7 becomes 0007 (4 digits with leading zeros; 0 = no leading zeros"
+ },
+ {
+  "k": "ITOS(MW10,4,STR3): 7 becomes 0007 (4 digits with leading zeros; 0 = no leading zeros). TIA S_CONV / VAL_STRG, Rockwell DTOS, CODESYS INT_TO_STRING.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Part of a string",
+  "f": "ladderview.js",
+  "at": "SMID: ['Part of a string', 'SMID(ISTR0,1,4,STR1): 4 characters from position 1. TIA / CODESYS MID, Rockwell MI"
+ },
+ {
+  "k": "SMID(ISTR0,1,4,STR1): 4 characters from position 1. TIA / CODESYS MID, Rockwell MID.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "MC_Power (servo on)",
+  "f": "ladderview.js",
+  "at": "MC_POWER: ['MC_Power (servo on)', 'While the rung is true the axis drive is switched on (enabled). AX0.ON tell"
+ },
+ {
+  "k": "While the rung is true the axis drive is switched on (enabled). AX0.ON tells you it is ready. Rung false = drive off, the axis stops. Rockwell: MSO / MSF.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "MC_Home (homing)",
+  "f": "ladderview.js",
+  "at": "MC_HOME: ['MC_Home (homing)', 'On the rising edge of the rung, the axis moves slowly backwards until the refer"
+ },
+ {
+  "k": "On the rising edge of the rung, the axis moves slowly backwards until the reference switch closes, and calls that point 0 mm. Until then it does not know where it is (AX0.HOMED = 0). DONE / BUSY / ERR on the command tag. Rockwell: MAH.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "On the rising edge: move to the position (mm) at the velocity (mm/s), with smooth acceleration. Needs a powered, homed axis. DONE when it has arrived. Rockwell: MAM (absolute).",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "On the rising edge: move this distance (mm, negative = backwards) from where it is now. Rockwell: MAM (incremental).",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "While the rung is true the axis moves at this velocity (mm/s, negative = backwards); when it goes false it stops. Works without homing. Rockwell: MAJ + MAS.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "On the rising edge: stop the axis (it decelerates) and cancel the running move (that command reports ABORT). Rockwell: MAS.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "MC_SetPosition (set home here)",
+  "f": "ladderview.js",
+  "at": "MC_SETPOS: ['MC_SetPosition (set home here)', 'On the rising edge: the axis takes this value as its present po"
+ },
+ {
+  "k": "On the rising edge: the axis takes this value as its present position and counts as homed, without moving. Use it to \"set home here\" after jogging to a mark. TIA Portal: MC_Home Mode 0; Rockwell: MRP.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "On the rising edge: clear the axis error (after a software-limit error or a drive fault whose cause is gone). Rockwell: MAFR.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "PID controller",
+  "f": "ladderview.js",
+  "at": "PID: ['PID controller', 'Keeps PV at SP by adjusting OUT (0 … 27648 = 0 … 100 %). Kp = % output per unit of er"
+ },
+ {
+  "k": "Keeps PV at SP by adjusting OUT (0 … 27648 = 0 … 100 %). Kp = % output per unit of error, Ti = integral time (removes the remaining error), Td = derivative time. Off when the rung is false.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Limit test (in range)",
+  "f": "ladderview.js",
+  "at": "LIM: ['Limit test (in range)', 'LIM(LOW,VALUE,HIGH) passes power while LOW ≤ VALUE ≤ HIGH. One box instead of "
+ },
+ {
+  "k": "LIM(LOW,VALUE,HIGH) passes power while LOW ≤ VALUE ≤ HIGH. One box instead of two compares, e.g. \"the tank level is between 20 and 80\". Works with words and REAL. TIA: IN_RANGE, Rockwell: LIM, CODESYS: two compares (>= AND <=).",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Word AND (mask)",
+  "f": "ladderview.js",
+  "at": "WAND: ['Word AND (mask)', 'Result = A AND B, bit by bit on all 16 bits. A bit is 1 only where both words have "
+ },
+ {
+  "k": "Result = A AND B, bit by bit on all 16 bits. A bit is 1 only where both words have a 1. Use it to keep some bits and clear the others: MW10 AND 16#00FF keeps the low 8 bits. TIA: AND, Rockwell: AND, CODESYS: AND.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Word OR",
+  "f": "ladderview.js",
+  "at": "WOR: ['Word OR', 'Result = A OR B, bit by bit. A bit is 1 where at least one word has a 1. Use it to switch so"
+ },
+ {
+  "k": "Result = A OR B, bit by bit. A bit is 1 where at least one word has a 1. Use it to switch some bits on and leave the others alone. TIA / Rockwell / CODESYS: OR.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Word XOR",
+  "f": "ladderview.js",
+  "at": "WXOR: ['Word XOR', 'Result = A XOR B, bit by bit. A bit is 1 where the two words are different. Use it to find"
+ },
+ {
+  "k": "Result = A XOR B, bit by bit. A bit is 1 where the two words are different. Use it to find which bits changed (old XOR new). TIA / Rockwell / CODESYS: XOR.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Word NOT (invert)",
+  "f": "ladderview.js",
+  "at": "WNOT: ['Word NOT (invert)', 'Result = NOT A: every one of the 16 bits flips, 0 → 1 and 1 → 0. TIA: INV, Rockwe"
+ },
+ {
+  "k": "Result = NOT A: every one of the 16 bits flips, 0 → 1 and 1 → 0. TIA: INV, Rockwell / CODESYS: NOT.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Number to BCD",
+  "f": "ladderview.js",
+  "at": "I_BCD: ['Number to BCD', 'I_BCD(MW10,QW…): 1234 becomes 16#1234. In BCD every group of 4 bits holds one decima"
+ },
+ {
+  "k": "I_BCD(MW10,QW…): 1234 becomes 16#1234. In BCD every group of 4 bits holds one decimal digit (0 … 9), so a 7-segment display or a thumbwheel switch can use it directly. Range 0 … 9999. TIA: CONV Int → Bcd16 (only up to 999; for 4 digits DInt → Bcd32), Rockwell: TOD, Omron: BCD.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "BCD to number",
+  "f": "ladderview.js",
+  "at": "BCD_I: ['BCD to number', 'BCD_I(MW10,MW12): 16#1234 becomes 1234. Read a thumbwheel switch or a BCD code from "
+ },
+ {
+  "k": "BCD_I(MW10,MW12): 16#1234 becomes 1234. Read a thumbwheel switch or a BCD code from a device. A group of 4 bits above 9 is not BCD: then nothing is written. TIA: CONV Bcd16 → Int, Rockwell: FRD, Omron: BIN.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Convert type",
+  "f": "ladderview.js",
+  "at": "CONV: ['Convert type', 'CONV(SOURCE,RESULT) copies a number into a word of another type: INT → REAL (MW10 → MR"
+ },
+ {
+  "k": "CONV(SOURCE,RESULT) copies a number into a word of another type: INT → REAL (MW10 → MR0) or REAL → INT (rounds to the nearest; 2.5 → 2 and 3.5 → 4, to the even number, as in TIA). TIA: CONV, Rockwell: MOV, CODESYS: INT_TO_REAL / REAL_TO_INT.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Round",
+  "f": "ladderview.js",
+  "at": "ROUND: ['Round', 'ROUND(MR0,MW10): REAL → whole number, to the nearest. 2.4 → 2, 2.6 → 3, 2.5 → 2 (x.5 goes to"
+ },
+ {
+  "k": "ROUND(MR0,MW10): REAL → whole number, to the nearest. 2.4 → 2, 2.6 → 3, 2.5 → 2 (x.5 goes to the even number, as in TIA). TIA: ROUND, Rockwell: MOV into an INT, CODESYS: REAL_TO_INT.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Truncate",
+  "f": "ladderview.js",
+  "at": "TRUNC: ['Truncate', 'TRUNC(MR0,MW10): REAL → whole number by cutting off the decimals. 2.9 → 2, -2.9 → -2. TIA"
+ },
+ {
+  "k": "TRUNC(MR0,MW10): REAL → whole number by cutting off the decimals. 2.9 → 2, -2.9 → -2. TIA: TRUNC, Rockwell: TRN, CODESYS: TRUNC.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Normalize (0.0 … 1.0)",
+  "f": "ladderview.js",
+  "at": "NORM_X: ['Normalize (0.0 … 1.0)', 'NORM_X(MIN,VALUE,MAX,RESULT): RESULT = (VALUE − MIN) ÷ (MAX − MIN). An anal"
+ },
+ {
+  "k": "NORM_X(MIN,VALUE,MAX,RESULT): RESULT = (VALUE − MIN) ÷ (MAX − MIN). An analog input AIW0 from 0 … 27648 becomes 0.0 … 1.0 in a REAL (MRn). Then SCALE_X turns it into real units. TIA: NORM_X, Rockwell: CPT with a formula, CODESYS: a formula.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Scale (to units)",
+  "f": "ladderview.js",
+  "at": "SCALE_X: ['Scale (to units)', 'SCALE_X(MIN,VALUE,MAX,RESULT): RESULT = VALUE × (MAX − MIN) + MIN. VALUE 0.0 … "
+ },
+ {
+  "k": "SCALE_X(MIN,VALUE,MAX,RESULT): RESULT = VALUE × (MAX − MIN) + MIN. VALUE 0.0 … 1.0 (from NORM_X) becomes, for example, 0.0 … 100.0 %, or 0 … 27648 for an analog output. TIA: SCALE_X, Rockwell: CPT with a formula.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Shift register (bit)",
+  "f": "ladderview.js",
+  "at": "SHRB: ['Shift register (bit)', 'Each time it runs, the bits from START move one place along (length N) and DAT"
+ },
+ {
+  "k": "Each time it runs, the bits from START move one place along (length N) and DATA enters the first bit. Negative N shifts the other way. Use an edge so it shifts once per event (one pocket, one part).",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "jump to",
+  "f": "ladderview.js",
+  "at": "if (t === 'JMP') { right(cell.addr); two('jump to ' + cell.addr, 'skips the rungs'); return s; }"
+ },
+ {
+  "k": "skips the rungs",
+  "f": "ladderview.js",
+  "at": "if (t === 'JMP') { right(cell.addr); two('jump to ' + cell.addr, 'skips the rungs'); return s; }"
+ },
+ {
+  "k": "a jump lands here",
+  "f": "ladderview.js",
+  "at": "if (t === 'LBL') { right(cell.addr); two('label ' + cell.addr, 'a jump lands here'); return s; }"
+ },
+ {
+  "k": "zone start / end",
+  "f": "ladderview.js",
+  "at": "if (t === 'MCR') { right('zone'); two('zone start / end', 'off: rungs = FALSE'); return s; }"
+ },
+ {
+  "k": "off: rungs = FALSE",
+  "f": "ladderview.js",
+  "at": "if (t === 'MCR') { right('zone'); two('zone start / end', 'off: rungs = FALSE'); return s; }"
+ },
+ {
+  "k": "oldest of",
+  "f": "ladderview.js",
+  "at": "if (t === 'FFU' || t === 'LFU') { right('size ' + cell.n); two((t === 'FFU' ? 'oldest of ' : 'newest of ') + t"
+ },
+ {
+  "k": "newest of",
+  "f": "ladderview.js",
+  "at": "if (t === 'FFU' || t === 'LFU') { right('size ' + cell.n); two((t === 'FFU' ? 'oldest of ' : 'newest of ') + t"
+ },
+ {
+  "k": "16 bits",
+  "f": "ladderview.js",
+  "at": "if (t === 'WNOT') { right('16 bits'); lines('NOT ' + trunc(cell.a, 13)); }"
+ },
+ {
+  "k": "in {0}…",
+  "f": "ladderview.js",
+  "at": "else if (t === 'NORM_X') { right('→ 0.0…1.0'); lines(trunc(cell.src, 6) + ' in ' + trunc(cell.a, 4) + '…' + tr"
+ },
+ {
+  "k": "→ {0} digits",
+  "f": "ladderview.js",
+  "at": "const l1 = t === 'SMOV' ? cell.src + ' →' : t === 'CONCAT' ? cell.a + ' + ' + cell.b : t === 'ITOS' ? cell.a +"
+ },
+ {
+  "k": "no instance",
+  "f": "ladderview.js",
+  "at": "s += `<text class=\"bx-addr\" x=\"${bx1 - 7}\" y=\"${by + 12.5}\">${LL.blockKinds[cell.block] === 'FC' ? 'no instanc"
+ },
+ {
+  "k": "(no block)",
+  "f": "ladderview.js",
+  "at": "s += `<text class=\"bx-l\" x=\"${bx0 + 7}\" y=\"${by + 31}\" font-weight=\"700\">${esc(trunc(cell.block || '(no block)"
+ },
+ {
+  "k": "no parameters connected",
+  "f": "ladderview.js",
+  "at": "s += `<text class=\"bx-l\" x=\"${bx0 + 7}\" y=\"${by + 47}\">${esc(trunc(args || 'no parameters connected', 19))}</t"
+ },
+ {
+  "k": "MAM abs",
+  "f": "ladderview.js",
+  "at": "const nm = (LL.brand === 'rk' ? { MC_POWER: 'MSO', MC_HOME: 'MAH', MC_ABS: 'MAM abs', MC_REL: 'MAM inc', MC_JO"
+ },
+ {
+  "k": "MAM inc",
+  "f": "ladderview.js",
+  "at": "const nm = (LL.brand === 'rk' ? { MC_POWER: 'MSO', MC_HOME: 'MAH', MC_ABS: 'MAM abs', MC_REL: 'MAM inc', MC_JO"
+ },
+ {
+  "k": "→ {0} mm",
+  "f": "ladderview.js",
+  "at": "const l1 = t === 'MC_POWER' ? cell.ax + ' enable' : t === 'MC_HOME' ? cell.ax + ' ref ' + cell.src : t === 'MC"
+ },
+ {
+  "k": "+ {0} mm",
+  "f": "ladderview.js",
+  "at": "const l1 = t === 'MC_POWER' ? cell.ax + ' enable' : t === 'MC_HOME' ? cell.ax + ' ref ' + cell.src : t === 'MC"
+ },
+ {
+  "k": "Kp {0} Ti",
+  "f": "ladderview.js",
+  "at": "s += `<text class=\"bx-addr\" x=\"${bx1 - 7}\" y=\"${by + 12.5}\">Kp ${cell.kp} Ti ${cell.ti}</text>`;"
+ },
+ {
+  "k": "FB: a block WITH memory. Every call has its own instance",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "FC: a block WITHOUT memory. Only parameters and temporary values",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Instance name (its own memory)",
+  "f": "ladderview.js",
+  "at": "ll: { name: 'PLC Start', fb: 'FB', fc: 'FC', fbLong: 'FB: a block WITH memory. Every call has its own instance"
+ },
+ {
+  "k": "PLC Start uses the Siemens way of writing: #Name inside a block. Choose your brand above to see the same block in its words.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Siemens TIA Portal",
+  "f": "ladderview.js",
+  "at": "tia: { name: 'Siemens TIA Portal', fb: 'FB', fc: 'FC', fbLong: 'FB (function block) with an instance data bloc"
+ },
+ {
+  "k": "FB (function block) with an instance data block",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "FC (function): no instance DB, only Temp variables",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Instance DB (its own memory)",
+  "f": "ladderview.js",
+  "at": "tia: { name: 'Siemens TIA Portal', fb: 'FB', fc: 'FC', fbLong: 'FB (function block) with an instance data bloc"
+ },
+ {
+  "k": "Static",
+  "f": "ladderview.js",
+  "at": "tia: { name: 'Siemens TIA Portal', fb: 'FB', fc: 'FC', fbLong: 'FB (function block) with an instance data bloc"
+ },
+ {
+  "k": "Temp",
+  "f": "ladderview.js",
+  "at": "tia: { name: 'Siemens TIA Portal', fb: 'FB', fc: 'FC', fbLong: 'FB (function block) with an instance data bloc"
+ },
+ {
+  "k": "In the block interface you fill Input, Output, InOut, Static and Temp. Inside the block you write #Start, exactly as here. Every call of an FB needs an instance DB (Motor1_DB) that holds its Static memory. An FC has no instance DB: its Temp values are lost after each call.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Routine",
+  "f": "ladderview.js",
+  "at": "rk: { name: 'Rockwell Studio 5000', fb: 'AOI', fc: 'Routine', fbLong: 'Add-On Instruction (AOI): each call has"
+ },
+ {
+  "k": "Add-On Instruction (AOI): each call has its own backing tag",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Subroutine called with JSR, with input and return parameters",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Backing tag (its own memory)",
+  "f": "ladderview.js",
+  "at": "rk: { name: 'Rockwell Studio 5000', fb: 'AOI', fc: 'Routine', fbLong: 'Add-On Instruction (AOI): each call has"
+ },
+ {
+  "k": "Local tag",
+  "f": "ladderview.js",
+  "at": "rk: { name: 'Rockwell Studio 5000', fb: 'AOI', fc: 'Routine', fbLong: 'Add-On Instruction (AOI): each call has"
+ },
+ {
+  "k": "Local tag (kept too: write before you read)",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "An FB is an Add-On Instruction. You create a tag of the AOI type for every call (Motor1 : FB_Motor): that backing tag is its memory. Inside the AOI you write Start, without #. An FC is closest to a routine called with JSR (parameters in with SBR, out with RET).",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "FUNCTION: no instance and no memory",
+  "f": "ladderview.js",
+  "at": "cds: { name: 'CODESYS', fb: 'FUNCTION_BLOCK', fc: 'FUNCTION', fbLong: 'FUNCTION_BLOCK: declare one instance pe"
+ },
+ {
+  "k": "Instance (declared in VAR)",
+  "f": "ladderview.js",
+  "at": "cds: { name: 'CODESYS', fb: 'FUNCTION_BLOCK', fc: 'FUNCTION', fbLong: 'FUNCTION_BLOCK: declare one instance pe"
+ },
+ {
+  "k": "A FUNCTION_BLOCK is a type; you declare Motor1 : FB_Motor; in VAR and call Motor1 in the program. Inside you write Start, without #. A FUNCTION has no instance; its local VARs are fresh at every call.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "FUNCTION (POU): no instance, no memory",
+  "f": "ladderview.js",
+  "at": "sch: { name: 'Schneider Machine Expert', fb: 'FUNCTION_BLOCK', fc: 'FUNCTION', fbLong: 'FUNCTION_BLOCK (POU): "
+ },
+ {
+  "k": "Machine Expert (M241, M251, M262 …) is based on CODESYS: blocks are POUs of type FUNCTION_BLOCK or FUNCTION, instances are declared in VAR, and inside you write Start without #. The small M221 (Machine Expert Basic) has user-defined function blocks (UDFB) and functions (UDF) too, plus subroutines (SRi).",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Beckhoff TwinCAT 3",
+  "f": "ladderview.js",
+  "at": "tc: { name: 'Beckhoff TwinCAT 3', fb: 'FUNCTION_BLOCK', fc: 'FUNCTION', fbLong: 'FUNCTION_BLOCK: one instance "
+ },
+ {
+  "k": "FUNCTION: no instance, no memory",
+  "f": "ladderview.js",
+  "at": "tc: { name: 'Beckhoff TwinCAT 3', fb: 'FUNCTION_BLOCK', fc: 'FUNCTION', fbLong: 'FUNCTION_BLOCK: one instance "
+ },
+ {
+  "k": "TwinCAT 3 is CODESYS-based too: FUNCTION_BLOCK with VAR_INPUT / VAR_OUTPUT, an instance per call (fbMotor1 : FB_Motor;), and names without #. Beckhoff style prefixes names with their type: bStart, nCount, fbMotor1.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Omron Sysmac Studio",
+  "f": "ladderview.js",
+  "at": "om: { name: 'Omron Sysmac Studio', fb: 'FB', fc: 'FUN', fbLong: 'Function block (FB): each call has its own in"
+ },
+ {
+  "k": "Function block (FB): each call has its own instance variable",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Function (FUN): no instance, no memory",
+  "f": "ladderview.js",
+  "at": "om: { name: 'Omron Sysmac Studio', fb: 'FB', fc: 'FUN', fbLong: 'Function block (FB): each call has its own in"
+ },
+ {
+  "k": "Instance (a variable of the FB type)",
+  "f": "ladderview.js",
+  "at": "om: { name: 'Omron Sysmac Studio', fb: 'FB', fc: 'FUN', fbLong: 'Function block (FB): each call has its own in"
+ },
+ {
+  "k": "Internal variable",
+  "f": "ladderview.js",
+  "at": "om: { name: 'Omron Sysmac Studio', fb: 'FB', fc: 'FUN', fbLong: 'Function block (FB): each call has its own in"
+ },
+ {
+  "k": "Internal (FUN, not kept)",
+  "f": "ladderview.js",
+  "at": "om: { name: 'Omron Sysmac Studio', fb: 'FB', fc: 'FUN', fbLong: 'Function block (FB): each call has its own in"
+ },
+ {
+  "k": "Sysmac Studio (NJ / NX): you create function blocks (FB) and functions (FUN) with Input, Output, In-Out and Internal variables. Each FB call needs an instance (a variable of the FB type). FBs have EN / ENO in ladder. On the older CX-Programmer (CP1 / CJ), FBs exist too, with instances.",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "Schneider Machine Expert (CODESYS)",
+  "f": "ladderview.js",
+  "at": "LL.BRAND_COLS = ['PLC Start', 'Siemens TIA Portal', 'Rockwell Studio 5000', 'Schneider Machine Expert (CODESYS"
+ },
+ {
+  "k": "Schneider M221 (Machine Expert Basic)",
+  "f": "ladderview.js",
+  "at": "LL.BRAND_COLS = ['PLC Start', 'Siemens TIA Portal', 'Rockwell Studio 5000', 'Schneider Machine Expert (CODESYS"
+ },
+ {
+  "k": "Omron Sysmac Studio (NJ/NX)",
+  "f": "ladderview.js",
+  "at": "LL.BRAND_COLS = ['PLC Start', 'Siemens TIA Portal', 'Rockwell Studio 5000', 'Schneider Machine Expert (CODESYS"
+ },
+ {
+  "k": "Omron CX-Programmer (CP1/CJ)",
+  "f": "ladderview.js",
+  "at": "LL.BRAND_COLS = ['PLC Start', 'Siemens TIA Portal', 'Rockwell Studio 5000', 'Schneider Machine Expert (CODESYS"
+ },
+ {
+  "k": "-|P|- or R_TRIG",
+  "f": "ladderview.js",
+  "at": "['Rising edge', 'P(I0.0)', '-|P|- or R_TRIG', 'ONS (OSR)', '-|P|- or R_TRIG', 'LDR', 'R_TRIG', 'Upward differe"
+ },
+ {
+  "k": "Upward differentiation -|↑|- , R_TRIG",
+  "f": "ladderview.js",
+  "at": "['Rising edge', 'P(I0.0)', '-|P|- or R_TRIG', 'ONS (OSR)', '-|P|- or R_TRIG', 'LDR', 'R_TRIG', 'Upward differe"
+ },
+ {
+  "k": "-|N|- or F_TRIG",
+  "f": "ladderview.js",
+  "at": "['Falling edge', 'N(I0.0)', '-|N|- or F_TRIG', 'XIO + ONS (OSF)', '-|N|- or F_TRIG', 'LDF', 'F_TRIG', '-|↓|- ,"
+ },
+ {
+  "k": "Set / reset",
+  "f": "ladderview.js",
+  "at": "['Set / reset', 'SET / RST', '-(S)- / -(R)-', 'OTL / OTU', '-(S)- / -(R)-', 'S / R', '-(S)- / -(R)-', 'SET / R"
+ },
+ {
+  "k": "SET / RSET (or KEEP)",
+  "f": "ladderview.js",
+  "at": "['Set / reset', 'SET / RST', '-(S)- / -(R)-', 'OTL / OTU', '-(S)- / -(R)-', 'S / R', '-(S)- / -(R)-', 'SET / R"
+ },
+ {
+  "k": "TON (IEC_TIMER instance DB), PT T#3s",
+  "f": "ladderview.js",
+  "at": "['On-delay timer', 'TON(T0,3s)', 'TON (IEC_TIMER instance DB), PT T#3s', 'TON, PRE 3000 (ms)', 'TON, PT T#3S',"
+ },
+ {
+  "k": "TON, PRE 3000 (ms)",
+  "f": "ladderview.js",
+  "at": "['On-delay timer', 'TON(T0,3s)', 'TON (IEC_TIMER instance DB), PT T#3s', 'TON, PRE 3000 (ms)', 'TON, PT T#3S',"
+ },
+ {
+  "k": "%TM0, type TON, base 1 s / 100 ms",
+  "f": "ladderview.js",
+  "at": "['On-delay timer', 'TON(T0,3s)', 'TON (IEC_TIMER instance DB), PT T#3s', 'TON, PRE 3000 (ms)', 'TON, PT T#3S',"
+ },
+ {
+  "k": "TON (Tc2_Standard)",
+  "f": "ladderview.js",
+  "at": "['On-delay timer', 'TON(T0,3s)', 'TON (IEC_TIMER instance DB), PT T#3s', 'TON, PRE 3000 (ms)', 'TON, PT T#3S',"
+ },
+ {
+  "k": "TIM 0000 #30 (0.1 s units)",
+  "f": "ladderview.js",
+  "at": "['On-delay timer', 'TON(T0,3s)', 'TON (IEC_TIMER instance DB), PT T#3s', 'TON, PRE 3000 (ms)', 'TON, PT T#3S',"
+ },
+ {
+  "k": "Off-delay / pulse timer",
+  "f": "ladderview.js",
+  "at": "['Off-delay / pulse timer', 'TOF / TP', 'TOF / TP', 'TOF / (ONS + TON)', 'TOF / TP', '%TM type TOF / TP', 'TOF"
+ },
+ {
+  "k": "%TM type TOF / TP",
+  "f": "ladderview.js",
+  "at": "['Off-delay / pulse timer', 'TOF / TP', 'TOF / TP', 'TOF / (ONS + TON)', 'TOF / TP', '%TM type TOF / TP', 'TOF"
+ },
+ {
+  "k": "(TIM + logic)",
+  "f": "ladderview.js",
+  "at": "['Off-delay / pulse timer', 'TOF / TP', 'TOF / TP', 'TOF / (ONS + TON)', 'TOF / TP', '%TM type TOF / TP', 'TOF"
+ },
+ {
+  "k": "(own FB or library)",
+  "f": "ladderview.js",
+  "at": "['Retentive timer', 'RTO', 'TONR', 'RTO', '(own FB or library)', '(%TM + counter)', '(own FB)', 'AccumulationT"
+ },
+ {
+  "k": "(%TM + counter)",
+  "f": "ladderview.js",
+  "at": "['Retentive timer', 'RTO', 'TONR', 'RTO', '(own FB or library)', '(%TM + counter)', '(own FB)', 'AccumulationT"
+ },
+ {
+  "k": "(own FB)",
+  "f": "ladderview.js",
+  "at": "['Retentive timer', 'RTO', 'TONR', 'RTO', '(own FB or library)', '(%TM + counter)', '(own FB)', 'AccumulationT"
+ },
+ {
+  "k": "Timer done / elapsed",
+  "f": "ladderview.js",
+  "at": "['Timer done / elapsed', 'T0 (=T0.Q) / T0.ET', '\"T0\".Q / \"T0\".ET', 'T0.DN / T0.ACC', 'T0.Q / T0.ET', '%TM0.Q /"
+ },
+ {
+  "k": "fbT0.Q / fbT0.ET",
+  "f": "ladderview.js",
+  "at": "['Timer done / elapsed', 'T0 (=T0.Q) / T0.ET', '\"T0\".Q / \"T0\".ET', 'T0.DN / T0.ACC', 'T0.Q / T0.ET', '%TM0.Q /"
+ },
+ {
+  "k": "T0000 (done) / T0000 (PV)",
+  "f": "ladderview.js",
+  "at": "['Timer done / elapsed', 'T0 (=T0.Q) / T0.ET', '\"T0\".Q / \"T0\".ET', 'T0.DN / T0.ACC', 'T0.Q / T0.ET', '%TM0.Q /"
+ },
+ {
+  "k": "Up counter",
+  "f": "ladderview.js",
+  "at": "['Up counter', 'CTU(C0,5)', 'CTU (IEC_COUNTER)', 'CTU, .ACC / .DN', 'CTU', '%C0', 'CTU', 'CTU', 'CNT (counts D"
+ },
+ {
+  "k": "CNT (counts DOWN) / CNTR",
+  "f": "ladderview.js",
+  "at": "['Up counter', 'CTU(C0,5)', 'CTU (IEC_COUNTER)', 'CTU, .ACC / .DN', 'CTU', '%C0', 'CTU', 'CTU', 'CNT (counts D"
+ },
+ {
+  "k": "CMP >= box or contact",
+  "f": "ladderview.js",
+  "at": "['Compare', 'CMP(MW0>=5)', 'CMP >= box or contact', 'GEQ', 'GE (or >=)', '[%MW0 >= 5]', 'GE (or >=)', 'GE (or "
+ },
+ {
+  "k": "GE (or >=)",
+  "f": "ladderview.js",
+  "at": "['Compare', 'CMP(MW0>=5)', 'CMP >= box or contact', 'GEQ', 'GE (or >=)', '[%MW0 >= 5]', 'GE (or >=)', 'GE (or "
+ },
+ {
+  "k": "Move / add",
+  "f": "ladderview.js",
+  "at": "['Move / add', 'MOV / ADD', 'MOVE / ADD', 'MOV / ADD', 'MOVE / ADD', '[%MW0 := %MW1 + 1]', ':= / ADD', 'MOVE /"
+ },
+ {
+  "k": "MOV / + (binary)",
+  "f": "ladderview.js",
+  "at": "['Move / add', 'MOV / ADD', 'MOVE / ADD', 'MOV / ADD', 'MOVE / ADD', '[%MW0 := %MW1 + 1]', ':= / ADD', 'MOVE /"
+ },
+ {
+  "k": "Input bit",
+  "f": "ladderview.js",
+  "at": "['Input bit', 'I0.0', '%I0.0', 'Local:1:I.Data.0 (alias tag)', '%IX0.0', '%I0.0', 'bIn AT %I* (linked)', 'vari"
+ },
+ {
+  "k": "Local:1:I.Data.0 (alias tag)",
+  "f": "ladderview.js",
+  "at": "['Input bit', 'I0.0', '%I0.0', 'Local:1:I.Data.0 (alias tag)', '%IX0.0', '%I0.0', 'bIn AT %I* (linked)', 'vari"
+ },
+ {
+  "k": "bIn AT %I* (linked)",
+  "f": "ladderview.js",
+  "at": "['Input bit', 'I0.0', '%I0.0', 'Local:1:I.Data.0 (alias tag)', '%IX0.0', '%I0.0', 'bIn AT %I* (linked)', 'vari"
+ },
+ {
+  "k": "variable mapped in the I/O Map",
+  "f": "ladderview.js",
+  "at": "['Input bit', 'I0.0', '%I0.0', 'Local:1:I.Data.0 (alias tag)', '%IX0.0', '%I0.0', 'bIn AT %I* (linked)', 'vari"
+ },
+ {
+  "k": "Output bit",
+  "f": "ladderview.js",
+  "at": "['Output bit', 'Q0.0', '%Q0.0', 'Local:2:O.Data.0', '%QX0.0', '%Q0.0', 'bOut AT %Q*', 'variable mapped in the "
+ },
+ {
+  "k": "bOut AT %Q*",
+  "f": "ladderview.js",
+  "at": "['Output bit', 'Q0.0', '%Q0.0', 'Local:2:O.Data.0', '%QX0.0', '%Q0.0', 'bOut AT %Q*', 'variable mapped in the "
+ },
+ {
+  "k": "Memory bit",
+  "f": "ladderview.js",
+  "at": "['Memory bit', 'M0.0', '%M0.0 (or a DB)', 'BOOL tag', '%MX0.0 or a variable', '%M0', 'a variable', 'a variable"
+ },
+ {
+  "k": "%M0.0 (or a DB)",
+  "f": "ladderview.js",
+  "at": "['Memory bit', 'M0.0', '%M0.0 (or a DB)', 'BOOL tag', '%MX0.0 or a variable', '%M0', 'a variable', 'a variable"
+ },
+ {
+  "k": "BOOL tag",
+  "f": "ladderview.js",
+  "at": "['Memory bit', 'M0.0', '%M0.0 (or a DB)', 'BOOL tag', '%MX0.0 or a variable', '%M0', 'a variable', 'a variable"
+ },
+ {
+  "k": "%MX0.0 or a variable",
+  "f": "ladderview.js",
+  "at": "['Memory bit', 'M0.0', '%M0.0 (or a DB)', 'BOOL tag', '%MX0.0 or a variable', '%M0', 'a variable', 'a variable"
+ },
+ {
+  "k": "a variable",
+  "f": "ladderview.js",
+  "at": "['Memory bit', 'M0.0', '%M0.0 (or a DB)', 'BOOL tag', '%MX0.0 or a variable', '%M0', 'a variable', 'a variable"
+ },
+ {
+  "k": "W0.00 (H = kept)",
+  "f": "ladderview.js",
+  "at": "['Memory bit', 'M0.0', '%M0.0 (or a DB)', 'BOOL tag', '%MX0.0 or a variable', '%M0', 'a variable', 'a variable"
+ },
+ {
+  "k": "Word / double word",
+  "f": "ladderview.js",
+  "at": "['Word / double word', 'MW10 / MD20', '%MW10 / %MD20', 'INT / DINT tag', '%MW10 / %MD20', '%MW10 / %MD20', 'IN"
+ },
+ {
+  "k": "INT / DINT tag",
+  "f": "ladderview.js",
+  "at": "['Word / double word', 'MW10 / MD20', '%MW10 / %MD20', 'INT / DINT tag', '%MW10 / %MD20', '%MW10 / %MD20', 'IN"
+ },
+ {
+  "k": "INT / DINT variable",
+  "f": "ladderview.js",
+  "at": "['Word / double word', 'MW10 / MD20', '%MW10 / %MD20', 'INT / DINT tag', '%MW10 / %MD20', '%MW10 / %MD20', 'IN"
+ },
+ {
+  "k": "D10 / D20 (2 words)",
+  "f": "ladderview.js",
+  "at": "['Word / double word', 'MW10 / MD20', '%MW10 / %MD20', 'INT / DINT tag', '%MW10 / %MD20', '%MW10 / %MD20', 'IN"
+ },
+ {
+  "k": "Bit of a word",
+  "f": "ladderview.js",
+  "at": "['Bit of a word', 'MW10.3 (bit 0 = lowest)', '%MW10.%X3 = %M11.3 (high byte first!)', 'Word.3', 'wWord.3 (%MX2"
+ },
+ {
+  "k": "MW10.3 (bit 0 = lowest)",
+  "f": "ladderview.js",
+  "at": "['Bit of a word', 'MW10.3 (bit 0 = lowest)', '%MW10.%X3 = %M11.3 (high byte first!)', 'Word.3', 'wWord.3 (%MX2"
+ },
+ {
+  "k": "%MW10.%X3 = %M11.3 (high byte first!)",
+  "f": "ladderview.js",
+  "at": "['Bit of a word', 'MW10.3 (bit 0 = lowest)', '%MW10.%X3 = %M11.3 (high byte first!)', 'Word.3', 'wWord.3 (%MX2"
+ },
+ {
+  "k": "wWord.3 (%MX20.3)",
+  "f": "ladderview.js",
+  "at": "['Bit of a word', 'MW10.3 (bit 0 = lowest)', '%MW10.%X3 = %M11.3 (high byte first!)', 'Word.3', 'wWord.3 (%MX2"
+ },
+ {
+  "k": "Hex / binary number",
+  "f": "ladderview.js",
+  "at": "['Hex / binary number', '16#047F / 2#0000_0101', '16#047F / 2#0000_0101', '16#047F / 2#0000_0101', '16#047F / "
+ },
+ {
+  "k": "Word logic (16 bits)",
+  "f": "ladderview.js",
+  "at": "['Word logic (16 bits)', 'WAND / WOR / WXOR / WNOT', 'AND / OR / XOR / INV (Word)', 'AND / OR / XOR / NOT', 'A"
+ },
+ {
+  "k": "AND / OR / XOR / INV (Word)",
+  "f": "ladderview.js",
+  "at": "['Word logic (16 bits)', 'WAND / WOR / WXOR / WNOT', 'AND / OR / XOR / INV (Word)', 'AND / OR / XOR / NOT', 'A"
+ },
+ {
+  "k": "In range (limit test)",
+  "f": "ladderview.js",
+  "at": "['In range (limit test)', 'LIM(10,MW0,20)', 'IN_RANGE (OUT_RANGE)', 'LIM', 'two compares: >= AND <=', '[%MW0 >"
+ },
+ {
+  "k": "two compares: >= AND <=",
+  "f": "ladderview.js",
+  "at": "['In range (limit test)', 'LIM(10,MW0,20)', 'IN_RANGE (OUT_RANGE)', 'LIM', 'two compares: >= AND <=', '[%MW0 >"
+ },
+ {
+  "k": "ZoneCmp or two compares",
+  "f": "ladderview.js",
+  "at": "['In range (limit test)', 'LIM(10,MW0,20)', 'IN_RANGE (OUT_RANGE)', 'LIM', 'two compares: >= AND <=', '[%MW0 >"
+ },
+ {
+  "k": "ZCP(088) or LD>= AND<=",
+  "f": "ladderview.js",
+  "at": "['In range (limit test)', 'LIM(10,MW0,20)', 'IN_RANGE (OUT_RANGE)', 'LIM', 'two compares: >= AND <=', '[%MW0 >"
+ },
+ {
+  "k": "BCD (7-segment, thumbwheel)",
+  "f": "ladderview.js",
+  "at": "['BCD (7-segment, thumbwheel)', 'I_BCD / BCD_I', 'CONV Int ↔ Bcd16 (3 digits + sign)', 'TOD / FRD', 'formula ("
+ },
+ {
+  "k": "CONV Int ↔ Bcd16 (3 digits + sign)",
+  "f": "ladderview.js",
+  "at": "['BCD (7-segment, thumbwheel)', 'I_BCD / BCD_I', 'CONV Int ↔ Bcd16 (3 digits + sign)', 'TOD / FRD', 'formula ("
+ },
+ {
+  "k": "formula (/ and MOD) or a library",
+  "f": "ladderview.js",
+  "at": "['BCD (7-segment, thumbwheel)', 'I_BCD / BCD_I', 'CONV Int ↔ Bcd16 (3 digits + sign)', 'TOD / FRD', 'formula ("
+ },
+ {
+  "k": "DEC_TO_BCD / BCD_TO_DEC (Tc2_Utilities, 1 byte)",
+  "f": "ladderview.js"
+ },
+ {
+  "k": "BCD conversion functions (…_TO_BCD…)",
+  "f": "ladderview.js",
+  "at": "['BCD (7-segment, thumbwheel)', 'I_BCD / BCD_I', 'CONV Int ↔ Bcd16 (3 digits + sign)', 'TOD / FRD', 'formula ("
+ },
+ {
+  "k": "REAL (number with decimals)",
+  "f": "ladderview.js",
+  "at": "['REAL (number with decimals)', 'MR0 … MR99, 12.5', 'Real tag (%MD, 4 bytes)', 'REAL tag', 'REAL variable', '%"
+ },
+ {
+  "k": "Real tag (%MD, 4 bytes)",
+  "f": "ladderview.js",
+  "at": "['REAL (number with decimals)', 'MR0 … MR99, 12.5', 'Real tag (%MD, 4 bytes)', 'REAL tag', 'REAL variable', '%"
+ },
+ {
+  "k": "REAL tag",
+  "f": "ladderview.js",
+  "at": "['REAL (number with decimals)', 'MR0 … MR99, 12.5', 'Real tag (%MD, 4 bytes)', 'REAL tag', 'REAL variable', '%"
+ },
+ {
+  "k": "REAL variable",
+  "f": "ladderview.js",
+  "at": "['REAL (number with decimals)', 'MR0 … MR99, 12.5', 'Real tag (%MD, 4 bytes)', 'REAL tag', 'REAL variable', '%"
+ },
+ {
+  "k": "REAL variable (fValue)",
+  "f": "ladderview.js",
+  "at": "['REAL (number with decimals)', 'MR0 … MR99, 12.5', 'Real tag (%MD, 4 bytes)', 'REAL tag', 'REAL variable', '%"
+ },
+ {
+  "k": "D (2 words), +F / -F / *F / /F",
+  "f": "ladderview.js",
+  "at": "['REAL (number with decimals)', 'MR0 … MR99, 12.5', 'Real tag (%MD, 4 bytes)', 'REAL tag', 'REAL variable', '%"
+ },
+ {
+  "k": "Convert / round / cut",
+  "f": "ladderview.js",
+  "at": "['Convert / round / cut', 'CONV / ROUND / TRUNC', 'CONV / ROUND / TRUNC', 'MOV (rounds) / TRN', 'INT_TO_REAL /"
+ },
+ {
+  "k": "MOV (rounds) / TRN",
+  "f": "ladderview.js",
+  "at": "['Convert / round / cut', 'CONV / ROUND / TRUNC', 'CONV / ROUND / TRUNC', 'MOV (rounds) / TRN', 'INT_TO_REAL /"
+ },
+ {
+  "k": "INT_TO_REAL / REAL_TO_INT / Trunc",
+  "f": "ladderview.js",
+  "at": "['Convert / round / cut', 'CONV / ROUND / TRUNC', 'CONV / ROUND / TRUNC', 'MOV (rounds) / TRN', 'INT_TO_REAL /"
+ },
+ {
+  "k": "Scale an analog value",
+  "f": "ladderview.js",
+  "at": "['Scale an analog value', 'NORM_X + SCALE_X', 'NORM_X + SCALE_X', 'CPT (SCP only on SLC / MicroLogix)', 'formu"
+ },
+ {
+  "k": "CPT (SCP only on SLC / MicroLogix)",
+  "f": "ladderview.js",
+  "at": "['Scale an analog value', 'NORM_X + SCALE_X', 'NORM_X + SCALE_X', 'CPT (SCP only on SLC / MicroLogix)', 'formu"
+ },
+ {
+  "k": "formula (or LIN_TRAFO, Util)",
+  "f": "ladderview.js",
+  "at": "['Scale an analog value', 'NORM_X + SCALE_X', 'NORM_X + SCALE_X', 'CPT (SCP only on SLC / MicroLogix)', 'formu"
+ },
+ {
+  "k": "formula in an operation block",
+  "f": "ladderview.js",
+  "at": "['Scale an analog value', 'NORM_X + SCALE_X', 'NORM_X + SCALE_X', 'CPT (SCP only on SLC / MicroLogix)', 'formu"
+ },
+ {
+  "k": "formula (or FB_CTRL_NORMALIZE)",
+  "f": "ladderview.js",
+  "at": "['Scale an analog value', 'NORM_X + SCALE_X', 'NORM_X + SCALE_X', 'CPT (SCP only on SLC / MicroLogix)', 'formu"
+ },
+ {
+  "k": "formula (or ScaleTrans)",
+  "f": "ladderview.js",
+  "at": "['Scale an analog value', 'NORM_X + SCALE_X', 'NORM_X + SCALE_X', 'CPT (SCP only on SLC / MicroLogix)', 'formu"
+ },
+ {
+  "k": "Analog input",
+  "f": "ladderview.js",
+  "at": "['Analog input', 'AIW0 (0 … 27648)', '%IW64… (0 … 27648)', 'module channel (scaled in the module)', 'module va"
+ },
+ {
+  "k": "module channel (scaled in the module)",
+  "f": "ladderview.js",
+  "at": "['Analog input', 'AIW0 (0 … 27648)', '%IW64… (0 … 27648)', 'module channel (scaled in the module)', 'module va"
+ },
+ {
+  "k": "module variable",
+  "f": "ladderview.js",
+  "at": "['Analog input', 'AIW0 (0 … 27648)', '%IW64… (0 … 27648)', 'module channel (scaled in the module)', 'module va"
+ },
+ {
+  "k": "%IW0.0 (0 … 1000 by default)",
+  "f": "ladderview.js",
+  "at": "['Analog input', 'AIW0 (0 … 27648)', '%IW64… (0 … 27648)', 'module channel (scaled in the module)', 'module va"
+ },
+ {
+  "k": "mapped variable",
+  "f": "ladderview.js",
+  "at": "['Analog input', 'AIW0 (0 … 27648)', '%IW64… (0 … 27648)', 'module channel (scaled in the module)', 'module va"
+ },
+ {
+  "k": "CIO word of the analog unit",
+  "f": "ladderview.js",
+  "at": "['Analog input', 'AIW0 (0 … 27648)', '%IW64… (0 … 27648)', 'module channel (scaled in the module)', 'module va"
+ },
+ {
+  "k": "First scan",
+  "f": "ladderview.js",
+  "at": "['First scan', 'SM0.1', 'FirstScan bit or OB100', 'S:FS', 'own bit / first-cycle flag', '%S13', '_TaskInfo[].F"
+ },
+ {
+  "k": "FirstScan bit or OB100",
+  "f": "ladderview.js",
+  "at": "['First scan', 'SM0.1', 'FirstScan bit or OB100', 'S:FS', 'own bit / first-cycle flag', '%S13', '_TaskInfo[].F"
+ },
+ {
+  "k": "own bit / first-cycle flag",
+  "f": "ladderview.js",
+  "at": "['First scan', 'SM0.1', 'FirstScan bit or OB100', 'S:FS', 'own bit / first-cycle flag', '%S13', '_TaskInfo[].F"
+ },
+ {
+  "k": "clock memory bit (e.g. %M0.5)",
+  "f": "ladderview.js",
+  "at": "['1 Hz clock', 'SM0.5', 'clock memory bit (e.g. %M0.5)', '(build it with a timer)', 'BLINK (Util)', '%S6', 'tw"
+ },
+ {
+  "k": "(build it with a timer)",
+  "f": "ladderview.js",
+  "at": "['1 Hz clock', 'SM0.5', 'clock memory bit (e.g. %M0.5)', '(build it with a timer)', 'BLINK (Util)', '%S6', 'tw"
+ },
+ {
+  "k": "BLINK (Util)",
+  "f": "ladderview.js",
+  "at": "['1 Hz clock', 'SM0.5', 'clock memory bit (e.g. %M0.5)', '(build it with a timer)', 'BLINK (Util)', '%S6', 'tw"
+ },
+ {
+  "k": "two timers, or your own blink FB",
+  "f": "ladderview.js",
+  "at": "['1 Hz clock', 'SM0.5', 'clock memory bit (e.g. %M0.5)', '(build it with a timer)', 'BLINK (Util)', '%S6', 'tw"
+ },
+ {
+  "k": "Block with memory",
+  "f": "ladderview.js",
+  "at": "['Block with memory', 'FB (BLOCK)', 'FB + instance DB', 'Add-On Instruction', 'FUNCTION_BLOCK', 'UDFB (user-de"
+ },
+ {
+  "k": "FB + instance DB",
+  "f": "ladderview.js",
+  "at": "['Block with memory', 'FB (BLOCK)', 'FB + instance DB', 'Add-On Instruction', 'FUNCTION_BLOCK', 'UDFB (user-de"
+ },
+ {
+  "k": "UDFB (user-defined function block)",
+  "f": "ladderview.js",
+  "at": "['Block with memory', 'FB (BLOCK)', 'FB + instance DB', 'Add-On Instruction', 'FUNCTION_BLOCK', 'UDFB (user-de"
+ },
+ {
+  "k": "Block without memory",
+  "f": "ladderview.js",
+  "at": "['Block without memory', 'FC', 'FC', 'Routine (JSR)', 'FUNCTION', 'Subroutine SRi', 'FUNCTION', 'FUN', 'Subrou"
+ },
+ {
+  "k": "Routine (JSR)",
+  "f": "ladderview.js",
+  "at": "['Block without memory', 'FC', 'FC', 'Routine (JSR)', 'FUNCTION', 'Subroutine SRi', 'FUNCTION', 'FUN', 'Subrou"
+ },
+ {
+  "k": "Subroutine SRi",
+  "f": "ladderview.js",
+  "at": "['Block without memory', 'FC', 'FC', 'Routine (JSR)', 'FUNCTION', 'Subroutine SRi', 'FUNCTION', 'FUN', 'Subrou"
+ },
+ {
+  "k": "Subroutine (SBS / SBN)",
+  "f": "ladderview.js",
+  "at": "['Block without memory', 'FC', 'FC', 'Routine (JSR)', 'FUNCTION', 'Subroutine SRi', 'FUNCTION', 'FUN', 'Subrou"
+ },
+ {
+  "k": "Servo: move to a position",
+  "f": "ladderview.js",
+  "at": "['Servo: move to a position', 'MC_ABS', 'MC_MoveAbsolute', 'MAM', 'MC_MoveAbsolute (SoftMotion)', 'MC_MoveAbs_"
+ },
+ {
+  "k": "MC_MoveAbsolute (SoftMotion)",
+  "f": "ladderview.js",
+  "at": "['Servo: move to a position', 'MC_ABS', 'MC_MoveAbsolute', 'MAM', 'MC_MoveAbsolute (SoftMotion)', 'MC_MoveAbs_"
+ },
+ {
+  "k": "MC_MoveAbs_PTO (pulse output)",
+  "f": "ladderview.js",
+  "at": "['Servo: move to a position', 'MC_ABS', 'MC_MoveAbsolute', 'MAM', 'MC_MoveAbsolute (SoftMotion)', 'MC_MoveAbs_"
+ },
+ {
+  "k": "MC_MoveAbsolute (Tc2_MC2)",
+  "f": "ladderview.js",
+  "at": "['Servo: move to a position', 'MC_ABS', 'MC_MoveAbsolute', 'MAM', 'MC_MoveAbsolute (SoftMotion)', 'MC_MoveAbs_"
+ },
+ {
+  "k": "PLS2 / positioning unit",
+  "f": "ladderview.js",
+  "at": "['Servo: move to a position', 'MC_ABS', 'MC_MoveAbsolute', 'MAM', 'MC_MoveAbsolute (SoftMotion)', 'MC_MoveAbs_"
+ },
+ {
+  "k": "PID (Util)",
+  "f": "ladderview.js",
+  "at": "['PID', 'PID', 'PID_Compact', 'PIDE / PID', 'PID (Util)', 'PID function', 'FB_CTRL_PID', 'PIDAT', 'PIDAT'],"
+ },
+ {
+  "k": "PID function",
+  "f": "ladderview.js",
+  "at": "['PID', 'PID', 'PID_Compact', 'PIDE / PID', 'PID (Util)', 'PID function', 'FB_CTRL_PID', 'PIDAT', 'PIDAT'],"
+ },
+ {
+  "k": "as ST",
+  "f": "ladderview.js",
+  "at": "['Structured Text', 'as ST', 'SCL', 'ST', 'ST', '— (ladder / IL)', 'ST', 'ST', 'ST (in FBs)'],"
+ },
+ {
+  "k": "— (ladder / IL)",
+  "f": "ladderview.js",
+  "at": "['Structured Text', 'as ST', 'SCL', 'ST', 'ST', '— (ladder / IL)', 'ST', 'ST', 'ST (in FBs)'],"
+ },
+ {
+  "k": "ST (in FBs)",
+  "f": "ladderview.js",
+  "at": "['Structured Text', 'as ST', 'SCL', 'ST', 'ST', '— (ladder / IL)', 'ST', 'ST', 'ST (in FBs)'],"
+ },
+ {
+  "k": "What",
+  "f": "ladderview.js",
+  "at": "LL.brandTableHTML = () => '<div class=\"tbl brand-xref\"><table><tr>' + ['What'].concat(LL.BRAND_COLS).map((c) ="
+ },
+ {
+  "k": "tap to add a comment",
+  "f": "ladderview.js",
+  "at": "out.push(`<text class=\"rung-cm\" x=\"${PADL + 26}\" y=\"${y + 19}\">${esc(trunc(rung.comment || (ed ? 'tap to add a"
+ },
+ {
+  "k": "Ladder diagram",
+  "f": "ladderview.js",
+  "at": "this.host.innerHTML = `<svg viewBox=\"0 0 ${W} ${H}\" width=\"${W}\" height=\"${H}\" role=\"img\" aria-label=\"Ladder d"
+ },
+ {
+  "k": "S7-1200 / 1500 / 300, TIA Portal",
+  "f": "hw-memwall.js",
+  "at": "s7: { name: 'Siemens', sub: 'S7-1200 / 1500 / 300, TIA Portal', cols: 8, rows: 12, le: false, a: ['M1.4', 'MB2"
+ },
+ {
+  "k": "CODESYS, TwinCAT (Beckhoff), Wago, Schneider M241 / M251 / M262",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Modicon M221, M340, M580",
+  "f": "hw-memwall.js",
+  "at": "mod: { name: 'Schneider', sub: 'Modicon M221, M340, M580', cols: 16, rows: 8, le: true, a: ['%MW2.4', '%MW2', "
+ },
+ {
+  "k": "CP and CJ series, CX-Programmer",
+  "f": "hw-memwall.js",
+  "at": "om: { name: 'Omron', sub: 'CP and CJ series, CX-Programmer', cols: 16, rows: 8, le: true, a: ['W2.04', 'W2', '"
+ },
+ {
+  "k": "Studio 5000, and every PLC that is programmed with names: Omron NJ / NX, symbolic TIA, CODESYS variables",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "BYTE (hex)",
+  "f": "hw-memwall.js",
+  "at": "if (a.kind === 'byte') { out.push(['BYTE (hex)', MW.hex(mem, a)], ['USINT (0 to 255)', u], ['SINT (with sign)'"
+ },
+ {
+  "k": "USINT (0 to 255)",
+  "f": "hw-memwall.js",
+  "at": "if (a.kind === 'byte') { out.push(['BYTE (hex)', MW.hex(mem, a)], ['USINT (0 to 255)', u], ['SINT (with sign)'"
+ },
+ {
+  "k": "SINT (with sign)",
+  "f": "hw-memwall.js",
+  "at": "if (a.kind === 'byte') { out.push(['BYTE (hex)', MW.hex(mem, a)], ['USINT (0 to 255)', u], ['SINT (with sign)'"
+ },
+ {
+  "k": "WORD (hex)",
+  "f": "hw-memwall.js",
+  "at": "out.push(['WORD (hex)', MW.hex(mem, a)], ['UINT (0 to 65535)', u], ['INT (with sign)', s], ['BCD', d.every((x)"
+ },
+ {
+  "k": "UINT (0 to 65535)",
+  "f": "hw-memwall.js",
+  "at": "out.push(['WORD (hex)', MW.hex(mem, a)], ['UINT (0 to 65535)', u], ['INT (with sign)', s], ['BCD', d.every((x)"
+ },
+ {
+  "k": "INT (with sign)",
+  "f": "hw-memwall.js",
+  "at": "out.push(['WORD (hex)', MW.hex(mem, a)], ['UINT (0 to 65535)', u], ['INT (with sign)', s], ['BCD', d.every((x)"
+ },
+ {
+  "k": "2 characters",
+  "f": "hw-memwall.js",
+  "at": "out.push(['WORD (hex)', MW.hex(mem, a)], ['UINT (0 to 65535)', u], ['INT (with sign)', s], ['BCD', d.every((x)"
+ },
+ {
+  "k": "DWORD (hex)",
+  "f": "hw-memwall.js",
+  "at": "out.push(['DWORD (hex)', MW.hex(mem, a)], ['UDINT (no sign)', u], ['DINT (with sign)', s], ['REAL', isFinite(f"
+ },
+ {
+  "k": "UDINT (no sign)",
+  "f": "hw-memwall.js",
+  "at": "out.push(['DWORD (hex)', MW.hex(mem, a)], ['UDINT (no sign)', u], ['DINT (with sign)', s], ['REAL', isFinite(f"
+ },
+ {
+  "k": "DINT (with sign)",
+  "f": "hw-memwall.js",
+  "at": "out.push(['DWORD (hex)', MW.hex(mem, a)], ['UDINT (no sign)', u], ['DINT (with sign)', s], ['REAL', isFinite(f"
+ },
+ {
+  "k": "TIME (ms)",
+  "f": "hw-memwall.js",
+  "at": "out.push(['DWORD (hex)', MW.hex(mem, a)], ['UDINT (no sign)', u], ['DINT (with sign)', s], ['REAL', isFinite(f"
+ },
+ {
+  "k": "Switch on M1.4. Only this lamp.",
+  "f": "hw-memwall.js",
+  "at": "{ t: 'Switch on M1.4. Only this lamp.', why: 'M1.4 is byte 1, bit 4. The number before the dot is the byte (th"
+ },
+ {
+  "k": "M1.4 is byte 1, bit 4. The number before the dot is the byte (the row). The number after the dot is the bit, counted from the right, from 0.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Put tag A on MB2 and make it 255.",
+  "f": "hw-memwall.js",
+  "at": "{ t: 'Put tag A on MB2 and make it 255.', why: 'A byte is 8 bits: MB2 is M2.0 to M2.7. All 8 on is 255, the bi"
+ },
+ {
+  "k": "A byte is 8 bits: MB2 is M2.0 to M2.7. All 8 on is 255, the biggest number a byte can hold.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Put tag A on MW4 and write 1 into it. Look which lamp goes on.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "It is M5.0, not M4.0. MW4 is byte 4 AND byte 5, and Siemens puts the high byte first. So the small numbers live in byte 5.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Tag A is on MW4. Make it exactly 256 by switching on one lamp.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "256 is bit 8 of the word. That is the first bit of the high byte: M4.0.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "The crash test. Tag A on MW4, tag B on MW5. Write 3 into A. Then write 0 into B. Read A.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "MW4 is bytes 4 and 5. MW5 is bytes 5 and 6. They share byte 5, so a write to one changes the other. This is the most common address bug on a Siemens PLC.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Tag A stays on MW4. Put tag B on the next free word, as close as possible.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "A word takes 2 bytes. So words go in steps of 2: MW4, MW6, MW8.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Put tag A on MD0 (a double word). Put tag B on the next free word.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "MD0 takes bytes 0, 1, 2 and 3. MW2 is inside it. The next free address is 4. Double words go in steps of 4.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Put tag A on MW6. Switch on M7.3 only. What number is in MW6 now?",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "M7.3 is bit 3 of the low byte. Bit 3 is worth 2 × 2 × 2 = 8.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Put tag A on MW0 and write -1 into it.",
+  "f": "hw-memwall.js",
+  "at": "{ t: 'Put tag A on MW0 and write -1 into it.', why: '-1 as an INT is all 16 bits on. The top bit of a word (he"
+ },
+ {
+  "k": "-1 as an INT is all 16 bits on. The top bit of a word (here M0.7) is the sign.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "A flag inside a counter. Tag A on MW8 (the counter), tag B on M8.0 (a flag). Write 5 into A. Then switch the flag on. Read the counter.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "M8.0 is bit 8 of MW8, so the counter jumps by 256: from 5 to 261. Keep flag bits out of the bytes of your words.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Switch on %MX1.4. Only this lamp.",
+  "f": "hw-memwall.js",
+  "at": "{ t: 'Switch on %MX1.4. Only this lamp.', why: '%MX1.4 is byte 1, bit 4. X means \"one bit\". The bits count fro"
+ },
+ {
+  "k": "%MX1.4 is byte 1, bit 4. X means \"one bit\". The bits count from the right, from 0.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Put tag A on %MW2 and write 1 into it. Look which row it is.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "%MW2 is word number 2. Words count 0, 1, 2, and each takes 2 bytes, so word 2 is bytes 4 and 5. The low byte comes first: the lamp is %MX4.0.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Put tag A on %MD1. Which words does it cover? Put tag B on the first word inside it.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "%MD1 is double word number 1 = bytes 4 to 7. Those are the words %MW2 and %MW3. The rule: %MDn = %MW(2n) and %MW(2n+1).",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "The crash test. Tag A on %MD0, tag B on %MW1. Write 5 into A. Then write 1 into B. Read A.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "%MW1 is the upper half of %MD0. One written into it adds 65536. The numbers %MD0 and %MW1 look far apart, and they are the same memory.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Tag A on %MD1. Put tag B on the next free word after it.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "%MD1 ends at byte 7. The next free byte is 8, and that is word number 4: %MW4.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "A flag inside a counter. Tag A on %MW4, tag B on %MX8.0. Write 4 into A. Then switch the flag on. Read A.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "%MX8.0 is bit 0 of byte 8, the low byte of %MW4. The counter goes from 4 to 5. This is why you declare variables and let the software place them.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Put tag A on %MW2 and write 1 into it. Look which lamp goes on.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "It is %MW2.0: bit 0 of word 2. In a Modicon PLC the word is the unit. A bit of a word is written %MW2.0 (in the M221 also %MW2:X0).",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Tag A on %MW2. Switch on the lamp %MW2.4 only. What number is in %MW2?",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Bit 4 is worth 2 × 2 × 2 × 2 = 16. The bits count from 0, from the right end of the word.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Put tag A on %MD2 (a double word). Which words does it take? Put tag B on the second one.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "%MD2 is %MW2 and %MW3. The number of a double word is the number of its FIRST word. The first word holds the low part.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "The crash test. Tag A on %MD2, tag B on %MD3. Write 7 into A. Then write 1 into B. Read A.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "%MD2 = %MW2 + %MW3. %MD3 = %MW3 + %MW4. They share %MW3. Double words must be 2 apart: %MD0, %MD2, %MD4. This is the classic Schneider trap.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Tag A on %MD2. Put tag B on the next free word after it.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "%MD2 takes %MW2 and %MW3. The next free word is %MW4.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Put tag A on %M5 (a memory bit) and switch it on. Look at the words.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Nothing on the wall changed. In a Modicon PLC the %M bits have their own memory. %M5 is not a part of any %MW. A flag there can never damage a number.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Switch on W1.04. Only this lamp.",
+  "f": "hw-memwall.js",
+  "at": "{ t: 'Switch on W1.04. Only this lamp.', why: 'W1.04 is word 1, bit 04. In an Omron PLC every bit is a bit of "
+ },
+ {
+  "k": "W1.04 is word 1, bit 04. In an Omron PLC every bit is a bit of a word, and the bits go from 00 to 15.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Put tag A on W2 and write 1 into it. Look which lamp goes on.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "It is W2.00, the bit at the right end. Bit 00 is worth 1, bit 01 is worth 2, bit 15 is the sign.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "A flag inside a counter. Tag A on W4 (the counter), tag B on W4.08 (a flag). Write 5 into A. Then switch the flag on. Read A.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "W4.08 is bit 8 of the word W4: the counter jumps by 256, from 5 to 261. A word that holds a number must not give away bits as flags. Use other words for the flags.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Put tag A on W2 DINT (a 32-bit number that starts at W2). Which words does it take? Put tag B on the second one.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "A 32-bit value takes two words: W2 (the low part) and W3. The address shows only the first one. The instruction or the data type decides that it is 32 bits (for example +L, or DINT).",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "The crash test. Tag A on W2 DINT, tag B on W3. Write 7 into A. Then write 1 into B. Read A.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "W3 is the upper half of the 32-bit number. Nothing in the address \"W2\" warns you. Keep a list: which words hold 32-bit values.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Tag A on W2 DINT. Put tag B on the next free word.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "W2 and W3 are taken. The next free word is W4. The same rule holds for the D, H and CIO areas.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Which memory does",
+  "f": "hw-memwall.js",
+  "at": "return done('Which memory does ' + L(d) + ' use?', uses(d), by ? ['bytes ' + f + ' and ' + (f + 1), 'bytes ' +"
+ },
+ {
+  "k": "Which memory does {0} use?",
+  "f": "hw-memwall.js",
+  "at": "return done('Which memory does ' + L(d) + ' use?', uses(d), by ? ['bytes ' + f + ' and ' + (f + 1), 'bytes ' +"
+ },
+ {
+  "k": "bytes {0} and",
+  "f": "hw-memwall.js",
+  "at": "return done('Which memory does ' + L(d) + ' use?', uses(d), by ? ['bytes ' + f + ' and ' + (f + 1), 'bytes ' +"
+ },
+ {
+  "k": "A double word is 32 bits: 4 bytes, or 2 words.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "A double word is 32 bits: 4 bytes, or 2 words. {0} is {1}.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "is in use (32 bits). Which is the next free word after it?",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": ". The first free place after it is",
+  "f": "hw-memwall.js",
+  "at": "return done(L(d) + ' is in use (32 bits). Which is the next free word after it?', L(nx), [L(W(w + 1)), L(W(w +"
+ },
+ {
+  "k": "uses {0}. The first free place after it is {1}.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Next free",
+  "f": "hw-memwall.js",
+  "at": "return done(L(d) + ' is in use (32 bits). Which is the next free word after it?', L(nx), [L(W(w + 1)), L(W(w +"
+ },
+ {
+  "k": "Do",
+  "f": "hw-memwall.js",
+  "at": "return done('Do ' + L(c[0]) + ' and ' + L(c[1]) + ' use the same memory?', yes ? 'Yes, they overlap' : 'No, th"
+ },
+ {
+  "k": "use the same memory?",
+  "f": "hw-memwall.js",
+  "at": "return done('Do ' + L(c[0]) + ' and ' + L(c[1]) + ' use the same memory?', yes ? 'Yes, they overlap' : 'No, th"
+ },
+ {
+  "k": "Do {0} and {1} use the same memory?",
+  "f": "hw-memwall.js",
+  "at": "return done('Do ' + L(c[0]) + ' and ' + L(c[1]) + ' use the same memory?', yes ? 'Yes, they overlap' : 'No, th"
+ },
+ {
+  "k": "Yes, they overlap",
+  "f": "hw-memwall.js",
+  "at": "return done('Do ' + L(c[0]) + ' and ' + L(c[1]) + ' use the same memory?', yes ? 'Yes, they overlap' : 'No, th"
+ },
+ {
+  "k": "No, they are separate",
+  "f": "hw-memwall.js",
+  "at": "return done('Do ' + L(c[0]) + ' and ' + L(c[1]) + ' use the same memory?', yes ? 'Yes, they overlap' : 'No, th"
+ },
+ {
+  "k": "They share",
+  "f": "hw-memwall.js",
+  "at": "return done('Do ' + L(c[0]) + ' and ' + L(c[1]) + ' use the same memory?', yes ? 'Yes, they overlap' : 'No, th"
+ },
+ {
+  "k": ". A write to one changes the other.",
+  "f": "hw-memwall.js",
+  "at": "return done('Do ' + L(c[0]) + ' and ' + L(c[1]) + ' use the same memory?', yes ? 'Yes, they overlap' : 'No, th"
+ },
+ {
+  "k": "They share {0} {1}. A write to one changes the other.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "In a Modicon PLC the %M bits have their own memory. They are not a part of the %MW words.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "They do not share a bit:",
+  "f": "hw-memwall.js",
+  "at": "return done('Do ' + L(c[0]) + ' and ' + L(c[1]) + ' use the same memory?', yes ? 'Yes, they overlap' : 'No, th"
+ },
+ {
+  "k": "ends before",
+  "f": "hw-memwall.js",
+  "at": "return done('Do ' + L(c[0]) + ' and ' + L(c[1]) + ' use the same memory?', yes ? 'Yes, they overlap' : 'No, th"
+ },
+ {
+  "k": "They do not share a bit: {0} ends before {1} starts.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "You write",
+  "f": "hw-memwall.js",
+  "at": "return done('You write ' + v + ' into ' + L(wd) + ' (all other bits are 0). Which bit is on?', L(right), [Bt(w"
+ },
+ {
+  "k": "(all other bits are 0). Which bit is on?",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "You write {0} into {1} (all other bits are 0). Which bit is on?",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "is bit",
+  "f": "hw-memwall.js",
+  "at": "return done('You write ' + v + ' into ' + L(wd) + ' (all other bits are 0). Which bit is on?', L(right), [Bt(w"
+ },
+ {
+  "k": "of the word",
+  "f": "hw-memwall.js",
+  "at": "return done('You write ' + v + ' into ' + L(wd) + ' (all other bits are 0). Which bit is on?', L(right), [Bt(w"
+ },
+ {
+  "k": ". Siemens puts the high byte first, so bits 0 to 7 are in the SECOND byte (",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": ") and bits 8 to 15 in the first.",
+  "f": "hw-memwall.js",
+  "at": "return done('You write ' + v + ' into ' + L(wd) + ' (all other bits are 0). Which bit is on?', L(right), [Bt(w"
+ },
+ {
+  "k": ". Siemens puts the high byte first, so bits 0 to 7 are in the SECOND byte ({0}) and bits 8 to 15 in the first.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "That is",
+  "f": "hw-memwall.js",
+  "at": "return done('You write ' + v + ' into ' + L(wd) + ' (all other bits are 0). Which bit is on?', L(right), [Bt(w"
+ },
+ {
+  "k": "is bit {0} of the word{1} That is {2}.",
+  "f": "hw-memwall.js",
+  "at": "return done('You write ' + v + ' into ' + L(wd) + ' (all other bits are 0). Which bit is on?', L(right), [Bt(w"
+ },
+ {
+  "k": "Value to bit",
+  "f": "hw-memwall.js",
+  "at": "return done('You write ' + v + ' into ' + L(wd) + ' (all other bits are 0). Which bit is on?', L(right), [Bt(w"
+ },
+ {
+  "k": "Only the bit",
+  "f": "hw-memwall.js",
+  "at": "return done('Only the bit ' + L(bt) + ' is on. What number is in ' + L(wd) + '?', right, [String(1 << ((b + 8)"
+ },
+ {
+  "k": "is on. What number is in",
+  "f": "hw-memwall.js",
+  "at": "return done('Only the bit ' + L(bt) + ' is on. What number is in ' + L(wd) + '?', right, [String(1 << ((b + 8)"
+ },
+ {
+  "k": "Only the bit {0} is on. What number is in {1}?",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": ". Bit",
+  "f": "hw-memwall.js",
+  "at": "return done('Only the bit ' + L(bt) + ' is on. What number is in ' + L(wd) + '?', right, [String(1 << ((b + 8)"
+ },
+ {
+  "k": "is worth",
+  "f": "hw-memwall.js",
+  "at": "return done('Only the bit ' + L(bt) + ' is on. What number is in ' + L(wd) + '?', right, [String(1 << ((b + 8)"
+ },
+ {
+  "k": "is bit {0} of {1}. Bit {2} is worth {3}.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Bit to value",
+  "f": "hw-memwall.js",
+  "at": "return done('Only the bit ' + L(bt) + ' is on. What number is in ' + L(wd) + '?', right, [String(1 << ((b + 8)"
+ },
+ {
+  "k": "A counter is in",
+  "f": "hw-memwall.js",
+  "at": "return done('A counter is in ' + L(wd) + '. Somebody uses ' + L(bt) + ' as a flag. Is that a problem?', inside"
+ },
+ {
+  "k": ". Somebody uses",
+  "f": "hw-memwall.js",
+  "at": "return done('A counter is in ' + L(wd) + '. Somebody uses ' + L(bt) + ' as a flag. Is that a problem?', inside"
+ },
+ {
+  "k": "as a flag. Is that a problem?",
+  "f": "hw-memwall.js",
+  "at": "return done('A counter is in ' + L(wd) + '. Somebody uses ' + L(bt) + ' as a flag. Is that a problem?', inside"
+ },
+ {
+  "k": "A counter is in {0}. Somebody uses {1} as a flag. Is that a problem?",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "Yes: the flag is a bit of the counter",
+  "f": "hw-memwall.js",
+  "at": "return done('A counter is in ' + L(wd) + '. Somebody uses ' + L(bt) + ' as a flag. Is that a problem?', inside"
+ },
+ {
+  "k": "No: the flag is in another word",
+  "f": "hw-memwall.js",
+  "at": "return done('A counter is in ' + L(wd) + '. Somebody uses ' + L(bt) + ' as a flag. Is that a problem?', inside"
+ },
+ {
+  "k": ". Switching it changes the number.",
+  "f": "hw-memwall.js",
+  "at": "return done('A counter is in ' + L(wd) + '. Somebody uses ' + L(bt) + ' as a flag. Is that a problem?', inside"
+ },
+ {
+  "k": "is bit {0} of {1}. Switching it changes the number.",
+  "f": "hw-memwall.js"
+ },
+ {
+  "k": "belongs to",
+  "f": "hw-memwall.js",
+  "at": "return done('A counter is in ' + L(wd) + '. Somebody uses ' + L(bt) + ' as a flag. Is that a problem?', inside"
+ },
+ {
+  "k": ", not to",
+  "f": "hw-memwall.js",
+  "at": "return done('A counter is in ' + L(wd) + '. Somebody uses ' + L(bt) + ' as a flag. Is that a problem?', inside"
+ },
+ {
+  "k": "belongs to {0}, not to {1}.",
+  "f": "hw-memwall.js",
+  "at": "return done('A counter is in ' + L(wd) + '. Somebody uses ' + L(bt) + ' as a flag. Is that a problem?', inside"
+ },
+ {
+  "k": "Flag in a word",
+  "f": "hw-memwall.js",
+  "at": "return done('A counter is in ' + L(wd) + '. Somebody uses ' + L(bt) + ' as a flag. Is that a problem?', inside"
+ },
+ {
+  "k": "Four signals",
+  "f": "hw-memwall.js",
+  "at": "{ id: 'tt-1', title: 'Four signals', text: 'A small machine needs two flags and two numbers. Give each one an "
+ },
+ {
+  "k": "A small machine needs two flags and two numbers. Give each one an address. No two may share memory.",
+  "f": "hw-memwall.js"
+ }
+]

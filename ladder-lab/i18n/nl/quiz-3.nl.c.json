@@ -1,0 +1,734 @@
+[
+ {
+  "bank": "QUIZ_NET",
+  "i": 36,
+  "q": "RS-485-lijn: waar plaats je afsluitweerstanden?",
+  "a": [
+   "Aan beide fysieke uiteinden van de lijn (ongeveer 120 Ω)",
+   "Bij elk apparaat op de lijn (ongeveer 120 Ω per stuk)",
+   "Alleen bij de master, aan het begin van de lijn (1 kΩ)",
+   "Midden op de lijn, zodat beide helften gelijk zijn"
+  ],
+  "why": "Ook biasweerstanden op één punt, en een daisy chain, geen ster."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 37,
+  "q": "Alle seriële instellingen moeten op elk apparaat gelijk zijn. Welke zijn dat?",
+  "a": [
+   "Baudrate, databits, pariteit en stopbits",
+   "IP-adres, subnetmasker en default gateway",
+   "Apparaatnaam, slave-adres en firmwareversie",
+   "Baudrate, RPI, update time en watchdogtijd"
+  ],
+  "why": "Eén verkeerde pariteit en niemand antwoordt."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 38,
+  "q": "Modbus is master / slave. Wat betekent dat voor een traag apparaat?",
+  "a": [
+   "De master wacht op elk antwoord of een timeout, dus een dode slave vertraagt alles",
+   "De trage slave stuurt zijn antwoord gewoon later, wanneer hij klaar is",
+   "Alle slaves antwoorden tegelijk, dus één trage slave verandert niets",
+   "De master slaat de trage slave voorgoed over en vraagt hem nooit meer"
+  ],
+  "why": "Stel verstandige timeouts en retries in; poll minder belangrijke data minder vaak."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 39,
+  "q": "Fysieke laag en snelheid van PROFIBUS DP?",
+  "a": [
+   "RS-485, 9.6 kbit/s tot 12 Mbit/s; sneller betekent kortere segmenten",
+   "Ethernet, 100 Mbit/s; tot 100 m koper tussen twee apparaten",
+   "CAN, 10 kbit/s tot 1 Mbit/s; sneller betekent kortere segmenten",
+   "RS-232, altijd 9.6 kbit/s; tot 15 m tussen twee apparaten"
+  ],
+  "why": "12 Mbit/s: 100 m per segment; 187.5 kbit/s: 1000 m."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 40,
+  "q": "Afsluiting van PROFIBUS?",
+  "a": [
+   "Weerstand AAN in de stekker bij het eerste en laatste apparaat, UIT daartussen",
+   "Weerstand AAN in de stekker bij elk apparaat van het segment, voor de veiligheid",
+   "Weerstand alleen AAN in de masterstekker; slave-stekkers hebben er nooit een nodig",
+   "Geen weerstand nodig, want PROFIBUS-kabels zijn afgeschermd"
+  ],
+  "why": "Een verkeerde afsluiting is de nummer één PROFIBUS-fout; een stekker in het midden op AAN zetten schakelt de rest af."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 41,
+  "q": "Maximum aantal PROFIBUS-adressen?",
+  "a": [
+   "126 (0–125); 32 apparaten per segment",
+   "247 (1–247); 32 apparaten per segment",
+   "64 (0–63); 16 apparaten per segment",
+   "256 (0–255); 64 apparaten per segment"
+  ],
+  "why": "Adres 126 is de standaard voor nieuwe apparaten."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 42,
+  "q": "PDO en SDO in CANopen?",
+  "a": [
+   "PDO: snelle procesdata. SDO: parameters lezen en schrijven",
+   "PDO: parameters lezen en schrijven. SDO: snelle procesdata",
+   "PDO: data voor de veiligheids-PLC. SDO: data voor de HMI-schermen",
+   "PDO: data alleen door de master verstuurd. SDO: data alleen door slaves verstuurd"
+  ],
+  "why": "PDO = Process Data Object, SDO = Service Data Object (object dictionary). NMT beheert de apparaattoestanden; een heartbeat laat zien dat het leeft."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 43,
+  "q": "Afsluiting van een CAN-bus?",
+  "a": [
+   "120 Ω aan beide uiteinden van de bus",
+   "120 Ω bij elke node op de bus",
+   "50 Ω alleen bij de master",
+   "1 kΩ aan beide uiteinden van de bus"
+  ],
+  "why": "Meet ongeveer 60 Ω tussen CAN-H en CAN-L met de spanning uit: beide uiteinden zijn afgesloten."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 44,
+  "q": "Twee CAN-nodes beginnen op exact hetzelfde moment te zenden. Wat gebeurt er?",
+  "a": [
+   "De lagere ID wint bit voor bit; de ander stopt en probeert het later opnieuw",
+   "Beide berichten worden vernietigd en beide nodes wachten een willekeurige tijd",
+   "De hogere ID wint, omdat die meer dominante 1-bits op de busdraden heeft",
+   "De master op de bus beslist welke node zijn bericht mag sturen"
+  ],
+  "why": "Een 0-bit is ‘dominant’: hij overschrijft een 1. De node die een 0 hoort terwijl hij een 1 stuurde, weet dat hij verloren heeft."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 45,
+  "q": "Welk bericht komt op CAN eerst door?",
+  "a": [
+   "Dat met de laagste ID",
+   "Dat met de hoogste ID",
+   "Dat met de meeste data",
+   "Dat van de master"
+  ],
+  "why": "Daarom krijgen belangrijke berichten (netwerkcommando’s, SYNC, foutmeldingen van regelaars) lage ID’s."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 46,
+  "q": "Hoeveel databytes passen in één klassiek CAN-bericht?",
+  "a": [
+   "Tot 8 (CAN FD: tot 64)",
+   "Tot 64 (CAN FD: tot 512)",
+   "Tot 1500, zoals Ethernet",
+   "Precies 2 (één register)"
+  ],
+  "why": "Kleine berichten, vaak en snel verstuurd."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 47,
+  "q": "CANopen en DeviceNet: wat is gelijk, wat verschilt?",
+  "a": [
+   "Beide draaien op CAN; DeviceNet (Rockwell) voert ook 24 V in de kabel",
+   "Beide draaien op Ethernet; CANopen gebruikt switches en DeviceNet oude hubs",
+   "Het is hetzelfde protocol op CAN; alleen de naam verschilt per fabrikant",
+   "CANopen voert 24 V in de kabel; DeviceNet heeft aparte voeding nodig"
+  ],
+  "why": "Dezelfde weg (CAN), een andere taal erbovenop. CANopen wordt gebruikt voor regelaars, robots, medische en mobiele machines."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 48,
+  "q": "Hoeveel nodes op DeviceNet?",
+  "a": [
+   "Tot 64 (MAC ID 0–63)",
+   "Tot 126 (MAC ID 0–125)",
+   "Tot 247 (MAC ID 1–247)",
+   "Tot 16 (MAC ID 0–15)"
+  ],
+  "why": "Elke node heeft een MAC ID, ingesteld met schakelaars of software."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 49,
+  "q": "Wat is een CANopen-heartbeat?",
+  "a": [
+   "Een klein bericht dat elke node regelmatig stuurt om te laten zien dat hij leeft",
+   "Een kloksignaal op een extra draad dat alle nodes gelijk houdt",
+   "De bussnelheid die alle nodes moeten gebruiken, bijvoorbeeld 500 kbit/s",
+   "Een bericht dat de master één keer stuurt om alle nodes op de bus te starten"
+  ],
+  "why": "Als het ophoudt, weet de master dat de node weg is."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 50,
+  "q": "Waar vind je LIN?",
+  "a": [
+   "In auto’s: ramen, spiegels, stoelen; een goedkope, trage sub-bus onder CAN",
+   "In PROFINET-switches, om de poorten met elkaar te verbinden",
+   "In veiligheids-PLC’s, als snelle backplane-verbinding tussen de twee CPU’s",
+   "In grote procesinstallaties, als snelle glasvezelbackbone tussen de PLC’s"
+  ],
+  "why": "Eén draad, maximaal 19.2 kbit/s. Zeldzaam in fabrieksmachines."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 51,
+  "q": "Hoeveel masters heeft een LIN-bus?",
+  "a": [
+   "Eén",
+   "Twee",
+   "Tien",
+   "Geen"
+  ],
+  "why": "De master stuurt elke header; slaves antwoorden alleen."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 52,
+  "q": "Waarom bevat elke LIN-header het syncbyte 0x55?",
+  "a": [
+   "Het patroon 01010101 laat slaves hun klok op de master afstemmen",
+   "Het is het adres van de master, zodat slaves weten wie er vraagt",
+   "Het markeert het einde van het frame, zodat slaves weten dat ze kunnen antwoorden",
+   "Het is een checksum, zodat slaves kunnen controleren dat de header niet beschadigd is"
+  ],
+  "why": "0x55 = 01010101. Slaves hebben vaak geen kristal, dus stellen ze hun klok af op dit byte."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 53,
+  "q": "Wie stuurt de data in een LIN-frame?",
+  "a": [
+   "De node die de ID uit de header bezit",
+   "Altijd de master; slaves luisteren alleen mee op de bus",
+   "Alle slaves samen, elk in zijn eigen tijdslot",
+   "De slave met het laagste adres, door arbitrage"
+  ],
+  "why": "Header van de master, antwoord van één slave."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 54,
+  "q": "Wat is er bijzonder aan de AS-Interface (AS-i)-kabel?",
+  "a": [
+   "Een gele platte tweedraadskabel die voeding en data voert",
+   "Een glasvezelkabel, dus volledig ongevoelig voor motorstoring",
+   "Een groene afgeschermde 8-draadskabel met RJ45-stekkers op elk apparaat",
+   "Een kabel alleen voor data; elk apparaat heeft een eigen 24 V-voeding nodig"
+  ],
+  "why": "Goedkope bedrading voor veel eenvoudige sensoren, knoppen en kleppen."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 55,
+  "q": "Hoeveel slaves op één AS-i-netwerk?",
+  "a": [
+   "Tot 62 (A/B-adressering), 31 klassiek",
+   "Tot 247 (A/B-adressering), 126 klassiek",
+   "Tot 126 (A/B-adressering), 64 klassiek",
+   "Tot 16 (A/B-adressering), 8 klassiek"
+  ],
+  "why": "De master pollt ze allemaal in ongeveer 5–10 ms."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 56,
+  "q": "Wat is HART?",
+  "a": [
+   "Een digitaal signaal bovenop de 4–20 mA-lus, voor instellingen en diagnose",
+   "Een fieldbus met een eigen kabel die de 4–20 mA-lus en zijn draden volledig vervangt",
+   "Een veiligheidsprotocol dat van een 4–20 mA-lus een SIL 3-signaal maakt",
+   "Een type kleine PLC voor procesinstallaties met veel analoge ingangen"
+  ],
+  "why": "De 4–20 mA voert nog steeds de hoofdwaarde; HART voegt informatie toe op dezelfde twee draden."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 57,
+  "q": "PROFIBUS PA wordt gebruikt voor…",
+  "a": [
+   "Procesinstrumenten, ook in Ex-zones, met voeding en data op 2 draden",
+   "Snelle multi-as motion control, met cyclustijden ruim onder 1 ms en jitter in µs",
+   "Kantoornetwerken, om de PLC met het ERP-systeem en e-mail te koppelen",
+   "Auto-elektronica: ramen, spiegels en stoelen onder de CAN-bus"
+  ],
+  "why": "Hetzelfde PROFIBUS-protocol, trager (31.25 kbit/s), intrinsiek veilig."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 58,
+  "q": "Wat is IO-Link?",
+  "a": [
+   "Een punt-tot-punt-verbinding van een masterpoort naar één sensor, 3-draadskabel",
+   "Een fieldbus die tot 100 sensoren op één lange afgeschermde lijn verbindt",
+   "Een draadloos protocol dat sensordata per radio naar de PLC stuurt",
+   "Een veiligheidsnetwerk dat lichtgordijnen met een veiligheids-PLC verbindt"
+  ],
+  "why": "IEC 61131-9; tot 20 m; de master zit op PROFINET, EtherNet/IP, EtherCAT …"
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 59,
+  "q": "Wat win je met een IO-Link-sensor in plaats van een schakelende?",
+  "a": [
+   "Meetwaarden, parameters vanuit de PLC, diagnose, eenvoudig vervangen",
+   "Veel langere sensorkabels, tot 1000 m, zonder afscherming",
+   "Geen PLC nodig: de sensor draait de machinelogica zelf",
+   "Een snellere PLC-scan time, omdat de sensor een deel van het werk van de PLC doet"
+  ],
+  "why": "De master bewaart de parameters (data storage) en schrijft ze naar een identieke nieuwe sensor."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 60,
+  "q": "Welk bestand beschrijft een IO-Link-apparaat?",
+  "a": [
+   "IODD",
+   "GSDML",
+   "ESI",
+   "EDS"
+  ],
+  "why": "IO-Link Device Description, van de IODDfinder."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 61,
+  "q": "Kan een IO-Link-poort ook een gewone schakelende sensor lezen?",
+  "a": [
+   "Ja, in de standaard digitale ingangsmodus (SIO)",
+   "Nee, hij werkt alleen met IO-Link-sensoren",
+   "Alleen met een speciale analoge adapterstekker",
+   "Ja, maar alleen analoge 4–20 mA-sensoren"
+  ],
+  "why": "Gemengde poorten maken de bedrading eenvoudiger."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 62,
+  "q": "Hoe vindt een PROFINET-controller zijn apparaten?",
+  "a": [
+   "Via de apparaatnaam; de controller geeft het dan zijn IP-adres",
+   "Via het IP-adres dat je met de hand in elk apparaat typt",
+   "Via het serienummer op het label van elk apparaat",
+   "Alleen via zijn MAC-adres; apparaatnamen en IP’s worden niet gebruikt"
+  ],
+  "why": "Een nieuw of vervangen apparaat moet zijn naam krijgen (assign device name), tenzij topologiegebaseerde vervanging wordt gebruikt."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 63,
+  "q": "Wat is de update time van een PROFINET-apparaat?",
+  "a": [
+   "Hoe vaak cyclische I/O-data wordt uitgewisseld, bijv. elke 1, 2 of 4 ms",
+   "Hoe vaak het apparaat de server van de fabrikant op nieuwe firmware controleert",
+   "Hoe lang het apparaat nodig heeft om op te starten nadat de spanning komt",
+   "Hoe vaak het HMI-scherm nieuwe waarden van het apparaat leest"
+  ],
+  "why": "Kortere update time = meer netwerkbelasting. RT werkt tot ongeveer 1 ms, IRT onder 1 ms."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 64,
+  "q": "PROFINET RT of IRT?",
+  "a": [
+   "RT: normale I/O in het ms-bereik. IRT: motion, µs jitter, speciale switches",
+   "RT: alleen voor veiligheidsdata. IRT: voor alle normale I/O-data, op elke standaard switch",
+   "RT: voor motion met µs jitter. IRT: voor trage I/O zoals temperaturen",
+   "Ze zijn gelijk; IRT is alleen de naam voor glasvezelkabel"
+  ],
+  "why": "IRT reserveert bandbreedte en vraagt IRT-geschikte switches. Conformance class C omvat IRT."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 65,
+  "q": "Wat is een I-Device?",
+  "a": [
+   "Een PLC die ook als PROFINET-apparaat voor een andere controller werkt",
+   "Een IO-Link-master die rechtstreeks in een PROFINET-poort wordt gestoken",
+   "Een HMI die zelf PLC-data via PROFINET leest en schrijft",
+   "Een diagnosetool die alle PROFINET-apparaten en hun namen toont"
+  ],
+  "why": "Gebruikelijk voor communicatie van machine naar lijn."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 66,
+  "q": "MRP is…",
+  "a": [
+   "Media Redundancy Protocol: een ring die herstelt na één kabelbreuk",
+   "Motion Reference Profile: een standaard voor servoregelaars op PROFINET IRT",
+   "Monitored Relay Protocol: de veiligheidslaag die op PROFINET draait",
+   "Main Router Port: de switchpoort die op het kantoor aansluit"
+  ],
+  "why": "Herstel meestal 200 ms of minder. Eén apparaat is de ringmanager, de andere zijn clients."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 67,
+  "q": "Apparaatvervanging zonder PG: hoe kan dat?",
+  "a": [
+   "Met ingestelde topologie kent de controller het apparaat aan zijn poortburen",
+   "Door tien seconden op de resetknop van het nieuwe apparaat te drukken",
+   "Het kan niet: een PG is altijd nodig om de apparaatnaam toe te wijzen",
+   "Het nieuwe apparaat neemt de naam van het oude uit de MAC-tabel van de switch"
+  ],
+  "why": "De controller herkent het nieuwe apparaat aan zijn poortburen en geeft het de naam. Het nieuwe apparaat moet op fabrieksinstellingen staan (geen naam)."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 68,
+  "q": "Siemens S7 GET / PUT-communicatie mislukt. Een veelvoorkomende oorzaak?",
+  "a": [
+   "PUT / GET-toegang is niet ingeschakeld in de beveiligingsinstellingen van de CPU",
+   "PROFINET ondersteunt geen S7-communicatie tussen twee CPU’s",
+   "De HMI is uitgeschakeld en GET / PUT loopt via de HMI",
+   "De twee CPU’s zitten in TIA Portal niet in hetzelfde PROFINET IO-systeem"
+  ],
+  "why": "De optie heet Permit access with PUT / GET from remote partner. S7-1200 / 1500 blokkeren dit standaard."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 69,
+  "q": "Kleur en draden van een typische PROFINET-kabel?",
+  "a": [
+   "Groen, 4 draden (2 paren) voor 100 Mbit/s, M12 of RJ45",
+   "Paars, 2 draden (1 paar), met 9-polige Sub-D-stekkers",
+   "Gele platte kabel, 2 draden, met doorborende contacten",
+   "Oranje, 8 draden (4 paren) voor 10 Gbit/s, alleen RJ45"
+  ],
+  "why": "Fast-connect-stekkers strippen en verbinden in het veld."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 70,
+  "q": "Op welk protocol is EtherNet/IP gebouwd?",
+  "a": [
+   "CIP (Common Industrial Protocol), zoals DeviceNet",
+   "Modbus TCP, met extra functiecodes voor I/O",
+   "PROFIBUS DP, verpakt in standaard Ethernet-frames",
+   "HTTP, hetzelfde protocol dat webbrowsers gebruiken"
+  ],
+  "why": "Beheerd door ODVA; het hoofdnetwerk voor Rockwell / Allen-Bradley."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 71,
+  "q": "Wat is de RPI?",
+  "a": [
+   "Requested Packet Interval: hoe vaak cyclische I/O-data wordt verstuurd",
+   "Remote Programming Interface: de poort voor online wijzigingen",
+   "Rockwell Product Identifier: het catalogusnummer van het apparaat",
+   "Ring Protection Interval: de tijd die een DLR-ring nodig heeft om te herstellen"
+  ],
+  "why": "Meestal 2–50 ms; snellere RPI = meer belasting."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 72,
+  "q": "Impliciete en expliciete messaging?",
+  "a": [
+   "Impliciet: cyclische I/O (UDP 2222). Expliciet: request / response, zoals MSG",
+   "Impliciet: request / response, zoals MSG. Expliciet: cyclische I/O-data",
+   "Impliciet: platte, onversleutelde data. Expliciet: data versleuteld met TLS",
+   "Impliciet: data op koperkabel. Expliciet: data op glasvezelkabel"
+  ],
+  "why": "Impliciet gebruikt UDP 2222, expliciet TCP 44818. Lees een regelaarparameter met een MSG; laat de regelaar draaien met impliciete I/O."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 73,
+  "q": "Produced / consumed tags worden gebruikt voor…",
+  "a": [
+   "Cyclische gegevensuitwisseling tussen twee Logix-controllers",
+   "HMI-alarmmeldingen van de PLC naar het paneel sturen",
+   "Nieuwe firmware in de I/O-modules van het rek laden",
+   "Alleen veiligheidsdata, tussen twee GuardLogix-controllers"
+  ],
+  "why": "Eén controller produceert een tag, de andere consumeert hem met een RPI."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 74,
+  "q": "Waarom IGMP snooping inschakelen op switches met EtherNet/IP?",
+  "a": [
+   "Anders wordt multicast-I/O naar elke poort geflood en raken apparaten overbelast",
+   "Het versleutelt al het I/O-verkeer, zodat niemand op het netwerk het kan lezen",
+   "Het geeft elk nieuw apparaat op het netwerk automatisch een IP-adres",
+   "Het is nodig zodat de PLC zijn apparaten via hun apparaatnaam kan vinden"
+  ],
+  "why": "Of gebruik unicast-verbindingen, die de meeste nieuwe apparaten ondersteunen."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 75,
+  "q": "DLR is…",
+  "a": [
+   "Device Level Ring: ringredundantie voor EtherNet/IP, herstel in ~3 ms",
+   "Data Logging Record: een bestand dat alle berichten op het netwerk logt",
+   "Dual Loop Relay: een veiligheidsrelais met twee kanalen voor noodstops",
+   "Direct Link Request: een expliciet bericht dat een andere PLC leest"
+  ],
+  "why": "Apparaten met twee poorten en een ingebouwde switch vormen de ring."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 76,
+  "q": "Een Ethernet-module toont connection timed out voor één apparaat. Typische oorzaken?",
+  "a": [
+   "Verkeerd IP, apparaat uit, slechte kabel of poort, RPI te snel, verkeerde keying",
+   "Een bug in de ladderlogica van de hoofdroutine van het programma",
+   "Te veel tags op de HMI-schermen, dus de PLC-CPU raakt overbelast door verzoeken",
+   "Een lage controllerbatterij, dus de module verliest zijn instellingen"
+  ],
+  "why": "Controleer de moduleigenschappen, de webpagina van het apparaat en de switchpoort. Electronic keying moet overeenkomen met het echte apparaat."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 77,
+  "q": "Wat maakt EtherCAT snel?",
+  "a": [
+   "Eén frame passeert alle apparaten; elk leest en schrijft zijn data on the fly",
+   "Het gebruikt altijd 10 Gbit/s glasvezelkabel tussen al zijn apparaten",
+   "Elk apparaat krijgt een eigen frame en de master stuurt ze allemaal parallel",
+   "Het stuurt alleen waarden die veranderd zijn, dus de meeste cycli bevatten geen data"
+  ],
+  "why": "Cyclustijden van 100 µs en minder met honderden I/O."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 78,
+  "q": "Distributed clocks in EtherCAT dienen voor…",
+  "a": [
+   "Alle apparaten op één tijd synchroniseren, jitter ruim onder 1 µs",
+   "Dezelfde datum en tijd tonen op elk HMI-paneel van de lijn",
+   "Elk EtherCAT-frame met een tijdstempel loggen voor diagnose",
+   "Elk apparaat een eigen cyclustijd geven, zodat ze onafhankelijk draaien"
+  ],
+  "why": "Nodig voor multi-as motion."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 79,
+  "q": "Kun je een gewone Ethernet-switch tussen EtherCAT-apparaten zetten?",
+  "a": [
+   "Nee: binnen het segment zijn apparaten in een keten geschakeld; gebruik junction-modules",
+   "Ja: elke standaard unmanaged switch werkt, zoals bij PROFINET RT",
+   "Ja, maar alleen een managed switch met IGMP snooping ingeschakeld",
+   "Nee: EtherCAT gebruikt geen Ethernet-frames, dus de switch gooit ze weg"
+  ],
+  "why": "EtherCAT gebruikt standaard Ethernet-frames, maar elk apparaat verwerkt ze on the fly. Vertakkingen gebruiken junction-modules, geen switches."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 80,
+  "q": "Welk bestand beschrijft een EtherCAT-apparaat?",
+  "a": [
+   "ESI (EtherCAT Slave Information, XML)",
+   "GSDML (Generic Station Description, XML)",
+   "EDS (Electronic Data Sheet, tekst)",
+   "IODD (IO Device Description, XML)"
+  ],
+  "why": "Beckhoff TwinCAT, Omron Sysmac en CODESYS scannen de bus en koppelen de ESI."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 81,
+  "q": "Safety over EtherCAT heet…",
+  "a": [
+   "FSoE (Fail Safe over EtherCAT)",
+   "PROFIsafe, zoals op PROFINET",
+   "CIP Safety, zoals op EtherNet/IP",
+   "SafetyBUS p over EtherCAT"
+  ],
+  "why": "Net als PROFIsafe en CIP Safety gebruikt het het black-channelprincipe."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 82,
+  "q": "Waarvoor wordt OPC UA vooral gebruikt?",
+  "a": [
+   "Gestructureerde, beveiligde data uitwisselen tussen PLC’s, SCADA, MES en IT",
+   "Snelle cyclische I/O tussen een PLC en zijn sensoren, met cycli van 100 µs",
+   "Veiligheidssignalen zoals noodstops tussen twee veiligheids-PLC’s",
+   "Motion control van servoregelaars met jitter en synchronisatie in microseconden"
+  ],
+  "why": "Ingebouwd in S7-1500, Logix (ingebouwd op nieuwe 5580 / 5380-firmware; oudere via FactoryTalk Linx of een gateway), CODESYS, TwinCAT, Omron NX."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 83,
+  "q": "Standaardpoort van een OPC UA-server (opc.tcp)?",
+  "a": [
+   "4840",
+   "502",
+   "1883",
+   "44818"
+  ],
+  "why": "Certificaten moeten aan beide kanten vertrouwd zijn voordat een beveiligde verbinding werkt."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 84,
+  "q": "OPC UA-verbinding geweigerd, certificate untrusted. Wat doe je?",
+  "a": [
+   "Het certificaat van elke kant vertrouwen: client op de server, server op de client",
+   "Het IP-adres van de server wijzigen, zodat de client hem als nieuw ziet",
+   "De PLC-firewall voorgoed uitschakelen, zodat alle clients kunnen verbinden",
+   "De PLC-firmware opnieuw installeren, zodat er een nieuw certificaat op wordt gemaakt"
+  ],
+  "why": "Security mode None is alleen voor tests."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 85,
+  "q": "MQTT werkt met…",
+  "a": [
+   "Een broker: apparaten publiceren naar topics, anderen abonneren erop",
+   "Polling: de client leest om beurten registers van elke server",
+   "Een token ring: alleen het apparaat met het token mag data sturen",
+   "Apparaatnamen: de controller wijst IP’s toe en wisselt dan I/O uit"
+  ],
+  "why": "Licht, goed voor de cloud en IIoT. Sparkplug B definieert de topics en payload voor de industrie."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 86,
+  "q": "Standaardpoorten van MQTT?",
+  "a": [
+   "1883 (plain), 8883 (TLS)",
+   "502 (plain), 802 (TLS)",
+   "80 (plain), 443 (TLS)",
+   "44818 (plain), 2222 (TLS)"
+  ],
+  "why": "Gebruik TLS en authenticatie buiten het machinenetwerk."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 87,
+  "q": "OPC Classic (DA) tegenover OPC UA?",
+  "a": [
+   "OPC DA: alleen Windows, gebruikt DCOM. OPC UA: elk platform, ingebouwde beveiliging",
+   "OPC DA: de nieuwere, elk platform. OPC UA: ouder, alleen Windows, gebruikt DCOM",
+   "Ze zijn identiek; UA is alleen de nieuwe naam voor hetzelfde protocol",
+   "OPC DA: alleen voor Siemens-PLC’s. OPC UA: alleen voor Rockwell-PLC’s"
+  ],
+  "why": "Veel oude SCADA-systemen gebruiken OPC DA nog via gateways."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 88,
+  "q": "Wat is het black-channelprincipe?",
+  "a": [
+   "De veiligheidslaag voegt eigen controles toe, dus het netwerk eronder hoeft niet veilig te zijn",
+   "Veiligheidsdata moet over een eigen zwarte kabel lopen, los van normale data",
+   "Veiligheidsdata is versleuteld, zodat niemand het op het netwerk kan wijzigen",
+   "Veiligheidssignalen zijn rechtstreeks bedraad, dus gebruiken geen netwerk"
+  ],
+  "why": "Controles: teller, CRC, timeout, adressen. PROFIsafe, CIP Safety en FSoE werken allemaal zo."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 89,
+  "q": "Welk veiligheidsprotocol draait op PROFINET?",
+  "a": [
+   "PROFIsafe",
+   "CIP Safety",
+   "openSAFETY",
+   "SafetyBUS p"
+  ],
+  "why": "Elk veiligheidsapparaat heeft een F-adres (PROFIsafe-adres), ingesteld op het apparaat en in de configuratie."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 90,
+  "q": "Een veiligheidsapparaat op het netwerk meldt watchdog time exceeded. Wat betekent dat?",
+  "a": [
+   "Een veiligheidsbericht kwam te laat; het apparaat ging naar zijn veilige toestand",
+   "Het veiligheidsprogramma heeft een logische fout en moet opnieuw gecompileerd worden",
+   "De hardware van het apparaat is kapot en moet direct vervangen worden",
+   "De veiligheidskabel is te kort voor de ingestelde update time"
+  ],
+  "why": "Controleer de netwerkbelasting, de update time en de watchdog-instelling. De watchdog moet langer zijn dan de slechtste netwerkvertraging."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 91,
+  "q": "Een PROFINET-apparaat toont een rode BF-LED (bus fault). Eerste controles?",
+  "a": [
+   "Kabel en poort-LED’s, apparaatnaam en IP, het juiste GSDML in het project",
+   "Eerst de CPU vervangen, want een BF-LED betekent dat de CPU defect is",
+   "Het PLC-programma wijzigen, want een BF-LED betekent een bug in de logica",
+   "De scan time korter maken, zodat de CPU weer sneller met het apparaat kan praten"
+  ],
+  "why": "Controleer ook de juiste apparaat- / GSDML-versie. De online diagnose en de topologieweergave tonen welk apparaat en welke poort."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 92,
+  "q": "Twee apparaten met hetzelfde IP-adres. Symptoom?",
+  "a": [
+   "Beide verliezen af en toe de verbinding; het apparaat valt met tussenpozen uit",
+   "Er gebeurt niets: de switch geeft elk gewoon een nieuw adres",
+   "Het netwerk wordt sneller, omdat de twee apparaten het werk delen",
+   "Alleen de HMI werkt niet meer; de PLC en al zijn I/O blijven normaal draaien"
+  ],
+  "why": "Beide apparaten antwoorden voor hetzelfde IP, dus pakketten gaan naar de een of de ander. Houd een IP-lijst bij; veel apparaten detecteren dubbele adressen."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 93,
+  "q": "Welke tool toont de echte pakketten op een industrieel Ethernet-netwerk?",
+  "a": [
+   "Wireshark, op een mirror-poort of een network tap",
+   "Excel, met de PLC-data als CSV-bestand geëxporteerd",
+   "De PLC watch table, in online monitoring-modus",
+   "Een multimeter, op de TX- en RX-pennen van de stekker"
+  ],
+  "why": "Filters: pn_rt (PROFINET), enip / cip, mbtcp (Modbus TCP)."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 94,
+  "q": "Een RS-485-netwerk heeft alleen fouten als een grote motor start. Waarschijnlijk?",
+  "a": [
+   "Storing: controleer afscherming, aarding, kabelroute en afsluiting",
+   "De baudrate is te laag voor de extra data van de motor",
+   "Een verkeerd IP-adres, dat alleen telt terwijl de grote motor draait",
+   "De PLC is te traag om de bus te scannen terwijl de motor start"
+  ],
+  "why": "Houd buskabels minstens 20 cm van motorkabels en kruis ze haaks."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 95,
+  "q": "Hoe beveilig je een machinenetwerk (cyberbeveiliging)?",
+  "a": [
+   "Segmenteren, ongebruikte poorten sluiten, wachtwoorden en updates gebruiken (IEC 62443)",
+   "Rechtstreeks met internet verbinden, zodat de machinebouwer snel kan helpen",
+   "De standaardwachtwoorden houden, zodat servicemedewerkers altijd kunnen inloggen",
+   "Niets nodig: PLC’s gebruiken protocollen die hackers niet kennen"
+  ],
+  "why": "IEC 62443: defense in depth. Celzones, een firewall naar kantoor, certificaten, firmware-updates: meerdere lagen, niet één."
+ },
+ {
+  "bank": "QUIZ_NET",
+  "i": 96,
+  "q": "Toegang op afstand tot een machine voor de bouwer. De veilige manier?",
+  "a": [
+   "Een VPN-gateway, alleen aan wanneer nodig, gelogd, goedgekeurd door de klant",
+   "Port forwarding op de kantoorrouter rechtstreeks naar het IP-adres van de PLC",
+   "Een permanente TeamViewer op de HMI, zonder wachtwoord, voor snelle hulp",
+   "Een wifi-hotspot in de schakelkast, met het standaardwachtwoord"
+  ],
+  "why": "Veel incidenten beginnen bij een open verbinding op afstand."
+ }
+]

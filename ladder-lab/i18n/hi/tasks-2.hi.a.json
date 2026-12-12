@@ -1,0 +1,351 @@
+[
+ {
+  "id": "tank",
+  "level": 5,
+  "plant": "tank",
+  "title": "Tank का level control (hysteresis)",
+  "brief": "START से automatic mode चालू होता है, STOP से बंद। Auto में pump (Q0.0) <b>LOW switch के नीचे level जाने पर चालू होता है</b> और <b>HIGH switch पर बंद हो जाता है</b>, फिर level दोबारा कम होने तक रुका रहता है। Auto बंद हो तो pump कभी नहीं चलना चाहिए।",
+  "hints": [
+   "Pump को low level से “set” और high level से “reset” करें। इसी को hysteresis कहते हैं, और इससे pump बार-बार चालू-बंद नहीं होता।",
+   "START/STOP से एक Auto memory bit (M0.0) latch करें।"
+  ],
+  "tests": [
+   "High तक भरता है",
+   "रुकता है, फिर दोबारा भरता है (hysteresis)",
+   "Stop से auto बंद होता है"
+  ]
+ },
+ {
+  "id": "cylinders-abc",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinder sequence A+ B+ C+ C− B− A−",
+  "brief": "सभी cylinders home पर हों और <b>START</b> दबाया जाए, तो एक cycle चलाएँ: पहले A बाहर, फिर B बाहर, फिर C बाहर, फिर C वापस, B वापस, A वापस। हर move तभी शुरू हो जब sensor पिछले move की पुष्टि कर दे। <b>STOP</b> से cycle abort होता है: सभी valves बंद। Machine अपने आप दोबारा शुरू नहीं होती।",
+  "hints": [
+   "Memory bits इस्तेमाल करें: M0.0 = cycle चल रहा है, M0.1 = return phase (C के अंत तक पहुँचने पर set होता है)।",
+   "Y1 = M0.0 AND NOT(return AND B home)। Y2 और Y3 के लिए पीछे की तरफ से सोचें।"
+  ],
+  "tests": [
+   "सही sequence",
+   "सिर्फ एक cycle",
+   "STOP से abort"
+  ]
+ },
+ {
+  "id": "step-machine",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Step number वाली state machine",
+  "brief": "<b>A+ B+ A− B−</b> को state machine के रूप में बनाएँ, step number <b>MW0</b> में रहेगा: 0 = idle, 1 = A बाहर, 2 = B बाहर, 3 = A वापस, 4 = B वापस, फिर 0। START (A और B home पर होने पर) से 0 → 1 होता है। STOP से step 0 हो जाता है। Outputs step number से decode करें।",
+  "hints": [
+   "हर transition के लिए एक rung: CMP(MW0==n) AND condition → MOV(n+1,MW0)।",
+   "फिर हर output के लिए एक rung: Y1 steps 1 और 2 में ON, Y2 steps 2 और 3 में ON।"
+  ],
+  "tests": [
+   "Step register इस्तेमाल हुआ",
+   "Sequence A+ B+ A− B−",
+   "STOP से reset"
+  ]
+ },
+ {
+  "id": "garage",
+  "level": 5,
+  "plant": "garage",
+  "title": "Garage door का project",
+  "brief": "OPEN से motor ऊपरी limit तक UP चलता है। CLOSE से निचली limit तक DOWN चलता है। STOP से रुक जाता है। Door चलते समय warning light flash होती है। बंद होते समय अगर <b>safety beam</b> कट जाए, तो door को रुकना और <b>पूरा खुलने तक reverse</b> होना चाहिए। UP और DOWN कभी एक साथ ON नहीं होने चाहिए।",
+  "hints": [
+   "Limit switches और interlocks के साथ दो latched rungs, बिल्कुल reversing motor की तरह।",
+   "“Reverse” request को memory bit में याद रखें, क्योंकि अगले scan में DOWN coil पहले ही बंद हो चुकी होती है।",
+   "Flash: SM0.5 AND (UP OR DOWN)।"
+  ],
+  "tests": [
+   "Limit तक खुलता है",
+   "Limit तक बंद होता है",
+   "STOP से रुकता है",
+   "Safety beam से reverse होता है",
+   "Warning light flash होती है",
+   "बंद होते समय भी warning light flash होती है"
+  ],
+  "never": [
+   "UP और DOWN एक साथ ON थे।"
+  ]
+ },
+ {
+  "id": "cyl-cycle-stop",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: continuous cycle और cycle-stop",
+  "brief": "START से <b>A+ B+ A− B−</b> की <b>continuous</b> cycling शुरू होती है। <b>STOP</b> (NC wired) दबाना <b>cycle stop</b> है: machine मौजूदा cycle पूरा करके दोनों cylinders को home पर रखकर रुकती है। यह stroke के बीच में नहीं रुकनी चाहिए।",
+  "hints": [
+   "START/STOP से एक “run request” bit latch करें। STOP सिर्फ request को clear करता है।",
+   "Step number MW0 इस्तेमाल करें। Step 0 → 1 के लिए run request AND दोनों cylinders home पर होने चाहिए। आखिरी step हमेशा 0 पर लौटता है, इसलिए नया cycle तभी शुरू होता है जब request अभी भी ON हो।"
+  ],
+  "tests": [
+   "लगातार cycle चलता है",
+   "STOP से cycle पूरा होकर रुकता है"
+  ]
+ },
+ {
+  "id": "cyl-dwell",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: clamp, stamp और dwell",
+  "brief": "एक press station: <b>A+</b> part को clamp करता है, <b>B+</b> उस पर stamp लगाता है और <b>2 s तक रुका रहता है</b> (dwell), फिर <b>B−</b>, फिर <b>A−</b> से part release होता है। हर START पर एक cycle, सिर्फ home से। STOP से abort (दोनों valves बंद)।",
+  "hints": [
+   "छह steps: 0 idle, 1 clamp, 2 stamp, 3 dwell (TON 2 s), 4 stamp वापस, 5 unclamp।",
+   "Y1 steps 1–4 में ON रहता है: CMP(MW0>=1) CMP(MW0<=4) series में। Y2 steps 2–3 में।"
+  ],
+  "tests": [
+   "Sequence A+ B+ B− A−",
+   "Stamp 2 s तक रुका रहता है",
+   "STOP से abort"
+  ]
+ },
+ {
+  "id": "cyl-parallel",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: एक साथ होने वाले moves",
+  "brief": "<b>A और C एक साथ बाहर</b> जाते हैं। जब <b>दोनों</b> बाहर हों, तभी <b>B</b> बाहर जाता है। B बाहर आ जाए तो <b>तीनों एक साथ वापस</b> आते हैं। Cycle तब खत्म होता है जब सब home पर हों। हर START पर एक cycle; STOP से abort।",
+  "hints": [
+   "एक step एक साथ दो sensors का इंतज़ार कर सकता है: NO(A1) NO(C1) series में।",
+   "Idle पर तभी लौटें जब A0, B0 और C0 तीनों ON हों।"
+  ],
+  "tests": [
+   "A और C साथ, फिर B",
+   "सब साथ वापस आते हैं"
+  ]
+ },
+ {
+  "id": "drill-station",
+  "level": 5,
+  "plant": "drill",
+  "title": "Drilling station का sequence",
+  "brief": "START (part मौजूद, drill ऊपर, clamp खुला): ① <b>clamp</b> करें, clamped होने तक ② <b>spindle ON + feed down</b>, निचली limit तक ③ <b>feed up</b> (spindle अभी भी ON), ऊपरी limit तक ④ <b>unclamp</b>, 0.6 s रुकें ⑤ 1 s के लिए <b>eject</b>, पूरा। Cycle के दौरान cycle lamp ON। Cycle के दौरान <b>STOP</b>: spindle और feed down बंद, drill ऊपर लौटे, unclamp हो। अगले cycle के लिए नया part चाहिए।",
+  "hints": [
+   "Step number MW0 0–5, साथ में step 6 = “STOP के बाद retract”।",
+   "Clamp steps 1–3 में, spindle 2–3 में, feed down 2 में, feed up 3 और 6 में, ejector 5 में।",
+   "Feed down और feed up को एक-दूसरे के NC contacts से interlock करें।"
+  ],
+  "tests": [
+   "Drill करके part eject करता है",
+   "नया part चाहिए",
+   "STOP से drill वापस ऊपर जाता है"
+  ],
+  "never": [
+   "Feed down और up एक साथ ON थे।"
+  ]
+ },
+ {
+  "id": "oven",
+  "level": 5,
+  "plant": "oven",
+  "title": "Industrial oven का bake cycle",
+  "brief": "START (door बंद): ① 180 °C तक <b>preheat</b> ② <b>10 s bake</b>, 170–180 °C बनाए रखते हुए (heater 170 से नीचे ON, 180 पर OFF) ③ heater OFF, door खुलने तक <b>buzzer</b>। <b>Fan</b> heating के दौरान और उसके <b>5 s बाद</b> तक चलता है। Heating के दौरान door खोलने या STOP दबाने से abort (heater तुरंत OFF)। Baking lamp ①–② में ON।",
+  "hints": [
+   "Steps: 0 idle, 1 preheat, 2 bake (TON 10 s), 3 done।",
+   "Hysteresis bit: 170 °C से नीचे SET, 180 °C पर RESET। Heater = वह bit AND door closed (heater rung में interlock)।",
+   "Fan: 5 s का TOF, जिसे “step 1 या 2” से feed किया जाए।"
+  ],
+  "tests": [
+   "अच्छी tray को bake करता है",
+   "Fan 5 s और चलता है",
+   "Door interlock",
+   "Door खुला हो तो start नहीं होता"
+  ]
+ },
+ {
+  "id": "cyl-abba-c",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: A+ B+ B− A− C+ C−",
+  "brief": "हर START पर एक cycle (home से): <b>A बाहर, B बाहर, B वापस, A वापस, C बाहर, C वापस</b>। हर move अपने sensor का इंतज़ार करता है। STOP से abort।",
+  "hints": [
+   "MW0 में छह motion steps। Y1 steps 1–3 में ON, Y2 step 2 में, Y3 step 5 में।"
+  ],
+  "tests": [
+   "Sequence",
+   "STOP"
+  ]
+ },
+ {
+  "id": "cyl-modes",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: OFF / MANUAL / AUTO modes",
+  "brief": "असली machines में एक <b>mode selector</b> होता है। यहाँ यह 3-position switch है: <b>OFF</b> (I1.0 = 0, I1.1 = 0), <b>MANUAL</b> (I1.0 = 1) और <b>AUTO</b> (I1.1 = 1)। <b>OFF</b>: कुछ नहीं चलता। <b>MANUAL</b>: jog buttons A, B, C (I1.2 … I1.4) दबाए रखने तक एक-एक cylinder चलाते हैं (hold-to-run)। Interlock चालू रहता है: <b>B तभी बाहर जा सकता है जब A बाहर हो</b>। START कुछ नहीं करता। <b>AUTO</b>: jog buttons कुछ नहीं करते; home से START एक cycle <b>A+ B+ C+ C− B− A−</b> चलाता है। Cycle के बीच में AUTO से बाहर जाने पर cycle <b>abort</b> हो जाता है (step वापस 0), और अगले cycle के लिए home से नया START चाहिए। STOP भी abort करता है।",
+  "hints": [
+   "AUTO sequence को हमेशा की तरह MW0 के step number से लिखें। सिर्फ 0 → 1 transition को AUTO bit (I1.1) चाहिए; एक अतिरिक्त rung NC(I1.1) MOV(0,MW0) selector के AUTO से हटने पर cycle abort करती है।",
+   "हर valve दो बार न लिखें! Steps से “AUTO को A चाहिए” bits (M1.0 … M1.2) set करवाएँ, फिर हर valve के लिए एक rung: (AUTO AND step bit) OR (MANUAL AND jog button)।",
+   "Interlock contact (A बाहर, I0.3) को valve B की MANUAL branch में लगाएँ। AUTO sequence इसे पहले से सुनिश्चित करता है।"
+  ],
+  "tests": [
+   "OFF: कुछ नहीं चलता",
+   "MANUAL: jog A hold-to-run है",
+   "MANUAL: B सिर्फ तब जब A बाहर हो",
+   "MANUAL: START को ignore किया जाता है",
+   "AUTO: jog buttons ignore होते हैं",
+   "AUTO: एक cycle A+ B+ C+ C− B− A−",
+   "AUTO छोड़ने पर abort, अपने आप restart नहीं"
+  ]
+ },
+ {
+  "id": "cyl-once",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: sensors पर एक stroke",
+  "brief": "आपका पहला sensor-driven sequence। A को home (A0) पर रखकर <b>START</b> दबाएँ: cylinder <b>A, A1 तक बाहर जाता है</b>, फिर <b>अपने आप वापस</b> आता है। हर दबाने पर एक stroke: START दबाए रखने से stroke दोहराया नहीं जाना चाहिए। <b>STOP</b> A को तुरंत वापस भेजता है। कोई timers नहीं: reed switches बताते हैं कि cylinder कहाँ है।",
+  "hints": [
+   "“बाहर जाओ” को memory bit में याद रखें: home पर START से SET करें, A1 पहुँचने पर RST करें। Valve उस bit को follow करता है।",
+   "START के लिए edge contact P(I0.0) इस्तेमाल करें, वरना दबाया हुआ button A के home आते ही bit को दोबारा set कर देता है।"
+  ],
+  "tests": [
+   "एक stroke: A1 तक बाहर, फिर अपने आप वापस",
+   "START दबाए रखने पर सिर्फ एक stroke",
+   "हर नए press पर नया stroke",
+   "STOP से A वापस जाता है"
+  ]
+ },
+ {
+  "id": "cyl-repeat",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Cylinders: 3 strokes, फिर eject",
+  "brief": "एक riveting head (cylinder A) को <b>3 बार</b> strike करना है, फिर cylinder <b>B part को eject</b> करता है (B+ B−)। एक START = एक part। Strokes को counter <b>C0</b> से गिनें; तीसरे stroke के बाद sequence दोबारा strike करने के बजाय eject step पर जाता है। अगले START पर फिर से 3 strokes होने चाहिए। STOP से abort।",
+  "hints": [
+   "Steps: 0 idle, 1 A बाहर, 2 A वापस, 3 B बाहर, 4 B वापस। Step 2 के DO exits हैं: वापस 1 पर (3 से कम strokes) या आगे 3 पर (पूरा)।",
+   "Rung “step 2 AND A home” पर CTU(C0,3) हर stroke पर एक बार गिनता है, क्योंकि step उसी scan में बदल जाता है।",
+   "Counter को step 0 में reset करें, वरना दूसरे part पर सिर्फ एक stroke मिलेगा।"
+  ],
+  "tests": [
+   "A के 3 strokes, फिर B eject करता है",
+   "अगला START फिर 3 strokes देता है",
+   "STOP से abort"
+  ]
+ },
+ {
+  "id": "pp-feed",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Pick & place 1/8: magazine से part feed करें",
+  "brief": "Pick & place station से मिलिए। पहला काम: <b>ejector</b> (spring-return cylinder, Q0.0)। <b>START</b> दबाएँ: अगर magazine में parts हैं, pickup खाली है और ejector home पर है, तो एक part बाहर धकेलें: <b>A1 तक extend, फिर A0 तक retract</b>। हर START पर एक part। Pickup पर part होते हुए कभी न धकेलें (यह jam है)। Magazine खाली होने पर <b>Amber lamp</b> Q1.1। STOP से abort।",
+  "hints": [
+   "Steps: 0 idle, 1 ejector बाहर (A1 का इंतज़ार), 2 ejector वापस (A0 का इंतज़ार)।",
+   "“क्या मैं start कर सकता हूँ?” की सारी conditions 0 → 1 rung पर series में जाती हैं: P(START), magazine में parts (I0.6), NC part at pickup (I0.5), ejector home (I0.3)।"
+  ],
+  "tests": [
+   "हर START पर एक part",
+   "Pickup भरा हो तो feed नहीं",
+   "Part उठा लिए जाने पर फिर feed करता है",
+   "Magazine खाली: amber lamp, feed नहीं"
+  ]
+ },
+ {
+  "id": "pp-axis",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Pick & place 2/8: sensor तक move करें",
+  "brief": "X axis एक rodless cylinder है जो <b>5/3 closed-centre valve</b> पर चलता है: Q0.1 = दाएँ move, Q0.2 = बाएँ move, <b>दोनों OFF = जहाँ है वहीं ठीक रुक जाता है</b>। इसका कोई fixed stroke नहीं है: जहाँ <b>आप</b> इसे बंद करें, वहीं रुकता है, इसलिए इसे <b>station sensor</b> से रोकें। <b>START</b> दबाएँ (axis pickup पर, Z ऊपर): दाएँ move करें और <b>chute sensor (I1.1) पर रुकें</b>, 1 s रुकें, <b>conveyor sensor</b> (I1.2) तक आगे जाएँ, 1 s रुकें, फिर <b>pickup</b> (I1.0) पर लौटें। <b>STOP</b> axis को तुरंत रोकता है (दोनों coils OFF)। Pickup से दूर रुकी हालत में <b>RESET</b> इसे home ले आता है।",
+  "hints": [
+   "हर move एक step है जो अपने sensor पर खत्म होता है: step 1 “chute तक दाएँ”, step 3 “conveyor तक दाएँ”, step 5 “pickup तक बाएँ”।",
+   "दोनों coils कभी ON न करें। हर coil के लिए एक rung, steps से decode करें: X right steps 1 और 3 में, X left steps 5 और 9 (homing) में।",
+   "Homing step 9: CMP(MW0==0) NO(RESET) NC(at pickup) → 9; pickup पर पहुँचने पर step 9 → 0।"
+  ],
+  "tests": [
+   "Chute sensor पर ठीक रुकता है, 1 s इंतज़ार करता है",
+   "पूरी trip: chute, conveyor, वापस pickup",
+   "STOP से axis रुकता है, RESET उसे home लाता है"
+  ]
+ },
+ {
+  "id": "pp-pick",
+  "level": 5,
+  "plant": "pickplace",
+  "title": "Pick & place 3/8: bistable valve और vacuum",
+  "brief": "Gripper (Z) एक <b>bistable 5/2 valve</b> पर चलता है: DOWN के लिए एक coil (Q0.3), UP के लिए एक coil (Q0.4)। छोटा pulse काफी है: <b>valve आखिरी coil को याद रखता है</b>, चाहे दोनों coils OFF हों या power चली जाए। दोनों coils कभी एक साथ energise न करें। Gripper को test करें: pickup पर part के साथ <b>START</b> (“pickup पर metal part रखें”): Z नीचे जाए, Z down आने तक, <b>vacuum ON</b> (Q0.5), <b>vacuum OK</b> (I1.5) का इंतज़ार, Z ऊपर, part को <b>1 s</b> दिखाएँ, Z नीचे, <b>vacuum OFF</b>, vacuum OK जाने तक इंतज़ार, Z ऊपर।",
+  "hints": [
+   "हर coil सिर्फ उसी step में चलाएँ जिसमें move हो: Z down coil steps 1 और 5 में, Z up coil steps 3 और 7 में। Step 2 (पकड़ना) में कोई coil ON नहीं है, और gripper नीचे ही रहता है: यही bistable valve है।",
+   "Vacuum को कई steps तक ON रहना है: इसे range की तरह decode करें, CMP(MW0>=2) CMP(MW0<=5)।",
+   "Timer का नहीं, vacuum switch का इंतज़ार करें: “vacuum OK” साबित करता है कि part सच में पकड़ा गया है।"
+  ],
+  "tests": [
+   "Part उठाता है; coil के बिना भी valve नीचे रहता है",
+   "Part को वापस रखकर ऊपर लौटता है",
+   "Part के बिना कुछ नहीं होता"
+  ]
+ },
+ {
+  "id": "track-1",
+  "level": 5,
+  "plant": "tracking",
+  "title": "Part tracking 1/3: खराब parts reject करें",
+  "brief": "Parts pockets में चलते हैं। <b>Camera</b> inspection station पर हर pocket को judge करता है; <b>air jet</b> <b>6 pockets आगे</b> लगा है, यानी बीच में छह तक दूसरे parts हैं। START/STOP conveyor चलाते हैं। हर बार नया pocket आने पर (<b>pitch cam का rising edge</b> I0.2) एक bit register को एक जगह shift करें और उसके पहले bit में “यहाँ खराब part” डालें। जब कोई pocket aligned हो (cam ON), तो अगर position 6 का bit set है तो air jet चलाएँ। अच्छे parts और खाली pockets पर कभी हवा नहीं चलनी चाहिए। Conveyor रुककर दोबारा चलने पर भी tracking सही रहनी चाहिए।",
+  "hints": [
+   "“यहाँ खराब” = Part present AND NOT Part OK (दोनों तब valid हैं जब cam ON हो)।",
+   "P(I0.2) SHRB(M0.1,M10.0,8): हर shift के बाद M10.0 camera वाला pocket है, M10.1 उससे पहले वाला … M10.6 air jet वाला pocket।",
+   "Shift pitch cam पर करें, समय पर कभी नहीं: conveyor रुकने पर register भी रुक जाता है।"
+  ],
+  "tests": [
+   "हर खराब part उड़ाया जाता है, कोई अच्छा नहीं",
+   "STOP और फिर START: tracking सही रहती है",
+   "खराब batch भी reject होता है"
+  ]
+ },
+ {
+  "id": "furn-2",
+  "level": 5,
+  "plant": "furnace",
+  "title": "Furnace 2/4: knob से setpoint (scaling)",
+  "brief": "Operator <b>potentiometer</b> से temperature set करता है: 0–10 V से <b>AIW6 = 0 … 27648</b> (Siemens की standard range) मिलता है, जो <b>0 … 300 °C</b> के लिए है। इसे <b>MW20</b> में °C में बदलें, फिर इस्तेमाल करें: heater <b>setpoint − 5</b> से नीचे ON, <b>setpoint + 5</b> पर OFF, ready lamp <b>setpoint ± 10</b> पर। ध्यान रहे: एक word में ज़्यादा से ज़्यादा <b>32767</b> आ सकता है, इसलिए AIW6 × 300 उसमें नहीं समाता!",
+  "hints": [
+   "Scaling: °C = AIW6 × 300 / 27648। 27648 × 300 की value 32767 से कहीं बड़ी है, इसलिए पहले multiply करने पर नतीजा गलत आता है (overflow)।",
+   "इसके बजाय divide करें: 27648 / 300 = 92.16, यानी °C ≈ AIW6 / 92। असली PLCs 32-bit या REAL maths इस्तेमाल करते हैं (TIA Portal में NORM_X / SCALE_X, Rockwell में SCP)।",
+   "Switching points को words में रखें: SUB(MW20,5,MW21), ADD(MW20,5,MW22), और MW10 की तुलना उनसे करें: CMP(MW10<MW21)।"
+  ],
+  "tests": [
+   "Setpoint knob °C में पढ़ा गया (MW20)",
+   "100 °C बनाए रखता है",
+   "नया setpoint follow करता है",
+   "Knob setpoint पर ready lamp"
+  ]
+ },
+ {
+  "id": "furn-3",
+  "level": 5,
+  "plant": "furnace",
+  "title": "Furnace 3/4: sensor faults और safety trip",
+  "brief": "Analog sensors खराब होते हैं, और furnace को <b>safe</b> तरीके से fail होना चाहिए। <b>Sensor fault</b>: टूटा wire <b>32767</b> पढ़ता है, short circuit <b>−32768</b> पढ़ता है (यह बहुत <i>ठंडा</i> दिखता है, इसलिए naive program हमेशा heat करता रहेगा!)। <b>Over-temperature</b>: setpoint से 30 °C ऊपर। किसी भी alarm पर: heater बंद, furnace रुकती है, alarm lamp <b>flash</b> करता है, और <b>safety trip</b> (Q0.4) अलग से heater की power काट देता है, ताकि <b>welded heater contactor</b> होने पर भी furnace overheat न हो। <b>RESET</b> alarm तभी clear करता है जब उसका कारण खत्म हो चुका हो। <b>Door open</b>: खुले रहने तक heater और fan बंद, alarm नहीं।",
+  "hints": [
+   "असंभव values: CMP(AIW4>=32000) OR CMP(AIW4<=-500) → sensor-fault bit SET करें। Scaling से पहले raw value जाँचें।",
+   "Over-temperature का मतलब सिर्फ तब है जब sensor ठीक हो: NC(sensor fault) CMP(MW10>=setpoint+30) SET(over-temp)।",
+   "अलग trip क्यों? अगर heater contactor weld होकर बंद चिपक जाए, तो Q0.0 बंद करने से कुछ नहीं होता। Power काटने के लिए दूसरा, independent device चाहिए। असली safety limiters ऐसे ही काम करते हैं।"
+  ],
+  "tests": [
+   "Wire टूटा: heater बंद, trip, alarm flash करता है",
+   "Short circuit भी पकड़ा जाता है (यह ठंडा दिखता है!)",
+   "RESET सिर्फ sensor की मरम्मत के बाद",
+   "Welded contactor: over-temperature power को trip करता है",
+   "Door open: heater और fan बंद, alarm नहीं",
+   "100 °C बनाए रखता है"
+  ]
+ },
+ {
+  "id": "weigh-1",
+  "level": 5,
+  "plant": "weigher",
+  "title": "Bag filling 1/2: tare, coarse और fine",
+  "brief": "Load cell bag को तौलती है। Weighing module <b>gross</b> weight <b>10 g की units</b> में देता है (AIW8 = 2534 का मतलब 25.34 kg), bag समेत। हर खाली bag का weight थोड़ा अलग होता है, इसलिए <b>tare</b> करें: bag आते ही weight याद रखें और <b>net</b> weight <b>MW10</b> में दिखाएँ। START एक bag को <b>25.00 kg ± 0.05</b> तक भरता है: 23.00 kg तक <b>coarse</b> और fine gate दोनों खुले, फिर सिर्फ <b>fine</b>, फिर reading के <b>settle</b> होने का इंतज़ार (1 s) और bag <b>release</b>। Gate बंद होने पर जो material अभी <b>हवा में</b> है वह बाद में गिरता है: fine stream में <b>0.12 kg</b> हवा में रहता है।",
+  "hints": [
+   "Tare: P(bag in place) MOV(AIW8,MW11)। Net: SUB(AIW8,MW11,MW10)।",
+   "Fine gate जल्दी बंद करें, 25.00 − 0.12 = 24.88 kg (2488) पर। गिरता हुआ material bag को पूरा कर देता है। Real scales इसे “in-flight” या “preact” कहते हैं।",
+   "Coarse stream से reading उछलती है (impact): इसीलिए आखिरी फैसले सिर्फ fine stream से लिए जाते हैं, और नतीजा settle होने के बाद judge किया जाता है।"
+  ],
+  "tests": [
+   "Net weight दिखाता है (खाली bag = 0)",
+   "पहले coarse, फिर fine",
+   "एक bag 25.00 kg ± 0.05 तक भरा",
+   "ज़्यादा भारी खाली bag: tare उसे सही कर देता है",
+   "STOP से gates बंद"
+  ]
+ }
+]

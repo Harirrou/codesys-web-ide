@@ -1,0 +1,251 @@
+[
+ {
+  "id": "what-is-plc",
+  "title": "PLC क्या है, और ladder क्यों",
+  "summary": "एक मज़बूत computer जो switches पढ़ता है, फ़ैसला करता है, और motors व valves को बार-बार चलाता है।",
+  "body": "\n<h3>यह क्या है</h3>\n<p><b>PLC</b> (Programmable Logic Controller) एक industrial computer है, जो मशीनों को control करने के लिए बना है। <b>Inputs</b> (push buttons, limit switches, sensors) की wires इसमें आती हैं, और <b>outputs</b> (contactors, lamps, solenoid valves, buzzers) की wires इससे बाहर जाती हैं। बीच का program तय करता है कि कौन-से outputs ON होंगे।</p>\n<p><b>Ladder logic</b> (LD) उस program को लिखने का सबसे आम तरीका है। यह जान-बूझकर electrical drawing जैसा दिखता है: PLC से पहले मशीनें relays की अलमारियों से control होती थीं, जो आपस में wire की जाती थीं। Ladder ने वही नक्शा रखा, ताकि electricians नए controller को पहले ही दिन पढ़ सकें।</p>\n<h3>Ladder कैसे पढ़ें</h3>\n<ul>\n<li>दो खड़ी लाइनें <b>power rails</b> हैं। मान लें बायीं live है और दायीं neutral।</li>\n<li>इनके बीच की हर आड़ी लाइन एक <b>rung</b> है। Rung एक नियम है: <i>“अगर ये conditions हैं, तो यह output”</i>।</li>\n<li>बायीं तरफ़ की conditions <b>contacts</b> <code>-| |-</code> हैं। दायीं तरफ़ का नतीजा <b>coil</b> <code>-( )-</code> है।</li>\n<li>अगर “बंद” contacts का लगातार रास्ता बायीं rail को coil से जोड़ता है, तो coil <b>energised</b> होता है। PLC Start में powered wires हरी चमकती हैं।</li>\n</ul>\n[[sim:first]]\n<div class=\"callout where\"><b>PLC कहाँ मिलते हैं:</b> packaging lines, water treatment, car factories, elevators, HVAC, cranes, food और beverage, airports और warehouses के conveyors, oil और gas skids। हर वह जगह जहाँ motors, valves और sensors 24/7 चलने चाहिए।</div>\n<h3>सीधे PC या Arduino क्यों नहीं?</h3>\n<ul>\n<li><b>मज़बूत:</b> गर्मी, vibration और electrical noise के लिए बना है; दशकों चलता है।</li>\n<li><b>Deterministic:</b> यह हर कुछ milliseconds में वही scan दोहराता है, इसलिए timing का अनुमान लगाया जा सकता है।</li>\n<li><b>Maintain करना आसान:</b> technician ladder को live देखकर सुबह 3 बजे भी साफ़ पता लगा सकता है कि कौन-सा contact मशीन को रोक रहा है।</li>\n<li><b>Standard I/O:</b> 24 V DC inputs, relay या transistor outputs, analog cards, fieldbus।</li>\n</ul>",
+  "takeaways": [
+   "Inputs → program → outputs।",
+   "Rung एक नियम है: बायीं तरफ़ conditions, दायीं तरफ़ नतीजा।",
+   "बायीं rail से coil तक हरा रास्ता = output ON।"
+  ],
+  "mistakes": [
+   "यह सोचना कि ladder असली wiring है। यह एक program है। असली wiring PLC के terminals पर खत्म हो जाती है।"
+  ],
+  "sims": {
+   "first": {
+    "note": "बटन दबाए रखें। Contact बंद होता है, rung conduct करती है, और coil (lamp) ON हो जाता है।",
+    "inputs": {
+     "I0.0": "बटन"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "scan-cycle",
+  "title": "Scan cycle",
+  "summary": "सारे inputs पढ़ो → rungs ऊपर से नीचे solve करो → सारे outputs लिखो → दोहराओ।",
+  "body": "\n<h3>यह क्या है</h3>\n<p>PLC आपकी तरह किसी बटन को “देखता” नहीं रहता। यह एक तेज़ loop चलाता है जिसे <b>scan</b> कहते हैं, आम तौर पर हर 1–20 ms में:</p>\n<ol>\n<li><b>Inputs पढ़ना:</b> हर input terminal को memory में कॉपी करता है (input image)।</li>\n<li><b>Program solve करना:</b> rung 1, फिर rung 2, फिर rung 3 … ऊपर से नीचे, बाएँ से दाएँ evaluate करता है।</li>\n<li><b>Outputs लिखना:</b> नतीजे वाले bits को output terminals पर कॉपी करता है।</li>\n<li><b>Housekeeping</b> (communication, diagnostics), फिर दोबारा शुरू।</li>\n</ol>\n<h3>यह क्यों ज़रूरी है</h3>\n<p>तीन बातें शुरुआत करने वालों को पकड़ लेती हैं:</p>\n<ul>\n<li>कोई rung सिर्फ़ वही इस्तेमाल कर सकती है जो उससे ऊपर की rungs ने <b>उसी scan में</b> पहले लिख दिया हो। Rung का क्रम मायने रखता है।</li>\n<li>अगर दो rungs एक ही coil लिखती हैं, तो <b>आखिरी वाली जीतती है</b> (और जानकारी “Scan traps” में)।</li>\n<li>एक scan से छोटा signal छूट सकता है। इसीलिए तेज़ pulses के लिए खास inputs चाहिए।</li>\n</ul>\n<h3>Step by step देखें</h3>\n<p>Simulator में <b>Step</b> दबाएँ, ताकि एक बार में एक phase चले: inputs पढ़ना → rung 1 → rung 2 → outputs लिखना। जो rung solve हो रही है, वह highlight होती है। इस उदाहरण पर आज़माएँ: rung 1 बटन को memory bit M0.0 में कॉपी करती है, rung 2 M0.0 को lamp में कॉपी करती है।</p>\n[[sim:scan]]\n<div class=\"callout tip\"><b>Trick:</b> जब कोई program “अजीब व्यवहार” करे, तो उसे वैसे पढ़ें जैसे PLC पढ़ता है: एक बार में एक rung, ऊपर से नीचे, values वैसी जैसी <i>उस पल</i> हैं।</div>",
+  "takeaways": [
+   "Scan = inputs पढ़ो, rungs क्रम से solve करो, outputs लिखो।",
+   "बाद की rungs वह देखती हैं जो ऊपर की rungs ने उसी scan में लिखा।"
+  ],
+  "mistakes": [
+   "Scan के “बीच में” outputs बदलने की उम्मीद करना।",
+   "जब दो rungs एक-दूसरे पर निर्भर हों, तब rung का क्रम नज़रअंदाज़ करना।"
+  ],
+  "sims": {
+   "scan": {
+    "note": "एक बार में एक phase चलाने के लिए “Step” इस्तेमाल करें और highlighted rung देखें।",
+    "inputs": {
+     "I0.0": "बटन"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ },
+ {
+  "id": "addresses",
+  "title": "Inputs, outputs और addresses",
+  "summary": "I0.0 यानी input 0, bit 0। Q outputs है, M memory है। हर चीज़ को नाम दें।",
+  "body": "\n<h3>Addresses</h3>\n<p>हर signal PLC memory में एक <b>address</b> पर रहता है। PLC Start Siemens-style addresses इस्तेमाल करता है, जैसे आपने video में देखे:</p>\n<div class=\"tbl\"><table>\n<tr><th>Address</th><th>मतलब</th><th>उदाहरण</th></tr>\n<tr><td><code>I0.0 … I1.7</code></td><td>Digital <b>inputs</b> (byte.bit)</td><td>I0.1 = Start बटन</td></tr>\n<tr><td><code>Q0.0 … Q1.7</code></td><td>Digital <b>outputs</b></td><td>Q0.0 = Solenoid valve 1</td></tr>\n<tr><td><code>M0.0 … M9.7</code></td><td><b>Memory</b> bits (internal relays)</td><td>M0.1 = “system running”</td></tr>\n<tr><td><code>T0 … T31</code></td><td><b>Timers</b>: T0 done bit है; T0.ET बीता हुआ समय ms में है</td><td>T1 = 5 s का delay पूरा</td></tr>\n<tr><td><code>C0 … C31</code></td><td><b>Counters</b>: C0 done bit है; C0.CV गिनती है</td><td>C0.CV = गिने गए boxes</td></tr>\n<tr><td><code>MW0 …</code></td><td>Memory <b>words</b> (16-bit numbers)</td><td>MW0 = step number</td></tr>\n<tr><td><code>SM0.0 / SM0.1 / SM0.5</code></td><td>System bits: हमेशा ON / first scan / 1 Hz clock</td><td>SM0.5 = flasher</td></tr>\n</table></div>\n<p><code>I0.3</code> का मतलब है <b>byte 0, bit 3</b>। आठ bits से एक byte बनता है, इसलिए I0.7 के बाद I1.0 आता है।</p>\n<h3>वही विचार, दूसरे brands में</h3>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Siemens</th><th>Allen-Bradley</th><th>IEC / CODESYS</th></tr>\n<tr><td>Input</td><td>I0.0</td><td>Local:1:I.Data.0</td><td>%IX0.0</td></tr>\n<tr><td>Output</td><td>Q0.0</td><td>Local:2:O.Data.0</td><td>%QX0.0</td></tr>\n<tr><td>Memory bit</td><td>M0.0</td><td>B3:0/0 या एक BOOL tag</td><td>%MX0.0 या एक BOOL variable</td></tr>\n<tr><td>On-delay timer</td><td>TON / S_ODT</td><td>TON (.DN .TT .EN)</td><td>TON (Q, ET)</td></tr>\n</table></div>\n<h3>Symbols (tags)</h3>\n<p>किसी को याद नहीं रहता कि I0.5 “Sensor 4” है। असली projects में हर address को एक <b>symbol</b> दिया जाता है, जैसे आपके video के नीचे वाली I/O table में। PLC Start हर contact के ऊपर symbol और नीचे address दिखाता है। आधुनिक PLCs (CODESYS, TIA Portal, Studio 5000) में आप लगभग पूरा program symbol नामों से लिख सकते हैं।</p>\n<div class=\"callout tip\"><b>अभी से यह आदत बनाएँ:</b> एक भी rung बनाने से पहले I/O list बनाएँ। Address, symbol, description, और inputs के लिए यह कि device NO wired है या NC।</div>",
+  "takeaways": [
+   "I = inputs, Q = outputs, M = memory, T = timers, C = counters, MW = words।",
+   "हमेशा नाम वाली I/O list से काम करें।"
+  ],
+  "mistakes": [
+   "Input address पर लिखना। Inputs को field device लिखता है, program नहीं।"
+  ]
+ },
+ {
+  "id": "data-sizes",
+  "title": "Bits, bytes और words: PLC memory कैसे बनी होती है",
+  "summary": "“Bit memory”, byte, word और double word का मतलब क्या है, हर एक कितना बड़ा है, उसमें क्या रखते हैं, और ये एक-दूसरे के ऊपर कैसे बैठते हैं।",
+  "body": "\n<h3>Bit: एक हाँ / नहीं</h3>\n<p>PLC जो सबसे छोटी चीज़ store करता है वह <b>bit</b> है: 0 या 1, off या on, false या true (data type <b>BOOL</b>)। Push button, sensor, lamp, motor contactor: हर एक एक bit है। <code>I0.3</code> एक input bit है, <code>Q0.0</code> एक output bit, <code>M0.1</code> एक memory bit।</p>\n<h3>“Bit memory”: M area</h3>\n<p><b>Bit memory</b> Siemens का English नाम है <b>M</b> area के लिए (जर्मन: <i>Merker</i>, “marker”)। यह PLC के अंदर bits का एक block है जो किसी चीज़ से <b>wired नहीं</b> है: PLC के अपने <b>auxiliary relays</b>। आपका program इन्हें लिखता और पढ़ता है, ताकि चीज़ें याद रहें: “motor start हुआ था”, “step 3 active है”, “alarm आया था”। दूसरे brands इसी विचार को internal relays, internal bits (Rockwell B3 / BOOL tags) या %MX (CODESYS) कहते हैं।</p>\n<div class=\"tbl\"><table>\n<tr><th>Area</th><th>अक्षर</th><th>इसमें क्या रहता है</th><th>कौन लिखता है</th></tr>\n<tr><td>Inputs</td><td>I</td><td>buttons, switches, sensors (और analog inputs AIW / IW)</td><td>field, हर scan की शुरुआत में कॉपी होता है</td></tr>\n<tr><td>Outputs</td><td>Q</td><td>lamps, contactors, valves (और analog outputs AQW / QW)</td><td>आपका program, हर scan के अंत में बाहर भेजा जाता है</td></tr>\n<tr><td><b>Bit memory</b></td><td><b>M</b></td><td>flags, latches, steps, बीच के नतीजे; numbers के लिए words MW</td><td>सिर्फ़ आपका program</td></tr>\n<tr><td>Timers / counters</td><td>T / C</td><td>timer और counter के status bits और values</td><td>timer और counter instructions</td></tr>\n<tr><td>Data blocks</td><td>DB</td><td>बड़ा structured data (S7-300/1200/1500)</td><td>आपका program</td></tr>\n</table></div>\n<h3>Byte, word, double word</h3>\n<div class=\"tbl\"><table>\n<tr><th>Size</th><th>Bits</th><th>Address उदाहरण</th><th>Range</th><th>आम इस्तेमाल</th></tr>\n<tr><td><b>Bit</b> (BOOL)</td><td>1</td><td>M10.3</td><td>0 / 1</td><td>button, lamp, flag</td></tr>\n<tr><td><b>Byte</b> (BYTE)</td><td>8</td><td>MB10 = M10.0 … M10.7</td><td>0 … 255</td><td>एक साथ 8 inputs, छोटा code</td></tr>\n<tr><td><b>Word</b> (WORD / INT)</td><td>16</td><td>MW10 = MB10 + MB11</td><td>0 … 65535 / −32768 … 32767</td><td>analog values, counters, step numbers, setpoints</td></tr>\n<tr><td><b>Double word</b> (DWORD / DINT / REAL)</td><td>32</td><td>MD10 = MW10 + MW12</td><td>±2 147 483 647, या decimals (REAL)</td><td>बड़ी गिनती, flow totals, decimals वाली scaled values</td></tr>\n</table></div>\n<p>इसीलिए addresses <code>I0.3</code> जैसे दिखते हैं: <b>byte 0, bit 3</b>। एक byte में 8 bits होते हैं (0 … 7), इसलिए I0.7 के बाद I1.0 आता है।</p>\n<h3>Numbers भी bits ही हैं</h3>\n<p>Byte या word के हर bit का एक <b>weight</b> होता है: 1, 2, 4, 8, 16, 32, 64, 128 … Value उन bits के weights का जोड़ है जो 1 हैं। <code>0000 0101</code> = 4 + 1 = <b>5</b>। Programmers इसे अक्सर <b>hex</b> में लिखते हैं (4 bits के groups): <code>16#05</code>। नीचे bits बदलें और byte व word की values को बदलते देखें।</p>\n[[mem:explorer]]\n<h3>असली PLCs का जाल: addresses overlap करते हैं</h3>\n<div class=\"callout where\"><b>आज़माएँ:</b> पाठ <a href=\"#lesson-memory-map\">Memory wall</a> में आप lamps की दीवार पर addresses रखकर overlap देख सकते हैं।</div>\n<p>Siemens PLC में areas एक-दूसरे के ऊपर बैठी होती हैं: <b>MW10 यानी MB10 और MB11</b>, जो <b>M10.0 … M11.7</b> हैं। M10.0 लिखने से MW10 बदल जाता है! और <b>MW10 और MW11 में MB11 साझा है</b>, इसलिए पास-पास के दो words एक-दूसरे को बिगाड़ देते हैं। इसीलिए असली programs में <b>सम</b> word numbers इस्तेमाल होते हैं: MW10, MW12, MW14 (और double words के लिए MD10, MD14)। Siemens में <b>पहला</b> byte word का <b>high</b> byte होता है (ऊपर दिखाया है)।</p>\n<div class=\"callout tip\"><b>PLC Start में</b> bits (M10.0) और words (MW10) अलग रखे गए हैं, ताकि शुरुआत करने वाला किसी bit को लिखकर counter न बिगाड़ दे, और projects में कभी-कभी MW20, MW21, MW22 साथ-साथ इस्तेमाल होते हैं। असली S7 PLC पर आप इन्हें MW20, MW22, MW24 नंबर देंगे। CODESYS %MW को words में गिनता है (%MW1 = bytes 2 और 3) और Rockwell नाम वाले tags इस्तेमाल करता है, इसलिए वहाँ overlap अलग दिखता है, पर विचार वही है।</div>\n<div class=\"callout where\"><b>यह कहाँ मिलता है:</b> हर I/O list (byte.bit addresses), हर analog value (एक word), हर HMI tag (BOOL, INT, REAL), और जब भी आप PLC manual का “memory map” पढ़ते हैं।</div>",
+  "takeaways": [
+   "Bit = 0/1; byte = 8 bits; word = 16 bits; double word = 32 bits।",
+   "Bit memory (M, Merker) = PLC के internal relays, आपके अपने flags और values के लिए।",
+   "I0.3 = byte 0, bit 3। Bit 7 के बाद अगला byte आता है।",
+   "Bits के weights 1, 2, 4, 8 … होते हैं; number उनका जोड़ है।",
+   "असली Siemens PLCs में MW10 = MB10 + MB11 = M10.0 … M11.7: सम word numbers इस्तेमाल करें।"
+  ],
+  "mistakes": [
+   "असली S7 पर MW10 और MW11 साथ इस्तेमाल करना (ये overlap करते हैं)।",
+   "ऐसा bit (M10.0) लिखना जो उस word का हिस्सा है जिसे आप भी इस्तेमाल कर रहे हैं।",
+   "यह उम्मीद करना कि word में 32767 से ज़्यादा आ जाएगा (INT)।"
+  ]
+ },
+ {
+  "id": "no-contact",
+  "title": "Normally-open contact और coil",
+  "summary": "-| |- तब power पास करता है जब उसका bit 1 हो। -( )- rung का नतीजा एक bit में कॉपी करता है।",
+  "body": "\n<h3>यह क्या है</h3>\n<p><b>Normally-open (NO) contact</b> <code>-| |-</code> एक ही सवाल पूछता है: <i>“क्या यह bit 1 है?”</i> अगर हाँ, तो यह बंद हो जाता है और power पास होती है। अगर नहीं, तो यह खुला रहता है।</p>\n<p><b>Coil</b> <code>-( )-</code> जवाब को लिखता है: अगर power उस तक पहुँचती है, तो उसका bit 1 हो जाता है, वरना 0। हर scan में, बार-बार।</p>\n[[sim:no]]\n<h3>“Normally open” क्यों?</h3>\n<p>नाम relays से आया है: NO contact अपनी normal (बिना power वाली) हालत में खुला रहता है और relay coil energised होने पर बंद होता है। PLC में “energised” का मतलब है कि bit 1 है।</p>\n<h3>कहाँ इस्तेमाल होता है</h3>\n<p>हर जगह। Start buttons, “door closed” sensors, permissive conditions, दूसरे outputs के contacts, timer के done bits। किसी भी program में यह सबसे ज़्यादा इस्तेमाल होने वाला instruction है।</p>\n<div class=\"callout tip\"><b>ज़ोर से पढ़ें:</b> “IF PB1 THEN L1”। एक contact और एक coil सिर्फ़ एक copy है: <code>L1 := PB1</code>।</div>",
+  "takeaways": [
+   "NO contact = “क्या bit 1 है?”",
+   "Coil = “rung का नतीजा bit में लिखो”।"
+  ],
+  "mistakes": [
+   "यह उम्मीद करना कि बटन छोड़ने के बाद भी coil ON रहेगा। उसके लिए latch चाहिए (level 2)।"
+  ],
+  "sims": {
+   "no": {
+    "inputs": {
+     "I0.0": "PB1"
+    },
+    "outputs": {
+     "Q0.0": "L1"
+    }
+   }
+  }
+ },
+ {
+  "id": "nc-contact",
+  "title": "Normally-closed contact (NOT)",
+  "summary": "-|/|- तब power पास करता है जब उसका bit 0 हो। यह logic का NOT है।",
+  "body": "\n<h3>यह क्या है</h3>\n<p><b>Normally-closed (NC) contact</b> <code>-|/|-</code> उल्टा सवाल पूछता है: <i>“क्या यह bit 0 है?”</i> जब तक bit 0 है यह power पास करता है, और bit 1 होते ही खुल जाता है।</p>\n[[sim:nc]]\n<h3>कहाँ इस्तेमाल होता है</h3>\n<ul>\n<li><b>“अभी नहीं”:</b> pump तब तक चलाएँ जब तक tank भरा न हो।</li>\n<li><b>Interlocks:</b> forward तभी जब reverse ON न हो।</li>\n<li><b>Latch तोड़ना:</b> series में एक stop condition।</li>\n<li><b>Step खत्म करना:</b> step 2 तब तक active जब तक step 3 active न हो (जैसे आपके video में M0.3)।</li>\n</ul>\n<div class=\"callout warn\"><b>ज़रूरी:</b> program में NC contact का इस बात से कोई लेना-देना नहीं कि असली switch NO है या NC। PLC programming में यह सबसे बड़ा भ्रम है। Lesson 7 बताता है कि क्यों।</div>",
+  "takeaways": [
+   "NC contact = “क्या bit 0 है?” = NOT।",
+   "NC contact तब बंद होता है जब उसका bit 0 हो।"
+  ],
+  "mistakes": [
+   "उन stop buttons के लिए NC contacts इस्तेमाल करना जो पहले से NC wired हैं (lesson 7 देखें)।"
+  ],
+  "sims": {
+   "nc": {
+    "inputs": {
+     "I0.1": "PB2"
+    },
+    "outputs": {
+     "Q0.1": "Ready"
+    }
+   }
+  }
+ },
+ {
+  "id": "and-or",
+  "title": "Series = AND, parallel = OR",
+  "summary": "एक कतार के contacts सब बंद होने चाहिए। Branches वैकल्पिक रास्ते देती हैं।",
+  "body": "\n<h3>Series = AND</h3>\n<p>एक के बाद एक लगे contacts एक chain बनाते हैं। Power तभी निकलती है जब <b>हर</b> contact बंद हो: <code>Press := PB1 AND PB2</code>।</p>\n[[sim:and]]\n<h3>Parallel = OR</h3>\n<p><b>Branch</b> power को एक contact के चारों ओर दूसरा रास्ता देती है। अगर <b>कोई भी</b> रास्ता बंद है, तो power निकल जाती है: <code>Light := SW1 OR SW2</code>।</p>\n[[sim:or]]\n<h3>दोनों को मिलाना</h3>\n<p>असली rungs में दोनों मिले होते हैं। Branch सिर्फ़ उसी हिस्से के चारों ओर बनाएँ जो OR हो रहा है:</p>\n<p><code>Pump := Auto AND (Local OR Remote)</code></p>\n[[sim:combo]]\n<h3>Truth tables</h3>\n<div class=\"tbl\"><table>\n<tr><th>A</th><th>B</th><th>A AND B (series)</th><th>A OR B (parallel)</th></tr>\n<tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>\n<tr><td>0</td><td>1</td><td>0</td><td>1</td></tr>\n<tr><td>1</td><td>0</td><td>0</td><td>1</td></tr>\n<tr><td>1</td><td>1</td><td>1</td><td>1</td></tr>\n</table></div>\n<div class=\"callout where\"><b>कहाँ:</b> press पर two-hand start (AND; असली safety function को safety relay भी चाहिए), “panel से OR HMI से start” (OR), permissives जैसे “guard बंद AND हवा का pressure OK AND कोई fault नहीं”।</div>\n<div class=\"callout tip\"><b>Trick:</b> Simulator में कभी भी <b>ST</b> दबाएँ, आपकी rungs Boolean text में लिखी दिखेंगी। तस्वीर के बगल में <code>A AND (B OR C)</code> पढ़ने से नज़र जल्दी तैयार होती है।</div>",
+  "takeaways": [
+   "Series = AND, parallel branch = OR।",
+   "Branch सिर्फ़ OR होने वाले हिस्से के चारों ओर।"
+  ],
+  "mistakes": [
+   "Branch को गलत जगह बंद करना, जिससे ज़रूरत से ज़्यादा चीज़ें OR हो जाती हैं।",
+   "यह भूलना कि branch को coil से पहले वापस जुड़ना चाहिए।"
+  ],
+  "sims": {
+   "and": {
+    "inputs": {
+     "I0.0": "बायाँ हाथ",
+     "I0.1": "दायाँ हाथ"
+    },
+    "outputs": {
+     "Q0.0": "Press"
+    }
+   },
+   "or": {
+    "inputs": {
+     "I0.4": "Door SW",
+     "I0.5": "Stairs SW"
+    },
+    "outputs": {
+     "Q0.2": "Hall light"
+    }
+   },
+   "combo": {
+    "inputs": {
+     "I0.4": "Auto",
+     "I0.0": "Local",
+     "I0.5": "Remote"
+    },
+    "outputs": {
+     "Q0.0": "Pump"
+    }
+   }
+  }
+ },
+ {
+  "id": "field-vs-program",
+  "title": "असली NO/NC wiring बनाम program के contacts",
+  "summary": "Stop buttons safety के लिए NC wired होते हैं, इसलिए program में NO contact इस्तेमाल होता है। यह रहा कारण।",
+  "body": "\n<h3>दो अलग दुनियाएँ</h3>\n<p>“NO / NC” के <b>दो</b> स्वतंत्र चुनाव हैं:</p>\n<ol>\n<li><b>Field wiring:</b> क्या physical switch अपने NO या NC contact से wired है? इससे तय होता है कि आराम की हालत में <b>input bit</b> 1 है या 0।</li>\n<li><b>Program contact:</b> क्या आप उस bit को 1 के लिए जाँचते हैं (NO contact) या 0 के लिए (NC contact)?</li>\n</ol>\n<div class=\"tbl\"><table>\n<tr><th>Device</th><th>Wired</th><th>आराम में input =</th><th>दबाने पर input =</th><th><i>दबाने</i> पर काम करवाने के लिए इस्तेमाल करें</th></tr>\n<tr><td>Start बटन</td><td>NO</td><td>0</td><td>1</td><td><code>-| |-</code> NO contact</td></tr>\n<tr><td>Stop बटन</td><td>NC</td><td>1</td><td>0</td><td><code>-|/|-</code> NC contact</td></tr>\n<tr><td colspan=\"4\">…लेकिन stop बटन का काम है <b>दबा न होने पर चलने देना</b>, इसलिए motor की rung में आपको “input = 1 रहने तक power पास करो” चाहिए:</td><td><code>-| |-</code> NO contact</td></tr>\n</table></div>\n<h3>Stops को NC क्यों wire करते हैं? Fail-safe।</h3>\n<p>अगर NC stop बटन की wire टूट जाए या कोई terminal ढीला हो जाए, तो input 0 हो जाता है, ठीक STOP दबाने की तरह, और मशीन <b>रुक</b> जाती है। NO stop बटन के साथ टूटी wire का पता तब तक नहीं चलेगा जब तक किसी दिन कोई STOP दबाए और कुछ न हो।</p>\n<p>Overload relays, guard switches, pressure switches और ज़्यादातर safety वाले signals के साथ भी यही है: इन्हें ऐसे wire किया जाता है कि <b>सही signal = 1</b> हो।</p>\n[[sim:stop]]\n<div class=\"callout warn\"><b>Classic bug:</b> drawing में stop बटन NC दिखाया गया है, इसलिए programmer भी NC contact इस्तेमाल करता है। नतीजा: stop input आराम में 1 है, NC contact खुला है, और motor <b>कभी start नहीं होता</b>। अभ्यास “Bug hunt: motor won't start” आज़माएँ।</div>\n<div class=\"callout tip\"><b>अंगूठे का नियम:</b> program में <b>bit</b> के बारे में सोचें, बटन के बारे में नहीं। खुद से पूछें: “जब सब ठीक है, तो यह bit 1 है या 0?” फिर वह contact चुनें जो ठीक हालत में power पास करे।</div>",
+  "takeaways": [
+   "Field का NO/NC bit की value तय करता है; program का NO/NC उस bit को जाँचता है।",
+   "Stops, overloads और guards NC wired होते हैं (fail-safe), इसलिए run rungs में इनके लिए NO contacts इस्तेमाल करें।"
+  ],
+  "mistakes": [
+   "Wiring diagram का symbol बिना सोचे program में कॉपी कर देना, bit की value के बारे में सोचे बिना।"
+  ],
+  "sims": {
+   "stop": {
+    "note": "I0.3 देखें: जब कोई STOP को छू नहीं रहा, यह 1 पढ़ता है। इसीलिए program इसके लिए NO contact इस्तेमाल करता है।",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP (NC wired)"
+    },
+    "outputs": {
+     "Q0.0": "Motor"
+    }
+   }
+  }
+ },
+ {
+  "id": "seal-in",
+  "title": "Latching: seal-in circuit",
+  "summary": "Output का एक contact START के parallel में लगाने से आपके हाथ हटाने के बाद भी वह ON रहता है।",
+  "body": "\n<h3>समस्या</h3>\n<p>Push buttons momentary होते हैं: वे सिर्फ़ दबे रहने तक contact बनाते हैं। Operator के START छोड़ देने के बाद भी motor को चलते रहना चाहिए।</p>\n<h3>हल: seal-in (holding contact)</h3>\n<p><b>Output का अपना</b> एक contact START के parallel में लगाएँ। Coil ON होते ही उसका अपना contact rung को powered रखता है: वह खुद को “seal” कर लेता है। STOP series में बैठता है और circuit तोड़ देता है।</p>\n<p><code>Motor := (Start OR Motor) AND Stop_ok AND OL_ok</code></p>\n[[sim:latch]]\n<p>यह ठीक आपके video की पहली rung है: <i>Stop · (Start ∥ M0.1) → M0.1</i>। M0.1 “system running” की memory बन जाता है, और बाकी program उसे इस्तेमाल करता है।</p>\n<h3>यह उद्योग की सबसे ज़रूरी rung क्यों है</h3>\n<ul>\n<li><b>Stop-dominant:</b> अगर START और STOP साथ दबें, तो STOP जीतता है, क्योंकि STOP हर चीज़ के series में है।</li>\n<li><b>Power जाने के बाद auto-restart नहीं:</b> power लौटने पर coil OFF है, seal खुला है, और मशीन नए START का इंतज़ार करती है। Safety standards यही माँगते हैं।</li>\n<li><b>Troubleshoot करना आसान:</b> पूरी condition एक ही rung पर दिखती है।</li>\n</ul>\n<div class=\"callout where\"><b>कहाँ:</b> हर motor starter, pump, fan, conveyor, “cycle running” bit, alarm latch।</div>",
+  "takeaways": [
+   "Seal-in = output का contact START के parallel में।",
+   "STOP series में → stop-dominant।",
+   "Power जाने के बाद restart नहीं।"
+  ],
+  "mistakes": [
+   "STOP को branch के अंदर रखना, जहाँ वह सिर्फ़ एक रास्ता तोड़ता है।",
+   "Output की जगह START बटन से seal-in करना।"
+  ],
+  "sims": {
+   "latch": {
+    "note": "START दबाकर छोड़ दें: branch पर Q0.0 का contact rung को ज़िंदा रखता है।",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "Motor"
+    }
+   }
+  }
+ },
+ {
+  "id": "set-reset",
+  "title": "Set / reset coils",
+  "summary": "(S) एक bit को ON करके छोड़ देता है। (R) उसे OFF करता है। बाद वाली rung जीतती है।",
+  "body": "\n<h3>यह क्या है</h3>\n<p>सामान्य coil हर scan में 1 <i>या</i> 0 लिखता है। <b>SET</b> coil <code>-(S)-</code> सिर्फ़ 1 लिखता है (powered होने पर) और बाकी समय bit को छोड़ देता है। <b>RESET</b> coil <code>-(R)-</code> सिर्फ़ 0 लिखता है। साथ मिलकर ये दो rungs में एक latch बनाते हैं।</p>\n[[sim:sr]]\n<h3>कौन जीतता है?</h3>\n<p>अगर एक ही scan में SET और RESET दोनों conditions true हों, तो जो rung <b>आखिर में</b> चलती है वही तय करती है। <b>Reset-dominant</b> के लिए (मशीनों के लिए सुरक्षित चुनाव) RESET को SET के नीचे रखें, या set-dominant के लिए SET को RESET के नीचे।</p>\n<h3>Seal-in या set/reset?</h3>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Seal-in coil</th><th>Set / Reset</th></tr>\n<tr><td>Visibility</td><td>सारी conditions एक rung पर</td><td>कई rungs में बिखरी</td></tr>\n<tr><td>Power cut</td><td>Rockwell: restart के बाद OFF। दूसरे brands: memory area पर निर्भर</td><td>Rockwell: ON रहता है। दूसरे brands: तभी ON रहता है जब bit retentive हो</td></tr>\n<tr><td>किसके लिए बेहतर</td><td>Motors, हर वह चीज़ जिसमें STOP हो</td><td>Step bits, alarms, modes, “याद रखो कि…”</td></tr>\n</table></div>\n<div class=\"callout warn\"><b>सावधान:</b> जिस bit को पाँच जगह SET और सात जगह RESET किया गया हो, उसे troubleshoot करना सिरदर्द है। एक bit के sets और resets पास-पास रखें।</div>",
+  "takeaways": [
+   "SET सिर्फ़ 1 लिखता है, RESET सिर्फ़ 0।",
+   "एक ही scan में दोनों true → नीचे वाली rung जीतती है।"
+  ],
+  "mistakes": [
+   "एक ही bit पर सामान्य coil और SET coil इस्तेमाल करना।",
+   "यह भूलना कि set किए गए bits power cycle के बाद भी बचे रह सकते हैं।"
+  ],
+  "sims": {
+   "sr": {
+    "note": "दोनों बटन दबाए रखें: lamp OFF रहता है, क्योंकि reset वाली rung scan में बाद में चलती है।",
+    "inputs": {
+     "I0.0": "ON",
+     "I0.1": "OFF"
+    },
+    "outputs": {
+     "Q0.0": "Lamp"
+    }
+   }
+  }
+ }
+]

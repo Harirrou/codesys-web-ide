@@ -1,0 +1,1082 @@
+[
+ {
+  "bank": "QUIZ",
+  "i": 100,
+  "q": "Un regolatore di livello solo P si assesta un po’ sotto il setpoint. Questo è…",
+  "a": [
+   "un errore di cablaggio nell’anello del sensore di livello",
+   "l’offset proporzionale; aggiungi un termine I",
+   "windup integrale per troppo guadagno I",
+   "normale per un PID e non si può eliminare"
+  ],
+  "why": "Il P ha bisogno di un po’ di errore per tenere aperta la valvola; l’I lo elimina."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 101,
+  "q": "In una stazione di pompaggio con pompa di lavoro e di riserva, l’alternanza significa…",
+  "a": [
+   "entrambe le pompe sempre in marcia insieme a metà velocità",
+   "scambiare quale pompa è di lavoro dopo ogni ciclo",
+   "far girare la pompa di riserva al contrario",
+   "alternare l’alimentazione del motore a 50 Hz"
+  ],
+  "why": "Usura uguale su entrambe le pompe."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 102,
+  "q": "In Structured Text, quale riga assegna un valore?",
+  "a": [
+   "Motor = TRUE;",
+   "Motor := TRUE;",
+   "Motor == TRUE;",
+   "SET Motor;"
+  ],
+  "why": ":= assegna; = confronta."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 103,
+  "q": "WHILE NOT Sensor DO END_WHILE; dentro un programma PLC…",
+  "a": [
+   "aspetta lì finché il sensore si attiva",
+   "si blocca finché il watchdog ferma il PLC",
+   "salta il ciclo perché gli ingressi sono congelati",
+   "esegue il ciclo una volta per scan, poi continua"
+  ],
+  "why": "Gli ingressi non vengono riletti durante uno scan, quindi il ciclo non finisce mai."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 104,
+  "q": "Devi sommare 10 valori in un array. Qual è il costrutto ST migliore?",
+  "a": [
+   "CASE",
+   "FOR",
+   "WHILE NOT done",
+   "R_TRIG"
+  ],
+  "why": "Un numero noto di ripetizioni: FOR."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 105,
+  "q": "In una state machine con CASE, come «aspetta» un passo un sensore?",
+  "a": [
+   "Un ciclo WHILE dentro quel passo aspetta il sensore",
+   "Il passo resta lo stesso finché il sensore è TRUE",
+   "Una funzione DELAY mette in pausa il CASE",
+   "Un GOTO salta all’inizio del passo"
+  ],
+  "why": "Il CASE gira di nuovo a ogni scan. Il passo cambia solo quando la sua condizione è vera."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 106,
+  "q": "Come si usa un TON in ST?",
+  "a": [
+   "Scrivi Q := TON(Switch, T#3s); un TON restituisce Q come una funzione",
+   "Dichiara T1 : TON; chiama T1(IN:=Switch, PT:=T#3s); leggi T1.Q",
+   "Scrivi IF Switch THEN WAIT(T#3s); END_IF; poi imposta l’uscita",
+   "Dichiara T1 : TON; chiamalo una volta al first scan; leggi T1.ET"
+  ],
+  "why": "Un TON è l’istanza di un blocco: va dichiarato, chiamato a ogni scan e se ne leggono le uscite."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 107,
+  "q": "Perché usare una state machine a numero di passo per le sequenze?",
+  "a": [
+   "Usa meno memoria di qualsiasi altro modo di scrivere una sequenza",
+   "Un solo passo attivo; facile da debuggare, estendere e mostrare su un HMI",
+   "La legge e la IEC 61131 dicono che ogni sequenza deve usarne una",
+   "I numeri di passo rendono lo scan più veloce della logica semplice"
+  ],
+  "why": "Struttura chiara; corrisponde a SFC e CASE."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 108,
+  "q": "Un rung di transizione in una state machine a passi è fatto così…",
+  "a": [
+   "CMP(MW0==2) AND condizione → MOV 3 → MW0",
+   "NO(condizione) → coil MW0, una coil per passo",
+   "TON(condizione) → MW0, il timer imposta il passo",
+   "SET MW0 quando la condizione, RESET nel passo 3"
+  ],
+  "why": "Nel passo 2, quando la condizione è vera, vai al passo 3."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 109,
+  "q": "Un arresto di emergenza deve…",
+  "a": [
+   "mettere in pausa il programma e tenere ferme tutte le uscite",
+   "togliere energia tramite un relè di sicurezza o un PLC di sicurezza",
+   "impostare un flag software che l’HMI mostra all’operatore",
+   "essere un normale ingresso del PLC controllato dal programma"
+  ],
+  "why": "La sicurezza non deve dipendere dalla normale logica del programma."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 110,
+  "q": "SM0.1 / bit di first scan serve a…",
+  "a": [
+   "far lampeggiare una spia a 1 Hz costante",
+   "preparare passi e valori dopo l’accensione",
+   "contare quanti scan ha fatto il PLC finora",
+   "fermare il PLC quando si verifica un guasto grave"
+  ],
+  "why": "Attivo solo durante il primo scan."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 111,
+  "q": "Pompa di un serbatoio: avvio a LOW, arresto a HIGH, spenta nel mezzo. Questo comportamento si chiama…",
+  "a": [
+   "interlock",
+   "isteresi",
+   "debounce",
+   "doppio coil"
+  ],
+  "why": "Due soglie evitano cicli rapidi."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 112,
+  "q": "Cercando un guasto online su una macchina ferma, si parte da…",
+  "a": [
+   "il primo rung del programma, poi si scende",
+   "l’uscita che dovrebbe essere ON, poi si risale all’indietro",
+   "la CPU del PLC, riavviandola per cancellare i guasti",
+   "l’ultimo rung del programma, poi si risale"
+  ],
+  "why": "Lavora a ritroso partendo dall’uscita."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 113,
+  "q": "Quale linguaggio IEC è il migliore per calcoli pesanti e cicli?",
+  "a": [
+   "LD",
+   "ST",
+   "IL",
+   "SFC"
+  ],
+  "why": "Structured Text."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 114,
+  "q": "Forzare un’uscita (forcing) con persone vicino alla macchina è…",
+  "a": [
+   "accettabile, perché un force serve solo per i test",
+   "pericoloso: la macchina può muoversi senza preavviso",
+   "sicuro, perché i force rispettano tutti gli interlock",
+   "sicuro, purché l’HMI mostri un avviso"
+  ],
+  "why": "I force aggirano logica e interlock."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 115,
+  "q": "Cosa significa PLC?",
+  "a": [
+   "Programmable Logic Controller",
+   "Process Line Control Computer",
+   "Power Logic Circuit Board",
+   "Programmed Load Contactor Unit"
+  ],
+  "why": "Un computer industriale per il controllo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 116,
+  "q": "In uno schema ladder, si immagina che la corrente scorra…",
+  "a": [
+   "dal montante sinistro al montante destro",
+   "dal montante destro al montante sinistro",
+   "dalla coil al primo contatto",
+   "dal rung in alto fino all’ultimo rung"
+  ],
+  "why": "Montante sinistro = fase, montante destro = neutro."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 117,
+  "q": "Un rung ha NO(A) in serie con NC(B). L’uscita è ON quando…",
+  "a": [
+   "A = 1 e B = 0",
+   "A = 0 e B = 1",
+   "A = 1 e B = 1",
+   "A oppure B è 1"
+  ],
+  "why": "NO passa con 1, NC passa con 0, serie = AND."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 118,
+  "q": "Quale dispositivo si cabla normalmente NC?",
+  "a": [
+   "Pulsante di stop / arresto di emergenza",
+   "Pulsante di start sul pannello",
+   "Pulsante jog per i movimenti di messa a punto",
+   "Pulsante di prova lampade sul quadro"
+  ],
+  "why": "Un cavo interrotto deve comportarsi come uno stop."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 119,
+  "q": "Quanti bit ci sono in un byte (I0.0 … I0.7)?",
+  "a": [
+   "8",
+   "16",
+   "4",
+   "10"
+  ],
+  "why": "Bit da 0 a 7."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 120,
+  "q": "Due contatti NC in serie (NOT A AND NOT B) equivalgono a…",
+  "a": [
+   "NOT (A OR B)",
+   "NOT (A AND B)",
+   "A OR B",
+   "A AND B"
+  ],
+  "why": "De Morgan: ON solo quando né A né B sono attivi."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 121,
+  "q": "Una luce delle scale comandata da due punti (ognuno dei due interruttori la cambia) è…",
+  "a": [
+   "XOR",
+   "AND",
+   "OR",
+   "NAND"
+  ],
+  "why": "Accesa quando esattamente un interruttore è attivo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 122,
+  "q": "Due contatti NO in parallelo alimentano una coil. Entrambi gli ingressi sono 0. La coil è…",
+  "a": [
+   "OFF",
+   "ON",
+   "lampeggiante",
+   "sconosciuta"
+  ],
+  "why": "Nessun percorso è chiuso."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 123,
+  "q": "Due pulsanti di start e due di stop per un motore: come si dispongono?",
+  "a": [
+   "Start in parallelo, stop in serie",
+   "Start in serie, stop in parallelo",
+   "Tutti e quattro in un’unica linea in serie",
+   "Tutti e quattro in parallelo"
+  ],
+  "why": "Qualsiasi start può avviare; qualsiasi stop deve interrompere il circuito."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 124,
+  "q": "Perché fare il seal-in di un motore jog/marcia con un bit di memoria invece che con l’uscita?",
+  "a": [
+   "Così una pressione di jog non può bloccare il motore in marcia",
+   "I bit di memoria sono scansionati più in fretta delle uscite",
+   "Le uscite non si possono usare come contatti in ladder",
+   "Per usare meno uscite fisiche della scheda"
+  ],
+  "why": "Se l’uscita si autoritiene, anche un jog resterebbe bloccato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 125,
+  "q": "Un contatto P di rising edge su un pulsante tenuto 2 s è VERO per…",
+  "a": [
+   "uno scan",
+   "due scan",
+   "2 secondi",
+   "un secondo"
+  ],
+  "why": "Un fronte è VERO per esattamente uno scan."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 126,
+  "q": "Perché aggiungere un interblocco hardware tra K1 e K2 quando il programma ne ha già uno?",
+  "a": [
+   "Funziona anche se il PLC o il programma si guasta",
+   "Commuta più in fretta di un’uscita del PLC",
+   "I programmi non possono fare interlock",
+   "Costa meno dell’interlock nel programma"
+  ],
+  "why": "Protezione indipendente."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 127,
+  "q": "STOP è solo nel ramo di seal-in, non in serie con START. Tenendo premuto START…",
+  "a": [
+   "il motore gira anche con STOP premuto",
+   "il motore si ferma appena STOP viene premuto",
+   "il PLC va in STOP con un guasto",
+   "non succede nulla: il motore non parte"
+  ],
+  "why": "Il percorso di START aggira STOP. Un classico errore."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 128,
+  "q": "Un toggle a un solo pulsante richiede un fronte perché…",
+  "a": [
+   "altrimenti commuta a ogni scan finché è premuto",
+   "il pulsante è cablato normalmente chiuso",
+   "una coil può cambiare stato solo su un fronte",
+   "un fronte usa meno memoria del PLC di un livello"
+  ],
+  "why": "Un segnale a livello è vero per molti scan."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 129,
+  "q": "TOF con PT = 5 s. L’ingresso va OFF. L’uscita si spegne…",
+  "a": [
+   "5 s dopo",
+   "subito",
+   "10 s dopo",
+   "dopo 5 scan"
+  ],
+  "why": "Off-delay: l’uscita resta attiva per PT dopo che l’ingresso è andato off."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 130,
+  "q": "Ritardare di 10 s l’avvio di un motore dopo START: usa…",
+  "a": [
+   "TON",
+   "TOF",
+   "TP",
+   "CTU"
+  ],
+  "why": "On-delay."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 131,
+  "q": "Un lampeggiatore fatto con due timer da 0.5 s ha un periodo di circa…",
+  "a": [
+   "1 s",
+   "0.5 s",
+   "2 s",
+   "0.25 s"
+  ],
+  "why": "0.5 s spento + 0.5 s acceso = 1 s."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 132,
+  "q": "Luce delle scale che riparte da 5 s a ogni pressione: quale timer è meglio?",
+  "a": [
+   "un TOF alimentato dai pulsanti",
+   "un TON alimentato dai pulsanti",
+   "un impulso TP dai pulsanti",
+   "un RTO alimentato dai pulsanti"
+  ],
+  "why": "Un TOF riparte ogni volta che il suo ingresso si riattiva."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 133,
+  "q": "In PLC Start, T0.ET è misurato in…",
+  "a": [
+   "millisecondi",
+   "microsecondi",
+   "secondi interi",
+   "numero di scan"
+  ],
+  "why": "3 s = 3000."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 134,
+  "q": "Avviare tre nastri a 2 s di distanza serve soprattutto a evitare…",
+  "a": [
+   "la somma delle correnti di spunto",
+   "la caduta delle scatole dal nastro",
+   "problemi di scan time nel PLC",
+   "doppi coil nel programma"
+  ],
+  "why": "I motori grandi assorbono 6–8 volte la corrente all’avvio."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 135,
+  "q": "Un singolo timer che si azzera da solo (NC del proprio bit done) dà…",
+  "a": [
+   "un impulso di uno scan ogni PT",
+   "un segnale lampeggiante al 50 %",
+   "un latch che resta acceso per sempre",
+   "un timer che gira una volta sola"
+  ],
+  "why": "Done per uno scan, poi reset."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 136,
+  "q": "CTD con PV = 4 dopo 4 impulsi: CV e bit done?",
+  "a": [
+   "CV 0, done ON",
+   "CV 4, done OFF",
+   "CV −4, done ON",
+   "CV 0, done OFF"
+  ],
+  "why": "Conta all’indietro da PV, done a ≤ 0."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 137,
+  "q": "Tre spie a 1 s, 2 s, 3 s da UN solo timer: come?",
+  "a": [
+   "Istruzioni di confronto su T0.ET",
+   "Tre coil sul bit done di T0",
+   "Un CTU sul pulsante START",
+   "Un MOV di T0.ET alle spie"
+  ],
+  "why": "ET ≥ 1000, ≥ 2000, ≥ 3000."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 138,
+  "q": "La votazione 2 su 3 serve a…",
+  "a": [
+   "ignorare un sensore guasto e intervenire comunque in sicurezza",
+   "risparmiare comprando sensori più economici",
+   "contare gli impulsi del sensore tre volte più in fretta",
+   "rendere lo scan più veloce leggendo meno ingressi"
+  ],
+  "why": "Un sensore difettoso da solo non può né far intervenire né bloccare l’intervento."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 139,
+  "q": "Un cavo 4–20 mA si rompe. AIW0 legge circa…",
+  "a": [
+   "0 (molto sotto 6400)",
+   "32000 (fondo scala)",
+   "6400 (punto zero)",
+   "16000 (metà scala)"
+  ],
+  "why": "Nessuna corrente."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 140,
+  "q": "Da 0 a 50 °C su 6400…32000: quanti conteggi per °C?",
+  "a": [
+   "512",
+   "256",
+   "640",
+   "100"
+  ],
+  "why": "25600 ÷ 50."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 141,
+  "q": "L’ingresso di un counter resta ON per 3 s. Quanti conteggi aggiunge un CTU?",
+  "a": [
+   "1",
+   "300",
+   "3",
+   "0"
+  ],
+  "why": "I counter contano i rising edge, non gli scan."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 142,
+  "q": "Resistenza accesa sotto 20 °C e spenta a 22 °C. Il salto di 2 °C evita…",
+  "a": [
+   "commutazioni rapide on/off (chattering)",
+   "guasti del sensore di temperatura",
+   "doppi coil nel rung della resistenza",
+   "una lettura troppo alta della temperatura da parte del sensore"
+  ],
+  "why": "Isteresi."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 143,
+  "q": "In una sequenza a passi, cosa termina normalmente un passo?",
+  "a": [
+   "Una transizione, di solito un sensore che conferma il movimento",
+   "Sempre un ritardo fisso di un timer in ogni passo",
+   "La fine dello scan corrente del PLC, ogni volta",
+   "L’operatore che preme di nuovo START a ogni passo"
+  ],
+  "why": "Conferma, poi vai avanti."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 144,
+  "q": "«Arresto di ciclo» (cycle stop) significa…",
+  "a": [
+   "finire il ciclo in corso, poi fermarsi in posizione di partenza",
+   "fermare subito ogni movimento, dovunque sia",
+   "togliere subito l’alimentazione a tutti i motori",
+   "mettere in pausa a metà e riprendere da lì più tardi"
+  ],
+  "why": "Le macchine si fermano in uno stato noto."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 145,
+  "q": "Perché STOP durante la foratura ritrae la punta invece di fermarla dov’è?",
+  "a": [
+   "Per lasciare la macchina in uno stato sicuro e noto",
+   "Perché ritrarre è più veloce che fermarsi",
+   "Per risparmiare energia mentre la punta è ferma",
+   "Perché un motore di foratura fermo non può arrestarsi"
+  ],
+  "why": "Una punta lasciata nel pezzo è un problema alla ripartenza."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 146,
+  "q": "Una sosta (tenere lo stampo abbassato per 2 s) si realizza con…",
+  "a": [
+   "un TON nel passo di sosta",
+   "un CTU nel passo di sosta",
+   "un contatto P nel passo di sosta",
+   "un MOV nel passo di sosta"
+  ],
+  "why": "Transizione a tempo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 147,
+  "q": "Perché numerare i passi 10, 20, 30 invece di 1, 2, 3?",
+  "a": [
+   "Per inserire passi più avanti senza rinumerare",
+   "Il PLC esegue più in fretta i numeri di passo più grandi",
+   "Lo standard IEC 61131-3 dice che i passi devono essere decine",
+   "Usa meno memoria nella word del passo"
+  ],
+  "why": "Il passo 15 sta tra 10 e 20."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 148,
+  "q": "Un timer di timeout su ogni passo permette di…",
+  "a": [
+   "rilevare un movimento bloccato e dare un allarme",
+   "far girare ogni passo più in fretta di prima",
+   "saltare un passo lento e passare al successivo",
+   "usare meno uscite in ogni passo"
+  ],
+  "why": "I blocchi silenziosi diventano allarmi chiari."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 149,
+  "q": "L’alternanza pompa di lavoro/riserva scambia la pompa di lavoro…",
+  "a": [
+   "alla fine di ogni ciclo di pompaggio (falling edge)",
+   "a ogni scan del PLC mentre una qualsiasi pompa gira",
+   "a ogni pressione del pulsante START sul pannello",
+   "a ogni impulso di un clock a 1 Hz nel programma"
+  ],
+  "why": "Uno scambio per ciclo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 150,
+  "q": "Il timer di marcia a vuoto (run-on, idle) di un compressore serve a…",
+  "a": [
+   "limitare il numero di avviamenti del motore",
+   "far salire un po’ di più la pressione del serbatoio",
+   "raffreddare l’aria compressa prima dell’uso",
+   "proteggere dall’usura la valvola di scarico"
+  ],
+  "why": "Meglio girare a vuoto che ripartire troppo spesso."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 151,
+  "q": "Perché avviare un compressore a vuoto?",
+  "a": [
+   "Minore coppia e corrente di spunto",
+   "L’avviamento è molto più silenzioso",
+   "La pressione sale più in fretta all’avvio",
+   "Si prova la valvola di scarico a ogni avvio"
+  ],
+  "why": "Si carica solo quando il motore è a regime."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 152,
+  "q": "Il pattern «next-state» (calcolare MW2, copiarlo in MW0 alla fine) evita che…",
+  "a": [
+   "un evento salti attraverso molti stati in un solo scan",
+   "due stati che condividono un’uscita creino doppi coil",
+   "lo scan time diventi troppo lungo nei programmi grandi",
+   "il counter vada in overflow quando il numero di stato è troppo alto"
+  ],
+  "why": "Tutte le transizioni leggono lo stesso stato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 153,
+  "q": "Riempimento e tappatura: la stazione 2 risulta completata quando…",
+  "a": [
+   "non c’è nessuna bottiglia alla tappatrice OPPURE il tappo è fatto",
+   "la riempitrice della stazione 1 ha finito di riempire",
+   "il nastro si è fermato e tutte le bottiglie sono ferme",
+   "l’operatore preme di nuovo START sul pannello"
+  ],
+  "why": "Un ramo OR fa lavorare le stazioni in parallelo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 154,
+  "q": "Palletizzatore con file da 3, 2 file per strato e 3 strati: quante scatole per pallet?",
+  "a": [
+   "18",
+   "9",
+   "6",
+   "12"
+  ],
+  "why": "3 × 2 × 3 = 18."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 155,
+  "q": "Perché la gru tiene acceso il magnete durante STOP?",
+  "a": [
+   "Rilasciarlo farebbe cadere il carico",
+   "Per risparmiare energia durante lo stop",
+   "Il magnete non si può spegnere",
+   "Per tenere freddo l’avvolgimento del magnete"
+  ],
+  "why": "STOP non deve creare un nuovo pericolo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 156,
+  "q": "Lo sportello di una lavatrice deve restare bloccato finché…",
+  "a": [
+   "c’è acqua dentro o il cestello gira",
+   "la spia del pannello frontale è accesa",
+   "la resistenza è spenta e il cestello non si muove",
+   "la spina è inserita, anche se è vuota"
+  ],
+  "why": "Protezione da allagamento e da lesioni."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 157,
+  "q": "Il «tracking» nello smistatore di scatole significa…",
+  "a": [
+   "tenere i dati di un pezzo finché non arriva alla stazione successiva",
+   "seguire ogni scatola con una telecamera lungo il nastro",
+   "contare quante scatole sono passate oggi dal primo sensore",
+   "misurare la velocità del nastro con una ruota encoder"
+  ],
+  "why": "Misura a monte, agisci a valle."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 158,
+  "q": "Un cancello scorrevole si sta chiudendo e la fotocellula è interrotta. Deve…",
+  "a": [
+   "invertire e aprirsi",
+   "continuare a chiudersi lentamente",
+   "fermarsi e restare lì",
+   "accelerare e chiudersi"
+  ],
+  "why": "Mai chiudere su un’auto o una persona."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 159,
+  "q": "Lamp := Motor; in ladder è…",
+  "a": [
+   "un contatto NO Motor che pilota la coil Lamp",
+   "un contatto NO Motor che pilota una SET Lamp",
+   "un contatto NC Motor che pilota la coil Lamp",
+   "un TON su Motor che pilota la coil Lamp"
+  ],
+  "why": "Un’assegnazione semplice = contatto + coil."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 160,
+  "q": "IF A THEN Q := TRUE; END_IF da solo si comporta come…",
+  "a": [
+   "una coil SET",
+   "una coil normale",
+   "una coil RESET",
+   "un timer TON"
+  ],
+  "why": "Niente scrive mai FALSE."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 161,
+  "q": "IF Button THEN Count := Count + 1; END_IF somma…",
+  "a": [
+   "1 a ogni scan finché il pulsante è tenuto",
+   "1 per ogni pressione del pulsante",
+   "1 per pressione, perché IF reagisce ai fronti",
+   "10 al secondo finché è tenuto"
+  ],
+  "why": "Usa R_TRIG per una volta per pressione."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 162,
+  "q": "Quale parola chiave esce in anticipo da un ciclo FOR o WHILE?",
+  "a": [
+   "EXIT",
+   "BREAK",
+   "STOP",
+   "END"
+  ],
+  "why": "EXIT esce dal ciclo; RETURN esce dal blocco corrente."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 163,
+  "q": "FOR i := 1 TO Count DO … con Count = 0 viene eseguito…",
+  "a": [
+   "zero volte",
+   "una sola volta",
+   "all’infinito",
+   "dà un errore"
+  ],
+  "why": "L’inizio è già oltre la fine."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 164,
+  "q": "Avg := Sum / 10; con Sum INT = 57 dà…",
+  "a": [
+   "5",
+   "5.7",
+   "6",
+   "57"
+  ],
+  "why": "La divisione tra interi tronca."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 165,
+  "q": "ARRAY[0..9] OF INT quanti elementi ha?",
+  "a": [
+   "10",
+   "9",
+   "11",
+   "0"
+  ],
+  "why": "Da 0 a 9 inclusi."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 166,
+  "q": "Idx := (Idx + 1) MOD 10; serve per…",
+  "a": [
+   "un indice di ring buffer che torna da 9 a 0",
+   "dividere Idx per 10 e tenere il risultato",
+   "arrotondare Idx al multiplo di 10 più vicino per eccesso",
+   "un timer che conta a passi di dieci"
+  ],
+  "why": "MOD dà il resto."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 167,
+  "q": "R_TRIG(CLK := Btn); la sua uscita .Q è TRUE…",
+  "a": [
+   "per una chiamata/scan su un rising edge",
+   "finché Btn è tenuto premuto",
+   "per uno scan quando Btn viene rilasciato",
+   "sempre dopo la prima pressione"
+  ],
+  "why": "Rilevatore di rising edge."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 168,
+  "q": "In CODESYS, %IX0.3 significa…",
+  "a": [
+   "bit di ingresso 0.3",
+   "bit di uscita 0.3",
+   "word di memoria 3",
+   "ingresso analogico 3"
+  ],
+  "why": "I = ingresso, X = bit."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 169,
+  "q": "Perché chiamare i blocchi timer a ogni scan, non dentro un IF?",
+  "a": [
+   "Così vedono IN andare a FALSE e si azzerano",
+   "Perché un IF non può contenere la chiamata di un blocco",
+   "Per risparmiare memoria nei dati di istanza",
+   "Perché così il timer gira più veloce"
+  ],
+  "why": "Un blocco che non viene chiamato resta congelato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 170,
+  "q": "WHILE i < 4 AND Occ[i] DO … dà errore quando i arriva a 4 perché…",
+  "a": [
+   "ST valuta entrambi i lati dell’AND, quindi legge Occ[4]",
+   "le condizioni di WHILE non possono usare AND",
+   "i va in overflow come INT quando supera 3",
+   "gli array partono da 1, quindi Occ[0] non esiste"
+  ],
+  "why": "In CODESYS e TwinCAT entrambi i lati dell’AND vengono letti, quindi Occ[4] è fuori range (altre marche possono fermarsi prima: non farci mai affidamento, controlla prima l’indice)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 171,
+  "q": "Quale tipo contiene il literal T#3s?",
+  "a": [
+   "TIME",
+   "DINT",
+   "STRING",
+   "TOD"
+  ],
+  "why": "Le durate come T#3s sono di tipo TIME."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 172,
+  "q": "Un lettore di codici a barre su una attrezzatura utensile è attivato dal PLC. Quando deve il PLC valutare la parola del codice?",
+  "a": [
+   "Mentre il bit di stato «lettura OK» è attivo",
+   "Subito dopo aver impostato il bit di trigger",
+   "In qualsiasi momento, la parola del codice è sempre valida",
+   "Una sola volta, subito dopo l’accensione"
+  ],
+  "why": "Il dato è valido solo insieme al suo bit di stato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 173,
+  "q": "Il lettore legge il codice 3003, che non è nella tabella utensili. Il PLC deve…",
+  "a": [
+   "dare un allarme «utensile sconosciuto» e non partire",
+   "eseguire la sequenza dell’utensile A come default sicuro",
+   "ignorare il codice e aspettare una nuova lettura",
+   "eseguire di nuovo la sequenza dell’ultimo utensile noto"
+  ],
+  "why": "Poka-yoke: sconosciuto significa fermarsi e avvisare l’operatore."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 174,
+  "q": "Dopo un cambio utensile, il PLC deve…",
+  "a": [
+   "rileggere l’identità dell’utensile prima di qualsiasi ciclo",
+   "tenere il vecchio numero di utensile fino allo spegnimento",
+   "avviare subito il ciclo successivo per risparmiare tempo",
+   "azzerare tutti i contapezzi, poi partire"
+  ],
+  "why": "Non dare mai per scontato che l’utensile non sia cambiato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 175,
+  "q": "Programmazione guidata da ricette (recipe-driven) significa…",
+  "a": [
+   "una sola sequenza; le differenze tra utensili stanno in tabelle di dati",
+   "una copia separata dell’intero programma per ogni nuovo utensile",
+   "l’HMI esegue la sequenza al posto del PLC",
+   "usare solo timer, così non servono sensori"
+  ],
+  "why": "Aggiungere un utensile = aggiungere dati, non una nuova sequenza."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 176,
+  "q": "Un HMI mostra «Utensile B pronto». Da dove arriva di solito quel testo?",
+  "a": [
+   "Il PLC invia un numero; una lista testi dell’HMI mostra le parole",
+   "Il PLC invia il testo completo, lettera per lettera, a ogni scan",
+   "Il lettore lo invia direttamente allo schermo dell’HMI",
+   "L’HMI decide da sé in base all’immagine della telecamera"
+  ],
+  "why": "Parole di stato + liste testi."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 177,
+  "q": "Perché tenere STOP come pulsante cablato anche su una macchina con HMI touch?",
+  "a": [
+   "Le funzioni di sicurezza non devono dipendere da uno schermo o da una rete",
+   "Gli schermi touch non possono mostrare un pulsante grande e rosso",
+   "Un pulsante cablato costa meno di una pagina HMI",
+   "Gli HMI sono in sola lettura e non possono inviare comandi"
+  ],
+  "why": "Il cablato è indipendente e sempre disponibile."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 178,
+  "q": "L’utensile A ha 3 bloccaggi, l’utensile B ne ha 6. Cosa protegge le porte dei bloccaggi mancanti sull’utensile A?",
+  "a": [
+   "Una maschera «montato» così vengono pilotati solo i bloccaggi esistenti",
+   "Niente, perché le uscite valvola inutilizzate non fanno danni",
+   "Uno scan time più lento quando è montato l’utensile A",
+   "Un messaggio HMI che avvisa l’operatore di non avviare"
+  ],
+  "why": "Pilota solo ciò che l’utensile ha davvero."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 179,
+  "q": "In una state machine con CASE, perché la pressione di un pulsante non può saltare due stati in un solo scan?",
+  "a": [
+   "CASE esegue un solo ramo per scan",
+   "I pulsanti sono troppo lenti per cambiare in un solo scan",
+   "CASE aggiunge un breve ritardo tra gli stati",
+   "Può farlo: una pressione salta sempre due stati"
+  ],
+  "why": "Un ramo, poi lo scan continua dopo END_CASE."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 180,
+  "q": "In Studio 5000, XIC(Start) è…",
+  "a": [
+   "un contatto normalmente aperto su Start",
+   "una coil di uscita chiamata Start",
+   "un’istruzione timer su Start",
+   "un contatto normalmente chiuso"
+  ],
+  "why": "XIC = examine if closed: vero quando il bit è 1."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 181,
+  "q": "Il T1.DN di Rockwell equivale a…",
+  "a": [
+   "T1.Q in TIA Portal / CODESYS",
+   "T1.ET in TIA Portal / CODESYS",
+   "T1.PT in TIA Portal / CODESYS",
+   "T1.IN in TIA Portal / CODESYS"
+  ],
+  "why": "DN è il bit done, come Q."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 182,
+  "q": "Su un PLC Siemens usi MD20 per un totale. Cos’altro cambia quando si scrive MD20?",
+  "a": [
+   "MW20 e MW22",
+   "Niente altro",
+   "MW24 e MW26",
+   "Solo MD24"
+  ],
+  "why": "MD20 è MW20 + MW22 (byte MB20 … MB23)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 183,
+  "q": "Una spia di allarme deve LAMPEGGIARE quando…",
+  "a": [
+   "l’allarme non è ancora riconosciuto",
+   "l’allarme è riconosciuto e c’è ancora",
+   "sulla macchina è tutto normale",
+   "la sirena è stata spenta"
+  ],
+  "why": "Lampeggiante = nuovo; fisso = riconosciuto."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 184,
+  "q": "Un guasto è durato 0.5 s ed è sparito prima che qualcuno guardasse. Un buon allarme…",
+  "a": [
+   "continua a lampeggiare fino all’ACK",
+   "si spegne subito da solo",
+   "viene nascosto come falso allarme",
+   "resetta il PLC per cancellarlo"
+  ],
+  "why": "Memorizzato finché non viene riconosciuto, così nessuno lo perde."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 185,
+  "q": "Perché mettere un filtro da 1 s (TON) sull’allarme di un pressostato?",
+  "a": [
+   "perché brevi cali non fermino l’impianto",
+   "per far reagire l’allarme più in fretta",
+   "per risparmiare memoria nella lista allarmi",
+   "perché la legge richiede un filtro da 1 s"
+  ],
+  "why": "Filtra il rumore; ma non sugli interventi che proteggono da un danno immediato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 186,
+  "q": "Tre allarmi arrivano entro 2 s. Quale è più probabilmente la causa?",
+  "a": [
+   "il primo (first-out)",
+   "l’ultimo (il più recente)",
+   "quello con il numero più basso",
+   "tutti e tre sono ugualmente probabili"
+  ],
+  "why": "Gli allarmi successivi sono spesso conseguenze."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 187,
+  "q": "(AIW0 − 6400) × 5000 ÷ 25600 in interi a 16 bit dà risultati senza senso perché…",
+  "a": [
+   "il prodotto va in overflow oltre 32 767",
+   "la divisione tra interi non è permessa",
+   "AIW0 è un REAL, non un INT",
+   "lo scan è troppo lento per i calcoli"
+  ],
+  "why": "Usa un DINT a 32 bit per il risultato intermedio."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 188,
+  "q": "Calcoli con interi e risultato intermedio a 32 bit: l’ordine migliore è…",
+  "a": [
+   "prima moltiplicare, dividere per ultimo",
+   "prima dividere, moltiplicare per ultimo",
+   "l’ordine non conta",
+   "prima sommare, poi moltiplicare"
+  ],
+  "why": "Dividere prima butta via la parte frazionaria."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 189,
+  "q": "35 100 MOD 1000 =",
+  "a": [
+   "100",
+   "351",
+   "350",
+   "35.1"
+  ],
+  "why": "35100 / 1000 = 35, resto 100. MOD dà il resto."
+ }
+]

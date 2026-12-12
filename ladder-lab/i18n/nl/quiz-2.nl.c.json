@@ -1,0 +1,722 @@
+[
+ {
+  "bank": "QUIZ_IV",
+  "i": 94,
+  "q": "Wat is debouncing?",
+  "a": [
+   "Contactstuiteren negeren: het signaal moet enkele ms stabiel zijn",
+   "Een traag signaal sneller maken, zodat de PLC korte pulsen kan zien",
+   "Tellen hoe vaak een contact stuitert, om versleten delen te vinden",
+   "Een digitaal signaal omzetten in een analoge waarde, in de sensor zelf"
+  ],
+  "why": "Een TON van 20–50 ms op mechanische contacten, of het ingangsfilter van de kaart."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 95,
+  "q": "Waarom moet een sequentiestap een timeout hebben?",
+  "a": [
+   "Zodat een ontbrekende sensor (storing, defecte sensor) een alarm geeft in plaats van eindeloos wachten",
+   "Om elke stap sneller te maken, omdat de timer de machine vooruit duwt",
+   "Omdat de PLC naar STOP gaat als een stap helemaal geen timer heeft",
+   "Zodat de machine toch naar de volgende stap springt als de sensor niet aangaat"
+  ],
+  "why": "Watchdog per stap: de alarmtekst vertelt de monteur welke sensor niet kwam."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 96,
+  "q": "Noem de vijf talen van IEC 61131-3.",
+  "a": [
+   "LD, FBD, ST, SFC en IL (IL is nu verouderd)",
+   "LD, FBD, ST, C++ en Python (Python is de nieuwste)",
+   "LD, Basic, Pascal, FBD en Assembler",
+   "LD, FBD, ST, SFC en C (C is voor snelle code)"
+  ],
+  "why": "Veel functies vragen ernaar: ladder voor discrete logica, ST voor wiskunde, data en algoritmen, SFC voor sequenties."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 97,
+  "q": "Indirecte adressering (een array met een index) gebruik je voor…",
+  "a": [
+   "Recepten, tabellen, FIFO’s: één stuk code werkt op element i",
+   "Timers sneller laten lopen door elk een indexnummer te geven",
+   "Veiligheidsfuncties, omdat de CPU een indexwaarde twee keer controleert",
+   "Het tekenen van schema’s die tonen welke kaart elke draad gebruikt"
+  ],
+  "why": "Controleer altijd eerst het indexbereik: buiten het bereik stopt veel PLC’s."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 98,
+  "q": "TON, TOF, TP: elk in één zin.",
+  "a": [
+   "TON: vertraagt AAN. TOF: vertraagt UIT. TP: puls met vaste lengte vanaf een rising edge",
+   "TON: vertraagt UIT. TOF: vertraagt AAN. TP: een puls die duurt zolang de ingang aan is",
+   "Alle drie vertragen het inschakelen; ze verschillen alleen in de tijdbasis die ze gebruiken",
+   "Het zijn drie counters: optellen, aftellen en ingangspulsen tellen"
+  ],
+  "why": "Teken het tijddiagram als je kunt: recruiters vinden dat prettig."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 99,
+  "q": "Wat is bijzonder aan een retentive timer (RTO / TONR)?",
+  "a": [
+   "Hij behoudt zijn elapsed time als de ingang uitgaat; hij heeft een aparte reset nodig",
+   "Hij reset zichzelf elke keer op nul als de ingang uitgaat, net als een gewone TON",
+   "Hij telt af van de preset naar nul, in plaats van op te tellen vanaf nul",
+   "Hij werkt alleen met de realtimeklok en de datum van de CPU"
+  ],
+  "why": "Gebruikt voor ‘totale draaiuren’ of een tijd die onderbroken mag worden."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 100,
+  "q": "Een CTU-ingang blijft 5 s aan. Hoeveel telt de counter?",
+  "a": [
+   "1: een counter telt rising edges",
+   "500: hij telt één keer per scan",
+   "5: hij telt één keer per seconde",
+   "0: hij telt alleen op falling edges"
+  ],
+  "why": "Counters tellen overgangen, anders dan een ADD zonder flank."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 101,
+  "q": "Hoe maak je met timers een knipperlamp (1 s aan, 1 s uit)?",
+  "a": [
+   "Twee TON’s die elkaar resetten, of gebruik het systeemklokbit",
+   "Eén TON met PT = 1 s, en zijn Q-uitgang stuurt de lamp direct aan",
+   "Een CTU-counter die de scans telt en de lamp aanstuurt",
+   "Een analoge uitgang die een sinusgolf naar de lamp stuurt"
+  ],
+  "why": "Klassieke sollicitatieopdracht, ook met andere aan- en uittijden."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 102,
+  "q": "Waarom heb je een high-speed counter nodig voor een encoder?",
+  "a": [
+   "Pulsen komen sneller dan de scan; de HSC telt ze in hardware",
+   "Normale counters kunnen alleen aftellen, en een encoder heeft optellen nodig",
+   "Om geheugen te besparen, omdat normale counters veel geheugen gebruiken",
+   "Encoders geven een analoog signaal dat gewone counterinstructies niet kunnen lezen"
+  ],
+  "why": "Een encoder op 3000 rpm met 1000 pulsen per omwenteling geeft 50 kHz."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 103,
+  "q": "Waarom heeft 4–20 mA de voorkeur boven 0–10 V?",
+  "a": [
+   "Minder gevoelig voor kabel en ruis, en 0 mA toont een draadbreuk",
+   "4–20 mA heeft altijd een hogere resolutie dan elke 0–10 V ingangskaart",
+   "Een PLC kan 0–10 V signalen niet lezen zonder externe omzetter",
+   "Het gebruikt minder vermogen, dus de sensor heeft helemaal geen voeding nodig"
+  ],
+  "why": "Onder ongeveer 3.6 mA = draadbreuk of sensorfout (NAMUR NE43)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 104,
+  "q": "Een niveauzender 0–5 m geeft 4–20 mA, de kaart leest 0–27648 voor 4–20 mA. De ruwe waarde is 13824. Het niveau is…",
+  "a": [
+   "2.5 m",
+   "1.25 m",
+   "3.75 m",
+   "5.0 m"
+  ],
+  "why": "13824 / 27648 = 50 % van het bereik → 2.5 m. Schalen: eng = raw × (max − min) / 27648 + min."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 105,
+  "q": "Een 12-bit analoge ingang heeft hoeveel stappen?",
+  "a": [
+   "4096",
+   "1024",
+   "2048",
+   "65536"
+  ],
+  "why": "2¹² = 4096. 16-bit kaarten: ongeveer 27 648 of 32 000 stappen voor het nominale bereik, afhankelijk van het merk."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 106,
+  "q": "PT100 of thermokoppel?",
+  "a": [
+   "PT100: nauwkeurig, tot ~600 °C. Thermokoppel: veel heter, heeft koude-lascompensatie nodig",
+   "PT100: voor 1000 °C en meer. Thermokoppel: nauwkeuriger, en heeft nooit compensatie nodig",
+   "Het is dezelfde sensor; alleen de draadkleur en de prijs verschillen",
+   "Een thermokoppel geeft direct 4–20 mA; een PT100 geeft direct 0–10 V aan de kaart"
+  ],
+  "why": "PT100 = 100 Ω bij 0 °C; aangesloten met 3 of 4 draden om de kabelweerstand weg te nemen (met 2 draden voegt de kabel een fout toe)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 107,
+  "q": "Wat doet het I-deel in een PID-regelaar?",
+  "a": [
+   "Haalt de blijvende fout weg door de fout in de tijd op te tellen",
+   "Reageert op de veranderingssnelheid van de fout, om snelle veranderingen te dempen",
+   "Stelt de gain in die de fout van dit moment vermenigvuldigt",
+   "Filtert de ruis van de meetwaarde vóór het P-deel"
+  ],
+  "why": "P alleen laat een offset over; I haalt hem weg; D dempt snelle veranderingen maar versterkt ruis."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 108,
+  "q": "Wat is integral windup?",
+  "a": [
+   "De uitgang zit aan zijn limiet, maar de integraal blijft groeien, dus er komt overshoot",
+   "Een bedradingsfout: de 4–20 mA lus is met de verkeerde polariteit aangesloten",
+   "Het D-deel wordt veel te groot als de meetwaarde veel ruis heeft",
+   "De motor draait langzaam achteruit als het setpoint op nul staat"
+  ],
+  "why": "Anti-windup: stop met integreren zolang de uitgang begrensd is (ingebouwd in PID-blokken)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 109,
+  "q": "Waar aard je de afscherming van een analoge kabel?",
+  "a": [
+   "Meestal aan één kant (kastzijde), om aardlussen te vermijden",
+   "Altijd aan beide kanten, zodat nergens ruis de kabel in kan",
+   "Nooit: een geaarde afscherming brengt ruis in het analoge signaal",
+   "In het midden van de kabel, in een aansluitdoos, voor het evenwicht"
+  ],
+  "why": "Volg de fabrikant. Eén kant voorkomt aardlussen bij kleine analoge signalen. Met goede potentiaalvereffening beschermen twee kanten beter tegen hoogfrequente ruis, en snelle netwerken willen beide kanten."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 110,
+  "q": "Wanneer is een eenvoudige aan/uit-regeling (met hysterese) beter dan PID?",
+  "a": [
+   "Als het proces traag is en een kleine zwaai niet erg is, bijvoorbeeld een tankniveau",
+   "Als de waarde altijd binnen 0.1 % gehouden moet worden",
+   "Voor servopositionering, waar de as exact moet stoppen",
+   "Nooit: een PID-regelaar werkt altijd beter dan een eenvoudige aan/uit-regeling"
+  ],
+  "why": "Hysterese voorkomt dat de actuator elke seconde schakelt."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 111,
+  "q": "Waarom een ster-driehoekstart gebruiken?",
+  "a": [
+   "Om de startstroom tot ongeveer een derde te verlagen (het koppel daalt ook)",
+   "Om de draairichting van de motor om te keren zonder tweede contactor",
+   "Om het motortoerental in stappen tussen ster en driehoek te veranderen",
+   "Om de motor snel af te remmen door van driehoek terug naar ster te schakelen"
+  ],
+  "why": "Typisch: een paar seconden ster, een korte pauze, dan driehoek."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 112,
+  "q": "Wat doet een remweerstand op een VFD?",
+  "a": [
+   "Verbrandt de teruggevoede energie bij het remmen, zodat de DC-bus niet afslaat",
+   "Hij remt de motoras mechanisch af, zoals een veerremmen",
+   "Hij beperkt de startstroom van de motor, zoals een softstarter",
+   "Hij filtert ruis van de motorkabel, zodat het encodersignaal schoon is"
+  ],
+  "why": "Alternatieven: langere ramps, een regeneratieve eenheid."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 113,
+  "q": "Een VFD aansturen: bedraad of via fieldbus?",
+  "a": [
+   "Fieldbus: toerental, status en storingen op één kabel. Bedraad: eenvoudig, elk merk",
+   "Alleen bedraad is toegestaan: een fieldbus is te traag om een aandrijving te sturen",
+   "Alleen fieldbus is toegestaan: bedrade signalen zijn geen standaard meer",
+   "Bedraad geeft foutcodes en motorstroom; fieldbus geeft alleen run en stop"
+  ],
+  "why": "Ken de afweging. De veilige stop (STO) is bedraad of loopt via een veiligheidsprotocol."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 114,
+  "q": "Incrementele of absolute encoder?",
+  "a": [
+   "Absoluut kent zijn positie na het inschakelen; incrementeel heeft homing nodig",
+   "Incrementeel kent zijn positie na het inschakelen; absoluut heeft homing nodig",
+   "Incrementeel is altijd nauwkeuriger, dus heeft nooit een homingrun nodig",
+   "Absolute encoders hebben een high-speed counterkaart nodig om te werken"
+  ],
+  "why": "Multi-turn absolute encoders tellen ook omwentelingen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 115,
+  "q": "Servo of stappenmotor?",
+  "a": [
+   "Servo: gesloten lus met encoderterugmelding. Stappenmotor: open lus, kan stappen verliezen",
+   "Stappenmotor: gesloten lus met encoderterugmelding. Servo: open lus, kan stappen verliezen",
+   "Servo’s kunnen in stilstand geen positie houden; stappenmotoren altijd wel",
+   "Het zijn identieke motoren; alleen de software van de aandrijving verschilt"
+  ],
+  "why": "Er bestaan stappenmotoren met encoder (‘closed-loop steppers’) als tussenvorm."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 116,
+  "q": "Wat is homing?",
+  "a": [
+   "Een as naar een referentieschakelaar bewegen om zijn nulpunt vast te leggen",
+   "De HMI na een tijd zonder invoer terugzetten naar het hoofdscherm",
+   "Een VFD na een storing resetten, zodat de motor weer kan draaien",
+   "De PLC herstarten, zodat alle assen naar hun oude waarden teruggaan"
+  ],
+  "why": "Nodig na het inschakelen bij incrementele encoders; PLCopen MC_Home."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 117,
+  "q": "Drie sensortypen: welke detecteert alleen metaal?",
+  "a": [
+   "Inductieve naderingssensor",
+   "Capacitieve naderingssensor",
+   "Foto-elektrische (licht) sensor",
+   "Ultrasone afstandssensor"
+  ],
+  "why": "Capacitief detecteert bijna alles (ook vloeistoffen door kunststof); foto-elektrisch: doorstraal, reflectie, diffuus."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 118,
+  "q": "Waarom mag een noodstop niet alleen op het normale PLC-programma vertrouwen?",
+  "a": [
+   "Een normale PLC kan uitvallen, geforceerd worden of een bug hebben; veiligheid vraagt veiligheidscomponenten",
+   "Een normale PLC is te traag: zijn scan duurt seconden, en een noodstop heeft milliseconden nodig",
+   "Noodstopknoppen geven een analoog signaal dat een normale PLC-kaart niet kan lezen",
+   "Het is maar een aanbeveling; de wet staat er een normaal PLC-programma voor toe"
+  ],
+  "why": "Standaard-PLC = besturing; veiligheidsrelais / veiligheids-PLC = beveiliging."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 119,
+  "q": "Stopcategorieën 0, 1 en 2 (IEC 60204-1)?",
+  "a": [
+   "0: spanning meteen uit. 1: gecontroleerde stop, dan spanning uit. 2: stop, spanning blijft aan",
+   "Het zijn drie snelheidsniveaus: 0 = trage stop, 1 = gemiddelde stop, 2 = snelle stop",
+   "0: gecontroleerde stop. 1: spanning meteen uit. 2: helemaal geen stop, alleen een waarschuwing op de HMI",
+   "Alle drie zijn toegestaan voor een noodstop, en 2 is daar de gangbaarste keuze"
+  ],
+  "why": "Een noodstop moet categorie 0 of 1 zijn. Categorie 1 is gebruikelijk bij aandrijvingen: snel afremmen, dan STO."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 120,
+  "q": "Waar staan PL en SIL voor?",
+  "a": [
+   "Performance Level en Safety Integrity Level: hoe betrouwbaar de veiligheid moet zijn",
+   "PLC Language en System Integration Level van een besturingsproject",
+   "Power Line en Signal Level van de 24 V stuurvoeding in de kast",
+   "Production Line en Speed Index Level: hoe snel de machine mag draaien"
+  ],
+  "why": "PL a–e (ISO 13849-1), SIL 1–3 voor machines (IEC 62061; IEC 61508 zelf gaat tot SIL 4). Een risicobeoordeling bepaalt het vereiste niveau."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 121,
+  "q": "Waarom twee kanalen voor een noodstop?",
+  "a": [
+   "Zodat één vastgelast of kortgesloten contact de stop niet kan verhinderen",
+   "Zodat één noodstopknop twee machines tegelijk kan stoppen",
+   "Zodat het tweede kanaal de noodstoplamp op het paneel kan laten branden",
+   "Omdat twee dunne draden goedkoper zijn dan één dikke draad"
+  ],
+  "why": "Het veiligheidsrelais controleert ook dat beide kanalen samen openen (discrepantiebewaking)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 122,
+  "q": "Nadat een noodstop is ontgrendeld, moet de machine…",
+  "a": [
+   "Stilstaan tot een bewuste reset en een nieuwe start",
+   "Meteen herstarten vanaf de stap waar hij eerder stopte",
+   "Zelf herstarten na 5 s, als het gebied vrij lijkt",
+   "Zelf naar de uitgangspositie gaan en dan op start wachten"
+  ],
+  "why": "Geen automatische herstart: een basisregel in elke machine."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 123,
+  "q": "Wat is STO op een aandrijving?",
+  "a": [
+   "Safe Torque Off: de aandrijving maakt veilig geen koppel meer in de motor",
+   "Start Torque Optimisation: extra koppel voor een zware start",
+   "Speed Target Output: het toerentalsetpoint dat de PLC naar de aandrijving stuurt",
+   "Safe Torque Overload: de aandrijving slaat af als het koppel te hoog is"
+  ],
+  "why": "STO schakelt het motorvermogen af zonder de hoofdcontactor te openen. Het is de basis van de meeste veiligheidsfuncties van aandrijvingen (SS1 = ramp, dan STO)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 124,
+  "q": "Wat is muting bij een lichtgordijn?",
+  "a": [
+   "Een korte bypass, door sensoren in vaste volgorde, zodat materiaal erdoor kan maar mensen niet",
+   "Het uitschakelen met een sleutelschakelaar tijdens onderhoudswerk in de machine",
+   "Zijn gevoeligheid verlagen, zodat kleine delen en stof hem niet meer laten afslaan",
+   "De alarmzoemer uitzetten die klinkt elke keer dat het lichtgordijn onderbroken wordt"
+  ],
+  "why": "Muting heeft een mutinglamp en een maximale tijd."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 125,
+  "q": "De ingangs-LED op de kaart is ON maar het bit in de PLC is 0. Wat controleer je?",
+  "a": [
+   "Een force op het bit, het adres en de hardwareconfiguratie, de modulestatus",
+   "De sensor zelf: schoonmaken, afstellen of vervangen door een gloednieuwe",
+   "De 24 V voeding van de sensor en de zekering ervoor",
+   "De CPU vervangen, omdat hij de ingangskaart niet meer leest"
+  ],
+  "why": "LED aan = de spanning bereikt de kaart. Het probleem zit tussen de kaart en het programma."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 126,
+  "q": "Het uitgangsbit en de LED zijn ON maar de klep schakelt niet. Volgende stap?",
+  "a": [
+   "Meten op de klemmen van de klep, dan zekering, bedrading, spoel en luchtvoorziening controleren",
+   "Eerst het programma wijzigen, want de uitgangsrung moet ergens fout zijn",
+   "Meteen de CPU vervangen, want hij stuurt het uitgangssignaal niet naar buiten",
+   "De uitgang een paar keer opnieuw forceren, tot de klep eindelijk beweegt"
+  ],
+  "why": "De PLC deed zijn werk; de storing zit in het veld."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 127,
+  "q": "Een machine stopt om 3 uur ’s nachts en je wordt gebeld. Eerste actie?",
+  "a": [
+   "De alarmen lezen, de operator vragen, veilig maken, dan diagnosticeren",
+   "Je nieuwste programma downloaden en kijken of de storing weg is",
+   "Alles resetten en de machine zo snel mogelijk herstarten",
+   "De sensor in het alarm overbruggen, zodat de productie door kan gaan"
+  ],
+  "why": "Recruiters testen of je meteen code gaat wijzigen of dingen gaat overbruggen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 128,
+  "q": "Een sporadische storing die komt en gaat. Goede aanpak?",
+  "a": [
+   "Het signaal loggen of in een trend zetten, gebeurtenissen tellen, bewegende kabels, ruis en hitte controleren",
+   "Wachten tot de storing permanent wordt, want dan is hij makkelijk te vinden",
+   "Op goed geluk onderdelen één voor één vervangen tot de storing wegblijft",
+   "Een langere filtertimer toevoegen aan elke ingang in het hele programma"
+  ],
+  "why": "Trace-tools: TIA Trace, Studio 5000 Trends, CODESYS Trace."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 129,
+  "q": "Wat zijn de gevaren van het forceren van een I/O?",
+  "a": [
+   "De machine volgt de force, niet het programma, en mensen kunnen gewond raken",
+   "Forceren stuurt een hoge stroom die de I/O-kaart kan beschadigen",
+   "Forces worden door de volgende scan verwijderd, dus er gebeurt niets echts",
+   "Er zijn geen gevaren, want het programma controleert nog alle veiligheidsdelen"
+  ],
+  "why": "Vergeten forces veroorzaken later ook vreemde storingen. Verwijder alle forces als je klaar bent; veel fabrieken eisen een vergunning om te forceren."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 130,
+  "q": "Waar is de cross-reference in de programmeersoftware goed voor?",
+  "a": [
+   "Elke plek vinden waar een tag gelezen of geschreven wordt",
+   "De programma’s van twee verschillende PLC’s vergelijken",
+   "Het bedradingsschema van elke I/O-kaart afdrukken",
+   "Een back-up van het project op de pc maken"
+  ],
+  "why": "Het eerste gereedschap bij ‘waarom is deze uitgang aan?’."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 131,
+  "q": "Online edit (wijziging in RUN): waar moet je aan denken?",
+  "a": [
+   "Wat het doet in de huidige machinetoestand, en opslaan zodat online = offline",
+   "Nergens aan: een online edit is altijd veilig, in elke toestand van de machine",
+   "De PLC moet eerst in STOP staan, anders wordt de edit nooit geaccepteerd",
+   "Alleen de HMI: online edits veranderen niets aan de draaiende logica"
+  ],
+  "why": "Rockwell: test edits / accept; Siemens: download in RUN; CODESYS: online change."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 132,
+  "q": "Op een schema is ‘-K3’…",
+  "a": [
+   "Een contactor of relais (letter K)",
+   "Een automaat (letter K)",
+   "Een motor (letter K, kinetisch)",
+   "Een sleutelschakelaar op het paneel (letter K)"
+  ],
+  "why": "Gangbare letters op tekeningen: K relais / contactor, Q automaat (nieuwe norm IEC 81346: Q ook voor vermogenscontactoren), F beveiliging, M motor, B sensor, S schakelaar, H lamp (nieuwe norm: P), X klem, A PLC / module."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 133,
+  "q": "Naast een contact van -K3 lees je ‘/5.2’. Wat betekent dat?",
+  "a": [
+   "De spoel van -K3 staat op pagina 5, kolom 2",
+   "Draadnummer 5.2 tussen -K3 en de PLC",
+   "Klem 5, pin 2 op de relaisvoet van -K3",
+   "Het contact is voor 5.2 A bij 24 V DC"
+  ],
+  "why": "Met kruisverwijzingen spring je tussen een spoel en al zijn contacten."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 134,
+  "q": "Een sensor -B12 is aangesloten op ‘-X2:14’. Wat is dat?",
+  "a": [
+   "Klem 14 op klemmenstrook -X2",
+   "PLC-ingang 14 op de kaart in slot 2",
+   "Pagina 2, kolom 14 van de tekeningen",
+   "Ader 14 in de kabel met de naam -X2"
+  ],
+  "why": "Zoek het klemmenplan van -X2 om te zien wat aan beide kanten is aangesloten."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 135,
+  "q": "Op de PLC-ingangspagina toont I0.3 een NC-contactsymbool voor ‘-S2 STOP’. In het programma gebruik je…",
+  "a": [
+   "Een NO-contact: de ingang is 1 zolang STOP niet is ingedrukt",
+   "Een NC-contact: de ingang is 1 zolang STOP is ingedrukt",
+   "Een NC-contact, omdat het bij het tekeningsymbool moet passen",
+   "Een TON-timer, zodat een korte druk op STOP genegeerd wordt"
+  ],
+  "why": "De tekening toont het apparaat; het programma controleert het signaal."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 136,
+  "q": "Wat betekenen ‘L+’ en ‘M’ op een 24 V-stuurpagina?",
+  "a": [
+   "+24 V en 0 V van de stuurvoeding",
+   "Lijn en motor van het hoofdstroomcircuit",
+   "Lamp en meter op het bedieningspaneel",
+   "Fase en netaarde van de 230 V voeding"
+  ],
+  "why": "Andere gangbare namen: +24V / 0V, L+ / L−, P24 / M."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 137,
+  "q": "Een 3-draads PNP-sensor heeft een bruine, blauwe en zwarte draad. Welke is het signaal?",
+  "a": [
+   "Zwart (bruin = +24 V, blauw = 0 V)",
+   "Bruin (zwart = +24 V, blauw = 0 V)",
+   "Blauw (bruin = +24 V, zwart = 0 V)",
+   "Elke: de sensor zoekt de polariteit zelf uit"
+  ],
+  "why": "Standaardkleuren voor DC-sensoren (IEC 60947-5-2). Wit is vaak de tweede uitgang."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 138,
+  "q": "Waar vind je in een tekeningenset welke draad in welke kabel zit?",
+  "a": [
+   "Het kabelplan (kabellijst)",
+   "Het PLC-programma en de taglijst",
+   "Alleen de stuklijst",
+   "Het titelblad en de inhoudsopgave"
+  ],
+  "why": "Een tekeningenset: titelblad, inhoud, hoofdstroompagina’s, besturing, PLC-I/O, klemmenplannen, kabelplannen, onderdelenlijst."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 139,
+  "q": "In welke toestand toont de tekening contacten?",
+  "a": [
+   "Spanningsloos en niet bediend (machine uit, knoppen niet ingedrukt)",
+   "Bekrachtigd en draaiend, zoals in de normale productietoestand van de machine",
+   "In de storingstoestand, zodat de elektricien het probleem kan zien",
+   "In welke toestand de tekenaar voor die pagina van de set koos"
+  ],
+  "why": "Daarom wordt een NC-contact gesloten getekend, ook al opent het als de machine draait."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 140,
+  "q": "Een DI 16-kaart zit in slot 2 van een ControlLogix (1756) rack. Wat is de tag van de eerste ingang?",
+  "a": [
+   "Local:2:I.Data.0",
+   "Local:0:I.Data.2",
+   "Local:2:O.Data.0",
+   "Local:3:I.Data.0"
+  ],
+  "why": "In Studio 5000 is het slot onderdeel van de naam: Local, slot 2, I = input, Data, bit 0. Als je de kaart verplaatst, verandert de naam, dus het programma gebruikt alias-tags."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 141,
+  "q": "In CODESYS, welke bytes zitten in %IW1?",
+  "a": [
+   "Byte 2 en 3",
+   "Byte 1 en 2",
+   "Byte 0 en 1",
+   "Byte 16 en 17"
+  ],
+  "why": "CODESYS-wordadressen tellen words, geen bytes: %IW0 = byte 0 en 1, %IW1 = byte 2 en 3. Siemens noemt hetzelfde word IW2."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 142,
+  "q": "Siemens en CODESYS kopiëren alle ingangen aan het begin van de scan naar een procesbeeld. Wat is anders bij een Rockwell ControlLogix?",
+  "a": [
+   "Zijn I/O wordt bijgewerkt op een eigen timer (RPI), dus een ingang kan tijdens de scan veranderen",
+   "Niets: hij kopieert ook alle ingangen aan het begin van elke scan naar een beeld",
+   "Hij leest alle ingangen maar één keer, bij het inschakelen, en houdt ze dan vast",
+   "Hij leest een ingang alleen als een speciaal blok in het programma erom vraagt"
+  ],
+  "why": "Logix-I/O is niet aan de scan gekoppeld. Heeft een routine één stabiel beeld nodig, kopieer dan aan het begin de ingangen naar interne tags."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 143,
+  "q": "Waarom plan je ongeveer 10–20 % reservekanalen op de I/O-kaarten?",
+  "a": [
+   "Om later een sensor toe te voegen of een defect kanaal te vervangen zonder nieuwe kaart",
+   "De CPU scant het programma sneller als sommige kanalen op elke kaart vrij blijven",
+   "De voeding heeft vrije kanalen op elke kaart nodig om koel te blijven",
+   "Vrije kanalen maken de I/O-adressen korter en makkelijker te lezen"
+  ],
+  "why": "Een reservekanaal kost nu weinig. Een nieuwe kaart later kost een machinestop, kastwerk en nieuwe tekeningen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 144,
+  "q": "De CPU en kaarten in een rack hebben 27 W van de backplane nodig. De voeding geeft 25 W. Wat doe je?",
+  "a": [
+   "Een grotere voeding gebruiken, of een tweede toevoegen als het systeem dat toestaat",
+   "Niets: 2 W boven de limiet is voor een voeding geen echt probleem",
+   "De CPU naar het laatste slot verplaatsen, aan het uiteinde van het rack, om de belasting te verdelen",
+   "Dikkere draden gebruiken tussen de sensoren en de ingangskaarten"
+  ],
+  "why": "Als het totaal te hoog is, kunnen kaarten willekeurig resetten of uitvallen, vaak alleen als de machine druk is. Sommige systemen (S7-1500) nemen een extra voeding voor een nieuw vermogenssegment; andere hebben een grotere voeding of een tweede rack nodig. De tool of de handleiding toont het budget."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 145,
+  "q": "PLC: 192.168.0.1, masker 255.255.255.0. Je laptop: 192.168.1.50, hetzelfde masker. Kun je online gaan?",
+  "a": [
+   "Nee: de laptop zit in een ander subnet (192.168.1)",
+   "Ja: alle 192.168-adressen zitten in één netwerk",
+   "Ja, maar alleen met een speciale crossover-netwerkkabel",
+   "Ja, maar alleen als de PLC in STOP staat"
+  ],
+  "why": "Bij het masker 255.255.255.0 moeten de eerste drie getallen gelijk zijn, en het laatste getal moet vrij zijn. Geef de laptop een adres als 192.168.0.50."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 146,
+  "q": "Een nieuwe PROFINET remote I/O is aangesloten. Het IP-adres in het project klopt, maar de PLC meldt het apparaat als ontbrekend. Welke stap ontbreekt waarschijnlijk?",
+  "a": [
+   "De apparaatnaam uit het project aan het apparaat toewijzen",
+   "Het EDS-bestand van de remote I/O-module in de tool installeren",
+   "Eerst het programma uit de remote I/O-module uploaden",
+   "Het subnetmasker van de PLC wijzigen in 255.255.0.0"
+  ],
+  "why": "Een PROFINET-controller vindt zijn IO-devices op naam, en geeft ze dan hun IP. Een nieuw apparaat uit de doos heeft geen naam."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 147,
+  "q": "Je voegt een aandrijving van een andere fabrikant toe aan een Siemens PLC op PROFINET. Hij staat niet in de hardwarecatalogus. Wat heb je nodig?",
+  "a": [
+   "Zijn GSDML-bestand van de fabrikant van de aandrijving, geïnstalleerd in TIA Portal",
+   "Zijn EDS-bestand van de fabrikant van de aandrijving, geïnstalleerd in TIA Portal",
+   "Een nieuwer CPU-type met een grotere ingebouwde hardwarecatalogus",
+   "Een PLCSIM-licentie, zodat TIA Portal de nieuwe aandrijving kan simuleren"
+  ],
+  "why": "Het apparaatbeschrijvingsbestand vertelt de tool de modules en de datagrootte van het apparaat. EtherNet/IP gebruikt in plaats daarvan EDS-bestanden."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 148,
+  "q": "Hoe vindt een EtherNet/IP-scanner (bijvoorbeeld een CompactLogix) zijn apparaten?",
+  "a": [
+   "Op IP-adres: hetzelfde IP is ingesteld in het apparaat en in het project",
+   "Op apparaatnaam: hij roept elk apparaat bij zijn eigen naam, zoals PROFINET",
+   "Op het slotnummer van de netwerkkaart in het lokale PLC-rack",
+   "Op het serienummer dat op het label van elk apparaat staat"
+  ],
+  "why": "Bij EtherNet/IP is het IP-adres de identiteit. Je stelt het in met een BOOTP/DHCP-tool, draaischakelaars of de webpagina van het apparaat."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 149,
+  "q": "Wat is het verschil tussen een waarde schrijven (wijzigen) en forceren?",
+  "a": [
+   "Schrijven wijzigt één keer; een force houdt vast tot je de force verwijdert",
+   "Geen verschil: beide houden de waarde vast tot je hem weer verwijdert",
+   "Forceren werkt alleen als de PLC offline of in STOP staat",
+   "Schrijven is alleen toegestaan als de PLC in STOP staat"
+  ],
+  "why": "Een force overstuurt het veld en het programma. Zorg eerst dat niemand in het gevaarlijke gebied is, en verwijder elke force als je klaar bent."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 150,
+  "q": "Gisteravond heeft iemand een timer-preset in de draaiende PLC gewijzigd. Je downloadt je project van gisteren. Wat gebeurt er?",
+  "a": [
+   "De wijziging gaat verloren: de PLC heeft nu jouw oude waarde",
+   "De PLC houdt de nieuwe preset en neemt al het andere over",
+   "De tool voegt beide versies samen zonder het te vragen",
+   "De PLC weigert de download en toont een fout"
+  ],
+  "why": "Een download vervangt wat in de PLC staat. Ga eerst online en vergelijk, en kopieer de wijziging in je project voordat je downloadt."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 151,
+  "q": "Met een online change verwijder je een rung waarvan de coil een klep aanstuurde. De klep was ON. Wat gebeurt er?",
+  "a": [
+   "Hij kan ON blijven: niets schrijft die uitgang nog",
+   "Hij gaat meteen OFF, want de coil is nu weg",
+   "De PLC gaat naar STOP en toont een online-editfout",
+   "De klepuitgang begint heel snel aan en uit te knipperen"
+  ],
+  "why": "Een coil verwijderen reset zijn bit niet. Schakel eerst de uitgang uit (of reset hem in de logica), verwijder dan pas de rung."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 152,
+  "q": "Je moet een machine wijzigen, maar niemand kan het project vinden. Wat doe je eerst?",
+  "a": [
+   "Het programma uit de PLC uploaden en een kopie met datum opslaan",
+   "Een nieuw programma op de pc schrijven en meteen downloaden",
+   "De PLC op fabrieksinstellingen terugzetten en van nul beginnen",
+   "Eerst alle uitgangen uit forceren en dan het project gaan zoeken"
+  ],
+  "why": "De upload is je back-up en je uitgangspunt. Oudere PLC’s slaan commentaar en tagnamen misschien niet op, dus je ziet soms alleen adressen. In CODESYS werkt een upload alleen als de bron in de PLC is opgeslagen."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 153,
+  "q": "Wat kan een simulator zoals PLCSIM, Logix Echo of CODESYS Control Win NIET testen?",
+  "a": [
+   "De echte bedrading, sensoren en apparaten van de machine",
+   "De ladderlogica en de wiskunde in het programma",
+   "De timers en counters in de programmacode",
+   "De volgorde van de stappen in een sequentie (SFC of ladder)"
+  ],
+  "why": "Een simulator draait je programma op de pc. Test daar de logica; test de bedrading met een I/O-check op de echte machine."
+ }
+]

@@ -1,0 +1,1202 @@
+[
+{
+"bank": "QUIZ",
+"i": 70,
+"q": "Start/stop rung में holding (seal-in) contact है…",
+"a": [
+"START के series में STOP बटन का contact",
+"START के parallel में output का contact",
+"छोटा timer जो rung को कुछ देर थामे रखता है",
+"START पर P edge contact, ताकि वह एक बार चले"
+],
+"why": "Output अपने rung को खुद जीवित रखता है।"
+},
+{
+"bank": "QUIZ",
+"i": 71,
+"q": "Standard seal-in rung पर START और STOP एक साथ दबाए जाते हैं। Motor…",
+"a": [
+"start होती है: START rung जीतता है",
+"बंद रहती है: stop-dominant",
+"हर scan में toggle करती है",
+"fault state में चली जाती है"
+],
+"why": "STOP हर चीज़ के series में है।"
+},
+{
+"bank": "QUIZ",
+"i": 72,
+"q": "Power failure के बाद, seal-in वाला motor circuit…",
+"a": [
+"power लौटने पर अपने आप restart हो जाता है",
+"START फिर दबाने तक बंद रहता है",
+"एक scan के लिए उल्टा चलता है, फिर रुक जाता है",
+"सिर्फ तब restart होता है जब scan time छोटा हो"
+],
+"why": "Power-up पर coil बंद होता है, इसलिए seal खुला है।"
+},
+{
+"bank": "QUIZ",
+"i": 73,
+"q": "SET rung 4 में है, उसी bit का RESET rung 9 में है, और दोनों true हैं। Bit का अंतिम मान…",
+"a": [
+"1",
+"0",
+"टिमटिमाता है",
+"अपरिभाषित"
+],
+"why": "बाद वाला rung जीतता है।"
+},
+{
+"bank": "QUIZ",
+"i": 74,
+"q": "Forward K1 और reverse K2 का interlock कैसे करें?",
+"a": [
+"K1 rung में K2 का NO, और K2 rung में K1 का NO",
+"K1 rung में K2 का NC, K2 rung में K1 का NC",
+"दोनों direction rungs के बीच छोटा timer",
+"normal coils की जगह K1 और K2 के SET coils"
+],
+"why": "हर एक दूसरे को रोकता है।"
+},
+{
+"bank": "QUIZ",
+"i": 75,
+"q": "खतरनाक short circuit रोकने के लिए software interlock काफ़ी है।",
+"a": [
+"सही: program हमेशा दोनों contactors को रोकता है",
+"गलत: hardware और mechanical interlocks जोड़ें",
+"सही, अगर PLC का scan time काफ़ी छोटा हो",
+"सही, अगर इसके लिए SET और RESET coils use हों"
+],
+"why": "Programs गलत हो सकते हैं या forced किए जा सकते हैं। Hardware protection अपने आप काम करता है।"
+},
+{
+"bank": "QUIZ",
+"i": 76,
+"q": "Rising edge contact -|P|- कितनी देर true रहता है?",
+"a": [
+"जब तक bit 1 रहता है, पूरे समय",
+"ठीक एक scan, जब bit 0→1 होता है",
+"bit के 0→1 होने के ठीक एक second बाद तक",
+"जब तक RESET coil उसे वापस 0 न लिख दे"
+],
+"why": "One-shot।"
+},
+{
+"bank": "QUIZ",
+"i": 77,
+"q": "दो rungs में COIL(Q0.0) है। क्या होता है?",
+"a": [
+"दोनों rungs के results OR होकर output तक जाते हैं",
+"सिर्फ निचले rung का result output तक पहुँचता है",
+"PLC error देखकर STOP mode में चला जाता है",
+"सिर्फ पहले (ऊपरी) rung का result output तक पहुँचता है"
+],
+"why": "Double coil: आख़िरी write जीतता है।"
+},
+{
+"bank": "QUIZ",
+"i": 78,
+"q": "Memory bits (M) क्यों use करें?",
+"a": [
+"M bits असली inputs से बहुत तेज़ पढ़े जाते हैं",
+"states रखने और बीच के results दोबारा use करने के लिए",
+"क्योंकि PLC में सिर्फ आठ असली outputs होते हैं",
+"सभी M bits power loss के बाद हमेशा अपनी value रखते हैं"
+],
+"why": "Internal relays आपकी logic को ढाँचा देते हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 79,
+"q": "एक-बटन ON/OFF toggle के लिए चाहिए…",
+"a": [
+"एक normal contact और एक coil, बस",
+"edge pulse और output के साथ XOR",
+"TOF timer जो output को ON रखे",
+"दो coils जो एक ही output bit लिखें"
+],
+"why": "वरना बटन दबा रहने तक वह हर scan में toggle करेगा।"
+},
+{
+"bank": "QUIZ",
+"i": 80,
+"q": "TON, PT = 5 s। Input 3 s ON, फिर OFF, फिर 3 s के लिए दोबारा ON। Output?",
+"a": [
+"2 s बाद ON होता है",
+"कभी ON नहीं होता",
+"सिर्फ 1 s के लिए ON",
+"तुरंत ON"
+],
+"why": "Input गिरते ही TON reset हो जाता है।"
+},
+{
+"bank": "QUIZ",
+"i": 81,
+"q": "Light switch बंद होने के बाद पंखे को कुछ देर चलाए रखने वाला timer कौन-सा है?",
+"a": [
+"TON",
+"TOF",
+"TP",
+"TONR"
+],
+"why": "Off-delay।"
+},
+{
+"bank": "QUIZ",
+"i": 82,
+"q": "Input गिरने के बाद कौन-सा timer जमा हुआ समय रखता है?",
+"a": [
+"TON",
+"TOF",
+"RTO / TONR",
+"TP (pulse)"
+],
+"why": "Retentive; इसे RESET चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 83,
+"q": "बटन कितनी भी देर दबा रहे, आपको solenoid को fixed 2 s की kick चाहिए। Use करें…",
+"a": [
+"TON",
+"TP",
+"TOF",
+"CTD"
+],
+"why": "Pulse timer।"
+},
+{
+"bank": "QUIZ",
+"i": 84,
+"q": "T0.ET है…",
+"a": [
+"done (output) bit",
+"elapsed time",
+"preset time",
+"enable input"
+],
+"why": "ET = elapsed time (Allen-Bradley में ACC)।"
+},
+{
+"bank": "QUIZ",
+"i": 85,
+"q": "Siemens S7-200 पर lamp को 1 Hz पर flash करने का सस्ता तरीका है…",
+"a": [
+"SM0.0",
+"SM0.1",
+"SM0.5",
+"I0.0"
+],
+"why": "SM0.5 हर 0.5 s में toggle करता है।"
+},
+{
+"bank": "QUIZ",
+"i": 86,
+"q": "Star-delta starter क्यों होता है?",
+"a": [
+"दूसरे contactor के बिना motor को reverse करने के लिए",
+"बड़ी motors का starting current घटाने के लिए",
+"रुकते समय motor को जल्दी brake करने के लिए",
+"start पर motor के चक्कर गिनने के लिए"
+],
+"why": "Star start ≈ ⅓ current।"
+},
+{
+"bank": "QUIZ",
+"i": 87,
+"q": "टिमटिमाते sensor की debouncing आम तौर पर की जाती है…",
+"a": [
+"sensor signal पर छोटे TON से",
+"CTU से जो टिमटिमाहट गिनता है",
+"SET coil से जो signal को latch करता है",
+"एक ही output bit के दो coils से"
+],
+"why": "Signal पर तभी भरोसा करें जब वह कुछ ms स्थिर रहे।"
+},
+{
+"bank": "QUIZ",
+"i": 88,
+"q": "Cylinder की move पर timeout timer किसलिए है?",
+"a": [
+"cylinder को तेज़ चलाने के लिए",
+"यह पहचानने के लिए कि वह पहुँचने में विफल रहा",
+"cylinder के strokes गिनने के लिए",
+"valve जल्दी बंद करके हवा बचाने के लिए"
+],
+"why": "चुपचाप अटकने को alarm में बदल देता है।"
+},
+{
+"bank": "QUIZ",
+"i": 89,
+"q": "CTU गिनता है…",
+"a": [
+"हर scan जिसमें उसका input ON हो",
+"उसके input के rising edges",
+"input ON रहने के दौरान seconds",
+"सिर्फ उसके input के falling edges"
+],
+"why": "Edge detection इसमें built-in है।"
+},
+{
+"bank": "QUIZ",
+"i": 90,
+"q": "CTU, PV 5 और CV 5। Done bit है…",
+"a": [
+"0: CV को PV से ऊपर होना चाहिए",
+"1: CV, PV तक पहुँच गया",
+"अगले pulse तक 0",
+"एक scan के लिए 1, फिर 0"
+],
+"why": "Done, CV ≥ PV पर।"
+},
+{
+"bank": "QUIZ",
+"i": 91,
+"q": "एक ही counter से car park के अंदर की cars कैसे गिनें?",
+"a": [
+"entry पर CTU और हर exit पर RESET",
+"entry पर CTU, exit पर CTD, एक ही counter",
+"दो TON timers, हर gate barrier के लिए एक",
+"सिर्फ एक counter से यह संभव नहीं है"
+],
+"why": "Up/down गिनती।"
+},
+{
+"bank": "QUIZ",
+"i": 92,
+"q": "NO(button) → ADD MW0 + 1 → MW0। 0.3 s के लिए एक बार दबाने पर जुड़ता है…",
+"a": [
+"ठीक 1, हर दबाने पर एक बार",
+"हर scan में लगभग 1, यानी दर्जनों",
+"0, क्योंकि ADD सिर्फ edge पर चलता है",
+"0.3, जितनी देर बटन दबा रहा"
+],
+"why": "Math boxes power मिलने तक हर scan में चलते हैं। Edge contact use करें।"
+},
+{
+"bank": "QUIZ",
+"i": 93,
+"q": "Compare contact CMP(C0.CV >= 3) power तब पास करता है जब…",
+"a": [
+"C0 done हो, उसकी value चाहे जो हो",
+"counter की value 3 या उससे अधिक हो",
+"C0 अभी 0 पर reset हुआ हो",
+"हमेशा, यह fixed contact है"
+],
+"why": "यह संख्याओं की तुलना करता है।"
+},
+{
+"bank": "QUIZ",
+"i": 94,
+"q": "PNP sensor को जोड़ना चाहिए…",
+"a": [
+"sinking input card से",
+"sourcing input card से",
+"sourcing output card से",
+"किसी भी तरह के input card से"
+],
+"why": "PNP current देता (source करता) है; input को उसे sink करना होगा।"
+},
+{
+"bank": "QUIZ",
+"i": 95,
+"q": "Single-solenoid spring-return valve, जब PLC output बंद होता है…",
+"a": [
+"अपनी आख़िरी position पर रहता है",
+"अपनी rest position पर लौट आता है",
+"हवा हटने तक locked रहता है",
+"बीच की position पर चला जाता है"
+],
+"why": "Spring उसे वापस धकेलती है।"
+},
+{
+"bank": "QUIZ",
+"i": 96,
+"q": "Cylinder piston के magnet को कौन-सा sensor पकड़ता है?",
+"a": [
+"Photo-eye",
+"Reed switch",
+"Thermocouple",
+"Encoder"
+],
+"why": "Barrel पर लगे reed switches magnet को देखते हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 97,
+"q": "4–20 mA transmitter 0 mA पढ़ता है। सबसे संभावित कारण…",
+"a": [
+"tank खाली है, इसलिए level 0 % है",
+"टूटा wire या खराब transmitter",
+"value negative है, 0 % से नीचे",
+"level range का 50 % है"
+],
+"why": "0 % यानी 4 mA (live zero), इसलिए 0 mA का मतलब fault है।"
+},
+{
+"bank": "QUIZ",
+"i": 98,
+"q": "6400…32000 (4–20 mA) input पर AIW0 = 19200। Level है…",
+"a": [
+"25 %",
+"50 %",
+"60 %",
+"40 %"
+],
+"why": "(19200 − 6400) ÷ 256 = 50।"
+},
+{
+"bank": "QUIZ",
+"i": 99,
+"q": "16-bit maths में (AIW0 − 6400) × 100 ÷ 25600 की जगह (AIW0 − 6400) ÷ 256 क्यों निकालें?",
+"a": [
+"पहले भाग देने से result ज़्यादा exact मिलता है",
+"×100 से 16-bit word overflow हो जाएगा",
+"IEC कहता है कि गुणा से पहले भाग देना होगा",
+"कोई कारण नहीं; 16-bit में दोनों का result एक ही है"
+],
+"why": "25600 × 100, 32767 से कहीं ऊपर है।"
+},
+{
+"bank": "QUIZ",
+"i": 100,
+"q": "सिर्फ P वाला level controller setpoint से थोड़ा नीचे जाकर टिकता है। यह है…",
+"a": [
+"level sensor loop में wiring fault",
+"proportional offset; I term जोड़ें",
+"बहुत ज़्यादा I gain से integral windup",
+"PID में सामान्य है और हटाया नहीं जा सकता"
+],
+"why": "Valve खुला रखने के लिए P को कुछ error चाहिए; I उसे हटा देता है।"
+},
+{
+"bank": "QUIZ",
+"i": 101,
+"q": "Duty/standby pump station में alternation का मतलब है…",
+"a": [
+"दोनों pumps हमेशा आधी speed पर साथ चलें",
+"हर cycle के बाद duty pump की अदला-बदली",
+"standby pump को उल्टा चलाना",
+"motor supply को 50 Hz पर बदलते रखना"
+],
+"why": "दोनों pumps पर बराबर घिसाव।"
+},
+{
+"bank": "QUIZ",
+"i": 102,
+"q": "Structured Text में कौन-सी line value assign करती है?",
+"a": [
+"Motor = TRUE;",
+"Motor := TRUE;",
+"Motor == TRUE;",
+"SET Motor;"
+],
+"why": ":= assign करता है; = तुलना करता है।"
+},
+{
+"bank": "QUIZ",
+"i": 103,
+"q": "PLC program के अंदर WHILE NOT Sensor DO END_WHILE; क्या करेगा?",
+"a": [
+"वहीं sensor ON होने तक इंतज़ार करेगा",
+"watchdog के PLC रोकने तक अटका रहेगा",
+"loop छोड़ देगा क्योंकि inputs frozen हैं",
+"हर scan में loop एक बार चलाकर आगे बढ़ जाएगा"
+],
+"why": "Scan के दौरान inputs दोबारा नहीं पढ़े जाते, इसलिए loop कभी खत्म नहीं होता।"
+},
+{
+"bank": "QUIZ",
+"i": 104,
+"q": "आपको array की 10 values जोड़नी हैं। सबसे अच्छा ST construct?",
+"a": [
+"CASE",
+"FOR",
+"WHILE NOT done",
+"R_TRIG"
+],
+"why": "दोहराव की संख्या ज्ञात है: FOR।"
+},
+{
+"bank": "QUIZ",
+"i": 105,
+"q": "CASE state machine में कोई step sensor का “इंतज़ार” कैसे करता है?",
+"a": [
+"उस step के अंदर WHILE loop sensor का इंतज़ार करता है",
+"sensor TRUE होने तक step वही रहता है",
+"DELAY function उसके लिए CASE को रोकता है",
+"GOTO step की शुरुआत पर वापस कूदता है"
+],
+"why": "CASE हर scan में फिर चलता है। Step तभी बदलता है जब उसकी condition true हो।"
+},
+{
+"bank": "QUIZ",
+"i": 106,
+"q": "ST में TON कैसे use करते हैं?",
+"a": [
+"Q := TON(Switch, T#3s); लिखें; TON function की तरह Q लौटाता है",
+"T1 : TON declare करें; T1(IN:=Switch, PT:=T#3s) call करें; T1.Q पढ़ें",
+"IF Switch THEN WAIT(T#3s); END_IF; लिखें, फिर output set करें",
+"T1 : TON declare करें; पहले scan में एक बार call करें; T1.ET पढ़ें"
+],
+"why": "TON एक block instance है: उसे declare करें, हर scan में call करें, उसके outputs पढ़ें।"
+},
+{
+"bank": "QUIZ",
+"i": 107,
+"q": "Sequences के लिए step-number state machine क्यों use करें?",
+"a": [
+"sequence लिखने के किसी भी दूसरे तरीके से कम memory लगती है",
+"एक active step; debug करना, बढ़ाना और HMI पर दिखाना आसान",
+"कानून और IEC 61131 कहते हैं कि हर sequence में एक होना चाहिए",
+"Step numbers से PLC सामान्य logic से तेज़ scan करता है"
+],
+"why": "साफ़ ढाँचा; SFC और CASE से मेल खाता है।"
+},
+{
+"bank": "QUIZ",
+"i": 108,
+"q": "Step state machine में transition rung ऐसा दिखता है…",
+"a": [
+"CMP(MW0==2) AND condition → MOV 3 → MW0",
+"NO(condition) → coil MW0, हर step के लिए एक coil",
+"TON(condition) → MW0, timer step set करता है",
+"condition पर MW0 SET करें, step 3 में RESET करें"
+],
+"why": "Step 2 में, condition आने पर, step 3 पर जाएँ।"
+},
+{
+"bank": "QUIZ",
+"i": 109,
+"q": "Emergency stop को…",
+"a": [
+"program रोकना और सभी outputs को जैसा है वैसा रखना चाहिए",
+"safety relay या safety PLC के ज़रिए energy काटनी चाहिए",
+"software flag set करना चाहिए जिसे HMI operator को दिखाए",
+"सामान्य PLC input होना चाहिए जिसे program जाँचे"
+],
+"why": "Safety सामान्य program logic पर निर्भर नहीं होनी चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 110,
+"q": "SM0.1 / first-scan bit किसलिए use होता है?",
+"a": [
+"lamp को 1 Hz की स्थिर दर पर flash कराने के लिए",
+"power-up के बाद steps और values set करने के लिए",
+"यह गिनने के लिए कि PLC ने अब तक कितने scans किए",
+"गंभीर fault होने पर PLC रोकने के लिए"
+],
+"why": "सिर्फ पहले scan में ON रहता है।"
+},
+{
+"bank": "QUIZ",
+"i": 111,
+"q": "Tank pump: LOW पर start, HIGH पर stop, बीच में बंद। इस व्यवहार को कहते हैं…",
+"a": [
+"interlock",
+"hysteresis",
+"debounce",
+"double coil"
+],
+"why": "दो thresholds तेज़ बार-बार चलने-रुकने को रोकते हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 112,
+"q": "रुकी हुई machine की online troubleshooting में शुरुआत कहाँ से करें?",
+"a": [
+"program के पहले rung से, फिर नीचे जाएँ",
+"उस output से जिसे ON होना चाहिए, फिर पीछे की ओर देखें",
+"PLC CPU से, उसे restart करके faults हटाएँ",
+"program के आख़िरी rung से, फिर ऊपर जाएँ"
+],
+"why": "Output से पीछे की ओर काम करें।"
+},
+{
+"bank": "QUIZ",
+"i": 113,
+"q": "भारी maths और loops के लिए कौन-सी IEC language सबसे अच्छी है?",
+"a": [
+"LD",
+"ST",
+"IL",
+"SFC"
+],
+"why": "Structured Text।"
+},
+{
+"bank": "QUIZ",
+"i": 114,
+"q": "लोग machine के पास हों और output को force करना…",
+"a": [
+"ठीक है, क्योंकि force सिर्फ testing के लिए है",
+"खतरनाक है: machinery बिना चेतावनी हिल सकती है",
+"सुरक्षित है, क्योंकि forces सभी interlocks मानते हैं",
+"सुरक्षित है, जब तक HMI चेतावनी दिखाए"
+],
+"why": "Forces logic और interlocks को bypass करते हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 115,
+"q": "PLC का full form क्या है?",
+"a": [
+"Programmable Logic Controller",
+"Process Line Control Computer",
+"Power Logic Circuit Board",
+"Programmed Load Contactor Unit"
+],
+"why": "Control के लिए industrial computer।"
+},
+{
+"bank": "QUIZ",
+"i": 116,
+"q": "Ladder diagram में power की कल्पना किस तरह बहती हुई की जाती है?",
+"a": [
+"बाएँ rail से दाएँ rail की ओर",
+"दाएँ rail से वापस बाएँ rail की ओर",
+"coil से वापस पहले contact की ओर",
+"सबसे ऊपरी rung से नीचे के आख़िरी rung की ओर"
+],
+"why": "बायाँ rail = live, दायाँ rail = neutral।"
+},
+{
+"bank": "QUIZ",
+"i": 117,
+"q": "Rung में NO(A), NC(B) के series में है। Output ON होता है जब…",
+"a": [
+"A = 1 और B = 0",
+"A = 0 और B = 1",
+"A = 1 और B = 1",
+"A या B में से कोई 1 हो"
+],
+"why": "NO, 1 पर पास करता है, NC, 0 पर, series = AND।"
+},
+{
+"bank": "QUIZ",
+"i": 118,
+"q": "कौन-सा device सामान्यतः NC wire होता है?",
+"a": [
+"Stop / emergency stop बटन",
+"Panel पर Start बटन",
+"Setup moves के लिए Jog बटन",
+"Cabinet पर Lamp test बटन"
+],
+"why": "टूटा wire stop की तरह काम करना चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 119,
+"q": "एक byte (I0.0 … I0.7) में कितने bits होते हैं?",
+"a": [
+"8",
+"16",
+"4",
+"10"
+],
+"why": "Bits 0 से 7।"
+},
+{
+"bank": "QUIZ",
+"i": 120,
+"q": "Series में दो NC contacts (NOT A AND NOT B) बराबर हैं…",
+"a": [
+"NOT (A OR B)",
+"NOT (A AND B)",
+"A OR B",
+"A AND B"
+],
+"why": "De Morgan: तभी ON जब न A ON हो, न B।"
+},
+{
+"bank": "QUIZ",
+"i": 121,
+"q": "दो जगह से चलने वाली सीढ़ी की light (कोई भी switch उसे बदले) है…",
+"a": [
+"XOR",
+"AND",
+"OR",
+"NAND"
+],
+"why": "तब ON जब ठीक एक switch ON हो।"
+},
+{
+"bank": "QUIZ",
+"i": 122,
+"q": "Coil को चलाने वाले parallel में दो NO contacts। दोनों inputs 0 हैं। Coil है…",
+"a": [
+"OFF",
+"ON",
+"blinking",
+"अज्ञात"
+],
+"why": "कोई रास्ता बंद नहीं है।"
+},
+{
+"bank": "QUIZ",
+"i": 123,
+"q": "एक motor के लिए दो start बटन और दो stop बटन: उन्हें कैसे लगाएँ?",
+"a": [
+"Starts parallel में, stops series में",
+"Starts series में, stops parallel में",
+"चारों बटन एक series line में",
+"चारों बटन parallel में"
+],
+"why": "कोई भी start चालू कर सकता है; कोई भी stop circuit तोड़ना चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 124,
+"q": "Jog/run motor को output की जगह memory bit से seal-in क्यों करें?",
+"a": [
+"ताकि jog दबाने से motor latch न हो",
+"Memory bits outputs से तेज़ scan होते हैं",
+"Ladder में outputs को contacts की तरह use नहीं कर सकते",
+"card पर कम physical outputs use करने के लिए"
+],
+"why": "अगर output खुद को seal करे, तो jog भी latch हो जाएगा।"
+},
+{
+"bank": "QUIZ",
+"i": 125,
+"q": "2 s तक दबे बटन पर rising-edge P contact कितनी देर TRUE रहता है?",
+"a": [
+"एक scan",
+"दो scans",
+"2 seconds",
+"एक second"
+],
+"why": "Edge ठीक एक scan के लिए TRUE होता है।"
+},
+{
+"bank": "QUIZ",
+"i": 126,
+"q": "जब program में पहले से interlock है, तो K1 और K2 के बीच hardware interlock क्यों जोड़ें?",
+"a": [
+"PLC या program fail हो जाए तब भी यह काम करता है",
+"यह PLC output से तेज़ switch करता है",
+"Programs को interlock करने की अनुमति नहीं है",
+"यह program interlock से सस्ता है"
+],
+"why": "स्वतंत्र सुरक्षा।"
+},
+{
+"bank": "QUIZ",
+"i": 127,
+"q": "STOP सिर्फ seal-in branch में है, START के series में नहीं। START दबाए रखने पर…",
+"a": [
+"STOP दबे होने पर भी motor चलती है",
+"STOP दबते ही motor रुक जाती है",
+"PLC fault के साथ STOP mode में चला जाता है",
+"कोई असर नहीं: motor start नहीं होती"
+],
+"why": "START path, STOP को bypass करता है। एक क्लासिक bug।"
+},
+{
+"bank": "QUIZ",
+"i": 128,
+"q": "एक-बटन toggle को edge क्यों चाहिए?",
+"a": [
+"वरना बटन दबा रहने तक वह हर scan में toggle करता है",
+"बटन normally closed wire है",
+"coil सिर्फ edge पर अपनी state बदल सकता है",
+"edge, level से कम PLC memory लेता है"
+],
+"why": "Level signal कई scans तक true रहता है।"
+},
+{
+"bank": "QUIZ",
+"i": 129,
+"q": "TOF, PT = 5 s। Input OFF हो जाता है। Output बंद होता है…",
+"a": [
+"5 s बाद",
+"तुरंत",
+"10 s बाद",
+"5 scans बाद"
+],
+"why": "Off-delay: input बंद होने के बाद output PT तक ON रहता है।"
+},
+{
+"bank": "QUIZ",
+"i": 130,
+"q": "START के बाद motor start को 10 s देर से करने के लिए use करें…",
+"a": [
+"TON",
+"TOF",
+"TP",
+"CTU"
+],
+"why": "On-delay।"
+},
+{
+"bank": "QUIZ",
+"i": 131,
+"q": "दो 0.5 s timers से बने flasher की period लगभग है…",
+"a": [
+"1 s",
+"0.5 s",
+"2 s",
+"0.25 s"
+],
+"why": "0.5 s OFF + 0.5 s ON = 1 s।"
+},
+{
+"bank": "QUIZ",
+"i": 132,
+"q": "सीढ़ी की light जिसके 5 s हर दबाव पर फिर शुरू हों: सबसे अच्छा timer?",
+"a": [
+"बटनों से चलने वाला TOF",
+"बटनों से चलने वाला TON",
+"बटनों से मिला TP pulse",
+"बटनों से चलने वाला RTO"
+],
+"why": "TOF तब फिर शुरू होता है जब उसका input दोबारा ON आता है।"
+},
+{
+"bank": "QUIZ",
+"i": 133,
+"q": "PLC Start में T0.ET नापा जाता है…",
+"a": [
+"milliseconds में",
+"microseconds में",
+"पूरे seconds में",
+"scans की संख्या में"
+],
+"why": "3 s = 3000।"
+},
+{
+"bank": "QUIZ",
+"i": 134,
+"q": "तीन conveyors को 2 s के अंतर पर start करना मुख्यतः किससे बचाता है?",
+"a": [
+"inrush currents के जुड़ जाने से",
+"belt से डिब्बों के गिरने से",
+"PLC में scan time की समस्याओं से",
+"program में double coils से"
+],
+"why": "बड़ी motors start होते समय 6–8× current खींचती हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 135,
+"q": "अपने आप reset होने वाला अकेला timer (अपने done bit का NC) देता है…",
+"a": [
+"हर PT पर एक-scan का pulse",
+"50 % duty का flasher signal",
+"latch जो हमेशा ON रहे",
+"timer जो सिर्फ एक बार चले"
+],
+"why": "एक scan के लिए done, फिर reset।"
+},
+{
+"bank": "QUIZ",
+"i": 136,
+"q": "CTD, PV = 4, 4 pulses के बाद: CV और done bit?",
+"a": [
+"CV 0, done ON",
+"CV 4, done OFF",
+"CV −4, done ON",
+"CV 0, done OFF"
+],
+"why": "PV से नीचे गिनता है, ≤ 0 पर done।"
+},
+{
+"bank": "QUIZ",
+"i": 137,
+"q": "एक ही timer से तीन lamps 1 s, 2 s, 3 s पर: कैसे?",
+"a": [
+"T0.ET पर Compare instructions",
+"T0 done bit पर तीन coils",
+"START बटन पर CTU",
+"T0.ET का lamps में एक MOV"
+],
+"why": "ET ≥ 1000, ≥ 2000, ≥ 3000।"
+},
+{
+"bank": "QUIZ",
+"i": 138,
+"q": "2-out-of-3 voting किसलिए use होती है?",
+"a": [
+"एक खराब sensor को अनदेखा करके भी सुरक्षित trip पाने के लिए",
+"सस्ते sensors खरीदकर पैसे बचाने के लिए",
+"sensor pulses को तीन गुना तेज़ गिनने के लिए",
+"कम inputs पढ़कर PLC का scan तेज़ करने के लिए"
+],
+"why": "एक खराब sensor अकेले न trip कर सकता है, न trip रोक सकता है।"
+},
+{
+"bank": "QUIZ",
+"i": 139,
+"q": "4–20 mA wire टूट जाती है। AIW0 लगभग पढ़ता है…",
+"a": [
+"0 (6400 से बहुत नीचे)",
+"32000 (range का ऊपरी सिरा)",
+"6400 (zero बिंदु)",
+"16000 (मध्य scale)"
+],
+"why": "बिल्कुल current नहीं।"
+},
+{
+"bank": "QUIZ",
+"i": 140,
+"q": "6400…32000 पर 0–50 °C: प्रति °C कितने counts?",
+"a": [
+"512",
+"256",
+"640",
+"100"
+],
+"why": "25600 ÷ 50।"
+},
+{
+"bank": "QUIZ",
+"i": 141,
+"q": "Counter input 3 s के लिए ON रखा गया है। CTU कितने counts जोड़ता है?",
+"a": [
+"1",
+"300",
+"3",
+"0"
+],
+"why": "Counters rising edges गिनते हैं, scans नहीं।"
+},
+{
+"bank": "QUIZ",
+"i": 142,
+"q": "Heater 20 °C से नीचे ON और 22 °C पर OFF। 2 °C का अंतर रोकता है…",
+"a": [
+"तेज़ on/off switching (chattering) को",
+"temperature sensor के faults को",
+"heater rung में double coils को",
+"sensor के बहुत ऊँचा temperature पढ़ने को"
+],
+"why": "Hysteresis।"
+},
+{
+"bank": "QUIZ",
+"i": 143,
+"q": "Step sequence में सामान्यतः step को कौन खत्म करता है?",
+"a": [
+"Transition, आम तौर पर sensor जो move की पुष्टि करे",
+"हमेशा हर step में एक timer की fixed देरी",
+"हर बार current PLC scan का अंत",
+"हर step के लिए operator का फिर से START दबाना"
+],
+"why": "पुष्टि करें, फिर आगे बढ़ें।"
+},
+{
+"bank": "QUIZ",
+"i": 144,
+"q": "“Cycle stop” का मतलब है…",
+"a": [
+"मौजूदा cycle पूरी करो, फिर home पर रुको",
+"सारी हरकत तुरंत रोको, जहाँ भी हो",
+"सभी motors की power अभी काट दो",
+"बीच में रुको और वहीं से बाद में फिर चालू करो"
+],
+"why": "Machines को known state में रुकना चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 145,
+"q": "Drilling के दौरान STOP पर drill सिर्फ freeze होने की जगह पीछे क्यों हटता है?",
+"a": [
+"machine को safe, known state में छोड़ने के लिए",
+"क्योंकि पीछे हटना freeze होने से तेज़ है",
+"drill रुके होने पर energy बचाने के लिए",
+"क्योंकि freeze हुआ drill motor रुक नहीं सकता"
+],
+"why": "Part के अंदर छूटा drill restart के लिए समस्या है।"
+},
+{
+"bank": "QUIZ",
+"i": 146,
+"q": "Dwell (stamp को 2 s दबाए रखना) बनता है…",
+"a": [
+"dwell step में TON से",
+"dwell step में CTU से",
+"dwell step में P contact से",
+"dwell step में MOV से"
+],
+"why": "Time-based transition।"
+},
+{
+"bank": "QUIZ",
+"i": 147,
+"q": "Steps को 1, 2, 3 की जगह 10, 20, 30 क्यों number करें?",
+"a": [
+"बाद में बिना दोबारा number किए steps जोड़ने के लिए",
+"PLC बड़े step numbers तेज़ चलाता है",
+"IEC 61131-3 standard कहता है कि steps दहाइयों में हों",
+"step word में कम memory लगती है"
+],
+"why": "Step 15, 10 और 20 के बीच आ जाता है।"
+},
+{
+"bank": "QUIZ",
+"i": 148,
+"q": "हर step पर timeout timer से आप कर सकते हैं…",
+"a": [
+"अटकी move पहचानकर alarm देना",
+"हर step को पहले से तेज़ चलाना",
+"धीमे step को छोड़कर अगले पर जाना",
+"हर step में कम outputs use करना"
+],
+"why": "चुपचाप अटकना साफ़ alarms बन जाता है।"
+},
+{
+"bank": "QUIZ",
+"i": 149,
+"q": "Duty/standby alternation, duty pump को toggle करता है…",
+"a": [
+"हर pumping cycle के अंत पर (falling edge)",
+"हर PLC scan में, जब कोई भी pump चल रहा हो",
+"panel पर START बटन के हर दबाव पर",
+"program में 1 Hz clock के हर pulse पर"
+],
+"why": "हर cycle में एक अदला-बदली।"
+},
+{
+"bank": "QUIZ",
+"i": 150,
+"q": "Compressor का “run-on” (idle) timer किसलिए है?",
+"a": [
+"motor के starts की संख्या सीमित करने के लिए",
+"tank pressure थोड़ा और ऊँचा करने के लिए",
+"use से पहले compressed air को ठंडा करने के लिए",
+"unload valve को घिसाव से बचाने के लिए"
+],
+"why": "बहुत बार restart करने से idle चलना बेहतर है।"
+},
+{
+"bank": "QUIZ",
+"i": 151,
+"q": "Compressor को unloaded क्यों start करें?",
+"a": [
+"कम starting torque और current",
+"इससे start बहुत शांत हो जाता है",
+"start पर pressure तेज़ बनता है",
+"यह हर बार unload valve को test करता है"
+],
+"why": "Load तभी दें जब motor अपनी speed पर आ जाए।"
+},
+{
+"bank": "QUIZ",
+"i": 152,
+"q": "“Next-state” pattern (MW2 निकालें, अंत में MW0 में copy करें) रोकता है…",
+"a": [
+"एक event का एक scan में कई states से गुज़र जाना",
+"दो states के एक output share करने पर double coils",
+"बड़े programs में scan time का बहुत लंबा होना",
+"state number बहुत ऊँचा होने पर counter overflow"
+],
+"why": "सभी transitions एक ही state पढ़ते हैं।"
+},
+{
+"bank": "QUIZ",
+"i": 153,
+"q": "Filling और capping: station 2 को done कब माना जाए?",
+"a": [
+"capper पर कोई bottle नहीं हो या cap लग चुका हो",
+"station 1 का filler भरना पूरा कर चुका हो",
+"conveyor रुक गया हो और हर bottle स्थिर खड़ी हो",
+"operator panel पर फिर START दबाए"
+],
+"why": "OR branch parallel stations को काम करने देती है।"
+},
+{
+"bank": "QUIZ",
+"i": 154,
+"q": "Palletizer: हर row में 3, हर layer में 2 rows और 3 layers: प्रति pallet डिब्बे?",
+"a": [
+"18",
+"9",
+"6",
+"12"
+],
+"why": "3 × 2 × 3 = 18।"
+},
+{
+"bank": "QUIZ",
+"i": 155,
+"q": "Crane STOP के दौरान अपना magnet ON क्यों रखती है?",
+"a": [
+"उसे छोड़ने से load गिर जाएगा",
+"stop के दौरान energy बचाने के लिए",
+"magnet बंद नहीं किया जा सकता",
+"magnet coil को ठंडा रखने के लिए"
+],
+"why": "STOP से नया खतरा नहीं बनना चाहिए।"
+},
+{
+"bank": "QUIZ",
+"i": 156,
+"q": "Washing machine का door locked रहना चाहिए जब तक…",
+"a": [
+"अंदर पानी हो या drum घूम रहा हो",
+"front panel की lamp ON हो",
+"heater बंद हो और drum न घूम रहा हो",
+"mains plug लगा हो, खाली होने पर भी"
+],
+"why": "बाढ़ और चोट से सुरक्षा।"
+},
+{
+"bank": "QUIZ",
+"i": 157,
+"q": "Box sorter में “tracking” का मतलब है…",
+"a": [
+"किसी item का data अगले station तक पहुँचने तक रखना",
+"belt पर हर box को camera से follow करना",
+"आज पहले sensor से कितने boxes गुज़रे, यह गिनना",
+"encoder wheel से belt की speed नापना"
+],
+"why": "Upstream में नापो, downstream में काम करो।"
+},
+{
+"bank": "QUIZ",
+"i": 158,
+"q": "Sliding gate बंद हो रहा है और photocell blocked है। उसे…",
+"a": [
+"उल्टा होकर खुलना चाहिए",
+"धीरे-धीरे बंद होते रहना चाहिए",
+"रुककर वहीं रहना चाहिए",
+"तेज़ होकर बंद हो जाना चाहिए"
+],
+"why": "Car या व्यक्ति पर कभी बंद न हो।"
+},
+{
+"bank": "QUIZ",
+"i": 159,
+"q": "Ladder में Lamp := Motor; है…",
+"a": [
+"एक NO contact Motor, जो coil Lamp चलाता है",
+"एक NO contact Motor, जो SET Lamp चलाता है",
+"एक NC contact Motor, जो coil Lamp चलाता है",
+"Motor पर TON, जो coil Lamp चलाता है"
+],
+"why": "सादा assignment = contact + coil।"
+},
+{
+"bank": "QUIZ",
+"i": 160,
+"q": "अकेला IF A THEN Q := TRUE; END_IF व्यवहार करता है…",
+"a": [
+"SET coil की तरह",
+"normal coil की तरह",
+"RESET coil की तरह",
+"TON timer की तरह"
+],
+"why": "कोई भी कभी FALSE नहीं लिखता।"
+},
+{
+"bank": "QUIZ",
+"i": 161,
+"q": "IF Button THEN Count := Count + 1; END_IF जोड़ता है…",
+"a": [
+"बटन दबा रहने तक हर scan में 1",
+"बटन के हर दबाव पर 1",
+"हर दबाव पर 1, क्योंकि IF edges पर react करता है",
+"बटन दबा रहने पर प्रति second 10"
+],
+"why": "प्रति दबाव एक बार के लिए R_TRIG use करें।"
+},
+{
+"bank": "QUIZ",
+"i": 162,
+"q": "FOR या WHILE loop को जल्दी छोड़ने वाला keyword कौन-सा है?",
+"a": [
+"EXIT",
+"BREAK",
+"STOP",
+"END"
+],
+"why": "EXIT loop छोड़ता है; RETURN मौजूदा block छोड़ता है।"
+},
+{
+"bank": "QUIZ",
+"i": 163,
+"q": "FOR i := 1 TO Count DO … में Count = 0 होने पर loop चलता है…",
+"a": [
+"शून्य बार",
+"सिर्फ एक बार",
+"हमेशा",
+"error"
+],
+"why": "Start पहले से अंत के पार है।"
+},
+{
+"bank": "QUIZ",
+"i": 164,
+"q": "INT Sum = 57 के साथ Avg := Sum / 10; देता है…",
+"a": [
+"5",
+"5.7",
+"6",
+"57"
+],
+"why": "Integer division दशमलव हिस्सा काट देता है।"
+},
+{
+"bank": "QUIZ",
+"i": 165,
+"q": "ARRAY[0..9] OF INT में कितने elements हैं?",
+"a": [
+"10",
+"9",
+"11",
+"0"
+],
+"why": "0 से 9 तक, दोनों शामिल।"
+},
+{
+"bank": "QUIZ",
+"i": 166,
+"q": "Idx := (Idx + 1) MOD 10; किसलिए use होता है?",
+"a": [
+"ring-buffer index के लिए जो 9 से 0 पर लौट आता है",
+"Idx को 10 से भाग देकर result रखने के लिए",
+"Idx को 10 के अगले गुणज तक round up करने के लिए",
+"दस-दस के steps में ऊपर गिनने वाले timer के लिए"
+],
+"why": "MOD शेषफल देता है।"
+},
+{
+"bank": "QUIZ",
+"i": 167,
+"q": "R_TRIG(CLK := Btn); इसका output .Q TRUE रहता है…",
+"a": [
+"rising edge पर एक call/scan के लिए",
+"जब तक Btn दबा रहे",
+"Btn छोड़े जाने पर एक scan के लिए",
+"पहले दबाव के बाद हर समय"
+],
+"why": "Rising-edge detector।"
+},
+{
+"bank": "QUIZ",
+"i": 168,
+"q": "CODESYS में %IX0.3 का मतलब है…",
+"a": [
+"input bit 0.3",
+"output bit 0.3",
+"memory word 3",
+"analog input 3"
+],
+"why": "I = input, X = bit।"
+},
+{
+"bank": "QUIZ",
+"i": 169,
+"q": "Timer blocks को हर scan में call क्यों करें, IF के अंदर क्यों नहीं?",
+"a": [
+"ताकि वे IN को FALSE होते देखें और reset हो जाएँ",
+"क्योंकि IF के अंदर block call नहीं हो सकती",
+"instance data की memory बचाने के लिए",
+"क्योंकि इस तरह timer तेज़ चलता है"
+],
+"why": "जो block call नहीं होता, वह जम जाता है।"
+}
+]

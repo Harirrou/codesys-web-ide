@@ -1,0 +1,602 @@
+[
+ {
+  "bank": "QUIZ_IV",
+  "i": 104,
+  "q": "Un trasmettitore di livello 0-5 m dà 4-20 mA, la scheda legge 0-27648 per 4-20 mA. Il valore grezzo è 13824. Il livello è…",
+  "a": [
+   "2.5 m",
+   "1.25 m",
+   "3.75 m",
+   "5.0 m"
+  ],
+  "why": "13824 / 27648 = 50 % del campo → 2.5 m. Scalatura: eng = raw × (max − min) / 27648 + min."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 105,
+  "q": "Un ingresso analogico a 12 bit quanti passi ha?",
+  "a": [
+   "4096",
+   "1024",
+   "2048",
+   "65536"
+  ],
+  "why": "2¹² = 4096. Le schede a 16 bit: circa 27 648 o 32 000 passi per il campo nominale, secondo la marca."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 106,
+  "q": "PT100 o termocoppia?",
+  "a": [
+   "PT100: precisa, fino a circa 600 °C. Termocoppia: molto più calda, richiede la compensazione del giunto freddo",
+   "PT100: per 1000 °C e oltre. Termocoppia: più precisa, e non richiede mai alcuna compensazione",
+   "Sono lo stesso sensore; cambiano solo il colore dei fili e il prezzo",
+   "Una termocoppia dà direttamente 4-20 mA; una PT100 dà direttamente 0-10 V alla scheda"
+  ],
+  "why": "PT100 = 100 Ω a 0 °C; cablata con 3 o 4 fili per annullare la resistenza del cavo (con 2 fili il cavo aggiunge un errore)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 107,
+  "q": "In un regolatore PID, che cosa fa la parte I?",
+  "a": [
+   "Elimina l’errore a regime sommando l’errore nel tempo",
+   "Reagisce alla velocità di variazione dell’errore, per smorzare le variazioni rapide",
+   "Imposta il guadagno che moltiplica l’errore in quell’istante",
+   "Filtra il rumore del valore misurato prima della parte P"
+  ],
+  "why": "La P da sola lascia un offset; la I lo elimina; la D smorza le variazioni rapide ma amplifica il rumore."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 108,
+  "q": "Che cos’è l’integral windup?",
+  "a": [
+   "L’uscita è al suo limite, ma l’integrale continua a crescere, quindi si ha sovraelongazione",
+   "Un errore di cablaggio: l’anello 4-20 mA è collegato con la polarità sbagliata",
+   "La parte D diventa enorme quando il valore misurato ha molto rumore",
+   "Il motore gira lentamente all’indietro quando il setpoint è portato a zero"
+  ],
+  "why": "Anti-windup: smetti di integrare finché l’uscita è limitata (già integrato nei blocchi PID)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 109,
+  "q": "Dove si mette a terra lo schermo di un cavo analogico?",
+  "a": [
+   "Di solito a un’estremità sola (lato quadro), per evitare anelli di massa",
+   "Sempre a entrambe le estremità, così nessun disturbo può entrare nel cavo in nessun punto",
+   "Mai: uno schermo a terra porta disturbi nel segnale analogico",
+   "A metà del cavo, in una scatola di derivazione, per equilibrio"
+  ],
+  "why": "Segui il costruttore. Un solo lato evita gli anelli di massa per piccoli segnali analogici. Con un buon collegamento equipotenziale, entrambe le estremità proteggono meglio dai disturbi ad alta frequenza, e le reti veloci vogliono entrambe le estremità."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 110,
+  "q": "Quando una semplice regolazione on/off (con isteresi) è meglio di un PID?",
+  "a": [
+   "Quando il processo è lento e una piccola oscillazione va bene, per esempio il livello di un serbatoio",
+   "Quando il valore deve essere mantenuto entro lo 0.1 % in ogni momento",
+   "Per il posizionamento servo, dove l’asse deve fermarsi con precisione",
+   "Mai: un regolatore PID funziona sempre meglio di una semplice regolazione on/off"
+  ],
+  "why": "L’isteresi evita che l’attuatore commuti ogni secondo."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 111,
+  "q": "Perché usare l’avviamento stella-triangolo?",
+  "a": [
+   "Per ridurre la corrente di spunto a circa un terzo (anche la coppia cala)",
+   "Per invertire il senso di rotazione del motore senza un secondo contattore",
+   "Per cambiare la velocità del motore a gradini tra stella e triangolo",
+   "Per frenare il motore rapidamente passando da triangolo a stella"
+  ],
+  "why": "Tipico: stella per qualche secondo, una breve pausa, poi triangolo."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 112,
+  "q": "Che cosa fa una resistenza di frenatura su un VFD?",
+  "a": [
+   "Dissipa l’energia restituita in frenatura, così il DC bus non va in allarme",
+   "Frena meccanicamente l’albero del motore, come un freno a molla",
+   "Limita la corrente di avviamento del motore, come fa un soft starter",
+   "Filtra i disturbi dal cavo del motore, così il segnale dell’encoder è pulito"
+  ],
+  "why": "Alternative: rampe più lunghe, un’unità rigenerativa."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 113,
+  "q": "Comandare un VFD: cablato o via fieldbus?",
+  "a": [
+   "Fieldbus: velocità, stato e guasti su un solo cavo. Cablato: semplice, di qualsiasi marca",
+   "È ammesso solo il cablato: un fieldbus è troppo lento per comandare un drive",
+   "È ammesso solo il fieldbus: i segnali cablati non sono più uno standard",
+   "Il cablato dà i codici di guasto e la corrente del motore; il fieldbus dà solo marcia e arresto"
+  ],
+  "why": "Conosci il compromesso. L’arresto sicuro (STO) è cablato oppure passa tramite un protocollo di sicurezza."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 114,
+  "q": "Encoder incrementale o assoluto?",
+  "a": [
+   "L’assoluto conosce la sua posizione dopo l’accensione; l’incrementale richiede l’homing",
+   "L’incrementale conosce la sua posizione dopo l’accensione; l’assoluto richiede l’homing",
+   "L’incrementale è sempre più preciso, quindi non richiede mai l’homing",
+   "Gli encoder assoluti richiedono una scheda high-speed counter per funzionare"
+  ],
+  "why": "Gli encoder assoluti multigiro contano anche i giri."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 115,
+  "q": "Servo o stepper?",
+  "a": [
+   "Servo: anello chiuso con retroazione dell’encoder. Stepper: anello aperto, può perdere passi",
+   "Stepper: anello chiuso con retroazione dell’encoder. Servo: anello aperto, può perdere passi",
+   "I servo non mantengono la posizione da fermi; gli stepper sempre",
+   "Sono motori identici; cambia solo il software del drive"
+  ],
+  "why": "Esistono anche stepper con encoder («stepper ad anello chiuso») a metà strada."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 116,
+  "q": "Che cos’è l’homing?",
+  "a": [
+   "Portare un asse su un interruttore di riferimento per impostare la sua posizione zero",
+   "Riportare l’HMI alla pagina principale dopo un tempo senza comandi",
+   "Resettare un VFD dopo un guasto, così il motore può ripartire",
+   "Riavviare il PLC, così tutti gli assi tornano ai valori precedenti"
+  ],
+  "why": "Serve dopo l’accensione con encoder incrementali; PLCopen MC_Home."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 117,
+  "q": "Tre tipi di sensore: quale rileva solo il metallo?",
+  "a": [
+   "Sensore di prossimità induttivo",
+   "Sensore di prossimità capacitivo",
+   "Sensore fotoelettrico (a luce)",
+   "Sensore di distanza a ultrasuoni"
+  ],
+  "why": "Il capacitivo rileva quasi tutto (anche liquidi attraverso la plastica); il fotoelettrico: a sbarramento, a riflessione, a diffusione."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 118,
+  "q": "Perché un arresto di emergenza non deve affidarsi solo al normale programma PLC?",
+  "a": [
+   "Un PLC normale può guastarsi, essere forzato o avere un bug; la sicurezza richiede componenti con grado di sicurezza",
+   "Un PLC normale è troppo lento: il suo scan dura secondi, e un arresto di emergenza richiede millisecondi",
+   "I pulsanti di emergenza danno un segnale analogico che una scheda PLC normale non può leggere",
+   "È solo una raccomandazione; la legge ammette per questo un normale programma PLC"
+  ],
+  "why": "PLC standard = controllo; relè di sicurezza / PLC di sicurezza = protezione."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 119,
+  "q": "Categorie di arresto 0, 1 e 2 (IEC 60204-1)?",
+  "a": [
+   "0: alimentazione tolta subito. 1: arresto controllato, poi alimentazione tolta. 2: arresto, l’alimentazione resta",
+   "Sono tre livelli di velocità: 0 = arresto lento, 1 = arresto medio, 2 = arresto rapido",
+   "0: arresto controllato. 1: alimentazione tolta subito. 2: nessun arresto, solo un avviso sull’HMI",
+   "Tutte e tre sono ammesse per un arresto di emergenza, e la 2 è la scelta più comune"
+  ],
+  "why": "Un arresto di emergenza deve essere di categoria 0 o 1. La categoria 1 è comune con i drive: rampa di discesa rapida, poi STO."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 120,
+  "q": "Che cosa significano PL e SIL?",
+  "a": [
+   "Performance Level e Safety Integrity Level: quanto deve essere affidabile la sicurezza",
+   "PLC Language e System Integration Level di un progetto di controllo",
+   "Power Line e Signal Level dell’alimentazione di controllo a 24 V nel quadro",
+   "Production Line e Speed Index Level: quanto veloce può andare la macchina"
+  ],
+  "why": "PL da a a e (ISO 13849-1), SIL 1-3 per le macchine (IEC 62061; la IEC 61508 stessa arriva fino a SIL 4). Una valutazione dei rischi decide il livello richiesto."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 121,
+  "q": "Perché due canali per un arresto di emergenza?",
+  "a": [
+   "Perché un contatto incollato o in corto non possa impedire l’arresto",
+   "Perché un solo pulsante di emergenza possa fermare due macchine nello stesso momento",
+   "Perché il secondo canale possa accendere la spia di emergenza sul pannello",
+   "Perché due fili sottili costano meno di un filo grosso"
+  ],
+  "why": "Il relè di sicurezza controlla anche che i due canali si aprano insieme (monitoraggio della discrepanza)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 122,
+  "q": "Dopo che un arresto di emergenza è stato sbloccato, la macchina deve…",
+  "a": [
+   "Restare ferma fino a un reset volontario e a un nuovo avviamento",
+   "Ripartire subito dal passo in cui si era fermata",
+   "Ripartire da sola dopo 5 s, quando l’area sembra libera",
+   "Andare da sola in posizione di home, poi aspettare lo start"
+  ],
+  "why": "Niente riavvio automatico: una regola base per ogni macchina."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 123,
+  "q": "Che cos’è l’STO su un drive?",
+  "a": [
+   "Safe Torque Off: il drive smette in modo sicuro di generare coppia nel motore",
+   "Start Torque Optimisation: coppia extra per un avviamento pesante",
+   "Speed Target Output: il setpoint di velocità che il PLC invia al drive",
+   "Safe Torque Overload: il drive scatta quando la coppia è troppo alta"
+  ],
+  "why": "L’STO toglie la potenza al motore senza aprire il contattore principale. È la base della maggior parte delle funzioni di sicurezza dei drive (SS1 = rampa, poi STO)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 124,
+  "q": "Che cos’è il muting su una barriera fotoelettrica?",
+  "a": [
+   "Un bypass breve, comandato da sensori in un ordine fisso, così il materiale passa ma le persone no",
+   "Escluderla con un selettore a chiave durante i lavori di manutenzione nella macchina",
+   "Abbassarne la sensibilità, così piccoli pezzi e polvere non la fanno più scattare",
+   "Spegnere il segnalatore acustico che suona ogni volta che la barriera viene interrotta"
+  ],
+  "why": "Il muting ha una spia di muting e un tempo massimo."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 125,
+  "q": "Il LED di ingresso sulla scheda è acceso ma il bit nel PLC è 0. Che cosa controlli?",
+  "a": [
+   "Un force sul bit, l’indirizzo e la configurazione hardware, lo stato del modulo",
+   "Il sensore stesso: pulirlo, regolarlo o sostituirlo con uno nuovo di zecca",
+   "L’alimentazione a 24 V del sensore e il fusibile a monte",
+   "Sostituisci la CPU, perché non legge più la scheda di ingresso"
+  ],
+  "why": "LED acceso = la tensione arriva alla scheda. Il problema sta tra la scheda e il programma."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 126,
+  "q": "Il bit di uscita e il LED sono accesi ma la valvola non commuta. Prossimo passo?",
+  "a": [
+   "Misurare ai morsetti della valvola, poi controllare fusibile, cablaggio, bobina e alimentazione dell’aria",
+   "Cambiare prima il programma, perché il rung dell’uscita deve essere sbagliato da qualche parte",
+   "Sostituire subito la CPU, perché non manda fuori il segnale di uscita",
+   "Forzare l’uscita ancora qualche volta, finché la valvola finalmente si muove"
+  ],
+  "why": "Il PLC ha fatto il suo lavoro; il guasto è sul campo."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 127,
+  "q": "Una macchina si ferma alle 3 di notte e ti chiamano. Prima cosa?",
+  "a": [
+   "Leggere gli allarmi, chiedere all’operatore, mettere in sicurezza, poi fare la diagnosi",
+   "Fare il download del tuo ultimo programma, poi vedere se il guasto è sparito",
+   "Resettare tutto e riavviare la macchina più in fretta possibile",
+   "Bypassare il sensore in allarme, così la produzione può continuare"
+  ],
+  "why": "I selezionatori verificano se corri a modificare il codice o a ponticellare."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 128,
+  "q": "Un guasto intermittente che va e viene. Un buon approccio?",
+  "a": [
+   "Registrare o fare il trend del segnale, contare gli eventi, controllare cavi in movimento, disturbi, calore",
+   "Aspettare che il guasto diventi permanente, perché allora è facile trovarlo",
+   "Sostituire parti una a una a caso, finché il guasto non si ripresenta più",
+   "Aggiungere un timer di filtro più lungo a ogni ingresso di tutto il programma"
+  ],
+  "why": "Strumenti di trace: TIA Trace, Studio 5000 Trends, CODESYS Trace."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 129,
+  "q": "Quali sono i pericoli del forcing di un I/O?",
+  "a": [
+   "La macchina segue il force, non il programma, e le persone possono farsi male",
+   "Il forcing manda una corrente alta che può danneggiare la scheda I/O",
+   "I force vengono rimossi dallo scan successivo, quindi non succede davvero nulla",
+   "Non ci sono pericoli, perché il programma controlla comunque tutte le parti di sicurezza"
+  ],
+  "why": "I force dimenticati causano anche strani guasti più avanti. Togli tutti i force a lavoro finito; molti impianti richiedono un permesso per forzare."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 130,
+  "q": "A che cosa serve il cross-reference nel software di programmazione?",
+  "a": [
+   "A trovare ogni punto in cui un tag viene letto o scritto",
+   "A confrontare i programmi di due PLC diversi",
+   "A stampare lo schema elettrico di ogni scheda I/O",
+   "A fare una copia di backup del progetto sul PC"
+  ],
+  "why": "Il primo strumento quando ti chiedi «perché questa uscita è attiva?»."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 131,
+  "q": "Online edit (modifica in RUN): a che cosa devi pensare?",
+  "a": [
+   "A che cosa fa nello stato attuale della macchina, e a salvare in modo che online = offline",
+   "A nulla: un online edit è sempre sicuro, in qualsiasi stato sia la macchina",
+   "Il PLC deve prima essere in STOP, altrimenti la modifica non viene mai accettata",
+   "Solo all’HMI: le modifiche online non cambiano nulla nella logica in marcia"
+  ],
+  "why": "Rockwell: test edits / accept; Siemens: download in RUN; CODESYS: online change."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 132,
+  "q": "In uno schema, «-K3» è…",
+  "a": [
+   "Un contattore o un relè (lettera K)",
+   "Un interruttore automatico (lettera K)",
+   "Un motore (lettera K, cinetico)",
+   "Un selettore a chiave sul pannello (lettera K)"
+  ],
+  "why": "Lettere comuni sugli schemi: K relè / contattore, Q interruttore (nuova norma IEC 81346: Q anche per i contattori di potenza), F protezione, M motore, B sensore, S pulsante, H spia (nuova norma: P), X morsettiera, A PLC / modulo."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 133,
+  "q": "Accanto a un contatto di -K3 leggi «/5.2». Che cosa significa?",
+  "a": [
+   "La bobina di -K3 è a pagina 5, colonna 2",
+   "Numero di filo 5.2 tra -K3 e il PLC",
+   "Morsetto 5, pin 2 sulla base del relè -K3",
+   "Il contatto è dimensionato per 5.2 A a 24 V DC"
+  ],
+  "why": "I rimandi permettono di saltare tra una bobina e tutti i suoi contatti."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 134,
+  "q": "Un sensore -B12 è collegato a «-X2:14». Che cos’è?",
+  "a": [
+   "Il morsetto 14 sulla morsettiera -X2",
+   "L’ingresso PLC 14 sulla scheda nello slot 2",
+   "Pagina 2, colonna 14 degli schemi",
+   "L’anima 14 nel cavo chiamato -X2"
+  ],
+  "why": "Trova lo schema morsettiera di -X2 per vedere che cosa è collegato su entrambi i lati."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 135,
+  "q": "Nella pagina degli ingressi PLC, I0.3 mostra il simbolo di un contatto NC per «-S2 STOP». Nel programma usi…",
+  "a": [
+   "Un contatto NO: l’ingresso è 1 finché STOP non è premuto",
+   "Un contatto NC: l’ingresso è 1 mentre STOP è premuto",
+   "Un contatto NC, perché deve corrispondere al simbolo dello schema",
+   "Un timer TON, così una breve pressione di STOP viene ignorata"
+  ],
+  "why": "Lo schema mostra il dispositivo; il programma controlla il segnale."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 136,
+  "q": "Che cosa significano «L+» e «M» in una pagina di controllo a 24 V?",
+  "a": [
+   "+24 V e 0 V dell’alimentazione di controllo",
+   "Linea e motore del circuito di potenza principale",
+   "Lampada e strumento sul pannello operatore",
+   "Fase e terra dell’alimentazione a 230 V"
+  ],
+  "why": "Altri nomi comuni: +24V / 0V, L+ / L−, P24 / M."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 137,
+  "q": "Un sensore PNP a 3 fili ha fili marrone, blu e nero. Qual è il segnale?",
+  "a": [
+   "Il nero (marrone = +24 V, blu = 0 V)",
+   "Il marrone (nero = +24 V, blu = 0 V)",
+   "Il blu (marrone = +24 V, nero = 0 V)",
+   "Uno qualsiasi: il sensore trova la polarità"
+  ],
+  "why": "Colori standard per i sensori DC (IEC 60947-5-2). Il bianco è spesso la seconda uscita."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 138,
+  "q": "Dove trovi, in un set di schemi, quale filo va in quale cavo?",
+  "a": [
+   "Nel piano dei cavi (lista cavi)",
+   "Nel programma PLC e nella lista dei tag",
+   "Solo nella distinta base",
+   "Nel frontespizio e nell’indice"
+  ],
+  "why": "Un set di schemi: frontespizio, indice, pagine di potenza, comando, I/O PLC, schemi morsettiere, piani dei cavi, lista dei componenti."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 139,
+  "q": "Lo schema mostra i contatti in quale stato?",
+  "a": [
+   "Diseccitati e non azionati (macchina spenta, pulsanti non premuti)",
+   "Eccitati e in marcia, come nello stato normale di produzione della macchina",
+   "Nello stato di guasto, così l’elettricista vede il problema",
+   "In qualunque stato abbia scelto il disegnatore per quella pagina del set"
+  ],
+  "why": "Per questo un contatto NC è disegnato chiuso anche se si apre quando la macchina è in marcia."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 140,
+  "q": "Una scheda DI 16 è nello slot 2 di un rack ControlLogix (1756). Qual è il tag del suo primo ingresso?",
+  "a": [
+   "Local:2:I.Data.0",
+   "Local:0:I.Data.2",
+   "Local:2:O.Data.0",
+   "Local:3:I.Data.0"
+  ],
+  "why": "In Studio 5000 lo slot fa parte del nome: Local, slot 2, I = input, Data, bit 0. Se sposti la scheda, il nome cambia, per questo il programma usa gli alias tag."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 141,
+  "q": "In CODESYS, quali byte ci sono in %IW1?",
+  "a": [
+   "I byte 2 e 3",
+   "I byte 1 e 2",
+   "I byte 0 e 1",
+   "I byte 16 e 17"
+  ],
+  "why": "Gli indirizzi word di CODESYS contano word, non byte: %IW0 = byte 0 e 1, %IW1 = byte 2 e 3. Siemens chiama la stessa word IW2."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 142,
+  "q": "Siemens e CODESYS copiano tutti gli ingressi in un’immagine di processo all’inizio dello scan. Che cosa cambia su un Rockwell ControlLogix?",
+  "a": [
+   "Il suo I/O si aggiorna con un timer proprio (RPI), quindi un ingresso può cambiare durante lo scan",
+   "Niente: copia anch’esso tutti gli ingressi in un’immagine all’inizio di ogni scan",
+   "Legge tutti gli ingressi una sola volta, all’accensione, e poi li tiene fissi",
+   "Legge un ingresso solo quando un blocco speciale nel programma lo richiede"
+  ],
+  "why": "L’I/O di Logix non è legato allo scan. Se una routine ha bisogno di un’immagine stabile, copia gli ingressi in tag interni all’inizio."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 143,
+  "q": "Perché si prevede circa il 10-20 % di canali di riserva sulle schede I/O?",
+  "a": [
+   "Per aggiungere un sensore più avanti, o sostituire un canale guasto, senza una scheda nuova",
+   "La CPU esegue il programma più in fretta se alcuni canali di ogni scheda restano liberi",
+   "L’alimentatore ha bisogno di alcuni canali liberi su ogni scheda per restare freddo",
+   "I canali liberi rendono gli indirizzi I/O più corti e più facili da leggere"
+  ],
+  "why": "Un canale di riserva oggi costa poco. Una scheda nuova più avanti costa un fermo macchina, lavoro nel quadro e schemi nuovi."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 144,
+  "q": "La CPU e le schede in un rack richiedono 27 W dal backplane. L’alimentatore ne dà 25 W. Che cosa fai?",
+  "a": [
+   "Usi un alimentatore più grande, oppure ne aggiungi un secondo se il sistema lo consente",
+   "Niente: 2 W oltre il limite non sono un vero problema per un alimentatore",
+   "Sposti la CPU nell’ultimo slot, all’estremità del rack, per ripartire il carico",
+   "Usi fili più grossi tra i sensori e le schede di ingresso"
+  ],
+  "why": "Se il totale è troppo alto, le schede possono resettarsi o guastarsi a caso, spesso solo quando la macchina è sotto carico. Alcuni sistemi (S7-1500) accettano un’alimentazione aggiuntiva per un nuovo segmento di potenza; altri richiedono un alimentatore più grande o un secondo rack. Lo strumento o il manuale mostra il bilancio."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 145,
+  "q": "PLC: 192.168.0.1, maschera 255.255.255.0. Il tuo portatile: 192.168.1.50, stessa maschera. Puoi andare online?",
+  "a": [
+   "No: il portatile è in un’altra subnet (192.168.1)",
+   "Sì: tutti gli indirizzi 192.168 sono nella stessa rete",
+   "Sì, ma solo con uno speciale cavo di rete crossover",
+   "Sì, ma solo quando il PLC è in modo STOP"
+  ],
+  "why": "Con la maschera 255.255.255.0 i primi tre numeri devono essere uguali, e l’ultimo numero deve essere libero. Dai al portatile un indirizzo come 192.168.0.50."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 146,
+  "q": "Un nuovo I/O remoto PROFINET è cablato. L’indirizzo IP nel progetto è giusto, ma il PLC segnala il dispositivo come mancante. Qual è il passo che più probabilmente manca?",
+  "a": [
+   "Assegnare al dispositivo il nome del dispositivo previsto dal progetto",
+   "Installare nello strumento il file EDS del modulo I/O remoto",
+   "Fare prima l’upload del programma dal modulo I/O remoto",
+   "Cambiare la maschera di sottorete del PLC in 255.255.0.0"
+  ],
+  "why": "Un controller PROFINET trova i suoi IO device per nome, poi assegna loro l’IP. Un dispositivo nuovo di fabbrica non ha nome."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 147,
+  "q": "Aggiungi un drive di un altro costruttore a un PLC Siemens su PROFINET. Non è nel catalogo hardware. Che cosa ti serve?",
+  "a": [
+   "Il suo file GSDML del costruttore del drive, installato in TIA Portal",
+   "Il suo file EDS del costruttore del drive, installato in TIA Portal",
+   "Un tipo di CPU più recente con un catalogo hardware integrato più grande",
+   "Una licenza PLCSIM, così TIA Portal può simulare il nuovo drive"
+  ],
+  "why": "Il file di descrizione del dispositivo dice allo strumento i moduli e la dimensione dei dati del dispositivo. EtherNet/IP usa invece i file EDS."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 148,
+  "q": "Come trova i suoi dispositivi uno scanner EtherNet/IP (per esempio un CompactLogix)?",
+  "a": [
+   "Per indirizzo IP: lo stesso IP è impostato nel dispositivo e nel progetto",
+   "Per nome del dispositivo: chiama ogni dispositivo con il suo nome, come PROFINET",
+   "Per numero di slot della scheda di rete nel rack del PLC locale",
+   "Per numero di serie stampato sull’etichetta di ogni dispositivo"
+  ],
+  "why": "In EtherNet/IP l’indirizzo IP è l’identità. Lo imposti con uno strumento BOOTP/DHCP, selettori rotativi o la pagina web del dispositivo."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 149,
+  "q": "Qual è la differenza tra scrivere (modificare) un valore e forzarlo?",
+  "a": [
+   "La scrittura lo cambia una volta; il force lo mantiene finché non lo rimuovi",
+   "Nessuna differenza: entrambi mantengono il valore finché non lo rimuovi",
+   "Il force funziona solo quando il PLC è offline o in STOP",
+   "La scrittura è ammessa solo quando il PLC è in STOP"
+  ],
+  "why": "Un force prevale sul campo e sul programma. Prima assicurati che nessuno sia nella zona pericolosa, e rimuovi ogni force quando hai finito."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 150,
+  "q": "Ieri sera qualcuno ha cambiato un preset di timer nel PLC in marcia. Fai il download del tuo progetto di ieri. Che cosa succede?",
+  "a": [
+   "La modifica va persa: il PLC ora ha il tuo vecchio valore",
+   "Il PLC tiene il nuovo preset e prende tutto il resto",
+   "Lo strumento unisce le due versioni senza chiederti nulla",
+   "Il PLC rifiuta il download e mostra un errore"
+  ],
+  "why": "Un download sostituisce ciò che c’è nel PLC. Vai prima online e confronta, e copia la modifica nel tuo progetto prima del download."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 151,
+  "q": "Con un online change elimini un rung la cui coil comandava una valvola. La valvola era attiva. Che cosa succede?",
+  "a": [
+   "Può restare attiva: nessuno scrive più quell’uscita",
+   "Si spegne subito, perché la coil ora non c’è più",
+   "Il PLC va in STOP e mostra un errore di online edit",
+   "L’uscita della valvola comincia a lampeggiare molto velocemente"
+  ],
+  "why": "Eliminare una coil non azzera il suo bit. Spegni prima l’uscita (oppure resettala nella logica), poi elimina il rung."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 152,
+  "q": "Devi modificare una macchina, ma nessuno trova il progetto. Che cosa fai per prima cosa?",
+  "a": [
+   "Fai l’upload del programma dal PLC e salvi una copia con la data",
+   "Scrivi un nuovo programma sul PC e lo scarichi subito",
+   "Resetti il PLC alle impostazioni di fabbrica e riparti da zero",
+   "Forzi prima a 0 tutte le uscite, e poi vai a cercare il progetto"
+  ],
+  "why": "L’upload è il tuo backup e il tuo punto di partenza. I PLC più vecchi possono non memorizzare commenti e nomi dei tag, quindi potresti vedere solo gli indirizzi. In CODESYS, l’upload funziona solo se il sorgente è stato memorizzato nel PLC."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 153,
+  "q": "Che cosa NON può provare un simulatore come PLCSIM, Logix Echo o CODESYS Control Win?",
+  "a": [
+   "Il cablaggio reale, i sensori e i dispositivi della macchina",
+   "La logica ladder e i calcoli nel programma",
+   "I timer e i counter usati nel codice del programma",
+   "L’ordine dei passi in una sequenza (SFC o ladder)"
+  ],
+  "why": "Un simulatore esegue il tuo programma sul PC. Prova lì la logica; prova il cablaggio con un I/O check sulla macchina reale."
+ }
+]

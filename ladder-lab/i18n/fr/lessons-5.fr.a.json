@@ -1,0 +1,102 @@
+[
+ {
+  "id": "alarm-handling",
+  "title": "Gérer les alarmes en professionnel",
+  "summary": "Une alarme, c’est plus qu’un voyant. Filtrez-la, mémorisez-la, faites-la acquitter par l’opérateur, déclenchez un klaxon à chaque nouvelle alarme et indiquez quelle alarme est apparue en premier.",
+  "body": "\n<h3>Ce que doit faire une alarme</h3>\n<p>Une alarme signale à une personne qu’une action est nécessaire. Elle ne doit jamais passer inaperçue, même si le problème n’a duré qu’un instant, et elle ne doit pas crier au loup. Toutes les installations appliquent le même schéma (décrit par la norme ISA-18.2) :</p>\n<div class=\"tbl\"><table>\n<tr><th>État</th><th>Cause toujours présente ?</th><th>Acquittée ?</th><th>Voyant</th><th>Klaxon</th></tr>\n<tr><td>Normal</td><td>non</td><td>–</td><td>éteint</td><td>inactif</td></tr>\n<tr><td>Nouvelle alarme</td><td>oui</td><td>non</td><td><b>clignotant</b></td><td><b>actif</b></td></tr>\n<tr><td>Acquittée</td><td>oui</td><td>oui</td><td>fixe</td><td>inactif</td></tr>\n<tr><td>Disparue, non acquittée</td><td>non</td><td>non</td><td>clignotant</td><td>actif</td></tr>\n<tr><td>Disparue et acquittée</td><td>non</td><td>oui</td><td>éteint (normal)</td><td>inactif</td></tr>\n</table></div>\n[[sim:alarm]]\n<h3>Les briques de base</h3>\n<ul>\n<li><b>Filtre</b> : une TON de 0.5 … 5 s sur le signal brut, pour qu’une éclaboussure ou une chute de pression passagère n’arrête pas l’installation. Les déclenchements qui protègent les personnes ou le matériel d’un dommage immédiat n’ont aucune temporisation.</li>\n<li><b>Mémorisation</b> : SET « active » sur le front montant du signal filtré. Sans mémorisation, un défaut de 0.2 s ne laisse aucune trace.</li>\n<li><b>Non acquittée</b> : un second bit, mis à 1 par SET en même temps que « active », remis à 0 par RESET sur ACK.</li>\n<li><b>Effacement</b> : « active » ne retombe que lorsque la cause a disparu <b>et</b> que l’alarme a été acquittée.</li>\n<li><b>Voyant</b> = (non acquittée ET horloge) OU (active ET acquittée). <b>Klaxon</b> = au moins une alarme non acquittée : une nouvelle alarme le fait donc sonner de nouveau.</li>\n</ul>\n<h3>Défaut ou avertissement ?</h3>\n<p>Donnez une classe à chaque alarme : un <b>défaut</b> arrête la machine (pression d’huile basse), un <b>avertissement</b> informe seulement (filtre qui s’encrasse). Le programme utilise un bit « au moins un défaut actif » pour arrêter la machine et bloquer le redémarrage.</p>\n<h3>Premier défaut (first-out)</h3>\n<p>Quand une machine s’arrête sur défaut, un défaut en entraîne souvent d’autres dans la seconde : plus d’huile → palier chaud → surcharge. Tous les voyants s’allument, mais seul le <b>premier</b> est la cause. Une mémoire de premier défaut enregistre le numéro de la première alarme apparue depuis que tout était normal : le front de chaque alarme écrit son numéro seulement si la mémoire vaut encore 0.</p>\n<h3>Écrivez-la une seule fois</h3>\n<p>La logique d’alarme est le bloc idéal : FB_Alarm, avec Cond et Ack en entrée, Active, Unack et Lamp en sortie, appelé une fois par alarme. Les installations regroupent souvent les bits d’alarme dans des mots (16 alarmes par mot) pour l’IHM.</p>\n<div class=\"callout tip\"><b>Dans les vrais logiciels :</b> les IHM de TIA Portal lisent les bits d’alarme et affichent les textes, les horodatages et l’acquittement (ProDiag peut les générer). Rockwell propose les instructions ALMD / ALMA et les alarmes FactoryTalk. CODESYS dispose d’un gestionnaire d’alarmes. Tous mettent en œuvre ce même tableau d’états.</div>\n<div class=\"callout where\"><b>Sur le terrain :</b> sur toutes les machines et dans toutes les installations de process. Trop d’alarmes à la fois (une « avalanche d’alarmes ») masquent l’alarme importante : filtrez bien, utilisez le premier défaut et ne créez une alarme que si elle demande une action.</div>",
+  "takeaways": [
+   "Filtrer, mémoriser, acquitter : ne manquez jamais un défaut bref, ne criez jamais au loup.",
+   "Clignotant = nouvelle, fixe = acquittée mais toujours présente.",
+   "Le klaxon sonne pour toute alarme non acquittée : une nouvelle alarme le relance.",
+   "Le premier défaut indique la cause d’un arrêt.",
+   "Un seul bloc d’alarme, appelé une fois par alarme."
+  ],
+  "mistakes": [
+   "Voyant câblé directement sur le capteur : un défaut bref ne laisse aucune trace.",
+   "ACK efface l’alarme alors que la cause est toujours là.",
+   "Pas de filtre : éclaboussures et chutes de pression arrêtent l’installation.",
+   "Un seul voyant « défaut général » pour tout."
+  ],
+  "sims": {
+   "alarm": {
+    "note": "Activez le défaut pendant 2 s : klaxon et voyant clignotant. ACK : voyant fixe. Défaut désactivé : voyant éteint. Activez-le maintenant 2 s, puis désactivez-le AVANT ACK : le voyant clignote jusqu’à ce que vous acquittiez.",
+    "inputs": {
+     "I0.0": "Défaut terrain",
+     "I0.5": "ACK"
+    },
+    "outputs": {
+     "Q0.0": "Voyant d’alarme",
+     "Q0.5": "Klaxon"
+    }
+   }
+  }
+ },
+ {
+  "id": "hmi-design",
+  "title": "Créer une vue IHM : variables, boutons, limites et règles de conception",
+  "summary": "Ce qu’est une IHM et ce qu’elle n’est pas, quelle variable se trouve derrière chaque élément, pourquoi START est un bouton à impulsion, cinq règles de conception, les niveaux d’accès, et les noms utilisés dans WinCC, FactoryTalk View, Vijeo Designer, CODESYS et Sysmac. Avec un éditeur de vues que vous pouvez faire fonctionner.",
+  "body": "\n<h3>Ce qu’est vraiment une IHM</h3>\n<p>L’IHM est l’écran tactile de la machine. Elle ne <b>commande rien</b>. Elle fait seulement deux choses : elle <b>écrit</b> des valeurs dans des variables de l’automate (un bouton écrit un bit, un champ de saisie écrit un nombre), et elle <b>lit</b> des variables de l’automate pour les afficher (voyants, valeurs, bargraphes, alarmes).</p>\n<div class=\"callout tip\"><b>Règle :</b> toute la logique reste dans l’automate. Si l’écran se fige ou est débranché, la machine doit rester sûre et continuer à respecter ses règles. L’IHM est une fenêtre, pas le cerveau.</div>\n\n<h3>Les éléments et la variable derrière chacun</h3>\n<div class=\"tbl\"><table>\n<tr><th>Élément</th><th>Lecture ou écriture</th><th>Type de variable</th><th>Point de vigilance</th></tr>\n<tr><td>Bouton-poussoir</td><td>Écrit un bit</td><td>BOOL (un bit M, jamais une entrée I)</td><td>Choisissez le mode <b>impulsion</b> : 1 uniquement tant qu’on appuie</td></tr>\n<tr><td>Commutateur</td><td>Écrit un bit qui reste</td><td>BOOL</td><td>Bien pour auto / manu, pas pour la marche</td></tr>\n<tr><td>Voyant</td><td>Lit un bit</td><td>BOOL</td><td>Affichez la sortie réelle, pas le bit du bouton</td></tr>\n<tr><td>Affichage numérique</td><td>Lit un nombre</td><td>INT, REAL</td><td>Affichez toujours l’unité</td></tr>\n<tr><td>Saisie numérique</td><td>Écrit un nombre</td><td>INT, REAL</td><td>Min et Max, et une nouvelle vérification dans l’automate</td></tr>\n<tr><td>Bargraphe, courbe</td><td>Lit un nombre</td><td>INT, REAL</td><td>Mettez-le à l’échelle en unités réelles</td></tr>\n<tr><td>Bandeau d’alarmes</td><td>Lit des bits d’alarme</td><td>BOOL ou un mot de bits</td><td>Un texte clair pour chaque alarme</td></tr>\n<tr><td>Bouton de changement de vue</td><td>Rien dans l’automate</td><td>aucun</td><td>Protégez les réglages par un niveau d’accès</td></tr>\n</table></div>\n\n<h3>À vous : créez la vue d’une pompe, puis faites-la fonctionner</h3>\n<p>Vous disposez d’une vue vide et des variables d’un petit programme de pompe. Ajoutez un bouton START et un bouton STOP, un voyant, un bargraphe, un champ de saisie pour la consigne et un bandeau d’alarmes. Appuyez ensuite sur <b>Lancer</b> et utilisez votre vue comme un opérateur. La liste de contrôle indique ce qui manque, et les cinq règles de conception montrent ce dont une bonne vue a besoin.</p>\n[[hw:hmi]]\n\n<h3>Pourquoi START doit être un bouton à impulsion</h3>\n<p>Un bouton « mise à 1 » écrit 1 et le laisse. L’automate voit alors START appuyé en permanence. Après un arrêt ou une coupure de courant, la machine <b>redémarre toute seule</b>. Avec un bouton à impulsion, le bit vaut 1 uniquement tant que le doigt est sur l’écran, comme avec un vrai bouton-poussoir. L’auto-maintien dans l’automate garde la pompe en marche.</p>\n<p>Autre piège : l’écran peut perdre la liaison <b>pendant que le doigt est sur le bouton</b>. Le bit reste alors à 1 dans l’automate. Les bons programmes remettent à 0 les bits de commande de l’IHM dans l’automate après les avoir utilisés.</p>\n\n<h3>Cinq règles de conception (la règle 3 vient de l’ISA-101 ; les autres, des bonnes pratiques et des normes de sécurité)</h3>\n<ol>\n<li><b>Boutons à impulsion</b> pour les commandes de marche et d’arrêt.</li>\n<li><b>Pas d’arrêt d’urgence sur l’écran.</b> Un écran peut se figer. Un arrêt d’urgence est un vrai bouton, câblé.</li>\n<li><b>Fond gris, couleur uniquement pour les états anormaux.</b> Si tout est coloré, l’alarme rouge ne ressort pas. Normal = gris, alarme = rouge, avertissement = jaune.</li>\n<li><b>Une unité sur chaque valeur.</b> 60 quoi ? Des pourcents, des litres, des bars ?</li>\n<li><b>Des limites sur chaque saisie</b>, et les mêmes limites dans l’automate. L’IHM n’est pas le seul chemin par lequel une valeur erronée peut arriver.</li>\n</ol>\n\n<h3>Utilisateurs et vues protégées</h3>\n<p>L’opérateur peut démarrer, arrêter et modifier la consigne. Seul un technicien peut modifier les seuils d’alarme et les temporisations. Les vues de réglage reçoivent donc un <b>niveau d’accès</b>, et l’IHM demande une connexion avant de les ouvrir.</p>\n\n<h3>Les mêmes notions selon les marques</h3>\n<div class=\"tbl\"><table>\n<tr><th>Marque</th><th>Logiciel IHM</th><th>Une vue s’appelle</th><th>Le lien vers une variable s’appelle</th></tr>\n<tr><td>Siemens</td><td>WinCC dans TIA Portal (Basic, Comfort, Unified)</td><td>Vue (Screen)</td><td>Variable IHM reliée à une variable API</td></tr>\n<tr><td>Rockwell</td><td>FactoryTalk View ME / SE (PanelView)</td><td>Display</td><td>Tag via un raccourci (shortcut) vers l’automate</td></tr>\n<tr><td>Schneider</td><td>Vijeo Designer / EcoStruxure Operator Terminal Expert</td><td>Panneau</td><td>Variable</td></tr>\n<tr><td>CODESYS, TwinCAT</td><td>Visualisation intégrée (TwinCAT HMI)</td><td>Visualisation</td><td>La variable du programme elle-même</td></tr>\n<tr><td>Omron</td><td>Sysmac Studio avec un pupitre NA</td><td>Page</td><td>Mappage de variables (variable mapping)</td></tr>\n</table></div>\n<div class=\"callout where\"><b>Sur le terrain :</b> presque toutes les machines ont au moins un pupitre. En entretien d’embauche, on vous demande souvent : « Pourquoi ne pas mettre l’arrêt d’urgence sur l’IHM ? » et « Que se passe-t-il quand l’IHM perd la liaison ? ». Étape suivante : <a href=\"#lesson-alarm-handling\">gérer les alarmes en professionnel</a> et <a href=\"#lesson-hmi-texts\">les listes de textes IHM</a>.</div>",
+  "takeaways": [
+   "L’IHM ne fait que lire et écrire des variables de l’automate. La logique reste dans l’automate.",
+   "Marche et arrêt sont des boutons à impulsion.",
+   "Un voyant affiche la sortie réelle, pas la commande.",
+   "Vues grises, couleur uniquement pour les états anormaux.",
+   "Unités et limites sur chaque valeur, et les limites à nouveau dans l’automate."
+  ],
+  "mistakes": [
+   "Un bouton à accrochage ou à bascule pour START : la machine redémarre seule.",
+   "Un bouton d’arrêt d’urgence dessiné sur l’écran.",
+   "Un voyant relié au bit du bouton : il s’allume alors que la pompe ne tourne pas.",
+   "Une saisie sans limites : l’opérateur tape 9999.",
+   "Des réglages accessibles à tous les utilisateurs."
+  ]
+ },
+ {
+  "id": "dint-real",
+  "title": "De plus grands nombres : DINT 32 bits et REAL",
+  "summary": "Un mot de 16 bits s’arrête à 32 767. Quand utiliser les doubles mots 32 bits (DINT) et la virgule flottante (REAL), la règle « multiplier d’abord », MOD, et les pièges de chacun.",
+  "body": "\n<h3>Les types de données</h3>\n<div class=\"tbl\"><table>\n<tr><th>Type</th><th>Taille</th><th>Plage</th><th>PLC Start</th><th>Usage</th></tr>\n<tr><td>BOOL</td><td>1 bit</td><td>0 / 1</td><td>bits I, Q, M</td><td>signaux</td></tr>\n<tr><td>INT</td><td>16 bits</td><td>−32 768 … 32 767</td><td>MW, AIW, AQW</td><td>valeurs analogiques, petits comptages, étapes</td></tr>\n<tr><td>DINT</td><td>32 bits</td><td>−2 147 483 648 … 2 147 483 647</td><td><b>MD</b>, HC</td><td>totaux, positions codeur, grands résultats intermédiaires</td></tr>\n<tr><td>REAL</td><td>32 bits</td><td>±3.4·10<sup>38</sup>, environ 7 chiffres</td><td>MR0 … MR99</td><td>calculs physiques, PID, totaux de débit</td></tr>\n</table></div>\n<h3>Le débordement : le tueur silencieux</h3>\n<p>(AIW0 − 6400) × 5000 peut atteindre 128 000 000. Cela ne tient pas dans un mot de 16 bits. Selon la marque, le résultat <b>reboucle</b> (32 767 + 1 = −32 768) et active un bit de débordement, ou bien il est écrêté ; PLC Start l’écrête à la limite. Dans les deux cas, la valeur est fausse, et le programme continue de tourner avec.</p>\n[[sim:dint]]\n<h3>Trois règles pour le calcul en entiers</h3>\n<ol>\n<li><b>Multipliez d’abord, divisez en dernier.</b> La division entière supprime la partie décimale : 5248 ÷ 256 = 20, et non 20.5. Diviser d’abord fait perdre de la précision ; multiplier d’abord la conserve.</li>\n<li><b>Prévoyez un résultat intermédiaire assez grand</b> : placez le produit dans un DINT (MD), divisez, et le résultat tient de nouveau dans un INT.</li>\n<li><b>Utilisez MOD pour le reste</b> : 35 100 ÷ 1000 = 35 mètres, 35 100 MOD 1000 = 100 mm.</li>\n</ol>\n<h3>Virgule fixe : des décimales sans REAL</h3>\n<p>Restez en entiers, mais choisissez une petite unité : la température en 0.1 °C (215 = 21.5 °C), la pression en 0.01 bar, le poids en 10 g. C’est rapide, exact et simple à comparer. Beaucoup de capteurs (IO-Link) transmettent déjà leurs valeurs ainsi.</p>\n<h3>REAL (virgule flottante)</h3>\n<p>Les automates réels calculent aussi en REAL : dans TIA Portal, NORM_X et SCALE_X convertissent 0 … 27648 en 0.0 … 100.0 % ; dans Studio 5000 et CODESYS, vous écrivez des variables REAL dans un CPT ou en ST. Deux pièges :</p>\n<ul>\n<li><b>Ne comparez jamais des REAL avec =</b> : 0.1 additionné dix fois ne donne pas exactement 1.0. Utilisez ≥ / ≤ ou une plage.</li>\n<li><b>Les totaux en REAL cessent de compter</b> : avec environ 7 chiffres, 16 777 216 + 1 donne toujours 16 777 216. Gardez les totaux en DINT (ou en LREAL).</li>\n</ul>\n<div class=\"callout tip\"><b>Mémoire Siemens :</b> MD20, c’est MW20 + MW22. Si vous utilisez MD20, laissez MW20 et MW22 libres. Dans PLC Start, MD et MW sont séparés.</div>\n<div class=\"callout where\"><b>Sur le terrain :</b> totaux de production, compteurs d’énergie, positions codeur, calculs de recettes avec de grands coefficients, totaux de débit. Chaque fois qu’une valeur peut dépasser 32 767, utilisez un DINT.</div>",
+  "takeaways": [
+   "INT s’arrête à 32 767 ; DINT va jusqu’à 2.1 milliards.",
+   "Multipliez d’abord, divisez en dernier, avec un DINT entre les deux.",
+   "MOD donne le reste.",
+   "La virgule fixe (0.1 °C, 0.01 bar) donne des décimales avec des entiers.",
+   "Ne comparez jamais des REAL avec = ; gardez les totaux en DINT."
+  ],
+  "mistakes": [
+   "Diviser d’abord et perdre la partie décimale.",
+   "Un total sur 16 bits qui s’arrête (ou reboucle) à 32 767.",
+   "Comparer un REAL avec = 0.3.",
+   "Sur Siemens : utiliser MD20 et MW22 pour des choses différentes."
+  ],
+  "sims": {
+   "dint": {
+    "note": "MW10 = litres (0 … 5000), juste. MW12 = la même formule sur 16 bits : faux presque partout. Déplacez le curseur et comparez.",
+    "inputs": {
+     "AIW0": "Transmetteur de niveau"
+    },
+    "outputs": {}
+   }
+  }
+ },
+ {
+  "id": "real-scaling",
+  "title": "Nombres REAL : mise à l’échelle avec NORM_X et SCALE_X, puis arrondi",
+  "summary": "Les nombres à virgule dans l’automate : la mémoire REAL, la mise à l’échelle d’une valeur analogique brute en deux étapes, le retour à un entier avec ROUND ou TRUNC, et les quatre pièges classiques.",
+  "body": "\n<h3>Pourquoi des REAL ?</h3>\n<p>Les entiers perdent tout ce qui suit la virgule : 7 / 2 = 3. Pour la mise à l’échelle, le débit, la température et le PID, vous voulez 3.5. Un <b>REAL</b> est un nombre à virgule (virgule flottante, 32 bits). Dans le Labo, la mémoire REAL va de <code>MR0</code> à <code>MR99</code>, et vous pouvez écrire des nombres REAL comme <code>12.5</code>.</p>\n\n<h3>La mise à l’échelle en deux étapes : NORM_X, puis SCALE_X</h3>\n<p>Une entrée analogique fournit une valeur brute, par exemple 0 … 27648 pour 0 … 10 V. Vous voulez 0.0 … 100.0 %. Siemens procède en deux petites étapes, et le Labo fait de même :</p>\n<ol>\n<li><code>NORM_X(0,AIW0,27648,MR0)</code> : « où se situe la valeur entre min et max ? » La réponse est toujours <b>0.0 … 1.0</b>. À mi-course, on obtient 0.5.</li>\n<li><code>SCALE_X(0.0,MR0,100.0,MR1)</code> : étire 0.0 … 1.0 sur la plage voulue. 0.5 donne 50.0.</li>\n</ol>\n<p>La formule derrière les deux étapes :</p>\n<p><code>out = (in − inMin) × (outMax − outMin) / (inMax − inMin) + outMin</code></p>\n<p>Pour un capteur 4–20 mA, le minimum brut dépend du paramétrage de la voie. Voie paramétrée en 4–20 mA : 4 mA vaut déjà 0. Voie paramétrée en 0–20 mA : 4 mA vaut 5530, utilisez donc <code>NORM_X(5530,AIW0,27648,MR0)</code>. En dessous de 4 mA, le résultat devient négatif : bon indice d’un fil coupé.</p>\n<div class=\"tbl\"><table>\n<tr><th>Logiciel</th><th>Méthode de mise à l’échelle</th></tr>\n<tr><td>TIA Portal</td><td>NORM_X + SCALE_X</td></tr>\n<tr><td>Studio 5000</td><td>CPT avec la formule (SCP sur SLC et MicroLogix)</td></tr>\n<tr><td>CODESYS, TwinCAT</td><td>La formule en ST, ou LIN_TRAFO de la bibliothèque Util</td></tr>\n<tr><td>Schneider, Omron</td><td>La formule en ST, ou le bloc de mise à l’échelle de la carte analogique</td></tr>\n</table></div>\n\n<h3>Revenir à un entier : CONV, ROUND, TRUNC</h3>\n<p>L’IHM, la présélection d’un compteur ou une sortie analogique ont souvent besoin d’un entier. Un REAL ne passe pas tout seul dans un mot : vous devez préciser <b>comment</b>.</p>\n<div class=\"tbl\"><table>\n<tr><th>Instruction</th><th>2.4</th><th>2.5</th><th>3.5</th><th>2.9</th><th>−2.9</th></tr>\n<tr><td><code>ROUND</code> (et <code>CONV</code>)</td><td>2</td><td>2</td><td>4</td><td>3</td><td>−3</td></tr>\n<tr><td><code>TRUNC</code></td><td>2</td><td>2</td><td>3</td><td>2</td><td>−2</td></tr>\n</table></div>\n<p>Regardez 2.5 → 2 et 3.5 → 4 : Siemens et Rockwell arrondissent une demie au nombre <b>pair</b>. TRUNC coupe simplement les décimales.</p>\n<p>Si vous faites un MOV d’un REAL vers un mot, le Labo affiche une erreur de type, comme TIA Portal. C’est une aide : une conversion silencieuse est un bug classique.</p>\n\n<h3>Quatre pièges avec les REAL</h3>\n<ul>\n<li><b>Ne comparez jamais avec « égal ».</b> 0.1 additionné dix fois donne 1.0000001, pas 1.0. Utilisez ≥ et ≤, ou une petite fenêtre avec <code>LIM</code>.</li>\n<li><b>Environ 7 chiffres seulement.</b> Un totalisateur en REAL cesse de compter les petites quantités quand il devient grand : 16 777 216 + 1 donne toujours 16 777 216. Comptez dans un DINT.</li>\n<li><b>Division par zéro.</b> NORM_X avec min = max divise par zéro. Dans le Labo, l’automate s’arrête sur une erreur, comme peut le faire une vraie CPU.</li>\n<li><b>Le REAL n’est pas fait pour compter.</b> Les pièces, les étapes et les index restent des entiers.</li>\n</ul>\n<div class=\"callout where\"><b>Sur le terrain :</b> toutes les valeurs analogiques : niveau en %, pression en bar, vitesse en tr/min, PID. L’exercice « Variateur sur le réseau 2 » utilise deux fois NORM_X et SCALE_X : du potentiomètre de vitesse vers la consigne du variateur, et de la vitesse réelle vers des tr/min pour l’IHM.</div>",
+  "takeaways": [
+   "NORM_X donne 0.0 … 1.0. SCALE_X l’étire sur votre plage.",
+   "Un REAL ne passe dans un mot qu’avec CONV, ROUND ou TRUNC.",
+   "ROUND arrondit à l’entier le plus proche (une demie va au pair). TRUNC tronque.",
+   "Ne comparez jamais des REAL avec « égal ».",
+   "Comptez en entiers, calculez en REAL."
+  ],
+  "mistakes": [
+   "MOV d’un REAL vers un mot.",
+   "Comparer un REAL avec = et attendre indéfiniment.",
+   "Un totalisateur en REAL qui cesse d’augmenter.",
+   "NORM_X avec min égal à max.",
+   "Oublier qu’un capteur 4–20 mA ne commence pas à la valeur brute 0."
+  ]
+ }
+]

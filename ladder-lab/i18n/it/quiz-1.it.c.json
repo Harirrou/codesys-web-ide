@@ -1,0 +1,1010 @@
+[
+ {
+  "bank": "QUIZ",
+  "i": 190,
+  "q": "Perché non confrontare un REAL con = 0.3?",
+  "a": [
+   "i risultati in virgola mobile raramente sono esatti",
+   "il contatto = funziona solo con valori BOOL",
+   "il confronto di un REAL richiede troppi scan",
+   "il confronto di un REAL manda in overflow l’accumulatore"
+  ],
+  "why": "Somma 0.1 dieci volte in un REAL e ottieni 1.0000001, non 1.0. Usa una fascia, oppure >= / <=."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 191,
+  "q": "Un encoder dà 4000 impulsi/s. Contarli con un ingresso normale e un CTU…",
+  "a": [
+   "perde la maggior parte degli impulsi",
+   "conta ogni impulso",
+   "conta ogni impulso due volte",
+   "è più veloce di un HSC"
+  ],
+  "why": "Un ingresso normale viene letto una volta per scan. Usa un high-speed counter."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 192,
+  "q": "Perché rallentare alla velocità di avvicinamento (creep) prima della lunghezza di destinazione?",
+  "a": [
+   "un arresto dalla velocità piena richiede molti mm",
+   "la velocità di creep consuma meno energia per taglio",
+   "l’encoder non può contare a velocità piena",
+   "la lama ha bisogno di tempo per prepararsi"
+  ],
+  "why": "Dalla velocità di creep l’arresto è quasi istantaneo e sempre uguale."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 193,
+  "q": "Un encoder A/B (in quadratura) dà, rispetto a una traccia singola…",
+  "a": [
+   "il verso e fino a 4× di risoluzione",
+   "la posizione assoluta dopo l’accensione",
+   "il doppio del campo di velocità, senza verso",
+   "una traccia di riserva se un filo si rompe"
+  ],
+  "why": "L’ordine dei fronti A e B dà il verso."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 194,
+  "q": "Il cavo di rete verso il PLC partner viene staccato. I suoi ingressi nel tuo PLC di solito…",
+  "a": [
+   "vanno a 0 o si congelano: solo un heartbeat lo mostra",
+   "passano a 1 così la macchina partner si ferma in sicurezza",
+   "continuano a commutare con l’ultimo schema che avevano",
+   "saltano al valore massimo, così si vede un guasto"
+  ],
+  "why": "Senza un heartbeat non si distingue «niente da fare» da «collegamento morto»."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 195,
+  "q": "In un handshake di passaggio pezzo, B imposta «pezzo ricevuto» quando…",
+  "a": [
+   "il pezzo è davvero arrivato in B",
+   "un tempo fisso dopo che A dice pezzo pronto",
+   "appena A imposta «pezzo pronto»",
+   "una volta all’accensione, per avviare il ciclo"
+  ],
+  "why": "Ogni lato risponde solo a ciò che ha visto davvero."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 196,
+  "q": "Quando deve B leggere da A i dati del pezzo (per esempio il tipo di pezzo)?",
+  "a": [
+   "mentre A dice che il dato è valido, e poi li conserva",
+   "quando il pezzo arriva, anche se A ha tolto «valido»",
+   "una volta all’accensione, poi li usa per tutti i pezzi",
+   "a ogni scan, anche quando A dice che il dato non è valido"
+  ],
+  "why": "Il dato è valido solo finché A lo offre. Copialo allora e conservalo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 197,
+  "q": "Un arresto di emergenza tra due macchine deve passare su…",
+  "a": [
+   "PROFIsafe / CIP Safety, o cablaggio fisico",
+   "un normale bit PROFINET o EtherNet/IP",
+   "un registro Modbus TCP, letto a ogni scan",
+   "un pulsante HMI che scrive un bit del PLC"
+  ],
+  "why": "I bit ordinari non hanno una classificazione di sicurezza."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 198,
+  "q": "Un contatto di falling edge N(I0.0) è vero…",
+  "a": [
+   "per uno scan quando I0.0 passa da 1 a 0",
+   "per tutto il tempo in cui I0.0 resta a 0",
+   "per uno scan quando I0.0 passa da 0 a 1",
+   "per un secondo dopo che I0.0 passa da 1 a 0"
+  ],
+  "why": "N = il momento in cui il segnale cade. È vero per un solo scan."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 199,
+  "q": "Perché avviare una macchina al RILASCIO di START?",
+  "a": [
+   "un pulsante bloccato o fermato con nastro non può mai avviarla",
+   "il rilascio viene rilevato più in fretta della pressione",
+   "i contatti del pulsante si consumano meno così",
+   "serve un ingresso in meno rispetto a un rising edge"
+  ],
+  "why": "Un falling edge richiede che il pulsante venga lasciato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 200,
+  "q": "Un rising edge fatto a mano è NO(I0.0) NC(M1.0) COIL(M0.0) con NO(I0.0) COIL(M1.0). Dove deve stare il secondo rung?",
+  "a": [
+   "dopo il primo",
+   "prima del primo",
+   "ovunque nel programma",
+   "in un blocco separato (FC)"
+  ],
+  "why": "Se viene prima, M1.0 contiene già il valore di questo scan e il fronte non scatta mai."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 201,
+  "q": "Vuoi contare quante volte un motore è partito davvero. Metti il contatto P su…",
+  "a": [
+   "l’uscita del motore",
+   "il pulsante START",
+   "il pulsante STOP",
+   "il bit di first scan"
+  ],
+  "why": "Premere START mentre il motore gira non è un nuovo avviamento."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 202,
+  "q": "Un pulsante usurato dà 4 fronti per pressione. Qual è la correzione migliore nel programma?",
+  "a": [
+   "un filtro TON da 50 ms, poi il fronte del timer",
+   "usare un falling edge (contatto N) invece di un fronte P",
+   "contare solo un fronte ogni quattro del pulsante",
+   "rendere lo scan più veloce così nessun rimbalzo si perde"
+  ],
+  "why": "Prima filtra il segnale, poi prendi il fronte."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 203,
+  "q": "Registrare le variazioni di una manopola: perché confrontare con una banda morta (deadband)?",
+  "a": [
+   "il rumore analogico farebbe scattare sempre la registrazione",
+   "una banda morta usa meno memoria nel registro",
+   "rende il confronto più veloce nello scan",
+   "il registro può memorizzare un solo valore al secondo"
+  ],
+  "why": "Deve contare solo un vero movimento della manopola."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 204,
+  "q": "Con clic breve, lungo e doppio su un solo pulsante, perché il clic singolo viene riconosciuto con un po’ di ritardo?",
+  "a": [
+   "deve aspettare di vedere se segue un secondo clic",
+   "lo scan è troppo lento per vedere una pressione breve",
+   "il pulsante ha bisogno di 1 s per l’antirimbalzo",
+   "il PLC legge il pulsante solo ogni 100 ms circa"
+  ],
+  "why": "Prima deve trascorrere la finestra del doppio clic."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 205,
+  "q": "Un PLC può controllare un servomotore da ladder?",
+  "a": [
+   "Sì: istruzioni di movimento, uscite a impulsi o un drive",
+   "No, il movimento servo richiede sempre un controllore robot separato",
+   "Solo da Structured Text, mai da ladder",
+   "Solo tramite un VFD con gradini di velocità fissi"
+  ],
+  "why": "Tutte le grandi marche hanno istruzioni di movimento in ladder (MC_… in IEC, MAM… in Rockwell)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 206,
+  "q": "Perché un asse va portato in homing prima di MC_MoveAbsolute?",
+  "a": [
+   "un encoder incrementale dimentica lo zero allo spegnimento",
+   "l’homing scalda il motore e il riduttore",
+   "il movimento è più veloce dopo una corsa di homing",
+   "MC_MoveAbsolute funziona solo quando l’asse è in posizione 0"
+  ],
+  "why": "L’homing ritrova il punto di riferimento."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 207,
+  "q": "Un’istruzione di movimento parte…",
+  "a": [
+   "sul rising edge del suo rung (Execute)",
+   "a ogni scan mentre l’ingresso Execute è vero",
+   "quando il suo bit DONE dell’ultimo movimento è attivo",
+   "una volta all’accensione, quando l’asse è abilitato"
+  ],
+  "why": "Per farla ripartire, il rung deve andare falso e poi di nuovo vero."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 208,
+  "q": "Due istruzioni di movimento usano lo stesso tag di comando MC1. Cosa va storto?",
+  "a": [
+   "i loro bit DONE / BUSY / ERR si mescolano",
+   "niente, un tag può servire più istruzioni",
+   "l’asse si muove al doppio della velocità impostata",
+   "il PLC va in STOP con un errore di tag"
+  ],
+  "why": "Usa un tag di comando per istruzione."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 209,
+  "q": "L’istruzione Rockwell per un movimento assoluto è…",
+  "a": [
+   "MAM",
+   "MSO",
+   "MAH",
+   "MAFR"
+  ],
+  "why": "MAM = Motion Axis Move (assoluto o incrementale). MSO = servo on, MAH = home, MAFR = reset guasti."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 210,
+  "q": "X e Z partono nello stesso passo e la pinza urta la scatola. La soluzione:",
+  "a": [
+   "muovere X solo dopo che Z segnala DONE all’altezza di sicurezza",
+   "rendere X più lento così Z ha sempre il tempo di salire prima",
+   "alzare un po’ il limite software dell’asse Z",
+   "aggiungere un timer da 1 s tra le partenze di Z e X"
+  ],
+  "why": "Aspetta la posizione reale, non un tempo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 211,
+  "q": "Un guasto del drive ferma X mentre la pinza tiene un pezzo. Buona pratica:",
+  "a": [
+   "fermare la sequenza, tenere il vuoto, resettare e riprendere",
+   "spegnere subito tutto, vuoto compreso",
+   "lasciar cadere il pezzo nel cestino degli scarti e ripartire",
+   "riavviare il PLC per cancellare il guasto, poi fare l’homing di ogni asse"
+  ],
+  "why": "Mai lasciar cadere il pezzo. Ferma, ripara, riprendi."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 212,
+  "q": "L’arresto di emergenza di una macchina con servo deve agire su…",
+  "a": [
+   "l’ingresso STO del drive tramite un dispositivo di sicurezza",
+   "un blocco MC_Stop chiamato per primo nel programma principale",
+   "MC_Power, per togliere l’abilitazione al drive",
+   "un pulsante HMI che scrive un bit di stop"
+  ],
+  "why": "La sicurezza è hardware, non un comando di movimento."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 213,
+  "q": "Un blocco deve ricordare il valore di un timer da uno scan all’altro. Deve essere…",
+  "a": [
+   "un FB (con un’istanza)",
+   "una FC, chiamata a ogni scan",
+   "una coil con un bit retentive",
+   "solo il programma principale OB1"
+  ],
+  "why": "Una FC non ha memoria propria. Un FB tiene i suoi dati nell’istanza."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 214,
+  "q": "In Studio 5000, l’equivalente di un FB Siemens con il suo DB di istanza è…",
+  "a": [
+   "un’Add-On Instruction con un backing tag",
+   "un JSR a una subroutine con i suoi parametri",
+   "un’istruzione ONS con un bit di memoria",
+   "un MOV in un tag DINT a livello di controller"
+  ],
+  "why": "AOI + backing tag = FB + DB di istanza."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 215,
+  "q": "Un pulsante JOG su HMI di solito è…",
+  "a": [
+   "un bit momentaneo che l’HMI scrive nella memoria del PLC",
+   "un cavo cablato dall’HMI a una scheda di ingresso del PLC",
+   "un valore analogico da 0 a 100 percento",
+   "un segnale di sicurezza su PROFIsafe"
+  ],
+  "why": "Vale 1 finché è toccato e 0 quando viene rilasciato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 216,
+  "q": "L’attrezzista porta l’asse in jog su un riferimento a 250 mm sul telaio e tocca SET HOME. Quale deve essere il valore di home?",
+  "a": [
+   "250",
+   "0",
+   "-250",
+   "125"
+  ],
+  "why": "Il valore di home è la posizione che l’asse deve avere in quel punto: il riferimento è a 250 mm."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 217,
+  "q": "Perché permettere TEACH solo quando l’asse è in homing completato?",
+  "a": [
+   "la posizione di un asse senza homing non significa niente",
+   "l’apprendimento è troppo lento prima che l’homing sia finito",
+   "l’HMI non può mostrare la posizione prima dell’homing",
+   "i valori di teach si perdono a ogni accensione"
+  ],
+  "why": "Dopo l’homing, i numeri corrispondono alla macchina."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 218,
+  "q": "Quale homing non richiede movimento a ogni accensione?",
+  "a": [
+   "un encoder assoluto, regolato una volta",
+   "una ricerca con finecorsa di riferimento (MC_Home)",
+   "il jog su un riferimento, poi SET HOME",
+   "la ricerca dell’impulso di zero dell’encoder"
+  ],
+  "why": "Un encoder assoluto sa sempre dove si trova."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 219,
+  "q": "In un colloquio di lavoro ti chiedono di scrivere start / stop. Cosa controlli per prima cosa?",
+  "a": [
+   "Che STOP sia cablato NC, così un cavo interrotto ferma il motore",
+   "Che il pulsante START sia rosso, così si vede bene",
+   "Che lo scan time sia abbastanza breve, sotto i 10 ms",
+   "Che l’HMI mostri in verde il motore in marcia"
+  ],
+  "why": "Prima di tutto lo stop in sicurezza intrinseca (fail-safe)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 220,
+  "q": "Tre motori partono a 3 s di distanza. Quale timer tiene in marcia il motore 2 per 3 s dopo che il motore 3 si ferma?",
+  "a": [
+   "TOF",
+   "TON",
+   "TP",
+   "TONR"
+  ],
+  "why": "Off-delay: l’uscita resta attiva per il tempo impostato dopo che l’ingresso va off."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 221,
+  "q": "Un orologio a 24 ore fatto con un impulso da 1 s va alla deriva. Cosa usa una macchina vera?",
+  "a": [
+   "l’orologio in tempo reale (RTC) del PLC",
+   "un timer a impulsi da 1 s più veloce",
+   "una catena di TOF off-delay",
+   "un counter di cicli di scan"
+  ],
+  "why": "Gli orologi fatti con i timer vanno alla deriva e dimenticano l’ora allo spegnimento."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 222,
+  "q": "Quiz buzzer: perché usare contatti P per i pulsanti dei giocatori?",
+  "a": [
+   "così un pulsante tenuto premuto durante il reset non può vincere",
+   "così il PLC vede la pressione uno scan prima",
+   "perché i pulsanti dei giocatori sono cablati NC, non NO",
+   "così due giocatori possono vincere insieme"
+  ],
+  "why": "Conta solo una nuova pressione."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 223,
+  "q": "Quale marca chiama Add-On Instruction un blocco con memoria?",
+  "a": [
+   "Rockwell Studio 5000",
+   "Siemens TIA Portal",
+   "Schneider Machine Expert",
+   "Omron Sysmac Studio"
+  ],
+  "why": "TIA: FB. CODESYS / TwinCAT / Machine Expert: FUNCTION_BLOCK. Sysmac: FB."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 224,
+  "q": "Su un Omron CP1, il counter CNT…",
+  "a": [
+   "conta all’indietro dal valore impostato",
+   "conta in avanti da 0 al valore impostato",
+   "è un timer, non un counter",
+   "non ha affatto un ingresso di reset"
+  ],
+  "why": "CNT conta all’indietro. CNTR conta in entrambi i versi."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 225,
+  "q": "TwinCAT 3 e Schneider Machine Expert sono entrambi basati su…",
+  "a": [
+   "CODESYS",
+   "TIA Portal",
+   "Studio 5000",
+   "CX-Programmer"
+  ],
+  "why": "Così ST e FB IEC si trasferiscono quasi invariati."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 226,
+  "q": "Perché un pulsante di emergenza ha due contatti cablati a due ingressi?",
+  "a": [
+   "se un contatto si salda, l’altro ferma comunque",
+   "così il segnale di stop arriva al PLC il doppio più in fretta",
+   "un contatto è per l’HMI, uno per il PLC",
+   "un contatto va all’HMI, uno alla spia di allarme"
+  ],
+  "why": "Ridondanza: un singolo guasto non deve fermare la funzione di sicurezza."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 227,
+  "q": "Dopo il rilascio dell’arresto di emergenza, la macchina deve…",
+  "a": [
+   "restare spenta fino a RESET e poi START",
+   "ripartire da sola dopo 5 secondi",
+   "ripartire solo se prima era in marcia",
+   "ripartire da sola quando il pulsante è tirato fuori"
+  ],
+  "why": "Nessun riavvio automatico."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 228,
+  "q": "Cosa rileva l’EDM (monitoraggio del feedback)?",
+  "a": [
+   "un contattore saldato, prima del prossimo avvio",
+   "una scheda di uscita del PLC guasta, durante la marcia",
+   "uno scan del PLC troppo lento, prima che scatti il watchdog",
+   "un errore dell’HMI, prima che lo veda l’operatore"
+  ],
+  "why": "Il contatto ausiliario NC deve risultare «aperto» prima dell’inserzione."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 229,
+  "q": "Relè di sicurezza o PLC di sicurezza? Una macchina con 8 ripari, 4 arresti di emergenza e velocità sicura su 3 drive:",
+  "a": [
+   "un PLC di sicurezza",
+   "un solo relè di sicurezza",
+   "un PLC normale",
+   "un relè temporizzato"
+  ],
+  "why": "Molte funzioni e drive: un controllore di sicurezza. Un relè di sicurezza è per una o due funzioni semplici."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 230,
+  "q": "In una macchina con relè di sicurezza, il normale programma del PLC deve…",
+  "a": [
+   "togliere i suoi comandi di marcia quando il relè interviene",
+   "inserire e disinserire da sé il relè di sicurezza",
+   "aggirare il relè di sicurezza quando l’attrezzista fa il jog",
+   "non fare niente, il relè fa già tutto"
+  ],
+  "why": "Così niente riparte da solo dopo il reset."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 231,
+  "q": "Il numero di serie su un’etichetta deve avere sempre 4 cifre. Il numero 7 diventa…",
+  "a": [
+   "0007",
+   "7",
+   "00007",
+   "07"
+  ],
+  "why": "4 cifre con zeri iniziali: ITOS(MW10,4,…)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 232,
+  "q": "Il lettore di codici a barre segnala «nessuna lettura». Cosa deve fare la linea?",
+  "a": [
+   "non etichettare il prodotto e scartarlo",
+   "stampare un’etichetta vuota e lasciarlo passare",
+   "stamparci di nuovo l’ultimo codice valido",
+   "ignorarlo e contare il prodotto come buono"
+  ],
+  "why": "Un prodotto senza codice valido non deve mai passare senza controllo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 233,
+  "q": "Perché il PLC invia all’HMI un NUMERO di messaggio e non il testo?",
+  "a": [
+   "i testi stanno nell’HMI: facili da cambiare e da tradurre",
+   "un PLC non può inviare nessun dato STRING a un HMI",
+   "i numeri sono più veloci da digitare per l’operatore",
+   "non importa, i due modi funzionano allo stesso modo"
+  ],
+  "why": "Le liste testi sull’HMI possono cambiare senza un download al PLC."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 234,
+  "q": "Dove va tenuto il contatore del numero di serie di una stampante di etichette?",
+  "a": [
+   "in memoria retentive, così sopravvive a una mancanza di alimentazione",
+   "in una normale word M, azzerata a ogni riavvio",
+   "solo dentro la stampante, mai nel PLC",
+   "nel preset di un timer, così conta da solo"
+  ],
+  "why": "I numeri univoci non devono mai ripetersi dopo una mancanza di alimentazione."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 235,
+  "q": "L’operatore digita la ricetta 7, ma l’array è Length[1..3]. Leggere Length[MW30]…",
+  "a": [
+   "può fermare il PLC (indice fuori range): controllalo prima",
+   "legge semplicemente 0, quindi non serve controllare",
+   "legge invece l’ultimo elemento, Length[3]",
+   "va bene: il PLC riporta 7 all’elemento 1"
+  ],
+  "why": "Controlla sempre l’indice prima di usarlo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 236,
+  "q": "Cosa usa Rockwell al posto dei data block?",
+  "a": [
+   "tag, con UDT e array",
+   "DB numerati, come DB10",
+   "solo bit M e word M",
+   "tabelle tenute nell’HMI"
+  ],
+  "why": "Tag a livello di controller o di programma."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 237,
+  "q": "Cambi la struttura di un data block e lo scarichi, quindi viene inizializzato di nuovo. Che fine fanno i valori modificati dall’operatore sull’HMI?",
+  "a": [
+   "vengono riportati ai valori iniziali (se non mantenuti)",
+   "niente, il DB mantiene tutti i valori dell’HMI",
+   "vengono raddoppiati e riscritti sull’HMI",
+   "passano nella memoria M fino al prossimo stop"
+  ],
+  "why": "I valori non mantenuti come retentive vengono reinizializzati. Fai il download con cautela."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 238,
+  "q": "Una barriera di luce ha OSSD1 e OSSD2. Il programma di sicurezza deve…",
+  "a": [
+   "usarle entrambe: marciare solo quando sono entrambe attive",
+   "usare solo OSSD1, OSSD2 è di riserva",
+   "usare solo OSSD2, è quella sicura",
+   "usarle come contatore delle interruzioni del fascio"
+  ],
+  "why": "Un solo cavo in corto non deve vanificare lo stop."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 239,
+  "q": "Perché il muting richiede prima il sensore A, poi B entro pochi secondi?",
+  "a": [
+   "così solo il materiale in movimento attiva il muting",
+   "così i sensori consumano meno energia in standby",
+   "così il PLC può contare ogni pallet che passa",
+   "non lo richiede: qualsiasi ordine di A e B va bene"
+  ],
+  "why": "Ordine e tempi riconoscono il materiale, non una persona."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 240,
+  "q": "Distanza di sicurezza S = K × T + C. Se la macchina si ferma più lentamente (T più grande), la barriera deve essere…",
+  "a": [
+   "più lontana dal pericolo",
+   "più vicina alla zona pericolosa",
+   "alla stessa distanza di adesso",
+   "tolta e sostituita da una porta"
+  ],
+  "why": "Più tempo di arresto richiede più distanza."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 241,
+  "q": "Dopo che una persona esce dalla barriera di luce, la macchina…",
+  "a": [
+   "resta ferma fino a RESET e START",
+   "riparte subito, perché il fascio è libero",
+   "riparte da sola dopo 2 secondi",
+   "riparte solo se prima era in marcia"
+  ],
+  "why": "Interblocco al riavvio."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 242,
+  "q": "Una pressa idraulica aspetta in alto con la pompa in funzione. Cosa deve fare il PLC con la valvola di scarico?",
+  "a": [
+   "accenderla: la pompa gira a vuoto, niente calore",
+   "tenere la piena pressione, così la pressa è sempre pronta",
+   "spegnere e riaccendere il motore della pompa a ogni ciclo",
+   "niente, la valvola limitatrice se la cava bene"
+  ],
+  "why": "L’olio che passa dalla valvola limitatrice trasforma tutta la potenza del motore in calore."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 243,
+  "q": "Perché la pompa di un’unità idraulica parte a vuoto?",
+  "a": [
+   "partire a piena pressione assorbe troppa corrente",
+   "per risparmiare olio mentre la pompa va a regime",
+   "per far scaldare le valvole prima del primo ciclo",
+   "non è così: una pompa parte sempre sotto carico"
+  ],
+  "why": "Parti a vuoto, poi carica dopo circa 2 s."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 244,
+  "q": "La valvola 4/3 di una pressa è centrata a molla con centro chiuso. Entrambi i solenoidi spenti significa…",
+  "a": [
+   "il cilindro si ferma e tiene la posizione",
+   "il cilindro torna alla posizione di partenza",
+   "il cilindro è libero e si può spingere a mano",
+   "la pompa si ferma perché l’olio non può fluire"
+  ],
+  "why": "L’olio non si comprime, quindi il pistone resta dove si trova."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 245,
+  "q": "Il pistone ha pressato a 200 bar. Perché aspettare 0.3 s con la valvola centrata prima di salire?",
+  "a": [
+   "decompressione: per evitare un colpo di pressione (botto)",
+   "per far raffreddare l’olio caldo prima della corsa successiva",
+   "per dare al counter il tempo di contare il pezzo",
+   "non c’è motivo, fa solo perdere tempo ciclo"
+  ],
+  "why": "Lascia prima scendere la pressione, poi commuta su salita."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 246,
+  "q": "La valvola di un cilindro pneumatico resta attiva a fine corsa. Una idraulica deve…",
+  "a": [
+   "spegnersi, altrimenti l’olio passa dalla valvola limitatrice e scalda",
+   "restare attiva anch’essa: l’idraulica funziona come la pneumatica",
+   "pulsare di continuo on e off per tenere il cilindro premuto",
+   "accendere entrambi i solenoidi per bloccare lì il cilindro"
+  ],
+  "why": "L’idraulica non è pneumatica."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 247,
+  "q": "Comando a due mani: un pulsante è bloccato con il nastro, l’altro viene premuto 2 s dopo. La pressione…",
+  "a": [
+   "non parte: entrambi devono arrivare entro 0.5 s",
+   "parte, perché ora entrambi i pulsanti sono premuti",
+   "parte lentamente, a velocità sicura",
+   "parte 0.5 s dopo il secondo pulsante"
+  ],
+  "why": "L’azionamento sincrono blocca i trucchi per bloccare i pulsanti."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 248,
+  "q": "Un accumulatore viene caricato con UN solo set-point: carica sotto 150 bar, stop a 150 bar. Cosa succede?",
+  "a": [
+   "la valvola di scarico commuta continuamente on e off",
+   "funziona perfettamente e tiene esattamente 150 bar tutto il giorno",
+   "la pompa non gira mai, quindi la pressione scende a 0",
+   "l’accumulatore si sovrariempie e scoppia subito"
+  ],
+  "why": "Questo è chatter. Usa due set-point: carica a 140, stop a 160."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 249,
+  "q": "Perché un’unità idraulica ha una valvola di scarico sull’accumulatore?",
+  "a": [
+   "per rilasciare la pressione immagazzinata allo stop, prima di aprire i tubi",
+   "per raffreddare l’olio mandandolo dall’accumulatore al serbatoio",
+   "per riempire di nuovo il serbatoio dall’accumulatore all’avvio",
+   "per far partire la pompa a vuoto a ogni accensione"
+  ],
+  "why": "L’energia accumulata resta nell’accumulatore dopo che la pompa si ferma."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 250,
+  "q": "Pulsanti jog su una valvola 4/3: GIÙ e SU premuti insieme. Il programma deve…",
+  "a": [
+   "spegnere entrambi i solenoidi",
+   "accendere entrambi i solenoidi",
+   "tenere quello premuto per primo",
+   "fermare subito il motore della pompa"
+  ],
+  "why": "Mai Y1 e Y2 insieme."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 251,
+  "q": "Una pressa raggiunge il pressostato solo dopo 9 s invece di 2 s. Un watchdog di pressatura da 6 s…",
+  "a": [
+   "si ferma, dà allarme e risale: pompa usurata, perdita o pezzo assente",
+   "non fa niente, perché il pressostato è scattato alla fine",
+   "preme più forte alzando il set-point di pressione",
+   "riavvia la pompa e ripete la corsa di pressatura"
+  ],
+  "why": "Un watchdog trova eventi lenti o mancanti."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 252,
+  "q": "Una macchina nuova è cablata. Cosa fai prima del primo ciclo AUTO?",
+  "a": [
+   "un I/O check: ogni ingresso e uscita rispetto alla lista I/O",
+   "avviare AUTO a bassa velocità e osservare con attenzione cosa succede",
+   "niente, il programma è già stato testato offline",
+   "provare solo l’arresto di emergenza, il resto si controlla in AUTO"
+  ],
+  "why": "Un cablaggio nuovo ha errori. Trovali prima che la macchina si muova da sola."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 253,
+  "q": "Durante l’I/O check, forzare Q0.1 (valvola B) muove il cilindro C. Molto probabilmente…",
+  "a": [
+   "i cavi delle bobine di B e C sono scambiati",
+   "la logica del programma per la valvola B è sbagliata",
+   "il sensore B1 è rotto e legge falso",
+   "la scheda di uscita Q0.1 del PLC è guasta"
+  ],
+  "why": "Un force salta il programma. L’uscita raggiunge il dispositivo sbagliato."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 254,
+  "q": "Il sensore di cilindro a riposo e quello di cilindro fuori sono entrambi attivi. Il programma deve…",
+  "a": [
+   "dare un allarme sensori (controllo di plausibilità)",
+   "ignorarlo fino all’inizio del ciclo successivo",
+   "fidarsi del sensore di fuori e continuare la sequenza",
+   "presumere che il cilindro sia a riposo e proseguire"
+  ],
+  "why": "Un cilindro non può stare in due posti."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 255,
+  "q": "«Ciclo finito» dura 200 ms. NO(I0.2) ADD(MW10,1,MW10) conta…",
+  "a": [
+   "a ogni scan mentre è attivo: molto troppo",
+   "esattamente una volta per pezzo, come deve",
+   "una volta al secondo mentre il segnale è attivo",
+   "niente, perché ADD funziona solo su un fronte"
+  ],
+  "why": "Conta il rising edge: P(I0.2)."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 256,
+  "q": "Disponibilità 90 %, prestazione 80 %, qualità 95 %. L’OEE è circa…",
+  "a": [
+   "68 %",
+   "90 %",
+   "80 %",
+   "265 %"
+  ],
+  "why": "OEE = A × P × Q = 0.9 × 0.8 × 0.95 = 0.684."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 257,
+  "q": "Tempo di marcia 500 s × 100 in un INT a 16 bit dà…",
+  "a": [
+   "un overflow: 50 000 non ci sta (max 32 767)",
+   "esattamente 50 000, perché il campo dell’INT è abbastanza grande",
+   "5 000, perché l’INT scarta l’ultima cifra",
+   "un errore solo sull’HMI, il PLC è a posto"
+  ],
+  "why": "Usa un DINT / MD a 32 bit."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 258,
+  "q": "Perché l’uscita verso una valvola proporzionale deve avere una rampa?",
+  "a": [
+   "un salto di portata dà un picco di pressione e un colpo",
+   "la valvola non riesce a seguire variazioni rapide del suo valore analogico",
+   "una rampa fa risparmiare olio e mantiene il livello del serbatoio",
+   "non serve, un salto è abbastanza sicuro"
+  ],
+  "why": "L’olio non si comprime, quindi un salto dà un colpo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 259,
+  "q": "Posizionamento con controllo P: velocità = errore × guadagno. Vicino al bersaglio la velocità…",
+  "a": [
+   "diventa sempre più piccola",
+   "resta piena fino alla fine",
+   "inverte il verso",
+   "è zero fin dall’inizio"
+  ],
+  "why": "L’errore diventa piccolo, quindi la velocità diventa piccola. Per questo non va in overshoot."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 260,
+  "q": "Una finestra di riscaldamento dalle 05:30 alle 18:00 in minuti dalla mezzanotte è…",
+  "a": [
+   "t >= 330 AND t < 1080",
+   "t >= 5.30 AND t < 18.00",
+   "t > 530 AND t < 1800",
+   "t >= 330 OR t < 1080"
+  ],
+  "why": "Minuti = ora × 60 + minuti: 5×60+30 = 330, 18×60 = 1080."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 261,
+  "q": "«Minuto = 0 e ora = 6» è vero per un minuto intero. Per far suonare una campana per 3 s si usa…",
+  "a": [
+   "un TP (o un fronte) avviato dalla condizione",
+   "una coil pilotata direttamente dalla condizione",
+   "un timer TON da 3 s con la condizione sul suo ingresso",
+   "un counter che conta in avanti la condizione"
+  ],
+  "why": "Un impulso per evento."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 262,
+  "q": "Un soft starter: quando si chiude il contattore di bypass?",
+  "a": [
+   "a «fine rampa», quando il motore è a piena velocità",
+   "a START, così il soft starter può iniziare la rampa di salita",
+   "subito dopo STOP, per frenare in fretta il motore",
+   "mai, serve solo per lavori di manutenzione"
+  ],
+  "why": "Chiuderlo prima equivale a un avviamento diretto."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 263,
+  "q": "Quale avviatore può cambiare la velocità del motore durante il funzionamento?",
+  "a": [
+   "VFD (inverter)",
+   "soft starter",
+   "avviatore stella-triangolo",
+   "avviatore diretto"
+  ],
+  "why": "Solo un drive cambia la frequenza, e quindi la velocità."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 264,
+  "q": "Un motore parte con avviamento diretto. Circa quanta corrente assorbe nel primo istante?",
+  "a": [
+   "da 6 a 8 volte la corrente nominale",
+   "da 1 a 2 volte la corrente nominale",
+   "Esattamente la corrente nominale, 1 ×",
+   "Metà della corrente nominale"
+  ],
+  "why": "Da fermo il motore è quasi un cortocircuito. La corrente scende solo vicino alla piena velocità."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 265,
+  "q": "La tensione al motore viene dimezzata durante l’avviamento. Cosa succede alla coppia?",
+  "a": [
+   "Scende a un quarto",
+   "Scende a circa metà",
+   "Resta quasi uguale",
+   "Raddoppia per un breve tempo"
+  ],
+  "why": "La coppia varia con il quadrato della tensione. Per questo gli avviatori a tensione ridotta sono deboli all’avvio."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 266,
+  "q": "In un avviatore stella-triangolo con PLC, cosa fa il programma ladder?",
+  "a": [
+   "Decide quando si chiude ogni contattore",
+   "Abbassa da solo la corrente del motore",
+   "Porta la corrente del motore in stella",
+   "Sostituisce del tutto il relè termico"
+  ],
+  "why": "Il collegamento a stella riduce la corrente. Il programma si occupa solo di sequenza e tempi."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 267,
+  "q": "Perché l’interblocco stella / triangolo è cablato anche con contatti NC, quando il PLC lo ha già nel programma?",
+  "a": [
+   "Un contatto saldato o un guasto del PLC può comunque chiudere entrambi",
+   "Le uscite del PLC sono troppo deboli per pilotare da sole le due bobine",
+   "Il cablaggio rende la commutazione un po’ più veloce",
+   "Un interlock nel programma non è permesso dallo standard del PLC"
+  ],
+  "why": "L’interblocco hardware funziona senza il programma e reagisce al contattore reale, non al comando."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 268,
+  "q": "Quale vecchio metodo di avviamento dà una coppia ALTA con una corrente BASSA?",
+  "a": [
+   "Resistenza rotorica su un motore ad anelli",
+   "Resistenza statorica sui tre fili di linea",
+   "Stella-triangolo con un lungo tempo in stella",
+   "Autotrasformatore sulla presa al 50 %"
+  ],
+  "why": "La resistenza nel rotore sposta il picco di coppia verso l’avviamento. Tutti i metodi sul lato statore perdono coppia con la tensione."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 269,
+  "q": "Avviatore con resistenza statorica: KM1 si chiude, il timer gira, ma il bypass KM2 non si chiude mai. Cosa succede?",
+  "a": [
+   "Le resistenze di avviamento si surriscaldano",
+   "Il motore gira più veloce del nominale",
+   "L’interruttore scatta subito",
+   "Il motore cambia verso"
+  ],
+  "why": "Le resistenze sono fatte per pochi secondi. Il monitoraggio del feedback nel PLC ferma il motore in tempo."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 270,
+  "q": "In un avviatore con resistenza rotorica, qual è l’ordine giusto?",
+  "a": [
+   "Prima il contattore di linea, poi i gradini uno alla volta",
+   "Prima tutti i contattori dei gradini, poi la linea",
+   "Linea e tutti i gradini chiusi insieme",
+   "Prima l’ultimo gradino, poi a ritroso fino al primo"
+  ],
+  "why": "Il motore deve partire con tutta la resistenza inserita. Ogni gradino si esclude solo dopo che la velocità è salita."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 271,
+  "q": "Il PLC comanda un contattore, ma il suo contatto ausiliario non torna entro 1 s. Cosa deve fare il programma?",
+  "a": [
+   "Fermare l’avviatore e dare un allarme",
+   "Aspettare un altro minuto, poi riprovare",
+   "Ignorarlo e continuare l’avviamento",
+   "Mettere in STOP il PLC stesso"
+  ],
+  "why": "Un comando senza feedback indica una bobina, un cavo o un contattore guasti. Continuare può bruciare resistenze o un trasformatore."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 272,
+  "q": "Un sensore NPN è cablato a una scheda di ingresso sinking. Il LED del sensore si accende, ma l’ingresso resta 0. Perché?",
+  "a": [
+   "Ci sono 0 V su entrambi i lati dell’ingresso",
+   "Il sensore dà troppa corrente",
+   "La scheda di ingresso è in modo STOP",
+   "Ci sono +24 V su entrambi i lati dell’ingresso"
+  ],
+  "why": "Un sensore NPN commuta 0 V, e anche il comune di una scheda sinking è 0 V. Nessuna differenza di tensione, nessuna corrente."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 273,
+  "q": "Un’uscita a transistor PNP pilota una lampada. Dove va l’altro capo della lampada?",
+  "a": [
+   "A 0 V",
+   "A +24 V",
+   "All’uscita successiva",
+   "Al comune degli ingressi"
+  ],
+  "why": "Un’uscita PNP dà +24 V. Il circuito si chiude attraverso il carico verso 0 V."
+ }
+]

@@ -1,0 +1,582 @@
+[
+ {
+  "id": "diag-door",
+  "level": 5,
+  "plant": "lift",
+  "title": "Storingzoeken: de lift vertrekt niet",
+  "brief": "Na een oproep <b>sluit de liftdeur helemaal, maar de kooi vertrekt nooit</b> en de deurmotor blijft in sluitrichting draaien. <i>Het programma is correct en niet gewijzigd. Laat de machine draaien, bekijk de I/O-tabel, forceer signalen als je wilt en kies dan de oorzaak.</i>",
+  "hints": [
+   "Kijk naar de machine: wat was het LAATSTE dat gebeurde en wat moet er daarna komen?",
+   "Vergelijk wat je op de machine ZIET met wat de PLC ZIET in de I/O-tabel (live waarden). Een verschil wijst naar het veld.",
+   "Forceer het signaal dat je verdenkt (F in de I/O-tabel): werkt de machine dan, dan is het programma goed en heb je het defecte onderdeel gevonden."
+  ],
+  "tests": [
+   "Komt aan, opent, wacht 3 s, sluit",
+   "Beweegt nooit met open deur",
+   "De knop van deze etage opent de deur",
+   "Fotocel opent de sluitende deur weer",
+   "Sluitknop verkort de wachttijd",
+   "Knop deur open houdt de deur open"
+  ],
+  "options": [
+   {
+    "t": "De hijscontactor is defect",
+    "why": "De hijsmotor krijgt nooit een commando: Q0.0 en Q0.1 blijven 0. De PLC wacht eerst nog op iets anders."
+   },
+   {
+    "t": "De eindschakelaar deur dicht I3.5 is niet geschakeld (verkeerd afgesteld of defect)",
+    "why": "De deur is zichtbaar dicht, maar I3.5 blijft 0, dus de PLC denkt dat de deur nog sluit en laat de kooi nooit bewegen."
+   },
+   {
+    "t": "De kooi is overbelast",
+    "why": "Overload (I3.2) is 0, en een overbelasting zou de deur open houden, niet dicht."
+   },
+   {
+    "t": "De fotocel is geblokkeerd",
+    "why": "Een geblokkeerde fotocel opent de deur weer. Hier sluit hij."
+   }
+  ],
+  "proof": "Deur dicht op de tekening, I3.5 = 0 in de I/O-tabel, Q0.4 (deurmotor dicht) staat nog AAN. I3.5 AAN forceren laat de kooi vertrekken: de eindschakelaar of zijn nok moet worden bijgesteld. Bij een echte lift maken de deurcontacten deel uit van de bedrade veiligheidsketen: overbrug of forceer ze nooit, ook niet voor een test. Hier bewijst het forceren alleen welk signaal ontbreekt."
+ },
+ {
+  "id": "diag-stop",
+  "level": 5,
+  "plant": "motor",
+  "title": "Storingzoeken: de motor loopt alleen terwijl STOP wordt ingedrukt",
+  "brief": "Nadat de elektricien de STOP-knop heeft vervangen, <b>start START de motor niet meer</b>. Vreemd genoeg start hij wel als je <b>STOP ingedrukt houdt</b> en op START drukt, en hij stopt zodra je STOP loslaat. <i>Het programma is correct en niet gewijzigd. Laat de machine draaien, bekijk de I/O-tabel, forceer signalen als je wilt en kies dan de oorzaak.</i>",
+  "hints": [
+   "Kijk naar de machine: wat was het LAATSTE dat gebeurde en wat moet er daarna komen?",
+   "Vergelijk wat je op de machine ZIET met wat de PLC ZIET in de I/O-tabel (live waarden). Een verschil wijst naar het veld.",
+   "Forceer het signaal dat je verdenkt (F in de I/O-tabel): werkt de machine dan, dan is het programma goed en heb je het defecte onderdeel gevonden."
+  ],
+  "tests": [
+   "Start houdt vast",
+   "Stop heft de zelfhouding op",
+   "Overbelasting stopt, geen automatische herstart",
+   "Stop is dominant"
+  ],
+  "options": [
+   {
+    "t": "De START-knop is defect",
+    "why": "START werkt: terwijl STOP wordt ingedrukt, start START de motor."
+   },
+   {
+    "t": "De nieuwe STOP-knop is bedraad als maakcontact (NO) in plaats van verbreekcontact (NC)",
+    "why": "Het programma verwacht STOP = 1 als de knop niet is ingedrukt (NC). Met een NO-contact leest hij steeds 0 en alleen 1 als hij is ingedrukt."
+   },
+   {
+    "t": "Het thermisch relais is uitgeslagen",
+    "why": "Dan zou de motor ook niet draaien terwijl STOP wordt ingedrukt."
+   },
+   {
+    "t": "Het programma moet nu een NO-contact voor STOP gebruiken",
+    "why": "Pas het programma nooit aan op een bedradingsfout: een STOP die als NO is bedraad, stopt de motor niet als zijn draad breekt. Bedraad hem opnieuw als NC (fail-safe)."
+   }
+  ],
+  "proof": "Als niemand STOP aanraakt, hoort I0.2 1 te zijn (er loopt stroom door het NC-contact). De I/O-tabel toont 0 en STOP indrukken maakt er 1 van. Het contacttype is fout. Bedraad opnieuw op de NC-aansluitingen (meestal 11–12) van de knop."
+ },
+ {
+  "id": "port-rk",
+  "level": 5,
+  "plant": "panel",
+  "title": "Een Studio 5000-programma lezen",
+  "brief": "Een collega stuurt je deze <b>Rockwell Studio 5000</b>-routine als rungtekst (wat Logix Designer toont als je een rung als tekst bewerkt). Bouw hetzelfde <b>programma</b> na in PLC Start.<div class=\"tbl\"><table><tr><th>Rung</th><th>Studio 5000-rungtekst</th></tr><tr><td>0</td><td><code>[XIC(Start),XIC(Motor)]XIC(Stop)OTE(Motor);</code></td></tr><tr><td>1</td><td><code>XIC(Motor)TON(RunDelay,3000,0);</code></td></tr><tr><td>2</td><td><code>XIC(RunDelay.DN)OTE(Fan);</code></td></tr><tr><td>3</td><td><code>XIC(Count_PB)CTU(Parts,5,0);</code></td></tr><tr><td>4</td><td><code>XIC(Count_PB)ONS(Ons_1)ADD(Presses,1,Presses);</code></td></tr><tr><td>5</td><td><code>GEQ(Parts.ACC,3)OTE(Almost);</code></td></tr><tr><td>6</td><td><code>XIC(Parts.DN)OTL(Full);</code></td></tr><tr><td>7</td><td><code>XIC(Reset_SW)[RES(Parts),OTU(Full)];</code></td></tr></table></div><div class=\"tbl\"><table><tr><th>Tag</th><th>PLC Start</th><th>Tag</th><th>PLC Start</th></tr><tr><td>Start</td><td>I0.0 (PB1)</td><td>Motor</td><td>Q0.0 (L1)</td></tr><tr><td>Stop</td><td>I0.3 (STOP, NC bedraad)</td><td>Fan</td><td>Q0.1 (L2)</td></tr><tr><td>Count_PB</td><td>I0.2 (PB3)</td><td>Almost</td><td>Q0.2 (L3)</td></tr><tr><td>Reset_SW</td><td>I0.4 (SW1)</td><td>Full</td><td>Q0.3 (L4)</td></tr><tr><td>RunDelay (TIMER)</td><td>T0</td><td>Parts (COUNTER)</td><td>C0</td></tr><tr><td>Presses (INT)</td><td>MW10</td><td></td><td></td></tr></table></div>",
+  "hints": [
+   "XIC = examine if closed = NO-contact. XIO = NC-contact. OTE = coil, OTL / OTU = SET / RESET. Vierkante haken [ A ,B ] zijn een parallelle tak.",
+   "TON(RunDelay,3000,0): timer-tag, preset in ms, accumulated value. RunDelay.DN = het done-bit (T0 in PLC Start), .ACC = elapsed time (T0.ET).",
+   "CTU telt op de rising edge van zijn rung, net als in PLC Start. ONS (one-shot) maakt van een ingedrukte knop één scan: in PLC Start is dat een P-contact. GEQ(a,b) = vergelijk a ≥ b."
+  ],
+  "tests": [
+   "Rung 0: motor start en stopt",
+   "Rung 1–2: Fan 3 s na de motor",
+   "Rung 3–6: onderdelen tellen",
+   "Rung 4: Presses telt één keer per druk (ONS)",
+   "Rung 7: Reset_SW reset de telling en Full"
+  ],
+  "tags": {
+   "I0.0": "Start",
+   "I0.3": "Stop",
+   "I0.2": "Count_PB",
+   "I0.4": "Reset_SW",
+   "Q0.0": "Motor",
+   "Q0.1": "Fan",
+   "Q0.2": "Almost",
+   "Q0.3": "Full",
+   "MW10": "Presses"
+  }
+ },
+ {
+  "id": "alarm-1",
+  "level": 5,
+  "plant": "alarms",
+  "title": "Alarmen 1/3: één alarm goed gedaan",
+  "brief": "De pomp loopt met START / STOP (Q0.4). Bouw het <b>alarm oliedruk</b> zoals elke echte installatie het doet:<ul><li>Het signaal moet <b>1 s</b> aanhouden voordat het een alarm is (korte dips worden genegeerd).</li><li>Een nieuw alarm: <b>pomp valt uit</b>, <b>Horn</b> (Q0.5) klinkt, lamp Q0.0 <b>knippert</b>.</li><li><b>ACK</b> (I0.5): Horn uit, lamp <b>continu</b> zolang het probleem er nog is.</li><li>De lamp gaat pas <b>uit</b> als het probleem weg is <b>en</b> bevestigd. Een storing die uit zichzelf verdween, blijft knipperen tot ACK, zodat niemand hem mist.</li><li>De pomp kan niet starten zolang het alarm actief is.</li></ul>",
+  "hints": [
+   "Twee geheugenbits per alarm: M1.0 ‘actief’ (vastgehouden) en M1.1 ‘niet bevestigd’. Beide worden gezet (SET) op de rising edge van het gefilterde alarm (P-contact op het timerbit).",
+   "ACK reset ‘niet bevestigd’. ‘Actief’ reset pas als het timerbit uit is EN het bevestigd is.",
+   "Lamp = (niet bevestigd AND klok SM0.5) OR (actief AND bevestigd). Horn = niet bevestigd."
+  ],
+  "tests": [
+   "Een korte dip is geen alarm",
+   "Alarm: pomp valt uit, Horn, lamp knippert",
+   "ACK: Horn uit, lamp continu zolang de storing er nog is",
+   "Storing weg en bevestigd: lamp uit, pomp kan weer starten",
+   "Een storing die uit zichzelf verdween, knippert tot ACK",
+   "Geen herstart zolang de storing er is"
+  ]
+ },
+ {
+  "id": "trig-click",
+  "level": 5,
+  "plant": "panel",
+  "title": "Triggers voor gevorderden 1: korte, lange en dubbele klik",
+  "brief": "Eén knop, drie commando’s, zoals op een telefoon of een autosleutel. PB1:<ul><li><b>Korte klik</b>: schakelt L1 (Q0.0) om.</li><li><b>Lang indrukken</b> (1 s ingedrukt): schakelt L2 (Q0.1) om op het moment dat 1 s is bereikt; loslaten daarna doet niets meer.</li><li><b>Dubbele klik</b> (tweede druk binnen 0.4 s na het loslaten van de eerste): schakelt alleen L3 (Q0.2) om, <b>niet</b> L1.</li></ul>Een enkele klik kan pas worden herkend als er 0.4 s voorbij zijn zonder tweede druk.",
+  "hints": [
+   "Je hebt beide flanken nodig: P(I0.0) voor ‘een druk begint’, N(I0.0) voor ‘een druk eindigt’, plus P(T0) op de timer van 1 s voor het vasthouden.",
+   "Zet na een korte release een bit ‘wachten’ (SET) en tijd het (TON 400 ms). Een druk tijdens het wachten = dubbele klik. Verloopt de wachttimer = enkele klik.",
+   "Markeer een lange druk en de tweede druk van een dubbele klik met geheugenbits, zodat hun release geen nieuwe wachttijd start. Maak pulsen van één scan (COIL op een M-bit in de edge-rung) en schakel elke lamp om op zijn puls."
+  ],
+  "tests": [
+   "Korte klik schakelt L1 om (na het venster voor dubbele klik)",
+   "Dubbele klik schakelt alleen L3 om",
+   "Lang indrukken schakelt L2 om bij 1 s; loslaten doet niets meer",
+   "3 s vasthouden schakelt L2 één keer om",
+   "Twee langzame kliks zijn twee enkele kliks"
+  ],
+  "tags": {
+   "Q0.0": "Klik",
+   "Q0.1": "Lang",
+   "Q0.2": "Dubbel"
+  }
+ },
+ {
+  "id": "trig-bounce",
+  "level": 5,
+  "plant": "oldpanel",
+  "title": "Triggers voor gevorderden 2: stuiterende knoppen",
+  "brief": "Dit is een versleten paneel op een echte machine. Een mechanisch contact sluit niet schoon: het <b>stuitert</b> ongeveer 60 ms, aan, uit, aan, uit, en ook bij het loslaten. De PLC scant elke 10 ms, dus hij ziet meerdere flanken per druk. Bekijk het signaal van PB2 op de tekening.<ul><li>Tel de drukken op PB2 in <b>MW0</b>: precies één per druk.</li><li>PB1 schakelt L1 (Q0.0) om: precies één keer per druk.</li></ul>Gebruik ‘Nieuwe knoppen monteren’ om te vergelijken met schone contacten.",
+  "hints": [
+   "Probeer eerst de simpele manier: P(I0.1) ADD(MW0,1,MW0). Eén druk telt 4 of 5.",
+   "Eerst debounce, dan de flank nemen: NO(I0.1) TON(T1,50ms) is pas klaar als het contact 50 ms stabiel is geweest. Neem daarna P(T1).",
+   "De debouncetijd moet langer zijn dan de langste enkele stuiter (hier tot 20 ms) en kort genoeg dat een mens het niet merkt: 50 ms is een goede waarde."
+  ],
+  "tests": [
+   "Elke druk op PB2 telt één keer",
+   "Snelle drukken tellen nog steeds",
+   "Ingedrukt houden telt één keer",
+   "PB1 schakelt L1 betrouwbaar om",
+   "Nog steeds goed met nieuwe knoppen"
+  ],
+  "tags": {
+   "MW0": "Drukken"
+  }
+ },
+ {
+  "id": "trig-change",
+  "level": 5,
+  "plant": "oldpanel",
+  "title": "Triggers voor gevorderden 3: reageren op een waardeverandering",
+  "brief": "Niet elke trigger is een bit. Kwaliteit wil een registratie telkens als de operator aan de <b>snelheidsknop</b> (AIW0) draait: tel de veranderingen in <b>MW20</b> en laat L4 (Q0.3) <b>2 s</b> branden na elke verandering. De kabel van de knop vangt wat elektrische <b>ruis</b> op, dus AIW0 beweegt voortdurend een paar tellen. Een verandering telt alleen als de knop <b>meer dan 200</b> tellen is verdraaid ten opzichte van de laatst gelogde waarde, omhoog of omlaag (een deadband). Bewaar de laatst gelogde waarde in MW12.",
+  "hints": [
+   "Een verandering van een word = vergelijken met een opgeslagen kopie. AIW0 <> MW12 zou voortdurend op de ruis triggeren, dus gebruik het verschil: SUB(AIW0,MW12,MW14), dan CMP(MW14>200) OR CMP(MW14<-200).",
+   "Is een verandering gevonden, doe dan in dezelfde rung MOV(AIW0,MW12): het verschil wordt weer klein, dus de trigger duurt precies één scan.",
+   "Start de referentie bij het inschakelen met SM0.1. Voor de lamp een TP(T0,2s) op dezelfde trigger van één scan."
+  ],
+  "tests": [
+   "Ruis is geen verandering",
+   "Een echte verandering wordt één keer gelogd, lamp 2 s",
+   "Kleine bewegingen genegeerd, echte geteld in beide richtingen"
+  ],
+  "tags": {
+   "MW20": "Veranderingen",
+   "MW12": "Gelogde waarde",
+   "Q0.3": "Veranderd"
+  }
+ },
+ {
+  "id": "blk-fc",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Blocks: een FC voor drie cilinders",
+  "brief": "Drie cilinders, elke keer dezelfde taak: het ventiel aansturen vanuit een commando en melden ‘aan het einde aangekomen’ en ‘thuis aangekomen’. Daarvoor is <b>geen geheugen</b> nodig: de uitgangen volgen in elke scan uit de ingangen. Het is dus een <b>FC</b> (FC in TIA Portal, een routine met JSR in Studio 5000, een FUNCTION in CODESYS). Maak <b>FC_Cyl</b> (IN Cmd, Home, End; OUT Valve, AtEnd, AtHome) en <b>roep hem drie keer aan met CALL</b>, zonder instance. Het hoofdprogramma: START (alles thuis) → A uit → B uit als A is aangekomen → C uit als B is aangekomen → alle drie samen terug. Eén cyclus per START; STOP stuurt alles terug. Gebruik de keuzelijst ‘Namen als’ boven de ladder om het block in de woorden van jouw merk te zien.",
+  "hints": [
+   "+ Block → Kind: FC. Parameters: IN Cmd, IN Home, IN End, OUT Valve, OUT AtEnd, OUT AtHome. Binnenin: NO(#Cmd) COIL(#Valve); NO(#Cmd) NO(#End) COIL(#AtEnd); NC(#Cmd) NO(#Home) COIL(#AtHome).",
+   "Commandobits M20.0 / M20.1 / M20.2 voor A / B / C. Elke CALL verbindt één cilinder: CALL(FC_Cyl,,Cmd=M20.0,Home=I0.2,End=I0.3,Valve=Q0.0,AtEnd=M21.1,AtHome=M21.0).",
+   "Sequence met SET / RST op de commandobits, met de AtEnd-uitgangen van de aanroepen als voorwaarden."
+  ],
+  "tests": [
+   "A, dan B, dan C, dan alles terug",
+   "Eén cyclus per START",
+   "STOP: alles terug"
+  ]
+ },
+ {
+  "id": "blk-fb-timeout",
+  "level": 5,
+  "plant": "cylinders",
+  "title": "Blocks: als een FC niet genoeg is (FB met een timeout)",
+  "brief": "Onderhoud wil een <b>bewegingstimeout</b>: is een cilinder niet aangekomen <b>2 s</b> na zijn commando (uit of thuis), geef dan een alarm: alle cilinders terug, alarmlamp Q0.3 aan, geen nieuwe cyclus tot STOP wordt ingedrukt. Een timeout heeft een <b>timer</b> nodig, en een timer moet zijn tijd van scan tot scan onthouden. Een FC kan dat niet. Verander het block in een <b>FB</b> (<b>FB_Cyl</b>) met een OUT <b>Alarm</b> en twee timers erin, en geef elke aanroep zijn eigen <b>instance</b> (CylA, CylB, CylC): in TIA Portal elk een instance-DB, in Studio 5000 elk een backing-tag, in CODESYS elk een instance. Probeer ‘Cilinder B geblokkeerd’.",
+  "hints": [
+   "Open het tabblad van het block, zet Kind op FB en hernoem het naar FB_Cyl. Elke CALL heeft nu een instancenaam nodig: CylA, CylB, CylC.",
+   "Binnenin: NO(#Cmd) NC(#End) TON(#TOut,2s) en NC(#Cmd) NC(#Home) TON(#THome,2s). Alarm = #TOut OR #THome. #TOut en #THome zijn statisch: elke instance heeft zijn eigen twee timers.",
+   "Hoofdprogramma: elke Alarm-uitgang → SET een alarmbit; het alarmbit reset alle commando’s en laat Q0.3 branden; STOP reset het alarmbit; START alleen zonder alarm."
+  ],
+  "tests": [
+   "A, dan B, dan C, dan alles terug",
+   "Eén cyclus per START",
+   "STOP: alles terug",
+   "B geblokkeerd: alarm binnen 2.5 s, alles terug",
+   "Geen nieuwe cyclus met alarm aan; STOP wist het"
+  ]
+ },
+ {
+  "id": "mo-1",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 1: de servo inschakelen en jog",
+  "brief": "Een <b>servo</b> is een motor met een positiesensor en een eigen aandrijving: de PLC geeft aan waarheen en hoe snel, en de aandrijving voert het nauwkeurig uit. In ladder gebruik je <b>motion-instructies</b> (PLCopen MC_… in TIA Portal en CODESYS, MSO / MAJ / MAM … in Studio 5000).<ul><li><b>SERVO ON</b> (I1.0) schakelt as X in: <b>MC_Power(AX0)</b> zolang de schakelaar aan staat. Gereedlamp Q0.1 = AX0.ON.</li><li><b>JOG X+</b> (I1.1) beweegt X naar rechts met <b>100 mm/s</b> zolang hij ingedrukt is, <b>JOG X−</b> (I1.2) naar links. Loslaten stopt. Beide tegelijk: niets.</li></ul>",
+  "hints": [
+   "MC_POWER werkt op niveau: de aandrijving is aan zolang zijn rung waar is. De as meldt AX0.ON ongeveer 0.1 s later.",
+   "MC_JOG(AX0,100) beweegt zolang zijn rung waar is en stopt als die onwaar wordt. Gebruik -100 voor de andere richting.",
+   "Vergrendel de jog-knoppen met elkaar (NC van de andere knop)."
+  ],
+  "tests": [
+   "Servo aan: gereedlamp",
+   "JOG X+ beweegt naar rechts zolang hij ingedrukt is, en stopt dan",
+   "JOG X− beweegt naar links",
+   "Servo uit: geen lamp, geen beweging",
+   "Beide jog-knoppen: niets"
+  ]
+ },
+ {
+  "id": "mo-2",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 2: homing (waar ben ik?)",
+  "brief": "Na het inschakelen weet een servo met een incrementele encoder niet waar hij is: AX0.POS begint gewoon bij 0. <b>Homing</b> lost dat op: de as beweegt langzaam naar een <b>referentieschakelaar</b> en noemt dat punt 0 mm. Tot dan worden bewegingen naar een positie geweigerd.<ul><li>SERVO ON (I1.0) schakelt <b>beide</b> assen in (X = AX0, Z = AX1).</li><li><b>START</b> laat ze homen: <b>eerst Z</b> (schakelaar I0.1, grijper boven), <b>dan X</b> (schakelaar I0.0). X mag nooit bewegen zolang de grijper omlaag kan staan.</li><li>Gereedlamp Q0.1 als beide gehomed zijn; looplamp Q0.3 tijdens het homen.</li></ul>Probeer de actie ‘Spanningsuitval met Z omlaag’ vóór START.",
+  "hints": [
+   "MC_HOME(MC1,AX1,I0.1) start op de rising edge van zijn rung; MC1.DONE / MC1.BUSY / MC1.ERR vertellen hoe het ging. AX1.HOMED blijft daarna aan.",
+   "Houd een bit ‘homing gevraagd’: SET door START, RST als beide gehomed zijn. Rung Z: NO(verzoek) MC_HOME(…AX1…). Rung X: NO(verzoek) NO(AX1.HOMED) MC_HOME(…AX0…): X start op het moment dat Z gehomed is.",
+   "Elke motion-instructie krijgt zijn eigen commandotag (MC0, MC1, …)."
+  ],
+  "tests": [
+   "START homet beide assen",
+   "Grijper omlaag achtergelaten: Z gaat omhoog voordat X beweegt",
+   "Looplamp tijdens het homen",
+   "START zonder SERVO ON doet niets"
+  ]
+ },
+ {
+  "id": "mo-3",
+  "level": 5,
+  "plant": "gantry",
+  "title": "Motion 3: naar een positie bewegen en fouten afhandelen",
+  "brief": "Gebruik de servo nu waarvoor hij gemaakt is: <b>precies naar een positie gaan</b>. De operator typt het doel in mm in <b>MW10</b> op de HMI.<ul><li>START terwijl niet gehomed: homen, zoals in deel 2.</li><li>START terwijl gehomed: beweeg X naar <b>MW10</b> met <b>300 mm/s</b> met <b>MC_MoveAbsolute</b>. De aandrijving versnelt en vertraagt zelf soepel.</li><li>STOP (I0.6) stopt de as meteen (<b>MC_Stop</b>).</li><li>Een doel buiten de slag (0 … 600 mm) wordt geweigerd: de as gaat in <b>fout</b>, storingslamp Q0.2 = AX0.ERR. RESET (I0.7) wist dit (<b>MC_Reset</b>).</li><li>Looplamp Q0.3 tijdens homen of bewegen.</li></ul>",
+  "hints": [
+   "Een bit bewegingsverzoek: SET door START (als gehomed), RST bij MC2.DONE, MC2.ERR of MC2.ABORT. De bewegingsrung: NO(verzoek) MC_ABS(MC2,AX0,MW10,300): hij start op de rising edge.",
+   "DONE / ERR / ABORT volgen PLCopen: ze blijven aan zolang de rung waar is en vallen weg als die onwaar wordt.",
+   "STOP is NC bedraad: NC(I0.6) MC_STOP(MC4,AX0), en laat ook het bewegingsverzoek vallen. RESET: P(I0.7) MC_RESET(MC3,AX0)."
+  ],
+  "tests": [
+   "Homet, beweegt dan naar 400 mm",
+   "Een nieuw doel",
+   "Buiten de slag: fout en storingslamp; RESET wist het",
+   "STOP stopt de beweging"
+  ]
+ },
+ {
+  "id": "sv-1",
+  "level": 5,
+  "plant": "servohmi",
+  "title": "Servo-HMI 1: handbediening op het touchpaneel",
+  "brief": "De meeste servoassen worden eerst met de hand ingesteld en verplaatst vanaf een <b>HMI</b> voordat ze automatisch draaien. Het touchpaneel schrijft <b>M-bits</b> (zijn knoppen) en <b>words</b> (zijn getalvelden) rechtstreeks in de PLC: je programma leest ze zoals elk ander geheugen. Bouw het <b>handbedieningsscherm</b>:<ul><li>De knoppen <b>MAN / AUTO</b> (M30.0 / M30.1) zetten het modusbit <b>M40.0</b> (1 = AUTO). Alles hieronder werkt alleen in <b>HANDMATIG</b>.</li><li><b>ENABLE</b> (M30.2) schakelt de servo om, aan of uit (M40.1 → MC_Power).</li><li><b>JOG +</b> / <b>JOG −</b> (M30.4 / M30.3) bewegen de slede zolang ze ingedrukt zijn, met de <b>jogsnelheid</b> uit het HMI-veld <b>MW20</b> (50 mm/s bij het inschakelen).</li><li><b>HOME</b> (M30.5) zoekt de home-schakelaar I0.0.</li><li><b>RESET</b> (M30.7) wist een asfout, in elke modus.</li></ul>Raak de knoppen op de tekening aan en tik op een getalveld om een waarde te typen.",
+  "hints": [
+   "Standaardwaarden bij het inschakelen: NO(SM0.1) MOV(50,MW20) … De HMI verandert ze alleen als de operator een nieuwe waarde typt.",
+   "ENABLE is een tipknop: maak een puls met P(M30.2) en schakel M40.1 ermee om, zoals bij de lamp met één knop. Dan NO(M40.1) MC_POWER(AX0).",
+   "Achteruit jogs heeft een negatieve snelheid nodig: SUB(0,MW20,MW21) en MC_JOG(AX0,MW21). Zet NC(M40.0) (niet AUTO) in elke handrung. HOME: NO(M30.5) NC(M40.0) MC_HOME(MC0,AX0,I0.0): het zoeken gaat door nadat je loslaat."
+  ],
+  "tests": [
+   "ENABLE schakelt de servo aan en uit (één omschakeling per aanraking, kort of lang)",
+   "JOG + en JOG − met de jogsnelheid (50 mm/s)",
+   "Jogsnelheid getypt op de HMI: 100 mm/s",
+   "HOME vindt de home-schakelaar",
+   "In AUTO doen de handknoppen niets",
+   "RESET wist een fout (voorbij het einde jogs na het homen)"
+  ],
+  "tags": {
+   "M40.0": "Automodus",
+   "M40.1": "Servo ingeschakeld",
+   "M40.2": "Cyclus loopt",
+   "MW20": "Jogsnelheid",
+   "MW22": "Bewegingssnelheid",
+   "MW24": "Positie P1",
+   "MW26": "Homewaarde",
+   "MW28": "Positie P2",
+   "MW21": "Jogsnelheid achteruit"
+  }
+ },
+ {
+  "id": "sv-2",
+  "level": 5,
+  "plant": "servohmi",
+  "title": "Servo-HMI 2: de homepositie instellen en posities teachen",
+  "brief": "Twee manieren om een as zijn home te geven, en de klassieke manier om posities in een machine te krijgen: <b>teach-in</b>.<ul><li><b>SET HOME</b> (M30.6): de operator jogt naar een merkteken op de machine en raakt SET HOME aan: de huidige positie wordt de <b>homewaarde</b> uit het HMI-veld <b>MW26</b> (0 mm bij het inschakelen), <b>zonder te bewegen</b> (MC_SetPosition, in TIA Portal MC_Home modus 0, in Studio 5000 MRP). De as geldt nu als gehomed. HOME (het zoeken naar de schakelaar) werkt ook nog.</li><li><b>TEACH P1 / TEACH P2</b> (M31.0 / M31.1): bewaar de huidige positie in <b>MW24</b> / <b>MW28</b>, alleen als de as gehomed is.</li><li><b>GO P1 / GO P2</b> (M31.2 / M31.3): beweeg ernaartoe met de <b>bewegingssnelheid MW22</b> (200 mm/s).</li></ul>Alles alleen in HANDMATIG. Posities kunnen ook in de velden worden getypt.",
+  "hints": [
+   "SET HOME: NO(M30.6) NC(M40.0) MC_SETPOS(MC1,AX0,MW26). De as moet stilstaan.",
+   "TEACH: P(M31.0) NC(M40.0) NO(AX0.HOMED) MOV(AX0.POS,MW24): één kopie per aanraking, en nooit vóór het homen (een niet-gehomede positie betekent niets).",
+   "GO P1: NO(M31.2) NC(M40.0) MC_ABS(MC2,AX0,MW24,MW22). De beweging gaat door nadat de aanraking eindigt."
+  ],
+  "tests": [
+   "SET HOME: hier wordt 0 mm, zonder te bewegen",
+   "Homewaarde van de HMI",
+   "TEACH P1 bewaart de huidige positie",
+   "GO P2 en GO P1 met de bewegingssnelheid",
+   "Geen teachen vóór het homen",
+   "SET HOME, TEACH en GO doen niets in AUTO"
+  ],
+  "tags": {
+   "M40.0": "Automodus",
+   "M40.1": "Servo ingeschakeld",
+   "M40.2": "Cyclus loopt",
+   "MW20": "Jogsnelheid",
+   "MW22": "Bewegingssnelheid",
+   "MW24": "Positie P1",
+   "MW26": "Homewaarde",
+   "MW28": "Positie P2",
+   "MW21": "Jogsnelheid achteruit"
+  }
+ },
+ {
+  "id": "saf-1",
+  "level": 5,
+  "plant": "safecell",
+  "title": "Safety 1: een standaard-PLC naast een veiligheidsrelais",
+  "brief": "De noodstop en de veiligheidsdeur (elk met <b>twee kanalen</b>) zijn aangesloten op een <b>veiligheidsrelais</b>. Het relais schakelt de voeding van de twee motorcontactors K1 en K2 in hardware en heeft na elke uitschakeling zijn eigen <b>RESET</b> nodig. De veiligheidsfunctie hangt helemaal niet van je programma af. Je standaard PLC-programma heeft nog steeds een taak:<ul><li>START (I1.0) / STOP (I1.1) laten de machine lopen (K1 = Q0.0 en K2 = Q0.1), maar <b>alleen terwijl het relais OK is</b> (I0.4).</li><li>Valt het relais uit, dan moet het run-commando vervallen, zodat de machine na RESET uit blijft tot iemand opnieuw op <b>START</b> drukt (geen automatische herstart).</li><li>Het resetlamp Q0.2 <b>knippert</b> terwijl het relais op RESET wacht; het lamp veiligheidsstoring Q0.5 toont een ingedrukte noodstop.</li></ul>",
+  "hints": [
+   "De run-seal-in krijgt een contact van I0.4 in serie: NO(I1.0) | NO(I1.1) NO(I0.4) COIL(M0.0) met de zelfhouding NO(M0.0).",
+   "Zonder I0.4 in de seal-in zou het run-bit de uitschakeling overleven en zou de machine opnieuw starten zodra het relais is gereset: precies wat de veiligheidsnormen verbieden.",
+   "Resetlamp: NC(I0.4) NO(SM0.5). Storingslamp: NC op een van beide noodstopkanalen."
+  ],
+  "tests": [
+   "Na het inschakelen: het relais RESET, dan START",
+   "Noodstop: stopt, storingslamp, resetlamp knippert",
+   "Losgelaten en RESET: de machine blijft uit tot START",
+   "Veiligheidsdeur: hetzelfde, geen herstart als hij weer dicht is",
+   "STOP"
+  ]
+ },
+ {
+  "id": "bcr-1",
+  "level": 5,
+  "plant": "labeler",
+  "title": "Barcode 1: de code lezen en printen",
+  "brief": "Een doos passeert de <b>barcodelezer</b> (BCR). De PLC triggert een lezing (Q0.1) zolang de doos voor de lezer staat; de lezer antwoordt <b>Read OK</b> (I0.3) en zet de tekst in <b>ISTR0</b> (een string van het apparaat). Stop de band bij de <b>printer</b>, stuur de tekst naar de printer (<b>QSTR0</b>) en geef het commando <b>Print and apply</b> (Q0.2, op zijn rising edge); meldt de printer <b>Label aangebracht</b> (I0.7), dan loopt de band door. Elke doos moet vertrekken met een label met zijn eigen code. START / STOP, looplamp Q0.4.",
+  "hints": [
+   "Strings: STR0 … STR31 zijn stringgeheugen; SMOV(ISTR0,STR1) kopieert de code. Doe dat op de rising edge van Read OK.",
+   "Een bit ‘printen’: SET als de doos bij de printer aankomt (P(I0.5)), RST bij NO(I0.7). De band loopt alleen als er niet geprint wordt. Zet de RST-rung boven de SET-rung: I0.7 is nog aan van het vorige label tot de nieuwe print start.",
+   "Tijdens het printen: SMOV(STR1,QSTR0) en COIL(Q0.2). De printer neemt de data over op de rising edge."
+  ],
+  "tests": [
+   "Elke doos krijgt een label met zijn eigen code",
+   "De band wacht terwijl het label wordt aangebracht",
+   "STOP"
+  ],
+  "tags": {
+   "STR1": "Gescande code",
+   "STR2": "Serietekst",
+   "STR3": "Code + streepje",
+   "STR4": "Laatst geprint",
+   "MW10": "Serienummer",
+   "MW50": "HMI-meldingsnr.",
+   "M0.0": "Lijn loopt",
+   "M0.1": "Printen"
+  }
+ },
+ {
+  "id": "bcr-2",
+  "level": 5,
+  "plant": "labeler",
+  "title": "Barcode 2: een doorlopend serienummer van 4 cijfers op elk label",
+  "brief": "Nu moet elk label uniek zijn: <b>productcode + ‘-’ + een serienummer van 4 cijfers</b>, bijvoorbeeld <code>A100-0001</code>, <code>B205-0002</code>, … Het serienummer (MW10) begint bij het inschakelen op <b>0001</b>, gaat na elk aangebracht label met één omhoog en na <b>9999</b> komt weer <b>0001</b>. De voorloopnullen zijn belangrijk: het label moet altijd 4 cijfers hebben.",
+  "hints": [
+   "ITOS(MW10,4,STR2) maakt van 7 de tekst 0007 (4 cijfers met voorloopnullen). In TIA Portal is dat S_CONV of VAL_STRG plus opvullen, in Studio 5000 DTOS, in CODESYS INT_TO_STRING.",
+   "CONCAT(STR1,'-',STR3) en dan CONCAT(STR3,STR2,QSTR0): code, streepje, serienummer.",
+   "P(I0.7) ADD(MW10,1,MW10) na elk label, en CMP(MW10>9999) MOV(1,MW10)."
+  ],
+  "tests": [
+   "Code + serienummer van 4 cijfers, oplopend",
+   "Na 9999 komt 0001"
+  ],
+  "tags": {
+   "STR1": "Gescande code",
+   "STR2": "Serietekst",
+   "STR3": "Code + streepje",
+   "STR4": "Laatst geprint",
+   "MW10": "Serienummer",
+   "MW50": "HMI-meldingsnr.",
+   "M0.0": "Lijn loopt",
+   "M0.1": "Printen"
+  }
+ },
+ {
+  "id": "diag-relay",
+  "level": 5,
+  "plant": "safecell",
+  "title": "Storingzoeken: het veiligheidsrelais wil niet resetten",
+  "brief": "Maandagochtend na een stroomuitval in het weekend: de noodstop is losgelaten, de veiligheidsdeur is dicht, maar de machine kan niet worden gestart. Het <b>resetlamp blijft knipperen</b> en <b>RESET indrukken doet niets</b>: de uitgangsled van het veiligheidsrelais blijft uit. Het PLC-programma is niet gewijzigd. Bekijk de machine en de I/O-tabel, probeer RESET en zoek de oorzaak.",
+  "hints": [
+   "Kijk naar de tekening van het relais: welke van zijn ingangskringen is niet gesloten?",
+   "RESET werkt alleen als de resetlus S33–S34 gesloten is: de RESET-knop in serie met de NC-hulpcontacten van K1 en K2.",
+   "Vergelijk de terugmeldingen van K1 en K2 (I0.5, I0.6) terwijl niets is ingeschakeld. Een afgevallen contactor leest 1."
+  ],
+  "tests": [
+   "Na het inschakelen: het relais RESET, dan START",
+   "Noodstop: stopt, storingslamp, resetlamp knippert",
+   "Losgelaten en RESET: de machine blijft uit tot START",
+   "Veiligheidsdeur: hetzelfde, geen herstart als hij weer dicht is",
+   "STOP"
+  ],
+  "options": [
+   {
+    "t": "De noodstop is defect",
+    "why": "Beide noodstopkanalen lezen 1 (I0.0, I0.1) en het relais toont kanaal 1 en 2 gesloten."
+   },
+   {
+    "t": "De RESET-knop is defect",
+    "why": "I0.7 verandert in de I/O-tabel als je op RESET drukt: de knop werkt. De reset wordt om een andere reden geweigerd."
+   },
+   {
+    "t": "Contactor K1 is vastgelast (of zijn terugmeldcontact is open): de resetlus is open",
+    "why": "I0.5 leest 0 terwijl K1 niet bekrachtigd is: K1 is nog gesloten. Het relais ziet zijn terugmeldlus open en weigert de reset, met opzet."
+   },
+   {
+    "t": "Het PLC-programma blokkeert het relais",
+    "why": "De PLC kan een veiligheidsrelais niet inschakelen: de uitgangsled van het relais blijft uit en zijn uitgangen zijn onafhankelijk van het programma."
+   }
+  ],
+  "proof": "Zonder dat iets is ingeschakeld leest I0.5 (terugmelding K1) 0 en I0.6 leest 1: K1 is niet afgevallen. Het veiligheidsrelais controleert deze lus (S33–S34) vóór elke reset en weigert, zodat een vastgelaste contactor nooit onopgemerkt blijft. Vervang K1 (eerst uitschakelen en vergrendelen), controleer of I0.5 1 leest, doe dan RESET en START. Overbrug de terugmeldlus nooit."
+ },
+ {
+  "id": "lc-1",
+  "level": 5,
+  "plant": "curtain",
+  "title": "Lichtgordijn 1: stoppen, en geen herstart zonder RESET",
+  "brief": "Een <b>veiligheidslichtgordijn</b> bewaakt de opening van een palletiseercel. Het heeft twee veilige uitgangen, <b>OSSD1</b> en <b>OSSD2</b> (I0.0, I0.1): beide 1 = niemand in het beschermde veld. Het test zichzelf en schakelt beide samen uit als een straal wordt onderbroken. In dit deel draait alleen de palletiseerder (Q0.0, de uitvoerband blijft uit):<ul><li>START (I0.5) / STOP (I0.6) laten hem lopen, maar alleen als het veld vrij is.</li><li>Iets in het gordijn: <b>meteen stoppen</b>.</li><li><b>Herstartblokkering</b>: is de persoon weg, dan herstart niets tot <b>RESET</b> (I0.4) en daarna START. Ook na het inschakelen. Resetlamp Q0.3 knippert zolang een reset nodig is.</li></ul>Probeer ‘Een persoon loopt de opening in’, ook met ‘OSSD1-draad kortgesloten naar +24 V’: daarom zijn er twee OSSD’s.",
+  "hints": [
+   "Veld vrij = NO(I0.0) NO(I0.1). Gebruik beide OSSD’s, nooit maar één.",
+   "Herstartblokkering: NIET veld vrij (of de eerste scan) → SET ‘reset vereist’; P(RESET) met het veld vrij → RST; vrijgave = veld vrij AND NOT reset vereist.",
+   "De run-seal-in en de uitgang van de palletiseerder hebben beide de vrijgave nodig."
+  ],
+  "tests": [
+   "Na het inschakelen: RESET, dan START",
+   "Een persoon in het gordijn: meteen stoppen",
+   "Persoon weg: geen herstart tot RESET en START",
+   "OSSD1-draad kortgesloten: OSSD2 stopt de cel nog steeds",
+   "RESET terwijl de persoon er nog is doet niets"
+  ],
+  "tags": {
+   "M1.0": "Gordijn vrij",
+   "M1.1": "Veld OK (vrij of gemute)",
+   "M2.0": "A kwam eerst",
+   "M2.1": "Muting actief",
+   "M3.1": "Reset vereist",
+   "M3.3": "Vrijgave",
+   "M0.0": "Run"
+  }
+ },
+ {
+  "id": "hyd-2",
+  "level": 5,
+  "plant": "hpress",
+  "title": "Hydrauliek 2: de perscyclus (snel, langzaam, persen, decomprimeren)",
+  "brief": "Nu werkt de pers. Eén <b>cyclus-START</b> (I0.2), met de ram boven (B1, I0.4) en de pomp gereed:<ol><li><b>Snelle nadering</b>: Y1 omlaag (Q0.2) + Y3 snel (Q0.4).</li><li>Bij het <b>vertraagpunt</b> B2 (I0.5): langzaam (Y3 uit). De ram moet het onderdeel langzaam raken.</li><li>Pers tot de <b>drukschakelaar</b> (I0.6, 150 bar): een pers stopt op <b>kracht</b>, niet op een positie.</li><li><b>Verblijftijd</b>: 1 s vasthouden op volle druk.</li><li><b>Decompressie</b>: ventiel in het <b>midden</b> (Y1 en Y2 uit) gedurende 0.3 s, zodat de oliedruk daalt voordat de cilinder naar omhoog wordt geschakeld. Anders: een drukstoot.</li><li><b>Omhoog</b> (Y2, Q0.3) tot boven, daarna <b>alles uit</b>.</li></ol>Het ventiel Y0 (Q0.1) <b>belast</b> de pomp alleen terwijl de ram beweegt of perst. Stationair met Y0 aan gaat alle olie over het overstortventiel bij 200 bar en wordt warmte. Pomp STOP stopt de sequence en de ram <b>blijft staan</b> waar hij is (ventiel met gesloten midden); de volgende START brengt hem eerst omhoog.",
+  "hints": [
+   "Stappen met SET / RST: snel (M1.1) → langzaam (M1.2) bij B2 → persen (M1.3) bij de drukschakelaar → TON 1 s → decompressie (M1.4) → TON 300 ms → omhoog (M1.5) → B1 reset het.",
+   "Uitgangen uit de stappen: Y1 = snel OR langzaam OR persen; Y3 = snel; Y2 = omhoog. Y0 = Y1 OR Y2 (met de pomp gereed), zodat de pomp onbelast is zolang het ventiel in het midden staat.",
+   "Een startpuls P(I0.2): boven → stap snel; niet boven (na een stop) → stap omhoog. NC(gereed) reset alle stappen."
+  ],
+  "tests": [
+   "Eén perscyclus: snel, langzaam, persen, verblijftijd, decomprimeren, weer omhoog",
+   "Snel alleen boven het vertraagpunt",
+   "Verblijftijd 1 s, dan 0.3 s met het ventiel in het midden, dan omhoog",
+   "Stationair boven: ventielen uit en de pomp onbelast (geen warmte)",
+   "Geen START voordat de pomp gereed is (hij start onbelast)",
+   "Pomp STOP tijdens de slag: de ram stopt en blijft staan; START brengt hem weer omhoog"
+  ],
+  "tags": {
+   "M0.0": "Pomp draait",
+   "M0.1": "Pomp gereed (druk mag worden gebruikt)",
+   "M3.0": "Storing vastgehouden",
+   "M1.0": "Cyclus bezig",
+   "M1.1": "Stap snel omlaag",
+   "M1.2": "Stap langzaam omlaag",
+   "M1.3": "Stap persen (verblijftijd)",
+   "M1.4": "Stap decompressie",
+   "M1.5": "Stap terug omhoog",
+   "M1.6": "Startpuls",
+   "M1.7": "Sluitslag",
+   "M5.0": "Beide handen ingedrukt",
+   "M5.1": "Tweehandenbediening OK"
+  }
+ },
+ {
+  "id": "bug-hyd",
+  "level": 5,
+  "plant": "hpress",
+  "title": "Bug hunt: de pers valt uit, knalt en wordt te heet",
+  "brief": "Een collega schreef dit persprogramma alsof het een pneumatische pers was. Op de machine: de <b>pompmotor valt uit</b> bij elke start, als hij wel draait is er elke keer een harde <b>knal</b> als de ram omhoog gaat, en na een paar minuten is de <b>olie te heet</b> om aan te raken. Drie hydraulische fouten. Zoek ze en herstel ze.",
+  "hints": [
+   "Kijk naar Y0 (Q0.1): wanneer krijgt de pomp druk? Een pomp moet onbelast starten en onbelast draaien als niets beweegt.",
+   "Wat gebeurt er tussen de verblijftijd en de slag omhoog? De cilinder staat nog op 200 bar.",
+   "Wat schakelt Y2 uit als de ram boven is? Een pneumatisch ventiel mag aan blijven aan het einde; een hydraulisch ventiel stuurt de olie over het overstortventiel."
+  ],
+  "tests": [
+   "Eén perscyclus: snel, langzaam, persen, verblijftijd, decomprimeren, weer omhoog",
+   "Snel alleen boven het vertraagpunt",
+   "Verblijftijd 1 s, dan 0.3 s met het ventiel in het midden, dan omhoog",
+   "Stationair boven: ventielen uit en de pomp onbelast (geen warmte)",
+   "Geen START voordat de pomp gereed is (hij start onbelast)",
+   "Pomp STOP tijdens de slag: de ram stopt en blijft staan; START brengt hem weer omhoog"
+  ],
+  "tags": {
+   "M0.0": "Pomp draait",
+   "M0.1": "Pomp gereed (druk mag worden gebruikt)",
+   "M3.0": "Storing vastgehouden",
+   "M1.0": "Cyclus bezig",
+   "M1.1": "Stap snel omlaag",
+   "M1.2": "Stap langzaam omlaag",
+   "M1.3": "Stap persen (verblijftijd)",
+   "M1.4": "Stap decompressie",
+   "M1.5": "Stap terug omhoog",
+   "M1.6": "Startpuls",
+   "M1.7": "Sluitslag",
+   "M5.0": "Beide handen ingedrukt",
+   "M5.1": "Tweehandenbediening OK"
+  }
+ },
+ {
+  "id": "hyd-acc",
+  "level": 5,
+  "plant": "accu",
+  "title": "Sollicitatieopdracht: hydraulische accumulator laden (140 / 160 bar)",
+  "brief": "Een klassieke hydraulische sollicitatieopdracht. Een pomp laadt een <b>accumulator</b> die de oliedruk vasthoudt voor de klemmen van een bewerkingsopspanning. De druktransmitter AIW0 geeft 0–250 bar = 0–27648 (1 bar ≈ 110.6).<ul><li>Pomp START / STOP (I0.0, I0.1 NC). Hij start <b>onbelast</b>; laden (Y0 = Q0.1) mag na <b>2 s</b>.</li><li><b>Laden</b> als de druk daalt tot <b>140 bar</b> (15483), <b>stoppen met laden</b> bij <b>160 bar</b> (17695). Daartussen draait de pomp onbelast. Eén enkel setpoint zou het ventiel laten klapperen.</li><li>Lamp <b>druk OK</b> Q0.3 vanaf 130 bar (14377). Het klemventiel Y1 (Q0.2) volgt de klemschakelaar I0.2, maar <b>klemt</b> alleen bij druk OK; eenmaal geklemd blijft het zo tot de schakelaar wordt geopend.</li><li>Druk onder <b>100 bar</b> (11059) gedurende 0.5 s terwijl geklemd, oliepeil laag (I0.3) of motoroverbelasting (I0.4): <b>storing</b> (lamp Q0.4, vastgehouden), pomp uit. RESET (I0.6) met de klemschakelaar open en de oorzaken weg.</li><li>Het <b>afblaasklep</b> Y9 (Q0.5, 1 = dicht) wordt alleen bekrachtigd terwijl de pomp draait: STOP of een storing <b>maakt de accumulator leeg</b>, zodat niemand een leiding opent op 160 bar.</li></ul>",
+  "hints": [
+   "Hysterese met twee vergelijkingen: NO(T0) CMP(AIW0<=15483) SET(Q0.1) en CMP(AIW0>=17695) RST(Q0.1). Voeg NC(T0) RST(Q0.1) toe zodat hij nooit laadt in de eerste 2 s of met de pomp uit.",
+   "Afblaasklep: NO(M0.0) COIL(Q0.5). Pomp-seal-in met NC(M3.0) NO(I0.3) NO(I0.4).",
+   "Lage druk terwijl geklemd: NO(Q0.2) CMP(AIW0<11059) TON(T3,500ms) → SET(M3.0). Klem: (Q0.3 OR Q0.2) AND I0.2."
+  ],
+  "tests": [
+   "START: 2 s onbelast, laadt dan tot 160 bar en gaat onbelast",
+   "Laadt opnieuw bij 140 bar, niet eerder (hysterese)",
+   "Klemmen alleen met druk; de klemmen verbruiken olie en de pomp laadt opnieuw",
+   "Slangbreuk terwijl geklemd: storing, pomp uit, accumulator leeggemaakt; RESET",
+   "STOP: de accumulator wordt leeggemaakt (veilig voor onderhoud)",
+   "Oliepeil laag: de pomp stopt meteen"
+  ],
+  "tags": {
+   "M0.0": "Pomp draait",
+   "M3.0": "Storing vastgehouden",
+   "T0": "Onbelaste start"
+  }
+ }
+]

@@ -1,0 +1,178 @@
+[
+ {
+  "id": "project-method",
+  "title": "Come pianificare un progetto reale",
+  "summary": "Dalla descrizione di una macchina a un programma funzionante e collaudato in sette passi.",
+  "body": "\n<p>I progetti del livello 6 sono macchine intere. Nessuno le scrive rung dopo rung partendo dall’alto. I tecnici seguono una routine, e la routine è la competenza che si trasferisce a ogni marca di PLC.</p>\n<h3>1. Capisci la macchina</h3>\n<p>Osservala (apri il progetto e gioca con i pulsanti con un programma vuoto). Che cosa si muove? Che cosa si può rilevare? Che cosa può andare storto o far male a qualcuno?</p>\n<h3>2. Scrivi la lista I/O</h3>\n<p>Indirizzo, nome, tipo (pulsante NO/NC, sensore), e che cosa significa <b>1</b>. La lista I/O di ogni esercizio del progetto è il tuo punto di partenza.</p>\n<h3>3. Descrivi la sequenza a parole, poi come tabella dei passi</h3>\n<p>Esempio per la linea di riempimento bottiglie:</p>\n<div class=\"tbl\"><table>\n<tr><th>Passo</th><th>Uscite attive</th><th>Vai al passo successivo quando</th></tr>\n<tr><td>0 Riposo</td><td>nessuna</td><td>START premuto → 1</td></tr>\n<tr><td>1 Avanzamento</td><td>Nastro</td><td>una bottiglia <b>arriva</b> (rising edge di «in posizione») → 2</td></tr>\n<tr><td>2 Riempimento</td><td>Valvola di riempimento</td><td>«bottiglia piena» → 1</td></tr>\n<tr><td>qualsiasi</td><td>nessuna</td><td>STOP → 0</td></tr>\n</table></div>\n<p>La tabella dei passi è il programma. Ogni riga diventa un rung di transizione, e ogni colonna delle uscite diventa un rung di uscita.</p>\n<h3>4. Prima sicurezza e interlock</h3>\n<p>Elenca quello che non deve <b>mai</b> succedere: valvola aperta senza bottiglia, motore in salita e in discesa insieme, riscaldatore acceso in un serbatoio vuoto, cabina in movimento con la porta aperta. Assicurati che ognuno sia bloccato dalla logica (e dove una persona può farsi male, anche da una funzione cablata o con certificazione di sicurezza) prima di aggiungere qualsiasi comodità.</p>\n<h3>5. Costruisci: prima le transizioni, poi le uscite</h3>\n<p>Scrivi la logica dei passi (bit di memoria o un numero di passo in MW0), poi un rung per ogni uscita, decodificato dai passi. Un solo coil per uscita.</p>\n<h3>6. Collauda il ciclo normale con Passo-passo e movimento lento</h3>\n<p>Usa la velocità <b>¼×</b> e osserva la word del passo nella tabella dei valori. Ogni passo finisce esattamente quando l’avevi previsto?</p>\n<h3>7. Collauda i casi anomali</h3>\n<ul>\n<li>STOP a metà di ogni passo.</li>\n<li>Un sensore che non arriva mai (la macchina aspetta in sicurezza, o genera un allarme?).</li>\n<li>Premere i pulsanti al momento sbagliato, o due insieme.</li>\n<li>Mancanza di tensione e riavvio (premi Reset): nessun movimento a sorpresa.</li>\n</ul>\n<div class=\"callout tip\"><b>Trucco del tracking (progetto selezionatrice):</b> quando un pezzo viene misurato in un punto e trattato più avanti sulla linea, il PLC deve <b>ricordare</b> il risultato finché il pezzo arriva. Con un solo pezzo in mezzo basta un bit. Con più pezzi, le macchine vere usano uno shift register o una FIFO di word.</div>\n<div class=\"callout where\"><b>Dove:</b> è così che lavorano i tecnici di messa in servizio su linee di confezionamento, skid di processo, ascensori e selezionatrici di magazzino, qualunque sia la marca del PLC.</div>",
+  "takeaways": [
+   "Lista I/O → tabella dei passi → sicurezza → transizioni → uscite → collaudo normale → collaudo anomalo.",
+   "La tabella dei passi è il programma.",
+   "Ricorda i dati misurati finché il pezzo raggiunge la stazione che li usa."
+  ],
+  "mistakes": [
+   "Mettersi a disegnare rung prima di aver scritto la sequenza.",
+   "Collaudare solo il caso in cui va tutto bene."
+  ]
+ },
+ {
+  "id": "tool-id",
+  "title": "Identificazione utensile, ricette e HMI",
+  "summary": "Una macchina, tanti utensili: leggi il codice a barre dell’utensile, verificalo in una tabella, esegui la sequenza di quell’utensile e parla con l’operatore tramite un HMI.",
+  "body": "\n<h3>Dove lo trovi nell’industria</h3>\n<p>Le macchine flessibili lavorano più varianti di prodotto con <b>attrezzature intercambiabili</b>: dime di saldatura e assemblaggio nei reparti scocche, stampi per presse, stampi a iniezione, pinze robot (end-of-arm tool), adattatori di collaudo. Ogni utensile porta una propria identità: un <b>codice a barre</b> o un codice 2D, oppure un <b>tag RFID</b> (Balluff, SICK, Siemens RF, Pepperl+Fuchs…). Il PLC lo legge, lo cerca in una tabella, ed esegue solo la sequenza che appartiene a quell’utensile. Questo è il <b>poka-yoke</b> (a prova di errore): l’utensile sbagliato o sconosciuto semplicemente non può avviare un ciclo.</p>\n<h3>1. L’handshake con il lettore</h3>\n<ol>\n<li>Il PLC attiva l’uscita di <b>trigger</b> (Q0.7).</li>\n<li>Il lettore legge e risponde con un bit di stato, <b>lettura OK</b> o <b>nessuna lettura</b>, e mette il codice in una <b>word di dati</b> (%IW2).</li>\n<li>Il PLC valuta il risultato <b>solo mentre lo stato è valido</b>, poi toglie il trigger.</li>\n</ol>\n<p>I lettori reali parlano su PROFINET / EtherNet/IP / IO-Link con esattamente questo schema: trigger, bit busy/done/error e un’area dati. Gestisci sempre il caso di errore e aggiungi un timeout.</p>\n<h3>2. Valida il codice</h3>\n<p>Non fidarti mai ciecamente di una lettura. Confrontala con una <b>tabella di utensili noti</b>: in ladder con rung CMP, in ST con un ciclo FOR su un array. Un codice sconosciuto è un allarme, non «probabilmente l’utensile A».</p>\n<pre class=\"code\">Tool := 0;\nFOR i := 1 TO 2 DO\n  IF Barcode = ToolCode[i] THEN Tool := i; END_IF\nEND_FOR\nIF Tool = 0 THEN HmiAlarm := 2; Step := 90; END_IF   (* utensile sconosciuto *)</pre>\n<h3>3. Due modi per programmare le varianti</h3>\n<div class=\"tbl\"><table>\n<tr><th></th><th>Sequenza dedicata per ogni utensile</th><th>Guidata da ricette (tabelle di dati)</th></tr>\n<tr><td>Idea</td><td>Utensile A passi 10–18, utensile B passi 30–38</td><td>Una sequenza generica; ciò che cambia sono i dati: gruppi di bloccaggi, bloccaggi montati, tempo di processo</td></tr>\n<tr><td>Adatta a</td><td>2–3 utensili molto diversi; facile da leggere in ladder</td><td>Molti utensili simili; aggiungere l’utensile C = aggiungere dati alla tabella</td></tr>\n<tr><td>Rischio</td><td>Errori di copia e incolla, i programmi crescono a ogni utensile</td><td>Errori nelle tabelle; servono validazione e una buona visualizzazione sull’HMI</td></tr>\n</table></div>\n<p>I progetti della stazione con attrezzatura ti fanno costruire entrambe: sequenze dedicate in ladder (livello 6), guidate da ricette in ST (livello 7). Aggiungere l’utensile C in entrambe mostra la differenza.</p>\n<h3>4. Parlare con l’HMI</h3>\n<p>Un HMI non esegue la tua logica. <b>Legge e scrive i tag del PLC</b>. Lo schema abituale:</p>\n<ul>\n<li><b>Word di stato</b> che il PLC scrive e l’HMI visualizza: numero di messaggio (MW20), utensile (MW21), passo (MW22), counter, numero di allarme (MW26). L’HMI ha una lista di testi che trasforma ogni numero in una frase, magari in più lingue.</li>\n<li><b>Bit di comando</b> che l’HMI scrive e il PLC legge: START, RESET, selezione della modalità. Trattali come pulsanti, e usa i fronti quando devono agire una sola volta.</li>\n<li>Tieni le funzioni legate alla sicurezza (STOP, arresto di emergenza) su <b>veri pulsanti cablati</b>, mai solo sul touch screen.</li>\n</ul>\n<h3>5. Allarmi e stati sicuri</h3>\n<ul>\n<li>Ogni movimento ha un <b>watchdog</b>: un bloccaggio che non si chiude in tempo è un allarme con un testo chiaro.</li>\n<li>In caso di allarme: valvole nello stato sicuro, spia rossa, messaggio, attesa del <b>RESET</b>, poi nuova identificazione dell’utensile.</li>\n<li><b>Cambio utensile</b> solo con bloccaggi aperti e senza pezzo, poi <b>rileggi sempre l’utensile</b>. Il PLC non deve mai dare per scontato che il vecchio utensile sia ancora lì.</li>\n<li>Comanda solo le uscite che l’utensile attuale ha davvero (una <b>maschera di montaggio</b>), così un bloccaggio mancante non riceve mai aria.</li>\n</ul>\n<div class=\"callout where\"><b>Provalo:</b> Lab → macchina «Stazione con attrezzatura flessibile» → <b>ⓘ Come funziona</b>. Poi fai i progetti in ladder in ordine: identifica l’utensile → due sequenze → modalità MANUAL → aggiungi l’utensile C → ordini di produzione. La stessa macchina in ST (tabelle di ricette) arriva nel livello 7.</div>",
+  "takeaways": [
+   "Trigger → bit di stato → word di dati; valuta solo quando è valido, gestisci la mancata lettura.",
+   "Valida il codice con una tabella; sconosciuto = allarme.",
+   "Sequenze dedicate per ogni utensile oppure una sola sequenza guidata da ricette.",
+   "HMI = word di stato + bit di comando; STOP resta cablato."
+  ],
+  "mistakes": [
+   "Dare per scontato che l’utensile non sia cambiato dopo un cambio utensile.",
+   "Comandare bloccaggi che l’utensile attuale non ha.",
+   "Mettere STOP solo sul touch screen."
+  ]
+ },
+ {
+  "id": "lift-control",
+  "title": "Controllo di un ascensore: come ragionano gli impianti veri",
+  "summary": "Posizione di piano, operatore porte, memoria delle chiamate, manovra collettiva selettiva, livellamento a due velocità, catena di sicurezza, ispezione e servizio antincendio: tutta la logica di un ascensore per persone.",
+  "body": "\n<h3>Perché l’ascensore è il classico progetto da PLC</h3>\n<p>Un ascensore sembra semplice (vai a un piano, apri la porta) ma combina quasi tutto: memoria (le chiamate), rilevamento della posizione, una decisione sulla direzione, una sequenza per la porta, timer, controllo della velocità e regole di sicurezza che non devono mai essere violate. I quadri di manovra degli edifici fanno esattamente questo, spesso in un PLC o in un controllore dedicato con la stessa logica.</p>\n<h3>1. Dov’è la cabina?</h3>\n<p>Ogni piano ha un sensore di <b>zona porte</b> (un magnete o una bandierina nel vano) che è attivo solo mentre la cabina è a livello. Il PLC ricorda l’<b>ultimo piano visto</b> in una word (MW0). Tra due piani la cabina è «oltre il piano MW0». Gli impianti grandi usano invece un encoder assoluto, ma l’idea è la stessa.</p>\n<h3>2. L’operatore porte</h3>\n<p>Un motore porta con APRI e CHIUDI e due finecorsa, programmato come una piccola state machine: chiusa → in apertura → aperta (attesa) → in chiusura → chiusa. La <b>fotocellula</b> (barriera ottica) e il pulsante di apertura riaprono una porta che si sta chiudendo. La cabina può muoversi <b>solo</b> con la porta chiusa: negli ascensori reali i contatti porta fanno parte della <b>catena di sicurezza</b> cablata.</p>\n<h3>3. Chiamate e direzione</h3>\n<div class=\"tbl\"><table>\n<tr><th>Termine</th><th>Significato</th></tr>\n<tr><td>Chiamata di cabina</td><td>Pulsante dentro la cabina: «portami al piano k». Fermata in entrambe le direzioni.</td></tr>\n<tr><td>Chiamata di piano</td><td>Pulsante sul pianerottolo, SU o GIÙ: «voglio salire/scendere da qui».</td></tr>\n<tr><td>Registrata</td><td>Memorizzata e mostrata dalla spia del pulsante finché non viene servita.</td></tr>\n<tr><td>Collettiva selettiva</td><td>In salita ci si ferma per le chiamate di cabina e per le chiamate di piano SU; in discesa per le chiamate di cabina e per quelle GIÙ. La chiamata GIÙ più alta si serve in salita (la cabina inverte lì), la chiamata SU più bassa in discesa.</td></tr>\n</table></div>\n<p>La direzione è un latch: continua finché ci sono chiamate davanti, poi inverti. <b>Mantieni la direzione mentre la porta è aperta</b>, altrimenti la cabina dimentica perché si è fermata. Consenti la partenza solo se ci sono chiamate in quella direzione.</p>\n<h3>4. Due velocità e livellamento</h3>\n<p>Corsa veloce, poi un <b>punto di rallentamento</b> prima del piano di arresto, poi un avvicinamento lento e l’arresto sul sensore di zona porte. Il PLC decide alla bandierina di rallentamento: «il prossimo piano richiede una fermata?» Una chiamata che arriva dopo quel punto è troppo tardi: la cabina passa e la serve più tardi. Gli ascensori moderni fanno lo stesso con un azionamento a frequenza variabile e un profilo di velocità.</p>\n<h3>5. Funzionamenti speciali</h3>\n<ul>\n<li><b>Sovraccarico:</b> il dispositivo di pesatura impedisce la partenza della cabina; la porta resta aperta e suona un cicalino.</li>\n<li><b>Stop di cabina / catena di sicurezza:</b> arresto immediato, indipendente dalla logica del programma.</li>\n<li><b>Ispezione:</b> per la manutenzione sul tetto della cabina: comando ad azione mantenuta a velocità lenta, niente chiamate, niente porte automatiche.</li>\n<li><b>Richiamo antincendio (fase I):</b> annulla tutte le chiamate, ritorna senza fermate al piano principale, parcheggia con la porta aperta per i vigili del fuoco.</li>\n</ul>\n<div class=\"callout tip\"><b>Come sono stati collaudati questi progetti:</b> oltre ai test normali, il programma di riferimento è stato provato contro centinaia di passeggeri casuali che premevano pulsanti a caso, con sovraccarichi, porte bloccate, pressioni dello stop di cabina e allarmi antincendio. Questo collaudo sotto stress ha trovato bug veri, per esempio una cabina che dimenticava una chiamata GIÙ perché la direzione cambiava prima dell’apertura della porta. I tecnici di messa in servizio fanno lo stesso: collaudano i casi strani, non solo quello in cui va tutto bene.</div>\n<div class=\"callout where\"><b>Dove:</b> ascensori per persone e per merci, ascensori da parcheggio, trasloelevatori e navette nei magazzini (la stessa logica di «chiamate e direzione»), e ogni macchina che deve servire richieste da più punti.</div>",
+  "takeaways": [
+   "Sensori di zona porte + «ultimo piano visto» danno la posizione.",
+   "La porta è una state machine a sé; si viaggia solo con la porta chiusa e nulla in sospeso.",
+   "Le chiamate sono bit con latch e spie; vengono servite quando la porta si apre a quel piano.",
+   "Collettiva selettiva: mantieni la direzione finché ci sono chiamate davanti, poi inverti.",
+   "Rallenta alla bandierina prima di una fermata; una chiamata in ritardo viene servita più tardi.",
+   "Sovraccarico, catena di sicurezza, ispezione e servizio antincendio prevalgono sul funzionamento normale."
+  ],
+  "mistakes": [
+   "Cambiare direzione prima che la porta si apra, e dimenticare la chiamata che ha causato la fermata.",
+   "Decidere «ultima chiamata» dalla posizione della cabina invece che dal piano in questione.",
+   "Fermarsi dalla velocità massima perché la decisione di rallentare è arrivata troppo tardi.",
+   "Aprire la porta tra due piani o muoversi con la porta aperta."
+  ]
+ },
+ {
+  "id": "st-basics",
+  "title": "Basi di Structured Text: VAR, :=, IF",
+  "summary": "La stessa logica del ladder, scritta come testo. Variabili, indirizzi, assegnazioni e IF.",
+  "body": "\n<h3>Perché ST?</h3>\n<p>Structured Text è il linguaggio testuale della IEC 61131-3 (CODESYS, SCL di TIA Portal, ST di Studio 5000). Il ladder è ottimo per gli interlock e per la ricerca guasti rapida. ST è migliore per i calcoli, i cicli, i dati e le sequenze lunghe. La maggior parte dei progetti reali mescola entrambi.</p>\n<h3>Struttura del programma</h3>\n<pre class=\"code\">PROGRAM PLC_PRG\nVAR\n  Start  AT %IX0.0 : BOOL;   (* un vero ingresso *)\n  StopOK AT %IX0.3 : BOOL;   (* cablato NC *)\n  Motor  AT %QX0.0 : BOOL;   (* una vera uscita *)\n  Speed  : INT := 0;         (* variabile interna con un valore iniziale *)\nEND_VAR\n\nMotor := (Start OR Motor) AND StopOK;   (* il rung di seal-in! *)\nEND_PROGRAM</pre>\n<ul>\n<li><code>VAR … END_VAR</code> dichiara ogni variabile con un <b>tipo</b>: BOOL, INT, DINT, REAL, TIME, BYTE, WORD, ARRAY, oppure un function block come TON.</li>\n<li><code>AT %IX0.0</code> lega una variabile a un indirizzo. <code>%IX</code> = bit di ingresso, <code>%QX</code> = bit di uscita, <code>%MX</code> = memory bit, <code>%IW/%QW/%MW</code> = word, <code>%IB/%QB</code> = byte. (PLC Start accetta anche I0.0 / Q0.0.)</li>\n<li><code>:=</code> assegna. <code>=</code> confronta soltanto. Ogni istruzione termina con <code>;</code></li>\n<li>Commenti: <code>(* … *)</code> oppure <code>// …</code></li>\n</ul>\n<h3>Ladder ↔ ST</h3>\n<div class=\"tbl\"><table>\n<tr><th>Ladder</th><th>ST</th></tr>\n<tr><td>Contatti in serie</td><td><code>A AND B</code></td></tr>\n<tr><td>Ramo in parallelo</td><td><code>A OR B</code></td></tr>\n<tr><td>Contatto NC</td><td><code>NOT A</code></td></tr>\n<tr><td>Coil</td><td><code>Q := …;</code></td></tr>\n<tr><td>Coil SET / RESET</td><td><code>IF S THEN Q := TRUE; END_IF</code></td></tr>\n</table></div>\n<h3>IF / ELSIF / ELSE</h3>\n[[sim:latch]]\n<div class=\"callout warn\"><b>Il classico bug di ST:</b> un’assegnazione dentro un IF senza ELSE <b>mantiene</b> il suo valore quando la condizione diventa falsa. Si comporta come un coil SET, non come un coil normale. Aggiungi un ELSE, oppure scrivi la semplice assegnazione <code>Lamp := Motor;</code>.</div>\n<div class=\"callout tip\">Nel Lab, porta la barra degli strumenti su <b>ST</b> per scrivere i tuoi programmi per qualsiasi macchina. <b>File → Insert I/O declarations</b> scrive il blocco VAR al posto tuo.</div>",
+  "takeaways": [
+   "VAR … END_VAR con un tipo per ogni cosa.",
+   ":= assegna, = confronta, ; chiude un’istruzione.",
+   "AND/OR/NOT sono i contatti in serie, in parallelo e NC."
+  ],
+  "mistakes": [
+   "Scrivere = invece di :=.",
+   "IF senza ELSE che per sbaglio fa il latch di un’uscita."
+  ],
+  "sims": {
+   "latch": {
+    "note": "Stesso comportamento del seal-in ladder: tocca START, poi STOP. Osserva Speed nei valori.",
+    "inputs": {
+     "I0.0": "START",
+     "I0.3": "STOP"
+    },
+    "outputs": {
+     "Q0.0": "Motore",
+     "Q0.1": "Spia"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-fb",
+  "title": "Timer, counter e fronti in ST",
+  "summary": "I function block sono oggetti: dichiara un’istanza, chiamala a ogni scan, leggi .Q ed .ET.",
+  "body": "\n<h3>Istanze di function block</h3>\n<pre class=\"code\">VAR\n  Delay : TON;        (* una istanza = un timer *)\n  Count : CTU;\n  Edge  : R_TRIG;\nEND_VAR\n\nDelay(IN := Switch, PT := T#3s);   (* chiamalo A OGNI scan *)\nLamp := Delay.Q;                   (* leggi le uscite con il punto *)\n\nEdge(CLK := Button);\nIF Edge.Q THEN Presses := Presses + 1; END_IF   (* una volta per pressione *)</pre>\n<ul>\n<li>Ogni istanza ha la propria memoria, quindi ti serve una nuova istanza per ogni timer.</li>\n<li>Chiama il blocco <b>in modo incondizionato a ogni scan</b>. Un timer chiamato dentro un IF che diventa falso smette di essere aggiornato.</li>\n<li>Costanti di tempo: <code>T#500ms</code>, <code>T#3s</code>, <code>T#1m30s</code>.</li>\n<li>Uscite: TON/TOF/TP hanno <code>.Q .ET</code>, CTU/CTD hanno <code>.Q .CV</code>, R_TRIG/F_TRIG hanno <code>.Q</code>, e RS/SR hanno <code>.Q1</code>.</li>\n</ul>\n[[sim:fb]]\n<div class=\"callout tip\"><b>Il trucco del generatore di impulsi:</b> <code>Blink(IN := NOT Blink.Q, PT := T#500ms);</code> si riavvia da solo e dà un impulso di uno scan ogni 0.5 s. Commutare una spia con quell’impulso la fa lampeggiare.</div>",
+  "takeaways": [
+   "Dichiara un’istanza, chiamala a ogni scan, leggi .Q / .ET / .CV.",
+   "R_TRIG dà uno scan per ogni pressione."
+  ],
+  "mistakes": [
+   "Chiamare un timer solo dentro un IF.",
+   "Condividere un’istanza di timer tra due compiti."
+  ],
+  "sims": {
+   "fb": {
+    "inputs": {
+     "I0.0": "Conteggio",
+     "I0.4": "Selettore"
+    },
+    "outputs": {
+     "Q0.0": "Ritardata",
+     "Q0.1": "Lampeggio"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-case",
+  "title": "CASE: state machine in ST",
+  "summary": "Il modo più pulito di scrivere una sequenza: un ramo CASE per ogni passo.",
+  "body": "\n<h3>Sintassi</h3>\n<pre class=\"code\">CASE Step OF\n  0:      (* riposo *)\n          IF Start THEN Step := 10; END_IF\n  10:     IF A_out THEN Step := 20; END_IF\n  20, 30: Lamp := TRUE;            (* più valori *)\n  40..49: Alarm := TRUE;           (* un intervallo *)\nELSE\n  Step := 0;                       (* qualsiasi valore inatteso *)\nEND_CASE</pre>\n<p>Viene eseguito solo il ramo che corrisponde al valore attuale, una volta per scan. Il CASE in sé non aspetta mai: un passo «aspetta» semplicemente non cambiando <code>Step</code> finché la sua condizione è vera, scan dopo scan.</p>\n<h3>Lo schema usato dai professionisti</h3>\n<ol>\n<li>Una variabile INT per il passo, numerata a decine (10, 20, 30…) così puoi inserire passi in seguito.</li>\n<li>Dentro ogni ramo, solo le <b>transizioni</b>: <code>IF condition THEN Step := next; END_IF</code></li>\n<li>Dopo il CASE, <b>decodifica le uscite</b> dal passo: <code>Y1 := Step &gt;= 10 AND Step &lt;= 50;</code> Un’assegnazione per ogni uscita, così nessuna uscita può restare bloccata attiva.</li>\n<li>Gestione di stop / guasto dopo il CASE: <code>IF NOT StopOK THEN Step := 0; END_IF</code></li>\n</ol>\n[[sim:traffic]]\n<h3>Il circuito del tuo video, in ST</h3>\n<p>Il circuito a 3 cilindri del video (A+ B+ C+, poi tutti rientrano, e si ripete), scritto con CASE. Confrontalo con la versione ladder del livello 5: stessa macchina, molto più facile da estendere.</p>\n<div class=\"open-row\" data-open=\"st-video\"></div>",
+  "takeaways": [
+   "CASE esegue un ramo per scan; i passi aspettano non cambiando Step.",
+   "Le transizioni dentro il CASE, le uscite decodificate dopo.",
+   "Numera i passi 10, 20, 30…"
+  ],
+  "mistakes": [
+   "Scrivere WHILE NOT sensor DO dentro un passo (vedi la lezione successiva).",
+   "Attivare le uscite dentro i rami e dimenticare di disattivarle."
+  ],
+  "sims": {
+   "traffic": {
+    "note": "Un solo timer, riusato in ogni stato. Attiva RUN e osserva State nei valori.",
+    "inputs": {
+     "I0.4": "RUN"
+    },
+    "outputs": {
+     "Q0.4": "Rosso",
+     "Q0.2": "Giallo",
+     "Q0.0": "Verde"
+    }
+   }
+  }
+ },
+ {
+  "id": "st-loops",
+  "title": "FOR, WHILE, REPEAT e array",
+  "summary": "I cicli vengono eseguiti per intero dentro un solo scan. Usali per i dati, mai per aspettare.",
+  "body": "\n<h3>Array</h3>\n<pre class=\"code\">VAR\n  Levels : ARRAY[1..10] OF INT;\n  Occ    : ARRAY[0..3] OF BOOL := [FALSE, TRUE, FALSE, FALSE];\nEND_VAR\nLevels[3] := 42;</pre>\n<p>Un indice fuori dai limiti è un <b>errore di runtime</b>. Alcuni PLC si fermano (S7-1500, Studio 5000), e PLC Start lo mostra così. Altri (CODESYS, TwinCAT senza controllo dei limiti) continuano a girare e sovrascrivono in silenzio altri dati, che è peggio.</p>\n<h3>FOR: un numero noto di volte</h3>\n<pre class=\"code\">Sum := 0;\nFOR i := 1 TO 10 DO\n  Sum := Sum + Levels[i];\nEND_FOR\nAverage := Sum / 10;\n\nFOR i := 10 TO 1 BY -1 DO … END_FOR   (* conteggio all’indietro *)</pre>\n[[sim:for]]\n<h3>WHILE: finché vale una condizione</h3>\n<pre class=\"code\">i := 0;\nWHILE i &lt; 4 DO\n  IF NOT Occ[i] THEN EXIT; END_IF   (* EXIT esce dal ciclo *)\n  i := i + 1;\nEND_WHILE\n(* i = primo posto libero, oppure 4 se sono tutti occupati *)</pre>\n<h3>REPEAT: almeno una volta</h3>\n<pre class=\"code\">REPEAT\n  n := n * 2;\nUNTIL n &gt; 1000\nEND_REPEAT</pre>\n<h3>La regola che conta di più</h3>\n<p>Un ciclo viene eseguito <b>per intero dentro un solo scan</b>. Mentre gira, il PLC non legge nuovi ingressi né scrive le uscite, quindi <code>WHILE NOT Sensor DO … END_WHILE</code> non potrà mai vedere il sensore cambiare. Il ciclo gira finché il <b>watchdog</b> ferma la CPU. Provalo:</p>\n[[sim:wd]]\n<div class=\"callout warn\"><b>Non aspettare mai in un ciclo.</b> Per aspettare qualcosa usa un passo CASE (o un timer) che controlla la condizione una volta per scan.</div>\n<div class=\"callout where\"><b>Dove i cicli vanno bene:</b> sommare o mediare campioni, cercare in una tabella di ricette, far scorrere i dati di tracking lungo un nastro, copiare blocchi di dati, controllare tutti gli allarmi in un array.</div>",
+  "takeaways": [
+   "FOR = conteggio noto, WHILE = prima la condizione, REPEAT = almeno una volta, EXIT = esci.",
+   "I cicli finiscono dentro un solo scan, quindi non aspettare mai gli ingressi in un ciclo.",
+   "Indice dell’array fuori intervallo = errore del PLC."
+  ],
+  "mistakes": [
+   "WHILE i < 4 AND Occ[i] … legge Occ[4], perché ST valuta entrambi i lati di AND.",
+   "Aspettare un sensore in un WHILE: arresto del watchdog."
+  ],
+  "sims": {
+   "for": {
+    "note": "Attiva due selettori qualsiasi: si accendono due spie. Il primo FOR conta, il secondo costruisce lo schema della barra.",
+    "inputs": {
+     "I0.4": "S1",
+     "I0.5": "S2",
+     "I0.6": "S3",
+     "I0.7": "S4"
+    },
+    "outputs": {
+     "Q0.0": "L1",
+     "Q0.1": "L2",
+     "Q0.2": "L3",
+     "Q0.3": "L4"
+    }
+   },
+   "wd": {
+    "note": "Premi Go con Sensor spento: il watchdog ferma il PLC. Premi reset (↺) per riavviarlo.",
+    "inputs": {
+     "I0.0": "Go",
+     "I0.4": "Sensor"
+    },
+    "outputs": {
+     "Q0.0": "Spia"
+    }
+   }
+  }
+ }
+]

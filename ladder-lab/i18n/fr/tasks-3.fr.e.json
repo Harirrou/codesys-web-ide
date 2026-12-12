@@ -1,0 +1,251 @@
+[
+ {
+  "id": "lift-1",
+  "level": 6,
+  "plant": "lift",
+  "title": "Ascenseur d’immeuble 1/7 : aller à un étage",
+  "brief": "Voici l’ascenseur d’immeuble à 5 niveaux (G pour le rez-de-chaussée, 1, 2, 3, 4). Commencez simple : un bouton cabine envoie la cabine à cet étage. Mémorisez l’<b>étage cible</b> dans MW1 et le <b>dernier étage vu par la cabine</b> dans MW0 (à partir des capteurs de zone de porte I2.0 … I2.4). Faites tourner le treuil en MONTÉE tant que la cible est au-dessus, en DESCENTE tant qu’elle est en dessous, et arrêtez <b>exactement quand le capteur de l’étage cible s’active</b>. Affichez l’étage sur l’indicateur de la cabine : <b>MW20</b> = MW0. Ne roulez que porte fermée (I3.5) ; dans cet exercice, la porte reste fermée. Petite vitesse uniquement (laissez la GRANDE vitesse à OFF).",
+  "hints": [
+   "Cinq réseaux NO(I2.k) MOV(k,MW0) tiennent la position à jour. Cinq réseaux NO(I0.k) MOV(k,MW1) mémorisent la cible.",
+   "MONTÉE = CMP(MW1>MW0) ET porte fermée ET NON treuil DESCENTE. Quand la cabine atteint le capteur cible, MW0 devient égal à MW1 et la comparaison devient fausse : la cabine s’arrête d’elle-même.",
+   "Affichage : NO(SM0.0) MOV(MW0,MW20) (SM0.0 est toujours à 1)."
+  ],
+  "tests": [
+   "Monte à l’étage 3 et s’arrête à niveau",
+   "Redescend au niveau G",
+   "L’affichage compte les étages en route",
+   "Une nouvelle cible en cours de route est prise en compte"
+  ]
+ },
+ {
+  "id": "lift-2",
+  "level": 6,
+  "plant": "lift",
+  "title": "Ascenseur d’immeuble 2/7 : l’opérateur de porte",
+  "brief": "Ajoutez la <b>porte</b>. Elle a un moteur à deux sens (OUVERTURE Q0.3, FERMETURE Q0.4) et deux fins de course (ouverte I3.4, fermée I3.5) : faites tourner chaque sens <b>jusqu’à son fin de course</b>. Écrivez-la comme une petite machine à états dans <b>MW2</b> : 0 fermée, 1 en ouverture, 2 ouverte, 3 en fermeture. Quand la cabine <b>arrive</b> à sa cible, ouvrez la porte, laissez-la ouverte <b>3 s</b>, puis fermez-la. Un bouton cabine de l’étage où se trouve la cabine ouvre aussi la porte. Le <b>bouton d’ouverture de porte</b> (I0.5) la maintient ouverte ; le <b>bouton de fermeture de porte</b> (I0.6) la ferme aussitôt. Si la <b>cellule</b> (I3.3) est coupée ou si le bouton d’ouverture est enfoncé pendant la fermeture, <b>rouvrez</b>. La cabine ne peut rouler que porte fermée et sans demande en attente ; un bref <b>gong</b> (Q0.5) retentit pendant l’ouverture de la porte.",
+  "hints": [
+   "Un bit de demande d’ouverture M0.2 : SET à l’arrivée, sur un bouton cabine de l’étage où se trouve la cabine, ou sur le bouton d’ouverture. La transition de porte 0 → 1 prend la demande et la remet à 0.",
+   "« Arrivée » ne doit pas se déclencher à la mise sous tension : mémorisez que la cabine a roulé (SET d’un bit tant qu’une sortie treuil est active) et n’ouvrez que lorsqu’elle s’est arrêtée à niveau à la cible APRÈS avoir roulé.",
+   "La temporisation d’ouverture TON(T0,3s) tourne dans l’état 2 avec NC(bouton d’ouverture) en série : maintenir le bouton garde la temporisation à zéro.",
+   "Prêt à rouler = état de porte 0 ET fin de course fermée ET pas de demande. Mettez-le en série dans les deux réseaux du treuil."
+  ],
+  "tests": [
+   "Arrive, ouvre, attend 3 s, ferme",
+   "Ne bouge jamais porte ouverte",
+   "Le bouton de cet étage ouvre la porte",
+   "La cellule rouvre la porte en fermeture",
+   "Le bouton de fermeture raccourcit l’attente",
+   "Le bouton d’ouverture maintient la porte ouverte"
+  ]
+ },
+ {
+  "id": "lift-3",
+  "level": 6,
+  "plant": "lift",
+  "title": "Ascenseur d’immeuble 3/7 : mémoriser les appels",
+  "brief": "Un vrai ascenseur mémorise <b>tous</b> les appels et les sert dans un ordre logique. Remplacez la cible unique par une <b>mémoire d’appels</b> : chaque bouton cabine met un bit à 1 et allume son <b>voyant d’appel</b> (Q2.0 … Q2.4). La cabine garde un <b>sens de marche</b> (MONTÉE ou DESCENTE) : elle continue dans ce sens tant qu’il reste des appels devant elle, en s’arrêtant à chaque étage appelé, et seulement ensuite fait demi-tour. Un appel est <b>servi</b> (bit et voyant éteints) quand la porte s’ouvre à cet étage. Gardez toutes les règles de porte de la partie 2.",
+  "hints": [
+   "Deux bits de synthèse : « appels au-dessus de la cabine » = OU de (appel k ET MW0 < k), « appels en dessous » = OU de (appel k ET MW0 > k).",
+   "Mémoires de sens : SET MONTÉE s’il y a des appels au-dessus et pas en descente ; SET DESCENTE s’il y a des appels en dessous et pas en montée. Remettez un sens à 0 quand plus rien ne reste dans ce sens et que la cabine est arrêtée porte fermée. Maintenez-le tant que la porte est ouverte, sinon la cabine oublie pourquoi elle s’est arrêtée.",
+   "« Arrêt ici » = à niveau à l’étage k ET appel k. Sortez-le des réseaux du treuil et utilisez-le pour demander l’ouverture de la porte.",
+   "N’autorisez un départ que s’il y a vraiment des appels dans ce sens (ou si la cabine roule déjà), sinon la cabine peut partir dans un ancien sens."
+  ],
+  "tests": [
+   "Les appels sont mémorisés, allumés et servis dans l’ordre",
+   "Garde son sens : d’abord les appels en montée, puis en descente",
+   "Le bouton de cet étage ouvre la porte",
+   "La cellule rouvre la porte en fermeture"
+  ]
+ },
+ {
+  "id": "lift-4",
+  "level": 6,
+  "plant": "lift",
+  "title": "Ascenseur d’immeuble 4/7 : appels paliers, collective sélective",
+  "brief": "Place aux <b>boutons paliers</b> : MONTÉE de G à 3, DESCENTE de 1 à 4, chacun avec un voyant (Q3.0 … Q3.7). C’est la <b>manœuvre collective sélective</b>, le standard des ascenseurs de personnes : en montée, la cabine s’arrête pour les appels cabine et les appels paliers <b>MONTÉE</b> ; elle passe les appels paliers DESCENTE et les sert au retour. Un appel DESCENTE n’est servi en montée que s’il est l’appel le plus <b>haut</b> (rien au-dessus de cet étage), et un appel MONTÉE n’est servi en descente que s’il est le plus bas. Un appel palier est servi quand la porte s’ouvre à cet étage dans son sens. Les <b>flèches de palier</b> (Q1.0 ▲, Q1.1 ▼) indiquent le sens de marche.",
+  "hints": [
+   "Pour chaque étage, un bit « un appel ici » (cabine OU palier montée OU palier descente) simplifie « appels au-dessus / en dessous de la cabine ».",
+   "Créez aussi des bits « appels au-dessus de l’étage k » et « appels en dessous de l’étage k ». Un appel DESCENTE en k demande un arrêt si la cabine n’est PAS en montée, ou s’il n’y a pas d’appel au-dessus de l’étage k (et non au-dessus de la cabine !). Avec « au-dessus de la cabine », une cabine rapide s’en aperçoit trop tard.",
+   "Effacez l’appel palier avec la même condition que celle utilisée pour s’y arrêter."
+  ],
+  "tests": [
+   "Un appel palier fait venir la cabine",
+   "En montée, elle ne s’arrête que pour les appels MONTÉE, l’appel DESCENTE plus tard",
+   "Passe un appel DESCENTE en montant vers un appel plus haut",
+   "Les flèches indiquent le sens",
+   "Garde son sens : d’abord les appels en montée, puis en descente"
+  ]
+ },
+ {
+  "id": "lift-5",
+  "level": 6,
+  "plant": "lift",
+  "title": "Ascenseur d’immeuble 5/7 : deux vitesses et ralentissement",
+  "brief": "Les passagers veulent aller vite. Roulez en <b>GRANDE vitesse</b> (Q0.2 avec la sortie du treuil, 4× plus rapide) et passez en petite vitesse à l’<b>écran de ralentissement</b> avant l’étage où la cabine va s’arrêter : I3.0 est actif sur les derniers 0.35 étage <b>sous</b> chaque étage (en montée), I3.1 sur les derniers 0.35 étage <b>au-dessus</b> de chaque étage (en descente). S’arrêter à pleine vitesse est un <b>arrêt brutal</b> (compté sur la machine) : il ne doit y en avoir aucun. Un appel qui arrive quand la cabine a déjà passé le point de ralentissement n’est pas servi tout de suite : la cabine passe et revient le chercher.",
+  "hints": [
+   "Prochain arrêt en montée = l’étage au-dessus de MW0 demande un arrêt : OU de (MW0 = k−1 ET l’étage k demande un arrêt). Pareil en descente.",
+   "Mémorisez « lent » (SET) sur le front montant de l’écran quand l’étage suivant demande un arrêt. N’effacez cette mémoire que lorsque la cabine est arrêtée à niveau à un étage.",
+   "La cabine peut aussi démarrer à l’arrêt à l’intérieur d’un écran (après un stop cabine ou une inspection) : elle doit alors démarrer en petite vitesse.",
+   "Mettez NC(GRANDE vitesse) dans « arrêt ici » : un appel qui arrive trop tard est passé à pleine vitesse au lieu de provoquer un arrêt brutal."
+  ],
+  "tests": [
+   "Roule en GRANDE vitesse et s’arrête en douceur à l’étage 4",
+   "Passe en petite vitesse à l’écran de ralentissement",
+   "Descente avec deux arrêts, sans arrêt brutal",
+   "Un appel trop tardif est servi ensuite",
+   "En montée, elle ne s’arrête que pour les appels MONTÉE, l’appel DESCENTE plus tard"
+  ]
+ },
+ {
+  "id": "lift-6",
+  "level": 6,
+  "plant": "lift",
+  "title": "Ascenseur d’immeuble 6/7 : surcharge, stop cabine, inspection",
+  "brief": "Fonctions de sécurité et de maintenance. <b>Surcharge</b> (I3.2) : la porte reste ouverte (et se rouvre si elle était en fermeture), l’<b>avertisseur</b> Q0.6 sonne, la cabine ne démarre pas. <b>Interrupteur stop cabine</b> (I0.7, NF, dans la chaîne de sécurité) : enfoncé = le treuil s’arrête aussitôt ; relâché = la cabine repart. <b>Mode inspection</b> (I3.7) pour le technicien de maintenance : le fonctionnement normal s’arrête, aucun nouvel appel n’est accepté, les portes ne s’ouvrent plus automatiquement, et la cabine ne bouge que tant que <b>Inspection MONTÉE</b> (I4.0) ou <b>DESCENTE</b> (I4.1) est maintenu, en petite vitesse, porte fermée, jamais au-delà de l’étage 4 ni sous le niveau G.",
+  "hints": [
+   "Ajoutez NC(surcharge) à la temporisation d’ouverture, à « prêt à rouler » et au bouton de fermeture ; ajoutez une branche surcharge à « rouvrir ».",
+   "L’interrupteur stop cabine se met en série avec les deux sorties du treuil, comme dernier contact de chaque réseau. Dans un vrai ascenseur, cet interrupteur fait partie de la chaîne de sécurité câblée et l’automate ne fait que le lire.",
+   "Inspection : une branche de plus dans chaque réseau du treuil : NO(I3.7) NO(I4.0) NC(à niveau 4) NO(porte fermée). Ajoutez NC(I3.7) à « prêt », à la GRANDE vitesse, à l’enregistrement des appels et à l’ouverture automatique de la porte."
+  ],
+  "tests": [
+   "Surcharge : la porte reste ouverte, avertisseur, pas de départ",
+   "La surcharge rouvre une porte en fermeture",
+   "L’interrupteur stop cabine arrête la cabine",
+   "Inspection : action maintenue, petite vitesse, pas d’appels",
+   "Retour au service normal après l’inspection",
+   "Roule en GRANDE vitesse et s’arrête en douceur à l’étage 4"
+  ]
+ },
+ {
+  "id": "lift-7",
+  "level": 6,
+  "plant": "lift",
+  "title": "Ascenseur d’immeuble 7/7 : manœuvre pompiers, l’ascenseur complet",
+  "brief": "Dernière étape : le <b>rappel pompiers</b> (phase I, exigé par les normes d’ascenseurs comme EN 81-73 / ASME A17.1). Quand la clé service pompiers (I3.6) est tournée : le voyant pompiers Q0.7 s’allume, <b>tous les appels sont annulés</b> et les nouveaux sont ignorés, et la cabine revient <b>sans arrêt au niveau G</b>. Une cabine en montée s’arrête à l’étage suivant possible <b>sans ouvrir la porte</b> et repart dans l’autre sens. Une cabine à l’arrêt porte ouverte ferme la porte et part. Au niveau G, la porte s’ouvre et <b>reste ouverte</b> (la cabine est garée pour les pompiers). Quand la clé est ramenée, le service normal reprend. C’est l’ascenseur d’immeuble complet.",
+  "hints": [
+   "En service pompiers, G devient « l’appel » : « appels en dessous » reçoit une branche NO(I3.6) NC(à niveau G), et l’étage G demande toujours un arrêt en service pompiers.",
+   "Une cabine en montée garde son sens tant qu’elle roule ; faites demander un arrêt à chaque étage en service pompiers ET en montée, pour qu’elle s’arrête à l’étage suivant (lentement, via la logique des écrans).",
+   "Deux bits intermédiaires : pompiers ET pas au niveau G → pas d’ouverture automatique de la porte ; pompiers ET au niveau G → porte maintenue ouverte (en série avec la temporisation d’ouverture et le bouton de fermeture).",
+   "Un seul réseau peut remettre à 0 les 13 bits d’appel : plusieurs sorties RST en parallèle."
+  ],
+  "tests": [
+   "Rappel pompiers : la porte se ferme, sans arrêt jusqu’à G, garée porte ouverte",
+   "Les appels sont annulés et ignorés",
+   "En montée : s’arrête à l’étage suivant sans ouvrir, puis redescend",
+   "Au niveau G porte fermée : ouvre et se gare",
+   "Service normal une fois la clé ramenée",
+   "Surcharge : la porte reste ouverte, avertisseur, pas de départ",
+   "En montée, elle ne s’arrête que pour les appels MONTÉE, l’appel DESCENTE plus tard"
+  ]
+ },
+ {
+  "id": "track-2",
+  "level": 6,
+  "plant": "tracking",
+  "title": "Suivi de pièces 2/3 : étiqueter les bonnes, éjecter les mauvaises, compter",
+  "brief": "Ajoutez l’<b>imprimante d’étiquettes</b> à <b>inspection + 3</b> : imprimez (Q0.1) sur chaque pièce <b>bonne</b> quand son logement est aligné, jamais sur les pièces mauvaises ni sur les logements vides. Comptez les pièces bonnes dans <b>MW10</b> et les mauvaises dans <b>MW11</b> (une fois par logement). Gardez la soufflette d’éjection de la partie 1.",
+  "hints": [
+   "Utilisez un second registre pour les pièces BONNES (présente ET bonne), par ex. SHRB(M0.3,M12.0,8). L’imprimante utilise M12.3, la soufflette M10.6.",
+   "Comptez sur le front de la came : P(I0.2) NO(bonne) ADD(MW10,1,MW10). Sans le front, le compteur ajouterait 1 à chaque cycle.",
+   "Un registre par information, c’est la conception la plus simple. Les vraies lignes suivent aussi des identifiants de pièces ou des mesures dans des mots (une FIFO)."
+  ],
+  "tests": [
+   "Pièces bonnes étiquetées, pièces mauvaises soufflées",
+   "Les logements vides ne reçoivent pas d’étiquette",
+   "Compte les pièces bonnes dans MW10",
+   "Compte les pièces mauvaises dans MW11",
+   "Résiste à STOP / START"
+  ]
+ },
+ {
+  "id": "track-3",
+  "level": 6,
+  "plant": "tracking",
+  "title": "Suivi de pièces 3/3 : alarme qualité",
+  "brief": "Le service qualité veut savoir tout de suite quand la production dérape : <b>trois pièces mauvaises d’affilée</b> à la caméra doivent <b>arrêter le convoyeur</b> et <b>faire clignoter le voyant alarme</b> (Q0.4). START est refusé jusqu’à un appui sur <b>RESET</b> (I0.5). Après RESET et START, les pièces mauvaises déjà sur le tapis doivent toujours être éjectées correctement. Le registre garde l’historique : utilisez trois de ses bits à la fois.",
+  "hints": [
+   "Trois d’affilée = les trois bits les plus récents du registre des mauvaises : M10.0, M10.1 et M10.2 tous à 1.",
+   "Testez-le sur le front de la came, après le réseau de décalage. Si vous le testez à chaque cycle, l’alarme revient aussitôt après RESET, car les trois bits mauvais sont toujours dans le registre.",
+   "Mettez NC(alarme) dans la mémoire de marche pour que le convoyeur s’arrête et que START ne puisse pas le relancer."
+  ],
+  "tests": [
+   "Trois mauvaises d’affilée : le convoyeur s’arrête, l’alarme clignote",
+   "RESET, START : le lot est toujours éjecté correctement",
+   "Une production normale ne déclenche pas d’alarme"
+  ]
+ },
+ {
+  "id": "furn-4",
+  "level": 6,
+  "plant": "furnace",
+  "title": "Four 4/4 : cycle de traitement thermique avec soufflante (sortie analogique)",
+  "brief": "Un cycle de traitement thermique complet. <b>START</b> : chauffer jusqu’à la consigne, <b>maintenir 20 s</b> une fois la température arrivée à consigne − 5, puis <b>refroidir</b> avec la soufflante de refroidissement pilotée par un variateur de vitesse. Le variateur prend sa vitesse sur la <b>sortie analogique AQW4</b> (0 … 27648 = 0 … 100 %) : <b>100 %</b> à 150 °C et au-delà, puis une droite qui descend jusqu’à <b>20 % à 50 °C</b>. En dessous de 50 °C, le cycle est terminé : soufflante arrêtée, voyant prêt allumé. STOP ou toute alarme interrompt le cycle. Gardez toutes les alarmes de la partie 3.",
+  "hints": [
+   "Mot d’étape : 0 repos, 1 chauffe, 2 maintien (TON 20 s), 3 refroidissement. Le thermostat fonctionne aux étapes 1 et 2.",
+   "Droite passant par (50 °C, 5530) et (150 °C, 27648) : vitesse = (T − 50) × 221 + 5530. Vérifiez la plage : (150 − 50) × 221 = 22100, cela tient dans un mot.",
+   "Calculez dans un mot (MW31) à l’étape 3, mettez-le à 0 en dehors de l’étape 3, et copiez-le dans AQW4 à chaque cycle."
+  ],
+  "tests": [
+   "Chauffe, maintient 20 s, puis la soufflante tourne à 100 %",
+   "La soufflante ralentit à mesure que le four refroidit",
+   "Sous 50 °C : terminé, soufflante arrêtée, voyant prêt",
+   "STOP interrompt le cycle et arrête la soufflante",
+   "Rupture de fil : chauffage coupé, déclenchement sécurité, l’alarme clignote"
+  ]
+ },
+ {
+  "id": "weigh-2",
+  "level": 6,
+  "plant": "weigher",
+  "title": "Ensachage 2/2 : automatique, contrôle de tolérance, auto-apprentissage",
+  "brief": "Passez en automatique : après START, chaque nouveau sac se remplit tout seul, jusqu’à STOP. Après stabilisation, <b>contrôlez</b> le poids net : dans 25.00 ± 0.05 kg → <b>voyant OK</b>, comptage dans <b>MW12</b> ; sinon → <b>voyant hors tolérance</b>, comptage dans <b>MW13</b>. Ensuite, faites <b>apprendre</b> la peseuse : la jetée change quand la matière devient plus humide (essayez l’action). Après chaque sac, corrigez la valeur de jetée de l’erreur mesurée, pour que le sac suivant soit de nouveau juste.",
+  "hints": [
+   "Gardez la valeur de jetée dans un mot (au départ 12, soit 0.12 kg, initialisée au premier cycle avec SM0.1) et le point de coupure du petit débit = 2500 − jetée.",
+   "Erreur = net − 2500 après stabilisation. Nouvelle jetée = jetée + erreur. Si un sac sort 0.06 kg trop lourd, coupez 0.06 kg plus tôt la fois suivante.",
+   "Ignorez les erreurs aberrantes (un sac renversé) : n’apprenez que lorsque l’erreur est faible. Les vrais régulateurs de remplissage font exactement cela, souvent avec seulement la moitié de l’erreur pour corriger en douceur."
+  ],
+  "tests": [
+   "Enchaîne les sacs, tous bons",
+   "Matière plus humide : se corrige après un sac",
+   "Sac hors tolérance : voyant rouge, compté",
+   "STOP ferme les trappes"
+  ]
+ },
+ {
+  "id": "drive-line",
+  "level": 6,
+  "plant": "vfdline",
+  "title": "Blocs réutilisables 3/3 : une ligne de convoyeurs avec un seul bloc variateur",
+  "brief": "Maintenant les trois convoyeurs. La logique variateur de la partie 2 est la même pour chaque variateur : mettez-la dans un bloc <b>FB_Drive</b> (ordre de marche avec Ready, vitesse minimale 20 %, surveillance du retour d’état, alarme, impulsion d’acquittement de défaut) et <b>appelez-le trois fois (CALL)</b>. Le programme principal ne fait que la <b>logique de ligne</b> : <b>démarrage de l’aval vers l’amont</b> (convoyeur 3, puis 2 quand 3 tourne depuis 1 s, puis 1 quand 2 tourne depuis 1 s), et si un convoyeur s’arrête ou passe en défaut, <b>tout ce qui est en amont s’arrête aussitôt</b>, sinon les cartons s’accumulent au transfert. STOP arrête la ligne ; toute alarme variateur l’arrête et fait clignoter le voyant défaut ; RESET acquitte.",
+  "hints": [
+   "Paramètres de FB_Drive : IN Run, Speed (INT), Reset, Ready, Running, Fault ; OUT Cmd, ResetCmd, SpeedRef (INT), Alarm. Raccordez-les à I1.x / Q1.x / AQW2 pour le variateur 1, I2.x / Q2.x / AQW4 pour le variateur 2, I3.x / Q3.x / AQW6 pour le variateur 3.",
+   "Chaîne de démarrage : demande 3 = ligne en marche ; demande 2 = ligne ET variateur 3 en marche depuis 1 s ; demande 1 = demande 2 ET variateur 2 en marche depuis 1 s. Un convoyeur aval qui s’arrête retire automatiquement les demandes en amont.",
+   "Une instance par variateur (Drive1, Drive2, Drive3). Si vous corrigez un bug dans FB_Drive, les trois variateurs en profitent : c’est tout l’intérêt des blocs."
+  ],
+  "tests": [
+   "Démarre de l’aval vers l’amont : 3, puis 2, puis 1",
+   "Les cartons traversent toute la ligne",
+   "Vitesse donnée par le potentiomètre, minimum 20 %, sur les trois variateurs",
+   "Bourrage sur le convoyeur 2 : tout l’amont s’arrête aussitôt",
+   "Le variateur 2 ne répond pas : alarme, le convoyeur 1 ne démarre jamais",
+   "STOP arrête la ligne sans accumulation"
+  ]
+ },
+ {
+  "id": "pid-1",
+  "level": 6,
+  "plant": "booster",
+  "title": "PID 1/2 : pression avec un régulateur P",
+  "brief": "Un surpresseur maintient la pression d’eau dans un immeuble. Le capteur de pression (IO-Link) mesure en <b>0.01 bar</b> (AIW0 = 400 signifie 4.00 bar). START / STOP commandent le variateur de la pompe (Q0.0, seulement si le variateur est prêt). Utilisez l’instruction <b>PID</b> : PV = AIW0, SP = <b>400</b> (mettez-la dans MW20), OUT = la consigne de vitesse de la pompe AQW0. Essayez-le d’abord en <b>régulateur P</b> pur : Ti = 0, Td = 0, Kp = 1. Maintenez la pression entre 3.0 et 4.2 bar, et observez la courbe : où se stabilise-t-elle ?",
+  "hints": [
+   "Un seul réseau : NO(pompe en marche) PID(AIW0,MW20,AQW0,1,0,0). Quand le réseau est faux, le PID se désactive et sa sortie passe à 0.",
+   "Un régulateur P a besoin d’un écart pour produire une sortie : pour faire tourner la pompe à 80 % avec Kp = 1 % par 0.01 bar, la pression doit être trop basse de 0.8 bar. Cet écart qui reste, c’est l’erreur statique (offset).",
+   "Essayez un Kp plus grand dans le Labo : l’erreur statique diminue, mais la pression se met à osciller. La partie 2 supprime proprement l’erreur statique."
+  ],
+  "tests": [
+   "Monte en pression (entre 3.0 et 4.2 bar)",
+   "Toujours dans la plage quand plus de robinets s’ouvrent",
+   "STOP : pompe arrêtée, consigne de vitesse à 0"
+  ]
+ }
+]

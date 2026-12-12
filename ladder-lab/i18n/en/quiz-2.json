@@ -1,0 +1,2402 @@
+[
+ {
+  "bank": "QUIZ",
+  "i": 274,
+  "q": "Which output card can switch a 230 V AC lamp?",
+  "a": [
+   "A relay output or a triac output",
+   "A PNP transistor output only",
+   "An NPN transistor output only",
+   "Any card: the voltage does not matter"
+  ],
+  "why": "Transistor outputs are for 24 V DC. Relay contacts and triacs can switch AC."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 275,
+  "q": "A 2-wire sensor is off, but the input still reads 1. What helps?",
+  "a": [
+   "A bleeder resistor from input to 0 V",
+   "A flyback diode across the sensor wires",
+   "A bigger fuse in the sensor supply",
+   "A longer cable to the input card"
+  ],
+  "why": "The sensor leaks about 1.5 mA when off. The resistor takes this current around the input."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 276,
+  "q": "The PLC must switch a 10 A heater. The output card gives 2 A at most. What do you do?",
+  "a": [
+   "Let the output switch a contactor",
+   "Wire two outputs in parallel instead",
+   "Use a thicker wire to the heater",
+   "Pulse the output very quickly"
+  ],
+  "why": "An interposing contactor: the PLC switches 0.1 A, the contactor switches the 10 A from its own fuse."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 277,
+  "q": "On an HMI, which button type is right for START?",
+  "a": [
+   "Momentary: 1 only while pressed",
+   "Set: becomes 1 and then stays 1",
+   "Toggle: flips at each new touch",
+   "Any type: the PLC sorts it out"
+  ],
+  "why": "A bit that stays 1 can restart the machine by itself after a stop or a power cut."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 278,
+  "q": "The \"pump running\" lamp on the HMI should be linked to which tag?",
+  "a": [
+   "The pump output of the PLC",
+   "The START button bit of the HMI",
+   "The STOP button bit",
+   "The alarm bit of the pump"
+  ],
+  "why": "The lamp must show what the pump really does, not what the operator asked for."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 279,
+  "q": "Why do good HMI screens use a grey background?",
+  "a": [
+   "So alarms in colour stand out",
+   "So the screen uses less power",
+   "So the panel is cheaper to make",
+   "So the screen refreshes faster"
+  ],
+  "why": "If everything is colourful, the eye does not find the one red alarm. Colour is kept for abnormal states."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 280,
+  "q": "Which bits are 1 in the hex number 16#000A?",
+  "a": [
+   "Bits 1 and 3",
+   "Bits 0 and 2",
+   "Bits 2 and 4",
+   "Bits 1 and 2"
+  ],
+  "why": "A is 10 = 8 + 2 = binary 1010. Counting from 0 on the right: bit 1 and bit 3."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 281,
+  "q": "MW10 holds 16#12AB. What is the result of WAND(MW10,16#00FF,MW12)?",
+  "a": [
+   "16#00AB",
+   "16#1200",
+   "16#12FF",
+   "16#FFAB"
+  ],
+  "why": "AND keeps only the bits where the mask has a 1: here the low byte."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 282,
+  "q": "You want to switch bit 7 of a word on and leave the other bits as they are. Which operation?",
+  "a": [
+   "OR with 16#0080",
+   "AND with 16#0080",
+   "XOR with 16#FF7F",
+   "AND with 16#FF7F"
+  ],
+  "why": "OR sets the bits that are 1 in the mask and does not touch the others."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 283,
+  "q": "A PROFIdrive drive gets 16#047F from the first PLC scan and does not start. Why?",
+  "a": [
+   "It must first see the ON bit as 0",
+   "The word is too big for this drive",
+   "Bit 10 must be 0 to start",
+   "It needs 16#FFFF to start"
+  ],
+  "why": "The drive needs 16#047E first, then 16#047F: an edge on bit 0. It must not start by itself at power-up."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 284,
+  "q": "A thumbwheel shows 1234 in BCD. What do you read if you take the word as a normal number?",
+  "a": [
+   "4660",
+   "1234",
+   "4321",
+   "0"
+  ],
+  "why": "BCD 1234 is the bit pattern 16#1234, and 16#1234 as a number is 4660. Convert with BCD_I."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 285,
+  "q": "NORM_X(0,AIW0,27648,MR0) and AIW0 is 13824. What is in MR0?",
+  "a": [
+   "0.5",
+   "50.0",
+   "13824.0",
+   "2.0"
+  ],
+  "why": "NORM_X answers where the value is between min and max, as 0.0 … 1.0. Half-way is 0.5."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 286,
+  "q": "MR0 is 2.9. What does TRUNC(MR0,MW0) write?",
+  "a": [
+   "2",
+   "3",
+   "2.9",
+   "29"
+  ],
+  "why": "TRUNC cuts the decimals off. ROUND would give 3."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 287,
+  "q": "Why should you not test a REAL with \"equal\"?",
+  "a": [
+   "Tiny rounding errors make it miss",
+   "REAL numbers cannot be compared at all",
+   "The PLC stops with a type error",
+   "Equal is slower than less-than"
+  ],
+  "why": "0.1 added ten times is 1.0000001 in floating point, not 1.0. Use limits or a window."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 288,
+  "q": "The PLC cycle time is 40 ms. A sensor gives a pulse of 5 ms. What will the main program see?",
+  "a": [
+   "Sometimes the pulse, mostly nothing",
+   "Every single pulse, only a little bit late",
+   "Every pulse, but twice each",
+   "A pulse of exactly 40 ms"
+  ],
+  "why": "The inputs are read once per cycle. A 5 ms pulse is seen only if it happens to be there at that moment."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 289,
+  "q": "Where should a PID block be called?",
+  "a": [
+   "In a periodic task with a fixed time",
+   "In the main program, on every single cycle",
+   "In a hardware interrupt of a sensor",
+   "In the startup code, one time only"
+  ],
+  "why": "PID maths uses the time between calls. Only a periodic task makes that time exact."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 290,
+  "q": "A program has a loop that waits until a sensor comes on. The sensor is broken. What happens?",
+  "a": [
+   "The watchdog stops the CPU",
+   "The loop ends after ten tries",
+   "The CPU skips that one rung",
+   "The sensor input is forced on"
+  ],
+  "why": "The cycle never ends, the cycle time limit is passed, and the CPU goes to STOP with all outputs off."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 291,
+  "q": "What does an interrupt do to the main program?",
+  "a": [
+   "It pauses it, runs, then lets it go on",
+   "It ends it and then starts a whole new cycle",
+   "It waits until the cycle has ended",
+   "It runs beside it on a second CPU"
+  ],
+  "why": "A higher priority program takes the CPU at once. The main program continues where it stopped."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 292,
+  "q": "In the risk graph, what do S, F and P stand for?",
+  "a": [
+   "Severity, frequency, possibility to avoid",
+   "Safety, function and the performance level",
+   "Speed, force, position of the hazard",
+   "Sensor, feedback, power contactor"
+  ],
+  "why": "How bad is the injury, how often is someone there, and can the person avoid it."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 293,
+  "q": "Serious injury, operator there often, no chance to avoid it. Which performance level is required?",
+  "a": [
+   "PL e",
+   "PL c",
+   "PL a",
+   "PL b"
+  ],
+  "why": "S2, F2, P2 is the worst path of the graph: the highest level, e."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 294,
+  "q": "What is the main difference between a Category 1 and a Category 3 safety circuit?",
+  "a": [
+   "Category 3 has two channels",
+   "Category 3 uses a normal PLC",
+   "Category 3 needs no E-stop",
+   "Category 3 works without power"
+  ],
+  "why": "With two channels a single fault does not stop the safety function. Category 1 has one well-tried channel."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 295,
+  "q": "What is a stop category 1?",
+  "a": [
+   "A controlled stop, then power off",
+   "Power off at once, the motor coasts",
+   "A controlled stop, power stays on",
+   "A stop by the operator's stop button"
+  ],
+  "why": "Category 0 cuts power at once. Category 1 brakes first. Category 2 keeps the power on at standstill."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 296,
+  "q": "What do you set first in a new drive?",
+  "a": [
+   "The motor data from the nameplate",
+   "The colours of the keypad display",
+   "The address of the PLC network",
+   "The password for the parameters"
+  ],
+  "why": "Voltage, current, frequency and speed. Everything else in the drive is calculated from them."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 297,
+  "q": "A drive trips with 'overvoltage' every time a heavy fan stops. What helps?",
+  "a": [
+   "A longer ramp-down time",
+   "A shorter ramp-down time",
+   "A higher maximum frequency",
+   "A lower motor rated current"
+  ],
+  "why": "The fan drives the motor, which feeds energy back. A longer ramp or a braking resistor solves it."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 298,
+  "q": "The rated current in the drive is set much higher than on the motor nameplate. What is the risk?",
+  "a": [
+   "The motor is not protected and can burn",
+   "The drive trips at every single start",
+   "The motor now turns in the wrong direction",
+   "The motor runs faster than its limit"
+  ],
+  "why": "The drive's motor protection works from this value. Too high means it never trips for this motor."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 299,
+  "q": "In PackML, upstream runs out of product. Which state is right for your machine?",
+  "a": [
+   "Suspended",
+   "Held by an operator",
+   "Aborted",
+   "Complete"
+  ],
+  "why": "Suspended means: I am fine, the reason is outside. Held means the reason is inside this machine."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 300,
+  "q": "What is special about PackML states that end in -ing?",
+  "a": [
+   "They finish by themselves",
+   "They need an operator command",
+   "They can only be left by Abort",
+   "They are used only in manual mode"
+  ],
+  "why": "Acting states do a job and then move on when it is complete. Waiting states need a command."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 301,
+  "q": "After an Abort, what must happen before the machine can produce again?",
+  "a": [
+   "Clear, then Reset, then Start",
+   "Start, then Clear, then Reset",
+   "Unhold, then Start again",
+   "Only Start: Abort resets itself"
+  ],
+  "why": "Aborted → Clear → Stopped → Reset → Idle → Start. A person must confirm that the fault is gone."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 302,
+  "q": "On a P&ID, what is LIC-101?",
+  "a": [
+   "A level controller in loop 101",
+   "A level switch, very low",
+   "A flow transmitter, loop 101",
+   "A light for an alarm, number 101"
+  ],
+  "why": "L = level, I = indicating, C = controller. It is usually a PID in the PLC, shown on the HMI."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 303,
+  "q": "A cause and effect matrix has three X in the column 'Stop pump'. What does the rung look like?",
+  "a": [
+   "Three conditions in parallel stop the pump",
+   "Three conditions in series stop the pump motor",
+   "Three pumps are stopped by one condition",
+   "Three timers start one after the other"
+  ],
+  "why": "Each X is one cause for that effect. Any one of them must stop the pump: OR."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 304,
+  "q": "What is the last step of lock-out before you start to work?",
+  "a": [
+   "Prove it is dead: try to start, measure",
+   "Tell the operator the work is done",
+   "Take the padlock off the main switch again",
+   "Press the E-stop two more times"
+  ],
+  "why": "Never trust the switch alone. Try a start and measure with a tester you have just checked."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 305,
+  "q": "Why is an E-stop not enough for repair work?",
+  "a": [
+   "It stops the machine but does not isolate energy",
+   "It only works while the PLC is still in RUN mode",
+   "It is too far away from most machine parts",
+   "It wears out when it is pressed too often"
+  ],
+  "why": "Someone can release it, and stored air, oil or a raised load are still there. Only isolation with a padlock is safe."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 306,
+  "q": "What is a STRUCT (UDT) for?",
+  "a": [
+   "To keep the data of one device together",
+   "To make a program run a great deal faster",
+   "To give a step number a clear name",
+   "To call a block at a fixed time"
+  ],
+  "why": "Start, feedback, fault and hours of a motor under one name, and the same type for every motor."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 307,
+  "q": "What is the difference between a function and a function block?",
+  "a": [
+   "A function block keeps its values between calls",
+   "A function block can only be called one time",
+   "A function can use timers, a block cannot",
+   "A function is written in ladder, a block only in ST"
+  ],
+  "why": "A function has no memory: same inputs, same result. A function block has an instance with its own data."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 308,
+  "q": "In a PLC to robot handshake, what does the PLC do when it sees DONE?",
+  "a": [
+   "It takes START away",
+   "It sets START again",
+   "It changes the job number",
+   "It switches the robot off"
+  ],
+  "why": "START off tells the robot that DONE was seen. The robot then drops DONE and is ready for the next job."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 309,
+  "q": "When may the machine door close in a robot cell?",
+  "a": [
+   "When the robot reports CLEAR",
+   "When the robot reports BUSY",
+   "As soon as START is given",
+   "When the part is at the infeed"
+  ],
+  "why": "CLEAR means the arm is outside the machine. Without it the door would hit the arm."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 310,
+  "q": "Why set the job number before START, and not at the same time?",
+  "a": [
+   "The robot reads the number when START comes",
+   "The robot needs the number just to switch on",
+   "The PLC can only write one bit per scan",
+   "The job number is a safety signal"
+  ],
+  "why": "If both change together the robot may read an old or half-changed number and run the wrong job."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 311,
+  "q": "A motor coil is ON. Then the program jumps over that rung on every scan. What does the motor do?",
+  "a": [
+   "It stays ON",
+   "It goes OFF at once",
+   "It blinks with the scan",
+   "It goes OFF after one scan"
+  ],
+  "why": "Rungs that are jumped over are not scanned, so their outputs keep the last state."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 312,
+  "q": "An MCR zone is switched off. Inside it are a normal coil and a latched (SET) bit, both ON. What happens?",
+  "a": [
+   "The coil goes off, the latched bit stays",
+   "Both of them go off at exactly the same time",
+   "Both of them stay on, just like they were before",
+   "The latched bit goes off, the normal coil stays on"
+  ],
+  "why": "The rungs are solved as false. A false rung drops a normal coil but does not run a SET or a RESET."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 313,
+  "q": "Three parts are loaded into a FIFO: 1, 2, 3. Which one comes out first?",
+  "a": [
+   "Part 1",
+   "Part 3",
+   "Part 2",
+   "None: it is full"
+  ],
+  "why": "First in, first out: the oldest value leaves first. A LIFO would give part 3."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 314,
+  "q": "What should the program check before it loads a value into a queue?",
+  "a": [
+   "That the queue is not FULL",
+   "That the queue is completely EMPTY",
+   "That the last value was a good part",
+   "That the PLC is in the first scan"
+  ],
+  "why": "A load into a full queue is lost, and all later results are shifted to the wrong part."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 315,
+  "q": "What is a sequencer (SQO, drum)?",
+  "a": [
+   "A table of output patterns with a pointer",
+   "A timer block that counts all the machine cycles",
+   "A list that holds the last twenty alarms of a line",
+   "A block that sorts a table of numbers by their size"
+  ],
+  "why": "Each pulse moves the pointer one row and copies that row to the outputs."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 316,
+  "q": "On a safety relay only the power LED is on. What is the most likely reason?",
+  "a": [
+   "An E-stop or a door is open",
+   "The relay itself is broken and must be changed",
+   "The motor has an overload and has tripped",
+   "The PLC program has stopped the relay"
+  ],
+  "why": "Power on and both input LEDs off means the two channels are open: a device is operated."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 317,
+  "q": "Why are the NC contacts of the two contactors wired into the start circuit of a safety relay?",
+  "a": [
+   "A welded contactor then blocks the next start",
+   "So the contactors pull in a little bit faster",
+   "So the relay can switch a much bigger motor",
+   "So the reset button needs less current to work"
+  ],
+  "why": "This is the feedback loop. A contactor that did not drop keeps its NC contact open, and the relay cannot be reset."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 318,
+  "q": "A two-channel E-stop has one welded contact. What does the safety relay do?",
+  "a": [
+   "It stops, then refuses to restart",
+   "It does not notice anything and keeps running as before",
+   "It stops only after the reset button is pressed twice",
+   "It switches to automatic start to save the machine"
+  ],
+  "why": "The second channel still opens, so the machine stops. The relay then sees that one channel never opened and blocks the restart."
+ },
+ {
+  "bank": "QUIZ",
+  "i": 319,
+  "q": "What does a monitored reset (monitored start) need?",
+  "a": [
+   "A new press of the reset button",
+   "The reset button held down all the time",
+   "A reset signal from the E-stop itself",
+   "No button: the relay starts by itself"
+  ],
+  "why": "The relay looks for a change of the button signal. A button that is stuck or bridged does not start the machine."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 0,
+  "q": "Explain the address MW4 on a Siemens PLC.",
+  "a": [
+   "Memory word number 4, the fourth word in the PLC, with its own 16 bits",
+   "A memory word that starts at byte 4: it uses bytes 4 and 5",
+   "A memory bit, word-sized",
+   "Module 4, wire W"
+  ],
+  "why": "M = memory area, W = word (16 bits), 4 = the byte where it starts. Then say what follows from it: MW5 would overlap, the next free word is MW6."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 1,
+  "q": "Two values in a Siemens program change each other, but every rung is right when you test it alone. What do you check?",
+  "a": [
+   "The scan time of the PLC and the order of the rungs in the block",
+   "The addresses: do they use the same bytes (MW10 and MW11, MD20 and MW22, a bit inside a word)",
+   "The network",
+   "The power supply"
+  ],
+  "why": "Overlap gives no error and no warning. The assignment list in the software shows every byte and who uses it."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 2,
+  "q": "How do you avoid overlapping memory addresses in a new project?",
+  "a": [
+   "Leave ten free bytes between all the addresses, and write the list on paper",
+   "Do not use addresses: named variables in data blocks or tags, placed by the software",
+   "Use only bits",
+   "Use only double words"
+  ],
+  "why": "Symbolic programming is the standard today. If M addresses are required: one list, words in steps of 2, double words in steps of 4."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 3,
+  "q": "A TON is set to 2 s. Its input is on for 1.5 s, off, then on for 4 s. What does the output do?",
+  "a": [
+   "On twice: each time it comes on 2 s after the input and goes off with it",
+   "It never comes on, because the first signal was too short",
+   "Only the second time: on after 2 s, off with the input",
+   "On for exactly 2 s after each rising edge"
+  ],
+  "why": "A TON needs its input for the whole time. A shorter signal sets the time back to 0. When the input drops, the output drops at once."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 4,
+  "q": "A fan must keep running for 30 s after the heater is switched off. Which timer do you use?",
+  "a": [
+   "TON",
+   "TOF",
+   "TP",
+   "A counter"
+  ],
+  "why": "Off-delay: the output comes on with the input and stays for the time after the input goes off."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 5,
+  "q": "A TP (pulse timer) is set to 1 s. The input stays on for 5 s. How long is the output on?",
+  "a": [
+   "5 s",
+   "1 s",
+   "6 s",
+   "Until a reset"
+  ],
+  "why": "A pulse timer gives a fixed length. A longer input does not make it longer, and a new edge during the pulse is ignored."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 6,
+  "q": "A part counter sometimes counts 2 for one part. What do you check first?",
+  "a": [
+   "The scan time: a slow scan reads the same part in two scans and counts it twice",
+   "That the count uses a rising edge, and that the sensor signal does not bounce",
+   "The size of the counter: a 16-bit counter doubles when it is nearly full",
+   "The network cable to the HMI"
+  ],
+  "why": "Count on the edge, not on the level. Then look at the signal: a shaking part, a hole in the part or a bad sensor position gives two edges. A short on-delay filters it."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 7,
+  "q": "An up counter (CTU) has reached its preset. More pulses arrive. What happens?",
+  "a": [
+   "It stops at the preset and waits there until the reset input comes",
+   "It goes back to 0 by itself and starts a new round",
+   "It keeps counting; the output stays on until a reset",
+   "The PLC goes to STOP with an overflow error"
+  ],
+  "why": "The output means \"count >= preset\". The count goes on. Only the reset input brings it back to 0."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 8,
+  "q": "You need a lamp that flashes 1 s on, 1 s off. There is no clock bit. How?",
+  "a": [
+   "One TON with 1 s: its output is on for 1 s and off for 1 s by itself",
+   "Two timers that reset each other",
+   "A counter with preset 2 that counts the scans of the PLC",
+   "It cannot be done in ladder, only in Structured Text"
+  ],
+  "why": "T1 runs while T2 is not done. When T1 is done, T2 runs. When T2 is done, it resets T1 and all starts again. The lamp follows one of them."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 9,
+  "q": "What is the difference between a TON and an RTO (TONR)?",
+  "a": [
+   "The RTO starts its time again from zero at every new input, the TON does not",
+   "The RTO keeps its time when the input goes off, and needs a reset",
+   "The RTO counts down from the preset to zero",
+   "There is none: RTO is only another name for TON"
+  ],
+  "why": "A retentive timer adds up the time over several signals: run hours, total heating time. It stays done until you reset it."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 10,
+  "q": "In a timing chart the output comes on at the third rising edge of the input and stays on. Which instruction is behind it?",
+  "a": [
+   "TON with a time of 3 s",
+   "TOF with a time of 3 s",
+   "CTU with preset 3",
+   "TP started three times"
+  ],
+  "why": "An output that depends on the number of edges is a counter. It changes at the START of the third pulse."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 11,
+  "q": "A timer is set to 100 ms. The scan time is 40 ms. When does the program see \"done\"?",
+  "a": [
+   "Exactly at 100 ms: timers run in hardware and do not depend on the scan",
+   "Up to one scan late: about 120 ms",
+   "At 40 ms",
+   "Never: a time shorter than three scans is not allowed"
+  ],
+  "why": "The program looks at the timer once per scan. So a timer can be seen up to one scan late. Short times need a fast task or a hardware function."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 12,
+  "q": "In which order does a PLC work in every scan?",
+  "a": [
+   "Run the program, and read each input at the moment a contact uses it",
+   "Read the inputs, run the program, write the outputs",
+   "Write the outputs, run the program, read the inputs",
+   "All at the same time, like a relay circuit"
+  ],
+  "why": "The inputs are copied once at the start, so they do not change during the scan. The outputs go out together at the end."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 13,
+  "q": "The same coil Q0.0 is written by a normal coil in two rungs. What happens?",
+  "a": [
+   "The PLC joins the two rungs: the output is on when one of them is true",
+   "The first rung wins, because it runs first",
+   "The last rung wins: the first one has no effect",
+   "The PLC stops with a \"double coil\" error"
+  ],
+  "why": "Each rung overwrites the bit. Only the last result reaches the output. Write every output in one place."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 14,
+  "q": "A bit is set in rung 10 and read in rung 5. When does rung 5 see the new value?",
+  "a": [
+   "In the same scan, because a bit changes at once",
+   "In the next scan",
+   "After 1 s",
+   "Never"
+  ],
+  "why": "The scan goes from top to bottom. Rung 5 already ran, so it sees the value one scan later. Rung order can matter."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 15,
+  "q": "How do you build a machine sequence that is easy to debug?",
+  "a": [
+   "One long rung for each output, with every condition of the whole cycle in it",
+   "A step number: transitions change the step, outputs look only at the step",
+   "Many SET and RST coils, placed where each movement happens",
+   "Timers only: each movement gets a fixed time"
+  ],
+  "why": "One word holds the step. You can watch it online and see at once where the machine waits and which condition is missing."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 16,
+  "q": "When do you use a rising-edge (P) contact?",
+  "a": [
+   "When something must happen once per press: count, toggle, next step",
+   "For every input, to be safe: an edge filters noise and bouncing contacts away",
+   "For the E-stop, so that it reacts in the first scan",
+   "Never: an edge is too short for the outputs to see it"
+  ],
+  "why": "An edge is true for one scan. Without it, an ADD or a counter would run in every scan while the button is held."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 17,
+  "q": "What does \"stop dominant\" mean?",
+  "a": [
+   "The STOP input is read first in every scan, before all the other inputs",
+   "When START and STOP are pressed together, STOP wins",
+   "STOP is a bigger button",
+   "STOP is wired to the first input"
+  ],
+  "why": "In a seal-in the STOP contact is in series with everything. With SET and RST the reset rung comes last."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 18,
+  "q": "A 16-bit INT holds 30 000. The program adds 5 000. What is the risk?",
+  "a": [
+   "None: the PLC changes the variable to a 32-bit number by itself when it is needed",
+   "It goes over 32 767: it wraps, saturates or stops the PLC, by brand",
+   "The PLC rounds it to 32 000",
+   "It becomes a REAL"
+  ],
+  "why": "An INT is -32 768 to 32 767. Totals, pulses and times in ms need a 32-bit DINT."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 19,
+  "q": "A pressure sensor gives 4 to 20 mA for 0 to 10 bar. The PLC reads 12 mA. What is the pressure?",
+  "a": [
+   "6 bar",
+   "5 bar",
+   "7.5 bar",
+   "12 bar"
+  ],
+  "why": "12 mA is half way between 4 and 20 (8 of 16 mA). Half of 10 bar is 5 bar."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 20,
+  "q": "You must change one rung on a running customer machine. What do you do first?",
+  "a": [
+   "Go online and change it at once: an online change keeps the machine running, so nothing can happen",
+   "Save the program that is in the PLC now, and compare it with your copy",
+   "Reset the PLC memory",
+   "Switch off the power"
+  ],
+  "why": "Without a backup of the real state you cannot go back. Then: tell the operator, change, test, comment, save the new version."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 21,
+  "q": "Forward and reverse contactors must never close together. Where do you put the interlock?",
+  "a": [
+   "Only in the program: software interlocks are tested and cannot wear out like contacts do",
+   "Only on the HMI, as a locked button",
+   "In the program AND in the wiring (NC contacts or a mechanical lock)",
+   "Nowhere: the operator takes care"
+  ],
+  "why": "The program can be wrong, a contactor can stick. The hardware interlock works when the software does not."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 22,
+  "q": "Why do you copy an input to a memory bit at the start of the program in some designs?",
+  "a": [
+   "It is faster: the PLC reads a memory bit ten times quicker than an input of a card",
+   "One place maps the real address to a name: a changed wire needs one change",
+   "Inputs cannot be used directly in ladder",
+   "To save memory"
+  ],
+  "why": "An I/O mapping layer keeps the logic free of hardware addresses. It also gives one place for filtering and for forcing in tests."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 23,
+  "q": "What is the difference between a seal-in and a SET coil after a power cut?",
+  "a": [
+   "None: both are bits, and all bits are set to 0 when the PLC starts again after a cut",
+   "The seal-in is off after the cut. A SET bit in retentive memory is still on",
+   "The seal-in stays on, the SET bit is off",
+   "SET is always off after a cut"
+  ],
+  "why": "This decides if the machine starts by itself when the power returns. Run commands must not be retentive."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 24,
+  "q": "What do you write in a rung comment?",
+  "a": [
+   "The instruction names and the addresses of the rung, written out once more in words",
+   "Why the rung is there and what it means for the machine",
+   "Your name",
+   "Nothing: the code explains itself"
+  ],
+  "why": "\"NO I0.3 AND NC M5.1\" is visible. \"Clamp must be open before the ejector\" is what the next person needs."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 25,
+  "q": "The output LED on the PLC is ON, but the valve does not switch. What is your next step?",
+  "a": [
+   "Change the program so that the output is switched on a second time a little later",
+   "Measure the voltage at the valve coil, then follow it back",
+   "Replace the PLC",
+   "Restart the PLC"
+  ],
+  "why": "The LED proves the program and the card did their part. The fault is in the field: measure where the 24 V stops."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 26,
+  "q": "The sensor LED is on (it sees the part), but the PLC input LED stays off. What is likely?",
+  "a": [
+   "The program is wrong: the input is used with the wrong contact type in the first rung",
+   "A broken wire, a wrong terminal or the wrong sensor type (PNP / NPN)",
+   "The scan is too slow",
+   "The output card is broken"
+  ],
+  "why": "The signal is lost between the sensor and the card. Measure at the input terminal."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 27,
+  "q": "A machine stops \"by itself\" about once a day. How do you start?",
+  "a": [
+   "Rewrite the sequence in a cleaner way: random stops come from programs that grew over the years",
+   "Read the alarm history and the diagnostic buffer, then trap the first cause",
+   "Change the PLC",
+   "Wait until it gets worse"
+  ],
+  "why": "Collect facts first. A random stop needs a trap: latch which condition dropped first. Do not change code on a guess."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 28,
+  "q": "A sequence hangs in step 4. How do you find the reason quickly?",
+  "a": [
+   "Read the whole program from the first rung, so that you understand everything before you touch it",
+   "Go online and find the contact that is not true in the transition of step 4",
+   "Restart the machine",
+   "Force the next step"
+  ],
+  "why": "The step number tells you where it waits, the transition tells you for what. Then check that sensor on the machine."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 29,
+  "q": "You forced an input to test something. What must you do before you leave?",
+  "a": [
+   "Nothing: forces are deleted by themselves when you close the programming software",
+   "Remove ALL forces and check that none is left",
+   "Download the program again",
+   "Switch to STOP"
+  ],
+  "why": "A forgotten force is a hidden bypass: the program no longer sees the real machine. Most PLCs show a force LED."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 30,
+  "q": "A motor trips its overload relay after ten minutes of running. Program or field?",
+  "a": [
+   "Program: a timer or a counter in the motor rung switches the output too often",
+   "Field: measure the current, check the load and the relay setting",
+   "Network",
+   "The HMI"
+  ],
+  "why": "A program cannot make a motor draw too much current while it runs. Look for a mechanical load, a missing phase, a wrong setting."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 31,
+  "q": "After a download the machine uses wrong setpoints, but you changed only one rung. Why can that happen?",
+  "a": [
+   "The changed rung was wrong, and it now writes into the words of the setpoints",
+   "The download set the data blocks back to their start values",
+   "The PLC is too old",
+   "The HMI is slow"
+  ],
+  "why": "Setpoints tuned on site live in the PLC memory, not in your offline file. Upload the actual values before a full download."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 32,
+  "q": "A 4 to 20 mA transmitter reads 0 mA. What does that mean?",
+  "a": [
+   "The value is at its minimum: 0 mA is the start of the range, so the tank is empty",
+   "A broken wire or a dead transmitter: a healthy signal is at least 4 mA",
+   "The value is negative",
+   "The scaling is wrong"
+  ],
+  "why": "This is the reason for the \"live zero\". The program should watch for a value under about 3.6 mA and raise a fault."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 33,
+  "q": "An input flickers on and off without reason. What do you look for?",
+  "a": [
+   "A program bug: two rungs that write the same input in different scans",
+   "A loose terminal, a damaged cable, or noise from a motor cable",
+   "A slow CPU",
+   "A wrong IP address"
+  ],
+  "why": "Flicker is electrical. Check terminals and the cable route. A short input filter hides it but does not repair it."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 34,
+  "q": "Is it enough to wire the E-stop to a normal PLC input and stop the machine in the program?",
+  "a": [
+   "Yes, if the program is tested and the E-stop is in the first rung of the program",
+   "No: it must cut the dangerous energy through a safety relay or safety PLC",
+   "Yes, with two inputs",
+   "Only for small machines"
+  ],
+  "why": "A standard PLC can fail with its output on. The standard program only gets a copy of the signal, to reset the sequence and show a message."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 35,
+  "q": "Why is a stop button wired as a normally closed contact?",
+  "a": [
+   "It is faster: an opening contact is seen by the PLC earlier than a closing one",
+   "A broken wire then acts like a pressed stop: the machine stops",
+   "It is cheaper",
+   "So the lamp is on"
+  ],
+  "why": "Fail-safe: the signal that allows running must be 1. Every fault in the wire leads to the safe side."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 36,
+  "q": "What is a two-channel safety circuit for?",
+  "a": [
+   "Two operators can stop the machine from two places at the same time",
+   "One fault alone cannot stop the safety function, and it is noticed",
+   "More speed",
+   "Two voltages"
+  ],
+  "why": "Both channels must agree. If they differ, the safety relay refuses to reset."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 37,
+  "q": "The guard door was opened and is closed again. May the machine continue by itself?",
+  "a": [
+   "Yes: when the door is closed again the danger is over, and waiting costs production",
+   "No: the closed door only allows a start. Somebody must reset and start",
+   "Yes, after 5 s",
+   "Only at night"
+  ],
+  "why": "No automatic restart. A person could still be inside a large guard."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 38,
+  "q": "What is lock-out / tag-out (LOTO)?",
+  "a": [
+   "A password and a write lock for the PLC, so that nobody changes the program while you work",
+   "Switch off the energy, lock it with your own padlock, put a tag on it",
+   "A network test",
+   "A fuse type"
+  ],
+  "why": "Your lock, your key. Nobody can switch the machine on while your hands are in it. Also release stored energy: air, hydraulics, springs."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 39,
+  "q": "A 3-wire DC sensor has a brown, a blue and a black wire. Which is which?",
+  "a": [
+   "Brown = signal, blue = +24 V, black = 0 V",
+   "Brown = +24 V, blue = 0 V, black = signal",
+   "Brown = 0 V, blue = signal, black = +24 V",
+   "It depends on the maker of the sensor and on the PLC"
+  ],
+  "why": "This colour code is the standard for DC sensors. A fourth, white wire is a second output."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 40,
+  "q": "Why is a diode fitted across a DC relay or valve coil?",
+  "a": [
+   "To make the coil pull in faster, because the diode lets more current flow at the start",
+   "To take away the voltage spike when the coil is switched off",
+   "To show the polarity",
+   "To save energy"
+  ],
+  "why": "A coil fights the loss of current with a high voltage peak. The free-wheel diode gives the current a path and protects the output."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 41,
+  "q": "Relay output or transistor output: which one for a signal that switches many times per second?",
+  "a": [
+   "Relay: the contact is stronger, so it can switch much more often than a transistor",
+   "Transistor: no moving parts, fast, no wear",
+   "Both are the same",
+   "Neither"
+  ],
+  "why": "A relay output can switch AC and DC and higher currents, but it is slow and wears out. Transistor outputs are for 24 V DC."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 42,
+  "q": "What is the auxiliary contact of a contactor used for in a PLC system?",
+  "a": [
+   "To carry the motor current when the main contacts are worn and get too hot",
+   "As feedback: the PLC sees that the contactor really pulled in",
+   "To cool the coil",
+   "As a fuse"
+  ],
+  "why": "Command and feedback are compared. No feedback after a short time means a fault: coil, fuse, or a tripped breaker."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 43,
+  "q": "A PNP sensor gives +24 V on its signal wire when it is on. Which input card does it need?",
+  "a": [
+   "A sinking input (the common is 0 V)",
+   "A sourcing input (the common is +24 V)",
+   "An analog input",
+   "A relay input"
+  ],
+  "why": "PNP sources current, so the input must sink it. NPN sensors switch to 0 V and need the other type."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 44,
+  "q": "Why does the field (sensors and valves) have its own fuse or breaker, apart from the PLC supply?",
+  "a": [
+   "The sensors need a different voltage than the PLC, so they cannot share a fuse",
+   "A short circuit in a cable on the machine does not switch off the PLC",
+   "It is cheaper",
+   "For the HMI"
+  ],
+  "why": "Then the PLC stays alive, can report the fault, and you find it faster."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 45,
+  "q": "What is the difference between upload and download?",
+  "a": [
+   "Download: PLC to PC, like a download from the internet. Upload: PC to PLC",
+   "Download: PC to PLC. Upload: PLC to PC",
+   "Upload is faster",
+   "Download is only for firmware"
+  ],
+  "why": "Mixing them up overwrites the wrong side. Read the dialog before you click."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 46,
+  "q": "You connect to a PLC you do not know. What do you check before you change anything?",
+  "a": [
+   "Nothing: you can always go online first and look, the PLC protects itself against wrong projects",
+   "That your project matches the PLC, that you have a backup, and the machine state",
+   "The colour of the cable",
+   "The HMI language"
+  ],
+  "why": "Compare online and offline first. A wrong or old project downloaded to a running machine is the classic disaster."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 47,
+  "q": "The PLC is in STOP and a red fault LED is on. Where do you look first?",
+  "a": [
+   "In the program, rung by rung from the top, until you find the one that looks wrong",
+   "In the diagnostic buffer: it says what stopped the CPU",
+   "At the HMI",
+   "At the fuse of the motor"
+  ],
+  "why": "The buffer names the cause: a division by zero, an index outside an array, a missing module. It survives a power cycle, so read it before a restart."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 48,
+  "q": "Why is remote I/O used?",
+  "a": [
+   "It is more accurate, because the signals are measured twice and then compared",
+   "The I/O sits near the machine: short sensor cables, one bus cable",
+   "It needs no power",
+   "It replaces the PLC"
+  ],
+  "why": "Less wiring, faster to build, and stations can be tested one by one."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 49,
+  "q": "You get a new machine to program. What do you ask for first?",
+  "a": [
+   "The program of a similar machine, so that you can copy it and change the names",
+   "The function description, the I/O list, the drawings and the safety concept",
+   "The price",
+   "The HMI pictures"
+  ],
+  "why": "Without the function description you guess. Without the I/O list and drawings you cannot test."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 50,
+  "q": "What is the difference between a FAT and a SAT?",
+  "a": [
+   "FAT is the test of the software by the programmer, SAT is the test of the hardware by the electrician",
+   "FAT: test at the builder before delivery. SAT: test at the customer after installation",
+   "The same test, with two names",
+   "SAT comes first"
+  ],
+  "why": "Problems found at the FAT cost a fraction of problems found on site."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 51,
+  "q": "You changed the program on site. How do you leave it?",
+  "a": [
+   "As it is: the program in the PLC is the documentation, and anybody can upload it when needed",
+   "Commented, saved as a new version, a backup at the customer, the customer told",
+   "Deleted from your laptop",
+   "With a password only you know"
+  ],
+  "why": "The next person, maybe you in a year, must see what changed and why."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 52,
+  "q": "Which tag name is best?",
+  "a": [
+   "M12.3",
+   "Memory_Bit_Number_12",
+   "Clamp_Closed_LS",
+   "Temp"
+  ],
+  "why": "A good name says the device and the state. The address can change; the meaning stays."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 53,
+  "q": "Which rule holds for manual mode?",
+  "a": [
+   "All interlocks are off, so that the technician can move everything and free a jammed part",
+   "Safety and collision interlocks stay active; one movement at a time",
+   "It is only for the programmer",
+   "The sequence continues"
+  ],
+  "why": "Manual mode is where people stand close to the machine. It needs more care, not less."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 54,
+  "q": "The power fails. What does a 5/2 valve with one coil and a spring do, and what does a valve with two coils do?",
+  "a": [
+   "Both stay where they are: a valve needs air and a signal to change its position",
+   "With a spring: back to the rest position. With two coils: it stays",
+   "Both go back",
+   "Both go to the middle"
+  ],
+  "why": "This decides what the cylinder does in a power cut. Choose it on purpose for every axis."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 55,
+  "q": "Why is the speed of a pneumatic cylinder set with a throttle on the EXHAUST air?",
+  "a": [
+   "It saves compressed air, because the air that leaves the cylinder is used a second time",
+   "The piston is held between two air cushions: the movement is smooth",
+   "It is louder",
+   "It is cheaper"
+  ],
+  "why": "Meter-out is the normal way. Throttling the supply air gives a jerky movement."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 56,
+  "q": "A cylinder is slower than last week. What do you check first?",
+  "a": [
+   "The PLC program: a timer in the sequence was probably changed by somebody",
+   "The supply pressure, then leaks, the throttle and the silencer",
+   "The network",
+   "The sensor colour"
+  ],
+  "why": "Start with the gauge. A blocked exhaust silencer is a common and cheap cause."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 57,
+  "q": "In one sentence each: what do P, I and D do in a PID controller?",
+  "a": [
+   "P is the power of the heater, I is the input from the sensor, D is the delay of the valve",
+   "P: the error now. I: the error that stays. D: how fast it changes",
+   "They are three sensors",
+   "P and I are the same"
+  ],
+  "why": "Most loops run well as PI. D helps slow loops such as temperature and hurts on noisy signals."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 58,
+  "q": "Why 4 to 20 mA and not 0 to 10 V for a sensor far away?",
+  "a": [
+   "It is the newer standard, and new input cards cannot read voltage signals any more",
+   "Cable length does not change it, less noise, under 4 mA shows a broken wire",
+   "It needs no cable",
+   "It is cheaper"
+  ],
+  "why": "Voltage drops along a long cable. Current is the same everywhere in the loop."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 59,
+  "q": "A control loop swings up and down around the setpoint. What do you change first?",
+  "a": [
+   "More gain, so that the controller corrects each swing with more force",
+   "Less gain (P), then a longer integral time",
+   "A faster scan",
+   "A new sensor"
+  ],
+  "why": "Too much gain or too fast integral action makes a loop oscillate. Change one value at a time and watch a trend."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 60,
+  "q": "How does a frequency drive (VFD) change the speed of an AC motor?",
+  "a": [
+   "It changes only the voltage: with less voltage the motor turns more slowly",
+   "It changes the frequency of the supply, and the voltage with it",
+   "It switches poles",
+   "With a gearbox"
+  ],
+  "why": "The speed follows the frequency. The voltage is lowered together with it, to keep the motor flux right."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 61,
+  "q": "Why do you set ramp times on a drive?",
+  "a": [
+   "To give the PLC time to read the speed before the motor starts to turn",
+   "To limit the current and the mechanical shock at start and stop",
+   "For the display",
+   "They are not needed"
+  ],
+  "why": "A too short deceleration ramp trips the drive with an overvoltage fault: the motor feeds energy back."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 62,
+  "q": "What is a star-delta start for?",
+  "a": [
+   "A higher end speed, because delta gives the motor more voltage than the supply",
+   "A lower start current: about one third",
+   "To reverse the motor",
+   "To save a contactor"
+  ],
+  "why": "In star each winding gets less voltage. The torque is also one third, so it only fits a light start."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 63,
+  "q": "What does the watchdog of a PLC do?",
+  "a": [
+   "It guards the program against changes by people who do not have the password",
+   "It watches the scan time: too long, and the CPU goes to STOP",
+   "It counts the inputs",
+   "It checks the password"
+  ],
+  "why": "An endless loop or a far too long scan would leave the outputs frozen. The watchdog turns that into a clear stop."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 64,
+  "q": "How many bits are in a byte, a word and a double word?",
+  "a": [
+   "4, 8, 16",
+   "8, 16, 32",
+   "8, 32, 64",
+   "10, 100, 1000"
+  ],
+  "why": "So MW10 is two bytes, and a DINT or REAL needs four."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 65,
+  "q": "What is retentive memory, and what do you put in it?",
+  "a": [
+   "Memory that keeps its value through a power cut. Data goes in it: totals, run hours, recipes. Run commands do not",
+   "Faster memory for timers",
+   "Memory that only the HMI can write",
+   "Memory for the safety program"
+  ],
+  "why": "Then add the reason: a retentive run command would restart the machine when the power returns, and that is not allowed."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 66,
+  "q": "The customer says: \"After a power cut the machine started by itself.\" Where do you look first?",
+  "a": [
+   "At the network settings",
+   "At run and step memory that is retentive (SET / latch bits), and at edges on signals that stay on",
+   "At the analog scaling",
+   "At the scan time"
+  ],
+  "why": "Two causes: a command in retentive memory (in Rockwell every OTL latch), or a maintained signal that makes an edge in the first scan. Fix: normal memory or a first-scan reset."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 67,
+  "q": "How do you test what a machine does after a power cut?",
+  "a": [
+   "Read the program carefully",
+   "Switch the main switch off in the middle of a cycle, wait, switch on: watch what moves, then check the totals",
+   "Put the PLC in STOP and back in RUN once",
+   "Unplug the HMI"
+  ],
+  "why": "Only the real test shows valves that drop, clamps that open and values that are lost. Do it in several steps of the cycle."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 68,
+  "q": "What is the difference between an FC and an FB?",
+  "a": [
+   "An FC has no memory of its own; an FB keeps static data in an instance for every call",
+   "An FC is written in ladder and an FB only in Structured Text",
+   "An FB runs faster because it has no parameters",
+   "An FC can call blocks; an FB cannot"
+  ],
+  "why": "FC: same inputs, same outputs, only temporary variables. FB: static variables, timers and edges live in its instance."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 69,
+  "q": "You need a block for a motor with a start/stop latch and a feedback timeout. FC or FB?",
+  "a": [
+   "FC, because it is called many times",
+   "FB: the latch and the timer must remember their state between scans",
+   "Either: memory does not matter in blocks",
+   "Neither: latches cannot be in blocks"
+  ],
+  "why": "Anything that remembers (latch, timer, edge, counter) needs the static memory of an FB instance."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 70,
+  "q": "Two motors use the same FB, and starting one also starts the other. The most likely reason?",
+  "a": [
+   "The PLC scan is too slow",
+   "The block uses a global M bit, or both calls share one instance",
+   "The FB needs an IN_OUT parameter",
+   "FBs cannot run two motors"
+  ],
+  "why": "Memory inside an FB must be #static (one per instance), and every call needs its own instance."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 71,
+  "q": "What is an instance DB (instance data)?",
+  "a": [
+   "The memory of one call of an FB: its parameters and static variables",
+   "A list of all blocks in the project",
+   "The temporary variables of an FC",
+   "A backup of the PLC program"
+  ],
+  "why": "Each FB call gets its own instance; that is how one block can run ten motors independently."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 72,
+  "q": "What are IN, OUT and IN_OUT parameters?",
+  "a": [
+   "IN is read by the block, OUT written by it, IN_OUT read and written",
+   "IN are digital, OUT analog, IN_OUT both",
+   "IN run first, OUT last, IN_OUT in between",
+   "They are only comments for the reader"
+  ],
+  "why": "The interface says what flows in and out; IN_OUT passes something the block changes."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 73,
+  "q": "What does IEC 61131-3 define?",
+  "a": [
+   "The PLC languages (LD, FBD, ST, SFC) and program units like FUNCTION and FUNCTION_BLOCK",
+   "The colours of push buttons",
+   "The safety level of a machine",
+   "The wire colours in a cabinet"
+  ],
+  "why": "Part 3 of IEC 61131 is the programming part, followed by all big PLC brands."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 74,
+  "q": "Name one standard for machine safety and what it measures.",
+  "a": [
+   "ISO 13849-1: the Performance Level (PL a to e) of a safety function",
+   "IEC 61131-3: the safety level of a PLC program",
+   "IEC 60617: the safety level of a symbol",
+   "ISA-95: the safety of a network"
+  ],
+  "why": "ISO 13849-1 gives PL a–e; IEC 62061 does the same job with SIL 1–3."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 75,
+  "q": "Explain the PLC scan cycle.",
+  "a": [
+   "Read all inputs into the image, run the program top to bottom, write the outputs",
+   "React to each input the moment it changes, one rung at a time, with no fixed order",
+   "Write the outputs first, then read the inputs, then run the program from the bottom",
+   "Run every rung at the same time, and update an output as soon as its rung is done"
+  ],
+  "why": "Inputs are frozen for the whole scan; outputs change only at the end. That is why the order of rungs matters."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 76,
+  "q": "Why is a STOP push button wired with an NC contact?",
+  "a": [
+   "A broken wire or a failed contact then stops the machine",
+   "NC buttons are cheaper and last longer than NO buttons",
+   "The PLC input card can read only NC contacts, not NO ones",
+   "So the red stop lamp lights up while the machine runs"
+  ],
+  "why": "Fail-safe: a broken stop circuit must look like \"stop pressed\". In the program you then use a NO (examine-if-closed) contact."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 77,
+  "q": "A PNP (sourcing) sensor gives +24 V when active. Which input card does it need?",
+  "a": [
+   "A sinking input card (current flows into the input to 0 V)",
+   "A sourcing input card (the card also gives out +24 V)",
+   "Any digital card: the polarity of DC signals does not matter",
+   "An analog 0–10 V input card, because the sensor gives a voltage"
+  ],
+  "why": "Sourcing device → sinking input. PNP sensors are the standard in Europe, NPN in parts of Asia."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 78,
+  "q": "What does \"retentive\" mean for a memory bit or counter?",
+  "a": [
+   "It keeps its value through a power cycle or a STOP → RUN",
+   "It is reset to zero at the start of every single scan cycle",
+   "It can only be written by the HMI, never by the program",
+   "It is read-only, so the program cannot change it at all"
+  ],
+  "why": "Counters, totals and machine states often must survive a power cut: put them in retentive memory."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 79,
+  "q": "What is the first-scan bit used for?",
+  "a": [
+   "To set start values once at start-up (setpoints, reset steps)",
+   "To count how many scans the CPU has done since power-on",
+   "To detect a hardware fault on an input card at any time",
+   "To make a 1 Hz clock pulse for all flashing lamps and alarm lights"
+  ],
+  "why": "Siemens: OB100 or the first-scan flag; Rockwell: S:FS; CODESYS: an INIT flag."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 80,
+  "q": "An input pulse is 5 ms long and the scan time is 20 ms. What can happen?",
+  "a": [
+   "The PLC can miss the pulse completely",
+   "Nothing: the PLC always sees every pulse",
+   "The PLC sees the same pulse four times",
+   "The CPU stops with a cycle time fault"
+  ],
+  "why": "Inputs are read once per scan. Use a high-speed counter, an interrupt input or a pulse-stretching input card."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 81,
+  "q": "What is the CPU watchdog (maximum cycle time)?",
+  "a": [
+   "If one scan takes too long, the CPU goes to STOP or calls an error routine",
+   "A function that restarts the HMI when its screen stops updating",
+   "A check of the backup battery that the CPU runs once every hour",
+   "A timer that switches all outputs off after one full hour with no input change"
+  ],
+  "why": "A program stuck in a loop must not freeze the outputs. Siemens calls OB80, Rockwell raises a major fault."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 82,
+  "q": "PLC or DCS: what is the usual difference?",
+  "a": [
+   "PLC: machines and fast logic. DCS: one integrated system for a big process plant",
+   "A DCS is just a small PLC, used for a single motor or a single valve on a machine",
+   "A PLC cannot do any analog control, so every analog loop needs a DCS",
+   "There is no difference: the two names mean exactly the same product"
+  ],
+  "why": "The line is blurred today, but that is the classic answer: machines → PLC, refinery or power plant → DCS."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 83,
+  "q": "HMI or SCADA?",
+  "a": [
+   "HMI: the operator panel of one machine. SCADA: supervision of a whole site",
+   "They are the same thing: two names for one operator panel on a machine",
+   "SCADA is a PLC programming language; HMI is the screen that shows it",
+   "HMI runs inside the PLC CPU; SCADA runs inside each sensor all over the site"
+  ],
+  "why": "SCADA examples: WinCC, Ignition, FactoryTalk View SE, AVEVA."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 84,
+  "q": "Download or upload?",
+  "a": [
+   "Download: PC to PLC. Upload: PLC to PC",
+   "Upload: PC to PLC. Download: PLC to PC",
+   "Both mean: copy the project to the PLC",
+   "Download wipes the PLC; upload restores it"
+  ],
+  "why": "Always compare online and offline before a download, so you do not overwrite someone's changes."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 85,
+  "q": "Siemens organisation blocks: what are OB1, OB100 and OB35?",
+  "a": [
+   "OB1 main cycle, OB100 start-up, OB35 cyclic interrupt",
+   "OB1 start-up, OB100 main cycle, OB35 error handling",
+   "OB1, OB100 and OB35 are three timers with a fixed time base",
+   "They are data blocks that store the machine settings"
+  ],
+  "why": "Rockwell uses tasks instead: continuous, periodic and event tasks."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 86,
+  "q": "The same coil is written in two rungs. What happens?",
+  "a": [
+   "Only the last rung decides; the first rung has no effect",
+   "The output is ON if either of the two rungs is true",
+   "The PLC refuses to go to RUN and shows a compile error",
+   "The output flickers at random between the ON and OFF states"
+  ],
+  "why": "Each rung overwrites the output image; the last one wins at the real output. Rungs between the two coils still see the first result. Use one coil and OR the conditions, or SET / RESET."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 87,
+  "q": "What is a seal-in (latching) circuit?",
+  "a": [
+   "START in parallel with a contact of the output, in series with STOP",
+   "A timer that holds the output on for a fixed time after START",
+   "A safety relay that keeps the motor on when the PLC fails",
+   "START in series with STOP, and an NC contact of the output in parallel"
+  ],
+  "why": "The most asked interview question. Draw it, and explain why STOP is NC in the field and NO in the program."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 88,
+  "q": "SET and RESET of the same bit are both true in one scan. Which wins?",
+  "a": [
+   "The one in the later rung (in a flip-flop box it depends on the box and the brand)",
+   "Always SET, because a SET instruction always has the higher priority in a PLC",
+   "Always RESET, in every PLC brand and in every type of block",
+   "The PLC goes to STOP with a fault because of the conflict"
+  ],
+  "why": "Order of execution decides. For a STOP you want reset dominant."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 89,
+  "q": "Why use a one-shot (edge, P / ONS) contact?",
+  "a": [
+   "To act once per change, e.g. count a part, not every scan while on",
+   "To make a short signal longer, so the PLC cannot miss it",
+   "To delay a signal, so other rungs see it a few seconds later",
+   "To invert a signal, so the contact is true while the input is switched off"
+  ],
+  "why": "Without the edge an ADD runs in every scan the button is held."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 90,
+  "q": "Function (FC) or function block (FB)?",
+  "a": [
+   "An FB has its own memory (instance data) kept between calls; an FC has none",
+   "An FC has its own memory kept between calls; an FB has no memory of its own at all",
+   "An FC always runs faster, and an FB cannot have any inputs or outputs",
+   "They are identical; FB is only the older name used in Step 7 projects"
+  ],
+  "why": "Anything with timers, edges or states inside → FB with an instance per use."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 91,
+  "q": "INT is 16 bits signed. Its range is…",
+  "a": [
+   "−32 768 … +32 767",
+   "−32 767 … +32 768",
+   "−16 384 … +16 383",
+   "−65 536 … +65 535"
+  ],
+  "why": "DINT is 32 bits (±2.1 billion), REAL is 32-bit floating point with about 7 significant digits."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 92,
+  "q": "Why is a state machine (step sequence) better than many latches for a sequence?",
+  "a": [
+   "One step is active at a time, so the state is always known and easy to debug",
+   "It uses much less memory, so the PLC can hold a bigger program",
+   "It makes the scan much faster, because only one rung is executed in each scan",
+   "Latches are not allowed by IEC 61131-3, so a sequence must use steps"
+  ],
+  "why": "Step number in a word or one bit per step with SET / RESET; transitions and outputs in separate rungs."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 93,
+  "q": "How do you make two motors (forward / reverse) never run together?",
+  "a": [
+   "In the program AND in hardware (NC auxiliary contacts of the contactors)",
+   "Only in the program: an NC contact of the other output is enough",
+   "Only with a timer, so one contactor waits before the other starts",
+   "Only with a fast fuse that blows if both contactors are switched on together"
+  ],
+  "why": "The program cannot see a welded contactor: the hardware interlock is needed too."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 94,
+  "q": "What is debouncing?",
+  "a": [
+   "Ignoring contact chatter: the signal must be stable for some ms",
+   "Making a slow signal faster, so the PLC can see short pulses",
+   "Counting how many times a contact bounces, to find worn parts",
+   "Turning a digital signal into an analog value, inside the sensor itself"
+  ],
+  "why": "A TON of 20–50 ms on mechanical contacts, or the input filter of the card."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 95,
+  "q": "Why should a sequence step have a timeout?",
+  "a": [
+   "So a missing sensor (jam, broken sensor) gives an alarm, not an endless wait",
+   "To make each step faster, because the timer pushes the machine on",
+   "Because the PLC goes to STOP if a step has no timer in it at all",
+   "So the machine jumps to the next step anyway when the sensor does not come on"
+  ],
+  "why": "Watchdog per step: the alarm text tells the maintenance man which sensor did not come."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 96,
+  "q": "Name the five IEC 61131-3 languages.",
+  "a": [
+   "LD, FBD, ST, SFC and IL (IL is now obsolete)",
+   "LD, FBD, ST, C++ and Python (Python is the newest)",
+   "LD, Basic, Pascal, FBD and Assembler",
+   "LD, FBD, ST, SFC and C (C is for fast code)"
+  ],
+  "why": "Many jobs ask: ladder for discrete logic, ST for maths, data and algorithms, SFC for sequences."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 97,
+  "q": "Indirect addressing (an array with an index) is used for…",
+  "a": [
+   "Recipes, tables, FIFOs: one piece of code works on element i",
+   "Making timers run faster by giving each one an index number",
+   "Safety functions, because the CPU checks an index value twice",
+   "Drawing wiring diagrams that show which card each wire uses"
+  ],
+  "why": "Always check the index range first: out of range stops many PLCs."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 98,
+  "q": "TON, TOF, TP: one sentence each.",
+  "a": [
+   "TON: delays ON. TOF: delays OFF. TP: fixed-length pulse from a rising edge",
+   "TON: delays OFF. TOF: delays ON. TP: a pulse that lasts while the input is on",
+   "All three delay the switch-on; they only differ in the time base they use",
+   "They are three counters: count up, count down and count input pulses"
+  ],
+  "why": "Draw the timing diagram if you can: interviewers like it."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 99,
+  "q": "What is special about a retentive timer (RTO / TONR)?",
+  "a": [
+   "It keeps its elapsed time when the input goes off; it needs a separate reset",
+   "It resets itself to zero every time the input goes off, just like a normal TON",
+   "It counts down from the preset to zero, instead of counting up from zero",
+   "It only works with the real-time clock and the date of the CPU"
+  ],
+  "why": "Used for \"total running hours\" or a time that may be interrupted."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 100,
+  "q": "A CTU input is held on for 5 s. How much does the counter count?",
+  "a": [
+   "1: a counter counts rising edges",
+   "500: it counts once per scan",
+   "5: it counts once per second",
+   "0: it counts only on falling edges"
+  ],
+  "why": "Counters count transitions, unlike an ADD without an edge."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 101,
+  "q": "How do you make a flashing lamp (1 s on, 1 s off) with timers?",
+  "a": [
+   "Two TONs that reset each other, or use the system clock bit",
+   "One TON with PT = 1 s, and its Q output drives the lamp directly",
+   "A CTU counter that counts the scans and drives the lamp",
+   "An analog output that sends a sine wave to the lamp"
+  ],
+  "why": "Classic interview task, also with different on / off times."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 102,
+  "q": "Why do you need a high-speed counter for an encoder?",
+  "a": [
+   "Pulses come faster than the scan; the HSC counts them in hardware",
+   "Normal counters can only count down, and an encoder needs up",
+   "To save memory, because normal counters use a lot of memory",
+   "Encoders give an analog signal that normal counter instructions cannot read"
+  ],
+  "why": "An encoder at 3000 rpm with 1000 pulses / rev gives 50 kHz."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 103,
+  "q": "Why is 4–20 mA preferred over 0–10 V?",
+  "a": [
+   "Less affected by cable and noise, and 0 mA shows a broken wire",
+   "4–20 mA always has a higher resolution than any 0–10 V input card",
+   "A PLC cannot read 0–10 V signals without an external converter",
+   "It uses less power, so the sensor needs no supply at all"
+  ],
+  "why": "Below about 3.6 mA = wire break or sensor fault (NAMUR NE43)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 104,
+  "q": "A level transmitter 0–5 m gives 4–20 mA, the card reads 0–27648 for 4–20 mA. The raw value is 13824. The level is…",
+  "a": [
+   "2.5 m",
+   "1.25 m",
+   "3.75 m",
+   "5.0 m"
+  ],
+  "why": "13824 / 27648 = 50 % of the span → 2.5 m. Scale: eng = raw × (max − min) / 27648 + min."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 105,
+  "q": "A 12-bit analog input has how many steps?",
+  "a": [
+   "4096",
+   "1024",
+   "2048",
+   "65536"
+  ],
+  "why": "2¹² = 4096. 16-bit cards: about 27 648 or 32 000 steps for the nominal range depending on brand."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 106,
+  "q": "PT100 or thermocouple?",
+  "a": [
+   "PT100: accurate, up to ~600 °C. Thermocouple: far hotter, needs cold-junction compensation",
+   "PT100: for 1000 °C and more. Thermocouple: more accurate, and it never needs any compensation",
+   "They are the same sensor; only the wire colour and the price are different",
+   "A thermocouple gives 4–20 mA directly; a PT100 gives 0–10 V directly to the card"
+  ],
+  "why": "PT100 = 100 Ω at 0 °C; wired with 3 or 4 wires to cancel the cable resistance (with 2 wires the cable adds an error)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 107,
+  "q": "In a PID controller, what does the I part do?",
+  "a": [
+   "Removes the steady-state error by adding up the error over time",
+   "Reacts to the rate of change of the error, to damp the fast changes",
+   "Sets the gain that multiplies the error at this very moment",
+   "Filters the noise of the measured value before the P part"
+  ],
+  "why": "P alone leaves an offset; I removes it; D damps fast changes but amplifies noise."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 108,
+  "q": "What is integral windup?",
+  "a": [
+   "The output is at its limit, but the integral keeps growing, so it overshoots",
+   "A wiring fault: the 4–20 mA loop is wired with the wrong polarity",
+   "The D part grows far too big when the measured value has a lot of noise on it",
+   "The motor slowly turns backwards when the setpoint is set to zero"
+  ],
+  "why": "Anti-windup: stop integrating while the output is limited (built into PID blocks)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 109,
+  "q": "Where do you ground the shield of an analog cable?",
+  "a": [
+   "Usually at one end only (cabinet side), to avoid ground loops",
+   "Always at both ends, so that no noise can enter the cable at any point",
+   "Never: a grounded shield brings noise into the analog signal",
+   "In the middle of the cable, at a terminal box, for balance"
+  ],
+  "why": "Follow the manufacturer. One end avoids ground loops for small analog signals. With good equipotential bonding, both ends protect better against high-frequency noise, and fast networks want both ends."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 110,
+  "q": "When is a simple on/off control (with hysteresis) better than PID?",
+  "a": [
+   "When the process is slow and a small swing is fine, e.g. a tank level",
+   "When the value must be held within 0.1 % at all times",
+   "For servo positioning, where the axis must stop exactly",
+   "Never: a PID controller always works better than a simple on/off control"
+  ],
+  "why": "Hysteresis prevents the actuator from switching every second."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 111,
+  "q": "Why use star-delta starting?",
+  "a": [
+   "To cut the starting current to about one third (torque also drops)",
+   "To reverse the direction of the motor without needing a second contactor",
+   "To change the motor speed in steps between star and delta",
+   "To brake the motor fast by switching from delta back to star"
+  ],
+  "why": "Typical: star for a few seconds, a short pause, then delta."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 112,
+  "q": "What does a braking resistor do on a VFD?",
+  "a": [
+   "Burns the energy fed back when braking, so the DC bus does not trip",
+   "It brakes the motor shaft mechanically, like a spring-applied brake",
+   "It limits the start current of the motor, like a soft starter does",
+   "It filters noise from the motor cable, so the encoder signal is clean"
+  ],
+  "why": "Alternatives: longer ramps, a regenerative unit."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 113,
+  "q": "Control a VFD: hardwired or fieldbus?",
+  "a": [
+   "Fieldbus: speed, status and faults on one cable. Hardwired: simple, any brand",
+   "Only hardwired is allowed: a fieldbus is too slow to control a drive",
+   "Only fieldbus is allowed: hardwired signals are not a standard any more",
+   "Hardwired gives fault codes and motor current; fieldbus gives only run and stop"
+  ],
+  "why": "Know the trade-off. The safe stop (STO) is hardwired or goes via a safety protocol."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 114,
+  "q": "Incremental or absolute encoder?",
+  "a": [
+   "Absolute knows its position after power-up; incremental needs homing",
+   "Incremental knows its position after power-up; absolute needs homing",
+   "Incremental is always more accurate, so it never needs any homing run",
+   "Absolute encoders need a high-speed counter card to work at all"
+  ],
+  "why": "Multi-turn absolute encoders count revolutions too."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 115,
+  "q": "Servo or stepper?",
+  "a": [
+   "Servo: closed loop with encoder feedback. Stepper: open loop, can lose steps",
+   "Stepper: closed loop with encoder feedback. Servo: open loop, it can lose steps",
+   "Servos cannot hold a position when stopped; steppers always can",
+   "They are identical motors; only the drive software is different"
+  ],
+  "why": "Steppers with encoders (\"closed-loop steppers\") exist in between."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 116,
+  "q": "What is homing?",
+  "a": [
+   "Moving an axis to a reference switch to set its zero position",
+   "Returning the HMI to the main screen after a time without input",
+   "Resetting a VFD after a fault, so the motor can run again",
+   "Restarting the PLC, so all axes go back to their old values"
+  ],
+  "why": "Needed after power-up for incremental encoders; PLCopen MC_Home."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 117,
+  "q": "Three sensor types: which detects metal only?",
+  "a": [
+   "Inductive proximity sensor",
+   "Capacitive proximity sensor",
+   "Photoelectric (light) sensor",
+   "Ultrasonic distance sensor"
+  ],
+  "why": "Capacitive detects almost anything (also liquids through plastic); photoelectric: through-beam, retro-reflective, diffuse."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 118,
+  "q": "Why must an E-stop not rely only on the normal PLC program?",
+  "a": [
+   "A normal PLC can fail, be forced or have a bug; safety needs safety-rated parts",
+   "A normal PLC is too slow: its scan takes seconds, and an E-stop needs milliseconds",
+   "E-stop buttons give an analog signal that a normal PLC card cannot read",
+   "It is only a recommendation; the law allows a normal PLC program for it"
+  ],
+  "why": "Standard PLC = control; safety relay / safety PLC = protection."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 119,
+  "q": "Stop categories 0, 1 and 2 (IEC 60204-1)?",
+  "a": [
+   "0: power off at once. 1: controlled stop, then power off. 2: stop, power stays on",
+   "They are three speed levels: 0 = slow stop, 1 = medium stop, 2 = fast stop",
+   "0: controlled stop. 1: power off at once. 2: no stop at all, only a warning on the HMI",
+   "All three are allowed for an E-stop, and 2 is the most common choice there"
+  ],
+  "why": "An E-stop must be category 0 or 1. Category 1 is common with drives: ramp down fast, then STO."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 120,
+  "q": "What do PL and SIL stand for?",
+  "a": [
+   "Performance Level and Safety Integrity Level: how reliable safety must be",
+   "PLC Language and System Integration Level of a control project",
+   "Power Line and Signal Level of the 24 V control supply inside the cabinet",
+   "Production Line and Speed Index Level: how fast the machine may run"
+  ],
+  "why": "PL a–e (ISO 13849-1), SIL 1–3 for machines (IEC 62061; IEC 61508 itself goes up to SIL 4). A risk assessment decides the required level."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 121,
+  "q": "Why two channels for an E-stop?",
+  "a": [
+   "So one welded or shorted contact cannot prevent the stop",
+   "So one E-stop button can stop two machines at the same time",
+   "So the second channel can light the E-stop lamp on the panel",
+   "Because two thin wires are cheaper than one thick wire"
+  ],
+  "why": "The safety relay also checks that both channels open together (discrepancy monitoring)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 122,
+  "q": "After an E-stop is released, the machine must…",
+  "a": [
+   "Stay stopped until a deliberate reset and a new start",
+   "Restart at once from the step where it stopped before",
+   "Restart by itself after 5 s, when the area looks clear",
+   "Go to the home position by itself, then wait for start"
+  ],
+  "why": "No automatic restart: a basic rule in every machine."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 123,
+  "q": "What is STO on a drive?",
+  "a": [
+   "Safe Torque Off: the drive safely stops making torque in the motor",
+   "Start Torque Optimisation: extra torque for a heavy start",
+   "Speed Target Output: the speed setpoint that the PLC sends to the drive",
+   "Safe Torque Overload: the drive trips when the torque is too high"
+  ],
+  "why": "STO cuts the motor power without opening the main contactor. It is the basis of most drive safety functions (SS1 = ramp, then STO)."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 124,
+  "q": "What is muting on a light curtain?",
+  "a": [
+   "A short bypass, by sensors in a fixed order, so material passes but people cannot",
+   "Switching it off with a key switch during maintenance work in the machine",
+   "Lowering its sensitivity, so small parts and dust do not trip it any more",
+   "Turning off the alarm buzzer that sounds every time the light curtain is interrupted"
+  ],
+  "why": "Muting has a muting lamp and a maximum time."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 125,
+  "q": "The input LED on the card is ON but the bit in the PLC is 0. What do you check?",
+  "a": [
+   "A force on the bit, the address and hardware config, the module status",
+   "The sensor itself: clean it, adjust it or replace it with a brand new one",
+   "The 24 V supply of the sensor and the fuse in front of it",
+   "Replace the CPU, because it does not read the input card any more"
+  ],
+  "why": "LED on = the voltage reaches the card. The problem is between the card and the program."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 126,
+  "q": "The output bit and LED are ON but the valve does not switch. Next step?",
+  "a": [
+   "Measure at the valve terminals, then check fuse, wiring, coil and air supply",
+   "Change the program first, because the output rung must be wrong somewhere",
+   "Replace the CPU at once, because it is not sending the output signal out",
+   "Force the output again a few times, until the valve finally moves"
+  ],
+  "why": "The PLC did its job; the fault is in the field."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 127,
+  "q": "A machine stops at 3 a.m. and you are called. First thing?",
+  "a": [
+   "Read the alarms, ask the operator, make it safe, then diagnose",
+   "Download your latest program, then see if the fault is gone",
+   "Reset everything and restart the machine as fast as you possibly can",
+   "Bypass the sensor in the alarm, so production can continue"
+  ],
+  "why": "Interviewers test whether you jump to changing code or bridge things."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 128,
+  "q": "An intermittent fault that comes and goes. Good approach?",
+  "a": [
+   "Log or trend the signal, count events, check moving cables, noise, heat",
+   "Wait until the fault becomes permanent, because then it is easy to find it",
+   "Replace parts one by one at random, until the fault stops coming",
+   "Add a longer filter timer to every input in the whole program"
+  ],
+  "why": "Trace tools: TIA Trace, Studio 5000 Trends, CODESYS Trace."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 129,
+  "q": "What are the dangers of forcing an I/O?",
+  "a": [
+   "The machine follows the force, not the program, and people can get hurt",
+   "Forcing sends a high current that can damage the I/O card",
+   "Forces are removed by the next scan, so nothing really happens",
+   "There are no dangers, because the program still checks all the safety parts"
+  ],
+  "why": "Forgotten forces also cause strange faults later. Remove all forces when finished; many plants require a permit to force."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 130,
+  "q": "What is cross-reference in the programming software good for?",
+  "a": [
+   "Finding every place a tag is read or written",
+   "Comparing the programs of two different PLCs",
+   "Printing the wiring diagram of each I/O card",
+   "Making a backup copy of the project on the PC"
+  ],
+  "why": "First tool when \"why is this output on?\"."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 131,
+  "q": "Online edit (change in RUN): what must you think about?",
+  "a": [
+   "What it does in the current machine state, and save so online = offline",
+   "Nothing: an online edit is always safe, in any state the machine is in now",
+   "The PLC must be in STOP first, or the edit is never accepted",
+   "Only the HMI: online edits change nothing in the running logic"
+  ],
+  "why": "Rockwell: test edits / accept; Siemens: download in RUN; CODESYS: online change."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 132,
+  "q": "On a schematic, \"-K3\" is…",
+  "a": [
+   "A contactor or relay (letter K)",
+   "A circuit breaker (letter K)",
+   "A motor (letter K, kinetic)",
+   "A key switch on the panel (letter K)"
+  ],
+  "why": "Common letters on drawings: K relay / contactor, Q breaker (new standard IEC 81346: Q for power contactors too), F protection, M motor, B sensor, S switch, H lamp (new standard: P), X terminal, A PLC / module."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 133,
+  "q": "Next to a contact of -K3 you read \"/5.2\". What does it mean?",
+  "a": [
+   "The coil of -K3 is on page 5, column 2",
+   "Wire number 5.2 between -K3 and the PLC",
+   "Terminal 5, pin 2 on the -K3 relay base",
+   "The contact is rated 5.2 A at 24 V DC"
+  ],
+  "why": "Cross-references let you jump between a coil and all its contacts."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 134,
+  "q": "A sensor -B12 is wired to \"-X2:14\". What is that?",
+  "a": [
+   "Terminal 14 on terminal strip -X2",
+   "PLC input 14 on the card in slot 2",
+   "Page 2, column 14 of the drawings",
+   "Core 14 in the cable named -X2"
+  ],
+  "why": "Find the terminal plan of -X2 to see what is connected on both sides."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 135,
+  "q": "On the PLC input page, I0.3 shows a symbol of an NC contact for \"-S2 STOP\". In the program you use…",
+  "a": [
+   "A NO contact: the input is 1 while STOP is not pressed",
+   "An NC contact: the input is 1 while STOP is pressed",
+   "An NC contact, because it must match the drawing symbol",
+   "A TON timer, so a short press of STOP is ignored"
+  ],
+  "why": "The drawing shows the device; the program checks the signal."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 136,
+  "q": "What do \"L+\" and \"M\" mean on a 24 V control page?",
+  "a": [
+   "+24 V and 0 V of the control supply",
+   "Line and motor of the main power circuit",
+   "Lamp and meter on the operator panel",
+   "Live and mains earth of the 230 V supply"
+  ],
+  "why": "Other common names: +24V / 0V, L+ / L−, P24 / M."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 137,
+  "q": "A 3-wire PNP sensor has brown, blue and black wires. Which is the signal?",
+  "a": [
+   "Black (brown = +24 V, blue = 0 V)",
+   "Brown (black = +24 V, blue = 0 V)",
+   "Blue (brown = +24 V, black = 0 V)",
+   "Any: the sensor finds the polarity"
+  ],
+  "why": "Standard colours for DC sensors (IEC 60947-5-2). White is often the second output."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 138,
+  "q": "Where on a drawing set do you find which wire goes into which cable?",
+  "a": [
+   "The cable plan (cable list)",
+   "The PLC program and tag list",
+   "The bill of materials only",
+   "The cover page and contents"
+  ],
+  "why": "A drawing set: cover, contents, power pages, control, PLC I/O, terminal plans, cable plans, parts list."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 139,
+  "q": "The drawing shows contacts in which state?",
+  "a": [
+   "De-energised and not operated (machine off, buttons not pressed)",
+   "Energised and running, as in the normal production state of the machine",
+   "In the fault state, so the electrician can see the problem",
+   "In whatever state the drawer chose for that page of the set"
+  ],
+  "why": "That is why an NC contact is drawn closed even though it opens when the machine runs."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 140,
+  "q": "A DI 16 card sits in slot 2 of a ControlLogix (1756) rack. What is the tag of its first input?",
+  "a": [
+   "Local:2:I.Data.0",
+   "Local:0:I.Data.2",
+   "Local:2:O.Data.0",
+   "Local:3:I.Data.0"
+  ],
+  "why": "In Studio 5000 the slot is part of the name: Local, slot 2, I = input, Data, bit 0. If you move the card, the name changes, so the program uses alias tags."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 141,
+  "q": "In CODESYS, which bytes are in %IW1?",
+  "a": [
+   "Bytes 2 and 3",
+   "Bytes 1 and 2",
+   "Bytes 0 and 1",
+   "Bytes 16 and 17"
+  ],
+  "why": "CODESYS word addresses count words, not bytes: %IW0 = bytes 0 and 1, %IW1 = bytes 2 and 3. Siemens calls the same word IW2."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 142,
+  "q": "Siemens and CODESYS copy all inputs into a process image at the start of the scan. What is different on a Rockwell ControlLogix?",
+  "a": [
+   "Its I/O updates on its own timer (RPI), so an input can change during the scan",
+   "Nothing: it also copies all inputs into an image at the start of each scan",
+   "It reads all inputs only once, when the power comes on, and then keeps them fixed",
+   "It reads an input only when a special block in the program asks for it"
+  ],
+  "why": "Logix I/O is not tied to the scan. If a routine needs one stable picture, copy the inputs to internal tags at its start."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 143,
+  "q": "Why do you plan about 10–20 % spare channels on the I/O cards?",
+  "a": [
+   "To add a sensor later, or to replace a broken channel, without a new card",
+   "The CPU scans the program faster when some channels on each card are left free",
+   "The power supply needs some free channels on each card so it stays cool",
+   "Free channels make the I/O addresses shorter and easier to read"
+  ],
+  "why": "A spare channel costs little today. A new card later costs a machine stop, cabinet work and new drawings."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 144,
+  "q": "The CPU and cards in a rack need 27 W from the backplane. The power supply gives 25 W. What do you do?",
+  "a": [
+   "Use a bigger power supply, or add a second one if the system allows it",
+   "Nothing: 2 W over the limit is not a real problem for a power supply",
+   "Move the CPU to the last slot, at the far end of the rack, to share the load",
+   "Use thicker wires between the sensors and the input cards"
+  ],
+  "why": "If the total is too high, cards can reset or fail at random, often only when the machine is busy. Some systems (S7-1500) take an extra supply for a new power segment; others need a bigger supply or a second rack. The tool or the manual shows the budget."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 145,
+  "q": "PLC: 192.168.0.1, mask 255.255.255.0. Your laptop: 192.168.1.50, same mask. Can you go online?",
+  "a": [
+   "No: the laptop is in another subnet (192.168.1)",
+   "Yes: all 192.168 addresses are in one network",
+   "Yes, but only with a special crossover network cable",
+   "Yes, but only when the PLC is in STOP mode"
+  ],
+  "why": "With the mask 255.255.255.0 the first three numbers must be the same, and the last number must be free. Give the laptop an address like 192.168.0.50."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 146,
+  "q": "A new PROFINET remote I/O is wired. The IP address in the project is right, but the PLC reports the device as missing. What is the most likely missing step?",
+  "a": [
+   "Assign the device name from the project to the device",
+   "Install the EDS file of the remote I/O module in the tool",
+   "Upload the program from the remote I/O module first",
+   "Change the subnet mask of the PLC to 255.255.0.0"
+  ],
+  "why": "A PROFINET controller finds its IO devices by name, then gives them their IP. A new device from the box has no name."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 147,
+  "q": "You add a drive from another maker to a Siemens PLC on PROFINET. It is not in the hardware catalog. What do you need?",
+  "a": [
+   "Its GSDML file from the drive maker, installed in TIA Portal",
+   "Its EDS file from the drive maker, installed in TIA Portal",
+   "A newer CPU type that has a bigger hardware catalog built in",
+   "A PLCSIM licence, so TIA Portal can simulate the new drive"
+  ],
+  "why": "The device description file tells the tool the modules and the data size of the device. EtherNet/IP uses EDS files instead."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 148,
+  "q": "How does an EtherNet/IP scanner (for example a CompactLogix) find its devices?",
+  "a": [
+   "By IP address: the same IP is set in the device and in the project",
+   "By device name: it calls each device by its own name, like PROFINET",
+   "By the slot number of the network card in the local PLC rack",
+   "By the serial number that is printed on the label of each device"
+  ],
+  "why": "In EtherNet/IP the IP address is the identity. You set it with a BOOTP/DHCP tool, rotary switches or the web page of the device."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 149,
+  "q": "What is the difference between writing (modifying) a value and forcing it?",
+  "a": [
+   "Write changes it once; force holds it until you remove the force",
+   "No difference: both of them hold the value until you remove it again",
+   "Force works only when the PLC is offline or in STOP mode",
+   "Write is allowed only when the PLC is in STOP mode"
+  ],
+  "why": "A force overrides the field and the program. First make sure nobody is in the danger area, and remove every force when you are done."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 150,
+  "q": "Last night someone changed a timer preset in the running PLC. You download your project from yesterday. What happens?",
+  "a": [
+   "The change is lost: the PLC now has your old value",
+   "The PLC keeps the new preset and takes all the rest",
+   "The tool merges both versions without asking you",
+   "The PLC refuses the download and shows an error"
+  ],
+  "why": "A download replaces what is in the PLC. Go online and compare first, and copy the change into your project before you download."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 151,
+  "q": "With an online change you delete a rung whose coil drove a valve. The valve was ON. What happens?",
+  "a": [
+   "It can stay ON: nothing writes that output any more",
+   "It turns OFF at once, because the coil is now gone",
+   "The PLC goes to STOP and shows an online edit error",
+   "The valve output starts to flash on and off very fast"
+  ],
+  "why": "Deleting a coil does not reset its bit. Switch the output off first (or reset it in the logic), then delete the rung."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 152,
+  "q": "You must change a machine, but nobody can find the project. What do you do first?",
+  "a": [
+   "Upload the program from the PLC and save a copy with the date",
+   "Write a new program on the PC and download it at once",
+   "Reset the PLC to factory settings and start again from zero",
+   "Force all outputs off first, and then go and look for the project"
+  ],
+  "why": "The upload is your backup and your starting point. Older PLCs may not store comments and tag names, so you may see only addresses. In CODESYS, an upload works only if the source was stored in the PLC."
+ },
+ {
+  "bank": "QUIZ_IV",
+  "i": 153,
+  "q": "What can a simulator such as PLCSIM, Logix Echo or CODESYS Control Win NOT test?",
+  "a": [
+   "The real wiring, sensors and devices of the machine",
+   "The ladder logic and the math in the program",
+   "The timers and counters used in the program code",
+   "The order of the steps in a sequence (SFC or ladder)"
+  ],
+  "why": "A simulator runs your program on the PC. Test the logic there; test the wiring with an I/O check on the real machine."
+ }
+]

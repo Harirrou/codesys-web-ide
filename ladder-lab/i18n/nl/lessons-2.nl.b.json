@@ -1,0 +1,124 @@
+[
+ {
+  "id": "io-wiring",
+  "title": "Ingangen en uitgangen bedraden: PNP, NPN, relais en transistoren",
+  "summary": "Waar de stroom loopt in een ingangs- en een uitgangscircuit: sinking en sourcing, 2-draads sensoren, de vier soorten uitgangskaarten, vrijloopdiodes en koppelrelais. Met een bedradingssimulator waar elke fout gratis is.",
+  "body": "\n<h3>Waarom bedrading ertoe doet voor een programmeur</h3>\n<p>Je programma kan perfect zijn en de machine doet toch niets, omdat een sensor op het verkeerde soort kaart is aangesloten. In een sollicitatiegesprek en bij je eerste inbedrijfstelling moet je kunnen zeggen <b>waar de stroom loopt</b> voor elke ingang en elke uitgang.</p>\n<div class=\"callout tip\"><b>Het ene idee:</b> stroom heeft een gesloten kring nodig: van +24 V, door de apparaten, terug naar 0 V. Geen kring, geen signaal. In elke kring <b>levert</b> één apparaat stroom (sourcing) en <b>neemt</b> het andere hem op (sinking).</div>\n\n<h3>Ingangen: PNP en NPN, sinking en sourcing</h3>\n<div class=\"tbl\"><table>\n<tr><th>Sensor</th><th>Wat hij schakelt</th><th>Kaart die erbij hoort</th><th>De common van de kaart gaat naar</th><th>Waar je hem tegenkomt</th></tr>\n<tr><td><b>PNP</b> (sourcing)</td><td>+24 V naar de ingang</td><td><b>Sinking</b> ingang</td><td>0 V</td><td>Europa: Siemens, Schneider, Beckhoff</td></tr>\n<tr><td><b>NPN</b> (sinking)</td><td>0 V naar de ingang</td><td><b>Sourcing</b> ingang</td><td>+24 V</td><td>Azië: Omron, Mitsubishi, oudere machines</td></tr>\n</table></div>\n<p>Onthoud het zo: <b>één levert, één neemt</b>. Een PNP-sensor levert, dus de kaart moet nemen. Twee die leveren, of twee die nemen, geven geen stroom.</p>\n<p>Draadkleuren van een 3-draads sensor: <b>bruin</b> = +24 V, <b>blauw</b> = 0 V, <b>zwart</b> = signaal.</p>\n\n<h3>De 2-draads sensor en zijn lekstroom</h3>\n<p>Een 2-draads sensor heeft geen eigen voedingsdraad. Hij neemt een beetje stroom <b>door de ingang</b>, ook als hij uit is: ongeveer 1.5 mA. Sommige ingangskaarten lezen dat als een 1. Dan gaat de ingang nooit uit.</p>\n<p>De oplossing is een <b>afvoerweerstand</b> (bleeder) van de ingang naar 0 V. De kleine stroom loopt dan door de weerstand en niet door de ingang.</p>\n\n<h3>Uitgangen: vier soorten kaarten</h3>\n<div class=\"tbl\"><table>\n<tr><th>Uitgang</th><th>Schakelt</th><th>Goed</th><th>Slecht</th><th>Gebruik het voor</th></tr>\n<tr><td><b>Relais</b></td><td>AC of DC, ongeveer 2 A</td><td>Elke spanning, gemengde belastingen</td><td>Traag (10 ms), slijt</td><td>Lampen, kleine contactors, gemengde spanningen</td></tr>\n<tr><td><b>Transistor PNP</b></td><td>+24 V DC, 0.5 A</td><td>Snel, geen slijtage</td><td>Alleen DC, gaat stuk door een spoelpiek</td><td>Ventielen, lampen, pulsen. De standaard in Europa</td></tr>\n<tr><td><b>Transistor NPN</b></td><td>0 V (24 V DC), 0.5 A</td><td>Snel, geen slijtage</td><td>De belasting moet naar +24 V</td><td>Aziatische machines, ingangen van aandrijvingen</td></tr>\n<tr><td><b>Triac</b></td><td>Alleen AC, 0.5 A</td><td>Geen slijtage</td><td>Lekt een beetje als hij uit is</td><td>AC-ventielen en AC-lampen die vaak schakelen</td></tr>\n</table></div>\n<p>Het andere uiteinde van de belasting: een <b>PNP</b>-uitgang levert +24 V, dus de belasting gaat naar <b>0 V</b>. Een <b>NPN</b>-uitgang levert 0 V, dus de belasting gaat naar <b>+24 V</b>. Brandt de led op de kaart maar doet de belasting niets, controleer dit dan eerst.</p>\n\n<h3>Drie beveiligingen die je moet kennen</h3>\n<ul>\n<li><b>Vrijloopdiode</b> over elke DC-spoel (ventiel, relais, contactor). Een spoel maakt bij het uitschakelen een spanningspiek van honderden volt. De diode geeft die stroom een veilige omweg. Zonder diode gaat de transistor stuk, vandaag of over een maand.</li>\n<li><b>Koppelrelais of contactor</b> als de belasting meer stroom of een andere spanning nodig heeft dan de kaart kan schakelen. De PLC schakelt alleen de kleine spoel. Het contact schakelt de verwarming of de motor vanuit een eigen voeding en zekering.</li>\n<li><b>Een zekering per groep</b> uitgangen, en de commons aangesloten zoals het schema zegt. Een ontbrekende common is de meest voorkomende bedradingsfout op een nieuwe kast.</li>\n</ul>\n\n<h3>Probeer het: bedraden, inschakelen, de stroom zien</h3>\n<p>Kies een kaart en een apparaat en druk dan op <b>Power on</b>. De groene streepjes tonen de stroom. Elke verkeerde keuze is hier veilig, en de simulator vertelt wat er op een echte machine zou doorbranden. De acht missies leiden je langs de klassieke fouten.</p>\n[[hw:wiring]]\n\n<h3>Storingzoeken met een multimeter</h3>\n<ol>\n<li><b>Ingang komt niet aan:</b> meet tussen de ingangsklem en de common. PNP-sensor aan: 24 V. Is het 0 V, ga dan terug naar de sensor: voeding (bruin naar blauw = 24 V?), dan de signaaldraad.</li>\n<li><b>Uitgangsled aan, belasting dood:</b> meet over de belasting. 24 V erover en hij doet niets: de belasting is kapot. 0 V erover: een draad, de zekering of de verkeerde retour (0 V / +24 V).</li>\n<li><b>Ingang gaat nooit uit:</b> een 2-draads sensor zonder afvoerweerstand, of een triac-uitgang die op een ingang is aangesloten.</li>\n</ol>\n<div class=\"callout where\"><b>Waar:</b> elke kast. De elektricien bedraadt hem, maar de programmeur wordt gebeld als ‘de PLC de sensor niet ziet’. De I/O-check in <a href=\"#lesson-commissioning\">Inbedrijfstelling</a> vindt deze fouten één voor één.</div>",
+  "takeaways": [
+   "Stroom heeft een gesloten kring nodig van +24 V terug naar 0 V.",
+   "Één levert, één neemt: een PNP-sensor heeft een sinking ingang nodig, een NPN-sensor een sourcing ingang.",
+   "PNP-uitgang: belasting naar 0 V. NPN-uitgang: belasting naar +24 V.",
+   "Een vrijloopdiode over elke DC-spoel.",
+   "Grote of AC-belastingen: de PLC schakelt een relais, het relais schakelt de belasting."
+  ],
+  "mistakes": [
+   "Een NPN-sensor op een sinking kaart: de led van de sensor brandt, de ingang blijft uit.",
+   "Een ventielspoel op een transistoruitgang zonder diode.",
+   "230 V AC op een transistoruitgang.",
+   "Een verwarming van 10 A rechtstreeks op een relaisuitgang van 2 A: het contact last vast.",
+   "Een relaisuitgang voor snelle pulsen."
+  ]
+ },
+ {
+  "id": "analog",
+  "title": "Analoge signalen en schalen (4–20 mA)",
+  "summary": "Niveaus, drukken en temperaturen komen binnen als getallen. Reken ruwe waarden om naar technische eenheden.",
+  "body": "\n<h3>Wat het is</h3>\n<p>Een schakelaar is aan of uit. Een <b>transmitter</b> meet een grootheid (niveau, druk, temperatuur, debiet) en stuurt een continu signaal, meestal <b>4–20 mA</b> (soms 0–10 V). De analoge ingangskaart zet het om in een getal, de <b>ruwe waarde</b>. In Siemens S7-200-stijl: <code>AIW0</code> = 0…32000 voor 0…20 mA, dus <b>4 mA = 6400</b> en <b>20 mA = 32000</b>.</p>\n<h3>Waarom 4 mA en niet 0?</h3>\n<p>De ‘live zero’. Een gezonde transmitter bij 0 % stuurt nog steeds 4 mA. Als een draad breekt, zakt de stroom naar <b>0 mA</b>, duidelijk onder 4 mA. De PLC kan ‘0 % niveau’ zo onderscheiden van ‘gebroken kabel’ en een storing melden in plaats van een verkeerde meting te vertrouwen. Weer fail-safe.</p>\n<h3>Schalen</h3>\n<p>Reken counts om naar technische eenheden met een rechte lijn:</p>\n<pre class=\"code\">value = (raw − raw_min) × (span) ÷ (raw_max − raw_min) + eng_min\nlevel % = (AIW0 − 6400) × 100 ÷ 25600\n        = (AIW0 − 6400) ÷ 256          ← integer-friendly</pre>\n<p>Integer-rekenwerk in 16-bit words loopt over boven 32767. Eerst <code>× 100</code> doen gaat dus mis (25600 × 100). Delen door 256 voorkomt dat. Echte projecten gebruiken 32-bit integers of REAL-rekenwerk (floating point), of een kant-en-klaar schaalblock (SCALE_X/NORM_X in TIA Portal, LIN_TRAFO in CODESYS, SCP in Allen-Bradley).</p>\n[[sim:scale]]\n<h3>Analoge uitgangen</h3>\n<p>Analoge uitgangen werken andersom: schrijf 0…32000 naar <code>AQW0</code> en de kaart stuurt 0…20 mA (of 4…20 mA) naar de positioner van een <b>regelklep</b> of naar het toerentalsetpoint van een VFD.</p>\n<h3>Alarmen op analoge waarden</h3>\n<ul>\n<li>Hoog- / laagalarmen met vergelijkingsinstructies (<code>MW0 ≥ 90</code>).</li>\n<li>Voeg een <b>deadband</b> of een vertragingstimer toe, zodat een waarde die rond 90.0 % schommelt het alarm niet laat flikkeren.</li>\n<li>Ruwe waarden buiten het bereik (onder ongeveer 3.6 mA) betekenen een sensorstoring, geen meting.</li>\n</ul>\n<div class=\"callout where\"><b>Waar:</b> tankniveaus, leidingdruk, oventemperatuur, debiettotalen, toerentalreferenties van motoren. Vrijwel elke procesinstallatie.</div>",
+  "takeaways": [
+   "4–20 mA → 6400…32000 counts; 4 mA = 0 %.",
+   "Schaal met (raw − 6400) ÷ 256 voor procenten.",
+   "Onder 4 mA betekent een sensor- of draadstoring."
+  ],
+  "mistakes": [
+   "Eerst vermenigvuldigen en dan delen, waardoor 16 bits overlopen.",
+   "0 mA behandelen als ‘leeg’ in plaats van ‘kapot’."
+  ],
+  "sims": {
+   "scale": {
+    "note": "Sleep de schuifbalk: 19200 = 12 mA = 50 %. Ga onder 4 mA om de draadbreukstoring te zien.",
+    "inputs": {
+     "AIW0": "Niveauzender"
+    },
+    "outputs": {
+     "Q0.0": "Hoogalarm",
+     "Q0.1": "Sensorstoring"
+    }
+   }
+  }
+ },
+ {
+  "id": "control-loops",
+  "title": "Geregelde systemen: aan/uit, P, PI, PID",
+  "summary": "Meten, vergelijken met een setpoint, corrigeren, continu. Het idee achter elk PID-block.",
+  "body": "\n<h3>Open lus of gesloten lus</h3>\n<p><b>Open lus:</b> ‘open de klep 40 %’ en hopen. <b>Gesloten lus:</b> het resultaat meten (de <b>proceswaarde</b>, PV), vergelijken met het doel (<b>setpoint</b>, SP) en de uitgang (<b>stuursignaal</b>, CV) voortdurend corrigeren. Het verschil SP − PV is de <b>fout</b>.</p>\n<h3>1. Aan/uit-regeling (tweepuntsregeling)</h3>\n<p>Pomp aan onder LOW, uit boven HIGH: het tankproject uit level 5. Eenvoudig en robuust, maar de waarde slingert tussen de twee grenzen. Het verschil ertussen, de <b>hysterese</b>, voorkomt dat de pomp te vaak schakelt.</p>\n<h3>2. Proportioneel (P)</h3>\n<p><code>output = Kp × error</code>. Een grotere fout opent de klep verder. Soepel, maar het laat altijd een kleine <b>afwijking</b> (offset): er is wat fout nodig om de klep open te houden tegen de uitstroom in. In het project met de analoge tank en Kp = 10 stabiliseert het niveau rond 46 % in plaats van 50 %. Meer vraag geeft meer afwijking; een hogere Kp geeft minder afwijking maar meer kans op oscillatie.</p>\n<h3>3. Integraal (I): neemt de afwijking weg</h3>\n<p>Het I-deel telt de fout in de tijd op: <code>output += error × Kp × dt ÷ Ti</code>. Zolang er nog fout is, kruipt de uitgang verder tot de fout nul is. PI is het werkpaard voor niveaus, debieten, drukken en temperaturen.</p>\n<h3>4. Differentiaal (D): demping</h3>\n<p>Het D-deel reageert op hoe snel de fout verandert en remt overshoot af. Het is nuttig voor trage, zware processen zoals temperaturen en wordt meestal uitgezet bij ruisige signalen zoals debiet.</p>\n<h3>In echte PLC’s</h3>\n<div class=\"tbl\"><table>\n<tr><th>Platform</th><th>PID-block</th></tr>\n<tr><td>Siemens S7-200 / 1200 / 1500</td><td>PID wizard / PID_Compact</td></tr>\n<tr><td>CODESYS</td><td>PID (Util library), PID_FIXCYCLE</td></tr>\n<tr><td>Allen-Bradley</td><td>PID, PIDE</td></tr>\n</table></div>\n<p>Je geeft het SP, PV en de afstelling (Kp, Ti, Td), en het schrijft de uitgang. Het draait met een vaste cyclus (cyclic interrupt), niet met een willekeurige scan time.</p>\n<h3>Afstellen in één alinea</h3>\n<p>Begin met alleen P en verhoog Kp tot de waarde gaat oscilleren, en halveer hem dan. Voeg I toe (begin met een lange Ti) en maak Ti korter tot de afwijking snel verdwijnt zonder grote overshoot. Voeg D alleen toe als het nodig is. Begrens de uitgang altijd tot 0…100 % en voorkom dat de integraal oploopt zolang de uitgang begrensd is (<b>anti-windup</b>).</p>\n<div class=\"callout tip\">Bouw de P-regelaar in het project <b>‘Analoge niveauregeling’</b> en kijk naar de trend: het niveau stabiliseert onder het gestippelde setpoint. Dat verschil is precies wat de I-term zou wegnemen.</div>",
+  "takeaways": [
+   "Fout = SP − PV.",
+   "P laat een afwijking, I neemt die weg, D dempt.",
+   "Begrens de uitgang en gebruik anti-windup."
+  ],
+  "mistakes": [
+   "Verwachten dat een P-regelaar het setpoint precies bereikt.",
+   "PID draaien in de normale scan met een wisselende cyclustijd."
+  ]
+ },
+ {
+  "id": "analog-practice",
+  "title": "Analoge sensoren in de praktijk: temperatuur, gewicht, draaiknoppen en aandrijvingen",
+  "summary": "Verschillende sensoren leveren hun waarden verschillend aan. Hoe je ze schaalt zonder overflow, onrustige waarden rustig houdt, sensorstoringen opvangt en analoge uitgangen aanstuurt.",
+  "body": "\n<h3>Niet elke analoge waarde ziet er hetzelfde uit</h3>\n<div class=\"tbl\"><table>\n<tr><th>Signaal</th><th>Wat de PLC leest</th><th>Voorbeeld in het Lab</th></tr>\n<tr><td>4–20 mA-transmitter (niveau, druk, debiet)</td><td>ruwe counts, bijv. 0 … 27648 (S7-1200) of 6400 … 32000 (S7-200-stijl)</td><td>analoge tank AIW0</td></tr>\n<tr><td>0–10 V (potmeter, terugmelding van een aandrijving)</td><td>0 … 27648</td><td>setpointknop AIW6</td></tr>\n<tr><td>PT100 / thermokoppel op een temperatuurmodule</td><td>direct de temperatuur, in 0.1 °C</td><td>oven AIW4</td></tr>\n<tr><td>Weegcel op een weegmodule</td><td>direct het gewicht (hier eenheden van 10 g), bruto</td><td>weegschaal AIW8</td></tr>\n<tr><td>Analoge uitgang naar een aandrijving / klep</td><td>je schrijft 0 … 27648 = 0 … 100 %</td><td>blazer AQW4, tankklep AQW0</td></tr>\n</table></div>\n<p>De eerste vraag bij elk analoog signaal: <b>wat betekent het ruwe getal?</b> De handleiding van de module vertelt het je.</p>\n<h3>Schalen zonder overflow</h3>\n<p>Rechte lijn: <code>value = raw × (max − min) / raw_span + min</code>. Met 16-bit words is de vermenigvuldiging de valkuil: 27648 × 300 is veel meer dan 32767 en het resultaat is onzin. Deel eerst (27648 / 300 ≈ 92), of gebruik 32-bit / REAL-rekenwerk (<b>NORM_X + SCALE_X</b> in TIA Portal, <b>SCP</b> bij Rockwell, REAL in CODESYS ST).</p>\n<h3>Onrustige waarden: hysterese, insteltijd, filteren</h3>\n<ul>\n<li><b>Hysterese</b>: schakel aan en uit bij twee verschillende waarden, zodat ruis rond één waarde de uitgang niet laat klapperen (thermostaat 195 / 205 °C).</li>\n<li><b>Insteltijd</b>: beoordeel een waarde pas als hij rustig is (een weegschaal nadat de klep gesloten is).</li>\n<li><b>Filteren</b>: neem het gemiddelde van meerdere metingen (het ST-project met het voortschrijdend gemiddelde).</li>\n</ul>\n<h3>Sensorstoringen: fail safe</h3>\n<p>Een draadbreuk of kortsluiting geeft een onmogelijke waarde (Siemens: 32767 en −32768; 4–20 mA: onder 3.6 mA). Controleer de <b>ruwe</b> waarde en behandel hem als een storing. Bedenk welke kant het op valt: een kortgesloten temperatuursensor lijkt <b>koud</b>, dus een programma dat dat niet controleert verwarmt eindeloos door. Belangrijke grenzen krijgen een <b>onafhankelijke</b> uitschakeling (veiligheidsbegrenzer / temperatuurbegrenzer), omdat ook de normale uitgang kan falen (een vastgelaste contactor).</p>\n<h3>Weegtermen</h3>\n<ul>\n<li><b>Bruto</b> = alles op de weegschaal, <b>tarra</b> = de lege verpakking, <b>netto</b> = bruto − tarra.</li>\n<li><b>Grof / fijn</b>: snel vullen, langzaam afmaken voor nauwkeurigheid.</li>\n<li><b>In-flight (preact)</b>: materiaal dat nog valt als de klep sluit. Sluit zoveel eerder, en laat de regelaar dit <b>leren</b> uit de fout van elke vulling.</li>\n</ul>\n<h3>Analoge uitgangen</h3>\n<p>Toerentalreferenties voor aandrijvingen, klepposities, verwarmingsvermogen. Bereken de waarde in een word, <b>begrens</b> hem tot 0 … 27648 en schrijf hem bij elke scan naar de uitgang. Een rechte lijn tussen twee punten (hier 20 % bij 50 °C, 100 % bij 150 °C) dekt de meeste taken.</p>\n<div class=\"callout where\"><b>Waar:</b> ovens en stookinstallaties, keramiekovens, kunststofmachines (zonetemperaturen), vul- en zaksluitlijnen, batchinstallaties, doseerpompen, HVAC-ventilatoren en pompen op aandrijvingen.</div>",
+  "takeaways": [
+   "Weet wat de ruwe waarde betekent: counts, 0.1 °C, 10 g …",
+   "Schaal zonder overflow: eerst delen of 32-bit / REAL gebruiken.",
+   "Hysterese en insteltijd temmen onrustige waarden.",
+   "Controleer onmogelijke ruwe waarden op draadbreuk / kortsluiting; fail safe; voeg een onafhankelijke uitschakeling toe.",
+   "Netto = bruto − tarra; grof/fijn; leer de in-flight hoeveelheid.",
+   "Analoge uitgangen: berekenen, begrenzen, bij elke scan schrijven."
+  ],
+  "mistakes": [
+   "Een ruwe waarde vermenigvuldigen voor het delen (overflow).",
+   "Eén schakelpunt gebruiken op een onrustige waarde (klapperen).",
+   "De sensor blind vertrouwen: een kortsluiting kan eruitzien als ‘koud’ of ‘leeg’.",
+   "Een gewicht beoordelen terwijl er nog materiaal valt."
+  ]
+ },
+ {
+  "id": "video-circuit",
+  "title": "Je video ontleed: sequentie met 3 cilinders",
+  "summary": "De schakeling uit de short die je deelde, rung voor rung nagebouwd, plus wat hij je niet vertelt.",
+  "body": "\n<p>Dit is de ladder uit de video ‘3 Cylinder Sequential’, nagebouwd op de cilindermachine van PLC Start. Hun namen komen als volgt overeen met de onze:</p>\n<div class=\"tbl\"><table>\n<tr><th>Video</th><th>Hier</th><th>Betekenis</th></tr>\n<tr><td>Stop I0.0, Start I0.1</td><td>STOP I0.1 (NC), START I0.0</td><td>Bedieningsknoppen</td></tr>\n<tr><td>Sensor 1 / 2 / 3</td><td>A1 I0.3, B1 I0.5, C1 I0.7</td><td>Cilinder helemaal uit</td></tr>\n<tr><td>Sensor 4</td><td>C0 I0.6</td><td>Cilinder C terug in rust</td></tr>\n<tr><td>Magneetventiel 1/2/3</td><td>Y1/Y2/Y3 Q0.0–Q0.2</td><td>A / B / C uitsteken</td></tr>\n<tr><td>M0.1, M0.2, M0.3</td><td>idem</td><td>Draait, alles terug, terug klaar</td></tr>\n</table></div>\n<h3>Rung voor rung</h3>\n<ol>\n<li><b>Draai-latch:</b> Stop · (Start ∥ M0.1) → M0.1. De seal-in uit level 2.</li>\n<li><b>Ventiel 1:</b> M0.1 · NOT M0.2 → Y1. A steekt uit zodra het systeem draait.</li>\n<li><b>Ventiel 2:</b> Sensor 1 · M0.1 · NOT M0.2 → Y2. B wacht tot A helemaal uit is.</li>\n<li><b>Ventiel 3:</b> Sensor 2 · M0.1 · NOT M0.2 → Y3. C wacht op B.</li>\n<li><b>Alles terug:</b> (Sensor 3 · M0.1 ∥ M0.2) · NOT M0.3 → M0.2. Als C uit is, houdt M0.2 zichzelf vast en laten de NC-contacten ervan in rungs 2–4 alle drie de ventielen vallen, zodat alles tegelijk terugtrekt.</li>\n<li><b>Terug klaar:</b> Sensor 4 · M0.2 → M0.3. Als C terug is, breekt M0.3 de M0.2-latch, en omdat M0.1 nog aan is, steekt A weer uit: <b>de cyclus herhaalt zich eindeloos</b>.</li>\n</ol>\n<p><b>Open hem in de simulator</b>, druk op START en kijk hoe de stroom loopt:</p>\n<div class=\"open-row\" data-open=\"video\"></div>\n<h3>Wat een vakman zou toevoegen</h3>\n<ul>\n<li><b>Home-controle:</b> START mag alleen werken als alle cilinders teruggetrokken zijn. Zoals het er staat, start hij vanuit elke positie.</li>\n<li><b>Cyclusstop:</b> STOP laat M0.1 vallen midden in een slag. Vaak wil je ‘maak de cyclus af en stop dan’, plus een aparte noodstop.</li>\n<li><b>Timeouts:</b> als A Sensor 1 nooit bereikt, wacht de machine stilletjes eindeloos.</li>\n<li><b>Alleen sensor 4 bevestigt het terugtrekken:</b> van A en B wordt aangenomen dat ze terug zijn. Een vastzittende B kan in de volgende cyclus botsen.</li>\n<li><b>De staplogica is impliciet</b>, verstopt in sensortoestanden. Voor langere sequenties is een state machine met een stapnummer (volgende les) veel makkelijker uit te breiden en te debuggen.</li>\n</ul>\n<div class=\"callout tip\">Probeer de opdracht <b>‘Cilindersequentie A+ B+ C+ C− B− A−’</b>: een versie die de home-posities controleert en in omgekeerde volgorde terugtrekt.</div>",
+  "takeaways": [
+   "Sequenties gaan een stap verder op sensorbevestiging.",
+   "Memory bits onthouden ‘in welke fase we zitten’.",
+   "Voeg altijd home-controles, stopgedrag en timeouts toe."
+  ],
+  "mistakes": [
+   "Aannemen dat een cilinder is aangekomen omdat er tijd verstreken is."
+  ]
+ },
+ {
+  "id": "state-machine",
+  "title": "State machines met een stapnummer",
+  "summary": "Eén word bevat de huidige stap. Transities verplaatsen hem; uitgangen worden eruit afgeleid.",
+  "body": "\n<h3>Het idee</h3>\n<p>Bewaar de huidige stap in één word, <b>MW0</b>. Er is altijd precies één stap actief. Twee soorten rungs:</p>\n<ul>\n<li><b>Transities:</b> <code>CMP(MW0 == 2) AND B_out → MOV 3 → MW0</code>. ‘In stap 2, als B uit is, ga naar stap 3.’</li>\n<li><b>Acties:</b> <code>CMP(MW0 == 1) OR CMP(MW0 == 2) → Y1</code>. ‘Ventiel A is aan in stap 1 en 2.’</li>\n</ul>\n[[sim:sm]]\n<h3>Waarom vakmensen het verkiezen</h3>\n<ul>\n<li><b>Debuggen:</b> ‘de machine zit vast in stap 7’ vertelt je precies waarop hij wacht.</li>\n<li><b>Uitbreiden:</b> een stap invoegen is rungs toevoegen, geen latches ontwarren.</li>\n<li><b>Veiligheid:</b> er kan maar één stap actief zijn, dus er zijn geen overlappende latches.</li>\n<li><b>HMI:</b> toon de operator het stapnummer en een tekst per stap.</li>\n<li>Het komt 1:1 overeen met <b>SFC</b> (Sequential Function Chart) en met een <code>CASE</code>-statement in Structured Text.</li>\n</ul>\n<pre class=\"code\">CASE Step OF\n  0: IF Start AND A_home AND B_home THEN Step := 1; END_IF\n  1: Y1 := TRUE;  IF A_out THEN Step := 2; END_IF\n  2: Y2 := TRUE;  IF B_out THEN Step := 3; END_IF\n  …\nEND_CASE</pre>\n<div class=\"callout tip\"><b>Nummer de stappen per 10</b> (0, 10, 20, 30 …) in echte projecten. Dan kun je later stap 15 invoegen zonder alles te hernummeren.</div>",
+  "takeaways": [
+   "Eén stapword, transitie-rungs (CMP + MOV), actie-rungs (CMP → coil).",
+   "Dezelfde structuur als SFC en een CASE-statement."
+  ],
+  "mistakes": [
+   "Uitgangen aansturen binnen transitie-rungs.",
+   "Meerdere transities uit één stap zonder prioriteit."
+  ],
+  "sims": {
+   "sm": {
+    "note": "Kijk naar MW0 in het waardenpaneel: 0 → 1 → 2 → 0.",
+    "inputs": {
+     "I0.0": "START"
+    },
+    "outputs": {
+     "Q0.0": "Stap 1",
+     "Q0.1": "Stap 2"
+    }
+   }
+  }
+ }
+]

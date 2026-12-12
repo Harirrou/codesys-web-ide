@@ -1,0 +1,3223 @@
+[
+ {
+  "k": "The delayed contacts hold for 1.5 s while the drive brakes the motor (stop category 1).",
+  "f": "hw-safety.js"
+ },
+ {
+  "k": "Supply off",
+  "f": "hw-safety.js",
+  "at": "$('[data-a=\"power\"]').textContent = inp.power ? 'Supply off' : 'Supply on'; $('[data-a=\"reset\"]').hidden = cfg"
+ },
+ {
+  "k": "Supply on",
+  "f": "hw-safety.js",
+  "at": "$('[data-a=\"power\"]').textContent = inp.power ? 'Supply off' : 'Supply on'; $('[data-a=\"reset\"]').hidden = cfg"
+ },
+ {
+  "k": "Five common terminal and LED layouts. Makers use different names, and change them between types: always check the datasheet of your relay.",
+  "f": "hw-safety.js"
+ },
+ {
+  "k": "Bad time literal",
+  "f": "st.js",
+  "at": "if ((m = /^(?:T|TIME)#[-\\d_.a-z]+/i.exec(rest))) { const v = parseTime(m[0].split('#')[1]); if (isNaN(v)) thro"
+ },
+ {
+  "k": "(use T#3s, T#500ms, T#1m30s).",
+  "f": "st.js",
+  "at": "if ((m = /^(?:T|TIME)#[-\\d_.a-z]+/i.exec(rest))) { const v = parseTime(m[0].split('#')[1]); if (isNaN(v)) thro"
+ },
+ {
+  "k": "Bad time literal {0} (use T#3s, T#500ms, T#1m30s).",
+  "f": "st.js"
+ },
+ {
+  "k": "Unknown address",
+  "f": "st.js",
+  "at": "if ((m = /^%[IQM][XBWD]?\\d+(?:\\.\\d+)?/i.exec(rest))) { const k = addrKey(m[0]); if (!k) throw new STError(line"
+ },
+ {
+  "k": "Unknown address {0}.",
+  "f": "st.js",
+  "at": "if ((m = /^%[IQM][XBWD]?\\d+(?:\\.\\d+)?/i.exec(rest))) { const k = addrKey(m[0]); if (!k) throw new STError(line"
+ },
+ {
+  "k": "Unexpected character \"",
+  "f": "st.js",
+  "at": "throw new STError(line, 'Unexpected character \"' + ch + '\".');"
+ },
+ {
+  "k": "Unexpected character \"{0}\".",
+  "f": "st.js",
+  "at": "throw new STError(line, 'Unexpected character \"' + ch + '\".');"
+ },
+ {
+  "k": "end of program",
+  "f": "st.js",
+  "at": "const what = (tk) => (tk.t === 'eof' ? 'end of program' : '\"' + (tk.raw || tk.v) + '\"');"
+ },
+ {
+  "k": "Expected \"",
+  "f": "st.js",
+  "at": "const expectOp = (v) => { if (!isOp(v)) fail('Expected \"' + v + '\" but found ' + what(peek()) + '.' + (v === '"
+ },
+ {
+  "k": "\" but found",
+  "f": "st.js",
+  "at": "const expectOp = (v) => { if (!isOp(v)) fail('Expected \"' + v + '\" but found ' + what(peek()) + '.' + (v === '"
+ },
+ {
+  "k": "Every statement ends with a semicolon.",
+  "f": "st.js",
+  "at": "const expectOp = (v) => { if (!isOp(v)) fail('Expected \"' + v + '\" but found ' + what(peek()) + '.' + (v === '"
+ },
+ {
+  "k": "Expected \"{0}\" but found {1}.",
+  "f": "st.js",
+  "at": "const expectOp = (v) => { if (!isOp(v)) fail('Expected \"' + v + '\" but found ' + what(peek()) + '.' + (v === '"
+ },
+ {
+  "k": "Expected",
+  "f": "st.js",
+  "at": "const expectKw = (v) => { if (!isKw(v)) fail('Expected ' + v + ' but found ' + what(peek()) + '.'); return nex"
+ },
+ {
+  "k": "but found",
+  "f": "st.js",
+  "at": "const expectKw = (v) => { if (!isKw(v)) fail('Expected ' + v + ' but found ' + what(peek()) + '.'); return nex"
+ },
+ {
+  "k": "Expected {0} but found {1}.",
+  "f": "st.js",
+  "at": "const expectKw = (v) => { if (!isKw(v)) fail('Expected ' + v + ' but found ' + what(peek()) + '.'); return nex"
+ },
+ {
+  "k": "Arrays may hold BOOL, INT, DINT, REAL or TIME.",
+  "f": "st.js"
+ },
+ {
+  "k": "Array bounds must be lo..hi with at most 1000 elements.",
+  "f": "st.js"
+ },
+ {
+  "k": "Expected a type such as BOOL, INT or TON.",
+  "f": "st.js"
+ },
+ {
+  "k": "Unknown type",
+  "f": "st.js",
+  "at": "fail('Unknown type ' + t.raw + '. Use BOOL, INT, DINT, REAL, TIME, BYTE, WORD, ARRAY, or TON/TOF/TP/CTU/CTD/R_"
+ },
+ {
+  "k": ". Use BOOL, INT, DINT, REAL, TIME, BYTE, WORD, ARRAY, or TON/TOF/TP/CTU/CTD/R_TRIG/F_TRIG/RS/SR.",
+  "f": "st.js"
+ },
+ {
+  "k": "Unknown type {0}. Use BOOL, INT, DINT, REAL, TIME, BYTE, WORD, ARRAY, or TON/TOF/TP/CTU/CTD/R_TRIG/F_TRIG/RS/SR.",
+  "f": "st.js"
+ },
+ {
+  "k": "Expected a number.",
+  "f": "st.js",
+  "at": "function signedInt() { let s = 1; if (isOp('-')) { next(); s = -1; } const t = next(); if (t.t !== 'num') fail"
+ },
+ {
+  "k": "Expected a variable name but found",
+  "f": "st.js",
+  "at": "do { const t = next(); if (t.t !== 'id') fail('Expected a variable name but found ' + what(t) + '.', t); names"
+ },
+ {
+  "k": "Expected a variable name but found {0}.",
+  "f": "st.js",
+  "at": "do { const t = next(); if (t.t !== 'id') fail('Expected a variable name but found ' + what(t) + '.', t); names"
+ },
+ {
+  "k": "Expected an address after AT, like %IX0.0.",
+  "f": "st.js"
+ },
+ {
+  "k": "Variable",
+  "f": "st.js",
+  "at": "if (decls[nm.v]) fail('Variable ' + nm.raw + ' is declared twice.', nm);"
+ },
+ {
+  "k": "is declared twice.",
+  "f": "st.js",
+  "at": "if (decls[nm.v]) fail('Variable ' + nm.raw + ' is declared twice.', nm);"
+ },
+ {
+  "k": "Variable {0} is declared twice.",
+  "f": "st.js",
+  "at": "if (decls[nm.v]) fail('Variable ' + nm.raw + ' is declared twice.', nm);"
+ },
+ {
+  "k": "A function block cannot be bound to an address.",
+  "f": "st.js"
+ },
+ {
+  "k": "An array cannot be bound with AT here. Copy inputs into it instead.",
+  "f": "st.js"
+ },
+ {
+  "k": "is on a bit address, so it must be BOOL.",
+  "f": "st.js"
+ },
+ {
+  "k": "Expected a member name after \".\"",
+  "f": "st.js",
+  "at": "if (isOp('.')) { next(); const mbr = next(); if (mbr.t !== 'id' && mbr.t !== 'kw') fail('Expected a member nam"
+ },
+ {
+  "k": "Expected a value but found",
+  "f": "st.js",
+  "at": "fail('Expected a value but found ' + what(t) + '.', t);"
+ },
+ {
+  "k": "Expected a value but found {0}.",
+  "f": "st.js",
+  "at": "fail('Expected a value but found ' + what(t) + '.', t);"
+ },
+ {
+  "k": "Expected a loop variable.",
+  "f": "st.js",
+  "at": "next(); const v = next(); if (v.t !== 'id') fail('Expected a loop variable.', v);"
+ },
+ {
+  "k": "cannot start a statement here.",
+  "f": "st.js",
+  "at": "default: fail(t.v + ' cannot start a statement here.');"
+ },
+ {
+  "k": "Unexpected",
+  "f": "st.js",
+  "at": "if (!is('eof')) fail('Unexpected ' + what(peek()) + '. Check that every IF/CASE/FOR/WHILE has its END_….');"
+ },
+ {
+  "k": ". Check that every IF/CASE/FOR/WHILE has its END_….",
+  "f": "st.js"
+ },
+ {
+  "k": "Unexpected {0}. Check that every IF/CASE/FOR/WHILE has its END_….",
+  "f": "st.js"
+ },
+ {
+  "k": "Unknown variable",
+  "f": "st.js",
+  "at": "case 'var': { const d = D[e.name]; if (!d) throw new STError(e.line, 'Unknown variable ' + e.raw + '. Declare "
+ },
+ {
+  "k": "Only arrays can be indexed with [ ].",
+  "f": "st.js",
+  "at": "case 'idx': { const b = e.base; if (b.k !== 'var' || !D[b.name] || !D[b.name].type.arr) throw new STError(e.li"
+ },
+ {
+  "k": "Only function blocks have members (like T1.Q).",
+  "f": "st.js"
+ },
+ {
+  "k": "has no member",
+  "f": "st.js",
+  "at": "if (!fb.in.includes(e.m) && !fb.out.includes(e.m)) throw new STError(e.line, d.type.fb + ' has no member ' + e"
+ },
+ {
+  "k": ". It has",
+  "f": "st.js",
+  "at": "if (!fb.in.includes(e.m) && !fb.out.includes(e.m)) throw new STError(e.line, d.type.fb + ' has no member ' + e"
+ },
+ {
+  "k": "has no member {0}. It has {1}.",
+  "f": "st.js",
+  "at": "if (!fb.in.includes(e.m) && !fb.out.includes(e.m)) throw new STError(e.line, d.type.fb + ' has no member ' + e"
+ },
+ {
+  "k": "Call a function block as its own statement:",
+  "f": "st.js"
+ },
+ {
+  "k": "is a function block. Declare an instance (T1 :",
+  "f": "st.js"
+ },
+ {
+  "k": ";) and call it.",
+  "f": "st.js",
+  "at": "if (FBS[nm]) throw new STError(e.line, nm + ' is a function block. Declare an instance (T1 : ' + nm + ';) and "
+ },
+ {
+  "k": "is a function block. Declare an instance (T1 : {0};) and call it.",
+  "f": "st.js"
+ },
+ {
+  "k": "Unknown function",
+  "f": "st.js",
+  "at": "if (!FUNCS.includes(nm)) throw new STError(e.line, 'Unknown function ' + e.raw + '. Available: ' + FUNCS.join("
+ },
+ {
+  "k": ". Available:",
+  "f": "st.js",
+  "at": "if (!FUNCS.includes(nm)) throw new STError(e.line, 'Unknown function ' + e.raw + '. Available: ' + FUNCS.join("
+ },
+ {
+  "k": ", and conversions like INT_TO_REAL.",
+  "f": "st.js",
+  "at": "if (!FUNCS.includes(nm)) throw new STError(e.line, 'Unknown function ' + e.raw + '. Available: ' + FUNCS.join("
+ },
+ {
+  "k": "Unknown function {0}. Available: {1}, and conversions like INT_TO_REAL.",
+  "f": "st.js"
+ },
+ {
+  "k": "Inputs are read-only:",
+  "f": "st.js",
+  "at": "if (e.k === 'addr') { if (e.a.io === 'I') throw new STError(e.line, 'Inputs are read-only: ' + e.raw + ' is wr"
+ },
+ {
+  "k": "is written by the field device.",
+  "f": "st.js",
+  "at": "if (e.k === 'addr') { if (e.a.io === 'I') throw new STError(e.line, 'Inputs are read-only: ' + e.raw + ' is wr"
+ },
+ {
+  "k": "Inputs are read-only: {0} is written by the field device.",
+  "f": "st.js"
+ },
+ {
+  "k": "You cannot assign to a function block. Call it instead.",
+  "f": "st.js"
+ },
+ {
+  "k": "Assign array elements one at a time:",
+  "f": "st.js",
+  "at": "if (e.k === 'var') { const d = D[e.name]; typeOf(e); if (d.type.fb) throw new STError(e.line, 'You cannot assi"
+ },
+ {
+  "k": "is an input (AT",
+  "f": "st.js",
+  "at": "if (e.k === 'var') { const d = D[e.name]; typeOf(e); if (d.type.fb) throw new STError(e.line, 'You cannot assi"
+ },
+ {
+  "k": "); inputs are read-only.",
+  "f": "st.js",
+  "at": "if (e.k === 'var') { const d = D[e.name]; typeOf(e); if (d.type.fb) throw new STError(e.line, 'You cannot assi"
+ },
+ {
+  "k": "is an input (AT {0}); inputs are read-only.",
+  "f": "st.js"
+ },
+ {
+  "k": "is an output of the block; it is read-only.",
+  "f": "st.js"
+ },
+ {
+  "k": "Cannot assign to this.",
+  "f": "st.js",
+  "at": "throw new STError(e.line, 'Cannot assign to this.');"
+ },
+ {
+  "k": "Unknown function block instance",
+  "f": "st.js",
+  "at": "if (!d) throw new STError(s.line, 'Unknown function block instance ' + s.raw + '. Declare it: ' + s.raw + ' : "
+ },
+ {
+  "k": ". Declare it:",
+  "f": "st.js",
+  "at": "if (!d) throw new STError(s.line, 'Unknown function block instance ' + s.raw + '. Declare it: ' + s.raw + ' : "
+ },
+ {
+  "k": "Unknown function block instance {0}. Declare it: {1} : TON;",
+  "f": "st.js"
+ },
+ {
+  "k": "is not a function block.",
+  "f": "st.js",
+  "at": "if (!d.type.fb) throw new STError(s.line, s.raw + ' is not a function block.');"
+ },
+ {
+  "k": "has no input",
+  "f": "st.js",
+  "at": "Object.keys(s.args).forEach((k) => { if (!fb.in.includes(k)) throw new STError(s.line, d.type.fb + ' has no in"
+ },
+ {
+  "k": ". Its inputs are",
+  "f": "st.js",
+  "at": "Object.keys(s.args).forEach((k) => { if (!fb.in.includes(k)) throw new STError(s.line, d.type.fb + ' has no in"
+ },
+ {
+  "k": "has no input {0}. Its inputs are {1}.",
+  "f": "st.js",
+  "at": "Object.keys(s.args).forEach((k) => { if (!fb.in.includes(k)) throw new STError(s.line, d.type.fb + ' has no in"
+ },
+ {
+  "k": "Array index",
+  "f": "st.js",
+  "at": "if (i < d.type.lo || i > d.type.hi) this.err(e.line, 'Array index ' + i + ' is outside ' + d.name + '[' + d.ty"
+ },
+ {
+  "k": "]. A real PLC would fault here.",
+  "f": "st.js",
+  "at": "if (i < d.type.lo || i > d.type.hi) this.err(e.line, 'Array index ' + i + ' is outside ' + d.name + '[' + d.ty"
+ },
+ {
+  "k": "Array index {0} is outside {1}[{2}..{3}]. A real PLC would fault here.",
+  "f": "st.js"
+ },
+ {
+  "k": "Division by zero. A real PLC would stop with a fault.",
+  "f": "st.js"
+ },
+ {
+  "k": "MOD by zero.",
+  "f": "st.js",
+  "at": "case 'MOD': { if (+b === 0) this.err(e.line, 'MOD by zero.'); return +a % +b; }"
+ },
+ {
+  "k": "FOR … BY 0 would never end.",
+  "f": "st.js",
+  "at": "if (by === 0) this.err(s.line, 'FOR … BY 0 would never end.');"
+ },
+ {
+  "k": "FOR loop ran more than",
+  "f": "st.js",
+  "at": "if (++n > LOOP_LIMIT) this.err(s.line, 'FOR loop ran more than ' + LOOP_LIMIT + ' times in one scan: watchdog "
+ },
+ {
+  "k": "times in one scan: watchdog timeout. A real PLC would go to STOP.",
+  "f": "st.js"
+ },
+ {
+  "k": "FOR loop ran more than {0} times in one scan: watchdog timeout. A real PLC would go to STOP.",
+  "f": "st.js"
+ },
+ {
+  "k": "loop ran more than",
+  "f": "st.js",
+  "at": "if (++n > LOOP_LIMIT) this.err(s.line, (s.k === 'while' ? 'WHILE' : 'REPEAT') + ' loop ran more than ' + LOOP_"
+ },
+ {
+  "k": "times in one scan: watchdog timeout. The PLC went to STOP. Inputs never change inside a loop, so never wait for a sensor in WHILE: use IF or CASE across scans instead.",
+  "f": "st.js"
+ },
+ {
+  "k": "loop ran more than {0} times in one scan: watchdog timeout. The PLC went to STOP. Inputs never change inside a loop, so never wait for a sensor in WHILE: use IF or CASE across scans instead.",
+  "f": "st.js"
+ },
+ {
+  "k": "Manual",
+  "f": "st.js",
+  "at": "if (d.kind === 'sel3') { lines.push('  ' + ident(d.name + 'Manual') + ' AT ' + iec(d.addr) + ' : BOOL;   (* se"
+ },
+ {
+  "k": ": BOOL;   (* selector in MAN *)",
+  "f": "st.js",
+  "at": "if (d.kind === 'sel3') { lines.push('  ' + ident(d.name + 'Manual') + ' AT ' + iec(d.addr) + ' : BOOL;   (* se"
+ },
+ {
+  "k": "AT {0} : BOOL;   (* selector in MAN *)",
+  "f": "st.js",
+  "at": "if (d.kind === 'sel3') { lines.push('  ' + ident(d.name + 'Manual') + ' AT ' + iec(d.addr) + ' : BOOL;   (* se"
+ },
+ {
+  "k": ": BOOL;   (* selector in AUTO *)",
+  "f": "st.js",
+  "at": "if (d.kind === 'sel3') { lines.push('  ' + ident(d.name + 'Manual') + ' AT ' + iec(d.addr) + ' : BOOL;   (* se"
+ },
+ {
+  "k": "AT {0} : BOOL;   (* selector in AUTO *)",
+  "f": "st.js",
+  "at": "if (d.kind === 'sel3') { lines.push('  ' + ident(d.name + 'Manual') + ' AT ' + iec(d.addr) + ' : BOOL;   (* se"
+ },
+ {
+  "k": "(* wired NC: TRUE when not pressed *)",
+  "f": "st.js",
+  "at": "lines.push('  ' + nm + ' AT ' + iec(d.addr) + ' : ' + ty + ';' + (d.kind === 'pbnc' ? '   (* wired NC: TRUE wh"
+ },
+ {
+  "k": "OB1 (program cycle)",
+  "f": "hw-tasks.js",
+  "at": "siemens: { n: 'Siemens', main: 'OB1 (program cycle)', per: 'OB30 (cyclic interrupt)', int: 'OB40 (hardware int"
+ },
+ {
+  "k": "OB30 (cyclic interrupt)",
+  "f": "hw-tasks.js",
+  "at": "siemens: { n: 'Siemens', main: 'OB1 (program cycle)', per: 'OB30 (cyclic interrupt)', int: 'OB40 (hardware int"
+ },
+ {
+  "k": "OB40 (hardware interrupt)",
+  "f": "hw-tasks.js",
+  "at": "siemens: { n: 'Siemens', main: 'OB1 (program cycle)', per: 'OB30 (cyclic interrupt)', int: 'OB40 (hardware int"
+ },
+ {
+  "k": "OB100 (startup)",
+  "f": "hw-tasks.js",
+  "at": "siemens: { n: 'Siemens', main: 'OB1 (program cycle)', per: 'OB30 (cyclic interrupt)', int: 'OB40 (hardware int"
+ },
+ {
+  "k": "cycle monitoring time, OB80",
+  "f": "hw-tasks.js",
+  "at": "siemens: { n: 'Siemens', main: 'OB1 (program cycle)', per: 'OB30 (cyclic interrupt)', int: 'OB40 (hardware int"
+ },
+ {
+  "k": "Continuous task",
+  "f": "hw-tasks.js",
+  "at": "rockwell: { n: 'Studio 5000', main: 'Continuous task', per: 'Periodic task', int: 'Event task', start: 'first "
+ },
+ {
+  "k": "Periodic task",
+  "f": "hw-tasks.js",
+  "at": "rockwell: { n: 'Studio 5000', main: 'Continuous task', per: 'Periodic task', int: 'Event task', start: 'first "
+ },
+ {
+  "k": "Event task",
+  "f": "hw-tasks.js",
+  "at": "rockwell: { n: 'Studio 5000', main: 'Continuous task', per: 'Periodic task', int: 'Event task', start: 'first "
+ },
+ {
+  "k": "first scan bit S:FS",
+  "f": "hw-tasks.js",
+  "at": "rockwell: { n: 'Studio 5000', main: 'Continuous task', per: 'Periodic task', int: 'Event task', start: 'first "
+ },
+ {
+  "k": "task watchdog",
+  "f": "hw-tasks.js",
+  "at": "rockwell: { n: 'Studio 5000', main: 'Continuous task', per: 'Periodic task', int: 'Event task', start: 'first "
+ },
+ {
+  "k": "CODESYS / TwinCAT",
+  "f": "hw-tasks.js",
+  "at": "codesys: { n: 'CODESYS / TwinCAT', main: 'Freewheeling or cyclic MainTask', per: 'Cyclic task with an interval"
+ },
+ {
+  "k": "Freewheeling or cyclic MainTask",
+  "f": "hw-tasks.js",
+  "at": "codesys: { n: 'CODESYS / TwinCAT', main: 'Freewheeling or cyclic MainTask', per: 'Cyclic task with an interval"
+ },
+ {
+  "k": "Cyclic task with an interval",
+  "f": "hw-tasks.js",
+  "at": "codesys: { n: 'CODESYS / TwinCAT', main: 'Freewheeling or cyclic MainTask', per: 'Cyclic task with an interval"
+ },
+ {
+  "k": "Primary periodic task",
+  "f": "hw-tasks.js",
+  "at": "omron: { n: 'Omron Sysmac', main: 'Primary periodic task', per: 'Periodic task', int: 'Event task', start: 'P_"
+ },
+ {
+  "k": "P_First_Run flag",
+  "f": "hw-tasks.js",
+  "at": "omron: { n: 'Omron Sysmac', main: 'Primary periodic task', per: 'Periodic task', int: 'Event task', start: 'P_"
+ },
+ {
+  "k": "Task Execution Timeout",
+  "f": "hw-tasks.js",
+  "at": "omron: { n: 'Omron Sysmac', main: 'Primary periodic task', per: 'Periodic task', int: 'Event task', start: 'P_"
+ },
+ {
+  "k": "Make the main program miss at least 3 pulses (long program, no interrupt)",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "Switch the interrupt on and catch 10 pulses with it",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "PID in the main program: see the time between calls change by 20 ms or more",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "PID in the periodic task: the time between calls stays the same",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "Make the cycle longer than 150 ms: the watchdog stops the CPU. Then restart it",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "<b>Who has the CPU? One millisecond at a time</b><span class=\"hwt-br\">{0}</span>",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "Time line of the PLC tasks",
+  "f": "hw-tasks.js",
+  "at": "box.innerHTML = `<div class=\"hwt-h\"><b>Who has the CPU? One millisecond at a time</b><span class=\"hwt-br\">${Ob"
+ },
+ {
+  "k": "<span>Main program takes <b data-v=\"scan\"></b></span>",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "Run time of the main program",
+  "f": "hw-tasks.js",
+  "at": "box.innerHTML = `<div class=\"hwt-h\"><b>Who has the CPU? One millisecond at a time</b><span class=\"hwt-br\">${Ob"
+ },
+ {
+  "k": "<span>Periodic task every <b data-v=\"per\"></b></span>",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "Interval of the periodic task",
+  "f": "hw-tasks.js",
+  "at": "box.innerHTML = `<div class=\"hwt-h\"><b>Who has the CPU? One millisecond at a time</b><span class=\"hwt-br\">${Ob"
+ },
+ {
+  "k": "<span>Sensor pulse (5 ms):</span><span class=\"hwt-seg\">",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "read in the main program",
+  "f": "hw-tasks.js",
+  "at": "box.innerHTML = `<div class=\"hwt-h\"><b>Who has the CPU? One millisecond at a time</b><span class=\"hwt-br\">${Ob"
+ },
+ {
+  "k": "on a hardware interrupt",
+  "f": "hw-tasks.js",
+  "at": "box.innerHTML = `<div class=\"hwt-h\"><b>Who has the CPU? One millisecond at a time</b><span class=\"hwt-br\">${Ob"
+ },
+ {
+  "k": "<span>PID is called in:</span><span class=\"hwt-seg\">",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "the main program",
+  "f": "hw-tasks.js",
+  "at": "box.innerHTML = `<div class=\"hwt-h\"><b>Who has the CPU? One millisecond at a time</b><span class=\"hwt-br\">${Ob"
+ },
+ {
+  "k": "the periodic task",
+  "f": "hw-tasks.js",
+  "at": "box.innerHTML = `<div class=\"hwt-h\"><b>Who has the CPU? One millisecond at a time</b><span class=\"hwt-br\">${Ob"
+ },
+ {
+  "k": "Add a slow loop (+200 ms)",
+  "f": "hw-tasks.js",
+  "at": "box.innerHTML = `<div class=\"hwt-h\"><b>Who has the CPU? One millisecond at a time</b><span class=\"hwt-br\">${Ob"
+ },
+ {
+  "k": "Restart the CPU",
+  "f": "hw-tasks.js",
+  "at": "box.innerHTML = `<div class=\"hwt-h\"><b>Who has the CPU? One millisecond at a time</b><span class=\"hwt-br\">${Ob"
+ },
+ {
+  "k": "Counters to zero",
+  "f": "hw-tasks.js",
+  "at": "box.innerHTML = `<div class=\"hwt-h\"><b>Who has the CPU? One millisecond at a time</b><span class=\"hwt-br\">${Ob"
+ },
+ {
+  "k": "real time",
+  "f": "hw-tasks.js",
+  "at": "box.innerHTML = `<div class=\"hwt-h\"><b>Who has the CPU? One millisecond at a time</b><span class=\"hwt-br\">${Ob"
+ },
+ {
+  "k": "<span>Try these</span><span class=\"hwt-prog\"></span>",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "+ 200 ms loop",
+  "f": "hw-tasks.js",
+  "at": "$('[data-v=\"scan\"]').textContent = C.scan + ' ms' + (C.bug ? ' + 200 ms loop' : ''); $('[data-v=\"per\"]').textC"
+ },
+ {
+  "k": "Remove the slow loop",
+  "f": "hw-tasks.js",
+  "at": "$('[data-a=\"bug\"]').textContent = C.bug ? 'Remove the slow loop' : 'Add a slow loop (+200 ms)'; $('[data-a=\"re"
+ },
+ {
+  "k": "CPU in STOP: the main program did not finish within 150 ms, the limit used here (",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "; the default is 150 ms at Siemens, 500 ms at Rockwell, and you set it yourself in CODESYS). All outputs go off. A program must never wait in a loop: remove the slow loop, then restart the CPU.",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "CPU in STOP: the main program did not finish within 150 ms, the limit used here ({0}; the default is 150 ms at Siemens, 500 ms at Rockwell, and you set it yourself in CODESYS). All outputs go off. A program must never wait in a loop: remove the slow loop, then restart the CPU.",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "Sensor input",
+  "f": "hw-tasks.js",
+  "at": "const W = 760, H = 250, L = 96, lanes = [['Sensor input', 30], [C.useInt ? 'Interrupt' : 'Interrupt (off)', 78"
+ },
+ {
+  "k": "Interrupt",
+  "f": "hw-tasks.js",
+  "at": "const W = 760, H = 250, L = 96, lanes = [['Sensor input', 30], [C.useInt ? 'Interrupt' : 'Interrupt (off)', 78"
+ },
+ {
+  "k": "Interrupt (off)",
+  "f": "hw-tasks.js",
+  "at": "const W = 760, H = 250, L = 96, lanes = [['Sensor input', 30], [C.useInt ? 'Interrupt' : 'Interrupt (off)', 78"
+ },
+ {
+  "k": "▼ = the main program reads its inputs here",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": ", missed",
+  "f": "hw-tasks.js",
+  "at": "a.innerHTML = `<b>${S.sent} pulses sent</b>main program saw ${S.seenMain}${miss > 0 ? ', missed ' + miss : ''}"
+ },
+ {
+  "k": "· interrupt saw",
+  "f": "hw-tasks.js",
+  "at": "a.innerHTML = `<b>${S.sent} pulses sent</b>main program saw ${S.seenMain}${miss > 0 ? ', missed ' + miss : ''}"
+ },
+ {
+  "k": "<b>{0} pulses sent</b>main program saw",
+  "f": "hw-tasks.js",
+  "at": "a.innerHTML = `<b>${S.sent} pulses sent</b>main program saw ${S.seenMain}${miss > 0 ? ', missed ' + miss : ''}"
+ },
+ {
+  "k": "regular: the PID maths is right",
+  "f": "hw-tasks.js",
+  "at": "b.innerHTML = `<b>PID every ${S.iv.length ? (mn === mx ? mn : mn + ' … ' + mx) + ' ms' : '…'}</b>${S.iv.length"
+ },
+ {
+  "k": "irregular: the PID works with a wrong time",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "<b>PID every {0}</b>",
+  "f": "hw-tasks.js",
+  "at": "b.innerHTML = `<b>PID every ${S.iv.length ? (mn === mx ? mn : mn + ' … ' + mx) + ' ms' : '…'}</b>${S.iv.length"
+ },
+ {
+  "k": "CPU STOP: watchdog 150 ms",
+  "f": "hw-tasks.js",
+  "at": "c.innerHTML = `<b>Cycle time ${S.cyc} ms</b>${S.stop ? 'CPU STOP: watchdog 150 ms' : 'watchdog at 150 ms'}`; c"
+ },
+ {
+  "k": "watchdog at 150 ms",
+  "f": "hw-tasks.js",
+  "at": "c.innerHTML = `<b>Cycle time ${S.cyc} ms</b>${S.stop ? 'CPU STOP: watchdog 150 ms' : 'watchdog at 150 ms'}`; c"
+ },
+ {
+  "k": "<b>Cycle time {0} ms</b>",
+  "f": "hw-tasks.js",
+  "at": "c.innerHTML = `<b>Cycle time ${S.cyc} ms</b>${S.stop ? 'CPU STOP: watchdog 150 ms' : 'watchdog at 150 ms'}`; c"
+ },
+ {
+  "k": ": main program =",
+  "f": "hw-tasks.js",
+  "at": "if (t.dataset.b) { C.brand = t.dataset.b; const b = BR[C.brand]; cap(b.n + ': main program = ' + b.main + ' · "
+ },
+ {
+  "k": "· periodic =",
+  "f": "hw-tasks.js",
+  "at": "if (t.dataset.b) { C.brand = t.dataset.b; const b = BR[C.brand]; cap(b.n + ': main program = ' + b.main + ' · "
+ },
+ {
+  "k": "· interrupt =",
+  "f": "hw-tasks.js",
+  "at": "if (t.dataset.b) { C.brand = t.dataset.b; const b = BR[C.brand]; cap(b.n + ': main program = ' + b.main + ' · "
+ },
+ {
+  "k": "· startup =",
+  "f": "hw-tasks.js",
+  "at": "if (t.dataset.b) { C.brand = t.dataset.b; const b = BR[C.brand]; cap(b.n + ': main program = ' + b.main + ' · "
+ },
+ {
+  "k": ": main program = {0} · periodic = {1} · interrupt = {2} · startup = {3}.",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "The pulse now starts an interrupt (",
+  "f": "hw-tasks.js",
+  "at": "else if (t.dataset.i) { C.useInt = t.dataset.i === '1'; S.seenInt = 0; cap(C.useInt ? 'The pulse now starts an"
+ },
+ {
+  "k": "). The CPU stops the main program for a moment, counts the pulse, and goes on. No pulse is lost, however long the main program is.",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "The pulse now starts an interrupt ({0}). The CPU stops the main program for a moment, counts the pulse, and goes on. No pulse is lost, however long the main program is.",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "The main program reads its inputs only at the ▼ marks. A 5 ms pulse between two marks is never seen. The longer the program, the more pulses are lost.",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "PID in the periodic task (",
+  "f": "hw-tasks.js",
+  "at": "else if (t.dataset.p) { C.pid = t.dataset.p; S.iv = []; S.pidAt = -1; cap(C.pid === 'per' ? 'PID in the period"
+ },
+ {
+  "k": "): it is called every",
+  "f": "hw-tasks.js",
+  "at": "else if (t.dataset.p) { C.pid = t.dataset.p; S.iv = []; S.pidAt = -1; cap(C.pid === 'per' ? 'PID in the period"
+ },
+ {
+  "k": "ms exactly, whatever the main program does. PID maths needs this fixed time.",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "PID in the periodic task ({0}): it is called every {1} ms exactly, whatever the main program does. PID maths needs this fixed time.",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "PID in the main program: it is called once per cycle. The cycle time changes with the program and with every interrupt, so the time between two calls changes too.",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "A slow loop was added to the main program: now one cycle needs",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "ms. Watch the cycle time.",
+  "f": "hw-tasks.js",
+  "at": "else if (t.dataset.a === 'bug') { C.bug = !C.bug; if (C.bug) cap('A slow loop was added to the main program: n"
+ },
+ {
+  "k": "A slow loop was added to the main program: now one cycle needs {0} ms. Watch the cycle time.",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "Restarted, but the slow loop is still in the program: it will stop again. Remove the loop first.",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "Restarted. On the first cycle the startup code runs once (",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "): set start values there.",
+  "f": "hw-tasks.js",
+  "at": "else if (t.dataset.a === 'restart') { const keep = C.bug; reset(); S.restarted = !keep; cap(keep ? 'Restarted,"
+ },
+ {
+  "k": "Restarted. On the first cycle the startup code runs once ({0}): set start values there.",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "The main program runs again and again. It reads its inputs only at the ▼ marks. Make it longer with the slider and watch what happens to the 5 ms sensor pulses.",
+  "f": "hw-tasks.js"
+ },
+ {
+  "k": "(press and release).",
+  "f": "quiz-read.js",
+  "at": "const tap = (a, name) => ({ say: 'Tap ' + name + ' (press and release).', ops: [{ in: { [a]: 1 }, ms: 200 }, {"
+ },
+ {
+  "k": "Tap {0} (press and release).",
+  "f": "quiz-read.js",
+  "at": "const tap = (a, name) => ({ say: 'Tap ' + name + ' (press and release).', ops: [{ in: { [a]: 1 }, ms: 200 }, {"
+ },
+ {
+  "k": "(wired NC: its input goes to 0 while pressed).",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Tap {0} (wired NC: its input goes to 0 while pressed).",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Wait",
+  "f": "quiz-read.js",
+  "at": "const wait = (s) => ({ say: 'Wait ' + s + ' s.', ops: [{ ms: s * 1000 - 200 }] });   // the step before alread"
+ },
+ {
+  "k": "Wait {0} s.",
+  "f": "quiz-read.js",
+  "at": "const wait = (s) => ({ say: 'Wait ' + s + ' s.', ops: [{ ms: s * 1000 - 200 }] });   // the step before alread"
+ },
+ {
+  "k": "Start / stop with seal-in",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Start / stop with seal-in', text: 'RUNG Motor latch\\nNO(I0.0) | NO(I0.1) COIL(Q0.0)\\nNO(Q0.0)'"
+ },
+ {
+  "k": "START switches the motor on and the Motor contact under it keeps it on (seal-in). The STOP contact is in series: when its input is 0 the rung is broken and the seal is lost. While STOP is held, START can do nothing.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Switch A is",
+  "f": "quiz-read.js",
+  "at": "const steps = [set('I0.0', a, 'Switch A is ' + on(a) + '.'), set('I0.1', bb, 'Switch B is ' + on(bb) + '.')];"
+ },
+ {
+  "k": "Switch B is",
+  "f": "quiz-read.js",
+  "at": "const steps = [set('I0.0', a, 'Switch A is ' + on(a) + '.'), set('I0.1', bb, 'Switch B is ' + on(bb) + '.')];"
+ },
+ {
+  "k": "Two coils on one output",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Two coils on one output', text: 'RUNG First coil\\nNO(I0.0) COIL(Q0.0)\\nRUNG Reads the lamp in "
+ },
+ {
+  "k": "The PLC solves the rungs from top to bottom and writes the outputs once, at the end of the scan. The Lamp is written twice, so the <b>last</b> rung wins: Lamp = B. But rung 2 reads the Lamp bit <b>between</b> the two writes, so the Horn follows A. This is why one output should have only one coil.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Set and reset",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Set and reset', text: setFirst ? ss + '\\n' + rs : rs + '\\n' + ss, tags: { 'I0.0': 'A', 'I0.1':"
+ },
+ {
+  "k": "SET switches the bit on and it stays on; RESET switches it off and it stays off. When both rungs are true in the same scan, the <b>lower</b> rung is done last, so it wins. Here the",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "RESET rung is lower: reset wins",
+  "f": "quiz-read.js",
+  "at": "why: 'SET switches the bit on and it stays on; RESET switches it off and it stays off. When both rungs are tru"
+ },
+ {
+  "k": "SET rung is lower: set wins",
+  "f": "quiz-read.js",
+  "at": "why: 'SET switches the bit on and it stays on; RESET switches it off and it stays off. When both rungs are tru"
+ },
+ {
+  "k": "SET switches the bit on and it stays on; RESET switches it off and it stays off. When both rungs are true in the same scan, the <b>lower</b> rung is done last, so it wins. Here the {0}.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Rung order and the scan",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Rung order and the scan', text: rungs.join('\\n'), tags: { 'I0.0': 'A', 'Q0.0': 'Lamp' }, steps"
+ },
+ {
+  "k": "Switch A goes ON. The PLC makes exactly <b>",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "</b>, then we look.",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Rung order and the scan', text: rungs.join('\\n'), tags: { 'I0.0': 'A', 'Q0.0': 'Lamp' }, steps"
+ },
+ {
+  "k": "Switch A goes ON. The PLC makes exactly <b>{0} scan{1}</b>, then we look.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Each rung here reads a bit that is only written <b>further down</b>. So in one scan the signal moves only one rung: M0.0 after scan 1, the next bit after scan 2, and so on. Nobody sees it (a scan is a few ms), but this is how \"one scan late\" bugs are born.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "The rungs are in the natural order: each bit is written before the next rung reads it. So the signal runs through all rungs in the <b>same</b> scan.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Press FWD and REV at exactly the same moment, then release both.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Forward / reverse interlock",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Forward / reverse interlock', text: 'RUNG Forward\\nNO(I0.0) | NO(I0.2) NC(Q0.1) COIL(Q0.0)\\nNO"
+ },
+ {
+  "k": "Each direction has the NC contact of the <b>other</b> direction in its rung (interlock). While one runs, the other button does nothing: you must stop first. With both buttons at the same moment, the Forward rung is solved first, switches on, and its NC contact blocks Reverse in the same scan.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Press the button and keep it pressed for 3 s, then release.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "the button",
+  "f": "quiz-read.js",
+  "at": "for (let k = 0; k < n; k++) steps.push(hold && k === n - 1 ? { say: 'Press the button and keep it pressed for "
+ },
+ {
+  "k": "Push-on / push-off",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Push-on / push-off', text: 'RUNG One pulse per press\\nP(I0.0) COIL(M0.0)\\nRUNG Flip the lamp o"
+ },
+ {
+  "k": "Pulse",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Push-on / push-off', text: 'RUNG One pulse per press\\nP(I0.0) COIL(M0.0)\\nRUNG Flip the lamp o"
+ },
+ {
+  "k": "The P contact is true for only <b>one scan</b> when the button goes from 0 to 1. How long you hold it does not matter. Each pulse flips the lamp:",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "an odd number, lamp ON",
+  "f": "quiz-read.js",
+  "at": "why: 'The P contact is true for only <b>one scan</b> when the button goes from 0 to 1. How long you hold it do"
+ },
+ {
+  "k": "an even number, lamp OFF",
+  "f": "quiz-read.js",
+  "at": "why: 'The P contact is true for only <b>one scan</b> when the button goes from 0 to 1. How long you hold it do"
+ },
+ {
+  "k": "The P contact is true for only <b>one scan</b> when the button goes from 0 to 1. How long you hold it does not matter. Each pulse flips the lamp: {0} press{1} = {2}.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "On-delay timer (TON)",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'On-delay timer (TON)', text: 'RUNG On-delay ' + N + ' s\\nNO(I0.0) TON(T0,' + N + 's)\\nRUNG Lam"
+ },
+ {
+  "k": "A TON switches on only after its input has been ON for the <b>whole</b> time without a break (",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "s here). When the input goes OFF, the timer output goes OFF at once and the time starts again from zero. Two short times do not add up.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "A TON switches on only after its input has been ON for the <b>whole</b> time without a break ({0} s here). When the input goes OFF, the timer output goes OFF at once and the time starts again from zero. Two short times do not add up.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Off-delay timer (TOF)",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Off-delay timer (TOF)', text: 'RUNG Off-delay ' + N + ' s\\nNO(I0.0) TOF(T0,' + N + 's)\\nRUNG F"
+ },
+ {
+  "k": "A TOF switches on at once with its input. When the input goes OFF, the output <b>stays on</b> for the time (",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "s here), then drops. Every new ON starts it fresh. Typical use: a fan that runs on after the motor stops.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "A TOF switches on at once with its input. When the input goes OFF, the output <b>stays on</b> for the time ({0} s here), then drops. Every new ON starts it fresh. Typical use: a fan that runs on after the motor stops.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Pulse timer (TP)",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Pulse timer (TP)', text: 'RUNG Pulse of ' + N + ' s\\nNO(I0.0) TP(T0,' + N + 's)\\nRUNG Valve op"
+ },
+ {
+  "k": "A TP gives one pulse of a <b>fixed length</b> (",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "s here) when its input goes ON. A short tap gives the full pulse; holding the button does not make it longer.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "A TP gives one pulse of a <b>fixed length</b> ({0} s here) when its input goes ON. A short tap gives the full pulse; holding the button does not make it longer.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "A box passes the sensor <b>",
+  "f": "quiz-read.js",
+  "at": "steps.push({ say: 'A box passes the sensor <b>' + n + ' time' + (n > 1 ? 's' : '') + '</b>.', ops: [].concat(."
+ },
+ {
+  "k": "A box passes the sensor <b>{0} time{1}</b>.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Then <b>",
+  "f": "quiz-read.js",
+  "at": "if (reset) { steps.push(tap('I0.1', 'RESET')); if (after) steps.push({ say: 'Then <b>' + after + '</b> more bo"
+ },
+ {
+  "k": "</b> more boxes pass.",
+  "f": "quiz-read.js",
+  "at": "if (reset) { steps.push(tap('I0.1', 'RESET')); if (after) steps.push({ say: 'Then <b>' + after + '</b> more bo"
+ },
+ {
+  "k": "Then <b>{0}</b> more boxes pass.",
+  "f": "quiz-read.js",
+  "at": "if (reset) { steps.push(tap('I0.1', 'RESET')); if (after) steps.push({ say: 'Then <b>' + after + '</b> more bo"
+ },
+ {
+  "k": "Counter (CTU)",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Counter (CTU)', text: 'RUNG Count the boxes\\nNO(I0.0) CTU(C0,' + k + ')\\nRUNG Lamp when the ba"
+ },
+ {
+  "k": "Full lamp",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Counter (CTU)', text: 'RUNG Count the boxes\\nNO(I0.0) CTU(C0,' + k + ')\\nRUNG Lamp when the ba"
+ },
+ {
+  "k": "A CTU adds 1 each time its input goes from 0 to 1. Its contact is ON when the count is <b>equal to or more than</b> the preset (",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "here), and it stays ON above it. RESET puts the count back to 0. At the end the count is",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "A CTU adds 1 each time its input goes from 0 to 1. Its contact is ON when the count is <b>equal to or more than</b> the preset ({0} here), and it stays ON above it. RESET puts the count back to 0. At the end the count is {1}.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "The part arrives at the drill: sensor S1 gives a short signal.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "The drill is down: sensor S2 gives a short signal.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Step sequence",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Step sequence', text: 'RUNG Start: go to step 1 (only when no step is active)\\nNO(I0.0) NC(M0."
+ },
+ {
+  "k": "Step 1",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Step sequence', text: 'RUNG Start: go to step 1 (only when no step is active)\\nNO(I0.0) NC(M0."
+ },
+ {
+  "k": "Step 2",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Step sequence', text: 'RUNG Start: go to step 1 (only when no step is active)\\nNO(I0.0) NC(M0."
+ },
+ {
+  "k": "Drill",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Step sequence', text: 'RUNG Start: go to step 1 (only when no step is active)\\nNO(I0.0) NC(M0."
+ },
+ {
+  "k": "Only one step bit is on at a time. A sensor moves the sequence on <b>only in the step that waits for it</b>: S1 does nothing before START, S2 does nothing in step 1, and START does nothing while a step is active. The outputs just follow the step bits. At the end",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "is active",
+  "f": "quiz-read.js",
+  "at": "why: 'Only one step bit is on at a time. A sensor moves the sequence on <b>only in the step that waits for it<"
+ },
+ {
+  "k": "step {0} is active",
+  "f": "quiz-read.js",
+  "at": "why: 'Only one step bit is on at a time. A sensor moves the sequence on <b>only in the step that waits for it<"
+ },
+ {
+  "k": "no step is active",
+  "f": "quiz-read.js",
+  "at": "why: 'Only one step bit is on at a time. A sensor moves the sequence on <b>only in the step that waits for it<"
+ },
+ {
+  "k": "Only one step bit is on at a time. A sensor moves the sequence on <b>only in the step that waits for it</b>: S1 does nothing before START, S2 does nothing in step 1, and START does nothing while a step is active. The outputs just follow the step bits. At the end {0}.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Alarm with acknowledge",
+  "f": "quiz-read.js",
+  "at": "return { kind: 'Alarm with acknowledge', text: 'RUNG Remember the fault\\nNO(I0.0) SET(M0.0)\\nRUNG Acknowledge "
+ },
+ {
+  "k": "The alarm is <b>latched</b>: it stays on after the fault has gone, so the operator sees that something happened. ACK clears it, but the NC contact of the fault blocks ACK while the fault is still there.",
+  "f": "quiz-read.js"
+ },
+ {
+  "k": "Everything has stopped, but the machine is still powered. It waits for Reset.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Resetting",
+  "f": "hw-packml.js",
+  "at": "RESETTING: ['Resetting', 70, 212, 1, 'Go to the home position, clear counters, check that everything is ready."
+ },
+ {
+  "k": "Go to the home position, clear counters, check that everything is ready.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Idle",
+  "f": "hw-packml.js",
+  "at": "IDLE: ['Idle', 70, 130, 0, 'Ready. Nothing moves. The machine waits for Start.', 'blue'],"
+ },
+ {
+  "k": "Ready. Nothing moves. The machine waits for Start.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Starting",
+  "f": "hw-packml.js",
+  "at": "STARTING: ['Starting', 200, 130, 1, 'Start conveyors and pumps in the right order, wait until they are up to s"
+ },
+ {
+  "k": "Start conveyors and pumps in the right order, wait until they are up to speed.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Execute",
+  "f": "hw-packml.js",
+  "at": "EXECUTE: ['Execute', 330, 130, 0, 'Production. The normal sequence runs and makes products.', 'green'],"
+ },
+ {
+  "k": "Production. The normal sequence runs and makes products.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Completing",
+  "f": "hw-packml.js",
+  "at": "COMPLETING: ['Completing', 460, 130, 1, 'The order is done: run the last products out, stop the drives in orde"
+ },
+ {
+  "k": "The order is done: run the last products out, stop the drives in order.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Complete",
+  "f": "hw-packml.js",
+  "at": "COMPLETE: ['Complete', 585, 130, 0, 'The order is finished. The machine waits for Reset for the next one.', 'b"
+ },
+ {
+  "k": "The order is finished. The machine waits for Reset for the next one.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Holding",
+  "f": "hw-packml.js",
+  "at": "HOLDING: ['Holding', 460, 48, 1, 'Stop in a controlled way because of a problem inside this machine.', 'amber'"
+ },
+ {
+  "k": "Stop in a controlled way because of a problem inside this machine.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Held",
+  "f": "hw-packml.js",
+  "at": "HELD: ['Held', 330, 48, 0, 'Stopped by an own problem (out of caps, operator pause). Waits for Unhold.', 'ambe"
+ },
+ {
+  "k": "Stopped by an own problem (out of caps, operator pause). Waits for Unhold.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Unholding",
+  "f": "hw-packml.js",
+  "at": "UNHOLDING: ['Unholding', 200, 48, 1, 'Get going again after the own problem is fixed.', 'amber'],"
+ },
+ {
+  "k": "Get going again after the own problem is fixed.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Suspending",
+  "f": "hw-packml.js",
+  "at": "SUSPENDING: ['Suspending', 460, 212, 1, 'Slow down in a controlled way because of a problem outside this machi"
+ },
+ {
+  "k": "Slow down in a controlled way because of a problem outside this machine.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Suspended",
+  "f": "hw-packml.js",
+  "at": "SUSPENDED: ['Suspended', 330, 212, 0, 'Waiting for the line: no bottles from upstream, or downstream is full.'"
+ },
+ {
+  "k": "Waiting for the line: no bottles from upstream, or downstream is full.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Unsuspending",
+  "f": "hw-packml.js",
+  "at": "UNSUSPENDING: ['Unsuspending', 200, 212, 1, 'The line is free again: speed up and go on.', 'amber'],"
+ },
+ {
+  "k": "The line is free again: speed up and go on.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Stopping",
+  "f": "hw-packml.js",
+  "at": "STOPPING: ['Stopping', 200, 292, 1, 'A normal stop from any state: finish the motion, switch everything off.',"
+ },
+ {
+  "k": "A normal stop from any state: finish the motion, switch everything off.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Clearing",
+  "f": "hw-packml.js",
+  "at": "CLEARING: ['Clearing', 330, 292, 1, 'After an abort: the fault is fixed and acknowledged, clear it.', 'red'],"
+ },
+ {
+  "k": "After an abort: the fault is fixed and acknowledged, clear it.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Aborted",
+  "f": "hw-packml.js",
+  "at": "ABORTED: ['Aborted', 460, 292, 0, 'Stopped at once by a fault or E-stop. Nothing may move. Waits for Clear.', "
+ },
+ {
+  "k": "Stopped at once by a fault or E-stop. Nothing may move. Waits for Clear.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Aborting",
+  "f": "hw-packml.js",
+  "at": "ABORTING: ['Aborting', 585, 292, 1, 'Emergency reaction: stop everything as fast as is safe.', 'red'],"
+ },
+ {
+  "k": "Emergency reaction: stop everything as fast as is safe.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Hold",
+  "f": "hw-packml.js",
+  "at": "const ARROWS = [['STOPPED', 'RESETTING', 'Reset'], ['RESETTING', 'IDLE', ''], ['IDLE', 'STARTING', 'Start'], ["
+ },
+ {
+  "k": "Unhold",
+  "f": "hw-packml.js",
+  "at": "const ARROWS = [['STOPPED', 'RESETTING', 'Reset'], ['RESETTING', 'IDLE', ''], ['IDLE', 'STARTING', 'Start'], ["
+ },
+ {
+  "k": "Suspend",
+  "f": "hw-packml.js",
+  "at": "const ARROWS = [['STOPPED', 'RESETTING', 'Reset'], ['RESETTING', 'IDLE', ''], ['IDLE', 'STARTING', 'Start'], ["
+ },
+ {
+  "k": "Unsuspend",
+  "f": "hw-packml.js",
+  "at": "const ARROWS = [['STOPPED', 'RESETTING', 'Reset'], ['RESETTING', 'IDLE', ''], ['IDLE', 'STARTING', 'Start'], ["
+ },
+ {
+  "k": "A whole order: Reset, Start, let it fill 12 bottles, Complete, Reset again",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Out of caps: the machine holds itself. Fix it and Unhold",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "No bottles from upstream: the machine suspends. Bottles come back: it goes on",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Open the guard door in production: Aborted. Then Clear, Reset, and back to Idle",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Press Stop while it produces, and bring it back to Idle",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "The machine is Stopped. Press Reset to get it ready.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "One state model for every machine (PackML)",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "<span>Commands (green = allowed now)</span>",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "<span>Things that happen on a real line</span>",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Out of caps (own problem)",
+  "f": "hw-packml.js",
+  "at": "box.innerHTML = `<div class=\"hwk-h\">One state model for every machine (PackML)</div><div class=\"hwk-map\"></div"
+ },
+ {
+  "k": "No bottles from upstream",
+  "f": "hw-packml.js",
+  "at": "box.innerHTML = `<div class=\"hwk-h\">One state model for every machine (PackML)</div><div class=\"hwk-map\"></div"
+ },
+ {
+  "k": "Guard door opened",
+  "f": "hw-packml.js",
+  "at": "box.innerHTML = `<div class=\"hwk-h\">One state model for every machine (PackML)</div><div class=\"hwk-map\"></div"
+ },
+ {
+  "k": "<span>Try these</span><span class=\"hwk-prog\"></span>",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "stroke-dasharray=\"{0}\"",
+  "f": "hw-packml.js",
+  "at": "g += `<rect x=\"${x - W / 2}\" y=\"${y - H / 2}\" width=\"${W}\" height=\"${H}\" rx=\"${act ? 17 : 6}\" fill=\"${on ? LIG"
+ },
+ {
+  "k": "Stop works from almost every state → Stopping.   Abort works from every state → Aborting.   Round = the machine is doing something, square = it waits.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "PackML state model",
+  "f": "hw-packml.js",
+  "at": "$('.hwk-map').innerHTML = `<svg viewBox=\"0 0 656 352\" fill=\"none\" stroke=\"currentColor\" font-family=\"IBM Plex "
+ },
+ {
+  "k": "(the machine is working on it)",
+  "f": "hw-packml.js",
+  "at": "$('.hwk-now b').textContent = s[0] + (S.st === 'EXECUTE' ? ' (producing)' : s[3] ? ' (the machine is working o"
+ },
+ {
+  "k": "Abort",
+  "f": "hw-packml.js",
+  "at": "$('.hwk-cmd').innerHTML = ['Reset', 'Start', 'Hold', 'Unhold', 'Suspend', 'Unsuspend', 'Stop', 'Clear', 'Abort"
+ },
+ {
+  "k": "Caps refilled",
+  "f": "hw-packml.js",
+  "at": "box.querySelectorAll('[data-e]').forEach((b) => { const k = b.dataset.e, on = k === 'door' ? S.door : !S[k]; b"
+ },
+ {
+  "k": "Bottles are back",
+  "f": "hw-packml.js",
+  "at": "box.querySelectorAll('[data-e]').forEach((b) => { const k = b.dataset.e, on = k === 'door' ? S.door : !S[k]; b"
+ },
+ {
+  "k": "Close the guard door",
+  "f": "hw-packml.js",
+  "at": "box.querySelectorAll('[data-e]').forEach((b) => { const k = b.dataset.e, on = k === 'door' ? S.door : !S[k]; b"
+ },
+ {
+  "k": "Order:",
+  "f": "hw-packml.js",
+  "at": "$('.hwk-fill').innerHTML = 'Order: ' + Array.from({ length: 12 }, (_, i) => `<span class=\"${i < S.n ? 'f' : ''"
+ },
+ {
+  "k": "Order: {0} {1} / 12 bottles",
+  "f": "hw-packml.js",
+  "at": "$('.hwk-fill').innerHTML = 'Order: ' + Array.from({ length: 12 }, (_, i) => `<span class=\"${i < S.n ? 'f' : ''"
+ },
+ {
+  "k": "Unhold refused: the capper is still empty. Refill the caps first.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "refused: the guard door is still open.",
+  "f": "hw-packml.js",
+  "at": "if ((c === 'Clear' || c === 'Reset') && S.door) { S.msg = c + ' refused: the guard door is still open.'; retur"
+ },
+ {
+  "k": "The door is open.",
+  "f": "hw-packml.js",
+  "at": "if (k === 'door') { S.door = !S.door; if (S.door && !NOABORT.includes(S.st)) return go('ABORTING', 'The guard "
+ },
+ {
+  "k": "The door is closed again. Now Clear, then Reset.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "Caps refilled. If the machine is Held, press Unhold: an own problem needs a person to confirm.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "The cap hopper runs empty.",
+  "f": "hw-packml.js",
+  "at": "else { S[k] = !S[k]; S.msg = k === 'caps' ? (S.caps ? 'Caps refilled. If the machine is Held, press Unhold: an"
+ },
+ {
+  "k": "Upstream delivers bottles again.",
+  "f": "hw-packml.js",
+  "at": "else { S[k] = !S[k]; S.msg = k === 'caps' ? (S.caps ? 'Caps refilled. If the machine is Held, press Unhold: an"
+ },
+ {
+  "k": "The machine before this one has stopped: no bottles arrive.",
+  "f": "hw-packml.js"
+ },
+ {
+  "k": "One contact",
+  "f": "timing.js",
+  "at": "P('tm-no', 1, 'One contact', 'RUNG Lamp\\nNO(I0.0) COIL(Q0.0)', 8000, { 'I0.0': [[1000, 3000], [5000, 6000]] },"
+ },
+ {
+  "k": "A normally open contact passes power while its signal is 1. The lamp is a copy of the button.",
+  "f": "timing.js"
+ },
+ {
+  "k": "The other contact",
+  "f": "timing.js",
+  "at": "P('tm-nc', 1, 'The other contact', 'RUNG Lamp\\nNC(I0.0) COIL(Q0.0)', 8000, { 'I0.0': [[1000, 3000], [5000, 600"
+ },
+ {
+  "k": "A normally closed contact passes power while its signal is 0. The lamp is the opposite of the button. Note: it is ON from the first moment.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Two in a row",
+  "f": "timing.js",
+  "at": "P('tm-and', 1, 'Two in a row', 'RUNG Press\\nNO(I0.0) NO(I0.1) COIL(Q0.0)', 8000, { 'I0.0': [[1000, 5000]], 'I0"
+ },
+ {
+  "k": "Left hand",
+  "f": "timing.js",
+  "at": "P('tm-and', 1, 'Two in a row', 'RUNG Press\\nNO(I0.0) NO(I0.1) COIL(Q0.0)', 8000, { 'I0.0': [[1000, 5000]], 'I0"
+ },
+ {
+  "k": "Right hand",
+  "f": "timing.js",
+  "at": "P('tm-and', 1, 'Two in a row', 'RUNG Press\\nNO(I0.0) NO(I0.1) COIL(Q0.0)', 8000, { 'I0.0': [[1000, 5000]], 'I0"
+ },
+ {
+  "k": "Press",
+  "f": "timing.js",
+  "at": "P('tm-and', 1, 'Two in a row', 'RUNG Press\\nNO(I0.0) NO(I0.1) COIL(Q0.0)', 8000, { 'I0.0': [[1000, 5000]], 'I0"
+ },
+ {
+  "k": "Contacts in series are an AND. The output is ON only where both signals overlap.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Two ways, one lock",
+  "f": "timing.js",
+  "at": "P('tm-or', 1, 'Two ways, one lock', 'RUNG Fan\\nNO(I0.0) | NC(I0.2) COIL(Q0.0)\\nNO(I0.1)', 9000, { 'I0.0': [[10"
+ },
+ {
+  "k": "Switch A",
+  "f": "timing.js",
+  "at": "P('tm-or', 1, 'Two ways, one lock', 'RUNG Fan\\nNO(I0.0) | NC(I0.2) COIL(Q0.0)\\nNO(I0.1)', 9000, { 'I0.0': [[10"
+ },
+ {
+  "k": "Switch B",
+  "f": "timing.js",
+  "at": "P('tm-or', 1, 'Two ways, one lock', 'RUNG Fan\\nNO(I0.0) | NC(I0.2) COIL(Q0.0)\\nNO(I0.1)', 9000, { 'I0.0': [[10"
+ },
+ {
+  "k": "The branch is an OR: A or B. The NC contact after it is a lock: while \"door open\" is 1, nothing passes.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Start, stop, memory",
+  "f": "timing.js",
+  "at": "P('tm-seal', 2, 'Start, stop, memory', 'RUNG Motor with seal-in\\nNO(I0.0) | NC(I0.1) COIL(Q0.0)\\nNO(Q0.0)', 10"
+ },
+ {
+  "k": "STOP signal",
+  "f": "timing.js",
+  "at": "P('tm-seal', 2, 'Start, stop, memory', 'RUNG Motor with seal-in\\nNO(I0.0) | NC(I0.1) COIL(Q0.0)\\nNO(Q0.0)', 10"
+ },
+ {
+  "k": "The output contact holds the rung after START is released. STOP opens the rung. When both are pressed, STOP wins: it is in series with everything.",
+  "f": "timing.js"
+ },
+ {
+  "k": "ON button",
+  "f": "timing.js",
+  "at": "P('tm-setrst', 2, 'Set and reset', 'RUNG Set\\nNO(I0.0) SET(Q0.0)\\nRUNG Reset\\nNO(I0.1) RST(Q0.0)', 10000, { 'I"
+ },
+ {
+  "k": "OFF button",
+  "f": "timing.js",
+  "at": "P('tm-setrst', 2, 'Set and reset', 'RUNG Set\\nNO(I0.0) SET(Q0.0)\\nRUNG Reset\\nNO(I0.1) RST(Q0.0)', 10000, { 'I"
+ },
+ {
+  "k": "SET switches on and stays on. RST switches off. When both are pressed, the lower rung wins, because it runs last in the scan. Here that is the reset.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Two rungs, one coil",
+  "f": "timing.js",
+  "at": "P('tm-double', 2, 'Two rungs, one coil', 'RUNG Lamp from switch A\\nNO(I0.0) COIL(Q0.0)\\nRUNG Lamp from switch "
+ },
+ {
+  "k": "The double coil trap. Both rungs write the same coil in every scan, and the last one wins. Switch A does nothing at all: the lamp is a copy of switch B.",
+  "f": "timing.js"
+ },
+ {
+  "k": "On-delay",
+  "f": "timing.js",
+  "at": "P('tm-ton', 2, 'On-delay', 'RUNG Wait 2 s\\nNO(I0.0) TON(T0,2s)\\nRUNG Lamp\\nNO(T0) COIL(Q0.0)', 8000, { 'I0.0':"
+ },
+ {
+  "k": "A TON counts while its input is 1. The first press is only 1.5 s: too short, and the time falls back to 0. The second one reaches 2 s. The lamp goes off at once when the switch goes off.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Off-delay",
+  "f": "timing.js",
+  "at": "P('tm-tof', 2, 'Off-delay', 'RUNG Stay 2 s longer\\nNO(I0.0) TOF(T0,2s)\\nRUNG Fan\\nNO(T0) COIL(Q0.0)', 9000, { "
+ },
+ {
+  "k": "A TOF switches on at once. It starts counting when the input goes off, and switches off 2 s later.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Glue valve",
+  "f": "timing.js",
+  "at": "P('tm-tp', 3, 'Pulse', 'RUNG A pulse of 1.5 s\\nNO(I0.0) TP(T0,1500ms)\\nRUNG Glue valve\\nNO(T0) COIL(Q0.0)', 10"
+ },
+ {
+  "k": "A TP gives a pulse of a fixed length. A second edge during the pulse is ignored. A long signal does not make the pulse longer.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Start on the edge",
+  "f": "timing.js",
+  "at": "P('tm-edge', 3, 'Start on the edge', 'RUNG Motor: START must be pressed again\\nP(I0.0) | NC(I0.1) COIL(Q0.0)\\n"
+ },
+ {
+  "k": "A P contact is on for one scan when the signal goes from 0 to 1. START is still held after STOP, but there is no new edge: the motor stays off until START is pressed again.",
+  "f": "timing.js"
+ },
+ {
+  "k": "One button, on and off",
+  "f": "timing.js",
+  "at": "P('tm-toggle', 3, 'One button, on and off', 'RUNG One-scan pulse\\nP(I0.0) COIL(M0.0)\\nRUNG Flip the lamp\\nNO(M"
+ },
+ {
+  "k": "Every press makes one pulse. With the pulse the lamp takes the opposite state; without it the lamp keeps its state. How long the button is held does not matter.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Count to three",
+  "f": "timing.js",
+  "at": "P('tm-ctu', 3, 'Count to three', 'RUNG Count the parts\\nNO(I0.0) CTU(C0,3)\\nRUNG New box\\nNO(I0.1) RST(C0)\\nRU"
+ },
+ {
+  "k": "Part sensor",
+  "f": "timing.js",
+  "at": "P('tm-ctu', 3, 'Count to three', 'RUNG Count the parts\\nNO(I0.0) CTU(C0,3)\\nRUNG New box\\nNO(I0.1) RST(C0)\\nRU"
+ },
+ {
+  "k": "New box",
+  "f": "timing.js",
+  "at": "P('tm-ctu', 3, 'Count to three', 'RUNG Count the parts\\nNO(I0.0) CTU(C0,3)\\nRUNG New box\\nNO(I0.1) RST(C0)\\nRU"
+ },
+ {
+  "k": "Box full",
+  "f": "timing.js",
+  "at": "P('tm-ctu', 3, 'Count to three', 'RUNG Count the parts\\nNO(I0.0) CTU(C0,3)\\nRUNG New box\\nNO(I0.1) RST(C0)\\nRU"
+ },
+ {
+  "k": "A CTU counts rising edges. At the third edge the counter is done, at the START of that pulse. The reset clears it. One part after the reset is only 1 of 3.",
+  "f": "timing.js"
+ },
+ {
+  "k": "The timer that remembers",
+  "f": "timing.js",
+  "at": "P('tm-rto', 3, 'The timer that remembers', 'RUNG Run time\\nNO(I0.0) RTO(T0,3s)\\nRUNG Service lamp\\nNO(T0) COIL"
+ },
+ {
+  "k": "Motor runs",
+  "f": "timing.js",
+  "at": "P('tm-rto', 3, 'The timer that remembers', 'RUNG Run time\\nNO(I0.0) RTO(T0,3s)\\nRUNG Service lamp\\nNO(T0) COIL"
+ },
+ {
+  "k": "Service done",
+  "f": "timing.js",
+  "at": "P('tm-rto', 3, 'The timer that remembers', 'RUNG Run time\\nNO(I0.0) RTO(T0,3s)\\nRUNG Service lamp\\nNO(T0) COIL"
+ },
+ {
+  "k": "Service lamp",
+  "f": "timing.js",
+  "at": "P('tm-rto', 3, 'The timer that remembers', 'RUNG Run time\\nNO(I0.0) RTO(T0,3s)\\nRUNG Service lamp\\nNO(T0) COIL"
+ },
+ {
+  "k": "An RTO keeps its time when the input goes off. 1.5 s from the first run plus 1.5 s of the second run make 3 s. It stays done until it is reset.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Late on, late off",
+  "f": "timing.js",
+  "at": "P('tm-onoff', 3, 'Late on, late off', 'RUNG On-delay 1 s\\nNO(I0.0) TON(T0,1s)\\nRUNG Off-delay 2 s\\nNO(T0) TOF("
+ },
+ {
+  "k": "Flow switch",
+  "f": "timing.js",
+  "at": "P('tm-onoff', 3, 'Late on, late off', 'RUNG On-delay 1 s\\nNO(I0.0) TON(T0,1s)\\nRUNG Off-delay 2 s\\nNO(T0) TOF("
+ },
+ {
+  "k": "Two timers in a row. The TON hides short signals (the second one is only 0.5 s). The TOF keeps the output 2 s after the TON drops.",
+  "f": "timing.js"
+ },
+ {
+  "k": "The flasher",
+  "f": "timing.js",
+  "at": "P('tm-blink', 4, 'The flasher', 'RUNG Off time\\nNO(I0.0) NC(T1) TON(T0,1s)\\nRUNG On time\\nNO(T0) TON(T1,1s)\\nR"
+ },
+ {
+  "k": "Two timers that reset each other. T0 waits 1 s (lamp off), then T1 waits 1 s (lamp on), then T1 resets T0 and it starts again. The lamp starts with OFF.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Forward and reverse",
+  "f": "timing.js",
+  "at": "P('tm-lock', 4, 'Forward and reverse', 'RUNG Forward\\nNO(I0.0) | NC(I0.2) NC(Q0.1) COIL(Q0.0)\\nNO(Q0.0)\\nRUNG "
+ },
+ {
+  "k": "Each direction has the other one as an NC contact: an interlock. While one runs, the button of the other does nothing. You must stop first.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Star, then delta",
+  "f": "timing.js",
+  "at": "P('tm-stardelta', 4, 'Star, then delta', 'RUNG Main contactor\\nNO(I0.0) | NC(I0.1) COIL(Q0.0)\\nNO(Q0.0)\\nRUNG "
+ },
+ {
+  "k": "Star",
+  "f": "timing.js",
+  "at": "P('tm-stardelta', 4, 'Star, then delta', 'RUNG Main contactor\\nNO(I0.0) | NC(I0.1) COIL(Q0.0)\\nNO(Q0.0)\\nRUNG "
+ },
+ {
+  "k": "Delta",
+  "f": "timing.js",
+  "at": "P('tm-stardelta', 4, 'Star, then delta', 'RUNG Main contactor\\nNO(I0.0) | NC(I0.1) COIL(Q0.0)\\nNO(Q0.0)\\nRUNG "
+ },
+ {
+  "k": "Main and star come on together. After 3 s the timer opens star and closes delta. Star and delta are never on together. STOP drops everything.",
+  "f": "timing.js"
+ },
+ {
+  "k": "yours: different",
+  "f": "timing.js",
+  "at": "if (got) { const sp = T.spans(got.rows[a], want.rows[a], n).filter((s) => s[1] - s[0] > 15); h += T.row(spec, "
+ },
+ {
+  "k": "yours: the same",
+  "f": "timing.js",
+  "at": "if (got) { const sp = T.spans(got.rows[a], want.rows[a], n).filter((s) => s[1] - s[0] > 15); h += T.row(spec, "
+ },
+ {
+  "k": "Chart",
+  "f": "timing.js",
+  "at": "return T.chartHtml(sp, want, got, 'Chart ' + (k + 1) + (sp.title ? ': ' + sp.title : ''));"
+ },
+ {
+  "k": "Late on, off at once. A signal shorter than the time gives nothing.",
+  "f": "timing.js"
+ },
+ {
+  "k": "On at once, late off. Even a short signal gives the full after-time.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Every start gives the same length. The length of the input does not matter.",
+  "f": "timing.js"
+ },
+ {
+  "k": "The time adds up over several signals. The output stays on until a reset.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Latch",
+  "f": "timing.js",
+  "at": "['SET', 'Latch', 'NO(I0.0) SET(Q0.0)', 'On at the first signal, and it stays on. Only a reset from somewhere e"
+ },
+ {
+  "k": "On at the first signal, and it stays on. Only a reset from somewhere else ends it.",
+  "f": "timing.js"
+ },
+ {
+  "k": "On at the start of the third signal. Count the rising edges.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Flip on each edge",
+  "f": "timing.js",
+  "at": "['Toggle', 'Flip on each edge', 'P(I0.0) COIL(M0.0)\\nNO(M0.0) NC(Q0.0) | COIL(Q0.0)\\nNC(M0.0) NO(Q0.0)', 'Each"
+ },
+ {
+  "k": "Each rising edge changes the output. Two signals give one output pulse.",
+  "f": "timing.js"
+ },
+ {
+  "k": "Instruction",
+  "f": "timing.js",
+  "at": "box.innerHTML = `<div class=\"tm-pick\" role=\"radiogroup\" aria-label=\"Instruction\">${T.PRINTS.map((x, k) => `<bu"
+ },
+ {
+  "k": "Motor rated voltage",
+  "f": "hw-drive.js",
+  "at": "['volt', 'Motor rated voltage', 'V', 200, 480, 10, 230, 'From the nameplate. The drive uses it for the voltage"
+ },
+ {
+  "k": "From the nameplate. The drive uses it for the voltage / frequency ratio.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Motor rated current",
+  "f": "hw-drive.js",
+  "at": "['cur', 'Motor rated current', 'A', 2, 20, 0.1, 15, 'From the nameplate. It sets the motor overload protection"
+ },
+ {
+  "k": "From the nameplate. It sets the motor overload protection inside the drive (Altivar: set ItH as well; PowerFlex: P033 as well).",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Motor rated frequency",
+  "f": "hw-drive.js",
+  "at": "['freq', 'Motor rated frequency', 'Hz', 50, 60, 10, 60, 'From the nameplate: 50 Hz in Europe, 60 Hz in North A"
+ },
+ {
+  "k": "From the nameplate: 50 Hz in Europe, 60 Hz in North America.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Motor rated speed",
+  "f": "hw-drive.js",
+  "at": "['rpm', 'Motor rated speed', 'rpm', 900, 3600, 10, 1750, 'From the nameplate. The drive works out the slip fro"
+ },
+ {
+  "k": "From the nameplate. The drive works out the slip from it.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Ramp-up time",
+  "f": "hw-drive.js",
+  "at": "['acc', 'Ramp-up time', 's', 0.5, 20, 0.5, 0.5, 'Time from 0 to the maximum frequency (Altivar: to the rated f"
+ },
+ {
+  "k": "Time from 0 to the maximum frequency (Altivar: to the rated frequency). Too short: overcurrent.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Ramp-down time",
+  "f": "hw-drive.js",
+  "at": "['dec', 'Ramp-down time', 's', 0.5, 20, 0.5, 0.5, 'Time from maximum to 0. Too short with a heavy load: overvo"
+ },
+ {
+  "k": "Time from maximum to 0. Too short with a heavy load: overvoltage.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Minimum frequency",
+  "f": "hw-drive.js",
+  "at": "['fmin', 'Minimum frequency', 'Hz', 0, 30, 5, 0, 'The motor never runs slower than this while it has a run com"
+ },
+ {
+  "k": "The motor never runs slower than this while it has a run command.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Maximum frequency",
+  "f": "hw-drive.js",
+  "at": "['fmax', 'Maximum frequency', 'Hz', 30, 70, 5, 60, 'The motor never runs faster than this, whatever the setpoi"
+ },
+ {
+  "k": "The motor never runs faster than this, whatever the setpoint says.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Run command comes from",
+  "f": "hw-drive.js",
+  "at": "['cmd', 'Run command comes from', '', 0, 2, 1, 0, 'Who may start the motor: the keypad, a terminal (a PLC outp"
+ },
+ {
+  "k": "Who may start the motor: the keypad, a terminal (a PLC output), or the network.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Speed setpoint comes from",
+  "f": "hw-drive.js",
+  "at": "['ref', 'Speed setpoint comes from', '', 0, 2, 1, 0, 'Who sets the speed: the keypad, an analog input (0–10 V "
+ },
+ {
+  "k": "Who sets the speed: the keypad, an analog input (0–10 V from the PLC), or the network.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "analog input",
+  "f": "hw-drive.js",
+  "at": "const SRC = ['keypad', 'terminals', 'network'], REF = ['keypad', 'analog input', 'network'];"
+ },
+ {
+  "k": "Altivar",
+  "f": "hw-drive.js",
+  "at": "schneider: { n: 'Altivar', c: ['UnS', 'nCr', 'FrS', 'nSP', 'ACC', 'dEC', 'LSP', 'HSP', 'Cd1', 'Fr1'] },"
+ },
+ {
+  "k": "PowerFlex 525",
+  "f": "hw-drive.js",
+  "at": "rockwell: { n: 'PowerFlex 525', c: ['P031', 'P034', 'P032', 'P036', 'P041', 'P042', 'P043', 'P044', 'P046', 'P"
+ },
+ {
+  "k": "Type in the four values from the motor nameplate",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Run to full speed and stop again without a fault (ramps of 3 s or more)",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Set the limits to 10 Hz and 50 Hz, and see the motor stay inside them",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Give the control to the PLC: run command from terminals, setpoint from the analog input",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Make one fault on purpose, read why, and reset it",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "<b>Set up a drive: the first ten parameters</b><span class=\"hwd-br\">{0}</span>",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "<b>Motor nameplate</b>3~ Mot · 4 kW · cos φ 0.82<br>{0} V Y · {1} A · {2} Hz · {3} rpm<br>load: a fan with a heavy wheel",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "<b data-d=\"hz\">0.0 Hz</b><span data-d=\"st\">READY</span>",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "PLC output on terminal DI1 (run)",
+  "f": "hw-drive.js",
+  "at": "box.innerHTML = `<div class=\"hwd-h\"><b>Set up a drive: the first ten parameters</b><span class=\"hwd-br\">${Obje"
+ },
+ {
+  "k": "PLC analog output on AI1",
+  "f": "hw-drive.js",
+  "at": "box.innerHTML = `<div class=\"hwd-h\"><b>Set up a drive: the first ten parameters</b><span class=\"hwd-br\">${Obje"
+ },
+ {
+  "k": "Analog setpoint",
+  "f": "hw-drive.js",
+  "at": "box.innerHTML = `<div class=\"hwd-h\"><b>Set up a drive: the first ten parameters</b><span class=\"hwd-br\">${Obje"
+ },
+ {
+  "k": "Output frequency over time",
+  "f": "hw-drive.js",
+  "at": "box.innerHTML = `<div class=\"hwd-h\"><b>Set up a drive: the first ten parameters</b><span class=\"hwd-br\">${Obje"
+ },
+ {
+  "k": "<span>Try these</span><span class=\"hwd-prog\"></span>",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "The run command is set to \"network\", but no network is connected in this exercise. Choose keypad or terminals.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "too much voltage for each Hz. The motor iron saturates and the current jumps. Check rated voltage and rated frequency against the nameplate.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "the ramp-up time is too short for this heavy fan wheel. The drive would need more current than it can give. Make the ramp longer.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "the ramp-down time is too short. The heavy wheel drives the motor, the motor works as a generator and fills the DC link. Make the ramp longer, or add a braking resistor.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "too little voltage for each Hz: the motor is weak, slips and gets hot. Check rated voltage and frequency.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "the rated current in the drive is lower than on the nameplate, so the drive thinks the motor is overloaded. Type in",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "the rated current in the drive is lower than on the nameplate, so the drive thinks the motor is overloaded. Type in {0} A.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "A clean run: up in",
+  "f": "hw-drive.js",
+  "at": "if (S.clean && !want && S.f <= 0.05 && S.peak >= P.fmax - 0.5 && P.acc >= 3 && P.dec >= 3 && !S.fault) { S.cle"
+ },
+ {
+  "k": "s, down in",
+  "f": "hw-drive.js",
+  "at": "if (S.clean && !want && S.f <= 0.05 && S.peak >= P.fmax - 0.5 && P.acc >= 3 && P.dec >= 3 && !S.fault) { S.cle"
+ },
+ {
+  "k": "s, no fault.",
+  "f": "hw-drive.js",
+  "at": "if (S.clean && !want && S.f <= 0.05 && S.peak >= P.fmax - 0.5 && P.acc >= 3 && P.dec >= 3 && !S.fault) { S.cle"
+ },
+ {
+  "k": "A clean run: up in {0} s, down in {1} s, no fault.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Hz · dashes: minimum and maximum frequency",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "press FAULT RESET",
+  "f": "hw-drive.js",
+  "at": "$('[data-d=\"st\"]').textContent = S.fault ? 'press FAULT RESET' : S.f > 0.05 ? Math.round(S.f / P.freq * P.rpm)"
+ },
+ {
+  "k": "The same ten settings, with the parameter numbers of",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": ". Every drive asks for them in its quick commissioning.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "The same ten settings, with the parameter numbers of {0}. Every drive asks for them in its quick commissioning.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Stop the motor first. Motor data and sources cannot be changed while it runs.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "RUN from the keypad. The frequency rises with the ramp-up time to the setpoint.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "STOP: the frequency falls with the ramp-down time.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "No fault to reset.",
+  "f": "hw-drive.js",
+  "at": "if (a === 'reset') { if (!S.fault) return cap('No fault to reset.'); if (S.f > 0.05) return cap('Wait until th"
+ },
+ {
+  "k": "Wait until the motor has stopped.",
+  "f": "hw-drive.js",
+  "at": "if (a === 'reset') { if (!S.fault) return cap('No fault to reset.'); if (S.f > 0.05) return cap('Wait until th"
+ },
+ {
+  "k": "Fault reset. Fix the cause before you start again, or it comes back.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Stop the motor first. Motor data cannot be changed while it runs.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "The terminal is on, but the drive does not listen: \"Run command comes from\" is set to",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "The terminal is on, but the drive does not listen: \"Run command comes from\" is set to {0}.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "A new drive has factory values that do not fit your motor. Read the nameplate, set the first four parameters with − and +, then the ramps. Then press RUN.",
+  "f": "hw-drive.js"
+ },
+ {
+  "k": "Clamp",
+  "f": "hw-flow.js",
+  "at": "SEQ: { outs: ['Clamp', 'Drill motor', 'Drill down', 'Eject', 'Done lamp'], rows: [[1, 0, 0, 0, 0], [1, 1, 0, 0"
+ },
+ {
+  "k": "Drill motor",
+  "f": "hw-flow.js",
+  "at": "SEQ: { outs: ['Clamp', 'Drill motor', 'Drill down', 'Eject', 'Done lamp'], rows: [[1, 0, 0, 0, 0], [1, 1, 0, 0"
+ },
+ {
+  "k": "Drill down",
+  "f": "hw-flow.js",
+  "at": "SEQ: { outs: ['Clamp', 'Drill motor', 'Drill down', 'Eject', 'Done lamp'], rows: [[1, 0, 0, 0, 0], [1, 1, 0, 0"
+ },
+ {
+  "k": "Eject",
+  "f": "hw-flow.js",
+  "at": "SEQ: { outs: ['Clamp', 'Drill motor', 'Drill down', 'Eject', 'Done lamp'], rows: [[1, 0, 0, 0, 0], [1, 1, 0, 0"
+ },
+ {
+  "k": "Done lamp",
+  "f": "hw-flow.js",
+  "at": "SEQ: { outs: ['Clamp', 'Drill motor', 'Drill down', 'Eject', 'Done lamp'], rows: [[1, 0, 0, 0, 0], [1, 1, 0, 0"
+ },
+ {
+  "k": "Jump: start the motor (B on), switch SKIP on, then switch B off. The motor stays ON.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "Zone: latch the valve (tap C), keep B on, then switch ENABLE off. The motor drops, the valve stays.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "Queue: load parts until the queue is FULL.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "Queue: with two or more parts inside, unload in FIFO. The oldest part comes out.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "Queue: with two or more parts inside, unload in LIFO. The newest part comes out.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "Sequencer: step through the whole table until it starts again at row 1.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "The camera checks every part and stores the result. Three stations later the reject arm takes the result out again.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "Jump (JMP / LBL)",
+  "f": "hw-flow.js",
+  "at": "box.innerHTML = `<div class=\"hwf-tabs\"><button data-t=\"jmp\">Jump (JMP / LBL)</button><button data-t=\"mcr\">Zone"
+ },
+ {
+  "k": "Zone (MCR)",
+  "f": "hw-flow.js",
+  "at": "box.innerHTML = `<div class=\"hwf-tabs\"><button data-t=\"jmp\">Jump (JMP / LBL)</button><button data-t=\"mcr\">Zone"
+ },
+ {
+  "k": "Queue (FIFO / LIFO)",
+  "f": "hw-flow.js",
+  "at": "box.innerHTML = `<div class=\"hwf-tabs\"><button data-t=\"jmp\">Jump (JMP / LBL)</button><button data-t=\"mcr\">Zone"
+ },
+ {
+  "k": "Sequencer",
+  "f": "hw-flow.js",
+  "at": "box.innerHTML = `<div class=\"hwf-tabs\"><button data-t=\"jmp\">Jump (JMP / LBL)</button><button data-t=\"mcr\">Zone"
+ },
+ {
+  "k": "<span>Try these</span><span class=\"hwf-prog\"></span>",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "not scanned",
+  "f": "hw-flow.js",
+  "at": "const jmp = tab === 'jmp', T = Z.tr, word = { run: 'scanned', skip: 'not scanned', off: 'solved as FALSE' };"
+ },
+ {
+  "k": "solved as FALSE",
+  "f": "hw-flow.js",
+  "at": "const jmp = tab === 'jmp', T = Z.tr, word = { run: 'scanned', skip: 'not scanned', off: 'solved as FALSE' };"
+ },
+ {
+  "k": "ENABLE ─┤ ├─ ( MCR )   zone start",
+  "f": "hw-flow.js",
+  "at": "const rows = [[jmp ? 'SKIP ─┤ ├─ ( JMP L1 )' : 'ENABLE ─┤ ├─ ( MCR )   zone start', 'edge'], ['B ─┤ ├─ ( Motor"
+ },
+ {
+  "k": "B ─┤ ├─ ( Motor )",
+  "f": "hw-flow.js",
+  "at": "const rows = [[jmp ? 'SKIP ─┤ ├─ ( JMP L1 )' : 'ENABLE ─┤ ├─ ( MCR )   zone start', 'edge'], ['B ─┤ ├─ ( Motor"
+ },
+ {
+  "k": "C ─┤ ├─ ( S  Valve )   latch",
+  "f": "hw-flow.js",
+  "at": "const rows = [[jmp ? 'SKIP ─┤ ├─ ( JMP L1 )' : 'ENABLE ─┤ ├─ ( MCR )   zone start', 'edge'], ['B ─┤ ├─ ( Motor"
+ },
+ {
+  "k": "B ─┤ ├─ [ TON T1  3 s ]",
+  "f": "hw-flow.js",
+  "at": "const rows = [[jmp ? 'SKIP ─┤ ├─ ( JMP L1 )' : 'ENABLE ─┤ ├─ ( MCR )   zone start', 'edge'], ['B ─┤ ├─ ( Motor"
+ },
+ {
+  "k": "LBL L1   the jump lands here",
+  "f": "hw-flow.js",
+  "at": "const rows = [[jmp ? 'SKIP ─┤ ├─ ( JMP L1 )' : 'ENABLE ─┤ ├─ ( MCR )   zone start', 'edge'], ['B ─┤ ├─ ( Motor"
+ },
+ {
+  "k": "( MCR )   zone end",
+  "f": "hw-flow.js",
+  "at": "const rows = [[jmp ? 'SKIP ─┤ ├─ ( JMP L1 )' : 'ENABLE ─┤ ├─ ( MCR )   zone start', 'edge'], ['B ─┤ ├─ ( Motor"
+ },
+ {
+  "k": "D ─┤ ├─ ( Lamp )",
+  "f": "hw-flow.js",
+  "at": "const rows = [[jmp ? 'SKIP ─┤ ├─ ( JMP L1 )' : 'ENABLE ─┤ ├─ ( MCR )   zone start', 'edge'], ['B ─┤ ├─ ( Motor"
+ },
+ {
+  "k": "R ─┤ ├─ ( R  Valve )   unlatch",
+  "f": "hw-flow.js",
+  "at": "const rows = [[jmp ? 'SKIP ─┤ ├─ ( JMP L1 )' : 'ENABLE ─┤ ├─ ( MCR )   zone start', 'edge'], ['B ─┤ ├─ ( Motor"
+ },
+ {
+  "k": "SKIP is on: rungs 2 to 4 are <b>not scanned</b>. Nothing in there changes: the motor, the valve and the timer keep the state they had.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "SKIP is off: all rungs are scanned, like a normal program.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "ENABLE is on: the zone works like normal rungs.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "ENABLE is off: rungs 2 to 4 are scanned but <b>solved as FALSE</b>. The normal coil drops and the timer resets. The latched valve stays, because a false SET rung does nothing.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "Valve (latched)",
+  "f": "hw-flow.js",
+  "at": "<div class=\"hwf-io\">${lamp(Z.motor, 'Motor')}${lamp(Z.valve, 'Valve (latched)')}<span class=\"hwf-lamp ${Z.t1 ?"
+ },
+ {
+  "k": "FIFO: first in, first out",
+  "f": "hw-flow.js",
+  "at": "body.innerHTML = `<div class=\"hwf-io\"><span class=\"hwf-seg\"><button data-m=\"fifo\" class=\"${qmode === 'fifo' ? "
+ },
+ {
+  "k": "LIFO: last in, first out",
+  "f": "hw-flow.js",
+  "at": "body.innerHTML = `<div class=\"hwf-io\"><span class=\"hwf-seg\"><button data-m=\"fifo\" class=\"${qmode === 'fifo' ? "
+ },
+ {
+  "k": "<span>oldest</span><span>newest</span>",
+  "f": "hw-flow.js",
+  "at": "body.innerHTML = `<div class=\"hwf-io\"><span class=\"hwf-seg\"><button data-m=\"fifo\" class=\"${qmode === 'fifo' ? "
+ },
+ {
+  "k": "Load a good part",
+  "f": "hw-flow.js",
+  "at": "body.innerHTML = `<div class=\"hwf-io\"><span class=\"hwf-seg\"><button data-m=\"fifo\" class=\"${qmode === 'fifo' ? "
+ },
+ {
+  "k": "Load a BAD part",
+  "f": "hw-flow.js",
+  "at": "body.innerHTML = `<div class=\"hwf-io\"><span class=\"hwf-seg\"><button data-m=\"fifo\" class=\"${qmode === 'fifo' ? "
+ },
+ {
+  "k": "Unload one",
+  "f": "hw-flow.js",
+  "at": "body.innerHTML = `<div class=\"hwf-io\"><span class=\"hwf-seg\"><button data-m=\"fifo\" class=\"${qmode === 'fifo' ? "
+ },
+ {
+  "k": "Empty",
+  "f": "hw-flow.js",
+  "at": "body.innerHTML = `<div class=\"hwf-io\"><span class=\"hwf-seg\"><button data-m=\"fifo\" class=\"${qmode === 'fifo' ? "
+ },
+ {
+  "k": "<span class=\"hwf-lamp\">count {0} of {1}</span>",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "Run by itself",
+  "f": "hw-flow.js",
+  "at": "body.innerHTML = `<div class=\"hwf-io\"><button class=\"btn small primary\" data-s=\"n\">Next step (one pulse)</butt"
+ },
+ {
+  "k": "Next step (one pulse)",
+  "f": "hw-flow.js",
+  "at": "body.innerHTML = `<div class=\"hwf-io\"><button class=\"btn small primary\" data-s=\"n\">Next step (one pulse)</butt"
+ },
+ {
+  "k": "Back to row 1",
+  "f": "hw-flow.js",
+  "at": "body.innerHTML = `<div class=\"hwf-io\"><button class=\"btn small primary\" data-s=\"n\">Next step (one pulse)</butt"
+ },
+ {
+  "k": "Part",
+  "f": "hw-flow.js",
+  "at": "if (b.dataset.q === 'g' || b.dataset.q === 'b') { n++; if (FlowSim.load(q, { ok: b.dataset.q === 'g', n }, CAP"
+ },
+ {
+  "k": "is stored at the \"newest\" end.",
+  "f": "hw-flow.js",
+  "at": "if (b.dataset.q === 'g' || b.dataset.q === 'b') { n++; if (FlowSim.load(q, { ok: b.dataset.q === 'g', n }, CAP"
+ },
+ {
+  "k": "Part {0} is stored at the \"newest\" end.",
+  "f": "hw-flow.js",
+  "at": "if (b.dataset.q === 'g' || b.dataset.q === 'b') { n++; if (FlowSim.load(q, { ok: b.dataset.q === 'g', n }, CAP"
+ },
+ {
+  "k": "The queue is FULL: stop the infeed, or the next result is lost.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "<b>FULL:</b> the load is refused. On a real line this is the moment a result gets lost and the wrong part is rejected later.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "<b>EMPTY:</b> there is nothing to unload. Always check the EMPTY bit first.",
+  "f": "hw-flow.js"
+ },
+ {
+  "k": "FIFO gives the <b>oldest</b>: part",
+  "f": "hw-flow.js",
+  "at": "if (b.dataset.q === 'u') { const had = q.length, v = FlowSim.unload(q, qmode); if (!v) qmsg = '<b>EMPTY:</b> t"
+ },
+ {
+  "k": "LIFO gives the <b>newest</b>: part",
+  "f": "hw-flow.js",
+  "at": "if (b.dataset.q === 'u') { const had = q.length, v = FlowSim.unload(q, qmode); if (!v) qmsg = '<b>EMPTY:</b> t"
+ },
+ {
+  "k": "good, it passes",
+  "f": "hw-flow.js",
+  "at": "if (b.dataset.q === 'u') { const had = q.length, v = FlowSim.unload(q, qmode); if (!v) qmsg = '<b>EMPTY:</b> t"
+ },
+ {
+  "k": "BAD, the reject arm fires",
+  "f": "hw-flow.js",
+  "at": "if (b.dataset.q === 'u') { const had = q.length, v = FlowSim.unload(q, qmode); if (!v) qmsg = '<b>EMPTY:</b> t"
+ },
+ {
+  "k": "Queue emptied.",
+  "f": "hw-flow.js",
+  "at": "if (b.dataset.q === 'c') { q = []; qmsg = 'Queue emptied.'; }"
+ },
+ {
+  "k": "How bad is the injury?",
+  "f": "hw-risk.js",
+  "at": "['S', 'How bad is the injury?', ['S1 · slight: a bruise, a small cut, it heals', 'S2 · serious: lost finger, b"
+ },
+ {
+  "k": "S1 · slight: a bruise, a small cut, it heals",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "S2 · serious: lost finger, broken bones, death",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "How often is a person in the danger zone?",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "F1 · seldom, and only for a short time",
+  "f": "hw-risk.js",
+  "at": "['F', 'How often is a person in the danger zone?', ['F1 · seldom, and only for a short time', 'F2 · often, or "
+ },
+ {
+  "k": "F2 · often, or for a long time",
+  "f": "hw-risk.js",
+  "at": "['F', 'How often is a person in the danger zone?', ['F1 · seldom, and only for a short time', 'F2 · often, or "
+ },
+ {
+  "k": "Can the person avoid the danger?",
+  "f": "hw-risk.js",
+  "at": "['P', 'Can the person avoid the danger?', ['P1 · yes, it is slow or easy to see', 'P2 · hardly: fast, hidden, "
+ },
+ {
+  "k": "P1 · yes, it is slow or easy to see",
+  "f": "hw-risk.js",
+  "at": "['P', 'Can the person avoid the danger?', ['P1 · yes, it is slow or easy to see', 'P2 · hardly: fast, hidden, "
+ },
+ {
+  "k": "P2 · hardly: fast, hidden, no room to escape",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "Category B",
+  "f": "hw-risk.js",
+  "at": "a: { cat: 'Category B', ch: 1, mon: 0, t: 'One channel with normal industrial parts, built to the usual rules."
+ },
+ {
+  "k": "One channel with normal industrial parts, built to the usual rules. A single fault can stop the safety function.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "no SIL needed",
+  "f": "hw-risk.js",
+  "at": "a: { cat: 'Category B', ch: 1, mon: 0, t: 'One channel with normal industrial parts, built to the usual rules."
+ },
+ {
+  "k": "Category B or 1",
+  "f": "hw-risk.js",
+  "at": "b: { cat: 'Category B or 1', ch: 1, mon: 0, t: 'One channel, but with well-tried parts and principles (for exa"
+ },
+ {
+  "k": "One channel, but with well-tried parts and principles (for example a switch with forced-opening contacts).",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "about SIL 1",
+  "f": "hw-risk.js",
+  "at": "b: { cat: 'Category B or 1', ch: 1, mon: 0, t: 'One channel, but with well-tried parts and principles (for exa"
+ },
+ {
+  "k": "Category 1 or 2",
+  "f": "hw-risk.js",
+  "at": "c: { cat: 'Category 1 or 2', ch: 1, mon: 1, t: 'One channel with well-tried parts, or one channel that is test"
+ },
+ {
+  "k": "One channel with well-tried parts, or one channel that is tested automatically at regular times.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "Category 3",
+  "f": "hw-risk.js",
+  "at": "d: { cat: 'Category 3', ch: 2, mon: 1, t: 'Two channels: one fault alone must not stop the safety function. Mo"
+ },
+ {
+  "k": "Two channels: one fault alone must not stop the safety function. Most faults are found, for example by contactor feedback.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "about SIL 2",
+  "f": "hw-risk.js",
+  "at": "d: { cat: 'Category 3', ch: 2, mon: 1, t: 'Two channels: one fault alone must not stop the safety function. Mo"
+ },
+ {
+  "k": "Category 4",
+  "f": "hw-risk.js",
+  "at": "e: { cat: 'Category 4', ch: 2, mon: 2, t: 'Two channels with full monitoring: every fault is found before or a"
+ },
+ {
+  "k": "Two channels with full monitoring: every fault is found before or at the next demand, and faults must not add up.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "about SIL 3",
+  "f": "hw-risk.js",
+  "at": "e: { cat: 'Category 4', ch: 2, mon: 2, t: 'Two channels with full monitoring: every fault is found before or a"
+ },
+ {
+  "k": "Slow belt conveyor",
+  "f": "hw-risk.js",
+  "at": "{ id: 'conv', n: 'Slow belt conveyor', d: 'The edge of a slow, light belt can pinch a hand. People pass by now"
+ },
+ {
+  "k": "The edge of a slow, light belt can pinch a hand. People pass by now and then, and it is easy to pull the hand back.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "A bruise (S1), seldom there (F1), easy to avoid (P1).",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "Labelling machine rollers",
+  "f": "hw-risk.js",
+  "at": "{ id: 'label', n: 'Labelling machine rollers', d: 'Two small rollers with low force can squeeze fingers. The o"
+ },
+ {
+  "k": "Two small rollers with low force can squeeze fingers. The operator adjusts the label many times per shift. The rollers are slow and in full view.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "It heals (S1), but the operator is there often (F2). Slow and visible (P1).",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "Hot sealing bar",
+  "f": "hw-risk.js",
+  "at": "{ id: 'seal', n: 'Hot sealing bar', d: 'A sealing bar at 180 °C in a packaging machine. The operator clears ja"
+ },
+ {
+  "k": "A sealing bar at 180 °C in a packaging machine. The operator clears jams many times per shift. The bar looks the same hot or cold.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "A burn heals (S1), often there (F2), and you cannot see that it is hot (P2).",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "Robot cell door",
+  "f": "hw-risk.js",
+  "at": "{ id: 'robot', n: 'Robot cell door', d: 'A fast robot that can crush a person. An operator goes in about once "
+ },
+ {
+  "k": "A fast robot that can crush a person. An operator goes in about once a week to clear a jam, for a minute.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "Crushing is serious (S2). Seldom and short (F1). A fast robot cannot be avoided (P2).",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "Hand-fed press",
+  "f": "hw-risk.js",
+  "at": "{ id: 'press', n: 'Hand-fed press', d: 'A hydraulic press. The operator puts every part in by hand, every few "
+ },
+ {
+  "k": "A hydraulic press. The operator puts every part in by hand, every few seconds, with the hands between the tools.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "Lost hands (S2), every cycle (F2), no chance to react (P2). The highest level.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "How safe must it be? Three questions, one letter",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "A learning picture of the ISO 13849-1 risk graph. A real machine needs a full risk assessment, and the level reached also depends on part quality (MTTFd), diagnostics (DC) and common-cause faults.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "Risk graph",
+  "f": "hw-risk.js",
+  "at": "$('.hwr-g').innerHTML = `<svg viewBox=\"0 0 300 220\" fill=\"none\" stroke=\"currentColor\" font-family=\"IBM Plex Sa"
+ },
+ {
+  "k": "full monitoring",
+  "f": "hw-risk.js",
+  "at": "if (h.mon) g += `<path d=\"M184 ${h.ch === 2 ? 82 : 56} v12 H110 v-12\" stroke=\"var(--info)\" stroke-width=\"1.2\" "
+ },
+ {
+  "k": "feedback / test",
+  "f": "hw-risk.js",
+  "at": "if (h.mon) g += `<path d=\"M184 ${h.ch === 2 ? 82 : 56} v12 H110 v-12\" stroke=\"var(--info)\" stroke-width=\"1.2\" "
+ },
+ {
+  "k": "two channels",
+  "f": "hw-risk.js",
+  "at": "w.innerHTML = `<svg viewBox=\"0 0 220 112\" fill=\"none\" role=\"img\" aria-label=\"Typical structure for PL ${pl}\">$"
+ },
+ {
+  "k": "one channel",
+  "f": "hw-risk.js",
+  "at": "w.innerHTML = `<svg viewBox=\"0 0 220 112\" fill=\"none\" role=\"img\" aria-label=\"Typical structure for PL ${pl}\">$"
+ },
+ {
+  "k": "Typical structure for PL",
+  "f": "hw-risk.js",
+  "at": "w.innerHTML = `<svg viewBox=\"0 0 220 112\" fill=\"none\" role=\"img\" aria-label=\"Typical structure for PL ${pl}\">$"
+ },
+ {
+  "k": "<b>PL {0} · {1} · {2}</b><br>{3}<br><span style=\"color:var(--muted)\">{4} in the other standard (IEC 62061).</span>",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "Answer the three questions. The green path in the graph shows where you are.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "<b>Required performance level: PL {0}.</b> That matches the usual rating for this hazard.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "<b>Your rating gives PL {0}.</b> Most assessors rate this hazard differently: {1} That gives PL {2}. Change your answers and watch the path.",
+  "f": "hw-risk.js"
+ },
+ {
+  "k": "Remote OK",
+  "f": "hw-life.js",
+  "at": "const MODES = [['ok', 'Remote OK', '#088339'], ['freeze', 'Remote freezes', '#c21f1f'], ['slow', 'Remote slow "
+ },
+ {
+  "k": "Remote freezes",
+  "f": "hw-life.js",
+  "at": "const MODES = [['ok', 'Remote OK', '#088339'], ['freeze', 'Remote freezes', '#c21f1f'], ['slow', 'Remote slow "
+ },
+ {
+  "k": "Remote slow (every 2 s)",
+  "f": "hw-life.js",
+  "at": "const MODES = [['ok', 'Remote OK', '#088339'], ['freeze', 'Remote freezes', '#c21f1f'], ['slow', 'Remote slow "
+ },
+ {
+  "k": "Cable cut (reply = 0)",
+  "f": "hw-life.js",
+  "at": "const MODES = [['ok', 'Remote OK', '#088339'], ['freeze', 'Remote freezes', '#c21f1f'], ['slow', 'Remote slow "
+ },
+ {
+  "k": "Version",
+  "f": "hw-life.js",
+  "at": "box.innerHTML = `<div class=\"lf-top\"><div class=\"lf-seg\" role=\"radiogroup\" aria-label=\"Version\"><button type=\""
+ },
+ {
+  "k": "Simple: TON",
+  "f": "hw-life.js",
+  "at": "box.innerHTML = `<div class=\"lf-top\"><div class=\"lf-seg\" role=\"radiogroup\" aria-label=\"Version\"><button type=\""
+ },
+ {
+  "k": "Advanced: stopwatch",
+  "f": "hw-life.js",
+  "at": "box.innerHTML = `<div class=\"lf-top\"><div class=\"lf-seg\" role=\"radiogroup\" aria-label=\"Version\"><button type=\""
+ },
+ {
+  "k": "Slow motion",
+  "f": "hw-life.js",
+  "at": "box.innerHTML = `<div class=\"lf-top\"><div class=\"lf-seg\" role=\"radiogroup\" aria-label=\"Version\"><button type=\""
+ },
+ {
+  "k": "Remote device",
+  "f": "hw-life.js",
+  "at": "box.innerHTML = `<div class=\"lf-top\"><div class=\"lf-seg\" role=\"radiogroup\" aria-label=\"Version\"><button type=\""
+ },
+ {
+  "k": "CommError = 1",
+  "f": "hw-life.js",
+  "at": "g += `<circle cx=\"38\" cy=\"166\" r=\"9\" fill=\"${err ? 'var(--lamp-red)' : 'var(--lamp-green)'}\" stroke=\"currentCo"
+ },
+ {
+  "k": "CommError = 0 (OK)",
+  "f": "hw-life.js",
+  "at": "g += `<circle cx=\"38\" cy=\"166\" r=\"9\" fill=\"${err ? 'var(--lamp-red)' : 'var(--lamp-green)'}\" stroke=\"currentCo"
+ },
+ {
+  "k": "copies the value back",
+  "f": "hw-life.js",
+  "at": "g += `<rect x=\"430\" y=\"10\" width=\"200\" height=\"170\" rx=\"8\" fill=\"var(--surface-2)\" stroke=\"currentColor\" strok"
+ },
+ {
+  "k": "FROZEN: the echo stops",
+  "f": "hw-life.js",
+  "at": "g += `<rect x=\"430\" y=\"10\" width=\"200\" height=\"170\" rx=\"8\" fill=\"var(--surface-2)\" stroke=\"currentColor\" strok"
+ },
+ {
+  "k": "answers every 2 s",
+  "f": "hw-life.js",
+  "at": "g += `<rect x=\"430\" y=\"10\" width=\"200\" height=\"170\" rx=\"8\" fill=\"var(--surface-2)\" stroke=\"currentColor\" strok"
+ },
+ {
+  "k": "LifeWord →",
+  "f": "hw-life.js",
+  "at": "g += `<path d=\"M212 70 H428\" stroke=\"var(--info)\" stroke-width=\"3\"/><path d=\"M428 70 l-10 -6 v12 z\" fill=\"var("
+ },
+ {
+  "k": "stroke-dasharray=\"7 6\"",
+  "f": "hw-life.js",
+  "at": "g += `<path d=\"M428 130 H212\" stroke=\"${cut ? 'var(--danger)' : 'var(--info)'}\" stroke-width=\"3\"${cut ? ' stro"
+ },
+ {
+  "k": "← LifeWordReply",
+  "f": "hw-life.js",
+  "at": "g += `<path d=\"M428 130 H212\" stroke=\"${cut ? 'var(--danger)' : 'var(--info)'}\" stroke-width=\"3\"${cut ? ' stro"
+ },
+ {
+  "k": "CommError, last 10 s",
+  "f": "hw-life.js",
+  "at": "g += `<rect x=\"${x0}\" y=\"${y0}\" width=\"${w}\" height=\"44\" fill=\"var(--surface-2)\" stroke=\"var(--line)\"/>` + T(x"
+ },
+ {
+  "k": "PLC and remote device exchanging the life word",
+  "f": "hw-life.js"
+ },
+ {
+  "k": "Rung 1: heartbeat",
+  "f": "hw-life.js",
+  "at": "let R = `<path d=\"M18 10 V${st.adv ? 352 : 308} M602 10 V${st.adv ? 352 : 308}\" stroke=\"currentColor\" stroke-w"
+ },
+ {
+  "k": "Clock 0.1 s",
+  "f": "hw-life.js",
+  "at": "R += rungLine(56, [{ t: 'Clock 0.1 s', on: r.pulse, p: 1 }, { box: 1, t: 'INC LifeWord', w: 150 }]);"
+ },
+ {
+  "k": "INC LifeWord",
+  "f": "hw-life.js",
+  "at": "R += rungLine(56, [{ t: 'Clock 0.1 s', on: r.pulse, p: 1 }, { box: 1, t: 'INC LifeWord', w: 150 }]);"
+ },
+ {
+  "k": "MOVE 0 → LifeWord",
+  "f": "hw-life.js",
+  "at": "R += rungLine(100, [{ t: 'LifeWord>=600', on: r.wrap, w: 110 }, { box: 1, t: 'MOVE 0 → LifeWord', w: 170 }]);"
+ },
+ {
+  "k": "Rung 2: watchdog",
+  "f": "hw-life.js",
+  "at": "R += T(26, 136, 'Rung 2: watchdog' + (st.adv ? ' with a stopwatch' : ''), { z: 11, b: 1 });"
+ },
+ {
+  "k": "with a stopwatch",
+  "f": "hw-life.js",
+  "at": "R += T(26, 136, 'Rung 2: watchdog' + (st.adv ? ' with a stopwatch' : ''), { z: 11, b: 1 });"
+ },
+ {
+  "k": "Reply<>Last",
+  "f": "hw-life.js",
+  "at": "R += rungLine(170, [{ t: 'Reply<>Last', on: r.chg }, { box: 1, t: 'MOVE Reply → Last', w: 170 }]);"
+ },
+ {
+  "k": "MOVE Reply → Last",
+  "f": "hw-life.js",
+  "at": "R += rungLine(170, [{ t: 'Reply<>Last', on: r.chg }, { box: 1, t: 'MOVE Reply → Last', w: 170 }]);"
+ },
+ {
+  "k": "Changed",
+  "f": "hw-life.js",
+  "at": "R += rungLine(212, [{ t: 'Changed', on: r.nchg, nc: 1 }, { box: 1, t: 'TON 1 s (ET ' + (st.et / 1000).toFixed("
+ },
+ {
+  "k": "TON 1 s (ET",
+  "f": "hw-life.js",
+  "at": "R += rungLine(212, [{ t: 'Changed', on: r.nchg, nc: 1 }, { box: 1, t: 'TON 1 s (ET ' + (st.et / 1000).toFixed("
+ },
+ {
+  "k": "TON 1 s (ET {0})",
+  "f": "hw-life.js",
+  "at": "R += rungLine(212, [{ t: 'Changed', on: r.nchg, nc: 1 }, { box: 1, t: 'TON 1 s (ET ' + (st.et / 1000).toFixed("
+ },
+ {
+  "k": "TimeAcc += 0.1",
+  "f": "hw-life.js",
+  "at": "R += rungLine(254, [{ t: 'Changed', on: r.nchg, nc: 1 }, { t: 'Clock 0.1 s', on: r.pulse, p: 1 }, { box: 1, t:"
+ },
+ {
+  "k": "The two rungs, with the power flow of this scan",
+  "f": "hw-life.js"
+ },
+ {
+  "k": "As a GRAFCET",
+  "f": "hw-life.js",
+  "at": "let Gf = T(10, 18, 'As a GRAFCET', { z: 11, b: 1 });"
+ },
+ {
+  "k": "TimeAcc > 1.0 s",
+  "f": "hw-life.js",
+  "at": "Gf += `<path d=\"M${gx} 74 V150\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M${gx - 12} 112 H${gx + 12}"
+ },
+ {
+  "k": "reply frozen",
+  "f": "hw-life.js",
+  "at": "Gf += `<path d=\"M${gx} 74 V150\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M${gx - 12} 112 H${gx + 12}"
+ },
+ {
+  "k": "for > 1 s",
+  "f": "hw-life.js",
+  "at": "Gf += `<path d=\"M${gx} 74 V150\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M${gx - 12} 112 H${gx + 12}"
+ },
+ {
+  "k": "back to OK when",
+  "f": "hw-life.js",
+  "at": "Gf += `<path d=\"M${gx - 50} 170 H${gx - 62} V54 H${gx - 50}\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1"
+ },
+ {
+  "k": "the reply changes",
+  "f": "hw-life.js",
+  "at": "Gf += `<path d=\"M${gx - 50} 170 H${gx - 62} V54 H${gx - 50}\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1"
+ },
+ {
+  "k": "errors so far:",
+  "f": "hw-life.js",
+  "at": "Gf += T(10, 258, 'errors so far: ' + st.errs, { z: 10, m: 1, f: 'var(--muted)' }) + T(10, 274, 'longest silenc"
+ },
+ {
+  "k": "longest silence:",
+  "f": "hw-life.js",
+  "at": "Gf += T(10, 258, 'errors so far: ' + st.errs, { z: 10, m: 1, f: 'var(--muted)' }) + T(10, 274, 'longest silenc"
+ },
+ {
+  "k": "longest silence: {0} s",
+  "f": "hw-life.js",
+  "at": "Gf += T(10, 258, 'errors so far: ' + st.errs, { z: 10, m: 1, f: 'var(--muted)' }) + T(10, 274, 'longest silenc"
+ },
+ {
+  "k": "GRAFCET: step OK and step COMM ERROR",
+  "f": "hw-life.js",
+  "at": "$('.lf-graf').innerHTML = `<svg viewBox=\"0 0 220 284\" role=\"img\" aria-label=\"GRAFCET: step OK and step COMM ER"
+ },
+ {
+  "k": "The echo changes about every 0.1 s, a little after LifeWord (transport delay). The watchdog restarts at every change: no error.",
+  "f": "hw-life.js"
+ },
+ {
+  "k": "The echo stopped changing for more than 1 s: CommError. Click \"Remote OK\" and watch it reset at the first change.",
+  "f": "hw-life.js"
+ },
+ {
+  "k": "The echo is frozen. The",
+  "f": "hw-life.js",
+  "at": ": st.mode === 'freeze' ? (err ? 'The echo stopped changing for more than 1 s: CommError. Click \"Remote OK\" and"
+ },
+ {
+  "k": "The echo is frozen. The {0} runs…",
+  "f": "hw-life.js",
+  "at": ": st.mode === 'freeze' ? (err ? 'The echo stopped changing for more than 1 s: CommError. Click \"Remote OK\" and"
+ },
+ {
+  "k": "The remote answers every 2 s: after 1 s silence CommError comes on, at the next answer it goes off. It blinks.",
+  "f": "hw-life.js"
+ },
+ {
+  "k": "ResponseTime shows how slow: about 2 s.",
+  "f": "hw-life.js",
+  "at": ": st.mode === 'slow' ? 'The remote answers every 2 s: after 1 s silence CommError comes on, at the next answer"
+ },
+ {
+  "k": "Cable cut: the reply reads 0. It changes once (to 0), then never again: CommError after 1 s.",
+  "f": "hw-life.js"
+ },
+ {
+  "k": "NC contact",
+  "f": "lab-tools.js",
+  "at": "const READS = { NO: 'contact', NC: 'NC contact', P: 'rising edge', N: 'falling edge' }, WRITES = { COIL: 'coil"
+ },
+ {
+  "k": "negated coil",
+  "f": "lab-tools.js",
+  "at": "const READS = { NO: 'contact', NC: 'NC contact', P: 'rising edge', N: 'falling edge' }, WRITES = { COIL: 'coil"
+ },
+ {
+  "k": "byte is",
+  "f": "lab-tools.js",
+  "at": "return `<h3 style=\"margin:0 0 4px;font-size:var(--t-16)\">Assignment list (real S7 memory)</h3><p class=\"muted\""
+ },
+ {
+  "k": "bytes are",
+  "f": "lab-tools.js",
+  "at": "return `<h3 style=\"margin:0 0 4px;font-size:var(--t-16)\">Assignment list (real S7 memory)</h3><p class=\"muted\""
+ },
+ {
+  "k": "used twice.</b>",
+  "f": "lab-tools.js",
+  "at": "return `<h3 style=\"margin:0 0 4px;font-size:var(--t-16)\">Assignment list (real S7 memory)</h3><p class=\"muted\""
+ },
+ {
+  "k": "<b style=\"color:var(--danger)\">{0} {1} used twice.</b>",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "No byte is used twice.",
+  "f": "lab-tools.js",
+  "at": "return `<h3 style=\"margin:0 0 4px;font-size:var(--t-16)\">Assignment list (real S7 memory)</h3><p class=\"muted\""
+ },
+ {
+  "k": "<span class=\"lt-warn bad\">overlap: these share this byte</span>",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "Assignment list (real S7 memory)",
+  "f": "lab-tools.js",
+  "at": "return `<h3 style=\"margin:0 0 4px;font-size:var(--t-16)\">Assignment list (real S7 memory)</h3><p class=\"muted\""
+ },
+ {
+  "k": "Every byte of the M area that this program uses. A word is 2 bytes, a double word is 4.",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "Used by",
+  "f": "lab-tools.js",
+  "at": "return `<h3 style=\"margin:0 0 4px;font-size:var(--t-16)\">Assignment list (real S7 memory)</h3><p class=\"muted\""
+ },
+ {
+  "k": "<span class=\"lt-warn bad\">two coils: the last rung wins</span>",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "<span class=\"lt-warn\">written, never read</span>",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "<span class=\"lt-warn\">read, never written</span>",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "<span class=\"lt-warn bad\">no timer or counter with this name</span>",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "<span class=\"chip\" style=\"background:#f5a52433\">{0} to check</span>",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "<span class=\"chip ok\">nothing to check</span>",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "<span class=\"chip\">{0} addresses</span><span class=\"chip\">{1} rungs</span>",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "Written in rung",
+  "f": "lab-tools.js",
+  "at": "const body = keys.length ? `<div class=\"lt-sum\"><span class=\"chip\">${keys.length} addresses</span><span class="
+ },
+ {
+  "k": "Read in rung",
+  "f": "lab-tools.js",
+  "at": "const body = keys.length ? `<div class=\"lt-sum\"><span class=\"chip\">${keys.length} addresses</span><span class="
+ },
+ {
+  "k": "Tap a rung number to jump to it. Real software has the same list: \"Cross-references\" in TIA Portal, \"Cross Reference\" in Studio 5000 and CODESYS.",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "The program is empty. Add a rung first.",
+  "f": "lab-tools.js",
+  "at": "<p class=\"muted\" style=\"font-size:var(--t-13);margin:10px 0 0\">Tap a rung number to jump to it. Real software "
+ },
+ {
+  "k": "Cross-reference: where is each address used?",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "· its own memory",
+  "f": "lab-tools.js",
+  "at": "rows.push({ name: k, who: 'value ' + v + ' · its own memory', bits: Array.from({ length: n }, (_, i) => (v >>>"
+ },
+ {
+  "k": "value {0} · its own memory",
+  "f": "lab-tools.js",
+  "at": "rows.push({ name: k, who: 'value ' + v + ' · its own memory', bits: Array.from({ length: n }, (_, i) => (v >>>"
+ },
+ {
+  "k": "This program uses no M memory yet. Add a memory bit (M0.0) or a word (MW10).",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "· overlap",
+  "f": "lab-tools.js",
+  "at": "return rows.map((r) => `<div class=\"lt-mr${r.clash ? ' clash' : ''}\"><b>${esc(r.name)}</b><span class=\"lt-ml\" "
+ },
+ {
+  "k": "real S7: bytes are shared",
+  "f": "lab-tools.js",
+  "at": "box.innerHTML = `<div class=\"lt-th\"><b>Live memory · ${lab.m && lab.m.s7 ? 'real S7: bytes are shared' : 'simp"
+ },
+ {
+  "k": "simple: bits and words kept apart",
+  "f": "lab-tools.js",
+  "at": "box.innerHTML = `<div class=\"lt-th\"><b>Live memory · ${lab.m && lab.m.s7 ? 'real S7: bytes are shared' : 'simp"
+ },
+ {
+  "k": "<b>Live memory · {0}</b><span><a class=\"btn small ghost\" href=\"#memory\">Memory wall</a>",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "Live memory ·",
+  "f": "lab-tools.js",
+  "at": "const h = memHtml(lab), t = 'Live memory · ' + (lab.m && lab.m.s7 ? 'real S7: bytes are shared' : 'simple: bit"
+ },
+ {
+  "k": "<b>Trend · last 20 s</b><span>",
+  "f": "lab-tools.js",
+  "at": "box.innerHTML = `<div class=\"lt-th\"><b>Trend · last 20 s</b><span><button class=\"btn small ghost\" data-t=\"clea"
+ },
+ {
+  "k": "Trend of the selected signals",
+  "f": "lab-tools.js",
+  "at": "box.innerHTML = `<div class=\"lt-th\"><b>Trend · last 20 s</b><span><button class=\"btn small ghost\" data-t=\"clea"
+ },
+ {
+  "k": "<b>▶ Watching: {0}<small data-t></small></b><span>",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "Play faster",
+  "f": "lab-tools.js",
+  "at": "bar.innerHTML = `<div class=\"lt-rp-h\"><b>▶ Watching: ${esc(t.name)}<small data-t></small></b><span><button cla"
+ },
+ {
+  "k": "Watch again",
+  "f": "lab-tools.js",
+  "at": "bar.innerHTML = `<div class=\"lt-rp-h\"><b>▶ Watching: ${esc(t.name)}<small data-t></small></b><span><button cla"
+ },
+ {
+  "k": "Show the program",
+  "f": "lab-tools.js",
+  "at": "bar.innerHTML = `<div class=\"lt-rp-h\"><b>▶ Watching: ${esc(t.name)}<small data-t></small></b><span><button cla"
+ },
+ {
+  "k": ".lt-rp-h b",
+  "f": "lab-tools.js",
+  "at": "q('.lt-rp-h b').firstChild.textContent = (ok ? '✓ Passed: ' : '✕ Failed: ') + R.test.name;"
+ },
+ {
+  "k": "✓ Passed:",
+  "f": "lab-tools.js",
+  "at": "q('.lt-rp-h b').firstChild.textContent = (ok ? '✓ Passed: ' : '✕ Failed: ') + R.test.name;"
+ },
+ {
+  "k": "✕ Failed:",
+  "f": "lab-tools.js",
+  "at": "q('.lt-rp-h b').firstChild.textContent = (ok ? '✓ Passed: ' : '✕ Failed: ') + R.test.name;"
+ },
+ {
+  "k": "Every step was right. The machine keeps running, so you can go on by hand.",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "</b><br>The PLC is paused at this moment. Look at the ladder: follow the green power and find the contact that stops it (or the one that should have stopped it).",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "<b>{0}</b><br>The PLC is paused at this moment. Look at the ladder: follow the green power and find the contact that stops it (or the one that should have stopped it).",
+  "f": "lab-tools.js"
+ },
+ {
+  "k": "<i>Starting the PLC…</i>",
+  "f": "lab-tools.js",
+  "at": "now.innerHTML = idx < 0 ? '<i>Starting the PLC…</i>' : idx >= n ? '<i>All ' + n + ' steps done.</i>' : '<i>Ste"
+ },
+ {
+  "k": "<i>All",
+  "f": "lab-tools.js",
+  "at": "now.innerHTML = idx < 0 ? '<i>Starting the PLC…</i>' : idx >= n ? '<i>All ' + n + ' steps done.</i>' : '<i>Ste"
+ },
+ {
+  "k": "steps done.</i>",
+  "f": "lab-tools.js",
+  "at": "now.innerHTML = idx < 0 ? '<i>Starting the PLC…</i>' : idx >= n ? '<i>All ' + n + ' steps done.</i>' : '<i>Ste"
+ },
+ {
+  "k": "<i>All {0} steps done.</i>",
+  "f": "lab-tools.js",
+  "at": "now.innerHTML = idx < 0 ? '<i>Starting the PLC…</i>' : idx >= n ? '<i>All ' + n + ' steps done.</i>' : '<i>Ste"
+ },
+ {
+  "k": "<i>Step",
+  "f": "lab-tools.js",
+  "at": "now.innerHTML = idx < 0 ? '<i>Starting the PLC…</i>' : idx >= n ? '<i>All ' + n + ' steps done.</i>' : '<i>Ste"
+ },
+ {
+  "k": "<i>Step {0} of {1}:</i>",
+  "f": "lab-tools.js",
+  "at": "now.innerHTML = idx < 0 ? '<i>Starting the PLC…</i>' : idx >= n ? '<i>All ' + n + ' steps done.</i>' : '<i>Ste"
+ },
+ {
+  "k": "Run memory",
+  "f": "hw-retain.js",
+  "at": "{ a: 'M0.0', n: 'Run memory', keep: 0, bit: 1 },"
+ },
+ {
+  "k": "Part count",
+  "f": "hw-retain.js",
+  "at": "{ a: 'MW10', n: 'Part count', keep: 0 },"
+ },
+ {
+  "k": "TON time (run time)",
+  "f": "hw-retain.js",
+  "at": "{ a: 'T0', n: 'TON time (run time)', keep: 0, time: 1 },"
+ },
+ {
+  "k": "Edge memory of P contacts",
+  "f": "hw-retain.js",
+  "at": "{ a: 'EDGE', n: 'Edge memory of P contacts', keep: 0, bit: 1 },"
+ },
+ {
+  "k": "Counter CTU",
+  "f": "hw-retain.js",
+  "at": "{ a: 'C0', n: 'Counter CTU', keep: 1 },"
+ },
+ {
+  "k": "RTO time (run hours)",
+  "f": "hw-retain.js",
+  "at": "{ a: 'T1', n: 'RTO time (run hours)', keep: 1, time: 1 },"
+ },
+ {
+  "k": "Press START, add some parts, then cut the power.",
+  "f": "hw-retain.js"
+ },
+ {
+  "k": "Retentive memory",
+  "f": "hw-retain.js",
+  "at": "const shelf = (keep) => `<div class=\"rt-shelf${keep ? ' keep' : ''}\" data-keep=\"${keep}\"><h4>${keep ? 'Retenti"
+ },
+ {
+  "k": "Normal memory",
+  "f": "hw-retain.js",
+  "at": "const shelf = (keep) => `<div class=\"rt-shelf${keep ? ' keep' : ''}\" data-keep=\"${keep}\"><h4>${keep ? 'Retenti"
+ },
+ {
+  "k": "survives a power cut",
+  "f": "hw-retain.js",
+  "at": "const shelf = (keep) => `<div class=\"rt-shelf${keep ? ' keep' : ''}\" data-keep=\"${keep}\"><h4>${keep ? 'Retenti"
+ },
+ {
+  "k": "lost in a power cut",
+  "f": "hw-retain.js",
+  "at": "const shelf = (keep) => `<div class=\"rt-shelf${keep ? ' keep' : ''}\" data-keep=\"${keep}\"><h4>${keep ? 'Retenti"
+ },
+ {
+  "k": "+1 part at the sensor",
+  "f": "hw-retain.js",
+  "at": "box.innerHTML = `<div class=\"rt-top\"><div class=\"rt-feed\"></div>\n        <div class=\"rt-ctl\"><button type=\"but"
+ },
+ {
+  "k": "<span>The motor follows</span><span class=\"seg2\" role=\"radiogroup\" aria-label=\"Run memory\">",
+  "f": "hw-retain.js"
+ },
+ {
+  "k": "M0.0 (normal)",
+  "f": "hw-retain.js",
+  "at": "box.innerHTML = `<div class=\"rt-top\"><div class=\"rt-feed\"></div>\n        <div class=\"rt-ctl\"><button type=\"but"
+ },
+ {
+  "k": "M50.0 (retentive)",
+  "f": "hw-retain.js",
+  "at": "box.innerHTML = `<div class=\"rt-top\"><div class=\"rt-feed\"></div>\n        <div class=\"rt-ctl\"><button type=\"but"
+ },
+ {
+  "k": "First-scan rung: <code>SM0.1 → RST M50.0</code>",
+  "f": "hw-retain.js"
+ },
+ {
+  "k": "motor runs",
+  "f": "hw-retain.js",
+  "at": "<text x=\"290\" y=\"24\" text-anchor=\"middle\" font-size=\"11\" fill=\"${q ? '#15803d' : 'var(--muted)'}\" font-weight="
+ },
+ {
+  "k": "motor off",
+  "f": "hw-retain.js",
+  "at": "<text x=\"290\" y=\"24\" text-anchor=\"middle\" font-size=\"11\" fill=\"${q ? '#15803d' : 'var(--muted)'}\" font-weight="
+ },
+ {
+  "k": "Power supply, PLC and motor",
+  "f": "hw-retain.js",
+  "at": "return `<svg viewBox=\"0 0 330 120\" role=\"img\" aria-label=\"Power supply, PLC and motor\">\n        <text x=\"6\" y="
+ },
+ {
+  "k": "24 V supply",
+  "f": "hw-retain.js",
+  "at": "return `<svg viewBox=\"0 0 330 120\" role=\"img\" aria-label=\"Power supply, PLC and motor\">\n        <text x=\"6\" y="
+ },
+ {
+  "k": "SM0.1 first scan",
+  "f": "hw-retain.js",
+  "at": "return `<svg viewBox=\"0 0 330 120\" role=\"img\" aria-label=\"Power supply, PLC and motor\">\n        <text x=\"6\" y="
+ },
+ {
+  "k": "Cut the power",
+  "f": "hw-retain.js",
+  "at": "const pw = $('.rt-pw'); pw.textContent = st.on ? 'Cut the power' : 'Switch the power on'; pw.classList.toggle("
+ },
+ {
+  "k": "Switch the power on",
+  "f": "hw-retain.js",
+  "at": "const pw = $('.rt-pw'); pw.textContent = st.on ? 'Cut the power' : 'Switch the power on'; pw.classList.toggle("
+ },
+ {
+  "k": "The motor now follows the retentive bit M50.0. Start it and cut the power.",
+  "f": "hw-retain.js"
+ },
+ {
+  "k": "The motor now follows the normal bit M0.0.",
+  "f": "hw-retain.js"
+ },
+ {
+  "k": "START sets the run memory. The timers run while the motor runs.",
+  "f": "hw-retain.js"
+ },
+ {
+  "k": "STOP resets the run memory.",
+  "f": "hw-retain.js",
+  "at": "if (d === 'stop') { S.stop(st); say = 'STOP resets the run memory.'; sayCls = ''; }"
+ },
+ {
+  "k": "One part: +1 in MW10, in MW50 and in the counter C0.",
+  "f": "hw-retain.js"
+ },
+ {
+  "k": "No power. The outputs are off. Normal memory is gone: bits, words, TON times, edge memory. The retentive side still holds its values.",
+  "f": "hw-retain.js"
+ },
+ {
+  "k": "Power is back. M50.0 was still ON, so the motor started by itself. Nobody pressed START. Use normal memory for a run command, or tick the first-scan rung.",
+  "f": "hw-retain.js"
+ },
+ {
+  "k": "Power is back. The first scan runs with SM0.1 on. Normal memory starts at 0: MW10 = 0. The retentive count is still",
+  "f": "hw-retain.js"
+ },
+ {
+  "k": ". The motor waits for START.",
+  "f": "hw-retain.js",
+  "at": "else { say = 'Power is back. The first scan runs with SM0.1 on. Normal memory starts at 0: MW10 = 0. The reten"
+ },
+ {
+  "k": "Power is back. The first scan runs with SM0.1 on. Normal memory starts at 0: MW10 = 0. The retentive count is still {0}. The motor waits for START.",
+  "f": "hw-retain.js"
+ },
+ {
+  "k": "Now the first scan resets M50.0. Start the motor on M50.0 and cut the power again.",
+  "f": "hw-retain.js"
+ },
+ {
+  "k": "The first-scan rung is off.",
+  "f": "hw-retain.js",
+  "at": "$('[data-first]').addEventListener('change', (e) => { st.firstRst = e.target.checked; say = st.firstRst ? 'Now"
+ },
+ {
+  "k": "AND: a result bit is 1 only where A and B are both 1. B works as a mask: where B has a 0, the bit is removed. Use it to keep only the bits you want.",
+  "f": "hw-bits.js"
+ },
+ {
+  "k": "OR: a result bit is 1 where A or B (or both) is 1. Use it to switch bits on without touching the others.",
+  "f": "hw-bits.js"
+ },
+ {
+  "k": "XOR: a result bit is 1 where A and B are different. Use it to flip bits, or to see which bits have changed between an old and a new word.",
+  "f": "hw-bits.js"
+ },
+ {
+  "k": "NOT: every bit is flipped. A mask turned around: \"all bits except these\".",
+  "f": "hw-bits.js"
+ },
+ {
+  "k": "Make the drive \"run\" word: A = 16#047F",
+  "f": "hw-bits.js",
+  "at": "['run', 'Make the drive \"run\" word: A = 16#047F', (s) => s.a === 0x047f],"
+ },
+ {
+  "k": "Keep only the low byte: A = 16#12AB, AND with the right mask so the result is 16#00AB",
+  "f": "hw-bits.js"
+ },
+ {
+  "k": "Switch bit 7 on without changing the rest: A = 16#047E, OR, result 16#04FE",
+  "f": "hw-bits.js"
+ },
+ {
+  "k": "What changed? A = 16#0231 (old), B = 16#0237 (new), XOR: only the changed bits remain",
+  "f": "hw-bits.js"
+ },
+ {
+  "k": "Write the number 1234 in BCD in A (one digit in every 4 bits)",
+  "f": "hw-bits.js"
+ },
+ {
+  "k": "Make A = −1 as a signed number. Look at the bits",
+  "f": "hw-bits.js"
+ },
+ {
+  "k": "A word is 16 bits: click them",
+  "f": "hw-bits.js",
+  "at": "box.innerHTML = `<div class=\"hwb-h\">A word is 16 bits: click them</div>\n      <div class=\"hwb-pre\"><button cla"
+ },
+ {
+  "k": "Drive: ready → run",
+  "f": "hw-bits.js",
+  "at": "box.innerHTML = `<div class=\"hwb-h\">A word is 16 bits: click them</div>\n      <div class=\"hwb-pre\"><button cla"
+ },
+ {
+  "k": "Mask the low byte",
+  "f": "hw-bits.js",
+  "at": "box.innerHTML = `<div class=\"hwb-h\">A word is 16 bits: click them</div>\n      <div class=\"hwb-pre\"><button cla"
+ },
+ {
+  "k": "What changed?",
+  "f": "hw-bits.js",
+  "at": "box.innerHTML = `<div class=\"hwb-h\">A word is 16 bits: click them</div>\n      <div class=\"hwb-pre\"><button cla"
+ },
+ {
+  "k": "<span>Try these</span><span class=\"hwb-prog\"></span>",
+  "f": "hw-bits.js"
+ },
+ {
+  "k": "Value of {0}: type hex like 16#00FF or a decimal number",
+  "f": "hw-bits.js"
+ },
+ {
+  "k": "(unsigned {0})",
+  "f": "hw-bits.js",
+  "at": "+ `<span>decimal <b>${signed(v)}</b>${v > 32767 ? ' (unsigned ' + v + ')' : ''}</span><span>BCD <b>${d == null"
+ },
+ {
+  "k": "not valid",
+  "f": "hw-bits.js",
+  "at": "+ `<span>decimal <b>${signed(v)}</b>${v > 32767 ? ' (unsigned ' + v + ')' : ''}</span><span>BCD <b>${d == null"
+ },
+ {
+  "k": "<span>decimal <b>{0}</b>{1}</span><span>BCD <b>{2}</b></span>",
+  "f": "hw-bits.js"
+ },
+ {
+  "k": "rising edge",
+  "f": "fbdview.js",
+  "at": "case 'P': return { a: '↑ ' + (nm(c.addr) || c.addr), b: nm(c.addr) ? c.addr : 'rising edge' };"
+ },
+ {
+  "k": "falling edge",
+  "f": "fbdview.js",
+  "at": "case 'N': return { a: '↓ ' + (nm(c.addr) || c.addr), b: nm(c.addr) ? c.addr : 'falling edge' };"
+ },
+ {
+  "k": "not connected",
+  "f": "fbdview.js",
+  "at": "if (!x || x.t === 'true') { x = x || { t: 'false' }; return { x, kind: 'label', txt: { a: x.t === 'true' ? 'al"
+ },
+ {
+  "k": "empty rung",
+  "f": "fbdview.js",
+  "at": "if (!groups.length) { svg += `<text class=\"fbd-n fbd-dim\" x=\"8\" y=\"22\">empty rung</text>`; H = 34; W = 120; }"
+ },
+ {
+  "k": "Network {0} as function block diagram",
+  "f": "fbdview.js",
+  "at": "html += `<div class=\"fbd-net\" data-net=\"${ri}\"><div class=\"fbd-h\"><b>${String(ri + 1).padStart(2, '0')}</b>${r"
+ },
+ {
+  "k": "No rungs yet.",
+  "f": "fbdview.js",
+  "at": "host.innerHTML = html || '<p class=\"muted\">No rungs yet.</p>';"
+ },
+ {
+  "k": "<b>The same program as FBD (function block diagram)</b>",
+  "f": "fbdview.js"
+ },
+ {
+  "k": "Read it from left to right. <b>&amp;</b> = AND (contacts in series), <b>≥1</b> = OR (parallel branches), a small circle = NOT (an NC contact). Green = signal is 1. You edit in the ladder; this view follows.",
+  "f": "fbdview.js"
+ },
+ {
+  "k": "Choose",
+  "f": "panels.js",
+  "at": "return pick('bk-panel', o && o.label || 'Choose', host, items, o, (it) => `<button type=\"button\" class=\"bk${it"
+ },
+ {
+  "k": "Turn the selector to the next mode",
+  "f": "panels.js",
+  "at": "const wrap = h(`<div class=\"sw\">\n      <div class=\"sw-dial\">\n        <svg class=\"sw-face\" viewBox=\"0 0 200 200"
+ }
+]

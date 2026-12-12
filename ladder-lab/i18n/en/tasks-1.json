@@ -1,0 +1,1977 @@
+[
+ {
+  "id": "first-light",
+  "level": 1,
+  "plant": "panel",
+  "title": "First light",
+  "brief": "Lamp <b>L1</b> must be ON while <b>PB1</b> is held down, and OFF when it is released.",
+  "hints": [
+   "One normally-open contact on PB1 (I0.0) feeding one coil on L1 (Q0.0)."
+  ],
+  "tests": [
+   "Lamp is off at rest",
+   "Lamp follows PB1"
+  ]
+ },
+ {
+  "id": "ready-lamp",
+  "level": 1,
+  "plant": "panel",
+  "title": "Ready lamp (NC contact)",
+  "brief": "The <b>Ready</b> lamp L2 (Q0.1) is ON whenever <b>PB2</b> is <i>not</i> pressed, and goes OFF while PB2 is held.",
+  "hints": [
+   "A normally-closed contact passes power while its bit is 0."
+  ],
+  "tests": [
+   "Ready at rest",
+   "PB2 turns Ready off"
+  ],
+  "tags": {
+   "Q0.1": "Ready"
+  }
+ },
+ {
+  "id": "two-hand",
+  "level": 1,
+  "plant": "panel",
+  "title": "Two-hand press (AND)",
+  "brief": "A press may only close when the operator uses <b>both hands</b>: L1 (Press down) is ON only while <b>PB1 AND PB2</b> are both held.<br><i>This is AND practice only. A real two-hand control (ISO 13851) needs both buttons pressed within 0.5 s, both released before the next stroke, and a safety relay or safety PLC.</i>",
+  "hints": [
+   "Series contacts make an AND: power must pass through both."
+  ],
+  "tests": [
+   "One hand is not enough",
+   "Two hands close the press"
+  ],
+  "tags": {
+   "Q0.0": "Press down"
+  }
+ },
+ {
+  "id": "hall-light",
+  "level": 1,
+  "plant": "panel",
+  "title": "Hall light (OR)",
+  "brief": "Light L3 (Q0.2) comes ON if <b>SW1 OR SW2</b> is on.",
+  "hints": [
+   "Put the second contact on a branch below the first one and join the branch back before the coil."
+  ],
+  "tests": [
+   "Off with both switches off",
+   "Each switch alone works",
+   "Both switches on"
+  ],
+  "tags": {
+   "Q0.2": "Hall light",
+   "I0.4": "Door SW",
+   "I0.5": "Stairs SW"
+  }
+ },
+ {
+  "id": "permissive",
+  "level": 1,
+  "plant": "panel",
+  "title": "Permissive + run (AND/OR)",
+  "brief": "The pump L1 (Q0.0) runs only in <b>Auto mode</b> (SW1), and then when either <b>Local run</b> (PB1) OR <b>Remote run</b> (SW2) asks for it.",
+  "hints": [
+   "Pump = Auto AND (Local OR Remote).",
+   "Branch only around the part that is OR-ed. The Auto contact stays in series."
+  ],
+  "tests": [
+   "Nothing without Auto",
+   "Auto + local",
+   "Auto + remote"
+  ],
+  "tags": {
+   "I0.4": "Auto mode",
+   "I0.0": "Local run",
+   "I0.5": "Remote run",
+   "Q0.0": "Pump"
+  }
+ },
+ {
+  "id": "stop-nc",
+  "level": 1,
+  "plant": "panel",
+  "title": "The NC stop button trap",
+  "brief": "The red <b>STOP</b> button (I0.3) is wired <b>normally-closed</b>, so its input reads 1 while nobody touches it. Make lamp L5 (Q0.4) light while STOP is being <b>pressed</b>.",
+  "hints": [
+   "Watch I0.3 in the I/O list: it is 1 at rest and drops to 0 when pressed.",
+   "You want the lamp when the bit is 0, so the contact you need is…"
+  ],
+  "tests": [
+   "Dark while nobody presses STOP",
+   "Lit while STOP is pressed"
+  ],
+  "tags": {
+   "Q0.4": "Stop pressed"
+  }
+ },
+ {
+  "id": "xor-stairs",
+  "level": 1,
+  "plant": "panel",
+  "title": "Staircase light (two-way switching)",
+  "brief": "A stair light has a switch at the bottom (SW1) and the top (SW2). Flipping <b>either</b> switch must change the light. That is <b>exclusive OR</b>: on when exactly one switch is on.",
+  "hints": [
+   "XOR = (A AND NOT B) OR (NOT A AND B).",
+   "Two rows, each with one NO and one NC contact, joined before the coil."
+  ],
+  "tests": [
+   "Both off → dark",
+   "Either switch flips it"
+  ],
+  "tags": {
+   "I0.4": "Downstairs SW",
+   "I0.5": "Upstairs SW",
+   "Q0.0": "Stair light"
+  }
+ },
+ {
+  "id": "majority",
+  "level": 1,
+  "plant": "panel",
+  "title": "2-out-of-3 safety voting",
+  "brief": "Three pressure sensors watch the same vessel. One sensor alone may be faulty, so the plant <b>trips</b> (L1) only when <b>at least two</b> of the three (SW1, SW2, SW3) agree. This is used in real safety systems (\"2oo3\").",
+  "hints": [
+   "Trip = (A AND B) OR (A AND C) OR (B AND C).",
+   "Three parallel rows with two contacts each."
+  ],
+  "tests": [
+   "One sensor is not enough",
+   "Any two trip",
+   "All three trip"
+  ],
+  "tags": {
+   "I0.4": "Sensor A",
+   "I0.5": "Sensor B",
+   "I0.6": "Sensor C",
+   "Q0.0": "Trip"
+  }
+ },
+ {
+  "id": "bug-or",
+  "level": 1,
+  "plant": "panel",
+  "title": "Bug hunt: pump runs in manual",
+  "brief": "The pump (L1) must only run in <b>Auto</b> (SW1), and then when <b>Local</b> (PB1) or <b>Remote</b> (SW2) asks. Operators complain that Remote starts the pump even in manual. Find the wrongly placed branch and fix it.",
+  "hints": [
+   "Read the rung as Boolean: right now it is (Auto AND Local) OR Remote.",
+   "The branch must go around Local only, so Auto stays in series with both."
+  ],
+  "tests": [
+   "Remote alone does nothing",
+   "Auto + remote runs",
+   "Auto + local runs"
+  ],
+  "tags": {
+   "I0.4": "Auto mode",
+   "I0.0": "Local run",
+   "I0.5": "Remote run",
+   "Q0.0": "Pump"
+  }
+ },
+ {
+  "id": "hyd-b1",
+  "level": 1,
+  "plant": "hpress",
+  "title": "Hydraulics for beginners 1: start the pump",
+  "brief": "Your first hydraulic machine. Before a press can move, its <b>pump</b> must run. Program the pump motor <b>Q0.0</b>:<ul><li><b>START</b> (I0.0) switches it on and it stays on (seal-in); <b>STOP</b> (I0.1) is an NC button.</li><li>It may only run when there is <b>oil in the tank</b> (I1.0 = 1) and the <b>motor protection</b> is OK (I0.7 = 1). If one of them drops, the pump stops, and it does not start again by itself.</li><li>The <b>fault lamp</b> Q0.6 shows oil low or overload; the <b>filter lamp</b> Q0.7 shows a clogged filter (I1.1). A clogged filter does not stop the pump.</li></ul>Try \"Oil leak\" and \"Pump motor overload trips\" in the Lab.",
+  "hints": [
+   "The classic seal-in: START in parallel with Q0.0, then STOP (NO contact, because the button is NC), then the conditions in series.",
+   "NO(I1.0) NO(I0.7) in series with the seal-in: when one opens, the seal-in is broken and the pump stays off.",
+   "Fault lamp: NC(I1.0) OR NC(I0.7)."
+  ],
+  "tests": [
+   "START and STOP",
+   "Oil low: the pump stops, fault lamp, no restart while low",
+   "After refilling, it waits for START",
+   "Motor overload: stop and fault lamp",
+   "Filter clogged: lamp only, the pump keeps running"
+  ]
+ },
+ {
+  "id": "start-stop",
+  "level": 2,
+  "plant": "motor",
+  "title": "Start / stop with seal-in",
+  "brief": "Tap <b>FWD</b> to start K1 (Q0.0); the motor keeps running after you release it. <b>STOP</b> (wired NC) or an <b>overload trip</b> stops it. After an overload reset the motor must <b>not</b> restart by itself. If START and STOP are pressed together, STOP wins.",
+  "hints": [
+   "Put a contact of the output itself (Q0.0) in parallel with the start button. That is the seal-in, or holding, contact.",
+   "STOP and OL are wired NC, so they read 1 when healthy: use normally-open contacts for them, in series."
+  ],
+  "tests": [
+   "Start latches",
+   "Stop unlatches",
+   "Overload stops, no auto-restart",
+   "Stop is dominant"
+  ]
+ },
+ {
+  "id": "set-reset",
+  "level": 2,
+  "plant": "panel",
+  "title": "Set & reset coils",
+  "brief": "Use a <b>SET</b> coil and a <b>RESET</b> coil: PB1 turns L1 (Q0.0) on, PB2 turns it off. If both are held, L1 must be <b>OFF</b> (reset dominant).",
+  "hints": [
+   "When two rungs write the same bit, the rung lower down runs later in the scan, so it wins."
+  ],
+  "tests": [
+   "Set stays set",
+   "Reset clears",
+   "Reset dominant"
+  ]
+ },
+ {
+  "id": "interlock",
+  "level": 2,
+  "plant": "motor",
+  "title": "Forward / reverse interlock",
+  "brief": "<b>FWD</b> latches K1 (Q0.0), <b>REV</b> latches K2 (Q0.1). STOP and the overload stop both. K1 and K2 must <b>never</b> be on together: pressing REV while running forward is ignored until STOP.",
+  "hints": [
+   "Two start/stop circuits.",
+   "Put an NC contact of K2 in the K1 rung, and an NC contact of K1 in the K2 rung. That is an electrical interlock."
+  ],
+  "tests": [
+   "Forward runs",
+   "Reverse runs",
+   "REV ignored while FWD",
+   "Both pressed at once",
+   "Overload stops both"
+  ],
+  "never": [
+   "K1 and K2 were on at the same time: short circuit!"
+  ]
+ },
+ {
+  "id": "toggle",
+  "level": 2,
+  "plant": "panel",
+  "title": "One-button toggle",
+  "brief": "Each <b>press</b> of PB1 toggles L1 (Q0.0): first press ON, next press OFF, and so on. Holding the button must not make it flicker.",
+  "hints": [
+   "Use a rising-edge contact P(I0.0) to make a one-scan pulse on a memory bit.",
+   "Then Q0.0 = pulse XOR Q0.0: two branches, (pulse AND NOT Q0.0) OR (NOT pulse AND Q0.0)."
+  ],
+  "tests": [
+   "Press → on",
+   "Holding does not flicker",
+   "Press again → off → on"
+  ]
+ },
+ {
+  "id": "fix-double-coil",
+  "level": 2,
+  "plant": "panel",
+  "title": "Bug hunt: double coil",
+  "brief": "L1 should light when <b>PB1 OR PB2</b> is pressed. The previous programmer wrote two rungs that both drive Q0.0, and PB1 \"doesn't work\". Fix the program.",
+  "hints": [
+   "Run it and press PB1: rung 1 turns Q0.0 on, rung 2 turns it straight back off in the same scan.",
+   "One output = one coil. Combine the conditions with a parallel branch."
+  ],
+  "tests": [
+   "PB1 lights L1",
+   "PB2 lights L1"
+  ]
+ },
+ {
+  "id": "fix-stop",
+  "level": 2,
+  "plant": "motor",
+  "title": "Bug hunt: motor won't start",
+  "brief": "An electrician wired the STOP button NC like the drawings say. Now the motor never starts. Find and fix the bug in the program (don't rewire!).",
+  "hints": [
+   "Look at I0.2 with nothing pressed: it is 1. What does an NC contact do with a 1?"
+  ],
+  "tests": [
+   "Motor starts",
+   "Motor stops"
+  ]
+ },
+ {
+  "id": "jog-run",
+  "level": 2,
+  "plant": "motor",
+  "title": "Jog and run",
+  "brief": "<b>FWD</b> starts the motor and it keeps running (latched). The <b>JOG</b> button (I0.1) runs the same contactor K1 only <b>while held</b>, for setting up the machine. STOP and the overload stop everything. Jogging must never latch.",
+  "hints": [
+   "If you seal in with the output Q0.0 itself, a jog press would latch too. Seal in with a memory bit instead.",
+   "Run latch: M0.0 = (FWD OR M0.0) AND STOP AND OL. K1 = M0.0 OR (JOG AND STOP AND OL)."
+  ],
+  "tests": [
+   "Jog only while held",
+   "Run latches",
+   "Overload stops jog"
+  ],
+  "tags": {
+   "I0.1": "JOG"
+  }
+ },
+ {
+  "id": "two-station",
+  "level": 2,
+  "plant": "panel",
+  "title": "Start/stop from two stations",
+  "brief": "A long conveyor has a control station at each end. <b>Start A</b> or <b>Start B</b> starts the motor (L1). <b>Stop A</b> (wired NC) or <b>Stop B</b> (an old button wired NO) stops it. Stops win over starts.",
+  "hints": [
+   "Starts in parallel with the seal-in contact; stops in series.",
+   "Stop A reads 1 when OK (NO contact), Stop B reads 1 when pressed (NC contact)."
+  ],
+  "tests": [
+   "Start A, stop B",
+   "Start B, stop A",
+   "Stops win"
+  ],
+  "tags": {
+   "I0.0": "Start A",
+   "I0.1": "Start B",
+   "I0.2": "Stop B (NO)",
+   "I0.3": "Stop A (NC)",
+   "Q0.0": "Motor"
+  }
+ },
+ {
+  "id": "bug-latch",
+  "level": 2,
+  "plant": "motor",
+  "title": "Bug hunt: STOP doesn't always stop",
+  "brief": "A safety audit found that holding <b>FWD</b> keeps the motor running even while <b>STOP</b> is pressed. Find out why and fix the rung so STOP always wins.",
+  "hints": [
+   "Follow the power path through the FWD contact: does it pass through STOP?",
+   "STOP must be in series with the whole start OR seal-in branch."
+  ],
+  "tests": [
+   "Start and stop",
+   "STOP wins while FWD is held"
+  ]
+ },
+ {
+  "id": "trig-release",
+  "level": 2,
+  "plant": "panel",
+  "title": "Edges 1: start when the button is RELEASED",
+  "brief": "On some machines a motor starts when you <b>let go</b> of START, not when you press it: then a jammed or taped-down button can never start the machine. Use a <b>falling edge</b> (N contact).<ul><li>PB1 = START: the motor L1 (Q0.0) starts at the moment PB1 is <b>released</b>.</li><li>STOP (I0.3) stops it.</li><li>If PB1 is held longer than <b>3 s</b>, it counts as a stuck button: lamp L4 (Q0.3) lights while it is held, and releasing it does <b>not</b> start the motor.</li></ul>",
+  "hints": [
+   "N(I0.0) is true for exactly one scan: the scan where PB1 goes from 1 to 0. Use it to SET the motor.",
+   "Stuck button: NO(I0.0) TON(T0,3s). Remember \"this press was too long\" in a memory bit (SET by the timer), cleared at the next press with P(I0.0).",
+   "Start rung: N(I0.0) NC(too long) NO(I0.3) SET(Q0.0). Stop rung: NC(I0.3) RST(Q0.0)."
+  ],
+  "tests": [
+   "Nothing while PB1 is held",
+   "Starts on release",
+   "STOP stops",
+   "Held 3 s: stuck lamp, and no start on release",
+   "A normal press afterwards works again"
+  ],
+  "tags": {
+   "I0.0": "START",
+   "Q0.0": "Motor",
+   "Q0.3": "Stuck button"
+  }
+ },
+ {
+  "id": "trig-own",
+  "level": 2,
+  "plant": "panel",
+  "title": "Edges 2: build your own one-shot",
+  "brief": "What does a P contact really do? It compares the signal <b>now</b> with the signal in the <b>previous scan</b>. Build that yourself, <b>without P or N contacts</b> (older PLCs have none, and every PLC programmer must be able to read this pattern):<ul><li>Each <b>press</b> of PB1 toggles L1 (Q0.0): a rising edge.</li><li>Each <b>release</b> of PB2 toggles L2 (Q0.1): a falling edge.</li></ul>",
+  "hints": [
+   "Keep a memory bit with the value of PB1 in the last scan: NO(I0.0) COIL(M1.0). Rising edge = NO(I0.0) NC(M1.0).",
+   "The order matters: the edge rung must be ABOVE the \"remember\" rung, so it still sees last scan's value.",
+   "Falling edge = NC(I0.1) NO(M1.1), with M1.1 = PB2 of the last scan. Toggle with the usual two branches: (pulse AND NOT lamp) OR (NOT pulse AND lamp)."
+  ],
+  "tests": [
+   "PB1 press toggles L1",
+   "Holding PB1 does not flicker",
+   "PB2 toggles L2 on RELEASE"
+  ],
+  "forbid": [
+   "P",
+   "N"
+  ]
+ },
+ {
+  "id": "bug-trig-flicker",
+  "level": 2,
+  "plant": "panel",
+  "title": "Bug hunt: the lamp flickers while the button is held",
+  "brief": "A colleague made PB3 switch L3 (Q0.2) on and off with one button. It works \"sometimes\": while PB3 is held, the lamp flickers, and when you let go it stays on or off at random. Find out why and fix it. Each press must toggle L3 exactly once.",
+  "hints": [
+   "How many scans happen during one press? One scan here is 10 ms.",
+   "The toggle rung runs on every scan while PB3 is held, so the lamp flips every scan.",
+   "Make a one-scan pulse with P(I0.2) on a memory bit and toggle on that pulse instead of on PB3."
+  ],
+  "tests": [
+   "Press → on",
+   "Press again → off (short and long presses)",
+   "Steady while held"
+  ]
+ },
+ {
+  "id": "iv-buzzer",
+  "level": 2,
+  "plant": "panel",
+  "title": "Interview: quiz buzzer (first press wins)",
+  "brief": "<b>Interview classic.</b> A quiz show with three players. The <b>first</b> player to press (PB1, PB2, PB3) lights their lamp (L1, L2, L3) and <b>locks out</b> the others. The buzzer (L8, Q0.7) sounds for <b>1 s</b> when someone wins. The host resets with the STOP button (I0.3, wired NC). Only a <b>new</b> press counts: a player who keeps a button held during the reset does not win.",
+  "hints": [
+   "Each lamp is a seal-in: (press OR own lamp) AND NOT the other two lamps AND host not resetting.",
+   "Use P contacts for the presses, so a held button cannot win after the reset.",
+   "Buzzer: the rising edge of any lamp starts a TP of 1 s."
+  ],
+  "tests": [
+   "First press wins, the others are locked out",
+   "Buzzer for 1 s",
+   "Host reset, next round",
+   "Holding a button during the reset does not win"
+  ],
+  "tags": {
+   "I0.0": "Player 1",
+   "I0.1": "Player 2",
+   "I0.2": "Player 3",
+   "I0.3": "Host reset (NC)",
+   "Q0.0": "Lamp 1",
+   "Q0.1": "Lamp 2",
+   "Q0.2": "Lamp 3",
+   "Q0.7": "Buzzer"
+  },
+  "never": [
+   "Two lamps were on at the same time.",
+   "Two lamps were on at the same time.",
+   "Two lamps were on at the same time."
+  ]
+ },
+ {
+  "id": "hyd-b2",
+  "level": 2,
+  "plant": "hpress",
+  "title": "Hydraulics for beginners 2: jog the ram up and down",
+  "brief": "Move the press ram by hand, as a setter does. The <b>4/3 valve</b> has two coils: <b>Y1</b> (Q0.2) = down, <b>Y2</b> (Q0.3) = up, <b>both off = the ram stops and stays there</b> (oil does not compress). Here I0.2 is the <b>DOWN</b> button and I0.3 the <b>UP</b> button.<ul><li>Pump START / STOP like before (I0.0, I0.1; oil level I1.0, motor protection I0.7). The valves may be used <b>2 s</b> after the pump started (it starts unloaded): ready lamp Q1.0.</li><li>Hold DOWN → Y1. Hold UP → Y2, but it stops <b>by itself at the top</b> (B1, I0.4). Let go → stop.</li><li><b>Never Y1 and Y2 together</b>: both buttons = nothing.</li><li>Going down onto the part, stop when the <b>pressure switch</b> (I0.6) says 150 bar, until DOWN is released.</li><li><b>Y0</b> (Q0.1) puts pressure on: only while Y1 or Y2 is on.</li></ul>",
+  "hints": [
+   "Jog = no seal-in: NO(I0.2) … COIL(Q0.2). Add NC(I0.3) in the down rung and NC(I0.2) in the up rung: that is the interlock.",
+   "NO(Q0.0) TON(T0,2s), and NO(T0) in both jog rungs. Up rung: NC(I0.4) so it stops at the top.",
+   "Pressure switch: NO(I0.6) SET(M1.0), NC(I0.2) RST(M1.0), NC(M1.0) in the down rung. Y0 = Q0.2 OR Q0.3."
+  ],
+  "tests": [
+   "Hold DOWN: the ram goes down; let go: it stops and holds",
+   "Hold UP: back up, it stops at the top by itself",
+   "Both buttons: nothing moves",
+   "Not before the pump has run 2 s",
+   "Down onto the part: stop at 150 bar while DOWN is still held",
+   "STOP while moving: everything stops"
+  ],
+  "tags": {
+   "M1.0": "Force reached"
+  }
+ },
+ {
+  "id": "el-ol-trip",
+  "level": 2,
+  "plant": "motor",
+  "title": "Overload relay: stop the motor and show the trip",
+  "brief": "The electrician wired the <b>NC contact 95–96</b> of the motor overload relay to <b>I0.3</b>: it reads <b>1 while the motor is healthy</b> and 0 when the relay trips (or a wire breaks). The old program ignores it. Make it safe: <ul><li><b>FWD</b> (I0.0) starts the motor K1 (Q0.0) with a seal-in. <b>STOP</b> (I0.2) is wired NC.</li><li>An overload trip stops the motor at once, and the <b>fault lamp</b> (Q0.3) is on while the relay is tripped.</li><li>After the reset the motor must <b>not</b> start by itself: the operator presses FWD again.</li></ul>",
+  "hints": [
+   "Watch I0.3 in the I/O table: 1 = OK. Press \"Trip overload\" and it becomes 0.",
+   "Put the overload input in series with STOP, inside the seal-in rung: NO(I0.3), because 1 means OK.",
+   "Fault lamp: NC(I0.3) COIL(Q0.3). The seal-in already prevents a restart after the reset."
+  ],
+  "tests": [
+   "FWD starts and the motor keeps running",
+   "An overload trip stops the motor and lights the fault lamp",
+   "No restart after the overload reset",
+   "No start while the overload is tripped",
+   "STOP stops"
+  ],
+  "tags": {
+   "I0.3": "Overload OK (95-96 NC)",
+   "Q0.3": "Fault lamp"
+  }
+ },
+ {
+  "id": "delay-on",
+  "level": 3,
+  "plant": "panel",
+  "title": "On-delay (TON)",
+  "brief": "L1 comes ON <b>3 s after</b> SW1 is switched on, and goes OFF immediately when SW1 is switched off. If SW1 goes off before 3 s, L1 never lights.",
+  "hints": [
+   "TON(T0, 3s) fed by SW1, then a contact T0 (its done bit) drives the lamp."
+  ],
+  "tests": [
+   "Waits 3 s",
+   "Off immediately",
+   "Short request ignored"
+  ],
+  "tags": {
+   "I0.4": "Run request",
+   "Q0.0": "Running"
+  }
+ },
+ {
+  "id": "fan-overrun",
+  "level": 3,
+  "plant": "panel",
+  "title": "Fan overrun (TOF)",
+  "brief": "A bathroom fan L2 (Q0.1) runs while the light switch SW1 is on, and keeps running for <b>5 s after</b> it is switched off.",
+  "hints": [
+   "An off-delay timer output turns on immediately and turns off PT after its input drops."
+  ],
+  "tests": [
+   "Starts immediately",
+   "Runs on 5 s"
+  ],
+  "tags": {
+   "I0.4": "Light switch",
+   "Q0.1": "Fan"
+  }
+ },
+ {
+  "id": "one-pulse",
+  "level": 3,
+  "plant": "panel",
+  "title": "Fixed pulse (TP)",
+  "brief": "Each press of PB1 fires the feeder L1 for exactly <b>2 s</b>, whether the button is tapped or held for a long time.",
+  "hints": [
+   "A pulse timer (TP) gives a fixed-length output on every rising edge of its input."
+  ],
+  "tests": [
+   "Tap gives 2 s",
+   "Holding still gives 2 s"
+  ],
+  "tags": {
+   "I0.0": "Feed",
+   "Q0.0": "Feeder solenoid"
+  }
+ },
+ {
+  "id": "service-hours",
+  "level": 3,
+  "plant": "panel",
+  "title": "Run-hour meter (RTO)",
+  "brief": "Count the total running time of a machine (SW1 on). After <b>5 s in total</b>, even split over several runs, light <b>Service due</b> L8 (Q0.7). PB3 (Service done) clears it.",
+  "hints": [
+   "A retentive timer keeps its elapsed time when its input switches off.",
+   "Retentive timers only clear with a RESET coil."
+  ],
+  "tests": [
+   "Time adds up",
+   "Service done clears it"
+  ],
+  "tags": {
+   "I0.4": "Machine running",
+   "Q0.7": "Service due",
+   "I0.2": "Service done"
+  }
+ },
+ {
+  "id": "flasher",
+  "level": 3,
+  "plant": "panel",
+  "title": "Flashing beacon",
+  "brief": "While SW1 is on, beacon L5 (Q0.4) flashes about <b>0.5 s on, 0.5 s off</b>. When SW1 goes off, the beacon is dark.",
+  "hints": [
+   "Two timers that reset each other make a free-running oscillator.",
+   "Or: use the system clock bit SM0.5 (1 Hz, 50 % duty) in series with SW1."
+  ],
+  "tests": [
+   "Flashes ~1 Hz",
+   "Dark when off"
+  ],
+  "tags": {
+   "I0.4": "Alarm active",
+   "Q0.4": "Beacon"
+  }
+ },
+ {
+  "id": "traffic",
+  "level": 3,
+  "plant": "traffic",
+  "title": "Traffic light cycle",
+  "brief": "With <b>RUN</b> on, loop: Green 5 s → Yellow 2 s → Red 5 s. Pedestrian <b>Walk</b> only during red; <b>Don't walk</b> at all other times. With RUN off: red and Don't walk.",
+  "hints": [
+   "Chain three TON timers: green time, yellow time, red time. The last one resets the first.",
+   "Each lamp is then a combination of timer done bits."
+  ],
+  "tests": [
+   "Idle is safe",
+   "Full cycle timing"
+  ],
+  "never": [
+   "Walk was on while cars had green!",
+   "Red and green together."
+  ]
+ },
+ {
+  "id": "star-delta",
+  "level": 3,
+  "plant": "stardelta",
+  "title": "Star-delta starter",
+  "brief": "<b>START</b> latches the main contactor KM (Q0.0) together with the star contactor KY (Q0.1). After <b>4 s</b>, KY drops out and the delta contactor KΔ (Q0.2) pulls in. STOP or overload switch everything off. KY and KΔ must never be on together.",
+  "hints": [
+   "Latch a \"running\" memory bit M0.0 with START/STOP/OL.",
+   "TON timer from M0.0. Star = M0.0 AND NOT timer, Delta = M0.0 AND timer, each with an NC interlock of the other."
+  ],
+  "tests": [
+   "Starts in star",
+   "Changes to delta after 4 s",
+   "Stop and overload"
+  ],
+  "never": [
+   "Star and delta were on together!"
+  ]
+ },
+ {
+  "id": "stair-timer",
+  "level": 3,
+  "plant": "panel",
+  "title": "Staircase timer (retrigger)",
+  "brief": "A press on <b>either</b> floor button lights the stairs (L1) for <b>5 s</b> after the button is released. Pressing again while it is on <b>restarts</b> the 5 s.",
+  "hints": [
+   "An off-delay timer (TOF) restarts every time its input comes on again."
+  ],
+  "tests": [
+   "On for 5 s",
+   "Second press restarts"
+  ],
+  "tags": {
+   "I0.0": "Button floor 1",
+   "I0.1": "Button floor 2",
+   "Q0.0": "Stair light"
+  }
+ },
+ {
+  "id": "cascade",
+  "level": 3,
+  "plant": "panel",
+  "title": "Cascade start of three conveyors",
+  "brief": "Starting three big motors at once trips the supply. <b>START</b> runs conveyor 1 at once, conveyor 2 <b>2 s later</b> and conveyor 3 <b>4 s later</b>. <b>STOP</b> stops all three immediately.",
+  "hints": [
+   "One run latch M0.0, then two TON timers on M0.0 (2 s and 4 s)."
+  ],
+  "tests": [
+   "Staggered start",
+   "STOP stops all"
+  ],
+  "tags": {
+   "I0.0": "START",
+   "Q0.0": "Conveyor 1",
+   "Q0.1": "Conveyor 2",
+   "Q0.2": "Conveyor 3"
+  }
+ },
+ {
+  "id": "warning-horn",
+  "level": 3,
+  "plant": "conveyor",
+  "title": "Pre-start warning horn",
+  "brief": "Before a long conveyor moves, people nearby must be warned. <b>START</b> sounds the horn (Q0.1) for <b>3 s</b> with the belt still stopped. Then the horn stops and the belt runs (latched). <b>STOP</b> stops it, and every restart warns again.",
+  "hints": [
+   "Latch a \"start request\" bit. A TON on it gives the 3 s warning.",
+   "Horn = request AND NOT timer done. Belt = timer done."
+  ],
+  "tests": [
+   "Warns, then runs",
+   "Restart warns again"
+  ],
+  "tags": {
+   "Q0.1": "Warning horn"
+  }
+ },
+ {
+  "id": "bug-flasher",
+  "level": 3,
+  "plant": "panel",
+  "title": "Bug hunt: beacon barely flickers",
+  "brief": "The beacon (L5) should flash about <b>0.5 s on, 0.5 s off</b> while SW1 is on. The current program makes it flicker for a single scan. Find out why and fix it.",
+  "hints": [
+   "A timer that resets itself is done for exactly one scan.",
+   "Use two timers: one for the off time, one for the on time, and let the second reset the first."
+  ],
+  "tests": [
+   "Flashes ~1 Hz",
+   "Lamp stays on about half the time"
+  ],
+  "tags": {
+   "I0.4": "Alarm active",
+   "Q0.4": "Beacon"
+  }
+ },
+ {
+  "id": "iv-reverse",
+  "level": 3,
+  "plant": "motor",
+  "title": "Interview: reversing with a pause",
+  "brief": "<b>Interview classic.</b> Forward / reverse motor, but the operator may change direction <b>without pressing STOP</b>: pressing REV while running forward switches K1 off, waits <b>2 s</b> for the motor to slow down, then switches K2 on (and the same the other way). From standstill it starts at once. STOP and the overload (I0.3) stop everything; the fault lamp (Q0.3) shows a tripped overload; the run lamp (Q0.2) shows either direction. K1 and K2 must never be on together, and pressing both buttons does nothing.",
+  "hints": [
+   "Two request bits (FWD request, REV request). The other button breaks each request: FWD request = (FWD OR request) AND NOT REV AND STOP AND overload OK.",
+   "A TOF on each contactor stays on for 2 s after it drops: \"this direction is still spinning down\".",
+   "K1 = FWD request AND NOT K2 AND NOT (reverse still spinning). K2 the other way round."
+  ],
+  "tests": [
+   "Forward from standstill at once",
+   "REV while forward: off, 2 s pause, then reverse",
+   "And back to forward the same way",
+   "STOP and overload",
+   "Both buttons together: nothing"
+  ],
+  "never": [
+   "K1 and K2 were on at the same time: short circuit!"
+  ]
+ },
+ {
+  "id": "iv-seqstop",
+  "level": 3,
+  "plant": "panel",
+  "title": "Interview: start in sequence, stop in reverse",
+  "brief": "<b>Interview classic.</b> Three motors (L1, L2, L3). START (PB1): motor 1 at once, motor 2 after <b>3 s</b>, motor 3 after another <b>3 s</b>. STOP (I0.3, NC): motor 3 off at once, motor 2 <b>3 s</b> later, motor 1 another <b>3 s</b> later (reverse order, so material is cleared). A new START during the stopping sequence starts it again.",
+  "hints": [
+   "A run bit (START / STOP seal-in).",
+   "Starting: TON on the run bit for motor 2 (3 s) and on motor 2 for motor 3 (3 s).",
+   "Stopping: motor 2 stays on while run OR (motor 3 has been off for less than 3 s): a TOF on motor 3. Motor 1 likewise with a TOF on motor 2."
+  ],
+  "tests": [
+   "Start 1 → 2 → 3, 3 s apart",
+   "Stop 3 → 2 → 1, 3 s apart",
+   "STOP while starting"
+  ],
+  "tags": {
+   "Q0.0": "Motor 1",
+   "Q0.1": "Motor 2",
+   "Q0.2": "Motor 3"
+  }
+ },
+ {
+  "id": "iv-testbench",
+  "level": 3,
+  "plant": "panel",
+  "title": "Interview: timed test bench",
+  "brief": "<b>Interview classic.</b> A test bench runs three tests one after the other. START (PB1): test 1 (L1) for <b>10 s</b>, a <b>5 s</b> pause, test 2 (L2) for 10 s, a 5 s pause, test 3 (L3) for 10 s. Then the <b>Done</b> lamp (L8) lights until the next START. STOP (I0.3) aborts everything. Only one test runs at a time.",
+  "hints": [
+   "Step bits are the cleanest: M10.1 test 1, M10.2 pause, M10.3 test 2, M10.4 pause, M10.5 test 3, M10.6 done.",
+   "One timer per step, started by its step bit; its done bit moves to the next step (SET next, RST this).",
+   "Or one long timer with compare contacts on T0.ET (0–10 s test 1, 15–25 s test 2, …): also fine if you can explain it."
+  ],
+  "tests": [
+   "The whole run: 10 s, 5 s, 10 s, 5 s, 10 s, done",
+   "Order of events",
+   "STOP aborts; START begins again"
+  ],
+  "tags": {
+   "Q0.0": "Test 1",
+   "Q0.1": "Test 2",
+   "Q0.2": "Test 3",
+   "Q0.7": "Done"
+  }
+ },
+ {
+  "id": "cio-1",
+  "level": 3,
+  "plant": "cylinders",
+  "title": "Commissioning: the I/O check of a new cylinder station",
+  "brief": "First power-on of a new station. The program is the tested A+ B+ C+ C− B− A− sequence, but the electrician has just finished the wiring. Before production, the commissioning engineer does an <b>I/O check</b>: every sensor and every valve once, against the I/O list. Press START and watch: the order is wrong. Then check the sensors one by one (move a cylinder, look which input lights up in the I/O table) and find the mistake.",
+  "hints": [
+   "Press START. Which cylinder moves second? Which input made that happen?",
+   "In the I/O table: when only cylinder A is out, which input is on? According to the I/O list, A out = A1 = I0.3.",
+   "The program waits for I0.3 before moving B, and for I0.5 before moving C."
+  ],
+  "tests": [
+   "Correct sequence",
+   "STOP aborts"
+  ],
+  "options": [
+   {
+    "t": "Valve B is broken",
+    "why": "B is not even asked to move: Q0.1 never comes on, because the program never sees A1 (I0.3)."
+   },
+   {
+    "t": "The cables of sensors A1 and B1 are swapped at the input terminals",
+    "why": "With A out, I0.5 (B1 in the I/O list) comes on instead of I0.3. The program then thinks B is out and moves C."
+   },
+   {
+    "t": "The program has the sequence wrong",
+    "why": "It is the tested program and it runs correctly on a correctly wired machine. The I/O table shows the wrong input for cylinder A."
+   },
+   {
+    "t": "Cylinder C is wired to the output of valve B",
+    "why": "C moves when Q0.2 comes on, as the I/O list says. The trouble is on the input side."
+   }
+  ],
+  "proof": "Cylinder A out lights I0.5, cylinder B out would light I0.3: the two sensor wires are swapped at the terminal strip. Swap them back (or correct the drawing if the drawing was wrong), tick both lines on the I/O check sheet and run the sequence again. This is why every input is checked once by moving the real device before the first automatic run."
+ },
+ {
+  "id": "cio-2",
+  "level": 3,
+  "plant": "cylinders",
+  "title": "Commissioning: a valve that moves the wrong cylinder",
+  "brief": "The same station, another day: the valve terminal was replaced. Press START: cylinder A goes out, then the wrong cylinder moves and the sequence stops. Do the output part of the I/O check: switch on one output at a time (force it, or watch the I/O table during the cycle) and see what moves.",
+  "hints": [
+   "Which output does the program switch on after A1? Which cylinder moves?",
+   "Compare the output in the I/O table (Q0.1 = valve B) with what you see on the machine.",
+   "An output check is done with the air pressure low and nobody in the machine, one output at a time."
+  ],
+  "tests": [
+   "Correct sequence",
+   "STOP aborts"
+  ],
+  "options": [
+   {
+    "t": "Sensor B1 is broken",
+    "why": "Cylinder B never moved, so B1 cannot come on. The question is why B did not move when Q0.1 came on."
+   },
+   {
+    "t": "The coils of valves B and C are wired to each other's outputs",
+    "why": "Q0.1 (valve B in the I/O list) is on, but cylinder C moves: the two output wires are swapped."
+   },
+   {
+    "t": "The program switches the wrong output",
+    "why": "The program switches Q0.1 after A1, which is valve B according to the I/O list. The output reaches the wrong valve."
+   },
+   {
+    "t": "Cylinder B is jammed",
+    "why": "C moves at the moment B should: a jam of B would not move C."
+   }
+  ],
+  "proof": "Q0.1 is on in the I/O table and cylinder C goes out: the coil wires of Y2 and Y3 are swapped at the new valve terminal. Correct the wiring and check every output once: force it, see the right device move, tick the line on the I/O check sheet."
+ },
+ {
+  "id": "prod-1",
+  "level": 3,
+  "plant": "prodcell",
+  "title": "Production data 1: part counters and the andon light",
+  "brief": "The shift leader wants to see on the HMI how many parts were made. Program:<ul><li><b>START</b> (I0.0) / <b>STOP</b> (I0.1, NC) enable production (Q0.0).</li><li>At every <b>cycle done</b> (I0.2, a 200 ms pulse) count one part in <b>MW10</b>, and with <b>Part OK</b> (I0.3) a good part in <b>MW12</b>, otherwise a reject in <b>MW14</b>. Count each cycle <b>once</b>: use the rising edge.</li><li><b>New shift</b> (I0.6) sets the three counters to 0.</li><li><b>Andon</b> light: green Q0.1 = producing (enabled, no fault I0.4, material I0.5), amber Q0.2 = enabled but no material, red Q0.3 = machine fault.</li></ul>",
+  "hints": [
+   "P(I0.2) → a pulse bit, then three ADD rungs. A plain NO(I0.2) would add 1 in every scan of the 200 ms pulse.",
+   "Good: pulse AND I0.3; reject: pulse AND NOT I0.3.",
+   "One rung with three outputs for the new shift: MOV(0,MW10), MOV(0,MW12), MOV(0,MW14)."
+  ],
+  "tests": [
+   "Every part counted once: 5 parts in 10 s",
+   "Rejects counted separately (worn tool)",
+   "No counting while stopped",
+   "New shift: counters to 0, counting goes on",
+   "Andon: green producing, amber starved, red fault"
+  ],
+  "tags": {
+   "MW10": "Parts total",
+   "MW12": "Good parts",
+   "MW14": "Rejects",
+   "M2.0": "Cycle done pulse",
+   "MW20": "Run time (s)",
+   "MW22": "Fault time (s)",
+   "MW24": "Starved time (s)",
+   "MW26": "Last cycle time (ms)",
+   "MW28": "Planned time (s)",
+   "MW30": "Availability %",
+   "MW32": "Performance %",
+   "MW34": "Quality %",
+   "MW36": "OEE %",
+   "MW38": "A × P / 100"
+  }
+ },
+ {
+  "id": "tod-1",
+  "level": 3,
+  "plant": "building",
+  "title": "PLC clock 1: the shift bell",
+  "brief": "Every PLC has a <b>real-time clock</b>. Here it is already read into three words: <b>AIW10</b> = hour (0–23), <b>AIW11</b> = minute, <b>AIW12</b> = weekday (1 = Monday … 7 = Sunday). The clock runs 60 × faster: one clock minute per second. It starts on Monday at 05:00.<br>Ring the <b>shift bell</b> Q0.3 for <b>3 s</b> at <b>06:00, 14:00 and 22:00</b>, <b>Monday to Friday</b> only, once per shift change.",
+  "hints": [
+   "Minute 0 on a weekday: CMP(AIW11==0) CMP(AIW12<=5).",
+   "The hour: three CMPs in parallel (==6, ==14, ==22), in series with the \"minute 0\" bit.",
+   "The condition lasts a whole clock minute: use TP(T1,3s) to make one 3 s ring from its start, and NO(T1) for the bell."
+  ],
+  "tests": [
+   "Monday 06:00: the bell rings 3 s",
+   "Only at the shift change: once in two hours",
+   "14:00 and 22:00 too",
+   "No bell on Saturday and Sunday"
+  ],
+  "tags": {
+   "M1.0": "Minute 0 on a weekday",
+   "M1.1": "Shift change now",
+   "MW10": "Minutes since midnight",
+   "M2.0": "Office hours and dark",
+   "M2.1": "Heating window Mon–Fri",
+   "M2.2": "Heating window Saturday"
+  }
+ },
+ {
+  "id": "diag-el-ol",
+  "level": 3,
+  "plant": "motor",
+  "title": "Fault finding: the motor will not start, but the overload is fine",
+  "brief": "After a cable was changed in the cabinet, <b>FWD no longer starts the motor</b> and the red <b>fault lamp</b> is on. The electrician checks the overload relay: it is <b>not tripped</b>, and its reset button changes nothing. <i>The program is correct and has not been changed. Run the machine, compare the machine view with the I/O table, then choose the cause.</i>",
+  "hints": [
+   "Look at the overload relay in the machine view: does it say tripped?",
+   "Now look at I0.3 in the I/O table. Does the PLC see the same as the machine shows?",
+   "If the relay contact is closed but the input reads 0, the 24 V does not arrive. With a meter: 24 V at terminal 96, 0 V at the input terminal."
+  ],
+  "tests": [
+   "FWD starts and the motor keeps running",
+   "An overload trip stops the motor and lights the fault lamp",
+   "No restart after the overload reset",
+   "No start while the overload is tripped",
+   "STOP stops"
+  ],
+  "options": [
+   {
+    "t": "The wire from contact 96 to input I0.3 is broken",
+    "why": "The relay is not tripped, so 95–96 is closed, yet the PLC sees 0 on I0.3. The 24 V gets lost on the way: a broken or loose wire. NC wiring made this safe: the motor cannot start."
+   },
+   {
+    "t": "The overload relay has tripped and needs a manual reset",
+    "why": "The machine view shows the relay OK, and its reset changes nothing."
+   },
+   {
+    "t": "The program needs an NC contact for I0.3 from now on",
+    "why": "Never adapt the program to a wiring fault. With NC the motor would run while the overload is tripped."
+   },
+   {
+    "t": "The coil of the motor contactor K1 has burnt out",
+    "why": "Q0.0 never comes on: the PLC does not even try to switch K1, because I0.3 reads 0."
+   }
+  ],
+  "proof": "Overload not tripped (contact 95–96 closed), but I0.3 = 0 in the I/O table. With the meter, black probe on 0 V: 24 V on terminal 96, 0 V on the PLC input terminal. The wire between them is open: repair it, then I0.3 = 1 and the motor starts."
+ },
+ {
+  "id": "res-1",
+  "level": 3,
+  "plant": "resstart",
+  "title": "Stator resistance starter",
+  "brief": "A fan motor starts through <b>resistors</b>, so it takes less current. <ul><li><b>START</b> latches the line contactor <b>KM1</b> (Q0.0). The current now flows through the resistors.</li><li>After <b>4 s</b> the bypass contactor <b>KM2</b> (Q0.1) closes and bridges the resistors.</li><li><b>STOP</b> or an overload trip (I0.2 = 0) switches everything off.</li></ul>KM2 too early is a direct start: the breaker trips.",
+  "hints": [
+   "First rung: the normal seal-in for Q0.0, with STOP (I0.1) and the overload contact (I0.2) in series.",
+   "NO(Q0.0) TON(T0,4s) measures the time on the resistors.",
+   "Bypass rung: NO(Q0.0) NO(T0) COIL(Q0.1). When Q0.0 drops, the timer and KM2 drop too."
+  ],
+  "tests": [
+   "Starts through the resistors",
+   "Bypass after 4 s, full speed, no fault",
+   "STOP switches both contactors off",
+   "Overload trip switches everything off",
+   "The next start goes through the resistors again"
+  ],
+  "tags": {
+   "T0": "Resistor time"
+  }
+ },
+ {
+  "id": "fx-hold-start",
+  "level": 3,
+  "plant": "conveyor",
+  "title": "The belt that needs a finger",
+  "brief": "A short press on <b>START</b>: the <b>horn</b> (Q0.1) sounds for <b>3 s</b>, then the <b>belt</b> (Q0.0) runs until <b>STOP</b>. STOP during the warning cancels the start.",
+  "hints": [
+   "Press START shortly and watch the timer T0 in the I/O list: how far does it get?",
+   "What feeds the timer? A push button is on for a fraction of a second.",
+   "Latch a request bit: NO(I0.0) | NO(I0.1) COIL(M0.0) with NO(M0.0) below. Feed the timer and the horn from M0.0, and the belt from T0."
+  ],
+  "tests": [
+   "START held for 3 s: horn, then the belt",
+   "A short press is enough",
+   "STOP stops the belt, STOP during the warning cancels"
+  ],
+  "fix": {
+   "complaint": "The belt starts only when I keep my finger on START for three seconds. The old machine started with one short press.",
+   "why": "The warning timer was fed by the START button itself, so it only ran while the button was held. A timer needs a signal that stays: a latched \"start requested\" bit.",
+   "real": "Very common after \"just add a pre-start warning\": the new timer is put on the button instead of on a memory bit."
+  }
+ },
+ {
+  "id": "fx-one-more",
+  "level": 3,
+  "plant": "conveyor",
+  "title": "One box too many",
+  "brief": "<b>START</b> runs the belt (Q0.0). The photo-eye (I0.2) counts the boxes. At the <b>3rd box</b> the belt stops and <b>Batch done</b> (Q0.1) lights. The next START begins a new batch.",
+  "hints": [
+   "Add boxes by hand (machine panel) and watch MW0 in the I/O list. At which number does the belt stop?",
+   "Read the compare out loud: \"MW0 is greater than 3\". When is that true for the first time?"
+  ],
+  "tests": [
+   "The belt starts and carries boxes",
+   "Stops at the 3rd box",
+   "START begins a new batch"
+  ],
+  "fix": {
+   "complaint": "Every pallet should get 3 boxes. Every pallet has 4. The customer counts them.",
+   "why": "The compare was \"count > 3\". That is true at 4, not at 3. For \"when it reaches 3\" use >= (or ==).",
+   "real": "The off-by-one: > instead of >=. It hides well, because the machine works, only one part late."
+  }
+ },
+ {
+  "id": "tc-delay",
+  "level": 3,
+  "plant": "panel",
+  "title": "Chart: late on, off at once",
+  "brief": "The lamp <b>L1</b> follows the switch <b>SW1</b>, but it comes on late. Write the program that makes these charts. The tests play the input signals and compare your outputs with the chart (an edge may be 0.15 s early or late).",
+  "hints": [
+   "Measure in the chart: how long after SW1 does L1 come on? And how long after SW1 goes off does L1 go off?",
+   "The first switch-on is shorter than the delay: nothing happens. Which timer starts again from 0 when its input drops?",
+   "NO(I0.4) TON(T0,2s), then NO(T0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Chart 1: a short and a long switch-on",
+   "Chart 2: three switch-ons"
+  ],
+  "charts": [
+   {
+    "title": "a short and a long switch-on",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "three switch-ons",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tc-after",
+  "level": 3,
+  "plant": "panel",
+  "title": "Chart: it stays a little longer",
+  "brief": "<b>L1</b> comes on with the button <b>PB1</b> and stays on for a while after it. Write the program that makes these charts. The tests play the input signals and compare your outputs with the chart (an edge may be 0.15 s early or late).",
+  "hints": [
+   "Measure the time between the falling edge of PB1 and the falling edge of L1.",
+   "Look at chart 2: a new press during the after-time. Does the time start again?",
+   "NO(I0.0) TOF(T0,2s), then NO(T0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Chart 1: two presses",
+   "Chart 2: a new press during the after-time"
+  ],
+  "charts": [
+   {
+    "title": "two presses",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "a new press during the after-time",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tc-stretch",
+  "level": 3,
+  "plant": "panel",
+  "title": "Chart: always the same length",
+  "brief": "Every press of <b>PB1</b> gives the same pulse on <b>L1</b>, however long the button is held. Write the program that makes these charts. The tests play the input signals and compare your outputs with the chart (an edge may be 0.15 s early or late).",
+  "hints": [
+   "Measure the length of L1 for the short press and for the long press.",
+   "Chart 2: a second press during the pulse. Does it change anything?",
+   "NO(I0.0) TP(T0,3s), then NO(T0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Chart 1: a short press and a long press",
+   "Chart 2: a second press during the pulse"
+  ],
+  "charts": [
+   {
+    "title": "a short press and a long press",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "a second press during the pulse",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "count-boxes",
+  "level": 4,
+  "plant": "conveyor",
+  "title": "Batch of five boxes",
+  "brief": "<b>START</b> runs the belt (seal-in, STOP stops it). Count boxes at the photo-eye. After <b>5 boxes</b> the belt stops by itself and <b>Batch done</b> (Q0.1) lights. Pressing START again clears the count and starts a new batch.",
+  "hints": [
+   "CTU(C0,5) counts rising edges of the photo-eye.",
+   "Put NC(C0) in the motor rung, and RST(C0) on START."
+  ],
+  "tests": [
+   "Belt starts",
+   "Stops after 5",
+   "START begins a new batch"
+  ]
+ },
+ {
+  "id": "parking",
+  "level": 4,
+  "plant": "parking",
+  "title": "Parking lot counter",
+  "brief": "The lot has <b>5 spaces</b>. Count cars in (entry sensor) and out (exit sensor) with <b>one counter</b>. Show <b>FULL</b> (Q0.0) at 5 cars, otherwise <b>SPACES</b> (Q0.1). RESET clears the count.",
+  "hints": [
+   "CTU and CTD can share the same counter number: one adds, one subtracts."
+  ],
+  "tests": [
+   "Empty lot",
+   "Fills up",
+   "Car leaves → space",
+   "Reset"
+  ]
+ },
+ {
+  "id": "compare",
+  "level": 4,
+  "plant": "panel",
+  "title": "Level indicators (compare)",
+  "brief": "Count presses of PB1 in counter C1 (preset 100). L1 lights at <b>count ≥ 3</b>, L2 at <b>count ≥ 6</b>, L3 when the count is <b>exactly 4</b>. PB2 clears the count.",
+  "hints": [
+   "A compare contact reads a number (like C1.CV) and passes power when the comparison is true."
+  ],
+  "tests": [
+   "Thresholds",
+   "Clear"
+  ],
+  "tags": {
+   "I0.0": "Count",
+   "I0.1": "Clear",
+   "Q0.0": "≥ 3",
+   "Q0.1": "≥ 6",
+   "Q0.2": "exactly 4"
+  }
+ },
+ {
+  "id": "math",
+  "level": 4,
+  "plant": "panel",
+  "title": "Score keeper (MOV & ADD)",
+  "brief": "Keep a score in <b>MW10</b>. Each press of PB1 adds 1, each press of PB2 adds 5, PB3 sets it back to 0. L1 lights when the score is 10 or more.",
+  "hints": [
+   "ADD runs on every scan while its rung has power, so feed it with a rising-edge contact P(...).",
+   "MOV(0,MW10) clears the word."
+  ],
+  "tests": [
+   "Adds one per press",
+   "Adds five",
+   "Clears"
+  ],
+  "tags": {
+   "I0.0": "+1",
+   "I0.1": "+5",
+   "I0.2": "Clear",
+   "Q0.0": "≥ 10"
+  }
+ },
+ {
+  "id": "analog-scale",
+  "level": 4,
+  "plant": "atank",
+  "title": "Scale a 4–20 mA level signal",
+  "brief": "The level transmitter gives <b>AIW0</b>: 6400 at 0 % (4 mA) up to 32000 at 100 % (20 mA). Convert it to <b>percent in MW0</b> (0–100). Then light the <b>High alarm</b> (Q0.0) at ≥ 90 % and the <b>Low alarm</b> (Q0.1) at ≤ 10 %.",
+  "hints": [
+   "Percent = (AIW0 − 6400) ÷ 256, because 25600 counts ÷ 100 % = 256 counts per percent.",
+   "Use an always-on contact SM0.0 with SUB(AIW0,6400,MW0), then DIV(MW0,256,MW0) on the next rung.",
+   "Alarms are compare contacts on MW0."
+  ],
+  "tests": [
+   "Scales 20 % correctly",
+   "High alarm at 90 %",
+   "Low alarm at 10 %"
+  ]
+ },
+ {
+  "id": "ctd-batch",
+  "level": 4,
+  "plant": "conveyor",
+  "title": "Count-down batch (CTD)",
+  "brief": "Use a <b>down counter</b>. START reloads the counter with <b>4</b> and runs the belt. Each box at the photo-eye counts <b>down</b>. At 0 the belt stops and Batch done (Q0.1) lights.",
+  "hints": [
+   "CTD(C0,4) starts at the preset and is done at CV ≤ 0.",
+   "A RESET coil on a down counter reloads the preset."
+  ],
+  "tests": [
+   "Counts down to 0",
+   "START reloads"
+  ]
+ },
+ {
+  "id": "stages-cmp",
+  "level": 4,
+  "plant": "panel",
+  "title": "Three stages from one timer",
+  "brief": "While PB1 is held, light L1 after <b>1 s</b>, L2 after <b>2 s</b> and L3 after <b>3 s</b>, using <b>one</b> TON and compares on its elapsed time (T0.ET is in ms). Releasing PB1 turns all off.",
+  "hints": [
+   "TON(T0, 10s) on PB1, then CMP(T0.ET>=1000) → L1, and so on."
+  ],
+  "tests": [
+   "Stages",
+   "Release resets"
+  ],
+  "tags": {
+   "I0.0": "Hold",
+   "Q0.0": "After 1 s",
+   "Q0.1": "After 2 s",
+   "Q0.2": "After 3 s"
+  }
+ },
+ {
+  "id": "shift-chaser",
+  "level": 4,
+  "plant": "panel",
+  "title": "Shift register 6/6: running light",
+  "brief": "Meet <b>SHRB</b>, the bit shift register. With <b>SW1</b> on, one lamp runs from <b>L1 to L8</b>, one step every <b>0.5 s</b>, and wraps round to L1. Exactly one lamp is lit at a time. With <b>SW2</b> on it runs <b>backwards</b> (L8 → L1, wrapping to L8). SW1 off: all lamps off. Use SHRB directly on the lamp outputs Q0.0 … Q0.7.",
+  "hints": [
+   "SHRB(DATA, START, N): each time the rung is true, Q0.0 … Q0.7 move one place up and DATA enters Q0.0. N = −8 shifts the other way: DATA enters Q0.7.",
+   "SHRB shifts on EVERY scan while its rung is true. Feed it a one-scan pulse: a TON that resets itself (NO(SW1) NC(T0) TON(T0,500ms)) gives one pulse every 0.5 s.",
+   "DATA for shifting up = \"L8 is lit\" (the light comes round) OR \"all lamps dark\" (start)."
+  ],
+  "tests": [
+   "Starts at L1 and moves up every 0.5 s",
+   "Only one lamp at a time",
+   "Wraps round from L8 to L1",
+   "SW2 runs it backwards, wrapping from L1 to L8",
+   "SW1 off: all lamps off"
+  ]
+ },
+ {
+  "id": "sr-hand",
+  "level": 4,
+  "plant": "panel",
+  "title": "Shift register 1/6: shift by hand",
+  "brief": "Your first shift register, done slowly by hand. The eight lamps <b>L1 … L8</b> are the eight bits of the register. <b>SW1</b> is the DATA bit (what goes in). Every <b>press</b> of <b>PB1</b> is one shift: each lamp hands its state to the next lamp, L1 takes the value of SW1, and whatever was in L8 falls out. Holding PB1 down must give only <b>one</b> shift. One rung is enough!",
+  "hints": [
+   "The instruction is SHRB(DATA, START, LENGTH). Here: DATA = I0.4 (SW1), START = Q0.0 (L1), LENGTH = 8.",
+   "SHRB shifts every time its rung is true. Put a P (rising edge) contact for PB1 in front, so a press = exactly one shift.",
+   "Try it in the Lab first: switch SW1 on, press PB1 three times, switch SW1 off, press again… and watch the 1s walk."
+  ],
+  "tests": [
+   "SW1 on, one press: L1 lights",
+   "Each press moves the pattern one lamp on",
+   "Holding PB1 shifts only once",
+   "The last bit falls out after L8"
+  ]
+ },
+ {
+  "id": "bug-sr-edge",
+  "level": 4,
+  "plant": "panel",
+  "title": "Bug hunt: the register fills up in a flash",
+  "brief": "A colleague wrote the \"shift by hand\" program, but when you press PB1 with SW1 on, <b>all eight lamps light at once</b>, and with SW1 off they all go out at once. Find out why and fix it. The task is the same as Shift register 1/6.",
+  "hints": [
+   "How many scans happen while you hold a button for a quarter of a second? (One scan here takes 10 ms.)",
+   "A plain NO contact keeps the rung true on every scan of the press, so the register shifts on every scan: 8 shifts take only 80 ms.",
+   "Replace the NO contact with a P (rising-edge) contact."
+  ],
+  "tests": [
+   "SW1 on, one press: L1 lights",
+   "Each press moves the pattern one lamp on",
+   "Holding PB1 shifts only once",
+   "The last bit falls out after L8"
+  ]
+ },
+ {
+  "id": "sr-clear",
+  "level": 4,
+  "plant": "panel",
+  "title": "Shift register 2/6: clear it (one rung, many outputs)",
+  "brief": "Add a <b>clear</b> button: <b>PB2</b> switches all eight lamps off at once. Do it in <b>one rung</b>: one contact on the left, <b>eight RST outputs in parallel</b> on the right. This \"one condition, many outputs\" pattern is very common in real programs: it means exactly the same as eight separate rungs with the same contact, only shorter and easier to read.",
+  "hints": [
+   "Place RST(Q0.0) after a NO(PB2) contact. Then select the last cell before the output column and use \"Branch down from the right side\" to open a parallel path for the next output.",
+   "Every output on the same vertical line gets the same power: when PB2 is pressed, all of them act in the same scan.",
+   "Text form: NO(I0.1) ~ | RST(Q0.0) on the first line, then \". . . . . . | RST(Q0.1)\" lines, and RST(Q0.7) alone on the last line."
+  ],
+  "tests": [
+   "SW1 on, one press: L1 lights",
+   "Each press moves the pattern one lamp on",
+   "PB2 clears all eight lamps at once",
+   "Shifting works again after clearing"
+  ]
+ },
+ {
+  "id": "sr-delay",
+  "level": 4,
+  "plant": "panel",
+  "title": "Shift register 3/6: remember for 3 bottles",
+  "brief": "Now the <b>real reason</b> shift registers exist. A checker at the start of a line looks at every bottle; the <b>rejector is 3 bottles further on</b>. Press <b>PB1</b> each time a bottle passes the checker, with <b>SW1</b> on if that bottle is <b>bad</b>. Show the first four places of the line on <b>L1 … L4</b> (L1 = at the checker, L4 = at the rejector). <b>L8 = rejector</b>: it must be on exactly while the <b>bad</b> bottle is in front of it, 3 bottles after it was checked, and never for good bottles. Use the memory bits M10.0 … M10.7 for the register.",
+  "hints": [
+   "Clock: P(PB1), one shift per bottle. DATA: SW1 (bad). Register: SHRB(I0.4,M10.0,8).",
+   "Bit number = number of bottles between the checker and the station. The checker is bit 0, so the rejector 3 bottles later is bit 3.",
+   "Then it is just NO(M10.3) → L8. The register does the remembering for you, even with several bad bottles on the way."
+  ],
+  "tests": [
+   "The bad bottle reaches the rejector 3 bottles later",
+   "Good bottles are never rejected",
+   "Two bad bottles one after another"
+  ]
+ },
+ {
+  "id": "sr-history",
+  "level": 4,
+  "plant": "panel",
+  "title": "Shift register 4/6: the last three results",
+  "brief": "A test bench checks one product after another. After each test press <b>PB1</b>; <b>SW1</b> tells the result (<b>1 = fail</b>). Keep the <b>last three results</b> on <b>L1 … L3</b> (L1 = newest). If the last three tests <b>all failed</b>, latch the alarm <b>L8</b> until <b>PB2</b> acknowledges it. An acknowledged alarm must not come back by itself; only a new fail can bring it back.",
+  "hints": [
+   "A register of length 3 on the lamps: P(PB1) SHRB(I0.4,Q0.0,3).",
+   "Three in a row = L1 AND L2 AND L3. Check it with the same P(PB1) edge, in a rung after the shift: P(I0.0) NO(Q0.0) NO(Q0.1) NO(Q0.2) SET(Q0.7).",
+   "Why the edge? Without it the check runs every scan, and the alarm comes straight back after PB2, because the three fails are still in the history."
+  ],
+  "tests": [
+   "Fail, fail, pass, fail: no alarm",
+   "Three fails in a row: alarm",
+   "Acknowledged alarm stays off until the next fail",
+   "History shows the last three results"
+  ]
+ },
+ {
+  "id": "sr-ring",
+  "level": 4,
+  "plant": "traffic",
+  "title": "Shift register 5/6: a walking bit as a sequencer",
+  "brief": "A shift register can also run a <b>sequence</b>: put <b>one</b> 1-bit in a 4-bit register and let it walk round in a <b>ring</b>. Each bit is one step. With <b>RUN</b> on, every <b>2 s</b> the light moves to the next step: <b>0 green</b> → <b>1 yellow</b> → <b>2 red + walk</b> → <b>3 red</b> → back to green. \"Don't walk\" is lit in every step except 2. Start with green at once when RUN is switched on. RUN off: everything dark.",
+  "hints": [
+   "Clock: NO(RUN) NC(T0) TON(T0,2s) makes a one-scan pulse every 2 s.",
+   "Ring: the DATA bit is the LAST bit (M10.3), so the 1 leaving step 3 comes back into step 0. Add \"no step active\" to DATA so the very first shift puts the 1 in.",
+   "Decode outputs from the bits: green = M10.0, yellow = M10.1, red = M10.2 OR M10.3, walk = M10.2. Compare this with the step-number version in the Timers level: same machine, different tool."
+  ],
+  "tests": [
+   "Green at once, yellow after 2 s",
+   "Red with walk, then red alone, then green again",
+   "Keeps cycling",
+   "RUN off: dark"
+  ]
+ },
+ {
+  "id": "binary-switches",
+  "level": 4,
+  "plant": "panel",
+  "title": "Bits to a number: binary switches",
+  "brief": "See how a number is built from bits. The switches <b>SW1 … SW4</b> are the bits 0 … 3 of a number. Put the number into the word <b>MW10</b> (SW1 = 1, SW2 = 2, SW3 = 4, SW4 = 8, added together), show each bit on <b>L1 … L4</b>, and light <b>L8</b> when the number is bigger than 9.",
+  "hints": [
+   "Each bit is worth twice the one before it: 1, 2, 4, 8. That is all \"binary\" means.",
+   "Start every scan with MOV(0,MW10), then one rung per switch: NO(SW1) ADD(MW10,1,MW10), NO(SW2) ADD(MW10,2,MW10) …",
+   "Four switches can make 0 … 15 (16 combinations). Eight bits = one byte can make 0 … 255."
+  ],
+  "tests": [
+   "All switches off = 0",
+   "SW1 + SW3 = 1 + 4 = 5",
+   "SW2 + SW4 = 2 + 8 = 10: not a digit",
+   "All four = 15",
+   "Follows the switches"
+  ]
+ },
+ {
+  "id": "furn-1",
+  "level": 4,
+  "plant": "furnace",
+  "title": "Furnace 1/4: read a PT100 and keep 200 °C",
+  "brief": "An analog temperature sensor at last. The PT100 module delivers the temperature in <b>tenths of a degree</b>: AIW4 = 2003 means 200.3 °C. Put the temperature in <b>whole °C</b> into <b>MW10</b>. START / STOP run the furnace; while running, the <b>circulation fan</b> runs and a <b>thermostat with hysteresis</b> keeps about 200 °C: heater ON below <b>195 °C</b>, OFF at <b>205 °C</b>. The <b>ready lamp</b> shows 190 … 210 °C while running.",
+  "hints": [
+   "Temperature in °C: NO(SM0.0) DIV(AIW4,10,MW10).",
+   "Hysteresis = two different switching points: SET the heater bit below 195, RST it at 205 (or when stopped). Between them it keeps its last state, so the heater does not chatter.",
+   "Watch the real temperature in the drawing: it overshoots a bit because the sensor lags behind. That is normal for heating."
+  ],
+  "tests": [
+   "Shows the temperature in °C",
+   "Heats up and holds about 200 °C",
+   "Hysteresis: the heater switches calmly",
+   "Ready lamp at temperature",
+   "STOP: heater and fan off"
+  ]
+ },
+ {
+  "id": "trig-count",
+  "level": 4,
+  "plant": "panel",
+  "title": "Edges 3: count presses",
+  "brief": "A simple quantity input: PB1 adds <b>1</b> to MW0, PB2 subtracts 1 (never below 0), STOP (I0.3) clears it. L1 lights at 5 or more. Holding a button must count <b>once</b>, not hundreds of times.",
+  "hints": [
+   "ADD and SUB run on every scan their rung is true. Put a P contact in front: P(I0.0) ADD(MW0,1,MW0).",
+   "Not below 0: P(I0.1) CMP(MW0>0) SUB(MW0,1,MW0).",
+   "STOP is wired NC: pressed = 0, so NC(I0.3) MOV(0,MW0)."
+  ],
+  "tests": [
+   "Three presses = 3",
+   "Holding counts once",
+   "PB2 counts down, never below 0",
+   "L1 at 5, STOP clears"
+  ],
+  "tags": {
+   "MW0": "Count"
+  }
+ },
+ {
+  "id": "trig-motor",
+  "level": 4,
+  "plant": "panel",
+  "title": "Edges 4: count motor starts (edge on an output)",
+  "brief": "Edges work on <b>any</b> bit, not only on buttons. The motor L1 (Q0.0) runs with PB1 START / STOP (I0.3); SW1 (I0.4) is the overload relay and also stops it. Maintenance wants to know how often the motor really <b>started</b> (MW10) and <b>stopped</b> (MW12). Pressing START while the motor already runs is <b>not</b> a start.",
+  "hints": [
+   "Count the edge of the MOTOR, not of the button: P(Q0.0) ADD(MW10,1,MW10).",
+   "A stop is the falling edge of the motor, whatever caused it: N(Q0.0) ADD(MW12,1,MW12).",
+   "Put the counting rungs after the motor rung."
+  ],
+  "tests": [
+   "A start is counted",
+   "START while running is not a start",
+   "Stops by STOP and by overload are counted"
+  ],
+  "tags": {
+   "Q0.0": "Motor",
+   "I0.4": "Overload",
+   "MW10": "Starts",
+   "MW12": "Stops"
+  }
+ },
+ {
+  "id": "bug-trig-batch",
+  "level": 4,
+  "plant": "panel",
+  "title": "Bug hunt: thousands of boxes in a minute",
+  "brief": "PB1 is a part sensor: 5 parts fill a box, then lamp L4 (Q0.3) asks the operator to take it away (PB2). MW6 should count the <b>full boxes</b>. But after the first box MW6 shows hundreds, and keeps climbing until PB2 is pressed. Find the bug and fix it.",
+  "hints": [
+   "How long is C0 (the done bit) ON after the 5th part?",
+   "The ADD rung runs on every scan while the box is full.",
+   "Count the moment the box BECOMES full: P(C0)."
+  ],
+  "tests": [
+   "One full box = 1",
+   "Second box"
+  ],
+  "tags": {
+   "MW6": "Full boxes",
+   "Q0.3": "Box full"
+  }
+ },
+ {
+  "id": "iv-clock",
+  "level": 4,
+  "plant": "panel",
+  "title": "Interview: 24-hour clock from a 1 s pulse",
+  "brief": "<b>Interview classic.</b> Build a clock: <b>seconds in MW10</b> (0 … 59), <b>minutes in MW11</b> (0 … 59), <b>hours in MW12</b> (0 … 23), counting from a 1-second pulse (the rising edge of the 1 Hz clock bit SM0.5). 59 s rolls over to 0 and adds a minute, 59 min to 0 and adds an hour, 23 h to 0. PB1 resets the clock to 00:00:00. L1 blinks with the seconds. (Interviewers like to ask: why would a real machine use the PLC's real-time clock instead? Because this one drifts and forgets the time at power-off.)",
+  "hints": [
+   "One second: P(SM0.5) ADD(MW10,1,MW10).",
+   "Roll-over: CMP(MW10>=60) → MOV(0,MW10) and ADD(MW11,1,MW11) in the same rung (two outputs). Then the same for minutes and hours.",
+   "Put the roll-over rungs after the counting rung, seconds before minutes before hours, so a carry ripples through in one scan."
+  ],
+  "tests": [
+   "Counts seconds",
+   "59 is the last second",
+   "59 s → next minute",
+   "23:59:58 → midnight",
+   "PB1 resets"
+  ],
+  "tags": {
+   "MW10": "Seconds",
+   "MW11": "Minutes",
+   "MW12": "Hours"
+  }
+ },
+ {
+  "id": "iv-direction",
+  "level": 4,
+  "plant": "panel",
+  "title": "Interview: count people in and out (two sensors)",
+  "brief": "<b>Interview classic.</b> Two photo-eyes across a door, A on the outside (PB1) and B on the inside (PB2), close enough that a person blocks both for a moment. Going <b>in</b> blocks A, then A+B, then B; going <b>out</b> the other way round. Count the people inside in <b>MW20</b> (never below 0); L1 lights while anyone is inside. Someone who steps in front of A and <b>turns back</b> is not counted.",
+  "hints": [
+   "Remember the direction: the rising edge of A while B is clear starts an \"entering\" bit; the rising edge of B while A is clear starts a \"leaving\" bit.",
+   "Entering is complete when B clears (falling edge) while A is already clear: +1. Leaving: when A clears while B is clear: −1.",
+   "Turned back: the direction bit is still set but both eyes are clear: reset it without counting (this rung after the counting rungs)."
+  ],
+  "tests": [
+   "One person in",
+   "Two in, one out",
+   "Turned back: not counted",
+   "Turned back from the inside, then someone comes in",
+   "Never below 0"
+  ],
+  "tags": {
+   "I0.0": "Eye A (outside)",
+   "I0.1": "Eye B (inside)",
+   "MW20": "People inside",
+   "Q0.0": "Occupied"
+  }
+ },
+ {
+  "id": "hyd-1",
+  "level": 4,
+  "plant": "hpress",
+  "title": "Hydraulics 1: the power unit (pump, oil, cooler)",
+  "brief": "A pneumatic machine takes air from the factory network. A <b>hydraulic</b> machine has its own <b>power unit</b> (HPU), and the PLC runs it. Program it (the press itself stays still in this part):<ul><li><b>Pump START</b> (I0.0) / <b>STOP</b> (I0.1, NC) for the pump motor Q0.0.</li><li>The pump starts <b>unloaded</b> (Y0 = Q0.1 stays off). It may be used <b>2 s</b> after the start: then the <b>ready lamp</b> Q1.0 comes on.</li><li><b>Oil level low</b> (I1.0 = 0) or <b>motor overload</b> (I0.7 = 0): stop the pump <b>at once</b> and latch the <b>fault lamp</b> Q0.6. <b>RESET</b> (I1.2) clears it only when the cause is gone; then START again.</li><li><b>Oil cooler</b> Q0.5 from the temperature AIW0 (0.1 °C): <b>on at 45.0 °C, off at 40.0 °C</b> (hysteresis).</li><li><b>Filter clogged</b> (I1.1): warning lamp Q0.7 only, the pump keeps running.</li></ul>",
+  "hints": [
+   "Fault latch: NC(I1.0) OR NC(I0.7) → SET(M3.0); RESET with NO(I1.0) NO(I0.7) → RST(M3.0). Put NC(M3.0) NO(I1.0) NO(I0.7) in the pump seal-in rung.",
+   "Ready: NO(M0.0) TON(T0,2s), NO(T0) → ready bit and lamp.",
+   "Hysteresis = two compares: CMP(AIW0>=450) SET(Q0.5) and CMP(AIW0<=400) RST(Q0.5). One compare would switch the fan on and off every second."
+  ],
+  "tests": [
+   "START: the pump runs, ready after 2 s; STOP",
+   "Oil level low: the pump stops at once; RESET only after refilling",
+   "Motor overload: stop, fault until RESET",
+   "Oil cooler: on at 45.0 °C, off at 40.0 °C",
+   "Filter clogged: warning lamp, the pump keeps running"
+  ],
+  "tags": {
+   "M0.0": "Pump run",
+   "M0.1": "Pump ready (pressure may be used)",
+   "M3.0": "Fault latched",
+   "M1.0": "Cycle busy",
+   "M1.1": "Step fast down",
+   "M1.2": "Step slow down",
+   "M1.3": "Step pressing (dwell)",
+   "M1.4": "Step decompression",
+   "M1.5": "Step return up",
+   "M1.6": "Start pulse",
+   "M1.7": "Closing stroke",
+   "M5.0": "Both hands pressed",
+   "M5.1": "Two-hand OK"
+  }
+ },
+ {
+  "id": "cio-plaus",
+  "level": 4,
+  "plant": "cylinders",
+  "title": "Commissioning in the program: sensor plausibility and watchdogs",
+  "brief": "Good programs find wiring and sensor faults by themselves, at commissioning and for years after. Add to the A+ B+ C+ C− B− A− sequence:<ul><li><b>Plausibility</b>: a cylinder can never be home and out at the same time. Home sensor and out sensor of one cylinder both on for 0.3 s → <b>sensor alarm</b>.</li><li><b>Watchdog</b> per cylinder: valve on but the out sensor not reached within <b>3 s</b>, or valve off but the home sensor not reached within 3 s → sensor alarm.</li><li>The alarm is <b>latched</b>, lights Q0.3, ends the running cycle (all valves off) and blocks START. Turn the mode selector to <b>OFF</b> to acknowledge.</li></ul>Try \"Sensor B1 misadjusted: always on\" and \"Sensor C1 cable broken\". With \"Throttle cylinder C\" (2 s stroke) there must be no alarm.",
+  "hints": [
+   "Plausibility: (A0 AND A1) OR (B0 AND B1) OR (C0 AND C1) → TON 300 ms. Three rows of two contacts in parallel.",
+   "Watchdog A: (Q0.0 AND NOT A1) OR (NOT Q0.0 AND NOT A0) → TON 3 s. While moving it runs; it resets when the sensor arrives.",
+   "Put NC(alarm) in the START rung and the alarm in parallel with STOP in the end-of-cycle rung. Acknowledge: NC(I1.0) NC(I1.1) (OFF) → RST."
+  ],
+  "tests": [
+   "The normal cycle still works, no alarm (also with a slow C)",
+   "Sensor B1 always on: alarm, no start",
+   "Sensor C1 broken: alarm after 3 s, the cycle ends, valves off",
+   "Latched until OFF; then it works again"
+  ],
+  "tags": {
+   "M3.0": "Sensor alarm"
+  }
+ },
+ {
+  "id": "tod-2",
+  "level": 4,
+  "plant": "building",
+  "title": "PLC clock 2: heating, outdoor lights and office lights on a schedule",
+  "brief": "The facility manager wants the building to run itself. Keep the shift bell and add (convert the time to <b>minutes since midnight</b> = hour × 60 + minute, then every time window is two compares):<ul><li><b>Heating and ventilation</b> Q0.1: Monday–Friday <b>05:30–18:00</b>, Saturday <b>07:00–12:00</b>, never on Sunday or when the <b>holiday switch</b> I0.1 is on.</li><li><b>Outdoor lights</b> Q0.2: when it is dark (twilight sensor I0.2), but only between <b>05:00 and 23:00</b> (nobody is there at night).</li><li><b>Office lights</b> Q0.0: automatically Monday–Friday <b>07:00–17:00</b> when dark (not on a holiday), and the <b>light button</b> I0.0 gives <b>30 minutes</b> of light at any time.</li></ul>Use \"Clock +1 hour\", \"Clock +1 day\" and \"Dark clouds\" to test.",
+  "hints": [
+   "MUL(AIW10,60,MW10) then ADD(MW10,AIW11,MW10). 05:30 = 330, 18:00 = 1080: CMP(MW10>=330) CMP(MW10<1080). Use >= for the start and < for the end.",
+   "One bit per window (weekdays, Saturday), then OR them, AND NOT holiday.",
+   "Light button: NO(I0.0) TOF(T2,30s), 30 s = 30 clock minutes here. Office lights = T2 OR (office hours AND dark AND NOT holiday)."
+  ],
+  "tests": [
+   "Weekday heating: on at 05:30, off at 18:00",
+   "Saturday 07:00–12:00 only, Sunday never",
+   "Holiday: no heating, no automatic office light",
+   "Outdoor lights: dark, and only 05:00–23:00",
+   "Office lights: the button gives 30 minutes; automatic 07:00–17:00 when dark",
+   "The shift bell still rings"
+  ],
+  "tags": {
+   "M1.0": "Minute 0 on a weekday",
+   "M1.1": "Shift change now",
+   "MW10": "Minutes since midnight",
+   "M2.0": "Office hours and dark",
+   "M2.1": "Heating window Mon–Fri",
+   "M2.2": "Heating window Saturday"
+  }
+ },
+ {
+  "id": "soft-1",
+  "level": 4,
+  "plant": "softstart",
+  "title": "Soft starter with a bypass contactor",
+  "brief": "A pump motor started by a <b>soft starter</b>: it raises the voltage slowly (3 s ramp), and on stop it lowers it slowly so the water column does not slam (water hammer). Program the usual circuit:<ul><li><b>START</b>: line contactor <b>KM1</b> (Q0.0) and soft starter <b>RUN</b> (Q0.1).</li><li>At <b>top of ramp</b> (I0.2): close the <b>bypass KM2</b> (Q0.2). The starter must not carry the full current for long: it overheats.</li><li><b>STOP</b>: open KM2 first, keep RUN <b>0.3 s</b> longer (the starter takes the current back), then remove RUN: the starter makes its <b>3 s stop ramp</b>. KM1 stays on until the ramp is over (4 s), then opens.</li><li><b>Soft starter fault</b> (I0.3): KM1, KM2, RUN off at once, fault lamp latched until <b>RESET</b> (I0.4) with the fault gone. Running lamp Q0.3.</li></ul>",
+  "hints": [
+   "KM2 = run request AND top of ramp. Never before: that is a direct-on-line start through KM2.",
+   "Delayed OFF = TOF. NO(Q0.2) TOF(T2,300ms) → RUN = run request OR T2. NO(run request) TOF(T1,4s) → KM1 = T1.",
+   "Put NC(fault) in the run seal-in, in KM1, KM2 and RUN."
+  ],
+  "tests": [
+   "START: KM1 + RUN, the ramp, then the bypass",
+   "STOP: bypass off first, RUN a moment later, KM1 after the stop ramp",
+   "STOP during the start ramp",
+   "Soft starter fault: all off, fault lamp until RESET"
+  ],
+  "tags": {
+   "M0.0": "Run request",
+   "M3.0": "Fault latched",
+   "T1": "Stop ramp time (KM1 stays on)",
+   "T2": "RUN stays after KM2 opens"
+  }
+ },
+ {
+  "id": "res-2",
+  "level": 4,
+  "plant": "resstart",
+  "title": "Hardware and PLC together: watch the bypass contactor",
+  "brief": "The same resistance starter (KM1 at START, KM2 after <b>4 s</b>). Now the PLC also <b>watches the hardware</b> through the auxiliary contact of KM2 (I0.3 = 1 when KM2 is really closed):<ul><li>KM2 is commanded but its feedback is still missing after <b>1 s</b> (broken coil): switch everything off. If not, the resistors burn.</li><li>The feedback is on for <b>0.5 s</b> although KM2 is <b>not</b> commanded (welded contacts): a start would be a direct start. Do not allow it.</li><li>In both cases latch the <b>Fault lamp</b> (Q0.2). No start while it is on. <b>RESET</b> (I0.4) clears it.</li></ul>",
+  "hints": [
+   "Feedback missing: NO(Q0.1) NC(I0.3) TON(T1,1s). Welded: NC(Q0.1) NO(I0.3) TON(T2,500ms).",
+   "Each timer sets a fault bit: NO(T1) SET(M1.0), NO(T2) SET(M1.0). RESET: NO(I0.4) RST(M1.0).",
+   "Put NC(M1.0) in the latch rung of KM1, after STOP and the overload contact. Fault lamp: NO(M1.0) COIL(Q0.2)."
+  ],
+  "tests": [
+   "Normal start: bypass after 4 s, no fault",
+   "KM2 does not close: everything off after 1 s, resistors saved",
+   "No start while the fault is latched; RESET clears it",
+   "Welded bypass contacts: fault, and no start",
+   "STOP and overload"
+  ],
+  "tags": {
+   "T0": "Resistor time",
+   "T1": "KM2 feedback missing",
+   "T2": "KM2 closed without a command",
+   "M1.0": "Starter fault latched"
+  }
+ },
+ {
+  "id": "at-1",
+  "level": 4,
+  "plant": "autotrafo",
+  "title": "Autotransformer starter",
+  "brief": "A big compressor motor starts on <b>65 % voltage</b> from an autotransformer.<ul><li><b>START</b>: close the star point <b>KM3</b> (Q0.2) and the transformer contactor <b>KM2</b> (Q0.1). The run contactor KM1 stays open.</li><li>After <b>5 s</b>: KM3 opens and the run contactor <b>KM1</b> (Q0.0) closes. KM1 and KM3 must <b>never</b> be on together.</li><li><b>0.5 s</b> after KM1: KM2 opens too. (The motor is never without voltage: a closed transition.) The transformer burns if it stays on.</li><li><b>STOP</b> or an overload trip (I0.2 = 0): everything off.</li></ul>",
+  "hints": [
+   "Latch a running bit M0.0, then NO(M0.0) TON(T0,5s).",
+   "Star point: NO(M0.0) NC(T0) NC(Q0.0) COIL(Q0.2). Run: NO(M0.0) NO(T0) NC(Q0.2) COIL(Q0.0). Each one has an NC contact of the other.",
+   "NO(Q0.0) TON(T1,500ms), then the transformer contactor: NO(M0.0) NC(T1) COIL(Q0.1)."
+  ],
+  "tests": [
+   "Starts on the transformer",
+   "After 5 s: star point off, run contactor on",
+   "The transformer stays 0.5 s longer, then opens",
+   "Runs at full speed without a fault",
+   "STOP and overload"
+  ],
+  "tags": {
+   "M0.0": "Running",
+   "T0": "Start time on the transformer",
+   "T1": "Transformer off after the run contactor"
+  },
+  "never": [
+   "Run contactor and star point were on together: a short circuit!"
+  ]
+ },
+ {
+  "id": "rotor-1",
+  "level": 4,
+  "plant": "rotorres",
+  "title": "Slip-ring motor: cut out the rotor resistance in three steps",
+  "brief": "A crusher starts <b>fully loaded</b>. Its slip-ring motor has three resistors in the rotor circuit: high torque with a low current.<ul><li><b>START</b> latches the line contactor <b>KM1</b> (Q0.0). All resistance is in: K11, K12, K13 are open.</li><li>Every <b>2 s</b> one more step closes and stays closed: <b>K11</b> (Q0.1), then <b>K12</b> (Q0.2), then <b>K13</b> (Q0.3).</li><li><b>STOP</b> or an overload trip (I0.2 = 0): everything off. The next start begins with all resistance in again.</li></ul>A step that closes too early makes a current surge and the breaker trips.",
+  "hints": [
+   "First rung: the normal seal-in for Q0.0 with STOP and the overload contact.",
+   "A chain: NO(Q0.0) TON(T1,2s), then NO(T1) COIL(Q0.1). The next timer starts from the step before: NO(Q0.1) TON(T2,2s).",
+   "Because each step hangs on the one before, everything drops when Q0.0 drops."
+  ],
+  "tests": [
+   "Starts with all resistance in",
+   "One more step every 2 s",
+   "Clean start: no current surge, full speed",
+   "STOP opens every step; the next start has all resistance in",
+   "Overload trip switches everything off"
+  ],
+  "tags": {
+   "T1": "Time to step 1",
+   "T2": "Time to step 2",
+   "T3": "Time to step 3"
+  }
+ },
+ {
+  "id": "fb-first",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 1/5: your first function",
+  "brief": "Write the logic once, use it twice. Make an <b>FC_And2</b> with <b>IN A</b>, <b>IN B</b>, <b>OUT Q</b> (Q = A AND B). CALL it two times: <b>L1</b> = PB1 AND PB2, <b>L2</b> = SW1 AND SW2. An FC has no memory and no instance.",
+  "hints": [
+   "+ Block → Kind FC → name FC_And2 → add the three parameters in the table.",
+   "Inside the FC: NO(#A) NO(#B) COIL(#Q).",
+   "Main: NO(SM0.0) CALL(FC_And2,,A=I0.0,B=I0.1,Q=Q0.0), and a second CALL for SW1, SW2, L2."
+  ],
+  "tests": [
+   "L1 only with PB1 AND PB2",
+   "L2 only with SW1 AND SW2"
+  ],
+  "tags": {
+   "Q0.0": "L1 = PB1 AND PB2",
+   "Q0.1": "L2 = SW1 AND SW2"
+  }
+ },
+ {
+  "id": "fb-lamptest",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 2/5: a lamp test for every lamp",
+  "brief": "Real panels have a <b>lamp test</b> button: all lamps on, to find a dead bulb. Make <b>FC_Lamp</b> (IN Cmd, IN Test, OUT Lamp; Lamp = Cmd OR Test) and CALL it for three lamps: L1 by SW1, L2 by SW2, L3 by SW3. <b>PB3</b> is the lamp test for all three.",
+  "hints": [
+   "Inside: NO(#Cmd) | COIL(#Lamp) on the first line, NO(#Test) on the branch below: that is OR.",
+   "Three CALLs, each Test=I0.2."
+  ],
+  "tests": [
+   "Each lamp by its switch",
+   "Lamp test: all three on, then back"
+  ],
+  "tags": {
+   "I0.2": "PB3 lamp test",
+   "Q0.0": "L1",
+   "Q0.1": "L2",
+   "Q0.2": "L3"
+  }
+ },
+ {
+  "id": "fb-scale",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 3/5: scale an analog value (interview)",
+  "brief": "\"Write a function that turns the raw value of an analog card into percent.\" A 4–20 mA card gives <b>0 to 27648</b>. Make <b>FC_Scale</b> (IN Raw INT, OUT Pct INT) with Pct = Raw ÷ 276 (27648 ÷ 276 = 100). CALL it for two sensors: Raw MW10 → MW20, Raw MW12 → MW22. Test it with the I/O list (type a value into MW10).",
+  "hints": [
+   "Parameters can be INT: PARAM IN Raw INT, PARAM OUT Pct INT.",
+   "Inside: NO(SM0.0) DIV(#Raw,276,#Pct).",
+   "Why not × 100 ÷ 27648? 27648 × 100 does not fit in an INT (max 32767). Divide first, or use a DINT or a REAL."
+  ],
+  "tests": [
+   "Full scale = 100 %, half = 50 %",
+   "Second sensor on its own"
+  ],
+  "tags": {
+   "MW10": "Raw 1",
+   "MW20": "Percent 1",
+   "MW12": "Raw 2",
+   "MW22": "Percent 2"
+  }
+ },
+ {
+  "id": "fb-limit",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 4/5: limit a value (interview)",
+  "brief": "A classic interview task: \"write a function that keeps a value between a minimum and a maximum\". Make <b>FC_Limit</b> (IN In, IN Min, IN Max, OUT Out, all INT). Out = In, but never below Min and never above Max. Real use: a speed setpoint from the HMI that must stay inside what the drive allows. CALL it twice: MW10..MW16 and MW20..MW26.",
+  "hints": [
+   "First copy: NO(SM0.0) MOV(#In,#Out).",
+   "Then correct it: CMP(#In<#Min) MOV(#Min,#Out) and CMP(#In>#Max) MOV(#Max,#Out)."
+  ],
+  "tests": [
+   "Inside, below, above",
+   "The second call has its own limits"
+  ],
+  "tags": {
+   "MW10": "In 1",
+   "MW12": "Min 1",
+   "MW14": "Max 1",
+   "MW16": "Out 1",
+   "MW20": "In 2",
+   "MW22": "Min 2",
+   "MW24": "Max 2",
+   "MW26": "Out 2"
+  }
+ },
+ {
+  "id": "fb-max3",
+  "level": 4,
+  "plant": "panel",
+  "title": "FC 5/5: the biggest of three (interview)",
+  "brief": "\"Write a function that returns the biggest of three numbers.\" Real use: three temperature sensors in an oven; the hottest one decides. Make <b>FC_Max3</b> (IN A, B, C, OUT Max, all INT), CALL it with MW10, MW12, MW14 → MW16, and light <b>L5</b> when the hottest is above 80.",
+  "hints": [
+   "Start with Max = A, then: CMP(#B>#Max) MOV(#B,#Max), CMP(#C>#Max) MOV(#C,#Max).",
+   "Main: CMP(MW16>80) COIL(Q0.4)."
+  ],
+  "tests": [
+   "Any of the three can be the biggest",
+   "Negative values too"
+  ],
+  "tags": {
+   "MW10": "Temperature 1",
+   "MW12": "Temperature 2",
+   "MW14": "Temperature 3",
+   "MW16": "Hottest",
+   "Q0.4": "L5 too hot"
+  }
+ },
+ {
+  "id": "fx-door-car",
+  "level": 4,
+  "plant": "garage",
+  "title": "The door and the car",
+  "brief": "<b>OPEN</b> drives the door up to LS open, <b>CLOSE</b> down to LS closed, <b>STOP</b> halts it. The safety beam (I0.5: 1 = clear) must stop the closing door <b>at any moment</b>, not only at the start.",
+  "hints": [
+   "Open the door, press CLOSE, then switch on \"obstacle\" on the machine while the door moves. Follow the green path in the DOWN rung.",
+   "Which path keeps Q0.1 on after you release CLOSE? Is the beam contact in that path?",
+   "Move NO(I0.5) to the right of the branch, next to STOP: in series with both the button and the seal-in."
+  ],
+  "tests": [
+   "Opens and closes to the limits",
+   "Beam blocked: CLOSE does nothing",
+   "A car drives in while the door closes: it stops"
+  ],
+  "fix": {
+   "complaint": "The door came down on my car. The safety beam works: with the beam blocked, the CLOSE button does nothing.",
+   "why": "The beam contact was only in the start branch. Once the motor sealed itself in, the beam was no longer in the path. A safety condition must be in series with the whole rung, also with the seal-in.",
+   "real": "A classic: the permissive is checked to start a movement, but not while it runs."
+  }
+ },
+ {
+  "id": "fx-pump-chatter",
+  "level": 4,
+  "plant": "tank",
+  "title": "The pump that never rests",
+  "brief": "<b>START</b> switches automatic on, <b>STOP</b> off. In automatic: when the level is <b>below Low</b> (I0.2 = 0) the pump (Q0.0) starts and runs until <b>High</b> (I0.3 = 1). Then it rests until the level is below Low again.",
+  "hints": [
+   "Switch on \"Consumer demand\" and START. Watch the level and the pump for 20 seconds.",
+   "The High switch (I0.3) is not in the program at all.",
+   "NO(M0.0) NC(I0.2) SET(Q0.0), then a rung that resets Q0.0 at High OR when automatic is off."
+  ],
+  "tests": [
+   "START: the pump fills an empty tank; STOP switches it off",
+   "Fills up to High, then stops",
+   "Rests until the level is low again: few starts"
+  ],
+  "fix": {
+   "complaint": "The fill pump starts and stops every few seconds, all day. The contactor is worn out after a month, and the tank is never more than a quarter full.",
+   "why": "The pump followed the low-level switch directly: on below it, off just above it. Two switches need a memory in between: SET at low, RESET at high. That gap is the hysteresis.",
+   "real": "Short-cycling kills pumps, compressors and contactors. Every two-point control needs hysteresis."
+  }
+ },
+ {
+  "id": "fx-pw-count",
+  "level": 4,
+  "plant": "conveyor",
+  "title": "The total that forgets",
+  "brief": "<b>START</b> runs the belt (Q0.0), <b>STOP</b> stops it. Every box at the photo-eye (I0.2) adds 1 to the <b>shift total in MW50</b>. The total must <b>survive a power cut</b>. Retentive memory here: M50.0 and up, MW50 and up. Try it: the <b>Power cut</b> button in the toolbar.",
+  "hints": [
+   "Run the belt, add two boxes, then press Power cut twice (off, on). Watch MW10 and MW50 in the I/O list.",
+   "MW50 did keep its value while the power was off. Which rung writes MW50 in the first scan, and with what?",
+   "Count directly in MW50: P(I0.2) ADD(MW50,1,MW50). Then the copy rung is not needed."
+  ],
+  "tests": [
+   "Counts the boxes",
+   "STOP and START: the total goes on",
+   "The total survives a power cut"
+  ],
+  "fix": {
+   "complaint": "After every power cut the shift total is 0 again. The programmer said: \"Impossible, I save it in retentive memory in every scan.\"",
+   "why": "The program counted in MW10 (normal memory) and copied MW10 to MW50 in every scan. After the cut MW10 was 0, and the very first scan copied that 0 over the saved total. Count directly in the retentive word. Or restore first: on the first scan (SM0.1) copy MW50 back to MW10, above the count.",
+   "real": "A classic: the backup is fine, but the first scan after power-up overwrites it. Always ask: who writes this word in the first scan?"
+  }
+ },
+ {
+  "id": "tc-toggle",
+  "level": 4,
+  "plant": "panel",
+  "title": "Chart: one button, on and off",
+  "brief": "One button <b>PB1</b> switches <b>L1</b> on and off. Write the program that makes these charts. The tests play the input signals and compare your outputs with the chart (an edge may be 0.15 s early or late).",
+  "hints": [
+   "Which edge of PB1 changes L1: the rising or the falling one? Does the length of the press matter?",
+   "Make a one-scan pulse first: P(I0.0) COIL(M0.0). Do not use P twice on rungs that change the same bit.",
+   "Second rung: NO(M0.0) NC(Q0.0) in the top row, NC(M0.0) NO(Q0.0) in the branch, then COIL(Q0.0)."
+  ],
+  "tests": [
+   "Chart 1: four presses",
+   "Chart 2: long and short presses"
+  ],
+  "charts": [
+   {
+    "title": "four presses",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "long and short presses",
+    "names": {
+     "I0.0": "PB1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tc-third",
+  "level": 4,
+  "plant": "panel",
+  "title": "Chart: the third press",
+  "brief": "<b>L1</b> comes on at the third press of <b>PB1</b>. <b>PB2</b> clears it. Write the program that makes these charts. The tests play the input signals and compare your outputs with the chart (an edge may be 0.15 s early or late).",
+  "hints": [
+   "Count the rising edges of PB1 before L1 comes on. Is it the start or the end of the third press?",
+   "In chart 2 PB2 comes after two presses. How many presses are needed after that?",
+   "NO(I0.0) CTU(C0,3), NO(I0.1) RST(C0), NO(C0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Chart 1: three presses, then clear",
+   "Chart 2: a clear after two presses"
+  ],
+  "charts": [
+   {
+    "title": "three presses, then clear",
+    "names": {
+     "I0.0": "PB1",
+     "I0.1": "PB2",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "a clear after two presses",
+    "names": {
+     "I0.0": "PB1",
+     "I0.1": "PB2",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tc-blink",
+  "level": 4,
+  "plant": "panel",
+  "title": "Chart: the flasher that starts ON",
+  "brief": "While the switch <b>SW1</b> is on, <b>L1</b> flashes. It starts with <b>ON</b>. Write the program that makes these charts. The tests play the input signals and compare your outputs with the chart (an edge may be 0.15 s early or late).",
+  "hints": [
+   "Measure the on time and the off time. What is L1 in the first second after SW1?",
+   "Two timers that reset each other: NO(I0.4) NC(T1) TON(T0,1s) and NO(T0) TON(T1,1s).",
+   "For \"starts with ON\": the lamp is on while T0 is still counting: NO(I0.4) NC(T0) COIL(Q0.0)."
+  ],
+  "tests": [
+   "Chart 1: one long switch-on",
+   "Chart 2: switched off in the middle of a flash"
+  ],
+  "charts": [
+   {
+    "title": "one long switch-on",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   },
+   {
+    "title": "switched off in the middle of a flash",
+    "names": {
+     "I0.4": "SW1",
+     "Q0.0": "L1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "fx-mem-bit",
+  "level": 4,
+  "plant": "conveyor",
+  "title": "Batch done, before the first box",
+  "brief": "<b>START</b> runs the belt (Q0.0), <b>STOP</b> stops it. The photo-eye (I0.2) counts the boxes in <b>MW10</b>: the HMI reads the number there. At <b>3 boxes</b> the lamp \"Batch done\" (Q0.1) lights. This PLC has <b>real S7 memory</b>: the bits and the words of the M area share the same bytes.",
+  "hints": [
+   "Press START and look at MW10 in the I/O list. Nobody counted. Which rung wrote into it?",
+   "Open Cross-ref: on this PLC it starts with the assignment list, the bytes each address uses. Which byte does M10.0 live in, and which bytes are MW10?",
+   "Move the run memory to a byte that no word uses, for example M0.0 (three places). Leave the counter in MW10."
+  ],
+  "tests": [
+   "START runs the belt, STOP stops it",
+   "No box: no \"Batch done\", and the counter is 0",
+   "The third box lights \"Batch done\""
+  ],
+  "fix": {
+   "complaint": "I press START and \"Batch done\" lights at once. No box has passed. And the counter on the HMI shows 256.",
+   "why": "The run memory was M10.0 and the counter was MW10. On a Siemens PLC MW10 is byte 10 and byte 11, and M10.0 is a bit of byte 10: bit 8 of the word. Switching the bit on added 256 to the counter. Put the flag in a byte that no word uses.",
+   "real": "Flags and numbers from two programmers, or copied from two old projects, land on the same bytes. In TIA Portal the assignment list shows it. Better: give every value a name and let the software place it (tags, data blocks)."
+  }
+ }
+]

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "st-advanced",
+  "title": "ST for big programs: data types, enums and methods",
+  "summary": "Three tools beyond the basics of Structured Text: your own data types (STRUCT / UDT), named states (ENUM), and function blocks with methods, EXTENDS and INTERFACE, with advice on when they help and when they hurt.",
+  "body": "\n<h3>Three tools that make big programs small</h3>\n<p>With the basics of Structured Text you can write any logic. These three tools let you write it <b>once</b> and keep it tidy. The Lab runs IF, CASE, loops, arrays and function blocks, but not the things on this page: read them here, and use them in CODESYS or TwinCAT (TIA Portal SCL has data types, but no methods).</p>\n\n<h3>1. Your own data types (STRUCT / UDT)</h3>\n<p>A motor is never one bit. It is a start command, a feedback, a fault, a run-hours counter. A <b>structure</b> keeps them together under one name:</p>\n<pre class=\"code\">TYPE ST_Motor :\nSTRUCT\n  Start    : BOOL;\n  Running  : BOOL;     (* feedback from the contactor *)\n  Fault    : BOOL;\n  RunHours : REAL;\nEND_STRUCT\nEND_TYPE\n\nVAR\n  Pump1, Pump2 : ST_Motor;\n  Fans : ARRAY[1..8] OF ST_Motor;\nEND_VAR\n\nIF Pump1.Fault THEN Pump2.Start := TRUE; END_IF\nFans[3].Start := TRUE;</pre>\n<p>Siemens calls it a <b>PLC data type (UDT)</b>, Rockwell a <b>user-defined data type</b>, CODESYS a <b>DUT</b>. Add one field and all eight fans have it.</p>\n\n<h3>2. Names for numbers (ENUM)</h3>\n<p>\"Step 30\" tells nobody anything. An <b>enumeration</b> gives each number a name, and the compiler checks your spelling:</p>\n<pre class=\"code\">TYPE E_State : (Idle, Filling, Heating, Draining, Fault); END_TYPE\n\nVAR State : E_State; END_VAR\n\nCASE State OF\n  E_State.Idle:    IF StartPB THEN State := E_State.Filling; END_IF\n  E_State.Filling: Valve := TRUE;\n                   IF LevelHigh THEN State := E_State.Heating; END_IF\nEND_CASE</pre>\n<p>Online you now read \"Heating\" in the watch table, not 20.</p>\n\n<h3>3. Blocks with methods (object-oriented ST)</h3>\n<p>CODESYS, TwinCAT and Schneider Machine Expert (and the separate Siemens tool SIMATIC AX) let a function block have <b>methods</b>: small named actions that belong to the block.</p>\n<pre class=\"code\">FUNCTION_BLOCK FB_Valve\nVAR\n  Output   : BOOL;\n  OpenTime : TON;\nEND_VAR\n\nMETHOD Open  : BOOL   Output := TRUE;   END_METHOD\nMETHOD Close : BOOL   Output := FALSE;  END_METHOD\n\n(* in the program *)\nInlet.Open();\nIF TankFull THEN Inlet.Close(); END_IF</pre>\n<p>Three more words you will meet:</p>\n<ul>\n<li><b>EXTENDS</b>: a new block takes everything from an old one and adds to it. FB_ControlValve EXTENDS FB_Valve.</li>\n<li><b>INTERFACE</b>: a list of methods that different blocks promise to have. Then a pump and a valve can both be told <code>Start()</code>.</li>\n<li><b>PROPERTY</b>: a value of the block that you read or write like a variable, with code behind it.</li>\n</ul>\n\n<h3>When to use it, and when not</h3>\n<div class=\"tbl\"><table>\n<tr><th>Good</th><th>Careful</th></tr>\n<tr><td>Twenty equal devices: one tested block, one data type</td><td>Maintenance must be able to read it online. Many plants ask for ladder, or forbid deep inheritance</td></tr>\n<tr><td>Machine builders with a library used on every machine</td><td>Rockwell Logix has no methods: you use AOIs and UDTs</td></tr>\n<tr><td>Clear names: <code>Conveyor.Start()</code></td><td>Three levels of EXTENDS for one valve is too clever</td></tr>\n</table></div>\n<div class=\"callout where\"><b>Where:</b> TwinCAT and CODESYS projects, machine builders' libraries, and more and more in TIA Portal. In interviews for those jobs: \"What is the difference between a function and a function block?\" (a function has no memory) and \"What is a UDT for?\"</div>",
+  "takeaways": [
+   "A STRUCT / UDT keeps everything about one device under one name.",
+   "An ENUM gives step numbers readable names.",
+   "A method is a named action that belongs to a function block.",
+   "A function has no memory. A function block has.",
+   "Write for the person who must read it online at night."
+  ],
+  "mistakes": [
+   "Twenty copies of the same code with different tag numbers.",
+   "Step numbers with no names.",
+   "Deep inheritance that nobody on site can follow.",
+   "Using methods on a platform that maintenance cannot open.",
+   "Forgetting that the Lab does not run these parts."
+  ]
+ }
+]
