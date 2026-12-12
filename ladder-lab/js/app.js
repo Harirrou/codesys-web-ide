@@ -64,8 +64,9 @@
   const FLAG = { en: ['#2a4fb0', '#d22a3a'], fr: ['#2552c9', 'var(--flag-w)', '#e1000f'], es: ['#c60b1e', '#ffc400', '#c60b1e'],
     it: ['#009246', 'var(--flag-w)', '#ce2b37'], nl: ['#ff7f00'], hi: ['#ff9933', 'var(--flag-w)', '#138808'] };
   const langAddr = (i) => ({ tia: '%I0.' + i, rk: 'I:0/' + i, cds: '%IX0.' + i, sch: '%IX0.' + i, tc: '%IX0.' + i, om: '0.0' + i })[LL.brand] || 'I0.' + i;
+  // o.mini: the short rung for narrow phones (contact and coil closer together, same text size)
   const langRung = (id, i, o) => {
-    o = o || {}; const W = o.w || 100, H = 40, y = 25, cx = W - 27, r = 11, on = o.on !== false, k = o.coil || '';
+    o = o || {}; const mini = !!o.mini, W = o.w || (mini ? 74 : 100), H = 40, y = 25, x0 = mini ? 13 : 25, cx = W - (mini ? 21 : 27), r = 11, on = o.on !== false, k = o.coil || '';
     const cols = FLAG[id] || ['var(--accent-bg)'], n = cols.length;
     const pt = (a) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(y + r * Math.sin(a)).toFixed(2)}`;
     const ring = n === 1 ? `<circle cx="${cx}" cy="${y}" r="${r}" stroke="${cols[0]}"/>` : cols.map((c, j) => {
@@ -73,11 +74,11 @@
       return `<path d="M${pt(a0)} A${r} ${r} 0 0 1 ${pt(a1)}" stroke="${c}"/>`;
     }).join('');
     const code = (LL.LOCALES.find((x) => x.id === id) || {}).short || id.toUpperCase();
-    return `<svg class="lrung${on ? ' on' : ''}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" fill="none">`
+    return `<svg class="lrung${on ? ' on' : ''}${mini ? ' lr-mini' : o.full ? ' lr-full' : ''}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" fill="none">`
       + `<path class="lr-rail" d="M2.5 ${y - 12}v24M${W - 2.5} ${y - 12}v24"/>`
-      + `<path class="lr-w lr-in" d="M3 ${y}H25"/><text class="lr-adr" x="29" y="${y - 14}">${langAddr(i)}</text>`
-      + `<path class="lr-c" d="M25 ${y - 8}v16M33 ${y - 8}v16"/><rect class="lr-shut" x="26.5" y="${y - 5.5}" width="5" height="11"/>`
-      + `<path class="lr-w lr-out" d="M33 ${y}H${cx - r - 1.5}M${cx + r + 1.5} ${y}H${W - 3}"/>`
+      + `<path class="lr-w lr-in" d="M3 ${y}H${x0}"/><text class="lr-adr" x="${x0 + 4}" y="${y - 14}">${langAddr(i)}</text>`
+      + `<path class="lr-c" d="M${x0} ${y - 8}v16M${x0 + 8} ${y - 8}v16"/><rect class="lr-shut" x="${x0 + 1.5}" y="${y - 5.5}" width="5" height="11"/>`
+      + `<path class="lr-w lr-out" d="M${x0 + 8} ${y}H${cx - r - 1.5}M${cx + r + 1.5} ${y}H${W - 3}"/>`
       + `<g class="lr-ring" stroke-width="3">${ring}</g>`
       + (k ? `<text class="lr-top" x="${cx}" y="${y - 14.5}">${code}</text><text class="lr-k" x="${cx}" y="${y + 3.6}">${k}</text>` : `<text class="lr-k" x="${cx}" y="${y + 3.4}">${code}</text>`)
       + '</svg>';
@@ -913,6 +914,96 @@
 
   // tid: the topic the learner came from (#lesson-<id>~<topic>). Then Back / Next follow that topic's
   // order and the last lesson leads back to the topic page; otherwise the course order.
+  // ───────────────────────── tap a word ─────────────────────────
+  // In a lesson, the first time a glossary term appears it gets a dotted underline. Tap it and a small card
+  // explains the word on the spot, so nobody has to leave the lesson to look a word up.
+  // Words that are also everyday words are left alone (per language), and so are 1- and 2-letter names.
+  const GT_SKIP = {
+    // English words stay English in every language, so this list always applies
+    en: 'plc write word jump label method mask slip force string tracking interrupt symbol offset echo held suspended aborted category overlap instance upload download address current counts single structure duty standby gross net exception',
+    fr: 'réseau api service secours mesure source branche structure interruption brut chevauchement glissement mot saut masque force chaîne suivi symbole adresse catégorie méthode étiquette écho',
+    es: 'escribir simple principal reserva bruto escritura deslizamiento interrupción estructura palabra salto máscara fuerza cadena símbolo dirección categoría método etiqueta eco instancia',
+    it: 'scrivere impulsi scrittura struttura source lordo scorrimento sovrapposizione parola salto maschera forza stringa simbolo indirizzo categoria metodo etichetta eco istanza',
+    nl: 'schrijven enkele structuur bruto woord sprong masker kracht symbool adres categorie methode echo instantie',
+  };
+  let GT = null;
+  function glossIndex() {
+    if (GT && GT.loc === LL.locale) return GT;
+    const exact = new Map(), ci = new Map(), skip = new Set((GT_SKIP.en + ' ' + (LL.locale !== 'en' && GT_SKIP[LL.locale] || '')).split(' ').filter(Boolean));
+    const add = (alias, e) => {
+      const a = alias.trim();
+      if (!/\p{L}/u.test(a) || (a.length < 3 && !/^(FC|FB)$/.test(a)) || skip.has(a.toLowerCase()) || skip.has(a.toLowerCase().replace(/e?s$/, ''))) return;
+      const acr = a === a.toUpperCase() && a.length <= 8, m = acr ? exact : ci, k = acr ? a : a.toLowerCase();
+      const arr = m.get(k) || []; if (!arr.includes(e)) arr.push(e); m.set(k, arr);
+    };
+    (LL.GLOSSARY || []).forEach((e) => {
+      // "NO contact -| |-" → "NO contact"; "A (X) / B (Y, Z)" → two names, each with its short forms. A slash inside ( ) does not split.
+      String(e[0]).replace(/\s+-[|(].*$/, '').split(/ \/ (?![^(]*\))/).forEach((part) => {
+        const m = part.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+        add(m ? m[1] : part, e);
+        if (m) m[2].split(/,\s*| \/ /).forEach((x) => { if (/^[A-Z][A-Z0-9_.:]{2,}$/.test(x.trim())) add(x, e); });
+      });
+    });
+    const all = [...exact.keys(), ...ci.keys()].sort((a, b) => b.length - a.length).map((a) => a.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'));
+    let re = null;
+    try { re = all.length ? new RegExp('(?<![\\p{L}\\p{N}_])(?:' + all.join('|') + ')(?:e?s)?(?![\\p{L}\\p{N}_])', 'giu') : null; } catch (e) { re = null; }
+    const find = (t) => { for (const x of [t, t.replace(/s$/i, ''), t.replace(/es$/i, '')]) { const r = exact.get(x) || ci.get(x.toLowerCase()); if (r) return r; } return null; };
+    GT = { loc: LL.locale, re, find };
+    return GT;
+  }
+  function glossClose() {
+    const p = $('.gt-pop'); if (p && p.parentNode) p.parentNode.removeChild(p);
+    $$('.gt.on').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-expanded', 'false'); });
+  }
+  function glossOpen(w, entries, tc) {
+    const was = w.classList.contains('on');
+    glossClose(); if (was) return;
+    w.classList.add('on'); w.setAttribute('aria-expanded', 'true');
+    const pop = h(`<div class="gt-pop" role="dialog" aria-label="${LL.t('Glossary')}" style="--tc:${tc}">
+      <span class="gt-arrow" aria-hidden="true"></span>
+      <div class="gt-h"><span class="gt-k">${LL.t('Glossary')}</span><button type="button" class="gt-x" aria-label="${LL.t('Close')}">${I.x}</button></div>
+      ${entries.slice(0, 2).map((e) => `<div class="gt-e"><b>${esc(e[0])}</b><p>${esc(e[1])}</p></div>`).join('')}
+      <a class="gt-all" href="#glossary">${LL.t('Glossary')} ${I.arrow}</a>
+    </div>`);
+    document.body.appendChild(pop);
+    // under the word; above it when there is no room below (the phone tab bar covers the bottom of the screen)
+    const r = w.getClientRects()[0] || w.getBoundingClientRect(), vw = document.documentElement.clientWidth, pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const tabs = $('nav.tabs'), low = innerHeight - (tabs && getComputedStyle(tabs).display !== 'none' ? tabs.offsetHeight : 0) - 8;
+    const above = r.bottom + 10 + ph > low && r.top - 10 - ph > 60;
+    const left = Math.max(8, Math.min(vw - pw - 8, r.left + r.width / 2 - pw / 2));
+    pop.style.left = left + scrollX + 'px';
+    pop.style.top = (above ? r.top - 10 - ph : r.bottom + 10) + scrollY + 'px';
+    pop.classList.toggle('up', above);
+    $('.gt-arrow', pop).style.left = Math.max(14, Math.min(pw - 14, r.left + r.width / 2 - left)) + 'px';
+    $('.gt-x', pop).onclick = () => { glossClose(); w.focus(); };
+    pop.classList.add('in');
+  }
+  document.addEventListener('click', (e) => { if (!e.target.closest('.gt-pop, .gt')) glossClose(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('.gt-pop')) { const w = $('.gt.on'); glossClose(); if (w) w.focus(); } });
+  window.addEventListener('hashchange', glossClose);
+  window.addEventListener('resize', glossClose);
+  function glossLink(root, tc) {
+    const G = glossIndex(); if (!root || !G.re) return;
+    const seen = new Set(), SKIP = 'a, button, code, pre, kbd, h1, h2, h3, h4, th, svg, summary, .gt, .hw-ph, .sim-ph, .comm-ph, .mem-ph, [data-open]';
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) if (n.nodeValue.trim().length > 2 && !n.parentElement.closest(SKIP)) nodes.push(n);
+    nodes.forEach((n) => {
+      const t = n.nodeValue; let last = 0, frag = null, m; G.re.lastIndex = 0;
+      while ((m = G.re.exec(t))) {
+        const es = G.find(m[0]); if (!es || seen.has(es[0])) continue;
+        es.forEach((e) => seen.add(e));
+        frag = frag || document.createDocumentFragment();
+        frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+        const w = h(`<span class="gt" role="button" tabindex="0" aria-expanded="false">${esc(m[0])}</span>`);
+        const open = () => glossOpen(w, es, tc);
+        w.addEventListener('click', open);
+        w.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+        frag.appendChild(w); last = m.index + m[0].length;
+      }
+      if (frag) { frag.appendChild(document.createTextNode(t.slice(last))); n.parentNode.replaceChild(frag, n); }
+    });
+  }
+
   function pageLesson(id, tid) {
     const i = lessonIdx(id);
     if (i < 0) return pageLearn();
@@ -949,6 +1040,7 @@
       </div></aside>
     </div></div>`);
     main().appendChild(el);
+    glossLink($('.prose', el), tc);
     $$('.mem-ph', el).forEach((ph) => memExplorer(ph));
     if (LL.commMount) LL.commMount(el);
     $$('.hw-ph', el).forEach((ph) => { const f = LL.HW && LL.HW[ph.dataset.hw]; if (f) f(ph); });
@@ -1019,9 +1111,18 @@
     // lessons: a line map. Every lesson is a station on the topic's line; done stations are lit, the next one says
     // "You are here", the rest wait. The big number is the step in this topic, the course number is small text.
     const here = lessons.find((l) => !S.lessons[l.id]);
+    // The line is cut into zones: a small plate names the course level each time the lessons get harder,
+    // and says so when a level is skipped.
+    let zoneLv = 0;
     $('.tp-lessons', el).appendChild(h(`<ol class="lm">${lessons.map((l, k) => {
       const w = lessonWidgets(l), st = S.lessons[l.id] ? 'done' : l === here ? 'here' : 'todo';
-      return `<li class="lm-st ${st}">${LL.tf('<a href="{0}"><span class="lm-dot" aria-hidden="true">{1}</span><span class="lm-t"><span class="lm-no">{2}Lesson {3} · {4} min{5}</span><b class="lm-title">{6}</b><span class="lm-sum">{7}</span>{8}</span></a>', lhref(l), st === 'done' ? I.check : k + 1, st === 'here' ? '' + LL.t('<b class="lm-here">You are here</b> ·') + ' ' : '', lessonNo(l), l.min, st === 'done' ? ' ' + LL.t('· done') + '' : '', esc(l.title), esc(l.summary), w.length ? `<span class="tp-ws">${w.map((x) => `<span class="tp-w">${I.play}${esc(x)}</span>`).join('')}</span>` : '')}</li>`;
+      let zone = '';
+      if (l.level > zoneLv) {
+        const jump = zoneLv > 0 && l.level - zoneLv >= 2, Z = LL.LEVELS[l.level - 1] || {}, pst = k && S.lessons[lessons[k - 1].id] ? 'done' : st === 'done' ? 'done' : 'todo';
+        zone = `<li class="lm-zone ${pst}${k ? '' : ' first'}${jump ? ' jump' : ''}" aria-label="${LL.t('Level')} ${l.level}: ${esc(Z.name || '')}"><span class="lm-zp" style="--tc:${Z.color || '#475569'}"><i aria-hidden="true"></i><b>${LL.t('Level')} ${l.level}</b><span>${esc(Z.name || '')}</span></span>${jump ? `<span class="lm-zn">${LL.t('A big step up. Come back to this part later if it feels hard.')}</span>` : ''}</li>`;
+        zoneLv = l.level;
+      }
+      return `${zone}<li class="lm-st ${st}">${LL.tf('<a href="{0}"><span class="lm-dot" aria-hidden="true">{1}</span><span class="lm-t"><span class="lm-no">{2}Lesson {3} · {4} min{5}</span><b class="lm-title">{6}</b><span class="lm-sum">{7}</span>{8}</span></a>', lhref(l), st === 'done' ? I.check : k + 1, st === 'here' ? '' + LL.t('<b class="lm-here">You are here</b> ·') + ' ' : '', lessonNo(l), l.min, st === 'done' ? ' ' + LL.t('· done') + '' : '', esc(l.title), esc(l.summary), w.length ? `<span class="tp-ws">${w.map((x) => `<span class="tp-w">${I.play}${esc(x)}</span>`).join('')}</span>` : '')}</li>`;
     }).join('')}</ol>`));
     // tasks: a terminal strip per machine. Every task is a numbered terminal with a status lamp and level bars;
     // tap one to read it, then open it. The next task not passed sits on top.
@@ -2770,7 +2871,7 @@
         <nav class="nav">${LL.t('<a data-tab="learn" href="#learn">Learn</a><a data-tab="lab" href="#lab">Lab</a><a data-tab="circuits" href="#circuits">Circuits</a><a data-tab="path" href="#path">Path</a><a data-tab="challenges" href="#challenges">Challenges</a><a data-tab="fixit" href="#fixit">Fix it</a><a data-tab="quiz" href="#quiz">Quiz</a><a href="#glossary">Glossary</a>')}</nav>
         <span class="spacer"></span><span class="xp"></span>
         <a class="iconbtn srch-btn" data-tab="search" href="#search" aria-label="${LL.t('Search')}" title="${LL.t('Search (key /)')}">${I.search}</a>
-        <button class="lang-btn" id="lang-btn" aria-label="Language · Langue · Idioma · Lingua · Taal · भाषा" title="Language · Langue · Idioma · Lingua · Taal · भाषा">${langRung(LL.locale, Math.max(0, LL.LOCALES.findIndex((x) => x.id === LL.locale)))}</button>
+        <button class="lang-btn" id="lang-btn" aria-label="Language · Langue · Idioma · Lingua · Taal · भाषा" title="Language · Langue · Idioma · Lingua · Taal · भाषा">${((i) => langRung(LL.locale, i, { full: 1 }) + langRung(LL.locale, i, { mini: 1 }))(Math.max(0, LL.LOCALES.findIndex((x) => x.id === LL.locale)))}</button>
         <button class="iconbtn" id="theme-btn" aria-label="${LL.t('Switch light or dark theme')}"></button>
       </div></header>
       <main id="main"></main>

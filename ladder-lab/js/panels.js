@@ -135,6 +135,16 @@
     host.appendChild(wrap);
     const i0 = Math.max(0, items.findIndex((it) => it.v === o.value));
     sel(i0, true);
+    // small phones and big system fonts: make the labels smaller until none passes the edge of the dial
+    const fit = () => {
+      if (!wrap.isConnected) { removeEventListener('resize', fit); return; }
+      btns.forEach((b) => { b.style.fontSize = ''; b.style.gap = ''; b.style.padding = ''; });
+      const d = wrap.getBoundingClientRect(); if (!d.width) return;
+      const over = () => btns.some((b) => { const r = b.getBoundingClientRect(); return r.left < d.left - 0.5 || r.right > d.right + 0.5; });
+      for (let fs = 12; fs >= 8 && over(); fs--) btns.forEach((b) => { b.style.fontSize = fs + 'px'; b.style.gap = '4px'; b.style.padding = '0 2px'; });
+    };
+    requestAnimationFrame(fit); setTimeout(fit, 400); addEventListener('resize', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     return { el: wrap, set: (v) => sel(Math.max(0, items.findIndex((it) => it.v === v))) };
   }
 

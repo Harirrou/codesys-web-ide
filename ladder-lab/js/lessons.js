@@ -1041,10 +1041,6 @@ Back := Step_Back AND NOT Out_cmd;   (* Y12 *)</pre>
 <p>Your program can be perfect and the machine still does nothing, because a sensor is wired to the wrong kind of card. In an interview, and on your first commissioning, you must be able to say <b>where the current flows</b> for every input and every output.</p>
 <div class="callout tip"><b>The one idea:</b> current needs a closed loop: from +24 V, through the devices, back to 0 V. No loop, no signal. In each loop one device <b>gives</b> current (it sources) and the other <b>takes</b> it (it sinks).</div>
 
-<h3>Try it: wire, power on, see the current</h3>
-<p>Pick a card and a device, then press <b>Power on</b>. The green dashes show the current. Every wrong choice is safe here, and the simulator tells you what would burn on a real machine. The eight missions take you through the classic mistakes.</p>
-[[hw:wiring]]
-
 <h3>Inputs: PNP and NPN, sinking and sourcing</h3>
 <div class="tbl"><table>
 <tr><th>Sensor</th><th>What it switches</th><th>Card it needs</th><th>Common of the card goes to</th><th>Where you meet it</th></tr>
@@ -1074,6 +1070,10 @@ Back := Step_Back AND NOT Out_cmd;   (* Y12 *)</pre>
 <li><b>Interposing relay or contactor</b> when the load needs more current or another voltage than the card can switch. The PLC switches only the small coil. The contact switches the heater or the motor from its own supply and fuse.</li>
 <li><b>A fuse for each group</b> of outputs, and the commons wired as the drawing says. A missing common is the most frequent wiring fault on a new panel.</li>
 </ul>
+
+<h3>Try it: wire, power on, see the current</h3>
+<p>Pick a card and a device, then press <b>Power on</b>. The green dashes show the current. Every wrong choice is safe here, and the simulator tells you what would burn on a real machine. The eight missions take you through the classic mistakes.</p>
+[[hw:wiring]]
 
 <h3>Fault finding with a multimeter</h3>
 <ol>
@@ -1698,10 +1698,6 @@ CMP(MW0==5) NO(Z up) NC(metal)  MOV(20,MW0)   → to the chute block 20…23, wh
 <p>Every starting method does the same trick: <b>give the motor less at the start, then give it everything</b>. They differ in what they reduce, and in what that costs.</p>
 <div class="callout tip"><b>One rule to remember:</b> torque falls with the <b>square</b> of the voltage. Half the voltage gives only a quarter of the torque. So every method that lowers the voltage also makes the motor weak at the start.</div>
 
-<h3>Try all seven</h3>
-<p>Same motor, same load, seven starters. Press START and compare the blue current line with the grey line (the direct start). Then change the load to the loaded conveyor and see which methods cannot move it. With <b>By hand</b> you close the contactors yourself.</p>
-[[hw:starters]]
-
 <h3>The seven methods in one table</h3>
 <div class="tbl"><table>
 <tr><th>Method</th><th>The trick</th><th>Start current</th><th>Start torque</th><th>Hardware</th><th>Good for</th></tr>
@@ -1714,6 +1710,10 @@ CMP(MW0==5) NO(Z up) NC(metal)  MOV(20,MW0)   → to the chute block 20…23, wh
 <tr><td><b>7. Drive (VFD)</b></td><td>Frequency and voltage rise together</td><td>about 1–1.5 ×</td><td>full, controlled</td><td>One drive</td><td>Speed control, saving energy, very soft starts</td></tr>
 </table></div>
 <p>Look at number 5: it is the only old method with a low current <b>and</b> a high torque. That is why crushers and cranes used slip-ring motors. Today a normal motor with a drive does the same job.</p>
+
+<h3>Try all seven</h3>
+<p>Same motor, same load, seven starters. Press START and compare the blue current line with the grey line (the direct start). Then change the load to the loaded conveyor and see which methods cannot move it. With <b>By hand</b> you close the contactors yourself.</p>
+[[hw:starters]]
 
 <h3>Can ladder do this instead of the hardware?</h3>
 <p><b>No for the power, yes for the brain.</b> Split every starter into three layers:</p>
@@ -1894,9 +1894,6 @@ Valve B = (AUTO AND step wants B) OR (MANUAL AND Jog B AND A is out)   ← inter
 <h3>The problem PackML solves</h3>
 <p>Every machine builder invents own words: "ready", "auto", "cycle on", "paused", "fault". On a line with machines from five builders, the operator and the line PLC must learn five languages. <b>PackML</b> (from the packaging industry, standard ISA-TR88) gives every machine the <b>same states with the same names</b>. Today it is used far beyond packaging.</p>
 
-<h3>Try it: run a machine through its states</h3>
-[[hw:packml]]
-
 <h3>Two kinds of state</h3>
 <ul>
 <li><b>Waiting states</b> (square): Stopped, Idle, Held, Suspended, Complete, Aborted: six of them. The machine stays there until a command comes. Execute is an <b>acting</b> state: it goes on until the order is done.</li>
@@ -1912,6 +1909,9 @@ Valve B = (AUTO AND step wants B) OR (MANUAL AND Jog B AND A is out)   ← inter
 <tr><td><b>Abort</b></td><td>a fault or a safety event</td><td>Guard door opened, drive fault</td><td>Fix it, Clear, Reset, Start</td></tr>
 </table></div>
 <p>This split is the most useful part. The line knows: a <b>suspended</b> machine is healthy and only waits. A <b>held</b> machine needs a person. That goes straight into the downtime report: who lost the time?</p>
+
+<h3>Try it: run a machine through its states</h3>
+[[hw:packml]]
 
 <h3>How you program it</h3>
 <p>It is the step sequence you already know, with fixed step names:</p>
@@ -2131,10 +2131,6 @@ END_FUNCTION</pre>
 <p>A drive comes out of the box with factory values for some standard motor. Before the first start you must tell it what is really connected. Every brand calls this <b>quick commissioning</b> (or a start-up wizard), and every brand asks for the same few things.</p>
 <div class="callout tip"><b>The nameplate is your source.</b> Voltage, current, frequency and speed are printed on the motor. Take a photo before the motor is built into the machine.</div>
 
-<h3>Try it: commission a drive</h3>
-<p>The drive below still has its factory values. Read the nameplate, set the parameters, then run the motor. Wrong values give the same faults a real drive gives.</p>
-[[hw:drive]]
-
 <h3>The ten parameters, and why each one matters</h3>
 <div class="tbl"><table>
 <tr><th>Setting</th><th>Why the drive needs it</th><th>If it is wrong</th></tr>
@@ -2147,6 +2143,10 @@ END_FUNCTION</pre>
 <tr><td><b>Command source</b></td><td>Who may start: keypad, terminals, network</td><td>"The PLC output is on, but nothing happens"</td></tr>
 <tr><td><b>Setpoint source</b></td><td>Who sets the speed: keypad, analog input, network</td><td>The motor runs, but always at the same speed</td></tr>
 </table></div>
+
+<h3>Try it: commission a drive</h3>
+<p>The drive below still has its factory values. Read the nameplate, set the parameters, then run the motor. Wrong values give the same faults a real drive gives.</p>
+[[hw:drive]]
 
 <h3>Why a fast stop gives "overvoltage"</h3>
 <p>When the drive lowers the frequency faster than the load slows down, the load <b>drives the motor</b>. The motor becomes a generator and pushes energy back into the drive. The voltage inside the drive (the DC link) rises until it trips. Three cures: a longer ramp, a <b>braking resistor</b> that burns the energy, or letting the motor coast.</p>
@@ -2702,10 +2702,6 @@ Y1 = M20.1 + M20.2 + … + M20.5                        (actions)</pre>
 <p>The HMI is the touch screen of the machine. It does <b>not control anything</b>. It only does two things: it <b>writes</b> values into PLC tags (a button writes a bit, an input field writes a number), and it <b>reads</b> PLC tags and shows them (lamps, numbers, bars, alarms).</p>
 <div class="callout tip"><b>Rule:</b> all logic stays in the PLC. If the screen freezes or is unplugged, the machine must stay safe and keep its rules. The HMI is a window, not the brain.</div>
 
-<h3>Try it: build the screen for a pump, then run it</h3>
-<p>You get an empty screen and the tags of a small pump program. Add a START and a STOP button, a lamp, a bar graph, an input for the setpoint and an alarm banner. Then press <b>Run</b> and use your screen like an operator. The checklist shows what is missing, and the five design rules show what a good screen needs.</p>
-[[hw:hmi]]
-
 <h3>The elements and the tag behind each one</h3>
 <div class="tbl"><table>
 <tr><th>Element</th><th>Reads or writes</th><th>Tag type</th><th>Watch out for</th></tr>
@@ -2718,6 +2714,10 @@ Y1 = M20.1 + M20.2 + … + M20.5                        (actions)</pre>
 <tr><td>Alarm banner</td><td>Reads alarm bits</td><td>BOOL or a word of bits</td><td>One clear text for each alarm</td></tr>
 <tr><td>Screen button</td><td>Nothing in the PLC</td><td>none</td><td>Lock settings with a user level</td></tr>
 </table></div>
+
+<h3>Try it: build the screen for a pump, then run it</h3>
+<p>You get an empty screen and the tags of a small pump program. Add a START and a STOP button, a lamp, a bar graph, an input for the setpoint and an alarm banner. Then press <b>Run</b> and use your screen like an operator. The checklist shows what is missing, and the five design rules show what a good screen needs.</p>
+[[hw:hmi]]
 
 <h3>Why START must be a momentary button</h3>
 <p>A "set" button writes 1 and leaves it there. Then the PLC sees START pressed for ever. After a stop or a power cut the machine <b>starts again by itself</b>. With a momentary button the bit is 1 only while the finger is on the screen, like a real push button. The seal-in in the PLC keeps the pump running.</p>

@@ -140,6 +140,16 @@ The look comes from the control cabinet and its drawings, and it lives in the to
   step `power <ms>`. Lesson `power-cut` with the widget `[[hw:retain]]` (`js/hw-retain.js`).
 - No emoji. Signs are inline SVG (`LL.SYM` in `js/engine.js`, `I` in `js/app.js`).
 
+### Reading order and word help (1.17.1)
+
+- **Topics run from easy to hard.** `js/topics.js` sorts every topic's lessons: the start lesson first, then by course level.
+  The topic page shows a small level plate each time the lessons get harder, and a note when a level is skipped.
+- **Tap a word.** In a lesson, the first time a glossary term appears it gets a dotted underline (`glossLink` in `js/app.js`).
+  A tap opens a small card with the glossary text. Everyday words are skipped per language (`GT_SKIP`).
+- **Explanation before the simulator.** In five lessons the "Try it" simulator sits after the sections that explain its words.
+- **Phone sizes.** The top bar and all main pages are checked at 320, 360, 390 and 411 px, with normal and 130 % text.
+
+
 ## Languages (English, French, Spanish, Italian, Dutch, Hindi)
 
 - `js/i18n.js` loads first: `LL.locale` is one of `LL.LOCALES` (`en`, `fr`, `es`, `it`, `nl`, `hi`), saved in
