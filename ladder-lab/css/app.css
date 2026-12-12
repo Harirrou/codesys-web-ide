@@ -457,7 +457,7 @@ main { padding-block: 24px 48px; }
 @media (max-width: 1000px) {
   .lab { grid-template-columns: 1fr; }
   .seg { display: flex; border-bottom: 1px solid var(--line); }
-  .seg button { flex: 1; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; min-height: 44px; padding: 8px; font-weight: 500; color: var(--muted); cursor: pointer; }
+  .seg button { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; min-height: 44px; padding: 8px 4px; font-weight: 500; color: var(--muted); cursor: pointer; }
   .seg button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
   .lab[data-view="program"] .only-machine { display: none; }
   .lab[data-view="machine"] .only-program { display: none; }
@@ -1717,3 +1717,29 @@ p > .btn, .wrap > .btn, .sec-head .btn, .ec-top .btn, .xc-noprint .btn { white-s
 .tr-end-r .gd-c { flex: 1 1 0; }
 .btn.tr-offer { border-color: var(--accent-bg); }
 .hero .row .btn { white-space: normal; max-width: 100%; text-align: left; }
+
+/* 1.19: my PLC. The brand's address next to ours: plates "ours = theirs", the I/O list column, the ladder switch */
+.ba-l { font: 600 var(--t-12)/1.4 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.ba-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.ba-chip { display: inline-flex; align-items: stretch; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); font-size: var(--t-13); line-height: 1.5; }
+.ba-chip code { padding: 2px 7px; background: none; border: 0; border-radius: 0; font-size: inherit; overflow-wrap: anywhere; }
+.ba-chip code:first-child { color: var(--muted); background: var(--surface-2); }
+.ba-chip code:last-child { color: var(--tc-text, var(--power)); font-weight: 600; }
+.ba-chip i { flex: none; width: 1px; background: var(--line); }
+.ba-line, .ba-hint, .my-ad, .io-ba p { display: grid; gap: 6px; margin: 12px 0 0; }
+.my-ad { margin: 0; padding-top: 2px; }
+.ba-hint { margin: 12px 0; padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--r-ctl); }
+.io-ba { padding: 2px 12px 12px; display: grid; gap: 10px; }
+.io-ba p { margin: 0; }
+.ba-sw { justify-self: start; display: inline-flex; align-items: center; gap: 9px; min-height: 36px; padding: 4px 2px; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--t-14); text-align: left; cursor: pointer; }
+.ba-sw i { flex: none; position: relative; width: 34px; height: 20px; border-radius: 10px; background: var(--line); transition: background .15s; }
+.ba-sw i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .15s; }
+.ba-sw.on i { background: var(--power); }
+.ba-sw.on i::after { transform: translateX(14px); }
+.ba-sw:focus-visible { outline: 2px solid var(--power); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .ba-sw i, .ba-sw i::after { transition: none; } }
+.iotable .io-h th { text-align: left; font: 600 var(--t-12)/1.4 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 6px 12px; border-bottom: 1px solid var(--line); }
+.chal .iotable.io3 td.io-br { font-family: var(--f-mono); font-weight: 600; color: var(--tc-text, var(--power)); width: 1%; white-space: nowrap; }
+@media (max-width: 460px) { .chal .iotable.io3 td.io-br { white-space: normal; overflow-wrap: anywhere; width: 34%; } .chal .iotable.io3 td, .iotable .io-h th { padding-left: 8px; padding-right: 8px; } }
+.ladder .lb-addr.lb-br { fill: var(--tc-text, var(--power)); font-weight: 600; }
+.ladder .lb-addr.lb-long { font-size: calc(9.6px * var(--ls, 1)); letter-spacing: -.02em; }

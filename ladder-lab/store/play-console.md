@@ -71,7 +71,7 @@ Progress and programs are saved only on the phone. Google does not count data th
 ## 4. Store listing
 
 Paste the texts from `listing.md` and upload the pictures of this folder.
-Category: **Education**. Give a contact email (it is public).
+Category: **Education**. Contact email: support@tryplc.com (it is public).
 
 ## 5. Upload the app
 

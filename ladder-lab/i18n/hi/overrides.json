@@ -150,6 +150,15 @@
   "Copy the details": "Details copy करें",
   "Copied. Paste it into a mail.": "Copy हो गया। इसे mail में paste करें।",
   "Start": "शुरू करें",
-  "Result": "नतीजा"
+  "Result": "नतीजा",
+  "Ladder: show the {0} addresses": "Ladder: {0} के address दिखाएँ",
+  "In {0}": "{0} में",
+  "Also in this task": "इस task में और भी",
+  "Addresses of this lesson in {0}": "इस lesson के address, {0} में",
+  "Studio 5000 has fixed addresses only for the input and output cards. Memory bits, numbers, timers and counters are tags: you choose the name.": "Studio 5000 में fixed address सिर्फ़ input और output card के होते हैं। Memory bit, number, timer और counter tag होते हैं: नाम आप चुनते हैं।",
+  "Addresses as in CX-Programmer (CP1 / CJ). Sysmac Studio (NJ / NX) uses variable names for everything.": "Address CX-Programmer (CP1 / CJ) जैसे हैं। Sysmac Studio (NJ / NX) हर चीज़ के लिए variable name इस्तेमाल करता है।",
+  "In CODESYS you mostly write variable names. The % address ties a variable to a real input or output.": "CODESYS में आप ज़्यादातर variable name लिखते हैं। % address एक variable को असली input या output से जोड़ता है।",
+  "In TwinCAT you mostly write variable names. The % address ties a variable to a real input or output.": "TwinCAT में आप ज़्यादातर variable name लिखते हैं। % address एक variable को असली input या output से जोड़ता है।",
+  "Questions about privacy: write to {0}.": "Privacy के बारे में सवाल: {0} को लिखें।"
  }
 }

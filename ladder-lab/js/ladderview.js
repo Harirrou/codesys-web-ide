@@ -112,7 +112,8 @@
       let o = '';
       const nm = name(a);
       if (nm) o += `<text class="lb-name" x="${cx}" y="${cy - 26}">${esc(trunc(nm, isOut ? 18 : 11))}</text>`;
-      o += `<text class="lb-addr" x="${cx}" y="${cy + 33}">${esc(a || '???')}</text>`;
+      const va = a && LL.addrView ? LL.addrView(a) : a;
+      o += `<text class="lb-addr${va !== a ? ' lb-br' : ''}${va && va.length > 10 ? ' lb-long' : ''}" x="${cx}" y="${cy + 33}"${a ? ` data-a="${esc(a)}"` : ''}>${esc(va || '???')}</text>`;
       return o;
     };
     if (t === 'WIRE') {
@@ -161,12 +162,12 @@
     const tLabel = LL.MOTION && LL.MOTION.includes(t) ? '' : t === 'CALL' ? ((LL.BRANDS[LL.brand] || LL.BRANDS.ll).call[LL.blockKinds[cell.block] === 'FC' ? 'FC' : 'FB']) : ((BOX_NAME[LL.brand] || {})[t] || t);
     s += `<text class="bx-type" x="${bx0 + 7}" y="${by + 12.5}">${tLabel}</text>`;
     if (LL.TIMERS.includes(t)) {
-      s += `<text class="bx-addr" x="${bx1 - 7}" y="${by + 12.5}">${esc(cell.addr)}</text>`;
+      s += `<text class="bx-addr" x="${bx1 - 7}" y="${by + 12.5}" data-a="${esc(cell.addr)}">${esc(LL.addrView ? LL.addrView(cell.addr) : cell.addr)}</text>`;
       s += `<text class="bx-l" x="${bx0 + 7}" y="${by + 31}">PT ${fmtMs(cell.pt)}</text><text class="bx-l bx-v" data-v="et" x="${bx1 - 7}" y="${by + 31}" text-anchor="end">ET 0</text>`;
       s += `<rect class="bar-bg" x="${bx0 + 7}" y="${by + 40}" width="${bw - 30}" height="6" rx="3"/><rect class="bar-fg" data-v="bar" x="${bx0 + 7}" y="${by + 40}" width="0" height="6" rx="3"/>`;
       s += `<text class="bx-q" x="${bx1 - 7}" y="${by + 47}" text-anchor="end">Q</text>`;
     } else if (LL.COUNTERS.includes(t)) {
-      s += `<text class="bx-addr" x="${bx1 - 7}" y="${by + 12.5}">${esc(cell.addr)}</text>`;
+      s += `<text class="bx-addr" x="${bx1 - 7}" y="${by + 12.5}" data-a="${esc(cell.addr)}">${esc(LL.addrView ? LL.addrView(cell.addr) : cell.addr)}</text>`;
       s += `<text class="bx-l" x="${bx0 + 7}" y="${by + 33}">PV ${cell.pv}</text><text class="bx-l bx-v bx-big" data-v="cv" x="${bx1 - 7}" y="${by + 37}" text-anchor="end">0</text>`;
       s += `<text class="bx-l" x="${bx0 + 7}" y="${by + 49}">CV</text>`;
     } else if (LL.STRING_OPS && LL.STRING_OPS.includes(t)) {

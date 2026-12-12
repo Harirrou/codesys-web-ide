@@ -233,7 +233,7 @@
           const ok = +b.dataset.k === q.c;
           if (ok) score++; else wrong.push(i);
           b.classList.add(ok ? 'right' : 'wrong'); $$('.opt', area)[q.c].classList.add('right');
-          $('.fb', area).innerHTML = `<div class="why"><b>${ok ? t('Correct.') : t('Not quite.')}</b> ${esc(q.why)}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-n>${i + 1 < qs.length ? t('Next') : t('See result')} ${I.arrow}</button></div>`;
+          $('.fb', area).innerHTML = `<div class="why"><b>${ok ? t('Correct.') : t('Not quite.')}</b> ${esc(q.why)}</div>${LL.brandAddrLine(q.q + ' ' + q.a.join(' ') + ' ' + q.why)}<div class="row" style="margin-top:12px"><button class="btn primary" data-n>${i + 1 < qs.length ? t('Next') : t('See result')} ${I.arrow}</button></div>`;
           $('[data-n]', area).onclick = () => { i++; show(); };
           $('[data-n]', area).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }));
@@ -279,8 +279,11 @@
       if (!col || !LL.BRAND_XREF) return null;
       const txt = (l.title + ' ' + l.body).replace(/&[a-z]+;/g, ' ');
       const rows = LL.BRAND_XREF.map((r, i) => ({ r, i, hit: XROW[i] && XROW[i].test(txt) ? (XWEAK[i] ? 1 : 2) : 0 })).filter((x) => x.hit && x.r[col] && x.r[col] !== x.r[1]).sort((a, b) => b.hit - a.hit || a.i - b.i).slice(0, 6).sort((a, b) => a.i - b.i);
-      if (!rows.length) return null;
-      const el = h(`<section class="my-plc"><div class="my-h"><span class="eyebrow">${t('In your PLC')}</span><b>${esc(LL.BRAND_COLS[col - 1])}</b><button class="lnk" data-set>${t('Change')}</button></div><div class="tbl"><table><tr><th>${t('What')}</th><th>${t('In this app')}</th><th>${esc(LL.BRANDS[S.brand].name)}</th></tr>${rows.map((x) => `<tr><td>${esc(x.r[0])}</td><td><code>${esc(x.r[1])}</code></td><td><code>${esc(x.r[col])}</code></td></tr>`).join('')}</table></div><p class="my-n">${t('The logic is the same in every brand. Only the names and the addresses change.')}</p></section>`);
+      // the addresses this lesson uses (its text and its ladder examples), written the way the brand writes them
+      const pairs = LL.brandAddrPairs(txt + ' ' + JSON.stringify(l.sims || '').replace(/["\\]/g, ' '), 8);
+      if (!rows.length && !pairs.length) return null;
+      const note = pairs.length ? LL.brandAddrNote() : '';
+      const el = h(`<section class="my-plc"><div class="my-h"><span class="eyebrow">${t('In your PLC')}</span><b>${esc(LL.BRAND_COLS[col - 1])}</b><button class="lnk" data-set>${t('Change')}</button></div>${rows.length ? `<div class="tbl"><table><tr><th>${t('What')}</th><th>${t('In this app')}</th><th>${esc(LL.BRANDS[S.brand].name)}</th></tr>${rows.map((x) => `<tr><td>${esc(x.r[0])}</td><td><code>${esc(x.r[1])}</code></td><td><code>${esc(x.r[col])}</code></td></tr>`).join('')}</table></div>` : ''}${pairs.length ? `<div class="my-ad"><span class="ba-l">${tf('Addresses of this lesson in {0}', esc(LL.brandAddrName()))}</span><span class="ba-row">${LL.brandAddrChips(pairs)}</span>${note ? `<p class="my-n">${esc(note)}</p>` : ''}<button type="button" class="ba-sw${LL.brandView ? ' on' : ''}" data-bav aria-pressed="${LL.brandView ? 'true' : 'false'}"><i aria-hidden="true"></i><span>${tf('Ladder: show the {0} addresses', esc(LL.brandAddrName()))}</span></button></div>` : ''}<p class="my-n">${t('The logic is the same in every brand. Only the names and the addresses change.')}</p></section>`);
       $('[data-set]', el).onclick = () => hello(true);
       return el;
     }

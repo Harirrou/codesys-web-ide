@@ -60,7 +60,7 @@ PLC Start is an independent app. It is not made by, linked to or approved by any
 | Category | Education |
 | Tags | Education (add no tag that does not fit) |
 | Default language | English (United States) – en-US |
-| Contact email | your public support email (it is shown on the store page) |
+| Contact email | support@tryplc.com (it is shown on the store page) |
 | Website | the address of the web version, when it is online (optional) |
 | Privacy policy | the public address of `privacy.html` (see `play-console.md`) |
 

@@ -72,6 +72,7 @@ js/circuit-ui.js  Circuit Lab pages: task list, schematic editor with IEC symbol
 js/pages-extra.js interview practice out loud (#oral) and the cheat sheet (#cheat)
 js/guide.js       guided mode, welcome choice, My PLC, streak and badges, first-program tour, report a problem
 js/guide-data.js  the quiz questions asked after each lesson in guided mode (made by tools/guide-q.js)
+js/brand-addr.js  My PLC: our addresses in the writing of the chosen brand, the ladder address switch
 js/calc.js        calculators (#calc): one entry per calculator (fields, run, notes), one page draws them all
 js/calc-proj.js   the Projects group (whole jobs: tanks, pumps, pipes, air, lines) and the moving pictures of the calculators
 js/lab-tools.js   Lab debug tools: cross-reference list, trend chart, watch a test live
@@ -173,6 +174,34 @@ The look comes from the control cabinet and its drawings, and it lives in the to
   twelve coils as badges (lessons, tasks, days). All of it is stored with the progress, on the device.
 - **Report a problem.** Home and every lesson have a link that opens the mail app with a message to the support
   address; page, version, language, brand, screen size and device are filled in. The app itself sends nothing.
+
+## My PLC: the brand's addresses (1.19.0)
+
+The simulator is one PLC with one way of writing addresses (`I0.0`, `Q0.0`, `M0.0`, `MW10`, `T0`). That stays the
+working language: it is what the learner types, and what tests, exports and saved programs use. From 1.19.0 the
+app shows the address of the chosen brand **next to** ours (`js/brand-addr.js`, `LL.brandAddr`):
+
+| Brand | Written as | Example |
+|---|---|---|
+| Siemens | TIA Portal | `I0.3` = `%I0.3`, `MW10` = `%MW10`, `AIW30` = `%IW30` |
+| CODESYS, Schneider, Beckhoff | IEC | `I0.3` = `%IX0.3`, `Q0.0` = `%QX0.0`, `M0.0` = `%MX0.0` |
+| Rockwell | Studio 5000 | `I0.3` = `Local:1:I.Data.3`, `Q0.0` = `Local:2:O.Data.0`, `T0.ET` = `T0.ACC` (memory = tags) |
+| Omron | CX-Programmer | `I0.3` = `0.03`, `Q0.0` = `100.00`, `M0.0` = `W0.00`, `T0` = `T0000`, `MW10` = `D10` |
+
+- **Lessons:** the "In your PLC" card lists the addresses the lesson uses, in the brand's writing.
+- **Tasks:** the I/O list has a third column with the brand's address; other addresses of the task text follow.
+- **Quiz and the questions after a lesson:** after the answer, one line gives the addresses of that question.
+- **Lab:** the selected element shows its brand address under the address field.
+- **Ladder switch:** "Ladder: show the … addresses" changes the labels under contacts, coils, timers and counters
+  in every ladder (lessons and Lab). It is a view: the program is not changed. Stored in `S.ui.ba`.
+
+Why the texts are not rewritten: the brands do not only write addresses in another way, their memory works in
+another way (Rockwell and Sysmac use tag names, Omron words do not overlap bits like Siemens words do). A blind
+replacement would teach wrong things in the lessons about words and bytes. Where a brand has no fixed address, the
+app says so and shows nothing.
+
+Also in 1.19.0: the app icon is the PS mark (`icon.svg`, `android/res/drawable/ic_launcher_*.xml`,
+`store/icon-512.png`), and the privacy page gives the support address and explains "Report a problem".
 
 ## Languages (English, French, Spanish, Italian, Dutch, Hindi)
 

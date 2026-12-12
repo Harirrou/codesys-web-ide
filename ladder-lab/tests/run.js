@@ -727,5 +727,36 @@ require('fs').readdirSync(path.join(__dirname, '../js')).map((f) => /^i18n-([a-z
   ['what-is-plc', 'scan-cycle'].forEach((id) => ok(LL.LESSONS.some((l) => l.id === id), 'guided intro lesson ' + id + ' exists'));
   ok(!!LL.CH_BY_ID['first-light'] && LL.CH_BY_ID['first-light'].plant === 'panel' && /NO\(I0\.0\) COIL\(Q0\.0\)/.test(LL.CH_BY_ID['first-light'].solution), 'the first-program tour still fits its task');
 }
+// my PLC: the brand's way of writing our addresses (js/brand-addr.js)
+{
+  require(path.join(__dirname, '..', 'js', 'brand-addr.js'));
+  const want = {
+    tia: { 'I0.3': '%I0.3', 'Q1.0': '%Q1.0', 'M10.7': '%M10.7', MW10: '%MW10', MD20: '%MD20', AIW30: '%IW30', AQW32: '%QW32', MR2: '%MD1008', T0: '', C3: '', 'T0.ET': '' },
+    cds: { 'I0.3': '%IX0.3', 'Q1.0': '%QX1.0', 'M10.7': '%MX10.7', MW10: '%MW10', MD20: '%MD20', AIW30: '%IW30', AQW32: '%QW32', MR2: '', T0: '' },
+    rk: { 'I0.3': 'Local:1:I.Data.3', 'I1.2': 'Local:1:I.Data.10', 'Q0.0': 'Local:2:O.Data.0', 'M0.0': '', MW10: '', T0: '', 'T0.Q': 'T0.DN', 'T0.ET': 'T0.ACC', 'T0.PT': 'T0.PRE', 'C1.CV': 'C1.ACC', 'C1.PV': 'C1.PRE', 'T0.DN': '' },
+    om: { 'I0.3': '0.03', 'I1.2': '1.02', 'Q0.0': '100.00', 'Q1.7': '101.07', 'M0.0': 'W0.00', 'M12.5': 'W12.05', T0: 'T0000', T12: 'T0012', C3: 'C0003', 'T0.ET': '', 'C3.CV': '', MW10: 'D10', MD20: '', AIW30: '' },
+  };
+  want.sch = want.tc = want.cds;
+  Object.keys(want).forEach((b) => Object.keys(want[b]).forEach((a) => ok(LL.brandAddr(a, b) === want[b][a], 'brand address ' + b + ' ' + a + ': got "' + LL.brandAddr(a, b) + '", want "' + want[b][a] + '"')));
+  ['I0.0', 'MW10', 'T0'].forEach((a) => ok(LL.brandAddr(a, 'll') === '' && LL.brandAddr(a, 'nope') === '', 'no brand address without a brand: ' + a));
+  // the scan finds our addresses and leaves brand writing, numbers and bits of a word alone
+  const scan = (s2) => LL.brandAddrScan(s2).join(',');
+  ok(scan('NO(I0.0) COIL(Q0.1), then <b>M10.0</b> and MW10; T0 runs, C12.CV counts. AIW30') === 'I0.0,Q0.1,M10.0,T0,C12.CV,AIW30,MW10' || scan('NO(I0.0) COIL(Q0.1), then <b>M10.0</b> and MW10; T0 runs, C12.CV counts. AIW30').split(',').sort().join(',') === 'AIW30,C12.CV,I0.0,M10.0,MW10,Q0.1,T0', 'address scan finds every kind');
+  ok(scan('%I0.0 %IX0.0 I:0/0 "T0".Q Local:1:I.Data.3 27648.0 MW10.3 16#C0 T#3s B3:0/0 N7:10 fbT0.Q 100.00 W0.00 TON CTU I/O Q&A') === '', 'address scan leaves other writing alone: ' + scan('%I0.0 %IX0.0 I:0/0 "T0".Q Local:1:I.Data.3 27648.0 MW10.3 16#C0 T#3s B3:0/0 N7:10 fbT0.Q 100.00 W0.00 TON CTU I/O Q&A'));
+  // in all the content: two different addresses of ours never become the same brand address
+  const all = new Set();
+  LL.LESSONS.forEach((l) => LL.brandAddrScan(l.title + ' ' + l.body + ' ' + JSON.stringify(l.sims || '').replace(/["\\]/g, ' ')).forEach((a) => all.add(a)));
+  LL.CHALLENGES.forEach((c) => LL.brandAddrScan(c.brief + ' ' + (c.hints || []).join(' ') + ' ' + String(c.solution || '').replace(/[(),]/g, ' ')).forEach((a) => all.add(a)));
+  LL.QUIZ.forEach((q) => LL.brandAddrScan(q.q + ' ' + q.a.join(' ') + ' ' + q.why).forEach((a) => all.add(a)));
+  ok(all.size > 150, 'the content names many addresses: ' + all.size);
+  ['tia', 'rk', 'cds', 'sch', 'tc', 'om'].forEach((b) => {
+    const back = {}; let n = 0;
+    all.forEach((a) => { const x = LL.brandAddr(a, b); if (!x) return; n++; ok(!back[x] || back[x] === a, 'brand ' + b + ': ' + x + ' stands for one address only (' + back[x] + ', ' + a + ')'); back[x] = a; });
+    ok(n > 20, 'brand ' + b + ' writes many addresses its own way: ' + n);
+    ok(LL.brandAddrPairs('I0.0 I0.1 I0.2 I0.3 I0.4 Q0.0 Q0.1 Q0.2 T0.Q T1.Q T2.ET C0.CV', 6, b).length <= 6, 'brand ' + b + ': the list is cut to the limit');
+  });
+  const chips = LL.brandAddrChips([['I0.0', '<b>']]);
+  ok(/&lt;b&gt;/.test(chips) && !/<b>/.test(chips), 'address plates escape their text');
+}
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

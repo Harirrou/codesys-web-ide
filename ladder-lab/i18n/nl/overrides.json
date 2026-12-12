@@ -184,6 +184,15 @@
   "Open my mail app": "Open mijn mail-app",
   "Copy the details": "Kopieer de details",
   "Copied. Paste it into a mail.": "Gekopieerd. Plak het in een mail.",
-  "Start": "Start"
+  "Start": "Start",
+  "Ladder: show the {0} addresses": "Ladder: toon de adressen van {0}",
+  "In {0}": "In {0}",
+  "Also in this task": "Ook in deze taak",
+  "Addresses of this lesson in {0}": "Adressen van deze les in {0}",
+  "Studio 5000 has fixed addresses only for the input and output cards. Memory bits, numbers, timers and counters are tags: you choose the name.": "Studio 5000 heeft alleen vaste adressen voor de ingangs- en uitgangskaarten. Geheugenbits, getallen, timers en tellers zijn tags: u kiest de naam.",
+  "Addresses as in CX-Programmer (CP1 / CJ). Sysmac Studio (NJ / NX) uses variable names for everything.": "Adressen zoals in CX-Programmer (CP1 / CJ). Sysmac Studio (NJ / NX) gebruikt overal variabelenamen.",
+  "In CODESYS you mostly write variable names. The % address ties a variable to a real input or output.": "In CODESYS schrijft u meestal variabelenamen. Het %-adres koppelt een variabele aan een echte ingang of uitgang.",
+  "In TwinCAT you mostly write variable names. The % address ties a variable to a real input or output.": "In TwinCAT schrijft u meestal variabelenamen. Het %-adres koppelt een variabele aan een echte ingang of uitgang.",
+  "Questions about privacy: write to {0}.": "Vragen over privacy: schrijf naar {0}."
  }
 }

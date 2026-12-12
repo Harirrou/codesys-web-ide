@@ -16,11 +16,29 @@
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { /* storage unavailable */ }
   LL.brand = S.brand || 'll';
   S.st = S.st || {}; S.lang = S.lang || {}; S.ui = S.ui && typeof S.ui === 'object' ? S.ui : {}; S.fx = S.fx && typeof S.fx === 'object' ? S.fx : {}; S.tm = S.tm && typeof S.tm === 'object' ? S.tm : {};
+  LL.brandView = !!S.ui.ba;
   let saveT = 0;
   function saveNow() { clearTimeout(saveT); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
   function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 250); }
   window.addEventListener('pagehide', saveNow);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+
+  // ───────────────────────── my PLC: the brand's address next to ours ─────────────────────────
+  // the switch "show my brand's addresses in the ladder": a view only, the program keeps our addresses
+  const baSwitch = () => (LL.brandAddrHas() ? `<button type="button" class="ba-sw${LL.brandView ? ' on' : ''}" data-bav aria-pressed="${LL.brandView ? 'true' : 'false'}"><i aria-hidden="true"></i><span>${LL.tf('Ladder: show the {0} addresses', esc(LL.brandAddrName()))}</span></button>` : '');
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-bav]');
+    if (!b) return;
+    LL.brandView = !LL.brandView; S.ui.ba = LL.brandView ? 1 : 0; save();
+    LL.brandViewApply(document);
+    $$('[data-bav]').forEach((x) => { x.classList.toggle('on', LL.brandView); x.setAttribute('aria-pressed', LL.brandView ? 'true' : 'false'); });
+  });
+  // under the address fields of the selected element: what these addresses are called in the user's PLC
+  const baHint = (cell) => {
+    if (!LL.brandAddrHas()) return '';
+    const pairs = LL.brandAddrPairs(['addr', 'a', 'b', 'src', 'dst'].map((f) => (typeof cell[f] === 'string' ? cell[f] : '')).join(' '), 4);
+    return pairs.length ? `<div class="ba-hint"><span class="ba-l">${LL.tf('In {0}', esc(LL.brandAddrName()))}</span><span class="ba-row">${LL.brandAddrChips(pairs)}</span>${baSwitch()}</div>` : '';
+  };
 
   // ───────────────────────── icons ─────────────────────────
   const I = {
@@ -1558,7 +1576,7 @@
         b.classList.add(ok ? 'right' : 'wrong');
         $$('.opt', area)[q.c].classList.add('right');
         const note = ok && wasMiss ? ' ' + LL.t('<span class="chip ok">removed from your mistakes</span>') + '' : !ok ? ' ' + LL.t('<span class="chip">added to "My mistakes": it will come back</span>') + '' : '';
-        $('.fb', area).innerHTML = `<div class="why"><b>${ok ? 'Correct.' : LL.t('Not quite.')}</b> ${esc(q.why)}${note}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-n>${i + 1 < qs.length ? LL.t('Next') : LL.t('See result')} ${I.arrow}</button></div>`;
+        $('.fb', area).innerHTML = `<div class="why"><b>${ok ? 'Correct.' : LL.t('Not quite.')}</b> ${esc(q.why)}${note}</div>${LL.brandAddrLine(q.q + ' ' + q.a.join(' ') + ' ' + q.why)}<div class="row" style="margin-top:12px"><button class="btn primary" data-n>${i + 1 < qs.length ? LL.t('Next') : LL.t('See result')} ${I.arrow}</button></div>`;
         $('[data-n]', area).onclick = () => { delete area.dataset.lock; i++; show(); };
       }));
     };
@@ -2085,7 +2103,7 @@
           <div class="row"><button class="btn small" data-fadd>${LL.t('+ Field')}</button>${LL.tf('<span class="muted" style="font-size:var(--t-13)">Use it in the ladder as <b>DB{0}.NAME</b>, or for an array <b>DB{1}.NAME[2]</b> / <b>DB{2}.NAME[MW30]</b> (the index from a word). Start values are loaded at every download.</span>', dbc.num, dbc.num, dbc.num)}</div></div>`;
       }
       bar.innerHTML = html;
-      const bs = $('[data-brand]', bar); if (bs) bs.onchange = () => { S.brand = bs.value; save(); this.refresh(); toast(`${LL.t('Block names shown as')} ${LL.BRANDS[bs.value].name}`); };
+      const bs = $('[data-brand]', bar); if (bs) bs.onchange = () => { S.brand = bs.value; LL.brand = S.brand || 'll'; save(); this.refresh(); if (this.ch) this.renderTask(); toast(`${LL.t('Block names shown as')} ${LL.BRANDS[bs.value].name}`); };
       $$('[data-blk]', bar).forEach((b) => (b.onclick = () => { this.blk = b.dataset.blk || null; this.dbSel = null; this.sel = null; this.refresh(); }));
       $$('[data-db]', bar).forEach((b) => (b.onclick = () => { this.dbSel = +b.dataset.db; this.blk = null; this.sel = null; this.refresh(); }));
       const ndb = $('[data-db-new]', bar);
@@ -2479,7 +2497,7 @@
       const swap = ['NO', 'NC', 'P', 'N'].includes(T) ? ['NO', 'NC', 'P', 'N'] : ['COIL', 'NCOIL', 'SET', 'RST'].includes(T) ? ['COIL', 'NCOIL', 'SET', 'RST'] : null;
       box.innerHTML = `<div class="ih"><h3>${esc(title)}</h3>${LL.tf('<span class="muted mono" style="font-size:var(--t-13)">rung {0} · row {1} · col {2}</span>', s.i + 1, s.r + 1, s.c + 1)}</div>
         <p class="desc">${esc(desc)}</p>
-        ${fields ? `<div class="fields">${fields}</div>` : ''}${chips}
+        ${fields ? `<div class="fields">${fields}</div>` : ''}${chips}${baHint(cell)}
         <div class="row">${swap ? swap.map((t) => `<button class="btn small ${t === T ? 'primary' : ''}" data-swap="${t}">${esc((LL.ELEMENT_INFO[t] || [t])[0])}</button>`).join('') : ''}</div>
         <div class="row">${s.c < C - 1 || true ? `<button class="btn small" data-a="c-link">${linkOn ? LL.t('Remove branch on the right') : LL.t('Branch down from the right side')}</button>` : ''}<button class="btn small" data-a="c-del" style="color:var(--danger)">${LL.t('Delete')}</button></div>`;
       const apply = (f, v, inp) => {
@@ -2539,8 +2557,13 @@
       if (!box) return;
       const tags = this.tags();
       const plant = this.plant;
-      const io = plant.inputs.map((d) => d.kind === 'sel3' ? `<tr><td>${d.addr} / ${d.addr2}</td><td>${esc(d.name)} ${LL.tf('<span class="kind">selector: {0} = MANUAL, {1} = AUTO</span>', d.addr, d.addr2)}</td></tr>` : `<tr><td>${d.addr}</td><td>${esc(tags[d.addr] || d.name)} <span class="kind">${d.kind === 'pbnc' ? LL.t('NC button') : d.kind === 'pb' ? LL.t('NO button') : d.kind === 'sw' ? LL.t('switch') : LL.t('sensor')}</span></td></tr>`)
-        .concat(plant.outputs.map((o) => `<tr><td>${o.addr}</td><td>${esc(tags[o.addr] || o.name)} <span class="kind">${LL.t('output')}</span></td></tr>`)).join('');
+      const bOn = LL.brandAddrHas(), bTd = (a, a2) => (bOn ? `<td class="io-br">${esc(LL.brandAddr(a) || '')}${a2 ? ' / ' + esc(LL.brandAddr(a2) || '') : ''}</td>` : '');
+      const io = (bOn ? `<tr class="io-h"><th>PLC Start</th><th>${LL.t('Name')}</th><th>${esc(LL.brandAddrName())}</th></tr>` : '') + plant.inputs.map((d) => d.kind === 'sel3' ? `<tr><td>${d.addr} / ${d.addr2}</td><td>${esc(d.name)} ${LL.tf('<span class="kind">selector: {0} = MANUAL, {1} = AUTO</span>', d.addr, d.addr2)}</td>${bTd(d.addr, d.addr2)}</tr>` : `<tr><td>${d.addr}</td><td>${esc(tags[d.addr] || d.name)} <span class="kind">${d.kind === 'pbnc' ? LL.t('NC button') : d.kind === 'pb' ? LL.t('NO button') : d.kind === 'sw' ? LL.t('switch') : LL.t('sensor')}</span></td>${bTd(d.addr)}</tr>`)
+        .concat(plant.outputs.map((o) => `<tr><td>${o.addr}</td><td>${esc(tags[o.addr] || o.name)} <span class="kind">${LL.t('output')}</span></td>${bTd(o.addr)}</tr>`)).join('');
+      // the other addresses the task text names (memory bits, words, timers), in the brand's writing
+      const ioSet = new Set(); plant.inputs.forEach((d) => { ioSet.add(d.addr); if (d.addr2) ioSet.add(d.addr2); }); plant.outputs.forEach((o) => ioSet.add(o.addr));
+      const bMore = bOn ? LL.brandAddrPairs(ch.brief + ' ' + (ch.hints || []).slice(0, this.hint).join(' '), 40).filter((p) => !ioSet.has(p[0])).slice(0, 8) : [];
+      const bFoot = bOn ? `<div class="io-ba">${bMore.length ? `<p><span class="ba-l">${LL.t('Also in this task')}</span><span class="ba-row">${LL.brandAddrChips(bMore)}</span></p>` : ''}${LL.brandAddrNote() ? `<p class="my-n">${esc(LL.brandAddrNote())}</p>` : ''}${baSwitch()}</div>` : '';
       const PP = this.pathOf(), pIdx = PP ? PP.all.indexOf(ch.id) : -1;
       const fxi = LL.isFix(ch) ? LL.fixCase(ch) : null, fxs = fxi ? fxGet(ch.id) : null, dj = ch.day ? LL.DAY_BY_ID[ch.day.id] : null;
       const head = dj ? `${LL.tf('<span class="plate fx-plate" style="--tc:#b45309">{0} · Job {1} of {2}</span><a class="chip" href="#day">{3} The day</a>', ch.day.time, ch.day.no, dj.jobs.length, I.back)}` : fxi ? `${LL.tf('<span class="plate fx-plate" style="--tc:{0}">Case {1} · {2}</span><a class="chip" href="#fixit">{3} All cases</a>', LL.FIX_RANKS[fxi.f.rank].color, String(fxi.no).padStart(2, '0'), LL.FIX_RANKS[fxi.f.rank].name, I.back)}` : `${LL.tf('<span class="plate">Challenge · Level {0}</span>', ch.level)}${PP ? `<a class="chip" href="#path-${PP.id}">${esc(PP.short)} · ${pIdx + 1}/${PP.all.length}</a>` : ''}`;
@@ -2551,7 +2574,7 @@
         <p class="brief">${ch.brief}</p>
         ${this._carried ? `<p class="dy-carry">${LL.t('The program in the PLC is yours, from the job before.')}</p>` : ''}
         ${ch.charts ? `<div class="tm-task">${LL.Timing.taskHtml(ch)}</div>` : ''}
-        <details class="card" style="background:var(--surface-2)"><summary class="panel-title" style="cursor:pointer">${LL.t('I/O list ·')} ${esc(plant.name)}</summary><table class="iotable">${io}</table></details>
+        <details class="card" style="background:var(--surface-2)"><summary class="panel-title" style="cursor:pointer">${LL.t('I/O list ·')} ${esc(plant.name)}</summary><table class="iotable${bOn ? ' io3' : ''}">${io}</table>${bFoot}</details>
         ${ch.hints.slice(0, this.hint).map((t, k) => `<div class="hint">${LL.tf('<b>Hint {0}.</b>', k + 1)} ${esc(t)}</div>`).join('')}
         ${ch.kind === 'diagnose' ? `<div class="diag"><h3>${LL.t('What is wrong?')}</h3>${ch.options.map((o, k) => `<button class="diag-opt" data-opt="${k}">${esc(o.t)}</button>`).join('')}<div class="diag-res"></div></div>` : ''}
         <div class="row" ${ch.kind === 'diagnose' ? 'style="display:none"' : ''}>

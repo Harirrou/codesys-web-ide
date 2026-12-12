@@ -181,6 +181,15 @@
   "The app sends nothing by itself. These lines are put in the mail so the problem can be found:": "La app no envía nada por sí sola. Estas líneas se ponen en el correo para poder encontrar el problema:",
   "Open my mail app": "Abrir mi app de correo",
   "Copy the details": "Copiar los detalles",
-  "Copied. Paste it into a mail.": "Copiado. Pégalo en un correo."
+  "Copied. Paste it into a mail.": "Copiado. Pégalo en un correo.",
+  "Ladder: show the {0} addresses": "Ladder: mostrar las direcciones de {0}",
+  "In {0}": "En {0}",
+  "Also in this task": "También en esta tarea",
+  "Addresses of this lesson in {0}": "Direcciones de esta lección en {0}",
+  "Studio 5000 has fixed addresses only for the input and output cards. Memory bits, numbers, timers and counters are tags: you choose the name.": "Studio 5000 solo tiene direcciones fijas para las tarjetas de entradas y salidas. Los bits de memoria, los números, los temporizadores y los contadores son tags: usted elige el nombre.",
+  "Addresses as in CX-Programmer (CP1 / CJ). Sysmac Studio (NJ / NX) uses variable names for everything.": "Direcciones como en CX-Programmer (CP1 / CJ). Sysmac Studio (NJ / NX) usa nombres de variables para todo.",
+  "In CODESYS you mostly write variable names. The % address ties a variable to a real input or output.": "En CODESYS se escriben sobre todo nombres de variables. La dirección % une una variable a una entrada o salida real.",
+  "In TwinCAT you mostly write variable names. The % address ties a variable to a real input or output.": "En TwinCAT se escriben sobre todo nombres de variables. La dirección % une una variable a una entrada o salida real.",
+  "Questions about privacy: write to {0}.": "Preguntas sobre privacidad: escriba a {0}."
  }
 }
