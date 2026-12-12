@@ -83,7 +83,8 @@
       + (k ? `<text class="lr-top" x="${cx}" y="${y - 14.5}">${code}</text><text class="lr-k" x="${cx}" y="${y + 3.6}">${k}</text>` : `<text class="lr-k" x="${cx}" y="${y + 3.4}">${code}</text>`)
       + '</svg>';
   };
-  const BRAND_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="var(--ink)"/><path d="M8 6.5v19M24 6.5v19" stroke="var(--surface)" stroke-width="2.3" stroke-linecap="round"/><path d="M8 12.2h6.2" stroke="var(--power-bright)" stroke-width="2.3" stroke-linecap="round"/><path d="M14.4 8.4v7.6" stroke="var(--power-bright)" stroke-width="2.2"/><path d="M17.6 8.4v7.6" stroke="var(--surface)" stroke-width="2.2"/><path d="M17.8 12.2H24" stroke="var(--wire)" stroke-width="1.9" stroke-linecap="round"/><path d="M8 20h16" stroke="var(--wire)" stroke-opacity=".6" stroke-width="1.9" stroke-linecap="round"/></svg>';
+  // the mark: P and S as one stroke each, in the colours of a live rung (rail, energised wire, output)
+  const BRAND_SVG = '<svg class="ps-mark" viewBox="0 0 46 30" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="skewX(-10) translate(5 0)"><path d="M5 3.5v23" stroke="var(--ink)" stroke-width="3.8"/><path d="M5 6h8.6a6.2 6.2 0 0 1 0 12.4H5" stroke="var(--power-bright)" stroke-width="3.8"/><path d="M34.5 9.4C32.4 5.4 21.6 5 21.6 10.3c0 5.2 13.6 3.4 13.6 9.6 0 5.5-11.4 5.3-14.6.6" stroke="var(--top-bg, var(--surface))" stroke-width="7.6"/><path d="M34.5 9.4C32.4 5.4 21.6 5 21.6 10.3c0 5.2 13.6 3.4 13.6 9.6 0 5.5-11.4 5.3-14.6.6" stroke="var(--accent-bg)" stroke-width="3.8"/></g></svg>';
 
   // ───────────────────────── theme ─────────────────────────
   // the Android app paints the area behind the system bars in the colour of our top bar
@@ -336,7 +337,7 @@
   // puts another program there goes through labReplace(): it asks first when the learner's program would
   // be lost, and the Lab then shows an Undo bar. My programs (S.saved) keeps up to 50 named copies.
   Object.assign(I, {
-    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+    search: '<svg class="ic-find" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="10.4" cy="10.4" r="7.4" stroke-width="2"/><path d="M5.2 10.4h2.9M12.7 10.4h2.9" stroke-width="1.7"/><path class="cf" d="M8.4 7.4v6M12.4 7.4v6" stroke-width="2.1"/><path d="M16 16l5.2 5.2" stroke-width="2.8"/></svg>',
     folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
     download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
     upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>',
@@ -834,7 +835,7 @@
         <div class="card hero-demo"><div class="demo-cap">${LL.t('<span class="eyebrow">Try it now: tap START, then STOP</span>')}</div><div class="demo"></div></div>
       </section>
       ${TOPICS.length ? `<section class="tp-home" id="topics"><div class="sec-head"><div><h2>${LL.t('Topics')}</h2><p>${LL.t('Tap a rung to close its contact: the group opens.')}</p></div><span class="sec-n">${TOPICS.length}</span></div><div class="tp-index"></div></section>` : ''}
-      <div class="sec-head"><h2>${LL.t('Your progress')}</h2><span class="sec-n">${d.l}/${LL.LESSONS.length} lessons · ${d.c}/${LL.CHALLENGES.length} tasks</span></div>
+      <div class="sec-head"><h2>${LL.t('Your progress')}</h2><span class="sec-n">${d.l}/${LL.LESSONS.length} ${LL.t('Lessons').toLowerCase()} · ${d.c}/${LL.CHALLENGES.length} ${LL.t('Tasks').toLowerCase()}</span></div>
       <div class="levels-strip"></div>
       <div class="sec-head"><h2>${LL.t('Ways to practise')}</h2><span class="sec-n">12</span></div>
       <div class="paths">
@@ -858,6 +859,7 @@
       </section>
       <p class="app-foot">${LL.tf('<a href="#about">About, privacy and licences</a><span>{0} {1}</span>', esc(LL.APP.name), esc(LL.APP.version))}</p>
     </div>`);
+    G.home(el);
     main().appendChild(el);
     workBox(el);
     new MiniSim($('.demo', el), { program: 'RUNG Start/stop with seal-in\nNO(I0.3) | NO(I0.0) | COIL(Q0.0)\n. NO(Q0.0)', inputs: { 'I0.0': { name: 'START', kind: 'pb' }, 'I0.3': { name: 'STOP', kind: 'pbnc' } }, outputs: { 'Q0.0': LL.t('Motor') } }, { label: LL.t('Live rung'), noOpen: true });
@@ -1051,8 +1053,10 @@
       b.onclick = () => labReplace({ lang: spec.lang === 'st' ? 'st' : 'ld', text: spec.program, plant: spec.plant, name: progName(spec.lang === 'st' ? 'st' : 'ld', spec.program) });
       o.appendChild(b);
     });
+    G.lesson(el, l);
     $('[data-done]', el).onclick = () => {
       S.lessons[l.id] = 1; save();
+      if (G.lessonDone(l.id)) return;
       if (next) location.hash = lhref(next).slice(1);
       else if (T) { toast(`${LL.tf('All lessons of {0} done. Now try its tasks.', T.title)}`, { ms: 4000 }); location.hash = 'topic-' + T.id; }
       else { toast(LL.t('Course complete. Well done!')); location.hash = 'learn'; }
@@ -2563,7 +2567,7 @@
         b.classList.add(o.ok ? 'good' : 'bad');
         if (o.ok) {
           res.innerHTML = `<div class="passed-banner">${LL.tf('<span>Found it! {0}</span>', esc(o.why))}${this.nextCh() ? `${LL.tf('<a class="btn small" href="#ch-{0}">Next {1}: {2} {3}</a>', this.nextCh().id, dj ? 'job' : 'case', esc(this.nextCh().title), I.arrow)}` : ''}</div><div class="hint">${LL.t('<b>How a technician proves it:</b>')} ${esc(ch.proof)}</div>`;
-          fxSolve(ch.id); S.ch[ch.id] = 1; save(); this.renderTaskBadge(); const fs = $('.fx-status', box); if (fs) fs.innerHTML = `${(fxStars(ch))}${LL.t('<span>Solved</span>')}`; toast(LL.t('Fault found!'));
+          fxSolve(ch.id); S.ch[ch.id] = 1; save(); G.done('c', ch.id); this.renderTaskBadge(); const fs = $('.fx-status', box); if (fs) fs.innerHTML = `${(fxStars(ch))}${LL.t('<span>Solved</span>')}`; toast(LL.t('Fault found!'));
         } else { if (!S.ch[ch.id]) fxNote(ch.id, 'h', (fxGet(ch.id).h || 0) + 1); const fs = $('.fx-status', box); if (fs && !S.ch[ch.id]) fs.innerHTML = `${(fxStars(ch))}${LL.t('<span>A wrong answer costs a star</span>')}`; res.innerHTML = `<div class="res bad"><span class="ri">×</span><div>${LL.t('<b>Not this one.</b>')}<div class="rm">${esc(o.why)}</div></div></div>`; }
       }));
     }
@@ -2583,7 +2587,7 @@
       box.innerHTML = (allOk ? `<div class="passed-banner"><span>${fix ? `${LL.tf('Fixed. All {0} tests passed.', res.length)}` : `${LL.tf('All {0} tests passed. Machine commissioned!', res.length)}`}</span>${this.nextCh() ? `<a class="btn small" href="#ch-${this.nextCh().id}">${dj ? LL.t('Next job') : fix ? LL.t('Next case') : this.pathOf() ? LL.t('Next in the path') : LL.t('Next challenge')}: ${esc(this.nextCh().title)} ${I.arrow}</a>` : dj ? `${LL.tf('<a class="btn small" href="#day">To the hand-over {0}</a>', I.arrow)}` : ''}</div>` + why : '') +
         res.map((r, k) => `<div class="res ${r.ok ? 'ok' : 'bad'}"><span class="ri">${r.ok ? '✓' : '×'}</span><div><b>${esc(r.name)}</b>${r.ok ? '' : `<div class="rm">${esc(r.msg)}</div><ol class="steps-list">${this.ch.tests[k].steps.map((st) => `<li>${esc(LL.describeStep(st, tags))}</li>`).join('')}</ol>`}${canWatch ? `<div><button type="button" class="btn small lt-watch" data-watch="${k}" title="${LL.t('Run the steps of this test live on the machine')}">${I.play} ${LL.t('Watch this test')}${r.ok ? '' : ' fail'}</button></div>` : ''}</div></div>`).join('');
       box.onclick = (e) => { const b = e.target.closest('[data-watch]'); if (b) LL.LabTools.replay(this, +b.dataset.watch); };
-      if (allOk) { S.ch[this.ch.id] = 1; save(); this.renderTaskBadge(); const fs = $('.fx-status', this.el); if (fs) fs.innerHTML = `${(fxStars(this.ch))}${LL.t('<span>Solved</span>')}`; toast(dj ? LL.t('Job done!') : fix ? LL.t('Case solved!') : LL.t('Challenge passed!')); }
+      if (allOk) { S.ch[this.ch.id] = 1; save(); G.taskDone(this); this.renderTaskBadge(); const fs = $('.fx-status', this.el); if (fs) fs.innerHTML = `${(fxStars(this.ch))}${LL.t('<span>Solved</span>')}`; toast(dj ? LL.t('Job done!') : fix ? LL.t('Case solved!') : LL.t('Challenge passed!')); }
       else toast(`${(res.filter((r) => !r.ok).length)} ${LL.t('test(s) failed. See the details.')}`);
       if (this.view !== 'task' && window.innerWidth <= 1000) this.setView('task');
     }
@@ -2806,6 +2810,8 @@
 
   // ───────────────────────── router ─────────────────────────
   let current = '';
+  // guided mode, My PLC, streak and badges, the Lab tour, Report a problem: js/guide.js
+  const G = LL.Guide.init({ S, save, saveNow, h, $, $$, esc, modal, toast, I, main, rerender: () => { current = ''; route(); } });
   function route() {
     const hsh = (location.hash || '#home').slice(1) || 'home';
     if (hsh === current) return;
@@ -2818,7 +2824,7 @@
     const isTopic = hsh.startsWith('topic-') && own(LL.TOPIC_BY_ID, hsh.slice(6));
     const chId = hsh.startsWith('ch-') && own(LL.CH_BY_ID, hsh.slice(3)) ? hsh.slice(3) : '';
     let tab = 'home'; // topic pages live on Home ("Explore by topic"): their "All topics" link goes there too
-    if (hsh === 'learn' || hsh.startsWith('lesson-') || hsh === 'glossary' || hsh === 'cheat') tab = 'learn';
+    if (hsh === 'learn' || hsh.startsWith('lesson-') || hsh.startsWith('check-') || hsh === 'glossary' || hsh === 'cheat') tab = 'learn';
     else if (hsh === 'lab') tab = 'lab';
     else if (hsh === 'circuits' || hsh.startsWith('circuit-')) tab = 'circuits';
     else if (hsh === 'timing' || hsh.startsWith('timing-') || hsh === 'day' || (chId && (LL.CH_BY_ID[chId].day || LL.CH_BY_ID[chId].charts))) tab = 'challenges';
@@ -2839,7 +2845,9 @@
     else if (hsh === 'timing' || hsh.startsWith('timing-')) pageTiming(hsh.slice(7));
     else if (hsh === 'day') pageDay();
     else if ((hsh === 'memory' || hsh.startsWith('memory-')) && LL.MemPage) LL.MemPage(m, hsh.slice(7));
-    else if (chId) new Lab({ challenge: LL.CH_BY_ID[chId] });
+    else if (chId) G.labReady(new Lab({ challenge: LL.CH_BY_ID[chId] }));
+    else if (hsh.startsWith('check-')) G.pageCheck(hsh.slice(6));
+    else if (hsh === 'place') G.pagePlace();
     else if (hsh === 'quiz' || hsh.startsWith('quiz-')) pageQuiz(hsh.slice(5));
     else if (hsh === 'glossary') pageGlossary();
     else if (hsh === 'oral' && LL.Extra) LL.Extra.oral(m);
@@ -2867,7 +2875,7 @@
   function shell() {
     document.body.insertAdjacentHTML('afterbegin', `
       <header class="top"><div class="wrap">
-        ${LL.tf('<a class="brand" href="#home" aria-label="PLC Start home">{0}<span>PLC <b>Start</b></span></a>', BRAND_SVG)}
+        <a class="brand" href="#home" aria-label="PLC Start: ${LL.t('Home')}" title="PLC Start">${BRAND_SVG}</a>
         <nav class="nav">${LL.t('<a data-tab="learn" href="#learn">Learn</a><a data-tab="lab" href="#lab">Lab</a><a data-tab="circuits" href="#circuits">Circuits</a><a data-tab="path" href="#path">Path</a><a data-tab="challenges" href="#challenges">Challenges</a><a data-tab="fixit" href="#fixit">Fix it</a><a data-tab="quiz" href="#quiz">Quiz</a><a href="#glossary">Glossary</a>')}</nav>
         <span class="spacer"></span><span class="xp"></span>
         <a class="iconbtn srch-btn" data-tab="search" href="#search" aria-label="${LL.t('Search')}" title="${LL.t('Search (key /)')}">${I.search}</a>

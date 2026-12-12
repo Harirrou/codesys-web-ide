@@ -373,7 +373,7 @@ tr.hwr-pathrow > td{padding:0!important;background:var(--surface-2)}
     initVals();
 
     function load() {
-      const blank = { brand: 'siemens', mods: new Array(NS).fill(null) };
+      const blank = { brand: (LL.brandPick ? LL.brandPick((k) => !!BNAME[k], 'siemens') : 'siemens'), mods: new Array(NS).fill(null) };
       try {
         const o = JSON.parse(localStorage.getItem(STORE) || 'null');
         if (!o || !Array.isArray(o.mods)) return blank;

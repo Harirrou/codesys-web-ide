@@ -96,7 +96,7 @@
 
   /* ───────── state ───────── */
   function start() {
-    return { brand: 'siemens', mode: 'edit', scr: 'main', sel: 0, next: 1, ranOk: false, cap: '', capKind: '',
+    return { brand: (LL.brandPick ? LL.brandPick((k) => !!BR[k], 'siemens') : 'siemens'), mode: 'edit', scr: 'main', sel: 0, next: 1, ranOk: false, cap: '', capKind: '',
       screens: { main: { bg: 'blue', lvl: 0, els: [] }, set: { bg: 'blue', lvl: 0, els: [] } } };
   }
   function cleanEl(e) {

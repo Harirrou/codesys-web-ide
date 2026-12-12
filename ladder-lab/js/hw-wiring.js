@@ -539,7 +539,7 @@
     root.className = 'hw-box hw-wiring';
     const uid = 'hww' + ++uidN;
 
-    const DEF = { brand: 'siemens', mode: 'in', inCard: 'sinking', dev: 'pnp', bleed: false, outCard: 'pnp', load: 'lamp24', ret: '0v', diode: false, ipr: false, done: {} };
+    const DEF = { brand: (LL.brandPick ? LL.brandPick((k) => !!BR[k], 'siemens') : 'siemens'), mode: 'in', inCard: 'sinking', dev: 'pnp', bleed: false, outCard: 'pnp', load: 'lamp24', ret: '0v', diode: false, ipr: false, done: {} };
     let c = load();
     const restored = Object.keys(c.done).length > 0;
     let wantScroll = true, powered = false, phase = 'on', res = null, timers = [], cur = null, cap = null, capOpen = false;

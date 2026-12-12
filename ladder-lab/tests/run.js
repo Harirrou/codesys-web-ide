@@ -707,5 +707,25 @@ require('fs').readdirSync(path.join(__dirname, '../js')).map((f) => /^i18n-([a-z
   if (r.status !== 0) console.log((r.stdout || '').split('\n').filter((l) => /FAIL/.test(l)).slice(0, 15).join('\n'));
   if (m) pass += +m[1];
 });
+// guided mode: the questions after a lesson (js/guide-data.js, made by tools/guide-q.js) and the placement test point at real questions
+{
+  require(path.join(__dirname, '..', 'js', 'guide-data.js'));
+  const GQ = LL.GUIDE_Q || {}, ids = Object.keys(GQ);
+  ok(ids.length >= 50, 'guided mode has questions for at least 50 lessons');
+  ids.forEach((id) => {
+    const l = LL.LESSONS.find((x) => x.id === id);
+    ok(!!l, 'guide questions: lesson ' + id + ' exists');
+    ok(GQ[id].length >= 2 && GQ[id].length <= 3 && new Set(GQ[id]).size === GQ[id].length, 'guide questions: 2 or 3 different questions for ' + id);
+    GQ[id].forEach((k) => ok(!!LL.QUIZ[k] && (!l || LL.QUIZ[k].l <= l.level + 1), 'guide questions: question ' + k + ' fits lesson ' + id));
+  });
+  const src = require('fs').readFileSync(path.join(__dirname, '..', 'js', 'guide.js'), 'utf8');
+  const place = [...src.matchAll(/\{ to: (\d+), q: \[([\d, ]+)\] \}/g)];
+  ok(place.length === 4, 'placement test has 4 blocks');
+  const st = LL.PATH_BY_ID.ladder.stages; let prevTo = -1, prevL = 0;
+  place.forEach((m) => { const to = +m[1]; ok(to > prevTo && to < st.length, 'placement block starts at a later stage: ' + to); prevTo = to;
+    m[2].split(',').map(Number).forEach((k) => { ok(!!LL.QUIZ[k], 'placement question ' + k + ' exists'); if (LL.QUIZ[k]) { ok(LL.QUIZ[k].l >= prevL, 'placement questions rise in level: ' + k); prevL = LL.QUIZ[k].l; } }); });
+  ['what-is-plc', 'scan-cycle'].forEach((id) => ok(LL.LESSONS.some((l) => l.id === id), 'guided intro lesson ' + id + ' exists'));
+  ok(!!LL.CH_BY_ID['first-light'] && LL.CH_BY_ID['first-light'].plant === 'panel' && /NO\(I0\.0\) COIL\(Q0\.0\)/.test(LL.CH_BY_ID['first-light'].solution), 'the first-program tour still fits its task');
+}
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

@@ -497,7 +497,7 @@
     let log = [], recs = [], cap = null, capOpen = false, verdict = {}, mSel = P.mSel, runT = 0, runState = {};
 
     function load() {
-      const d = { brand: BR[LL.brand] ? LL.brand : 'tia', done: {}, tab: 'circ', mSel: 1, mot: { 1: { c: null, ol: MOT[1].start }, 2: { c: null, ol: MOT[2].start } } };
+      const d = { brand: (LL.brandPick ? LL.brandPick((k) => !!BR[k], 'tia') : 'tia'), done: {}, tab: 'circ', mSel: 1, mot: { 1: { c: null, ol: MOT[1].start }, 2: { c: null, ol: MOT[2].start } } };
       try {
         const o = JSON.parse(localStorage.getItem(STORE) || 'null');
         if (!o || typeof o !== 'object') return d;

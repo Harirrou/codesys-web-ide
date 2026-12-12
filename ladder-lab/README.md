@@ -70,6 +70,8 @@ js/ladderview.js  SVG ladder renderer with live power flow
 js/circuit.js     Circuit Lab engine: current paths, contactors, timers, short circuits, machines, tasks and test runner
 js/circuit-ui.js  Circuit Lab pages: task list, schematic editor with IEC symbols, live view, machine drawings
 js/pages-extra.js interview practice out loud (#oral) and the cheat sheet (#cheat)
+js/guide.js       guided mode, welcome choice, My PLC, streak and badges, first-program tour, report a problem
+js/guide-data.js  the quiz questions asked after each lesson in guided mode (made by tools/guide-q.js)
 js/calc.js        calculators (#calc): one entry per calculator (fields, run, notes), one page draws them all
 js/calc-proj.js   the Projects group (whole jobs: tanks, pumps, pipes, air, lines) and the moving pictures of the calculators
 js/lab-tools.js   Lab debug tools: cross-reference list, trend chart, watch a test live
@@ -149,6 +151,28 @@ The look comes from the control cabinet and its drawings, and it lives in the to
 - **Explanation before the simulator.** In five lessons the "Try it" simulator sits after the sections that explain its words.
 - **Phone sizes.** The top bar and all main pages are checked at 320, 360, 390 and 411 px, with normal and 130 % text.
 
+
+## Guided mode, My PLC, streak and badges (1.18.0)
+
+- **Header.** The wordmark is gone: the mark is a "PS" monogram in the colours of a live rung (rail, energised
+  wire, output). The search icon is a lens with a ladder contact inside. Page titles are smaller and hang on a
+  two-colour rail; section titles start with a small closed contact.
+- **Guided mode** (`js/guide.js`). At the first start the app asks three things: guided or free, where to start
+  (new, some experience, advanced, a placement test of 8 questions, or any stage), and which PLC brand. Guided
+  mode shows one **Next step** on Home: lesson, then 2 or 3 questions about that lesson (`#check-<lesson>`),
+  then its tasks, stage by stage along the ladder path. Nothing is locked; every step can be skipped. A stage
+  is drawn as a ladder: one contact per step, closed and green when done, a coil at the end.
+- **Questions per lesson** live in `js/guide-data.js`, made by `node tools/guide-q.js` (shared words between the
+  lesson and the question, plus a hand-made list). Run the tool again when `LL.QUIZ` changes: it stores indexes.
+- **First program.** In the task `first-light` a tour puts a ring on the next thing to tap (contact, box, coil,
+  box, hold PB1, Run tests). It watches the real Lab, so every step is done by the user.
+- **My PLC.** The brand chosen at the start is the same value as "Names as" in the Lab (`S.brand`). Each lesson
+  shows a small table with the names of that brand for what the lesson uses (rows of `LL.BRAND_XREF`), and the
+  hardware simulators open on that brand (`LL.brandPick`). Lesson texts and Lab programs keep the neutral names.
+- **Streak and badges.** Home shows a CTU block that counts days in a row with at least one finished step, and
+  twelve coils as badges (lessons, tasks, days). All of it is stored with the progress, on the device.
+- **Report a problem.** Home and every lesson have a link that opens the mail app with a message to the support
+  address; page, version, language, brand, screen size and device are filled in. The app itself sends nothing.
 
 ## Languages (English, French, Spanish, Italian, Dutch, Hindi)
 

@@ -370,7 +370,7 @@
   // ───────── the wall with two tags, the missions and the brand switch (lesson widget and first tab of the page)
   function mountWall(box) {
     css(); box.classList.add('hw-mem');
-    const st = { brand: WALL.includes(store().brand) || store().brand === 'ab' ? store().brand : 's7', mem: new Uint8Array(BYTES), mbits: new Uint8Array(16), A: null, B: null, hit: null, txt: { A: '', B: '' }, msg: null, pick: null, cur: 0 };
+    const st = { brand: WALL.includes(store().brand) || store().brand === 'ab' ? store().brand : (LL.brandPick ? LL.brandPick((k) => WALL.includes(k) || k === 'ab', 's7') : 's7'), mem: new Uint8Array(BYTES), mbits: new Uint8Array(16), A: null, B: null, hit: null, txt: { A: '', B: '' }, msg: null, pick: null, cur: 0 };
     const ab = { run: 0, count: 0, total: 0 };
     const doneOf = () => (store().done || {})[st.brand] || [];
     const L = MW.label;

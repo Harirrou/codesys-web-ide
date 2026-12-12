@@ -447,7 +447,7 @@
     const uid = 'hwd' + ++uidN;
 
     // saved: brand, solved faults, current fault
-    let brand = 'tia', done = {}, cur = 0;
+    let brand = (LL.brandPick ? LL.brandPick((k) => !!BR[k], 'tia') : 'tia'), done = {}, cur = 0;
     try {
       const o = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (o) {
