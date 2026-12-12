@@ -12,7 +12,8 @@ asks something that is not here, answer what is true for the app (it collects no
 | `upload-key.jks` + its password | Your **upload key**. Keep both in a safe place (and a copy somewhere else). Every update must be signed with it. Never put it in a public place. |
 
 Facts about the build: application id `com.tryplc.app`, version `1.1.0`, version code `1`, minimum Android 8.0 (API 26),
-target Android 16 (API 36), no permission at all.
+target Android 16 (API 36). Permissions: notifications (asked only when the user turns on the daily reminder)
+and "run at startup" (to set the reminder again after a restart). No internet permission.
 
 **The application id is for ever.** After the first upload `com.tryplc.app` can never be changed.
 If you want another one (the habit is your own domain turned around, for example `com.yourdomain.plcstart`),

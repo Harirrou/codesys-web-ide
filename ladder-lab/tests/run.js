@@ -727,6 +727,19 @@ require('fs').readdirSync(path.join(__dirname, '../js')).map((f) => /^i18n-([a-z
   ['what-is-plc', 'scan-cycle'].forEach((id) => ok(LL.LESSONS.some((l) => l.id === id), 'guided intro lesson ' + id + ' exists'));
   ok(!!LL.CH_BY_ID['first-light'] && LL.CH_BY_ID['first-light'].plant === 'panel' && /NO\(I0\.0\) COIL\(Q0\.0\)/.test(LL.CH_BY_ID['first-light'].solution), 'the first-program tour still fits its task');
 }
+// the Android app: never the internet; notifications only for the daily reminder, whose receiver is not open to other apps
+{
+  const fs = require('fs'), A = path.join(__dirname, '..', 'android');
+  const man = fs.readFileSync(path.join(A, 'AndroidManifest.xml'), 'utf8');
+  const perms = [...man.matchAll(/uses-permission android:name="([^"]+)"/g)].map((m) => m[1]).sort().join(',');
+  ok(perms === 'android.permission.POST_NOTIFICATIONS,android.permission.RECEIVE_BOOT_COMPLETED', 'android permissions are only notifications and boot: ' + perms);
+  ok(/<receiver android:name="\.Reminder" android:exported="false">/.test(man), 'the reminder receiver is not exported');
+  const rem = fs.readFileSync(path.join(A, 'java', 'com', 'tryplc', 'app', 'Reminder.java'), 'utf8'), act = fs.readFileSync(path.join(A, 'java', 'com', 'tryplc', 'app', 'MainActivity.java'), 'utf8');
+  ok(!/setExact|SCHEDULE_EXACT_ALARM|USE_EXACT_ALARM/.test(rem + man), 'the reminder uses an inexact alarm (no special permission)');
+  ok(/FLAG_IMMUTABLE/.test(rem) && fs.existsSync(path.join(A, 'res', 'drawable', 'ic_stat_ps.xml')), 'reminder intents are immutable and the status bar icon exists');
+  const g = fs.readFileSync(path.join(__dirname, '..', 'js', 'guide.js'), 'utf8');
+  ['remindState', 'remindSet', 'remindDone', 'remindAsk', 'remindSettings', 'remindTest'].forEach((f) => ok(new RegExp('public \\w+ ' + f + '\\(').test(act) && g.includes(f + '('), 'bridge method ' + f + ' exists on both sides'));
+}
 // my PLC: the brand's way of writing our addresses (js/brand-addr.js)
 {
   require(path.join(__dirname, '..', 'js', 'brand-addr.js'));

@@ -6,6 +6,10 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.app.NotificationManager;
+import android.provider.Settings;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -50,7 +54,8 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/index.html";
-    private static final int REQ_OPEN = 1, REQ_SAVE = 2;
+    private static final int REQ_OPEN = 1, REQ_SAVE = 2, REQ_NOTIFY = 3;
+    private static final String NOTIFY = "android.permission.POST_NOTIFICATIONS";
     private static final Map<String, String> MIME = new HashMap<>();
     static {
         MIME.put("html", "text/html"); MIME.put("js", "text/javascript"); MIME.put("css", "text/css");
@@ -129,6 +134,7 @@ public class MainActivity extends Activity {
             }
         });
         if (state == null || web.restoreState(state) == null) web.loadUrl(START);
+        Reminder.schedule(this);   // the daily reminder, if it is on: set again (after an update or a force stop)
     }
 
     /** One file of the web app from the assets folder of the APK. */
@@ -210,7 +216,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** What the page may call: window.LLAndroid.save(name, text, type), print(), bars(colour, dark) and nav(). */
+    /** What the page may call: window.LLAndroid.save(name, text, type), print(), bars(colour, dark), nav() and remind…(). */
     private class Bridge {
         @JavascriptInterface
         public void save(final String name, final String text, final String type) {
@@ -256,6 +262,62 @@ public class MainActivity extends Activity {
             });
         }
 
+        // ── the daily reminder (see Reminder.java). The page chooses the time and gives the texts in its language. ──
+
+        /** The state as JSON: {"on":true,"h":19,"m":0,"ok":true}. ok = notifications are allowed now. */
+        @JavascriptInterface
+        public String remindState() {
+            SharedPreferences p = Reminder.prefs(MainActivity.this);
+            return "{\"on\":" + p.getBoolean("on", false) + ",\"h\":" + p.getInt("h", 19) + ",\"m\":" + p.getInt("m", 0) + ",\"ok\":" + canNotify() + "}";
+        }
+
+        /** Turn on or off, at h:m. tStreak has {0} for the days in a row. */
+        @JavascriptInterface
+        public void remindSet(boolean on, int h, int m, String title, String tPlain, String tStreak, String chan) {
+            Reminder.prefs(MainActivity.this).edit().putBoolean("on", on)
+                .putInt("h", Math.max(0, Math.min(23, h))).putInt("m", Math.max(0, Math.min(59, m)))
+                .putString("title", title == null ? "" : title).putString("tPlain", tPlain == null ? "" : tPlain)
+                .putString("tStreak", tStreak == null ? "" : tStreak).putString("chan", chan == null ? "" : chan).apply();
+            Reminder.schedule(MainActivity.this);
+        }
+
+        /** A step was done on this day (yyyy-mm-dd), and the streak is n: no reminder needed today. */
+        @JavascriptInterface
+        public void remindDone(String day, int n) {
+            Reminder.prefs(MainActivity.this).edit().putString("last", day == null ? "" : day).putInt("n", n).apply();
+            if (Reminder.day(java.util.Calendar.getInstance()).equals(day)) Reminder.clear(MainActivity.this);
+        }
+
+        /** Ask Android for the notification permission (Android 13+). The answer comes back as window.LLRemind(ok). */
+        @JavascriptInterface
+        public void remindAsk() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(NOTIFY) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[] { NOTIFY }, REQ_NOTIFY);
+                    else remindAnswer();
+                }
+            });
+        }
+
+        /** Show the reminder now, so the user sees what it looks like (and that notifications work). */
+        @JavascriptInterface
+        public void remindTest() {
+            if (canNotify()) Reminder.show(MainActivity.this, true); else remindAnswer();
+        }
+
+        /** Notifications are blocked: open the notification settings of this app. */
+        @JavascriptInterface
+        public void remindSettings() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    try { startActivity(i); } catch (ActivityNotFoundException e) { /* no settings screen: nothing to do */ }
+                }
+            });
+        }
+
         @JavascriptInterface
         public void print() {
             runOnUiThread(new Runnable() {
@@ -266,6 +328,28 @@ public class MainActivity extends Activity {
                 }
             });
         }
+    }
+
+    /** Can the app show a notification now? */
+    private boolean canNotify() {
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        boolean on = nm != null && nm.areNotificationsEnabled();
+        return Build.VERSION.SDK_INT < 33 ? on : on && checkSelfPermission(NOTIFY) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Tell the page whether notifications are allowed now: window.LLRemind(true / false). */
+    private void remindAnswer() {
+        final boolean ok = canNotify();
+        web.post(new Runnable() {
+            @Override
+            public void run() { web.evaluateJavascript("window.LLRemind&&window.LLRemind(" + ok + ")", null); }
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request == REQ_NOTIFY) remindAnswer();
     }
 
     @Override

@@ -152,7 +152,7 @@ outputs:  CMP(MW0==10) COIL(VALVE_A)</pre><p>${LL.t('One word holds the step. Tr
         <li>${LL.t('The app does not send anything to anyone. Nothing about you or about how you use the app is collected.')}</li>
         <li>${LL.t('Your progress, your programs and your quiz scores are saved only on this device.')}</li>
         <li>${LL.t('To keep them or to move them to another device: <a href="#home">Home</a>, then <b>Export my work</b>. To delete them: delete the app, or clear the data of this site in your browser.')}</li>
-        <li>${LL.t('The app asks for no permission on your phone and contains no code from advertising or analytics companies.')}</li>
+        <li>${LL.t('The app contains no code from advertising or analytics companies. On Android it asks for one permission only, notifications, and only if you turn on the daily reminder. The phone makes the reminder itself.')}</li>
         <li>${LL.tf('Questions about privacy: write to {0}.', '<a href="mailto:support@tryplc.com">support@tryplc.com</a>')}</li>
       </ul></section>
       <section><h2>${LL.t('For learning only')}</h2><p>${LL.t('A simulator is not a real machine. Real machines can hurt people. Before you work on one, follow the rules of your workplace, the standards of your country and the instructions of the maker. Values from the calculators help you check and learn: a qualified person must confirm them before anything is ordered or built.')}</p></section>

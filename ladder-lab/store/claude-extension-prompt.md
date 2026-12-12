@@ -121,7 +121,7 @@ Facts about the app, if a form asks:
 - Package name: com.tryplc.app
 - Version: 1.1.0, version code 1
 - Minimum Android 8.0 (API 26), target Android 16 (API 36)
-- Permissions: none
+- Permissions: notifications (only for the optional daily reminder) and run at startup (to keep the reminder after a restart); no internet
 - It works offline, has no account, no ads, no in-app purchases, no data collection
 - It is a training simulator for PLC ladder logic, for students and technicians (13+)
 

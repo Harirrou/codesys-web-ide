@@ -175,6 +175,20 @@ The look comes from the control cabinet and its drawings, and it lives in the to
 - **Report a problem.** Home and every lesson have a link that opens the mail app with a message to the support
   address; page, version, language, brand, screen size and device are filled in. The app itself sends nothing.
 
+## Daily reminder (1.20.0, Android app only)
+
+- **Asked once**, on Home, after the first finished step: "A daily reminder?" with a time (06:00 to 23:00, every
+  30 minutes). "No, thanks" never asks again. Under the day streak a line "Reminder: 19:00 / off" opens the setting
+  (time, turn on or off, send a test now). The web version has no reminder and shows none of this.
+- **On the phone** (`android/java/…/Reminder.java`): one inexact alarm a day (no exact-alarm permission). When it
+  fires, a notification comes only if no step was done that day; with a streak it says "{n} days in a row…". The
+  texts come from the page in the user's language (`LLAndroid.remindSet`), the page tells the phone the last day a
+  step was done (`remindDone`). After a restart, an update or a time-zone change the alarm is set again.
+- **Permission:** Android 13+ asks the user for notifications when they say yes (`remindAsk`, answer through
+  `window.LLRemind(ok)`). If it is refused, the app explains it and can open the notification settings.
+  `RECEIVE_BOOT_COMPLETED` is a normal permission (not asked). Still no internet permission; the privacy page says so.
+- Stored with the progress as `S.rm = { on, h, m, asked }`.
+
 ## My PLC: the brand's addresses (1.19.0)
 
 The simulator is one PLC with one way of writing addresses (`I0.0`, `Q0.0`, `M0.0`, `MW10`, `T0`). That stays the
@@ -228,7 +242,8 @@ Also in 1.19.0: the app icon is the PS mark (`icon.svg`, `android/res/drawable/i
 ## Android app and Google Play
 
 The Android app (Android 8 and newer, target Android 16 / API 36) is the same web app in a WebView, with its files
-and fonts inside the package. It asks for no permission and never uses the network. "Export my work" opens the save
+and fonts inside the package. It never uses the network (no internet permission). The only permission it asks for
+is notifications, and only when the user turns on the daily reminder (`Reminder.java`). "Export my work" opens the save
 screen of the phone, "Import" opens the file picker, the cheat sheet can be printed.
 Built files are not kept in git (`*.apk` is ignored, `dist/` too).
 
@@ -251,7 +266,8 @@ installs an APK over the old one only with the same key. The key is not in the r
 `LL_KEYSTORE` and `LL_KS_PASS`; without them the script makes one in its cache folder.
 
 ```
-android/AndroidManifest.xml       one activity, no permissions
+android/AndroidManifest.xml       one activity, the reminder receiver; notifications + run at startup (for the reminder)
+android/java/…/Reminder.java      the daily reminder: one inexact alarm a day, a notification only if no step was done that day
 android/java/…/MainActivity.java  the WebView: serves the assets, save / pick a file / print, system bars, back gesture
 android/res                       adaptive icon (with a monochrome layer), colours, theme
 fonts/, fonts.css                 IBM Plex (SIL Open Font License, see fonts/OFL.txt); tools/get-fonts.sh fetches them again

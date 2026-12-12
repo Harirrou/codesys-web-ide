@@ -31,6 +31,7 @@
     S.g.qz = S.g.qz && typeof S.g.qz === 'object' ? S.g.qz : {};
     S.g.skip = S.g.skip && typeof S.g.skip === 'object' ? S.g.skip : {};
     S.sk = S.sk && typeof S.sk === 'object' ? S.sk : { n: 0, best: 0, last: '' };
+    S.rm = S.rm && typeof S.rm === 'object' ? S.rm : {};   // daily reminder: { on, h, m, asked } (Android app only)
     const LBY = {}; LL.LESSONS.forEach((l) => { LBY[l.id] = l; });
     const GQ = LL.GUIDE_Q || {};
     const stages = () => (LL.PATH_BY_ID.ladder || { stages: [] }).stages;
@@ -71,7 +72,71 @@
     // a lesson is read, the questions are answered, a task is passed
     function done(kind, id) {
       if (kind === 'q') S.g.qz[id] = 1;
-      countDay(); badgeCheck(); save();
+      countDay(); badgeCheck(); save(); rmDone();
+    }
+
+    // ───────────────────────── daily reminder (Android app only: the phone shows it, see Reminder.java) ─────────────────────────
+    const AND = () => window.LLAndroid;
+    const canRemind = () => !!AND() && typeof AND().remindSet === 'function';
+    const rmH = () => (S.rm.h == null ? 19 : +S.rm.h), rmM = () => (S.rm.m == null ? 0 : +S.rm.m);
+    const hhmm = (hh, mm) => { try { return new Date(2000, 0, 1, hh, mm).toLocaleTimeString(LL.locale || 'en', { hour: 'numeric', minute: '2-digit' }); } catch (e) { return hh + ':' + String(mm).padStart(2, '0'); } };
+    const rmState = () => { try { return JSON.parse(AND().remindState()); } catch (e) { return {}; } };
+    // the texts of the notification go to the phone in the user's language, with the time
+    function rmSync() {
+      if (!canRemind()) return;
+      try {
+        AND().remindSet(!!S.rm.on, rmH(), rmM(), 'PLC Start', t('A few minutes of PLC today? Your next step is ready.'), t('{0} days in a row. One short step today keeps your streak going.'), t('Daily reminder'));
+        rmDone();
+      } catch (e) { /* an older app without the reminder */ }
+    }
+    function rmDone() { if (canRemind() && S.sk.last) { try { AND().remindDone(S.sk.last, S.sk.n || 0); } catch (e) { /* older app */ } } }
+    const rmSelect = (id) => { const o = []; for (let x = 6 * 60; x <= 23 * 60; x += 30) { const hh = Math.floor(x / 60), mm = x % 60; o.push(`<option value="${hh}:${mm}"${hh === rmH() && mm === rmM() ? ' selected' : ''}>${esc(hhmm(hh, mm))}</option>`); } return `<select id="${id}" class="rm-time" aria-label="${esc(t('Time'))}">${o.join('')}</select>`; };
+    const rmRead = (sel) => { const [hh, mm] = String(sel.value).split(':').map(Number); S.rm.h = hh; S.rm.m = mm; };
+    // turn on: Android asks the user for notifications (Android 13+) and answers through window.LLRemind
+    function rmOn(after) {
+      S.rm.on = 1; S.rm.asked = 1; saveNow(); rmSync();
+      window.LLRemind = (ok) => {
+        window.LLRemind = null;
+        if (ok) toast(tf('Reminder on: every day at {0}.', hhmm(rmH(), rmM())), { ms: 3200 });
+        else {
+          S.rm.on = 0; saveNow(); rmSync();
+          modal(t('Notifications are off'), `<p>${t('Android does not allow PLC Start to show notifications. To get the reminder, allow notifications for PLC Start in the phone settings, then turn the reminder on again.')}</p>`,
+            [{ label: t('Open the settings'), cls: 'primary', run: () => { try { AND().remindSettings(); } catch (e) { /* older app */ } } }, { label: t('Close') }]);
+        }
+        if (after) after(ok);
+      };
+      try { AND().remindAsk(); } catch (e) { window.LLRemind(false); }
+    }
+    function rmOff() { S.rm.on = 0; S.rm.asked = 1; saveNow(); rmSync(); toast(t('Reminder off.'), { ms: 2200 }); }
+    const RM_IC = '<svg class="rm-ic" viewBox="0 0 40 40" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M1.5 20h6M32.5 20h6" class="rm-w"/><path d="M12.5 7.5a17 17 0 0 0 0 25M27.5 7.5a17 17 0 0 1 0 25" class="rm-c"/><path d="M20 12.5V20l5 3" class="rm-h"/></svg>';
+    // once, after the first finished step: would you like a reminder?
+    function rmAsk() {
+      const el = h(`<section class="rm-ask" aria-label="${esc(t('Daily reminder'))}">${RM_IC}<div class="rm-b"><b>${t('A daily reminder?')}</b><p>${t('One short note a day, at the time you choose. Only on days when you have not done a step yet.')}</p>
+        <div class="rm-row"><label class="rm-at">${t('At')} ${rmSelect('rm-t1')}</label><button class="btn go small" data-y>${t('Yes, remind me')}</button><button class="btn ghost small" data-n>${t('No, thanks')}</button></div></div></section>`);
+      $('[data-y]', el).onclick = () => { rmRead($('#rm-t1', el)); rmOn(() => rerender()); };
+      $('[data-n]', el).onclick = () => { S.rm.asked = 1; saveNow(); el.remove(); toast(t('You can turn it on later, under the day streak.'), { ms: 3200 }); };
+      return el;
+    }
+    // the line under the day streak, and the dialog behind it
+    function rmLine() {
+      if (!canRemind()) return '';
+      const st = rmState(), on = !!S.rm.on, blocked = on && st.ok === false;
+      return `<button type="button" class="rm-l${on ? ' on' : ''}${blocked ? ' warn' : ''}" data-rm>${RM_IC}<span>${on ? tf('Reminder: {0}', esc(hhmm(rmH(), rmM()))) + (blocked ? ' · ' + t('notifications are off') : '') : t('Reminder: off')}</span></button>`;
+    }
+    function rmDialog() {
+      const on = !!S.rm.on;
+      const m = modal(t('Daily reminder'), `<div class="rm-dlg"><p>${t('One short note a day, at the time you choose. Only on days when you have not done a step yet.')}</p><label class="rm-at">${t('At')} ${rmSelect('rm-t2')}</label><p class="my-n">${t('The phone makes the reminder itself. Nothing is sent over the internet.')}</p></div>`,
+        [{ label: on ? t('Save') : t('Turn on'), cls: 'primary', run: () => { rmRead($('#rm-t2')); rmOn(() => rerender()); } }].concat(on ? [{ label: t('Turn off'), run: () => { rmOff(); rerender(); } }] : [], [{ label: t('Close') }]));
+      // when it is on: a test, to see the note now
+      if (on && typeof AND().remindTest === 'function') {
+        const tb = h(`<button type="button" class="lnk rm-test">${t('Send a test reminder now')}</button>`);
+        tb.onclick = () => {
+          window.LLRemind = (ok) => { window.LLRemind = null; if (!ok) { S.rm.on = 0; saveNow(); rmSync(); m.remove(); rmOn(() => rerender()); } };
+          try { rmSync(); AND().remindTest(); toast(t('Look at the top of your screen.'), { ms: 2600 }); } catch (e) { /* older app */ }
+        };
+        $('.rm-dlg', m).appendChild(tb);
+      }
+      return m;
     }
 
     // ───────────────────────── the plan: one list of steps ─────────────────────────
@@ -151,7 +216,7 @@
         <div class="sk-blk" role="img" aria-label="${esc(tf('Day streak: {0}', n))}"><span class="sk-w l"></span>
           <div class="sk-box"><span class="sk-h">C0 · CTU</span><span class="sk-p cu">CU</span><span class="sk-p q">Q</span><b class="sk-cv">${n}</b><span class="sk-pv">PV ${goal}</span></div>
           <span class="sk-w r"></span><span class="sk-coil"><i></i></span></div>
-        <div class="sk-t"><b>${tf('Day streak: {0}', n)}</b><span>${on ? t('Today counts. Come back tomorrow to count up.') : n ? t('Do one step today to keep your streak.') : t('One lesson or task a day counts one up.')}</span><span class="sk-best">${tf('Best: {0}', Math.max(S.sk.best || 0, n))} · ${tf('Next goal: {0}', goal)}</span></div>
+        <div class="sk-t"><b>${tf('Day streak: {0}', n)}</b><span>${on ? t('Today counts. Come back tomorrow to count up.') : n ? t('Do one step today to keep your streak.') : t('One lesson or task a day counts one up.')}</span><span class="sk-best">${tf('Best: {0}', Math.max(S.sk.best || 0, n))} · ${tf('Next goal: {0}', goal)}</span>${rmLine()}</div>
       </div>`;
     }
     function badgesHtml() {
@@ -169,9 +234,11 @@
       const strip = $('.levels-strip', el);
       if (strip) {
         const box = h(`<div class="gm">${ctuHtml()}${badgesHtml()}</div>`);
-        box.addEventListener('click', (e) => { const b = e.target.closest('[data-bd]'); if (!b) return; const B = BADGES.find((x) => x.id === b.dataset.bd); toast(B.name + ': ' + Math.min(have(B), B.need) + ' / ' + B.need, { ms: 2600 }); });
+        if (canRemind() && !S.rm.asked && !isNew()) box.prepend(rmAsk());
+        box.addEventListener('click', (e) => { if (e.target.closest('[data-rm]')) { rmDialog(); return; } const b = e.target.closest('[data-bd]'); if (!b) return; const B = BADGES.find((x) => x.id === b.dataset.bd); toast(B.name + ': ' + Math.min(have(B), B.need) + ' / ' + B.need, { ms: 2600 }); });
         strip.before(box);
       }
+      rmSync();
       const foot = $('.app-foot', el);
       if (foot) { const a = h(`<button class="lnk" data-rep>${t('Report a problem')}</button>`); a.onclick = () => report(); foot.prepend(a); }
       if (!S.g.hello && isNew()) setTimeout(() => { if (!S.g.hello && !$('.modal') && /^#?(home)?$/.test(location.hash)) hello(false); }, 350);
